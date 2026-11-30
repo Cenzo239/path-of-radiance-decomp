@@ -5272,6 +5272,7 @@ force_active:
 - fn_801B6600
 - fn_801B66F4
 - fn_801B6784
+- fn_801B67D0
 - fn_801B6DAC
 - fn_801B6F44
 - fn_801B7094
@@ -5883,7 +5884,6 @@ force_active:
 - fn_802016EC
 - fn_8020CEC8
 - usr_put_initialize
-- TRKInitializeDispatcher
 - TRKReleaseMutex
 - TRKAcquireMutex
 - TRKAccessFile
@@ -5902,7 +5902,6 @@ force_active:
 - udp_cc_shutdown
 - udp_cc_initialize
 - ddh_cc_initinterrupts
-- gdev_cc_initinterrupts
 - MWTRACE
 - MWInitializeCriticalSection
 - fn_80230BBC

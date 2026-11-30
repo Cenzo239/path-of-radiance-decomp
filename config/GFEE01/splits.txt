@@ -9705,12 +9705,9 @@ TRK_MINNOW_DOLPHIN/usr_put.c:
 	.text       start:0x80226E24 end:0x80226EAC
 
 TRK_MINNOW_DOLPHIN/dispatch.c:
-	.text       start:0x80226EAC end:0x8022701C
+	.text       start:0x80226EAC end:0x80227024
 	.rodata     start:0x80282480 end:0x802824C0
 	.data       start:0x8029E4C0 end:0x8029E530
-
-game/r801FC634/TRKInitializeDispatcher.c:
-	.text       start:0x8022701C end:0x80227024
 
 TRK_MINNOW_DOLPHIN/msghndlr.c:
 	.text       start:0x80227024 end:0x80228094
@@ -9792,11 +9789,8 @@ TRK_MINNOW_DOLPHIN/ddh/main.c:
 TRK_MINNOW_DOLPHIN/CircleBuffer.c:
 	.text       start:0x8022BA34 end:0x8022BC9C
 
-game/r801FC634/gdev_cc_initinterrupts.c:
-	.text       start:0x8022BC9C end:0x8022BCC0
-
 TRK_MINNOW_DOLPHIN/gdev/main.c:
-	.text       start:0x8022BCC0 end:0x8022BFE8
+	.text       start:0x8022BC9C end:0x8022BFE8
 	.rodata     start:0x802829E0 end:0x80282AC0
 	.bss        start:0x8033D808 end:0x8033DD28
 	.sbss       start:0x803687C0 end:0x803687C8
@@ -9830,6 +9824,7 @@ Runtime/ptmf.c:
 
 Runtime/runtime.c:
 	.text       start:0x8022C568 end:0x8022CCF8
+	.rodata     start:0x80282AD0 end:0x80282AE8
 
 Runtime/__init_cpp_exceptions.cpp:
 	.text       start:0x8022CCF8 end:0x8022CD68
@@ -11012,6 +11007,7 @@ gba/GBAGetProcessStatus.c:
 
 gba/GBAJoyBoot.c:
 	.text       start:0x802658B0 end:0x80266774
+	.data       start:0x802A4DE8 end:0x802A4E18
 
 gba/GBARead.c:
 	.text       start:0x80266774 end:0x802668D4

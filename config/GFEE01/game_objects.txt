@@ -761,12 +761,10 @@ Matching game/r8013CDCC/fn_8013F6B8.cpp
 Matching game/r8013CDCC/fn_8013FF00.cpp
 Matching game/r801FC634/fn_8020CEC8.c
 Matching game/r801FC634/usr_put_initialize.c
-Matching game/r801FC634/TRKInitializeDispatcher.c
 Matching game/r801FC634/TRKReleaseMutex.c
 Matching game/r801FC634/EnableMetroTRKInterrupts.c
 Matching game/r801FC634/fn_8022B4AC.c
 Matching game/r801FC634/udp_cc_post_stop.c
-Matching game/r801FC634/gdev_cc_initinterrupts.c
 Matching game/r801FC634/MWInitializeCriticalSection.c
 NonMatching game/r801FC634/__unregister_fragment.c
 Matching game/r801FC634/fn_80230BBC.c

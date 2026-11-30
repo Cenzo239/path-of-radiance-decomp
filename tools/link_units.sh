@@ -12,7 +12,7 @@ for i in $(seq 1 30); do
   if grep -q "Linker Error" $L/link.log; then
     bad=$(python3 tools/link_blame.py $L/link.log "$@")
   else
-    bad=$(python3 tools/dol_bad_units.py --first | awk '{print $1}' | grep -E '^(fepor|game)/' || true)
+    bad=$(python3 tools/dol_bad_units.py --first | awk '{print $1}' | while read b; do for u in "$@"; do [ "$u" = "$b" ] && echo $u; done; done | sort -u)
   fi
   [ -n "$bad" ] || { echo "cannot attribute failure; see $L/link.log"; exit 1; }
   echo "dropping" $bad
