@@ -3690,7 +3690,6 @@ s32 fn_80102810(void *arg0, s32 flags, s32 arg2, s16 *outX, s16 *outY) {
 
     s16 x16;
     s16 y16;
-    s16 *nb;
     s32 count;
     s32 yShift;
     u8 *rowFog;
@@ -3740,34 +3739,7 @@ s32 fn_80102810(void *arg0, s32 flags, s32 arg2, s16 *outX, s16 *outY) {
             }
             if (flag2 != 0) {
                 x16 = (s16)x;
-                nb = lbl_802732A0;
-                count = 0;
-                while (nb[0] != 0x7FFF) {
-                    u8 oob;
-                    s32 nx;
-                    s32 ny;
-                    nx = x16 + nb[0];
-                    ny = y16 + nb[1];
-                    oob = 0;
-                    if (nx < lbl_802CA518.xMin || lbl_802CA518.xMax - 1 < nx || ny < lbl_802CA518.yMin || lbl_802CA518.yMax - 1 < ny) {
-                        oob = 1;
-                    }
-                    if (!oob) {
-                        u8 nid = *((u8 *)&lbl_802CA518 + (s8)nx + ((s8)ny << 6) + 0xD);
-                        if (nid != 0) {
-                            void *nunit;
-                            if (nid != 0) {
-                                nunit = lbl_802B14E4 + (nid - 1) * 0x280;
-                            } else {
-                                nunit = NULL;
-                            }
-                            if (fn_800FB5C8(nunit) != 0) {
-                                count += 1;
-                            }
-                        }
-                    }
-                    nb += 2;
-                }
+                count = Ai_CountHostileNeighborsIn((AiActionMap *)&lbl_802CA518, x16, y16, lbl_802732A0);
                 if (count != 0) {
                     continue;
                 }
@@ -3792,13 +3764,11 @@ s32 fn_80102810(void *arg0, s32 flags, s32 arg2, s16 *outX, s16 *outY) {
 #pragma opt_propagation off
 s32 fn_80102ACC(void *arg0, s32 arg1, s32 arg2, s16 *arg3, s16 *arg4) {
     void fn_800FE398(void *, s32, s32);
-    s32 fn_800FE84C(s8, s8);
+    u8 fn_800FE84C(s8, s8);
     u8 fn_80015610(void *, void *);
-    u8 fn_800FB5C8(void *);
     void fn_8002F728(void *);
     void fn_8002C618(void *, s8, s8);
     extern u8 lbl_802CA518[];
-    extern u8 lbl_802B14E4[];
     extern s16 lbl_802732A0[];
     extern u8 lbl_80284E20[16];
     extern u8 lbl_8028EA88[16];
@@ -3812,18 +3782,15 @@ s32 fn_80102ACC(void *arg0, s32 arg1, s32 arg2, s16 *arg3, s16 *arg4) {
     void *self;
     u32 flag1;
     u32 flag2;
+    s32 off;
     s32 mode;
     s16 best;
     s16 bestY;
     s32 y;
-    s32 x;
-    s32 ci;
-    u32 id;
     void *unit;
-    s16 *nei;
-    s32 nx, ny;
+    s32 x;
+    u32 id;
     s32 count;
-    u8 oob;
     u8 *base;
 
     outX = arg3;
@@ -3835,56 +3802,29 @@ s32 fn_80102ACC(void *arg0, s32 arg1, s32 arg2, s16 *arg3, s16 *arg4) {
     flag1 = arg1 & 1;
     flag2 = arg1 & 2;
     best = 0x7FFF;
-    for (y = ((u8 *)lbl_802CA518)[9], y = (s8)y; y <= (s8)((u8 *)lbl_802CA518)[0xB] - 1; y++) {
-        ci = (s8)y << 6;
-        for (x = ((u8 *)lbl_802CA518)[8], x = (s8)x; x <= (s8)((u8 *)lbl_802CA518)[0xA] - 1; x++) {
-            if (*(s16 *)(((u8 *)lbl_802CA518) + ((s8)x + ci) * 2 + 0x818E) < 0) {
+    for (y = ((AiActionMap *)lbl_802CA518)->yMin; y <= ((AiActionMap *)lbl_802CA518)->yMax - 1; y++) {
+        for (x = ((AiActionMap *)lbl_802CA518)->xMin; x <= ((AiActionMap *)lbl_802CA518)->xMax - 1; x++) {
+            off = ((s8)x + ((s8)y << 6)) * 2;
+            if (*(s16 *)(((u8 *)lbl_802CA518) + off + 0x818E) < 0) {
                 continue;
             }
-            if ((s8)((u8 *)lbl_802CA518)[ci + (s8)x + 0xE18E] != 0) {
+            if ((s8)((u8 *)lbl_802CA518)[((s8)y << 6) + (s8)x + 0xE18E] != 0) {
                 continue;
             }
             if (fn_800FE84C((s8)x, (s8)y) != 0) {
                 continue;
             }
             if (flag1 != 0) {
-                id = base[ci + (s8)x + 0xD];
+                id = base[((s8)y << 6) + (s8)x + 0xD];
                 if (id != 0) {
-                    if (id != 0) {
-                        unit = lbl_802B14E4 + (id - 1) * 0x280;
-                    } else {
-                        unit = NULL;
-                    }
+                    unit = Ai_ActionTileUnit(id);
                     if (fn_80015610(*(void **)((u8 *)self + 0x190), *(void **)((u8 *)unit + 0x190)) == 1) {
                         continue;
                     }
                 }
             }
             if (flag2 != 0) {
-                nei = lbl_802732A0;
-                count = 0;
-                while (*nei != 0x7FFF) {
-                    nx = (s16)x + nei[0];
-                    ny = (s16)y + nei[1];
-                    oob = 0;
-                    if (nx < (s8)((u8 *)lbl_802CA518)[8] || (s8)((u8 *)lbl_802CA518)[0xA] - 1 < nx || ny < (s8)((u8 *)lbl_802CA518)[9] || (s8)((u8 *)lbl_802CA518)[0xB] - 1 < ny) {
-                        oob = 1;
-                    }
-                    if (oob == 0) {
-                        id = *(lbl_802CA518 + (s8)nx + ((s8)ny << 6) + 0xD);
-                        if (id != 0) {
-                            if (id != 0) {
-                                unit = lbl_802B14E4 + (id - 1) * 0x280;
-                            } else {
-                                unit = NULL;
-                            }
-                            if (fn_800FB5C8(unit) != 0) {
-                                count += 1;
-                            }
-                        }
-                    }
-                    nei += 2;
-                }
+                count = Ai_CountHostileNeighborsIn((AiActionMap *)lbl_802CA518, (s16)x, (s16)y, lbl_802732A0);
                 if (count != 0) {
                     continue;
                 }
@@ -3895,8 +3835,8 @@ s32 fn_80102ACC(void *arg0, s32 arg1, s32 arg2, s16 *arg3, s16 *arg4) {
             sp18[1] = (void *)mode;
             fn_8002C618(sp18, (s8)x, (s8)y);
             if (lbl_802EF4E0[0] != 0) {
-                if (*(s16 *)(base + ((s8)x + ci) * 2 + 0x818E) < best) {
-                    best = *(s16 *)(base + ((s8)x + ci) * 2 + 0x818E);
+                if (*(s16 *)(base + off + 0x818E) < best) {
+                    best = *(s16 *)(base + off + 0x818E);
                     sp20 = (s16)x;
                     bestY = (s16)y;
                 }

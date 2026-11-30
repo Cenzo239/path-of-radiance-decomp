@@ -499,11 +499,8 @@ s32 EXIProbe(s32 chan) {
 
     exi = &Ecb_8033E188[chan];
     err = __EXIProbe(chan);
-    if (err != 0 && exi->idTime == 0) {
-        if (EXIGetID(chan, 0, &id) != 0) {
-            return 1;
-        }
-        return 0;
+    if (err && exi->idTime == 0) {
+        err = EXIGetID(chan, 0, &id) ? 1 : 0;
     }
     return err;
 }
@@ -527,22 +524,18 @@ s32 EXIProbeEx(s32 chan) {
 static inline s32 EXIAttachInternal(s32 chan, void *callback)
 {
     EXIControl *exi = &Ecb_8033E188[chan];
-    s32 enabled = OSDisableInterrupts();
-    u32 mask;
-    s32 result;
+    s32 enabled;
+    enabled = OSDisableInterrupts();
     if ((exi->state & 8) || !__EXIProbe(chan)) {
         OSRestoreInterrupts(enabled);
-        result = 0;
-    } else {
-        EXIClearInterrupts(chan, 1, 0, 0);
-        exi->extCallback = callback;
-        mask = 0x100000U >> (chan * 3);
-        __OSUnmaskInterrupts(mask);
-        exi->state |= 8;
-        OSRestoreInterrupts(enabled);
-        result = 1;
+        return 0;
     }
-    return result;
+    EXIClearInterrupts(chan, 1, 0, 0);
+    exi->extCallback = callback;
+    __OSUnmaskInterrupts(0x100000U >> (chan * 3));
+    exi->state |= 8;
+    OSRestoreInterrupts(enabled);
+    return 1;
 }
 
 #pragma inline_depth(1)
@@ -821,19 +814,13 @@ void UnlockedHandler(s32 chan, void *context) {
 
 
 #pragma push
-#pragma optimization_level 3
-#pragma scheduling off
-#pragma use_lmw_stmw on
 #pragma inline_depth(1)
 s32 EXIGetID(s32 chan, u32 dev, u32 *id) {
     EXIControl *exi;
     s32 err;
-    s32 startTime;
-    s32 enabled3;
-    s32 enabled;
     u32 cmd;
-    s32 ok;
-    void (*handler)(s32,void *);
+    s32 startTime;
+    s32 enabled;
     extern u32 IDSerialPort1_80368800;
     void UnlockedHandler(s32, void *);
     BOOL EXIClearInterrupts(s32, BOOL, BOOL, BOOL);
@@ -866,16 +853,7 @@ s32 EXIGetID(s32 chan, u32 dev, u32 *id) {
         startTime = __EXIProbeStartTime[chan];
     }
     enabled = OSDisableInterrupts();
-    ok = 0;
-    if (chan < 2 && dev == 0) {
-        ok = 1;
-    }
-    if (ok != 0) {
-        handler = UnlockedHandler;
-    } else {
-        handler = 0;
-    }
-    err = !EXILock(chan, dev, handler);
+    err = !EXILock(chan, dev, (chan < 2 && dev == 0) ? UnlockedHandler : 0);
     if (!err) {
         err = !EXISelect(chan, dev, 0);
         if (!err) {
@@ -891,13 +869,13 @@ s32 EXIGetID(s32 chan, u32 dev, u32 *id) {
     OSRestoreInterrupts(enabled);
     if (chan < 2 && dev == 0) {
         EXIDetach(chan);
-        enabled3 = OSDisableInterrupts();
+        enabled = OSDisableInterrupts();
         err |= startTime != __EXIProbeStartTime[chan];
         if (!err) {
             exi->id = *id;
             exi->idTime = startTime;
         }
-        OSRestoreInterrupts(enabled3);
+        OSRestoreInterrupts(enabled);
         if (err) {
             return 0;
         }

@@ -1721,7 +1721,6 @@ extern "C" void fn_800E1340(SortIterator first1, SortIterator last1, SortIterato
 
 #pragma cplusplus on
 #pragma use_lmw_stmw on
-#pragma opt_common_subs off
 extern "C" void fn_800E14E4(s32 *begin, s32 *mid, s32 *end, SortCompare comp, s32 len1, s32 len2, SortIterator a, SortIterator b) {
     s32 fn_800DF6B0(void *);
     s32 *fn_800E060C(s32 *, s32 *, s32 *, SortCompare);
@@ -1791,6 +1790,7 @@ extern "C" void fn_800E14E4(s32 *begin, s32 *mid, s32 *end, SortCompare comp, s3
     fn_800E14E4(newmid, cut2, end, comp, len1, len2 - right, a, b);
 #pragma cplusplus off
 }
+#pragma opt_common_subs off
 
 #pragma cplusplus on
 #pragma use_lmw_stmw on

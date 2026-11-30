@@ -526,7 +526,7 @@ s32 fn_8010C674(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     } else fn_800FE2A0(arg0,5,-1);
     fn_80100D18(arg0,fn_80037BBC(arg0,slot),-1);
     x=*(s8 *)((u8 *)arg0+0x19e); y=*(s8 *)((u8 *)arg0+0x19f);
-    best=NULL; rank=255;
+    rank=255; best=NULL;
     item=*fn_80037BBC(arg0,slot);
     if(item) extra=fn_8001DD54(item,arg0); else extra=0;
     range=fn_8003A398(arg0)+(u8)extra;

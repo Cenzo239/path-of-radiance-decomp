@@ -2168,3 +2168,82 @@ fixes, no accepted score drops.
 - Equivalent but not listed: fn_80181C40 (text_80181C40.c) is `sched`, 1 word, per
   check_regs, but is counted as a draft (docs/EQUIVALENT.tsv has no row; the file was not
   changed this round, so classify_equiv was not run on it).
+
+## Round 17
+
+Numbers (this branch): exact 8,225 -> 8,228, equiv 493 -> 494, draft 532 -> 528. Exact:
+EXIGetID, fn_80102810, fn_80102ACC (merged copies of the two AI functions synced in
+text_800E81A0.c, text_800DFAE0.c, text_800E378C.c, text_80101F0C.c). Equivalent: fn_800FFEFC
+(regs). Closer drafts: fn_80094CDC 77.22 -> 79.75, fn_8016070C 80.59 -> 82.78, fn_802643C0
+39.52 -> 43.77, fn_800271C8 58.01 -> 58.23, fn_800E14E4 94.14 -> 94.20 (pragmas), fn_8010EF74
+97.81 -> 98.51, fn_8010C674 96.65 -> 97.37, fn_8010CACC 97.74 -> 98.46, fn_8010DFC0 97.65 ->
+98.40. Unit fully matched (.text): dolphin/exi/EXIBios. No bug fixes, no accepted score drops.
+pair_sweep over the equivalents with 1-3 words (about 100 of them, plus the 19 newly visible
+ones below): nothing exact.
+
+- **SDK functions: write the SDK source.** EXIGetID (99.56 %, under `optimization_level 3`,
+  `scheduling off`, `use_lmw_stmw` and an `ok`/`handler` flag pair) became exact as the
+  Dolphin SDK writes it: the attach helper with early returns (`if (...) { restore; return
+  0; } ... return 1;`, no `result`/`mask` locals: their stack slots moved the frame),
+  `EXILock(chan, dev, (chan < 2 && dev == 0) ? UnlockedHandler : 0)` and one `enabled`
+  reused. The early-return helper made EXIAttach (exact before) 8 bytes smaller; EXIProbe in
+  its SDK form (`rc = EXIGetID(chan, 0, &id) ? 1 : 0;` instead of two returns), which
+  EXIAttach inlines, put the frame back. The three pragmas were then unnecessary.
+- **Look for the file's own inlines before rewriting a draft.** text_801025BC.c already had
+  Ai_CountHostileNeighborsIn / Ai_ActionTileUnit (the neighbour walk over lbl_802732A0 and the
+  unit-from-tile lookup, written for the equivalents of earlier rounds); fn_80102810
+  open-coded both and was exact as soon as it called them (the round-15 address copy `addi
+  r0; mr r28, r0` disappears because the inline walks its table parameter). fn_80102ACC
+  needed the same two calls, the u8 prototype of fn_800FE84C (from its definition), the s8
+  AiActionMap bounds in the loop headers, and a named `off = ((s8)x + ((s8)y << 6)) * 2`
+  declared right after the two flags (the draft's `ci = (s8)y << 6` was a CSE the original
+  does not have); the last registers came from brute force over declaration orders. A
+  token-overlap scan (identifiers and hex constants of each `static inline` of a file found
+  in a draft of the same file that does not call it) lists more such pairs:
+  fn_80179DEC / initBase+initMid (tried: worse, the C++ `this` copies), fn_801B9D94 /
+  InitUnitHireWidget, fn_801E1540 / fn_801E1CB4 / fn_801E2620 / Save_FindLinkedSlot,
+  fn_800E8504 / Impl_800C8DCC, fn_80096418 / Event_ScanPositiveArg, fn_80038A48 /
+  fn_80039408 / the Unit_* stat inlines, fn_800FD774 / Map_CompareNeighborAllegiance.
+- **The table walk as an inline over its pointer parameter, again.** fn_800FFEFC: the
+  original builds the event table address in the walking pointer (r28) and copies it
+  afterwards for the count call (`mr r17, r28`); with the loop moved into
+  `Ai_FindEventTile(u8 *event, ...)` (parameter = walker, `events = event` copy inside) the
+  shape is the original's. Also `event += 8, i++` (in that order) and the
+  `optimization_level 3` / `dont_inline on` pair removed (dont_inline kept both inlines from
+  expanding). Regs 32 (register order of the outer arguments left).
+- **Initialiser order in the AI target pickers** (fn_8010C674, fn_8010CACC, fn_8010DFC0,
+  fn_8010EF74): `rank = N; best = NULL;` instead of `best = NULL; rank = N;` puts the `li` of
+  the rank before the start-y `extsb` like the original. Left in all four: the 4-direction
+  loop over lbl_80273B78 (`li r26, 0; addi r21, dir; mr r27, r26`, the k = score copy;
+  `k = score = 0`, statement orders and an inline over the direction table did not give it).
+- **Draft pragma sweep, moved instead of removed.** For each draft the set-pragmas directly
+  above it were moved below it (so the code after it keeps them) and the function compiled
+  alone and scored by fuzzy/rows/blind rows (the round-16 sweep only knew push/pop and
+  set/reset pairs). Kept: the five pragma moves in the numbers above (merged copies of
+  fn_800E14E4 synced, same words; the copy of fn_800271C8 in text_800233D0.c got worse and
+  was left). Caveat: a pragma like `peephole` or `global_optimizer` seems to apply to a
+  function as it stands at the end of the function, so moving it just below changes nothing
+  in the real build although the cut compile (which stops at the closing brace) says it does
+  (fn_801CC094: 85.9 cut, 93.6 in the build both ways); judge only by the rebuilt report.
+- **Tooling.** eqperm.find_def took a call inside an expression (`    if (fn_X(...)) {` in an
+  earlier function) for fn_X's definition; every eqperm-based sweep had worked on the wrong
+  text for EXIGetID, fn_8010CF28, fn_801E85A4, fn_801E91E8 and fn_80100F10 (fixed: a match
+  with `(`, `=`, a comparison or `return` before the name on its line is skipped). And 46
+  rows of docs/EQUIVALENT.tsv named a merged unit that only declares the function (the
+  report's unit lists the function, the definition lives in the function's own unit), so
+  the TSV-driven sweeps never saw them; their file column now names the defining file
+  (classes and words verified with check_regs, unchanged). pragma_strip and pair_sweep over
+  them: nothing.
+- **Coverage overcount (decision needed):** fn_80248D28 is listed `regs 15` with
+  text_80247D74.c, which only declares it; its defining file text_8024866C.c classifies it
+  `other` (size 0x75C vs 0x744, 12 wrong references; report fuzzy 88.9). Its row was left
+  as it was because classify_equiv was not run on an unchanged file.
+- Tried without success: fn_80191F2C (`mr r0, r3; mr r29, r0` for the second call result:
+  compare operand order, declaration orders, arg0 vs self), fn_800F8E5C (the context struct
+  passed through a setter inline: 15 -> 16 rows), fn_8017F258 (the `mr r27, r0` of the
+  digit x offset: a digit-drawing inline is worse; its `new_var` permuter local is
+  removable without change), fn_801B14DC (the `(s16)(u16)a` hack for the extsh of an lha
+  value, round 14's open problem), fn_801E91E8 (`li r8, 0` hoisted to the entry in the
+  original), fn_80093DA8 (the fn_80093708 dispatch to CheckUse/CheckSpecial: 52 -> 65 rows),
+  the unit-from-id inline over 18 AI drafts (no change or worse), fn_80179DEC (base/middle
+  constructor inlines of the file: 33 -> 43 rows).

@@ -3607,61 +3607,42 @@ s32 fn_800FFC58(u8 (*arg0)(void *), void *unit, u8 arg2, float farg0) {
 }
 #pragma pop
 #pragma push
-#pragma optimization_level 3
-#pragma dont_inline on
-s32 fn_800FFEFC(void *arg0, s32 flags, s16 *arg2, s16 *arg3) {
-    extern u8 lbl_802CA518[], lbl_8032BB58[], lbl_802B14E4[];
+static inline s32 Ai_FindEventTile(u8 *event, s32 flags, s16 *arg2, s16 *arg3) {
+    extern u8 lbl_802CA518[];
     extern s16 lbl_802732A0[];
     s32 fn_8010FF88(void *);
-    u8 fn_800FB5C8(void *);
     s32 y;
     s32 x;
     s32 i;
-    s16 *cost;
     s16 bestY;
+    s16 *cost;
+    s16 best;
     s16 bestX;
     u32 flag;
-    s16 best;
-    u8 *event;
     u8 *events;
     s32 count;
-    s32 j;
-    u8 *map;
-    s32 dx;
-    fn_800FE074(arg0, 6, ((s32 *)lbl_802CA518)[0] * ((s32 *)lbl_802CA518)[1]);
-    event=lbl_8032BB58;
-    events=event;
-    map=lbl_802CA518;
+    events = event;
     best = 0x7FFF;
     flag = flags & 2;
-    for (i=0; i<fn_8010FF88(events); i++, event+=8) {
+    for (i=0; i<fn_8010FF88(events); event+=8, i++) {
         if (event[2] != 4 || event[4] == 0) continue;
         y=*(s8 *)(event+1); x=*(s8 *)event;
         cost=(s16 *)(lbl_802CA518 + 0x818E + 2*(x+(y<<6)));
         if (*cost < 0) continue;
         if (flag) {
-            count=0;
-            j=0;
-            while ((dx=lbl_802732A0[j]) != 0x7FFF) {
-                s32 ny; s32 oob; s32 nx;
-                nx=x+dx; ny=y+lbl_802732A0[j+1]; oob=0;
-                if (nx<(s8)map[8] || (s8)map[10]-1<nx || ny<(s8)map[9] || (s8)map[11]-1<ny) oob=1;
-                if ((u8)oob == 0) {
-                    u8 id=*(lbl_802CA518+(s8)nx+((s8)ny<<6)+0xD);
-                    if (id) {
-                        void *unit;
-                        if(id) unit=lbl_802B14E4+(id-1)*0x280; else unit=0;
-                        if(fn_800FB5C8(unit)) count++;
-                    }
-                }
-                j+=2;
-            }
+            count = Ai_CountHostileNeighbors((s16)x, (s16)y, lbl_802732A0);
             if(count) continue;
         }
         if (*cost < best) { best=*cost; bestX=x; bestY=y; }
     }
     if(best!=0x7FFF) { *arg2=bestX; *arg3=bestY; }
     return best!=0x7FFF;
+}
+s32 fn_800FFEFC(void *arg0, s32 flags, s16 *arg2, s16 *arg3) {
+    s32 fn_8010FF88(void *);
+    extern u8 lbl_802CA518[], lbl_8032BB58[];
+    fn_800FE074(arg0, 6, ((s32 *)lbl_802CA518)[0] * ((s32 *)lbl_802CA518)[1]);
+    return Ai_FindEventTile(lbl_8032BB58, flags, arg2, arg3);
 }
 #pragma pop
 s32 fn_80100104(s32 a0, s32 a1, s32 a2, s32 a3);

@@ -13848,7 +13848,6 @@ extern "C" void fn_800E1340(SortIterator first1, SortIterator last1, SortIterato
 
 #pragma cplusplus on
 #pragma use_lmw_stmw on
-#pragma opt_common_subs off
 extern "C" void fn_800E14E4(s32 *begin, s32 *mid, s32 *end, SortCompare comp, s32 len1, s32 len2, SortIterator a, SortIterator b) {
     s32 fn_800DF6B0(void *);
     s32 *fn_800E060C(s32 *, s32 *, s32 *, SortCompare);
@@ -13916,6 +13915,7 @@ extern "C" void fn_800E14E4(s32 *begin, s32 *mid, s32 *end, SortCompare comp, s3
     fn_800E14E4(newmid, cut2, end, comp, len1, len2 - right, a, b);
 #pragma cplusplus off
 }
+#pragma opt_common_subs off
 
 #pragma cplusplus on
 #pragma use_lmw_stmw on
@@ -31739,20 +31739,96 @@ s32 fn_80102810(void *arg0, s32 flags, s32 arg2, s16 *outX, s16 *outY) {
     }
     return best != 0x7FFF;
 }
+typedef struct AiActionMap {
+        s32 width;
+        s32 height;
+        s8 xMin;
+        s8 yMin;
+        s8 xMax;
+        s8 yMax;
+        u8 pad0C;
+        u8 unitMap[8][64][64];
+        u8 pad800D[0x181];
+        s16 costMap[3][64 * 64];
+        s8 fogMap[64][64];
+    } AiActionMap;
+static inline s16 Ai_ReadActionCost(u8 *cell) { return ((AiActionMap *)cell)->costMap[0][0]; }
+static inline s32 Ai_CountHostileNeighbors(s16 x16, s16 y16, s16 *nb) {
+    extern AiActionMap lbl_802CA518;
+    extern u8 lbl_802B14E4[];
+    u8 fn_800FB5C8(void *);
+    s32 count;
+                count = 0;
+                while (nb[0] != 0x7FFF) {
+                    u8 oob;
+                    s32 nx;
+                    s32 ny;
+                    nx = x16 + nb[0];
+                    ny = y16 + nb[1];
+                    oob = 0;
+                    if (nx < lbl_802CA518.xMin || lbl_802CA518.xMax - 1 < nx || ny < lbl_802CA518.yMin || lbl_802CA518.yMax - 1 < ny) {
+                        oob = 1;
+                    }
+                    if (!oob) {
+                        u8 nid = *((u8 *)&lbl_802CA518 + (s8)nx + ((s8)ny << 6) + 0xD);
+                        if (nid != 0) {
+                            void *nunit;
+                            if (nid != 0) {
+                                nunit = lbl_802B14E4 + (nid - 1) * 0x280;
+                            } else {
+                                nunit = NULL;
+                            }
+                            if (fn_800FB5C8(nunit) != 0) {
+                                count += 1;
+                            }
+                        }
+                    }
+                    nb += 2;
+                }
+
+return count;
+}
+static inline void *Ai_ActionTileUnit(u8 id) {
+    extern u8 lbl_802B14E4[];
+    if (id) return lbl_802B14E4 + (id - 1) * 0x280;
+    return NULL;
+}
+static inline s32 Ai_CountHostileNeighborsIn(AiActionMap *map, s16 x, s16 y, s16 *table) {
+    extern u8 lbl_802CA518[];
+    u8 fn_800FB5C8(void *);
+    s32 count = 0;
+    s16 *nb = table;
+    s32 dx;
+    while ((dx = nb[0]) != 0x7fff) {
+        s32 ny;
+        s32 nx;
+        u8 oob;
+        nx = x + dx;
+        ny = y + nb[1];
+        oob = 0;
+        if (nx < map->xMin || map->xMax - 1 < nx || ny < map->yMin || map->yMax - 1 < ny)
+            oob = 1;
+        if (!oob) {
+            u8 id = lbl_802CA518[(s8)nx + ((s8)ny << 6) + 0xd];
+            if (id && fn_800FB5C8(Ai_ActionTileUnit(id))) count++;
+        }
+        nb += 2;
+    }
+    return count;
+}
+
 #pragma use_lmw_stmw reset
 s32 fn_80102ACC(void *arg0, s32 arg1, s32 arg2, s16 *arg3, s16 *arg4) {
     void fn_800FE398(void *, s32, s32);
     u8 fn_800FE84C(s8, s8);
     u8 fn_80015610(void *, void *);
-    u8 fn_800FB5C8(void *);
     void fn_8002F728(void *);
     void fn_8002C618(void *, s8, s8);
     extern u8 lbl_802CA518[];
-    extern u8 lbl_802B14E4[];
     extern s16 lbl_802732A0[];
-    extern void *lbl_80284E20;
-    extern void *lbl_8028EA88;
-    extern s32 lbl_802EF4E0;
+    extern u8 lbl_80284E20[16];
+    extern u8 lbl_8028EA88[16];
+    extern s32 lbl_802EF4E0[502];
 
     s16 sp20;
     void *sp18[2];
@@ -31760,22 +31836,18 @@ s32 fn_80102ACC(void *arg0, s32 arg1, s32 arg2, s16 *arg3, s16 *arg4) {
     s16 *outX;
     s16 *outY;
     void *self;
-    s32 flag1;
-    s32 flag2;
+    u32 flag1;
+    u32 flag2;
+    s32 off;
     s32 mode;
     s16 best;
     s16 bestY;
     s32 y;
-    s32 x;
-    s32 ci;
-    u8 id;
     void *unit;
-    s16 *nei;
-    s32 nx, ny;
+    s32 x;
+    u32 id;
     s32 count;
-    s32 oob;
     u8 *base;
-    u8 *map;
 
     outX = arg3;
     outY = arg4;
@@ -31786,57 +31858,29 @@ s32 fn_80102ACC(void *arg0, s32 arg1, s32 arg2, s16 *arg3, s16 *arg4) {
     flag1 = arg1 & 1;
     flag2 = arg1 & 2;
     best = 0x7FFF;
-    map = lbl_802CA518;
-    for (y = (s8)base[9]; y <= (s8)base[0xB] - 1; y++) {
-        ci = (s8)y << 6;
-        for (x = (s8)base[8]; x <= (s8)base[0xA] - 1; x++) {
-            if (*(s16 *)(map + ((s8)x + ci) * 2 + 0x818E) < 0) {
+    for (y = ((AiActionMap *)lbl_802CA518)->yMin; y <= ((AiActionMap *)lbl_802CA518)->yMax - 1; y++) {
+        for (x = ((AiActionMap *)lbl_802CA518)->xMin; x <= ((AiActionMap *)lbl_802CA518)->xMax - 1; x++) {
+            off = ((s8)x + ((s8)y << 6)) * 2;
+            if (*(s16 *)(((u8 *)lbl_802CA518) + off + 0x818E) < 0) {
                 continue;
             }
-            if (map[ci + (s8)x + 0xE18E] != 0) {
+            if ((s8)((u8 *)lbl_802CA518)[((s8)y << 6) + (s8)x + 0xE18E] != 0) {
                 continue;
             }
             if (fn_800FE84C((s8)x, (s8)y) != 0) {
                 continue;
             }
             if (flag1 != 0) {
-                id = base[ci + (s8)x + 0xD];
+                id = base[((s8)y << 6) + (s8)x + 0xD];
                 if (id != 0) {
-                    if (id != 0) {
-                        unit = lbl_802B14E4 + (id - 1) * 0x280;
-                    } else {
-                        unit = NULL;
-                    }
+                    unit = Ai_ActionTileUnit(id);
                     if (fn_80015610(*(void **)((u8 *)self + 0x190), *(void **)((u8 *)unit + 0x190)) == 1) {
                         continue;
                     }
                 }
             }
             if (flag2 != 0) {
-                nei = lbl_802732A0;
-                count = 0;
-                while (*nei != 0x7FFF) {
-                    nx = (s16)x + nei[0];
-                    ny = (s16)y + nei[1];
-                    oob = 0;
-                    if (nx < (s8)base[8] || (s8)base[0xA] - 1 < nx || ny < (s8)base[9] || (s8)base[0xB] - 1 < ny) {
-                        oob = 1;
-                    }
-                    if (oob == 0) {
-                        id = base[((s8)ny << 6) + (s8)nx + 0xD];
-                        if (id != 0) {
-                            if (id != 0) {
-                                unit = lbl_802B14E4 + (id - 1) * 0x280;
-                            } else {
-                                unit = NULL;
-                            }
-                            if (fn_800FB5C8(unit) != 0) {
-                                count += 1;
-                            }
-                        }
-                    }
-                    nei += 2;
-                }
+                count = Ai_CountHostileNeighborsIn((AiActionMap *)lbl_802CA518, (s16)x, (s16)y, lbl_802732A0);
                 if (count != 0) {
                     continue;
                 }
@@ -31846,9 +31890,9 @@ s32 fn_80102ACC(void *arg0, s32 arg1, s32 arg2, s16 *arg3, s16 *arg4) {
             fn_8002F728(&lbl_802EF4E0);
             sp18[1] = (void *)mode;
             fn_8002C618(sp18, (s8)x, (s8)y);
-            if (lbl_802EF4E0 != 0) {
-                if (*(s16 *)(map + ((s8)x + ci) * 2 + 0x818E) < best) {
-                    best = *(s16 *)(map + ((s8)x + ci) * 2 + 0x818E);
+            if (lbl_802EF4E0[0] != 0) {
+                if (*(s16 *)(base + off + 0x818E) < best) {
+                    best = *(s16 *)(base + off + 0x818E);
                     sp20 = (s16)x;
                     bestY = (s16)y;
                 }

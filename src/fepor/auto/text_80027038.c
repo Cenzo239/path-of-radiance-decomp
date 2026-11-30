@@ -516,7 +516,6 @@ fn_801A4BE0(lbl_80330EAC); break;
 }
 }
 
-#pragma opt_propagation off
 s32 fn_800271C8(void *arg0, void *proc) {
     void *fn_8000CAA0(void *, void *);
     s32 fn_80105BC0(void*, u8);
@@ -905,6 +904,7 @@ s32 fn_800271C8(void *arg0, void *proc) {
     }
     return 0;
 }
+#pragma opt_propagation off
 #pragma opt_propagation reset
 void fn_80027F98(void *arg0, u8 arg1) {
     s8 fn_8003A398(void *);

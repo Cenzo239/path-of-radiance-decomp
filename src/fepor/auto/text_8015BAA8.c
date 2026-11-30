@@ -1743,7 +1743,6 @@ void fn_8015FC7C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
 #pragma optimization_level 3
 #pragma opt_common_subs off
 #pragma use_lmw_stmw on
-#pragma opt_common_subs on
 void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     void fn_800072B0(s32 *, s32 *, s32 *, s32 *);
     void fn_800075D8(void);
@@ -1958,6 +1957,7 @@ void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     }
     fn_80009E64(saved, sp38);
 }
+#pragma opt_common_subs on
 #pragma pop
 void fn_80160F00(s16 x, s16 y, u8 flag, s32 texFlags) {
     void fn_8006ECCC(s32, void *, s32);

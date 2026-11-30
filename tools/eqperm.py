@@ -41,6 +41,9 @@ BLIND = bool(os.environ.get("EQ_BLIND"))
 def find_def(text, fn):
     """(start, end) of fn's definition (from the start of its line to the closing brace)."""
     for m in re.finditer(r"^[^\n;{}#]*\b%s\s*\(" % re.escape(fn), text, re.M):
+        prefix = text[m.start():m.end()].rsplit(fn, 1)[0]
+        if re.search(r"[(=!<>&|]|\breturn\b", prefix):
+            continue  # a call inside an expression (`if (fn_X(...)`), not a definition
         i = text.find("{", m.end())
         semi = text.find(";", m.end())
         if i < 0:

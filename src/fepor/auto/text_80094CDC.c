@@ -142,8 +142,6 @@ s32 fn_80094ABC(void *arg0, void **arg1);
 
 
 s32 fn_80094C10(s32 unit, void *item);
-#pragma use_lmw_stmw off
-#pragma optimization_level 2
 void *fn_80094CDC(void *arg0, s32 arg1) {
     void **fn_80037BBC(void *, s32);
     u8 fn_800940B0(void *, void *);
@@ -294,6 +292,8 @@ void *fn_80094CDC(void *arg0, s32 arg1) {
         }
     }
 }
+#pragma use_lmw_stmw off
+#pragma optimization_level 2
 void *fn_80095070(void *arg0, s32 arg1);
 #pragma optimization_level 2
 void *fn_800951D0(void *arg0, s32 arg1);

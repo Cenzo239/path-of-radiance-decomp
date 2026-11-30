@@ -1258,7 +1258,6 @@ void fn_8026423C(s32 *a, s32 *b, f32 c0, f32 c1) {
 }
 #pragma optimization_level reset
 #pragma push
-#pragma use_lmw_stmw on
 void fn_802643C0(s32 *arg0, u8 *arg1, s32 arg2)
 {
     extern f32 lbl_8036C3E0;
@@ -1532,6 +1531,7 @@ void fn_802643C0(s32 *arg0, u8 *arg1, s32 arg2)
     dst[2].value = dstVal2;
     *(f32 *)(arg1 + arg2 * 4 + 0x190) = feedback;
 }
+#pragma use_lmw_stmw on
 #pragma pop
 
 
