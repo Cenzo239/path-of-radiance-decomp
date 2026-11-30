@@ -1,5 +1,8 @@
 # Fire Emblem: Path of Radiance decompilation
 
+[![Code](https://bytematch.dev/Cenzo239/path-of-radiance-decomp.svg?label=Code&measure=matched_code_percent)](https://bytematch.dev/Cenzo239/path-of-radiance-decomp)
+[![Functions](https://bytematch.dev/Cenzo239/path-of-radiance-decomp.svg?label=Functions&measure=matched_functions)](https://bytematch.dev/Cenzo239/path-of-radiance-decomp)
+
 A work-in-progress matching decompilation of *Fire Emblem: Path of Radiance* for the
 GameCube (US release, game ID `GFEE01`), built on
 [dtk-template](https://github.com/encounter/dtk-template) and
@@ -10,6 +13,9 @@ This is a working repository that runs alongside
 [persecom/fepor-decomp](https://github.com/persecom/fepor-decomp), the reference project for
 this game. Large parts of `src/fepor/` are ported from it, and `tools/export_fepor.py` exports
 matched functions back in its layout. The layout here differs from fepor-decomp on purpose.
+
+Progress is tracked on [ByteMatch](https://bytematch.dev/Cenzo239/path-of-radiance-decomp)
+(`tools/bytematch_upload.sh` uploads the objdiff report).
 
 ## No game data
 
