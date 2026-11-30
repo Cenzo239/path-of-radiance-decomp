@@ -669,6 +669,24 @@ void fn_8018EBC0(void *arg0, s32 arg1) {
 
 #pragma use_lmw_stmw on
 #pragma opt_strength_reduction off
+typedef struct ConvoyEntry {
+    void *ptr;
+    u8 unk4;
+    u8 flags;
+    u8 pad[2];
+} ConvoyEntry;
+/* Convoy items owned by target; the original's `bne +8; b` is this inline's `return 0`. */
+static inline s32 CountItems(void *target) {
+    extern ConvoyEntry lbl_803200AC[];
+    ConvoyEntry *e;
+    s32 i;
+    s32 count = 0;
+    if (target == NULL) return 0;
+    for (e = lbl_803200AC, i = 0; i < 200; i++, e++) {
+        if (e->ptr != NULL && (e->flags & 0x3F) == 0 && target == e->ptr) count++;
+    }
+    return count;
+}
 void fn_8018EC8C(void *arg0, s16 arg1, u8 arg2) {
     s32 fn_800102BC(s32, f32);
     void *fn_8000E0E4(void *);
@@ -680,25 +698,12 @@ void fn_8018EC8C(void *arg0, s16 arg1, u8 arg2) {
     void fn_80007884(void);
     extern u8 lbl_80279C40[];
     extern const f32 lbl_8036ADF0;
-    typedef struct Entry {
-        void *ptr;
-        u8 unk4;
-        u8 flags;
-        u8 pad[2];
-    } Entry;
-    extern Entry lbl_803200AC[];
     s32 spC;
     s32 sp8;
-    s32 dummy;
-    Entry *e;
-    s32 ctr;
     s32 count;
-    void *target;
     void *str;
-    void *p0;
     s16 y;
     s32 x;
-    s32 k;
 
     y = M2C_FIELD(arg0, s16 *, 0x44);
     x = (s16)((0x1C - fn_800102BC(-1, lbl_8036ADF0)) >> 1);
@@ -709,22 +714,7 @@ void fn_8018EC8C(void *arg0, s16 arg1, u8 arg2) {
         fn_80007898(6);
         spC = *fn_8018D900(2);
         fn_80007668(&spC);
-        target = M2C_FIELD(arg0, void **, 0x40);
-        count = 0;
-        if (target != NULL) {
-            e = lbl_803200AC;
-            dummy = count;
-            for (ctr = 0x28; ctr != 0; ctr--) {
-                for (k = 0; k < 5; k++) {
-                    p0 = e->ptr;
-                    if (p0 != NULL && (e->flags & 0x3F) == 0 && p0 == target) {
-                        count++;
-                    }
-                    e++;
-                }
-                dummy += 4;
-            }
-        }
+        count = CountItems(M2C_FIELD(arg0, void **, 0x40));
         fn_80006B18(y + 0xA4, x, 0, 0, count);
         fn_80007884();
     } else {

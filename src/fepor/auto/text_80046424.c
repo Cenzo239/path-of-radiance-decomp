@@ -514,215 +514,103 @@ void *fn_80046360(void *arg0, s32 arg1, s32 arg2, u32 arg3, u32 arg4, s32 arg5);
 s32 fn_80046400(void *arg0, void *arg1, void *arg2);
 
 
-s32 fn_80046424(void *arg0, void *arg1, void **arg2, s32 arg3) {
-    void *fn_8004721C(void *, s32, s32, u32, s32);
-    void *fn_80049E1C(void *);
+/* Flood fill over the map regions. The original is this function with one level of its own
+   recursion inlined (Region_Visit) and the region search fn_8004721C inlined (Region_Find):
+   the `bne +8; b next` pairs are Region_Visit's early `return count`. */
+static inline u8 Region_Contains(u8 *entry, s32 x, s32 y) {
+    if (x >= *(s8 *)(entry + 0x4) && x <= *(s8 *)(entry + 0x6) &&
+        y >= *(s8 *)(entry + 0x5) && y <= *(s8 *)(entry + 0x7)) {
+        return 1;
+    }
+    return 0;
+}
+static inline s32 Region_Find(void *arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4) {
+    u8 *entry;
+    s32 base;
+    s32 i;
+    for (i = *(s16 *)((u8 *)arg0 + 0x6) - 1; i >= 0; i--) {
+        base = *(s32 *)((u8 *)arg0 + 0x14);
+        entry = (u8 *)base + i * 0xB4;
+        {
+            s32 flags = *(s32 *)((u8 *)*(s32 *)(entry + 0x10) + 0xBC);
+            if (!(flags & arg4)) {
+                if (arg3 == 0 || arg3 == (u32)(arg3 & flags)) {
+                    if (Region_Contains(entry, arg1, arg2)) {
+                        return base + i * 0xB4;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
+s32 fn_80046424(void *arg0, void *arg1, void **arg2, s32 arg3);
+s32 fn_8004721C(void *arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4);
+s32 fn_80049E1C(void *arg0);
+
+static inline s32 Region_Visit(void *map, s8 *r, void **list, s32 count) {
     void **p;
     s32 n;
-    s32 i;
     u32 mask;
-    u32 flags;
-    void *found;
-    u8 *entry;
-    u8 *base;
-    u32 nmask;
-    u8 ok;
-    s32 count;
-    s32 mid;
-    s32 edge;
+    s32 x;
+    s32 y;
 
-    if (arg1 == NULL) {
+    if (r == NULL) {
+        return count;
+    }
+    for (p = list, n = count; n > 0; n--, p++) {
+        if (*p == r) {
+            return count;
+        }
+    }
+    list[count++] = r;
+    mask = *(u32 *)((u8 *)fn_80049E1C(r) + 0xBC) | 0x200000;
+    x = r[4] - 1;
+    y = (r[5] + r[7]) / 2;
+    count = fn_80046424(map, (void *)fn_8004721C(map, x, y, mask, 0x10), list, count);
+    x = r[6] + 1;
+    y = (r[5] + r[7]) / 2;
+    count = fn_80046424(map, (void *)fn_8004721C(map, x, y, mask, 0x10), list, count);
+    x = (r[4] + r[6]) / 2;
+    y = r[5] - 1;
+    count = fn_80046424(map, (void *)fn_8004721C(map, x, y, mask, 0x10), list, count);
+    x = (r[4] + r[6]) / 2;
+    y = r[7] + 1;
+    count = fn_80046424(map, (void *)fn_8004721C(map, x, y, mask, 0x10), list, count);
+    return count;
+}
+
+s32 fn_80046424(void *arg0, void *arg1, void **arg2, s32 arg3) {
+    void **p;
+    s32 n;
+    u32 mask;
+    s32 x;
+    s32 y;
+    s8 *r = arg1;
+
+    if (r == NULL) {
         return arg3;
     }
-    p = arg2;
-    n = arg3;
-    for (; n > 0; n--, p++) {
-        if (*p == arg1) {
+    for (p = arg2, n = arg3; n > 0; n--, p++) {
+        if (*p == r) {
             return arg3;
         }
     }
-    arg2[arg3] = arg1;
-    mask = *(u32 *)((u8 *)*(void **)((u8 *)arg1 + 0x10) + 0xBC) | 0x200000;
-    count = arg3 + 1;
-
-    /* left */
-    mid = ((s8)*(u8 *)((u8 *)arg1 + 5) + (s8)*(u8 *)((u8 *)arg1 + 7)) / 2;
-    edge = (s8)*(u8 *)((u8 *)arg1 + 4) - 1;
-    found = NULL;
-    for (i = *(s16 *)((u8 *)arg0 + 6) - 1; i >= 0; i--) {
-        base = *(u8 **)((u8 *)arg0 + 0x14);
-        entry = base + i * 0xB4;
-        flags = *(u32 *)((u8 *)*(void **)(entry + 0x10) + 0xBC);
-        if (!(flags & 0x10)) {
-            if (mask == 0 || mask == (mask & flags)) {
-                if (edge >= (s8)*(u8 *)(entry + 4) && edge <= (s8)*(u8 *)(entry + 6) &&
-                    mid >= (s8)*(u8 *)(entry + 5) && mid <= (s8)*(u8 *)(entry + 7)) {
-                    ok = 1;
-                } else {
-                    ok = 0;
-                }
-                if (ok != 0) {
-                    found = base + i * 0xB4;
-                    break;
-                }
-            }
-        }
-    }
-    if (found != NULL) {
-        p = arg2;
-        n = count;
-        for (; n > 0; n--, p++) {
-            if (*p == found) {
-                goto right;
-            }
-        }
-        arg2[count] = found;
-        n = count + 1;
-        nmask = *(u32 *)((u8 *)fn_80049E1C(found) + 0xBC) | 0x200000;
-        mid = ((s8)*(u8 *)((u8 *)found + 5) + (s8)*(u8 *)((u8 *)found + 7)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, (s8)*(u8 *)((u8 *)found + 4) - 1, mid, nmask, 0x10), arg2, n);
-        mid = ((s8)*(u8 *)((u8 *)found + 5) + (s8)*(u8 *)((u8 *)found + 7)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, (s8)*(u8 *)((u8 *)found + 6) + 1, mid, nmask, 0x10), arg2, count);
-        mid = ((s8)*(u8 *)((u8 *)found + 4) + (s8)*(u8 *)((u8 *)found + 6)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, mid, (s8)*(u8 *)((u8 *)found + 5) - 1, nmask, 0x10), arg2, count);
-        mid = ((s8)*(u8 *)((u8 *)found + 4) + (s8)*(u8 *)((u8 *)found + 6)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, mid, (s8)*(u8 *)((u8 *)found + 7) + 1, nmask, 0x10), arg2, count);
-    } else {
-        goto right;
-    }
-right:
-    mid = ((s8)*(u8 *)((u8 *)arg1 + 5) + (s8)*(u8 *)((u8 *)arg1 + 7)) / 2;
-    edge = (s8)*(u8 *)((u8 *)arg1 + 6) + 1;
-    found = NULL;
-    for (i = *(s16 *)((u8 *)arg0 + 6) - 1; i >= 0; i--) {
-        base = *(u8 **)((u8 *)arg0 + 0x14);
-        entry = base + i * 0xB4;
-        flags = *(u32 *)((u8 *)*(void **)(entry + 0x10) + 0xBC);
-        if (!(flags & 0x10)) {
-            if (mask == 0 || mask == (mask & flags)) {
-                if (edge >= (s8)*(u8 *)(entry + 4) && edge <= (s8)*(u8 *)(entry + 6) &&
-                    mid >= (s8)*(u8 *)(entry + 5) && mid <= (s8)*(u8 *)(entry + 7)) {
-                    ok = 1;
-                } else {
-                    ok = 0;
-                }
-                if (ok != 0) {
-                    found = base + i * 0xB4;
-                    break;
-                }
-            }
-        }
-    }
-    if (found != NULL) {
-        p = arg2;
-        n = count;
-        for (; n > 0; n--, p++) {
-            if (*p == found) {
-                goto up;
-            }
-        }
-        arg2[count] = found;
-        n = count + 1;
-        nmask = *(u32 *)((u8 *)fn_80049E1C(found) + 0xBC) | 0x200000;
-        mid = ((s8)*(u8 *)((u8 *)found + 5) + (s8)*(u8 *)((u8 *)found + 7)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, (s8)*(u8 *)((u8 *)found + 4) - 1, mid, nmask, 0x10), arg2, n);
-        mid = ((s8)*(u8 *)((u8 *)found + 5) + (s8)*(u8 *)((u8 *)found + 7)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, (s8)*(u8 *)((u8 *)found + 6) + 1, mid, nmask, 0x10), arg2, count);
-        mid = ((s8)*(u8 *)((u8 *)found + 4) + (s8)*(u8 *)((u8 *)found + 6)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, mid, (s8)*(u8 *)((u8 *)found + 5) - 1, nmask, 0x10), arg2, count);
-        mid = ((s8)*(u8 *)((u8 *)found + 4) + (s8)*(u8 *)((u8 *)found + 6)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, mid, (s8)*(u8 *)((u8 *)found + 7) + 1, nmask, 0x10), arg2, count);
-    } else {
-        goto up;
-    }
-up:
-    mid = ((s8)*(u8 *)((u8 *)arg1 + 4) + (s8)*(u8 *)((u8 *)arg1 + 6)) / 2;
-    edge = (s8)*(u8 *)((u8 *)arg1 + 5) - 1;
-    found = NULL;
-    for (i = *(s16 *)((u8 *)arg0 + 6) - 1; i >= 0; i--) {
-        base = *(u8 **)((u8 *)arg0 + 0x14);
-        entry = base + i * 0xB4;
-        flags = *(u32 *)((u8 *)*(void **)(entry + 0x10) + 0xBC);
-        if (!(flags & 0x10)) {
-            if (mask == 0 || mask == (mask & flags)) {
-                if (mid >= (s8)*(u8 *)(entry + 4) && mid <= (s8)*(u8 *)(entry + 6) &&
-                    edge >= (s8)*(u8 *)(entry + 5) && edge <= (s8)*(u8 *)(entry + 7)) {
-                    ok = 1;
-                } else {
-                    ok = 0;
-                }
-                if (ok != 0) {
-                    found = base + i * 0xB4;
-                    break;
-                }
-            }
-        }
-    }
-    if (found != NULL) {
-        p = arg2;
-        n = count;
-        for (; n > 0; n--, p++) {
-            if (*p == found) {
-                goto down;
-            }
-        }
-        arg2[count] = found;
-        n = count + 1;
-        nmask = *(u32 *)((u8 *)fn_80049E1C(found) + 0xBC) | 0x200000;
-        mid = ((s8)*(u8 *)((u8 *)found + 5) + (s8)*(u8 *)((u8 *)found + 7)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, (s8)*(u8 *)((u8 *)found + 4) - 1, mid, nmask, 0x10), arg2, n);
-        mid = ((s8)*(u8 *)((u8 *)found + 5) + (s8)*(u8 *)((u8 *)found + 7)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, (s8)*(u8 *)((u8 *)found + 6) + 1, mid, nmask, 0x10), arg2, count);
-        mid = ((s8)*(u8 *)((u8 *)found + 4) + (s8)*(u8 *)((u8 *)found + 6)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, mid, (s8)*(u8 *)((u8 *)found + 5) - 1, nmask, 0x10), arg2, count);
-        mid = ((s8)*(u8 *)((u8 *)found + 4) + (s8)*(u8 *)((u8 *)found + 6)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, mid, (s8)*(u8 *)((u8 *)found + 7) + 1, nmask, 0x10), arg2, count);
-    } else {
-        goto down;
-    }
-down:
-    mid = ((s8)*(u8 *)((u8 *)arg1 + 4) + (s8)*(u8 *)((u8 *)arg1 + 6)) / 2;
-    edge = (s8)*(u8 *)((u8 *)arg1 + 7) + 1;
-    found = NULL;
-    for (i = *(s16 *)((u8 *)arg0 + 6) - 1; i >= 0; i--) {
-        base = *(u8 **)((u8 *)arg0 + 0x14);
-        entry = base + i * 0xB4;
-        flags = *(u32 *)((u8 *)*(void **)(entry + 0x10) + 0xBC);
-        if (!(flags & 0x10)) {
-            if (mask == 0 || mask == (mask & flags)) {
-                if (mid >= (s8)*(u8 *)(entry + 4) && mid <= (s8)*(u8 *)(entry + 6) &&
-                    edge >= (s8)*(u8 *)(entry + 5) && edge <= (s8)*(u8 *)(entry + 7)) {
-                    ok = 1;
-                } else {
-                    ok = 0;
-                }
-                if (ok != 0) {
-                    found = base + i * 0xB4;
-                    break;
-                }
-            }
-        }
-    }
-    if (found != NULL) {
-        p = arg2;
-        n = count;
-        for (; n > 0; n--, p++) {
-            if (*p == found) {
-                goto done;
-            }
-        }
-        arg2[count] = found;
-        n = count + 1;
-        nmask = *(u32 *)((u8 *)fn_80049E1C(found) + 0xBC) | 0x200000;
-        count = fn_80046424(arg0, fn_8004721C(arg0, (s8)*(u8 *)((u8 *)found + 4) - 1, ((s8)*(u8 *)((u8 *)found + 5) + (s8)*(u8 *)((u8 *)found + 7)) / 2, nmask, 0x10), arg2, n);
-        count = fn_80046424(arg0, fn_8004721C(arg0, (s8)*(u8 *)((u8 *)found + 6) + 1, ((s8)*(u8 *)((u8 *)found + 5) + (s8)*(u8 *)((u8 *)found + 7)) / 2, nmask, 0x10), arg2, count);
-        count = fn_80046424(arg0, fn_8004721C(arg0, ((s8)*(u8 *)((u8 *)found + 4) + (s8)*(u8 *)((u8 *)found + 6)) / 2, (s8)*(u8 *)((u8 *)found + 5) - 1, nmask, 0x10), arg2, count);
-        count = fn_80046424(arg0, fn_8004721C(arg0, ((s8)*(u8 *)((u8 *)found + 4) + (s8)*(u8 *)((u8 *)found + 6)) / 2, (s8)*(u8 *)((u8 *)found + 7) + 1, nmask, 0x10), arg2, count);
-    } else {
-        goto done;
-    }
-done:
-    return count;
+    arg2[arg3++] = r;
+    mask = *(u32 *)((u8 *)*(void **)(r + 0x10) + 0xBC) | 0x200000;
+    x = r[4] - 1;
+    y = (r[5] + r[7]) / 2;
+    arg3 = Region_Visit(arg0, (s8 *)Region_Find(arg0, x, y, mask, 0x10), arg2, arg3);
+    x = r[6] + 1;
+    y = (r[5] + r[7]) / 2;
+    arg3 = Region_Visit(arg0, (s8 *)Region_Find(arg0, x, y, mask, 0x10), arg2, arg3);
+    x = (r[4] + r[6]) / 2;
+    y = r[5] - 1;
+    arg3 = Region_Visit(arg0, (s8 *)Region_Find(arg0, x, y, mask, 0x10), arg2, arg3);
+    x = (r[4] + r[6]) / 2;
+    y = r[7] + 1;
+    arg3 = Region_Visit(arg0, (s8 *)Region_Find(arg0, x, y, mask, 0x10), arg2, arg3);
+    return arg3;
 }
 
 void *fn_80046EB8(void *arg0,void *arg1);

@@ -129,6 +129,38 @@ void fn_8012DED8(void *arg0);
 
 void fn_8012DF40(void *arg0);
 #pragma use_lmw_stmw on
+void *fn_80061870(void);
+s32 fn_800639B4(void *);
+char *fn_800506E0(void *, s32);
+void fn_8006140C(void *);
+static inline void SlotInit(u8 *slot, void *node) {
+    void *tmp;
+    *(void **)slot = node;
+    tmp = *(void **)(slot + 4) = fn_80061870();
+    *(void **)((u8 *)tmp + 4) = (u8 *)node + 0x1C;
+    *(s32 *)((u8 *)tmp + 0x44) = fn_800639B4(fn_800506E0(node, 0));
+    *(u32 *)tmp = *(u32 *)tmp | 0x50028400;
+    fn_8006140C(tmp);
+}
+typedef struct SelSlot { void *node; u8 pad[0x20]; } SelSlot;
+/* Index of the selected unit's row, -1 if none (the `bne +8; b` in the original is the
+   inline's `return i`). */
+static inline s32 FindSel(u8 *self, void *find) {
+    s32 i;
+    if (find == NULL) return -1;
+    for (i = 0; i < self[0x61]; i++) {
+        if ((*(SelSlot **)(self + 0x3C))[i].node == find) return i;
+    }
+    return -1;
+}
+typedef struct { s16 a; s16 b; } S16PairT;
+/* Rect from two corner pairs passed by address (the original keeps sp8.b = y on the stack). */
+static inline void SetRect(u8 *r, void *p0, void *p1) {
+    *(s16 *)(r + 0) = ((S16PairT *)p0)->a;
+    *(s16 *)(r + 2) = ((S16PairT *)p0)->b;
+    *(s16 *)(r + 4) = ((S16PairT *)p1)->a;
+    *(s16 *)(r + 6) = ((S16PairT *)p1)->b;
+}
 void fn_8012DFA8(u8 *self) {
     typedef struct { s16 a; s16 b; } S16Pair;
     void fn_8000C070(void*, u32);
@@ -187,10 +219,8 @@ void fn_8012DFA8(u8 *self) {
     void *tmp;
     void *entry;
     void *next;
-    void *find;
     void *item;
     s32 i;
-    s32 off;
     s32 mask;
     s32 flags;
     s32 sel;
@@ -269,13 +299,7 @@ void fn_8012DFA8(u8 *self) {
         while (node != NULL) {
             next = *(void **)((u8 *)node + 0x184);
             if (!(*(s32 *)((u8 *)node + 0x1A0) & mask)) {
-                *(void **)slot = node;
-                *(void **)(slot + 4) = fn_80061870();
-                tmp = *(void **)(slot + 4);
-                *(void **)((u8 *)tmp + 4) = (u8 *)node + 0x1C;
-                *(s32 *)((u8 *)tmp + 0x44) = fn_800639B4(fn_800506E0(node, 0));
-                *(u32 *)tmp = *(u32 *)tmp | 0x50028400;
-                fn_8006140C(tmp);
+                SlotInit(slot, node);
                 slot += 0x24;
             }
             node = next;
@@ -284,13 +308,7 @@ void fn_8012DFA8(u8 *self) {
         while (node != NULL) {
             next = *(void **)((u8 *)node + 0x184);
             if (*(s32 *)((u8 *)node + 0x1A0) & mask) {
-                *(void **)slot = node;
-                *(void **)(slot + 4) = fn_80061870();
-                tmp = *(void **)(slot + 4);
-                *(void **)((u8 *)tmp + 4) = (u8 *)node + 0x1C;
-                *(s32 *)((u8 *)tmp + 0x44) = fn_800639B4(fn_800506E0(node, 0));
-                *(u32 *)tmp = *(u32 *)tmp | 0x50028400;
-                fn_8006140C(tmp);
+                SlotInit(slot, node);
                 slot += 0x24;
             }
             node = next;
@@ -301,13 +319,7 @@ void fn_8012DFA8(u8 *self) {
         while (node != NULL) {
             next = *(void **)((u8 *)node + 0x184);
             if (*(s32 *)((u8 *)node + 0x1A0) & 0x400000) {
-                *(void **)slot = node;
-                *(void **)(slot + 4) = fn_80061870();
-                tmp = *(void **)(slot + 4);
-                *(void **)((u8 *)tmp + 4) = (u8 *)node + 0x1C;
-                *(s32 *)((u8 *)tmp + 0x44) = fn_800639B4(fn_800506E0(node, 0));
-                *(u32 *)tmp = *(u32 *)tmp | 0x50028400;
-                fn_8006140C(tmp);
+                SlotInit(slot, node);
                 slot += 0x24;
             }
             node = next;
@@ -316,13 +328,7 @@ void fn_8012DFA8(u8 *self) {
         while (node != NULL) {
             next = *(void **)((u8 *)node + 0x184);
             if (!(*(s32 *)((u8 *)node + 0x1A0) & 0x400000)) {
-                *(void **)slot = node;
-                *(void **)(slot + 4) = fn_80061870();
-                tmp = *(void **)(slot + 4);
-                *(void **)((u8 *)tmp + 4) = (u8 *)node + 0x1C;
-                *(s32 *)((u8 *)tmp + 0x44) = fn_800639B4(fn_800506E0(node, 0));
-                *(u32 *)tmp = *(u32 *)tmp | 0x50028400;
-                fn_8006140C(tmp);
+                SlotInit(slot, node);
                 slot += 0x24;
             }
             node = next;
@@ -332,26 +338,14 @@ void fn_8012DFA8(u8 *self) {
         node = *(void **)lbl_802CA264;
         while (node != NULL) {
             next = *(void **)((u8 *)node + 0x184);
-            *(void **)slot = node;
-            *(void **)(slot + 4) = fn_80061870();
-            tmp = *(void **)(slot + 4);
-            *(void **)((u8 *)tmp + 4) = (u8 *)node + 0x1C;
-            *(s32 *)((u8 *)tmp + 0x44) = fn_800639B4(fn_800506E0(node, 0));
-            *(u32 *)tmp = *(u32 *)tmp | 0x50028400;
-            fn_8006140C(tmp);
+            SlotInit(slot, node);
             slot += 0x24;
             node = next;
         }
         node = *(void **)(lbl_802CA264 + 0x3C);
         while (node != NULL) {
             next = *(void **)((u8 *)node + 0x184);
-            *(void **)slot = node;
-            *(void **)(slot + 4) = fn_80061870();
-            tmp = *(void **)(slot + 4);
-            *(void **)((u8 *)tmp + 4) = (u8 *)node + 0x1C;
-            *(s32 *)((u8 *)tmp + 0x44) = fn_800639B4(fn_800506E0(node, 0));
-            *(u32 *)tmp = *(u32 *)tmp | 0x50028400;
-            fn_8006140C(tmp);
+            SlotInit(slot, node);
             slot += 0x24;
             node = next;
         }
@@ -362,13 +356,7 @@ void fn_8012DFA8(u8 *self) {
             flags = *(s32 *)((u8 *)node + 0x1A0);
             next = *(void **)((u8 *)node + 0x184);
             if (!(flags & 8) && !(flags & 0x10)) {
-                *(void **)slot = node;
-                *(void **)(slot + 4) = fn_80061870();
-                tmp = *(void **)(slot + 4);
-                *(void **)((u8 *)tmp + 4) = (u8 *)node + 0x1C;
-                *(s32 *)((u8 *)tmp + 0x44) = fn_800639B4(fn_800506E0(node, 0));
-                *(u32 *)tmp = *(u32 *)tmp | 0x50028400;
-                fn_8006140C(tmp);
+                SlotInit(slot, node);
                 slot += 0x24;
             }
             node = next;
@@ -631,28 +619,7 @@ void fn_8012DFA8(u8 *self) {
     if ((s32)mode >= 3 || (s32)mode < 1) {
         fn_801305F8(self);
     }
-    find = *(void **)(lbl_80330708 + 0xB0);
-    if (find == NULL) {
-        sel = -1;
-    } else {
-        u8 *base;
-        sel = 0;
-        off = sel;
-        base = *(u8 **)(self + 0x3C);
-        i = self[0x61];
-        if (i > 0) {
-            do {
-                if (*(void **)(base + off) != find) {
-                    off += 0x24;
-                    sel += 1;
-                } else {
-                    goto found_sel;
-                }
-            } while (--i != 0);
-        }
-        sel = -1;
-    found_sel:;
-    }
+    sel = FindSel(self, *(void **)(lbl_80330708 + 0xB0));
     if (sel >= 0) {
         self[0x62] = (u8)sel;
         if ((sel - (*(s16 *)(self + 0x6A) / 32)) >= 8) {
@@ -666,11 +633,8 @@ void fn_8012DFA8(u8 *self) {
     sp8 = lbl_8036A4E0;
     spC = lbl_8036A4E4;
     y = (s16)((((s8)self[0x62] << 5) + 0x60) - *(s16 *)(self + 0x6A));
-    *(s16 *)(self + 0x58) = sp8.a;
-    *(s16 *)(self + 0x5A) = y;
-    *(s16 *)(self + 0x5C) = spC.a;
     sp8.b = y;
-    *(s16 *)(self + 0x5E) = y;
+    SetRect(self + 0x58, &sp8, &spC);
 
     tmp = fn_800C42D8(0x58);
     if (tmp != NULL) {

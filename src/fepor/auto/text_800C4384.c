@@ -400,33 +400,43 @@ return -1;
 #pragma global_optimizer off
 s32 fn_800C4304(void *arg0);
 #pragma global_optimizer off
+void ConsolePrintf(const char *,...);
+extern char lbl_802700D8[];
+/* The heap table is walked through an inline's pointer parameter (the global walked directly
+   gives `addi r0; mr r29, r0`). */
+static inline void Heap_DumpOne(s32 i, HeapC55 **slot) {
+    HeapC55 *h = *slot;
+    u32 ext;
+    if(h){ext=h->extent;
+    ConsolePrintf(lbl_802700D8+0x18);ConsolePrintf(lbl_802700D8+0xa2);
+    ConsolePrintf(lbl_802700D8+0xd4,i,h,(u8*)h+ext,ext,(u8*)*slot+4);
+    }
+}
+static inline void Heap_DumpTable(HeapC55 **table) {
+    s32 i;
+    for (i=0; i<16; i++, table++) Heap_DumpOne(i, table);
+}
+extern u32 *lbl_80367860;
+/* Arena size in MB (48 on a development unit). */
+static inline s32 MemMB(void) { s32 mb=24; if((u32)lbl_80367860>0x81800000U)mb=48; return mb; }
 void fn_800C4384(void) {
 void ConsolePrintf(const char *,...);
 extern char lbl_802700D8[];
 extern HeapC55 *lbl_80320B88[];
 extern u32 *lbl_80367860, *lbl_80367868;
 extern u32 lbl_80367864, lbl_8036786C;
-s32 mb, i;
-u32 n, ext;
-HeapC55 **table, *h;
-u8 *lo, *hi;
-mb=24; if((u32)lbl_80367860>0x81800000U)mb=48;
+s32 mb;
+u32 n;
+u8 *lo;
+u8 *hi;
+mb=MemMB();
 ConsolePrintf(lbl_802700D8+0x18);
 n=mb<<20; ConsolePrintf(lbl_802700D8+0x1a,0x80000000U,n+0x80000000U,n);
 hi=(u8*)lbl_80367864;lo=(u8*)lbl_80367860;ConsolePrintf(lbl_802700D8+0x46,lo,hi,hi-lo);
 if(lbl_80367868)lo=(u8*)lbl_80367868+((HeapC55*)lbl_80367868)->extent;else lo=(u8*)lbl_80367860;
 if(lbl_8036786C)hi=(u8*)lbl_8036786C;else hi=(u8*)lbl_80367864;
 ConsolePrintf(lbl_802700D8+0x7a,lo,hi,hi-lo);
-i=0;
-table=lbl_80320B88;
-do {
-h=*table;
-if(h){ext=h->extent;
-ConsolePrintf(lbl_802700D8+0x18);ConsolePrintf(lbl_802700D8+0xa2);
-ConsolePrintf(lbl_802700D8+0xd4,i,h,(u8*)h+ext,ext,(u8*)*table+4);
-}
-++i; ++table;
-} while(i<16);
+Heap_DumpTable(lbl_80320B88);
 }
 #pragma global_optimizer on
 s32 fn_800C44F4(s32 arg0);

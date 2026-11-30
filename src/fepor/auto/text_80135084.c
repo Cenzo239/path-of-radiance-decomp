@@ -528,27 +528,20 @@ extern "C" void fn_80135084(void *arg0, s32 arg1) {
         buf[2] = 0;
         buf[1] = 0;
         while (done == 0) {
-            ch = (s8)*p;
-            if (ch == 0xA) {
-                goto newline;
+            switch ((s8)*p) {
+            case '\n':
+            case 0:
+                fn_800C9874(buf, 1, 0);
+                done = 1;
+                break;
+            default:
+                end = fn_80104970(p);
+                while (p != end) {
+                    fn_800C9874(buf, 1, (s8)*p);
+                    p += 1;
+                }
+                break;
             }
-            if (ch >= 0xA) {
-                goto copy_run;
-            }
-            if (ch == 0) {
-                goto newline;
-            }
-            goto copy_run;
-        newline:
-            fn_800C9874(buf, 1, 0);
-            done = 1;
-            continue;
-        copy_run:
-            end = fn_80104970(p);
-            do {
-                fn_800C9874(buf, 1, (s8)*p);
-                p += 1;
-            } while (p != end);
         }
         fn_8001019C(ax, ay, 1, str + 0x1D, fn_800C93EC(buf));
         ch = *p;

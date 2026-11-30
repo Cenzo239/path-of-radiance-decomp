@@ -2051,3 +2051,55 @@ waiting".
   r0; lwz 0x98(r3)` (every spelling gives `addi; lwzx`).
 - Accepted score drops: fn_80261014 97.77 -> 85.17 (sched), fn_8018EBC0 88.43 -> 86.35 (bug
   fix).
+
+## Port-prep round 15 (drafts)
+
+Numbers (this branch): exact 8,221 -> 8,222, equiv 484 -> 490, draft 545 -> 538. Exact:
+fn_800F2ED8. Equivalent: fn_801743B4, fn_801752EC, fn_80046424, fn_800C4384 (regs),
+fn_80135084, fn_8012DFA8 (sched). Closer: fn_8018EC8C 94.1 -> 97.4. No unit became fully
+matched (the units of fn_801743B4, fn_801752EC, fn_80046424, fn_80135084 and fn_8012DFA8 are
+now blocked only by an equivalent). Bug fixed: fn_8012DFA8 stored the computed y into
+self+0x5E; the original stores the second corner's y (spC.b). No accepted score drops.
+
+- **Round 14's inline lesson, more cases.** Scanning the drafts for `bne +8; b join` where the
+  original has more of them than our build (compare the counts in the build objects, not only
+  in the original) found:
+  - fn_801743B4 / fn_801752EC (unit item transfer lists): `CanTransfer(unit, item)` returns 0
+    after the 64-bit flag test (the zero high word is the result register, so no `li 0`);
+    AddUnitItems1/2 (two 4-slot loops, each its own inline: one shared loop counter gave
+    other registers) and AddArmyB (unit list walk). fn_801752EC's draft had a `u64 zero`
+    variable for the same effect.
+  - fn_80046424 (region flood fill): the original is the function with **one level of its
+    own recursion inlined** and the region search fn_8004721C inlined (as Region_Find, with
+    a Region_Contains inline for the bounds test). The 8 `bne +8; b next` pairs are the inner
+    copy's early `return count`. x/y computed into locals before each search call.
+  - fn_8012DFA8: FindSel (index of the selected row or -1), SlotInit, and a SetRect inline that
+    takes the two corner pairs by address (the original keeps the dead `sp8.b = y` store on
+    the stack because the address is taken).
+  - fn_8018EC8C: CountItems(target), 200 entries; the draft had hand-unrolled 40x5 loops with a
+    dead counter.
+  - fn_80135084: not an inline: `switch ((s8)*p) { case '\n': case 0: ...; default: ... }`
+    gives `beq; bge; cmpwi 0; beq; b`, and `while (p != end)` instead of the draft's do-while.
+- **`addi r0, rX, lbl@l; mr rY, r0` for a global array walked by a pointer** (open since round
+  13 as "the address built in r0/r3 and copied"): pass the array to an inline that walks its
+  pointer parameter. fn_800F2ED8 (InitSlots) became exact; fn_800C4384 (Heap_DumpOne over the
+  heap table, plus MemMB() for the 24/48 MB constant, which moved `li r31, 0x18` to the
+  original's place) and the convoy loop of fn_801743B4 (AddConvoy) too. Scan: our build has
+  `addi r0, ..., X@l` followed by `mr rY, r0` where the original has `addi rY, ..., X@l`;
+  ~40 drafts have it (fn_80007B04, fn_8000E7FC, fn_8002DA30, fn_800A70DC, fn_800A8524,
+  fn_800AB75C/fn_800ABA3C/fn_800ACBD8, fn_800DDE28, fn_800F18A4, fn_800FFEFC, fn_8010C674,
+  fn_8010CACC, fn_8010D384, fn_801CA814, fn_801E4D54, fn_801EC7B8, fn_801FBC84, ...). Tried
+  without success: fn_8010F3F4 (whole body as an inline with the direction table parameter:
+  all registers move), fn_8000D048 (the inline is not expanded under the carve's
+  `#pragma inline_depth(0)`; with inline_depth(4) it is, but scores worse), fn_8024FCA8,
+  fn_800F18A4, fn_800C47E8 (Heap_FindKey copies: parameter copy, index form).
+- Tried without success: fn_801EC7B8 (AramSweep inline for the second table loop: worse),
+  fn_80054C14 (`a = b = NULL` gives `li` twice, the original copies the zero; inline pickers
+  for the camera target are worse), fn_8010BEB8 (ItemPriority / BetterItem inlines reproduce
+  the `bgt +8; b` but use one more saved register: register-blind 35 -> 25 rows, raw score
+  worse, not applied), fn_80183974 / fn_80184F20 / fn_80185830 (`addi r3, r31, 0x0`: the
+  callee names are string objects addressed from one base, needs the data in the unit),
+  fn_8002F0D0, fn_8005EC18 (tree walks with several `bne +8; b`, not rewritten).
+- Tooling used: a small template grid (`@@a|b@@` alternatives and `@@P:x~~y@@` permutations of
+  declaration lines, every combination compiled and scored with eqperm) did most of the
+  register work: declaration orders inside inlines, parameter forms, loop headers.

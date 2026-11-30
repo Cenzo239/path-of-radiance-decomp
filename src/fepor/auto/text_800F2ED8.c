@@ -2886,6 +2886,31 @@ void fn_800F2E70(void);
 #pragma push
 #pragma global_optimizer off
 #pragma opt_common_subs off
+extern u8 lbl_80272D08[];
+void fn_80061824(void *);
+s32 fn_80065EE8(void *);
+s32 fn_8006CE14(void *);
+s32 fn_800639B4(void *);
+s32 fn_8006D948(void *);
+void fn_8006140C(void *);
+/* The slot array is walked through the inline's parameter: walking the global directly builds
+   its address in r0 and copies it (`addi r0; mr r29, r0`). */
+static inline void InitSlots(u8 *p) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        fn_80061824(p + 8);
+        *(s32 *)(p + 0x48) = fn_80065EE8(lbl_80272D08 + 0x73);
+        *(s32 *)(p + 0x50) = fn_8006CE14(lbl_80272D08 + 0x7e);
+        *(s32 *)(p + 0x4c) = fn_800639B4(lbl_80272D08 + 0x8a);
+        *(s32 *)(p + 0x54) = fn_8006D948(lbl_80272D08 + 0x96);
+        fn_8006140C(p + 8);
+        fn_80061824(p + 0x328);
+        *(void **)(p + 0x32c) = p + 8;
+        fn_8006140C(p + 0x328);
+        p += 0xa0;
+    }
+
+}
 void fn_800F2ED8(void) {
     extern u8 lbl_80272D08[];
     extern s8 lbl_8032AC58[];
@@ -2916,18 +2941,7 @@ void fn_800F2ED8(void) {
     *(s32 *)((u8 *)lbl_8032AC58 + 0x2cc) = fn_800639B4(lbl_80272D08 + 0x67);
     fn_8006140C(p);
 
-    for (p = (u8 *)lbl_8032AC58, i = 0; i < 4; i++) {
-        fn_80061824(p + 8);
-        *(s32 *)(p + 0x48) = fn_80065EE8(lbl_80272D08 + 0x73);
-        *(s32 *)(p + 0x50) = fn_8006CE14(lbl_80272D08 + 0x7e);
-        *(s32 *)(p + 0x4c) = fn_800639B4(lbl_80272D08 + 0x8a);
-        *(s32 *)(p + 0x54) = fn_8006D948(lbl_80272D08 + 0x96);
-        fn_8006140C(p + 8);
-        fn_80061824(p + 0x328);
-        *(void **)(p + 0x32c) = p + 8;
-        fn_8006140C(p + 0x328);
-        p += 0xa0;
-    }
+    InitSlots((u8 *)lbl_8032AC58);
 
     *(f32 *)((u8 *)lbl_8032AC58 + 0x5e4) = lbl_8036A028;
     *(f32 *)((u8 *)lbl_8032AC58 + 0x5e0) = lbl_8036A028;

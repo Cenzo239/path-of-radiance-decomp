@@ -992,6 +992,58 @@ extern "C" void fn_80174E4C(void *arg0);
 #pragma cplusplus on
 extern "C" void fn_80175124(void *arg0);
 
+extern "C" u8 fn_80105BC0(void *, u8);
+extern "C" u32 *fn_8001CB64(u32);
+extern "C" void **fn_80037BBC(void *, s32);
+extern "C" void fn_801439F0(void *, void *, void *);
+extern u32 lbl_802EF4C8[];
+/* The `beq +8; b join` after the 64-bit flag test (the zero high word reused as the result) is
+   this inline's `return 0`. */
+static inline u8 CanTransfer(void *unit, void *item) {
+    void *player = (void *)lbl_802EF4C8[0];
+    if (unit == NULL) return 1;
+    if (unit == player) return 0;
+    if (fn_80105BC0((u8 *)*(void **)((u8 *)unit + 0x18C) + 0x1C, 8) != 0) {
+        if (*(u64 *)fn_8001CB64((u32)item) & 0x200) return 0;
+    }
+    return 1;
+}
+static inline void AddUnitItems1(void *dst, void *unit) {
+    long i;
+    void *entry;
+    for (i = 0; i < 4; i++) {
+        entry = fn_80037BBC(unit, i);
+        if (*(u32 *)entry == 0) break;
+        if (CanTransfer(unit, entry)) fn_801439F0(dst, entry, unit);
+    }
+}
+static inline void AddUnitItems2(void *dst, void *unit) {
+    long i;
+    void *slot;
+    for (i = 0; i < 4; i++) {
+        slot = (u8 *)unit + 0x1EC + i * 8;
+        if (*(u32 *)slot == 0) break;
+        if (CanTransfer(unit, slot)) fn_801439F0(dst, slot, unit);
+    }
+}
+static inline void AddUnitItems(void *dst, void *unit) {
+    AddUnitItems1(dst, unit);
+    AddUnitItems2(dst, unit);
+}
+static inline void AddArmyB(void *dst, void *first) {
+    void *unit;
+    for (unit = first; unit != NULL; unit = *(void **)((u8 *)unit + 0x184)) AddUnitItems(dst, unit);
+}
+/* The convoy table is passed as a pointer: walking the global directly builds its address in
+   r0 and copies it (`addi r0; mr r27, r0`), the original builds it in the loop register. */
+static inline void AddConvoy(void *dst, u32 *w) {
+    long i;
+    for (i = 0; i < 0xC8; i++, w += 2) {
+        if (*w != 0) {
+            fn_801439F0(dst, w, NULL);
+        }
+    }
+}
 extern "C" void fn_801752EC(void *arg0) {
     void *fn_800C42D8(s32);
     void *fn_80179DEC(void *, s16, s16, s32);
@@ -1001,10 +1053,6 @@ extern "C" void fn_801752EC(void *arg0) {
     void fn_8013AF08(void *, s16);
     void fn_801400F4(void *, void *);
     u8 fn_801EAA88(void);
-    void **fn_80037BBC(void *, s32);
-    void fn_801439F0(void *, void *, void *);
-    u8 fn_80105BC0(void *, u8);
-    u32 *fn_8001CB64(u32);
     u8 fn_8014D8DC(void *);
     void fn_80143570(void *);
     void *fn_80143A84(void *);
@@ -1045,13 +1093,6 @@ extern "C" void fn_801752EC(void *arg0) {
     };
 
     u32 count;
-    void *slot;
-    void **entry;
-    void *dst1;
-    void *unit1;
-    long i;
-    void *dst2;
-    void *unit2;
     void *p;
     void *q;
     void *tmp;
@@ -1059,14 +1100,7 @@ extern "C" void fn_801752EC(void *arg0) {
     void *self;
     s16 next;
     s16 idx;
-    void *dst3;
-    s32 add;
-    void *walk;
-    u32 *bits;
-    u32 player;
-    u64 zero;
 
-    zero = 0;
     self = arg0;
     inner = *(void **)((u8 *)self + 0x40);
     idx = *(s16 *)((u8 *)inner + 0x4E);
@@ -1117,138 +1151,12 @@ extern "C" void fn_801752EC(void *arg0) {
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x54) + 0x8A) = 2;
 
     if (fn_801EAA88() == 0) {
-        dst1 = *(void **)((u8 *)self + 0x54);
-        unit1 = *(void **)lbl_802CA264;
-        goto loop1_cond;
-    loop1_body:
-        for (i = 0; i < 4; i++) {
-            entry = fn_80037BBC(unit1, i);
-            if (*(u32 *)entry == 0) {
-                break;
-            }
-            player = lbl_802EF4C8[0];
-            if (unit1 == NULL) {
-                add = 1;
-            } else if (unit1 == (void *)player) {
-                add = 0;
-            } else if (fn_80105BC0((u8 *)*(void **)((u8 *)unit1 + 0x18C) + 0x1C, 8) != 0) {
-                bits = fn_8001CB64((u32)entry);
-                add = (s32)zero;
-                if ((*(u64 *)bits & 0x200ULL) == zero) {
-                    add = 1;
-                }
-            } else {
-                add = 1;
-            }
-            if ((u8)add != 0) {
-                fn_801439F0(dst1, entry, unit1);
-            }
-        }
-        i = 0;
-        walk = unit1;
-        while (i < 4) {
-            slot = (u8 *)walk + 0x1EC;
-            if (*(u32 *)((u8 *)walk + 0x1EC) == 0) {
-                break;
-            }
-            player = lbl_802EF4C8[0];
-            if (unit1 == NULL) {
-                add = 1;
-            } else if (unit1 == (void *)player) {
-                add = 0;
-            } else if (fn_80105BC0((u8 *)*(void **)((u8 *)unit1 + 0x18C) + 0x1C, 8) != 0) {
-                bits = fn_8001CB64((u32)slot);
-                add = (s32)zero;
-                if ((*(u64 *)bits & 0x200ULL) == zero) {
-                    add = 1;
-                }
-            } else {
-                add = 1;
-            }
-            if ((u8)add != 0) {
-                fn_801439F0(dst1, slot, unit1);
-            }
-            i += 1;
-            walk = (u8 *)walk + 8;
-        }
-        unit1 = *(void **)((u8 *)unit1 + 0x184);
-    loop1_cond:
-        if (unit1 != NULL) {
-            goto loop1_body;
-        }
+        AddArmyB(*(void **)((u8 *)self + 0x54), *(void **)lbl_802CA264);
     }
-
-    dst2 = *(void **)((u8 *)self + 0x54);
-    unit2 = *(void **)(lbl_802CA264 + 0x3C);
-    goto loop2_cond;
-loop2_body:
-    for (i = 0; i < 4; i++) {
-        entry = fn_80037BBC(unit2, i);
-        if (*(u32 *)entry == 0) {
-            break;
-        }
-        player = lbl_802EF4C8[0];
-        if (unit2 == NULL) {
-            add = 1;
-        } else if (unit2 == (void *)player) {
-            add = 0;
-        } else if (fn_80105BC0((u8 *)*(void **)((u8 *)unit2 + 0x18C) + 0x1C, 8) != 0) {
-            bits = fn_8001CB64((u32)entry);
-            add = (s32)zero;
-            if ((*(u64 *)bits & 0x200ULL) == zero) {
-                add = 1;
-            }
-        } else {
-            add = 1;
-        }
-        if ((u8)add != 0) {
-            fn_801439F0(dst2, entry, unit2);
-        }
-    }
-    i = 0;
-    walk = unit2;
-    while (i < 4) {
-        slot = (u8 *)walk + 0x1EC;
-        if (*(u32 *)((u8 *)walk + 0x1EC) == 0) {
-            break;
-        }
-        player = lbl_802EF4C8[0];
-        if (unit2 == NULL) {
-            add = 1;
-        } else if (unit2 == (void *)player) {
-            add = 0;
-        } else if (fn_80105BC0((u8 *)*(void **)((u8 *)unit2 + 0x18C) + 0x1C, 8) != 0) {
-            bits = fn_8001CB64((u32)slot);
-            add = (s32)zero;
-            if ((*(u64 *)bits & 0x200ULL) == zero) {
-                add = 1;
-            }
-        } else {
-            add = 1;
-        }
-        if ((u8)add != 0) {
-            fn_801439F0(dst2, slot, unit2);
-        }
-        i += 1;
-        walk = (u8 *)walk + 8;
-    }
-    unit2 = *(void **)((u8 *)unit2 + 0x184);
-loop2_cond:
-    if (unit2 != NULL) {
-        goto loop2_body;
-    }
+    AddArmyB(*(void **)((u8 *)self + 0x54), *(void **)(lbl_802CA264 + 0x3C));
 
     if (fn_8014D8DC(lbl_80330708) != 0) {
-        dst3 = *(void **)((u8 *)self + 0x54);
-        walk = lbl_803200AC;
-        i = 0;
-        while (i < 0xC8) {
-            if (*(u32 *)walk != 0) {
-                fn_801439F0(dst3, walk, NULL);
-            }
-            i += 1;
-            walk = (u8 *)walk + 8;
-        }
+        AddConvoy(*(void **)((u8 *)self + 0x54), lbl_803200AC);
     }
 
     fn_80143570(*(void **)((u8 *)self + 0x54));
@@ -1257,8 +1165,9 @@ loop2_cond:
     {
         void *cb = (void *)fn_80175924;
         u32 ef0 = lbl_802EF4C8[0];
-        *(void **)((u8 *)*(void **)((u8 *)self + 0x54) + 0x120) = cb;
-        *(u32 *)((u8 *)*(void **)((u8 *)self + 0x54) + 0x124) = ef0;
+        q = *(void **)((u8 *)self + 0x54);
+        *(void **)((u8 *)q + 0x120) = cb;
+        *(u32 *)((u8 *)q + 0x124) = ef0;
     }
     ((ObjB *)*(void **)((u8 *)self + 0x54))->v11();
 
