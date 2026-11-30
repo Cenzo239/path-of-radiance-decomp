@@ -800,7 +800,6 @@ void fn_80191AD0(void *panel);
 #pragma opt_common_subs reset
 void fn_80191C7C(void *arg0);
 #pragma cplusplus on
-#pragma global_optimizer off
 extern "C" void fn_80191CFC(void *arg0);
 #pragma cplusplus on
 extern "C" void fn_80191F2C(void *arg0);
@@ -1022,7 +1021,6 @@ extern "C" void fn_801927DC(void *arg0) {
 
 #pragma cplusplus reset
 
-#pragma global_optimizer reset
 #pragma cplusplus reset
 
 void fn_80192DB8(void *arg0);

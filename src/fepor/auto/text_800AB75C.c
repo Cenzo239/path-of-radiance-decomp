@@ -454,8 +454,8 @@ void fn_800ABE74(void *arg0) {
             var_r29 = ((s8)*(u8 *)((u8 *)var_r30 + 0x3C)) << 7;
             str = fn_8000E0E4(lbl_8026E858 + 0xE7);
             entry = lbl_80312ACC + var_r29;
-            fn_80166AE8(*(s16 *)((u8 *)entry + var_r31),
-                        *(s16 *)((u8 *)entry + var_r31 + 2) + 0x28,
+            fn_80166AE8(*(s16 *)(var_r31 + entry),
+                        *(s16 *)(entry + (var_r31 + 2)) + 0x28,
                         str, var_r30);
         } else {
             fn_8000C188(var_r30);

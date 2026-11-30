@@ -2103,3 +2103,68 @@ self+0x5E; the original stores the second corner's y (spC.b). No accepted score 
 - Tooling used: a small template grid (`@@a|b@@` alternatives and `@@P:x~~y@@` permutations of
   declaration lines, every combination compiled and scored with eqperm) did most of the
   register work: declaration orders inside inlines, parameter forms, loop headers.
+
+## Round 16
+
+Numbers (this branch): exact 8,225 -> 8,225, equiv 490 -> 492, draft 535 -> 533. Equivalent:
+fn_800A8524 (sched), fn_800ABE74 (regs). Closer drafts: fn_8002DA30 98.53 -> 99.13,
+fn_801E554C 97.11 -> 98.14, fn_801E601C 96.96 -> 98.04, fn_8025339C 86.99 -> 87.36,
+fn_801927DC 93.25 -> 93.37, fn_800271C8 57.85 -> 58.01. No unit became fully matched; no bug
+fixes, no accepted score drops.
+
+- **The five link-blocking equivalents stay equivalent.** fn_801743B4 / fn_801752EC (loop 2
+  of the unit item lists gets r26 for the counter and r27 for the slot, the original r27 /
+  r26), fn_80046424 (Region_Find's base and strided offset swapped, r4/r7), fn_80135084 (the
+  vtable load of `self->v9(ax, ay, saved)` scheduled after the first argument load),
+  fn_8012DFA8 (all of the list loop registers). Tried: every declaration order in the inlines,
+  one shared loop function with one or several counters, slot as a struct element / pointer
+  step / repeated expression, every parameter order of the five inlines of fn_801743B4
+  (32 combinations), fn_8004721C's own exact body (with `count` and `ok`) as Region_Find
+  (75 rows, worse), base pointer as `u8 *` / struct array / no local, ax/ay assigned in the
+  argument list or after the call, `ay + x * 2` operand orders, v9 parameter types; plus
+  eqperm hill climbs over the whole inline region (a variant of eqperm whose mutated text
+  starts at the first inline instead of the function): 13,500 tries on fn_80046424 and 19,500
+  on fn_801743B4, no improvement. These look like allocator ties that need a different
+  source structure, not a different spelling.
+- **Draft pragma hacks.** pragma_strip.py over the drafts (not only the TSV), each variant
+  then scored with eqperm rows and the report's fuzzy score: removing the pragma pair in front
+  of fn_8002DA30 (`optimization_level 1`: 51 -> 25 rows), fn_801E554C / fn_801E601C
+  (`opt_common_subs`, `push`), fn_8025339C / fn_801927DC (`global_optimizer`) and
+  fn_800271C8 (`opt_lifetimes`) improved both. Ten more removals had fewer rows but a lower
+  fuzzy score (fn_8009B900 1,792 -> 1,085 rows, fn_8012A530 136 -> 61, fn_801B3378 160 -> 71,
+  fn_8013475C, fn_8013577C, fn_80132FD0, fn_8000ACE0, fn_800FCF74, fn_8016070C, fn_80006B18)
+  and were left as they were (acceptance rule); they are worth a second look when someone
+  rewrites those functions, the pragmas are draft workarounds.
+- fn_8002DA30: the music slot test is an inline `BgmSlot_IsPlaying(BgmSlot *)` with an `ok`
+  result variable (the slot struct moved to file scope), `lbl_80367254 = 10` stored after the
+  name pointer, `idx` as s32. Left: the slot address is still built in r3 and copied (`mr r31,
+  r3`; the original builds it in r30), and ok/obj swap r30/r31. Member function, reference
+  parameter, `Obj *const`, the inline taking the whole block (with returns) were not better.
+- fn_800A8524: the 4-character key is `(a[0] << 24) + ((s8)a[1] << 16) + ((s8)a[2] << 8) +
+  (s8)a[3]` in that order (the draft's reordered sum gave other registers); sched now.
+- fn_800ABE74: `fn_80166AE8(*(s16 *)(col + entry), *(s16 *)(entry + (col + 2)) + 0x28, ...)`
+  gives the original's `lhax` for x and a separate `add; lha 2` for y (the draft's
+  `entry + col` and `entry + col + 2` CSE'd into one address). Left: the `add` operand order
+  (regs).
+- Data recipe (`addi rX, rY, 0x0`): scanning the drafts for `addi rX, rY, 0x0` that the
+  original has and ours does not found 19 functions (fn_80033080, fn_801C9D94, fn_80041254,
+  fn_801620BC, main, fn_80190C24, fn_80190D9C, fn_8018A0A8, fn_80189698, fn_8000CC88,
+  fn_8007BD30, fn_80123988, fn_800C3F18, fn_80072408, fn_8024ADFC, fn_8025CC38, fn_80073E70,
+  fn_802643C0, fn_801B484C). None of their units owns or already defines the referenced data
+  (no .data/.bss in the splits, only extern declarations), so the recipe was not applied.
+  fn_801C9D94 is a C++ function-local static array of five strings (guard byte, one
+  `__register_global_object` per element): written as a real local static it would need the
+  data in the unit too.
+- Tried without success: fn_80190A1C (rewritten cleanly: 6 -> 3 rows, but the report's fuzzy
+  score fell 97.89 -> 94.65, not applied; the original has a `clrlwi` of the kind byte before
+  the `== 1` that no spelling gave), fn_80261344 (the original compares with `fcmpo` and
+  `beqlr`, addresses its constants absolutely: probably hand-written asm), fn_800ACBD8 and
+  fn_80028724 (address copies of lbl_80312ACC / lbl_8032FF08: inlines over the row, the
+  slot passed as a parameter, struct arrays, declaration orders), fn_8009542C (`off += 8`
+  before the call), fn_800D764C (the original keeps a dead loop counter beside the ctr loop;
+  pointer-stepped loops, inner loops, inline clears and counter types do not), fn_80180928
+  (`mr r27, r3` of a call result: a label-setting inline is 1 row worse), fn_800E81A0,
+  fn_801788A0 (the in-place `extsh r31, r31` after a call).
+- Equivalent but not listed: fn_80181C40 (text_80181C40.c) is `sched`, 1 word, per
+  check_regs, but is counted as a draft (docs/EQUIVALENT.tsv has no row; the file was not
+  changed this round, so classify_equiv was not run on it).

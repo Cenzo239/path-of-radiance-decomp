@@ -96,7 +96,6 @@ void fn_801E50E4(void *menu);
 
 void fn_801E551C(void);
 #pragma use_lmw_stmw on
-#pragma opt_common_subs off
 #pragma opt_propagation off
 #pragma opt_loop_invariants off
 void fn_801E554C(u8 *arg0) {
@@ -316,7 +315,6 @@ void fn_801E554C(u8 *arg0) {
         goto loop_body;
     }
 }
-#pragma opt_common_subs reset
 #pragma opt_propagation reset
 #pragma opt_loop_invariants reset
 #pragma push
@@ -469,11 +467,6 @@ void fn_801E5C1C(s32 unused, s16 arg1, s16 arg2, s16 arg3, s16 arg4, u8 arg5, vo
     fn_80009C0C(lbl_8036B724);
     fn_8000A248();
 }
-#pragma push
-#pragma optimization_level 4
-#pragma opt_common_subs off
-#pragma opt_propagation off
-#pragma opt_loop_invariants off
 void fn_801E601C(u8 *arg0) {
     void fn_8000A258(void);
     void fn_80009D74(f32, f32, f32, f32);
@@ -685,7 +678,6 @@ void fn_801E601C(u8 *arg0) {
         goto loop_body;
     }
 }
-#pragma pop
 void fn_801E6694(void *self) {
     void fn_8000A258(void);
     void fn_80009D74(f32, f32, f32, f32);

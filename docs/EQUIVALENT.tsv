@@ -149,11 +149,13 @@ fn_800A4878	regs	12	380	src/fepor/auto/text_800A46F4.c
 fn_800A4CD8	sched	6	800	src/fepor/auto/text_800A4CD8.c
 fn_800A5DC4	regs	16	736	src/fepor/auto/text_800A5DC4.c
 fn_800A6114	sched	37	828	src/fepor/auto/text_800A6114.c
+fn_800A8524	sched	1	480	src/fepor/auto/text_800A8524.c
 fn_800A9174	regs	4	256	src/fepor/auto/text_800A9174.c
 fn_800A9384	sched	8	260	src/fepor/auto/text_800A9384.c
 fn_800AA078	sched	1	188	src/fepor/auto/text_800A9EA0.c
 fn_800AACDC	regs	14	412	src/fepor/auto/text_800AACDC.c
 fn_800AB5DC	regs	9	352	src/fepor/auto/text_800AACDC.c
+fn_800ABE74	regs	1	588	src/fepor/auto/text_800AB75C.c
 fn_800AC5DC	regs	4	564	src/fepor/auto/text_800AB75C.c
 fn_800AC810	regs	100	968	src/fepor/auto/text_800AB75C.c
 fn_800ADEB0	regs	1	548	src/fepor/auto/text_800ADEB0.c
@@ -363,6 +365,7 @@ fn_8017EE3C	sched	11	516	src/fepor/auto/text_8017E8C0.c
 fn_8017FD84	regs	10	256	src/fepor/auto/text_8017FD84.c
 fn_80180084	sched	1	1224	src/fepor/auto/text_8017FEF8.c
 fn_80181608	regs	2	404	src/fepor/auto/text_80181354.c
+fn_80181C40	sched	1	100	src/fepor/auto/text_80181C40.c
 fn_80182704	regs	4	360	src/fepor/auto/text_80182704.c
 fn_80182CE4	remat	1	412	src/fepor/auto/text_80182CE4.c
 fn_80184578	sched	1	160	src/fepor/auto/text_80184578.c

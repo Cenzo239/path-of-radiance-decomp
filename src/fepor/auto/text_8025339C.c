@@ -746,7 +746,6 @@ void fn_80253194(void *voice, u32 *step);
 
 void fn_80253298(void *voice, u32 *step);
 #pragma optimization_level 3
-#pragma global_optimizer off
 #pragma use_lmw_stmw off
 void fn_8025339C(void *voice, u32 *step) {
     void fn_8025FFC8(void*, u8, s32, u8, u32, u8);
@@ -794,7 +793,6 @@ u8 controller;
         *(u32 *)((u8 *)voice + 0x220) |= key;
     }
 }
-#pragma global_optimizer reset
 #pragma use_lmw_stmw reset
 #pragma optimization_level reset
 #pragma optimization_level 3

@@ -317,8 +317,25 @@ void fn_8002D854(s32 proc);
 
 /* Clear the process function if any of the six named battle FX slots is active. */
 void fn_8002D940(s32 proc);
-#pragma optimization_level 1
 #pragma cplusplus on
+struct BgmSlot {
+    void *unk0;
+    u8 pad[4];
+    virtual u8 v0() = 0;
+    u8 flag;
+    u8 pad2[0x1F];
+    u16 unk2C;
+    u16 unk2E;
+};
+static inline u8 BgmSlot_IsPlaying(BgmSlot *obj) {
+    u8 ok = 0;
+    if (obj->flag & 1) {
+        if (obj->v0()) {
+            ok = 1;
+        }
+    }
+    return ok;
+}
 extern "C" void fn_8002DA30(void)
 {
     void *fn_8014D8FC(void *);
@@ -343,25 +360,15 @@ extern "C" void fn_8002DA30(void)
     extern s32 lbl_80367250;
     extern u8 lbl_802CA264[];
 
-    struct Obj {
-        void *unk0;
-        u8 pad[4];
-        virtual u8 v0() = 0;
-        u8 flag;
-        u8 pad2[0x1F];
-        u16 unk2C;
-        u16 unk2E;
-    };
+    typedef BgmSlot Obj;
     extern Obj lbl_8032FF08;
 
     void *str;
     Obj *obj;
     void *ctx;
-    u8 ok;
-    s8 idx;
+    s32 idx;
     u8 any;
     s32 slot;
-    s32 timer;
 
     str = 0;
     ctx = fn_8014D8FC(lbl_80330708);
@@ -375,11 +382,10 @@ extern "C" void fn_8002DA30(void)
         return;
     }
     if (fn_8000BCA4(lbl_80269210 + 0x23B) != 0) {
-        timer = 0xA;
-        lbl_80367254 = timer;
         str = lbl_80269210 + 0x246;
-    } else if ((timer = lbl_80367254) > 0) {
-        lbl_80367254 = timer - 1;
+        lbl_80367254 = 0xA;
+    } else if (lbl_80367254 > 0) {
+        lbl_80367254--;
         return;
     } else if (fn_80015680(lbl_802CA264 + 0xC) >= 1
         || (slot = *(u8 *)((u8 *)ctx + 0x3C), slot == 1)
@@ -397,14 +403,8 @@ extern "C" void fn_8002DA30(void)
     }
 
     if (fn_800BDD08((u8 *)lbl_80330708 + 0xB4, lbl_80269210 + 0x26D) == 0) {
-        ok = 0;
         obj = &lbl_8032FF08;
-        if (obj->flag & 1) {
-            if (obj->v0()) {
-                ok = 1;
-            }
-        }
-        if (ok == 0) {
+        if (BgmSlot_IsPlaying(obj) == 0) {
             lbl_80367250 = 0;
             fn_8014832C(0, str, 0x64, 1);
             return;
@@ -444,7 +444,6 @@ extern "C" void fn_8002DA30(void)
     }
 }
 #pragma cplusplus reset
-#pragma optimization_level reset
 
 void fn_8002DEB4(s32 arg0);
 
