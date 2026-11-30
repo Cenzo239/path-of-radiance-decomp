@@ -529,6 +529,55 @@ extern "C" void fn_801B9C90(void *arg0);
 #pragma cplusplus reset
 #pragma use_lmw_stmw reset
 
+static inline u8 *HireWidgetCtor(u8 *w) {
+    InitUnitHireWidget(w);
+    return w;
+}
+
+static inline void InitHireTextWidget(u8 *w) {
+    extern void *lbl_8028FDB0[];
+    extern void *lbl_80292230[];
+    extern void *lbl_80293C2C[];
+    extern void *lbl_80293C84[];
+        *(void **)w = lbl_8028FDB0;
+        *(s32 *)(w + 4) = 0;
+        *(void **)w = lbl_80292230;
+        *(s16 *)(w + 8) = -1;
+        *(s16 *)(w + 0xA) = 0;
+        *(s16 *)(w + 0xC) = -0x3A;
+        *(s16 *)(w + 0xE) = 0x260;
+        *(s16 *)(w + 0x10) = 0;
+        *(s16 *)(w + 0x12) = 0;
+        *(s16 *)(w + 0x14) = 0;
+        *(s16 *)(w + 0x16) = 0x260;
+        *(s16 *)(w + 0x18) = 0x3A;
+        *(s16 *)(w + 0x1A) = 0;
+        *(s16 *)(w + 0x1C) = 0;
+        w[0x1E] = 0xFF;
+        w[0x1F] = 0xFF;
+        w[0x20] = 0xFF;
+        w[0x21] = 0xFF;
+        *(s16 *)(w + 0x22) = 0x258;
+        *(s16 *)(w + 0x24) = 0;
+        *(f32 *)(w + 0x28) = 1.0f;
+        *(f32 *)(w + 0x2C) = 1.0f;
+        *(f32 *)(w + 0x30) = 1.0f;
+        *(s32 *)(w + 0x34) = 0;
+        *(s32 *)(w + 0x38) = 0;
+        *(void **)w = lbl_80293C84;
+        *(s32 *)(w + 0x3C) = 0;
+        *(s32 *)(w + 0x40) = 0;
+        *(s32 *)(w + 0x44) = 0;
+        *(s32 *)(w + 0x40) = 0;
+        *(s32 *)(w + 0x48) = 0;
+        w[0x4C] = 1;
+        *(s16 *)(w + 0x4E) = 0;
+        *(s16 *)(w + 0x50) = 0;
+        *(s16 *)(w + 0x52) = 0;
+        *(s16 *)(w + 0x54) = 0;
+        *(void **)w = lbl_80293C2C;
+}
+
 #pragma cplusplus on
 extern "C" void fn_801B9D94(void *arg0) {
     void *fn_800C42D8(s32);
@@ -579,36 +628,7 @@ extern "C" void fn_801B9D94(void *arg0) {
     }
     obj1 = fn_800C42D8(0x4C);
     if (obj1 != NULL) {
-        *(void **)obj1 = lbl_8028FDB0;
-        *(s32 *)((u8 *)obj1 + 4) = 0;
-        *(void **)obj1 = lbl_80292230;
-        *(s16 *)((u8 *)obj1 + 8) = -1;
-        *(s16 *)((u8 *)obj1 + 0xA) = 0x260;
-        *(s16 *)((u8 *)obj1 + 0xC) = 0x7C;
-        *(s16 *)((u8 *)obj1 + 0xE) = 0x368;
-        *(s16 *)((u8 *)obj1 + 0x10) = 0x16E;
-        *(s16 *)((u8 *)obj1 + 0x12) = 0;
-        *(s16 *)((u8 *)obj1 + 0x14) = 0;
-        *(s16 *)((u8 *)obj1 + 0x16) = 0x108;
-        *(s16 *)((u8 *)obj1 + 0x18) = 0xF2;
-        *(s16 *)((u8 *)obj1 + 0x1A) = 0;
-        *(s16 *)((u8 *)obj1 + 0x1C) = 0;
-        ((u8 *)obj1)[0x1E] = 0xFF;
-        ((u8 *)obj1)[0x1F] = 0xFF;
-        ((u8 *)obj1)[0x20] = 0xFF;
-        ((u8 *)obj1)[0x21] = 0xFF;
-        *(s16 *)((u8 *)obj1 + 0x22) = 0x1E0;
-        *(s16 *)((u8 *)obj1 + 0x24) = 0;
-        *(f32 *)((u8 *)obj1 + 0x28) = lbl_8036B2D8;
-        *(f32 *)((u8 *)obj1 + 0x2C) = lbl_8036B2D8;
-        *(f32 *)((u8 *)obj1 + 0x30) = lbl_8036B2D8;
-        *(s32 *)((u8 *)obj1 + 0x34) = 0;
-        *(s32 *)((u8 *)obj1 + 0x38) = 0;
-        *(void **)obj1 = lbl_8029186C;
-        *(s32 *)((u8 *)obj1 + 0x3C) = 0;
-        *(s16 *)((u8 *)obj1 + 0x40) = 0x14;
-        *(s16 *)((u8 *)obj1 + 0x42) = 8;
-        ((void (*)(void *))(*(u32 **)obj1)[0x28 / 4])(obj1);
+        ((UnitHireWidget *)HireWidgetCtor((u8 *)obj1))->init();
     }
     {
         *(s16 *)((u8 *)obj1 + 8) = 0x108;
@@ -619,43 +639,7 @@ extern "C" void fn_801B9D94(void *arg0) {
     }
     obj2 = fn_800C42D8(0x58);
     if (obj2 != NULL) {
-        *(void **)obj2 = lbl_8028FDB0;
-        *(s32 *)((u8 *)obj2 + 4) = 0;
-        *(void **)obj2 = lbl_80292230;
-        *(s16 *)((u8 *)obj2 + 8) = -1;
-        *(s16 *)((u8 *)obj2 + 0xA) = 0;
-        *(s16 *)((u8 *)obj2 + 0xC) = -0x3A;
-        *(s16 *)((u8 *)obj2 + 0xE) = 0x260;
-        *(s16 *)((u8 *)obj2 + 0x10) = 0;
-        *(s16 *)((u8 *)obj2 + 0x12) = 0;
-        *(s16 *)((u8 *)obj2 + 0x14) = 0;
-        *(s16 *)((u8 *)obj2 + 0x16) = 0x260;
-        *(s16 *)((u8 *)obj2 + 0x18) = 0x3A;
-        *(s16 *)((u8 *)obj2 + 0x1A) = 0;
-        *(s16 *)((u8 *)obj2 + 0x1C) = 0;
-        ((u8 *)obj2)[0x1E] = 0xFF;
-        ((u8 *)obj2)[0x1F] = 0xFF;
-        ((u8 *)obj2)[0x20] = 0xFF;
-        ((u8 *)obj2)[0x21] = 0xFF;
-        *(s16 *)((u8 *)obj2 + 0x22) = 0x258;
-        *(s16 *)((u8 *)obj2 + 0x24) = 0;
-        *(f32 *)((u8 *)obj2 + 0x28) = lbl_8036B2D8;
-        *(f32 *)((u8 *)obj2 + 0x2C) = lbl_8036B2D8;
-        *(f32 *)((u8 *)obj2 + 0x30) = lbl_8036B2D8;
-        *(s32 *)((u8 *)obj2 + 0x34) = 0;
-        *(s32 *)((u8 *)obj2 + 0x38) = 0;
-        *(void **)obj2 = lbl_80293C84;
-        *(s32 *)((u8 *)obj2 + 0x3C) = 0;
-        *(s32 *)((u8 *)obj2 + 0x40) = 0;
-        *(s32 *)((u8 *)obj2 + 0x44) = 0;
-        *(s32 *)((u8 *)obj2 + 0x40) = 0;
-        *(s32 *)((u8 *)obj2 + 0x48) = 0;
-        ((u8 *)obj2)[0x4C] = 1;
-        *(s16 *)((u8 *)obj2 + 0x4E) = 0;
-        *(s16 *)((u8 *)obj2 + 0x50) = 0;
-        *(s16 *)((u8 *)obj2 + 0x52) = 0;
-        *(s16 *)((u8 *)obj2 + 0x54) = 0;
-        *(void **)obj2 = lbl_80293C2C;
+        InitHireTextWidget((u8 *)obj2);
     }
     {
         *(s16 *)((u8 *)obj2 + 8) = 0x82;

@@ -2247,3 +2247,96 @@ ones below): nothing exact.
   original), fn_80093DA8 (the fn_80093708 dispatch to CheckUse/CheckSpecial: 52 -> 65 rows),
   the unit-from-id inline over 18 AI drafts (no change or worse), fn_80179DEC (base/middle
   constructor inlines of the file: 33 -> 43 rows).
+
+## Round 18
+
+Numbers (this branch): exact 8,228 -> 8,229, equiv 493 -> 496, draft 529 -> 525. Exact:
+fn_80090AA4 (was sched 1). Equivalent: fn_801E1CB4, fn_800E8504, fn_801E2458 (sched),
+fn_800398B0 (remat). Equivalent with fewer words: fn_8004F5EC slots 30 -> regs 20. Closer
+drafts: fn_801E1540 83.61 -> 97.05, fn_801E2620 90.45 -> 94.85, fn_801B9D94 91.75 -> 95.56,
+fn_80038A48 96.80 -> 98.17, fn_80038F28 96.05 -> 98.17, fn_80039408 96.14 -> 98.37 (each
+1 word now), fn_800FD774 92.91 -> 94.02, fn_80094CDC 79.75 -> 85.63, fn_800900F4 93.74 ->
+94.30. Unit fully matched (not linked): text_80090AA4. Bug fixed: fn_801E2458 (2.85 ->
+97.25) was permuter output that never assigned `slot` and tested `!1`, so it always
+returned NULL. Accepted score drop: fn_800E8504 98.02 -> 97.98 (now sched).
+
+- **The listed pairs.** Replacing the hand-written bodies with the inline calls:
+  - Save slots (text_801E1540.c, text_801E2620.c, text_801E2458.c): fn_801E1540 and
+    fn_801E1CB4 both start with the same six-slot search for the oldest invalid slot and
+    the same header setup; written once as `Save_FindFreeSlot(u8 **save)` and
+    `Save_InitHeader(slot, id)` they reproduce the original's `mr r4, r31` (the dead loop
+    counter is a copy of `best`'s zero). A declaration-order grid over the search picked
+    best, off, slot, minSize, i, valid: the same order as the exact Save_FindUnusedSlot
+    of text_801E11AC.c, which the round-17 list had not named. fn_801E1540's other loops
+    are plain loops again (id histogram over Save_FindLinkedSlot, a free-id search, a
+    member count); the two walks over the member list are inlines that step their pointer
+    parameter (round 15), the histogram clear stays 40 stores (a loop keeps its entry
+    test), arg4 is s32 (the original has the clrlwi at the call). The 0x58/0x5C pair is
+    one u64 copy (loads 0x58 first, stores 0x5C first). fn_801E2620: the cleanup loop and
+    the two system-file scans (six slots by 0x4000, then two by 0x6000) were unrolled by
+    hand, and `*(void * volatile *)arg0` was a draft hack.
+  - Unit stats (text_80038A48.c): fn_80038A48, fn_80038F28, fn_80039408 and fn_800398B0
+    call Unit_GetCappedStatIn and two struct-array slot searches copied from the exact
+    fn_80038748 (`&u->weapons[temp]` gives the original's `index*8 + 0x1CC` before
+    `+ self`; the file's pointer-arithmetic Unit_FindEquippedSlotIn gives add-then-addi in
+    every spelling). fn_80039408 returns s8 (its callers declare s8; the original returns
+    the unextended register). fn_800398B0 also needed its `global_optimizer off` pair
+    removed and the signed bonus fields read as `(s32)slot->item[n]`. Left in the other
+    three: the current-HP load sits after the clamp in ours (before it in the original)
+    and the slot search's `temp = 0` is a `li` (the original copies the bonus's zero);
+    reading HP first, as the left operand of the compare, or through other inline
+    expressions moves the loads but not into the original's order.
+  - fn_800FD774: Map_CompareNeighborAllegiance and GetItemDD54; the first rank of the
+    weapon compare goes into a wider local (the original copies the u8 result into a saved
+    register with a second clrlwi). fn_800E8504: the pair is a false hit (fn_800C9400 and
+    strlen tokens); `made = 0` next to the allocation gave sched.
+  - fn_80096418: the scan in its 0x56 case is Event_ScanPositiveArg inside the command-flag
+    inline (the exact fn_800971F8 is that inline); with it and a declaration shuffle the
+    eqperm rows went 180 -> 80, but the objdiff score fell 97.79 -> 97.41, so it was not
+    applied. Without the draft's `global_optimizer off` it is much worse.
+  - fn_801B9D94: InitUnitHireWidget, a text-widget inline for the second object, 1.0f
+    literals and the init() call made on the constructor's return value (the original
+    loads the vtable from r3). Left: see the widget constructors below.
+- **Scan over all files** (tools/inline_scan.py, new): 79 functions with `--proven` (only
+  inlines that a 100 % function calls), 230 without. Many unproven hits are tautological:
+  the inline was copied out of that very draft in an earlier round (Ai_TryMoveAndAttack /
+  fn_80128D98, get_4F5EC_*, Unit_80052CA8 / MapObj_GetOwner, Ai_TryFallbackMove). Worked:
+  fn_8004F5EC (get_4F128_resource for its fallback lookup: the second name buffer and its
+  stack slot go away), fn_80094CDC (Item_CheckUseMask with Item_CheckUnitFlags from
+  text_80093088.c; the rest is the original's single exit through one result register),
+  fn_800900F4 (UnitInfo_DrawIcons, which its file did not define: the call compiled as an
+  implicit extern until the inline was copied in), fn_801E2458 (above).
+- **f32 temporaries for float arguments.** fn_80090AA4 (sched 1): its sibling drafts pass
+  the four rectangle floats of fn_8007D044 through `f1..f4` locals; written that way the
+  int argument `p[8]` is loaded after the four lfs like in the original -> exact. Three
+  exact functions in text_80090480.c / text_80090C50.c reach the same order by declaring
+  fn_8007D044 with the floats first (a fake prototype; not touched, the bytes are exact).
+- **Open: the widget constructors.** fn_801BA47C, fn_801AFF9C, fn_801B0AEC, fn_801723E8 (sched
+  1 each) and fn_801B9D94 build a three-level widget (vtables 8028FDB0 -> 80292230 ->
+  derived; fn_801363C4 is its destructor) inline after the allocation. In all of them our
+  `lis` of the derived vtable is scheduled right after the first `addi`, the original's
+  after the float load; in fn_801B9D94 and fn_801BA47C that also pushes the zero into a
+  saved register. Tried: nested base/middle/derived constructor inlines with the
+  rectangle as parameters (right = x + w, bottom = y + h fold to the original's
+  constants), a C++ local class with operator new (fn_800C42D8) and constructor, every
+  position of the derived vtable store, u8 / s32 / literal forms of the colour and
+  zero stores: no change.
+- Tried without success: fn_801E1540's remaining rows (the member-list base lives in r0 and
+  is copied twice; passing the global to both inlines or other assignment places is
+  worse), fn_801E2620 (MemAlloc's name `lbl_8027E980 + 0x14E` is hoisted into a saved
+  register, the original rebuilds it at both calls; a string literal is worse; the
+  `(s8)best_idx[i]` re-extension), fn_800FD774 (`lwzu` of the second struct copy;
+  lbl_80330EAC rebuilt after the calls in the original), fn_80128D98 (prototype of
+  fn_800FB96C from its definition, order of x/y: no change), fn_800970C8 (written like the
+  exact fn_80097168: worse; grid over its init order: no change), fn_801EB294 (its five
+  help-text calls as a SetHelpText inline: same bytes, left as it was; the saved register
+  of `self` does not follow the declaration order), fn_801A64F8 (Battle_RollChance_801A55D4
+  of its own file: 441 -> 489 rows, the inline's global is not CSE'd under the file's
+  `global_optimizer off`), fn_8008FE5C, fn_801E2458's last word (the loop counter copies
+  `best`'s zero; separate `li` in the original), the Dispos_GetAvgPos header parse in
+  fn_80107294 / fn_80106BCC (the inline's loop body differs; needs a header-parse inline).
+- **Decisions needed.** (1) docs/EQUIVALENT.tsv lists fn_800900F4 as regs 14 with
+  text_8008FE5C.c, a merged copy; the report's unit is text_800900F4.c, where it is now
+  sched 2. The merged copy was not synced (it would go regs 14 -> sched 2). (2)
+  fn_80039408 is now defined `s8`; six file-scope prototypes in other units still say
+  s32 (no code change, the callers declare s8 locally).

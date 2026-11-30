@@ -899,6 +899,31 @@ static inline u32 save_slot_size_lim(u8 *slot, u32 limit) {
 #pragma opt_strength_reduction reset
 #pragma use_lmw_stmw reset
 
+static inline u8 *Save_FindFreeSlot(u8 **save)
+{
+u8 *best;
+s32 off;
+u8 *slot;
+u32 minSize;
+s32 i;
+u8 valid;
+best=NULL;
+i=0;
+minSize=(u32)-1;
+off=0x2000;
+for(;i<6;i++) {
+slot=*save+off;
+if(*(u32 *)(slot+0x40)!=0x4645384AU) valid=0;
+else if(*(u32 *)(slot+0x44)!=0x20050201U) valid=0;
+else valid=1;
+if(!valid && minSize>save_slot_size(slot)) {
+best=slot;
+minSize=save_slot_size(slot);
+}
+off+=0x4000;
+}
+return best;
+}
 static inline u8 *Save_FindLinkedSlot(u8 *base, s32 id)
 {
 s32 off;
@@ -1002,43 +1027,28 @@ void *fn_801E2324(void **arg0,s32 arg1);
 #pragma opt_strength_reduction off
 u8 *fn_801E2458(u8 **arg0)
 {
-  s32 off = 0x2000;
-  u32 minSize = -1;
-  u8 *new_var;
-  u8 *best = NULL;
-  s32 i = 0;
-  u8 *slot;
-  u8 *new_var2;
-  int new_var3;
-  u8 valid;
-  for (; i < 6; i++)
-  {
-    new_var2 = (*arg0) + off;
-    new_var = new_var2;
-    ;
-    if ((*((u32 *) (new_var + 0x40))) != 0x4645384AU)
-    {
-      valid = 0;
-    }
-    else
-      if ((*((u32 *) (new_var + 0x44))) != 0x20050201U)
-    {
-      valid = 0;
-    }
-    else
-    {
-      ;
-    }
-    new_var3 = !1;
-    if (new_var3 && (minSize > save_slot_size(new_var)))
-    {
-      best = slot;
-      minSize = save_slot_size(slot);
-    }
-    off += 0x4000;
-  }
-
-  return best;
+u8 *best;
+s32 off;
+u8 *slot;
+u32 minSize;
+s32 i;
+u8 valid;
+best=NULL;
+i=0;
+minSize=(u32)-1;
+off=0x2000;
+for(;i<6;i++) {
+slot=*arg0+off;
+if(*(u32 *)(slot+0x40)!=0x4645384AU) valid=0;
+else if(*(u32 *)(slot+0x44)!=0x20050201U) valid=0;
+else valid=1;
+if(!valid && minSize>save_slot_size(slot)) {
+best=slot;
+minSize=save_slot_size(slot);
+}
+off+=0x4000;
+}
+return best;
 }
 #pragma opt_strength_reduction reset
 #pragma use_lmw_stmw reset

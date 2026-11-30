@@ -2,6 +2,20 @@
 /* Functions from 0x8007C5E4 to 0x8009F0BC, found by decomp-toolkit. */
 #include "common.h"
 #include "global.h"
+static inline void UnitInfo_DrawIcons(u8 *unit, s32 y, void *drawer) {
+    s32 fn_8010418C(void *, s32);
+    s32 fn_8010424C(void *);
+    void fn_8005AC24(void *, s32, s32, s32);
+    s32 x;
+    s32 i;
+    i = 0;
+    x = 0x48;
+    while (i < fn_8010424C(unit + 0x1A4)) {
+        fn_8005AC24(drawer, x, y, fn_8010418C(unit + 0x1A4, i));
+        x += 0x1A;
+        i++;
+    }
+}
 extern void* lbl_803674E8;
 extern f32 lbl_803696C8;
 
@@ -100,14 +114,7 @@ void fn_800900F4(u8 *arg0) {
     fn_8001003C(0x86, 0x2C, 1, 1, 0, lbl_80369754, lbl_80369764, lbl_8026CD60 + 0x117, p, (s8)t);
     p = fn_8000E0E4(lbl_8026CD60 + 0x135);
     fn_8001003C(0x10, 0x48, 1, 1, 0, lbl_80369754, lbl_80369764, lbl_8026CD60 + 0x12D, p);
-    b = 0;
-    t = (s32)lbl_802F0308;
-    x = 0x48;
-    while (b < fn_8010424C(self + 0x1A4)) {
-        fn_8005AC24((void *)t, x, 0x4A, fn_8010418C(self + 0x1A4, b));
-        x += 0x1A;
-        b += 1;
-    }
+    UnitInfo_DrawIcons(self, 0x4A, lbl_802F0308);
     self = *(u8 **)(self + 0x194);
     fn_80090E0C(9, 0x68, ((u8 *)*(void **)(self + 0x190))[8]);
     fn_8008CD64(lbl_80369768);
@@ -124,13 +131,6 @@ void fn_800900F4(u8 *arg0) {
     fn_8001003C(0x86, 0x90, 1, 1, 0, lbl_80369754, lbl_80369764, lbl_8026CD60 + 0x117, p, (s8)t);
     p = fn_8000E0E4(lbl_8026CD60 + 0x135);
     fn_8001003C(0x10, 0xAC, 1, 1, 0, lbl_80369754, lbl_80369764, lbl_8026CD60 + 0x12D, p);
-    b = 0;
-    t = (s32)lbl_802F0308;
-    x = 0x48;
-    while (b < fn_8010424C(self + 0x1A4)) {
-        fn_8005AC24((void *)t, x, 0xAE, fn_8010418C(self + 0x1A4, b));
-        x += 0x1A;
-        b += 1;
-    }
+    UnitInfo_DrawIcons(self, 0xAE, lbl_802F0308);
 }
 

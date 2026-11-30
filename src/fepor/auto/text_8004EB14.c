@@ -1052,43 +1052,12 @@ void fn_8004F5EC(void *arg0,u32 arg1) {
  void *name;
  u8 flags=M2C_FIELD(arg0,u8 *,3);
  if(!(flags&3)||(flags&4)) {
- char buf2[0x20];
  res=get_4F5EC_resource(arg0);
  name=fn_8004B158(res);
  arg1=(u16)arg1|8;
  fn_8005C870(name,arg1);
  if(!fn_8004AF74(res,M2C_FIELD(M2C_FIELD(arg0,void **,0x190),u8 *,8))) {
- void *base2;
- s32 idx2;
- void *name2;
- s32 value2;
- void *resolved2;
- value2=get_4F5EC_id(arg0);
- base2=M2C_FIELD(arg0,void **,0x18C);
- if(M2C_FIELD(arg0,u8 *,3)&4) base2=M2C_FIELD(base2,void **,0xC)?fn_8000D354(M2C_FIELD(base2,void **,0xC)):0;
- idx2=0;
- if(fn_80105BC0((u8 *)arg0+0x1BC,8)) {
- if(fn_80105BC0((u8 *)base2+0x1C,9)) idx2=1;
- } else if(fn_80105BC0((u8 *)base2+0x1C,2)) idx2=1;
- name2=M2C_FIELD(arg0,void **,0x188);
- name2=(u8 *)name2+idx2*4;
- name2=M2C_FIELD(name2,void **,0x5C);
- if(!name2) name2=M2C_FIELD(base2,void **,0x18);
- if(!name2) {ConsoleSetVisible(0);name2=lbl_8026AB18+0x52;}
- if(!name2||!*(s8 *)name2) res=fn_8000D354(lbl_8026AB18+0x53);
- else {
- sprintf(buf2,lbl_8026AB18+0x5F,name2,fn_8004B1A0(value2));
- resolved2=fn_8000D354(buf2);
- if(!resolved2) {
- ConsoleSetVisible(0);res=fn_8000D354(lbl_8026AB18+0x53);
- } else {
- sprintf(buf2,lbl_8026AB18+0x64,fn_8004B158(resolved2));
- if(fn_8005C144(buf2)==0x8000U) {
- ConsolePrintf(lbl_8026AB18+0x67,buf2);
- res=fn_8000D354(lbl_8026AB18+0x53);
- } else res=resolved2;
- }
- }
+ res=get_4F128_resource(arg0,get_4F5EC_id(arg0));
  switch(M2C_FIELD(M2C_FIELD(arg0,void **,0x190),u8 *,8)) {
  case 0: res=fn_8004B078(res,0);break;
 case 1: res=fn_8004B078(res,1);break;

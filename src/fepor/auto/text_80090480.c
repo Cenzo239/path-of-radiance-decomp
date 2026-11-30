@@ -330,6 +330,7 @@ void fn_80090AA4(void *arg0, s32 arg1) {
     s32 x;
     s32 i;
     u8 *p;
+    f32 f1, f2, f3, f4;
 
     healAmount = arg1;
     self = (u8 *)arg0;
@@ -337,14 +338,11 @@ void fn_80090AA4(void *arg0, s32 arg1) {
     fn_8008BA80(self, 0, 0, 0);
 
     p = *(u8 **)(self + 0x190);
-    fn_8007D044(
-        0xB3,
-        p[8],
-        lbl_80369764,
-        lbl_80369780,
-        lbl_80369784,
-        lbl_80369790
-    );
+    f1 = lbl_80369764;
+    f2 = lbl_80369780;
+    f3 = lbl_80369784;
+    f4 = lbl_80369790;
+    fn_8007D044(0xB3, p[8], f1, f2, f3, f4);
 
     fn_8008CD64(lbl_80369768);
     fn_8008CD34();

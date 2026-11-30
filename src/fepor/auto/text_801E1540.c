@@ -916,6 +916,78 @@ off+=0x4000;
 }
 return 0;
 }
+static inline u8 *Save_FindFreeSlot(u8 **save)
+{
+u8 *best;
+s32 off;
+u8 *slot;
+u32 minSize;
+s32 i;
+u8 valid;
+best=NULL;
+i=0;
+minSize=(u32)-1;
+off=0x2000;
+for(;i<6;i++) {
+slot=*save+off;
+if(*(u32 *)(slot+0x40)!=0x4645384AU) valid=0;
+else if(*(u32 *)(slot+0x44)!=0x20050201U) valid=0;
+else valid=1;
+if(!valid && minSize>save_slot_size(slot)) {
+best=slot;
+minSize=save_slot_size(slot);
+}
+off+=0x4000;
+}
+return best;
+}
+void fn_80006298(void *, u32, u32);
+static inline void Save_InitHeader(u8 *slot, u8 id)
+{
+fn_80006298(slot,0,0x4000);
+*(s32 *)(slot+0x4C)=0x4000;
+*(u32 *)(slot+0x40)=0x4645384AU;
+*(u32 *)(slot+0x44)=0x20050201U;
+*(u32 *)(slot+0x48)=0;
+*(u64 *)(slot+0x58)=0;
+slot[0x60]=2;
+slot[0x61]=0;
+slot[0x62]=id;
+slot[0x63]=0;
+slot[0x64]=0;
+slot[0x65]=0;
+slot[0x66]=0;
+}
+static inline void Save_CountIds(s8 *hist, u8 *p)
+{
+s32 i;
+u8 b;
+for(i=0;i<30;i++) {
+b=p[0x12];
+if(b==0) break;
+hist[b]++;
+p++;
+}
+}
+static inline s32 Save_CountMembers(u8 *p)
+{
+s32 n=0;
+s32 i;
+for(i=0;i<30;i++) {
+if(p[0x12]==0) break;
+n++;
+p++;
+}
+return n;
+}
+static inline u8 Save_FindFreeId(s8 *hist)
+{
+s32 i;
+for(i=1;i<0x28;i++) {
+if(hist[i]==0) return i;
+}
+return 0;
+}
 static inline u8 *Save_FindLinkedHeader(u8 **save)
 {
 u8 *base;
@@ -959,12 +1031,13 @@ void fn_801E1440(s32 arg0, s32 arg1, s32 arg2);
 void fn_801E1498(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 
-void fn_801E1540(u8 **arg0, void *arg1, s32 arg2, u8 arg3, u8 arg4);
+void fn_801E1540(u8 **arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4);
 
 void fn_801E14F4(void *arg0);
 #pragma use_lmw_stmw on
 #pragma opt_strength_reduction off
-void fn_801E1540(u8 **arg0, void *arg1, s32 arg2, u8 arg3, u8 arg4) {
+#pragma opt_strength_reduction on
+void fn_801E1540(u8 **arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
     void fn_80006298(void*, u32, u32);
     void fn_800167E4(void *);
     void fn_80016A3C(void *);
@@ -989,7 +1062,7 @@ void fn_801E1540(u8 **arg0, void *arg1, s32 arg2, u8 arg3, u8 arg4) {
     extern void *lbl_803682F0;
 
     u8 *best;
-    u8 hist[0x28];
+    s8 hist[0x28];
     struct {
         void *start;
         void *cur;
@@ -998,280 +1071,75 @@ void fn_801E1540(u8 **arg0, void *arg1, s32 arg2, u8 arg3, u8 arg4) {
         u8 pad[3];
         void *vtbl;
     } w;
-    u32 minSize;
-    s32 off;
     s32 i;
     void *other;
-    s32 ctr;
-    u8 *slot;
-    u8 hdrOk;
-    u32 clamped;
     u8 *rec;
     s32 n;
     u8 *found;
     u8 b;
-    u8 freeId;
-    u8 *hp;
-    u8 idx;
     u8 *p;
     s32 diff;
-    u8 *base;
 
     other = arg1;
-    best = NULL;
-    i = 0;
     lbl_80331FB8[0x47] = (u8)arg2;
-    minSize = (u32)-1;
-    off = 0x2000;
+    best = Save_FindFreeSlot(arg0);
 
-    for (ctr = 3; ctr != 0; ctr--) {
-        base = *arg0;
-        slot = base + off;
-        if ((u32)(*(u32 *)(slot + 0x40) + 0xB9BB0000) != 0x384AU) {
-            hdrOk = 0;
-        } else if ((u32)(*(u32 *)(slot + 0x44) + 0xDFFB0000) != 0x201U) {
-            hdrOk = 0;
-        } else {
-            hdrOk = 1;
-        }
-        if (hdrOk == 0) {
-            clamped = save_slot_size(slot);
-            if (minSize > clamped) {
-                best = slot;
-                minSize = save_slot_size(slot);
-            }
-        }
-        off += 0x4000;
-        base = *arg0;
-        slot = base + off;
-        if ((u32)(*(u32 *)(slot + 0x40) + 0xB9BB0000) != 0x384AU) {
-            hdrOk = 0;
-        } else if ((u32)(*(u32 *)(slot + 0x44) + 0xDFFB0000) != 0x201U) {
-            hdrOk = 0;
-        } else {
-            hdrOk = 1;
-        }
-        if (hdrOk == 0) {
-            clamped = save_slot_size(slot);
-            if (minSize > clamped) {
-                best = slot;
-                minSize = save_slot_size(slot);
-            }
-        }
-        off += 0x4000;
-        i += 1;
-    }
+    Save_InitHeader(best, (u8)arg2);
+    *(u64 *)(best + 0x58) = 0;
 
-    fn_80006298(best, 0, 0x4000);
-    *(s32 *)(best + 0x4C) = 0x4000;
-    *(u32 *)(best + 0x40) = 0x4645384AU;
-    *(u32 *)(best + 0x44) = 0x20050201U;
     rec = lbl_80331FB8;
-    *(u32 *)(best + 0x48) = 0;
-    *(u32 *)(best + 0x5C) = 0;
-    *(u32 *)(best + 0x58) = 0;
-    best[0x60] = 2;
-    best[0x61] = 0;
-    best[0x62] = (u8)arg2;
-    best[0x63] = 0;
-    best[0x64] = 0;
-    best[0x65] = 0;
-    best[0x66] = 0;
-    *(u32 *)(best + 0x5C) = 0;
-    *(u32 *)(best + 0x58) = 0;
-
-    hist[0x00] = 0; hist[0x01] = 0; hist[0x02] = 0; hist[0x03] = 0;
-    hist[0x04] = 0; hist[0x05] = 0; hist[0x06] = 0; hist[0x07] = 0;
-    hist[0x08] = 0; hist[0x09] = 0; hist[0x0A] = 0; hist[0x0B] = 0;
-    hist[0x0C] = 0; hist[0x0D] = 0; hist[0x0E] = 0; hist[0x0F] = 0;
-    hist[0x10] = 0; hist[0x11] = 0; hist[0x12] = 0; hist[0x13] = 0;
-    hist[0x14] = 0; hist[0x15] = 0; hist[0x16] = 0; hist[0x17] = 0;
-    hist[0x18] = 0; hist[0x19] = 0; hist[0x1A] = 0; hist[0x1B] = 0;
-    hist[0x1C] = 0; hist[0x1D] = 0; hist[0x1E] = 0; hist[0x1F] = 0;
-    hist[0x20] = 0; hist[0x21] = 0; hist[0x22] = 0; hist[0x23] = 0;
-    hist[0x24] = 0; hist[0x25] = 0; hist[0x26] = 0; hist[0x27] = 0;
-
-    for (ctr = 5; ctr != 0; ctr--) {
-        b = rec[0x12];
-        if (b == 0) {
-            break;
+    hist[0x00] = 0;
+    hist[0x01] = 0;
+    hist[0x02] = 0;
+    hist[0x03] = 0;
+    hist[0x04] = 0;
+    hist[0x05] = 0;
+    hist[0x06] = 0;
+    hist[0x07] = 0;
+    hist[0x08] = 0;
+    hist[0x09] = 0;
+    hist[0x0A] = 0;
+    hist[0x0B] = 0;
+    hist[0x0C] = 0;
+    hist[0x0D] = 0;
+    hist[0x0E] = 0;
+    hist[0x0F] = 0;
+    hist[0x10] = 0;
+    hist[0x11] = 0;
+    hist[0x12] = 0;
+    hist[0x13] = 0;
+    hist[0x14] = 0;
+    hist[0x15] = 0;
+    hist[0x16] = 0;
+    hist[0x17] = 0;
+    hist[0x18] = 0;
+    hist[0x19] = 0;
+    hist[0x1A] = 0;
+    hist[0x1B] = 0;
+    hist[0x1C] = 0;
+    hist[0x1D] = 0;
+    hist[0x1E] = 0;
+    hist[0x1F] = 0;
+    hist[0x20] = 0;
+    hist[0x21] = 0;
+    hist[0x22] = 0;
+    hist[0x23] = 0;
+    hist[0x24] = 0;
+    hist[0x25] = 0;
+    hist[0x26] = 0;
+    hist[0x27] = 0;
+    Save_CountIds(hist, rec);
+    for (i = 0; i < 5; i++) {
+        found = Save_FindLinkedSlot((u8 *)lbl_803682F0, i);
+        if (found != NULL && (b = found[0x61]) < 0x28) {
+            hist[b]++;
         }
-        hist[b] += 1;
-        b = rec[0x13];
-        rec += 1;
-        if (b == 0) {
-            break;
-        }
-        hist[b] += 1;
-        b = rec[0x13];
-        rec += 1;
-        if (b == 0) {
-            break;
-        }
-        hist[b] += 1;
-        b = rec[0x13];
-        rec += 1;
-        if (b == 0) {
-            break;
-        }
-        hist[b] += 1;
-        b = rec[0x13];
-        rec += 1;
-        if (b == 0) {
-            break;
-        }
-        hist[b] += 1;
-        b = rec[0x13];
-        rec += 1;
-        if (b == 0) {
-            break;
-        }
-        rec += 1;
-        hist[b] += 1;
     }
-
-    i = 0;
-    do {
-        off = 0x2000;
-        for (ctr = 2; ctr != 0; ctr--) {
-            found = (u8 *)lbl_803682F0 + off;
-            if ((u32)(*(u32 *)(found + 0x40) + 0xB9BB0000) != 0x384AU) {
-                hdrOk = 0;
-            } else if ((u32)(*(u32 *)(found + 0x44) + 0xDFFB0000) != 0x201U) {
-                hdrOk = 0;
-            } else {
-                hdrOk = 1;
-            }
-            if (hdrOk == 0) {
-            } else if (i != (s32)found[0x62]) {
-            } else {
-                goto found_id;
-            }
-            off += 0x4000;
-            found = (u8 *)lbl_803682F0 + off;
-            if ((u32)(*(u32 *)(found + 0x40) + 0xB9BB0000) != 0x384AU) {
-                hdrOk = 0;
-            } else if ((u32)(*(u32 *)(found + 0x44) + 0xDFFB0000) != 0x201U) {
-                hdrOk = 0;
-            } else {
-                hdrOk = 1;
-            }
-            if (hdrOk == 0) {
-            } else if (i != (s32)found[0x62]) {
-            } else {
-                goto found_id;
-            }
-            off += 0x4000;
-            found = (u8 *)lbl_803682F0 + off;
-            if ((u32)(*(u32 *)(found + 0x40) + 0xB9BB0000) != 0x384AU) {
-                hdrOk = 0;
-            } else if ((u32)(*(u32 *)(found + 0x44) + 0xDFFB0000) != 0x201U) {
-                hdrOk = 0;
-            } else {
-                hdrOk = 1;
-            }
-            if (hdrOk == 0) {
-            } else if (i != (s32)found[0x62]) {
-            } else {
-                goto found_id;
-            }
-            off += 0x4000;
-        }
-        found = NULL;
-    found_id:
-        if (found != NULL) {
-            b = found[0x61];
-            if (b < 0x28U) {
-                hist[b] += 1;
-            }
-        }
-        i += 1;
-    } while (i < 5);
-
-    hp = &hist[1];
-    idx = 1;
-    for (ctr = 0xD; ctr != 0; ctr--) {
-        if ((s8)hp[0] == 0) {
-            freeId = idx;
-            goto got_free;
-        }
-        idx += 1;
-        if ((s8)hp[1] == 0) {
-            freeId = idx;
-            goto got_free;
-        }
-        idx += 1;
-        if ((s8)hp[2] == 0) {
-            freeId = idx;
-            goto got_free;
-        }
-        hp += 3;
-        idx += 1;
-    }
-    freeId = 0;
- got_free:
-    best[0x61] = freeId;
-    n = 0;
+    best[0x61] = Save_FindFreeId(hist);
     best[0x64] = 1;
     best[0x65] = 3;
     best[0x66] = arg3;
-
-    rec = lbl_80331FB8;
-    for (ctr = 3; ctr != 0; ctr--) {
-        if (rec[0x12] == 0) {
-            break;
-        }
-        b = rec[0x13];
-        n += 1;
-        rec += 1;
-        if (b == 0) {
-            break;
-        }
-        b = rec[0x13];
-        n += 1;
-        rec += 1;
-        if (b == 0) {
-            break;
-        }
-        b = rec[0x13];
-        n += 1;
-        rec += 1;
-        if (b == 0) {
-            break;
-        }
-        b = rec[0x13];
-        n += 1;
-        rec += 1;
-        if (b == 0) {
-            break;
-        }
-        b = rec[0x13];
-        n += 1;
-        rec += 1;
-        if (b == 0) {
-            break;
-        }
-        b = rec[0x13];
-        n += 1;
-        rec += 1;
-        if (b == 0) {
-            break;
-        }
-        b = rec[0x13];
-        n += 1;
-        rec += 1;
-        if (b == 0) {
-            break;
-        }
-        b = rec[0x13];
-        n += 1;
-        rec += 1;
-        if (b == 0) {
-            break;
-        }
-        n += 1;
-        rec += 1;
-    }
+    n = Save_CountMembers(rec);
 
     fn_8014D698(lbl_80330708, best[0x61], best[0x66], arg4, (u8)(n + 1));
 
@@ -1314,6 +1182,7 @@ void fn_801E1540(u8 **arg0, void *arg1, s32 arg2, u8 arg3, u8 arg4) {
     diff = (s32)best - (s32)lbl_803682F0;
     fn_800E9B80(best, *(s32 *)(best + 0x4C), diff, diff, other);
 }
+#pragma opt_strength_reduction off
 
 #pragma use_lmw_stmw on
 #pragma opt_strength_reduction off
@@ -1338,16 +1207,8 @@ void fn_801E1CB4(u8 **arg0, void *arg1) {
     extern u8 lbl_80330708[];
     extern u8 lbl_80331FB8[];
 
-    u32 minSize;
-    s32 off;
     u8 *best;
-    s32 i;
     void *other;
-    s32 ctr;
-    u8 *base;
-    u8 *slot;
-    u8 hdrOk;
-    u32 clamped;
     u8 saved47;
     struct {
         void *start;
@@ -1359,69 +1220,12 @@ void fn_801E1CB4(u8 **arg0, void *arg1) {
     } w;
     u8 *p;
 
-    off = 0x2000;
-    best = NULL;
     other = arg1;
-    i = (s32)best;
     saved47 = lbl_80331FB8[0x47];
-    minSize = (u32)-1;
+    best = Save_FindFreeSlot(arg0);
 
-#pragma global_optimizer off
-    for (ctr = 3; ctr != 0; ctr--) {
-        base = *arg0;
-        slot = base + off;
-        if ((u32)(*(u32 *)(slot + 0x40) + 0xB9BB0000) != 0x384AU) {
-            hdrOk = 0;
-        } else if ((u32)(*(u32 *)(slot + 0x44) + 0xDFFB0000) != 0x201U) {
-            hdrOk = 0;
-        } else {
-            hdrOk = 1;
-        }
-        if (hdrOk == 0) {
-            clamped = save_slot_size(slot);
-            if (minSize > clamped) {
-                best = slot;
-                minSize = save_slot_size(slot);
-            }
-        }
-        off += 0x4000;
-        base = *arg0;
-        slot = base + off;
-        if ((u32)(*(u32 *)(slot + 0x40) + 0xB9BB0000) != 0x384AU) {
-            hdrOk = 0;
-        } else if ((u32)(*(u32 *)(slot + 0x44) + 0xDFFB0000) != 0x201U) {
-            hdrOk = 0;
-        } else {
-            hdrOk = 1;
-        }
-        if (hdrOk == 0) {
-            clamped = save_slot_size(slot);
-            if (minSize > clamped) {
-                best = slot;
-                minSize = save_slot_size(slot);
-            }
-        }
-        off += 0x4000;
-        i += 1;
-    }
-#pragma global_optimizer reset
-
-    fn_80006298(best, 0, 0x4000);
-    *(s32 *)(best + 0x4C) = 0x4000;
-    *(u32 *)(best + 0x40) = 0x4645384AU;
-    *(u32 *)(best + 0x44) = 0x20050201U;
-    *(u32 *)(best + 0x48) = 0;
-    *(u32 *)(best + 0x5C) = 0;
-    *(u32 *)(best + 0x58) = 0;
-    best[0x60] = 2;
-    best[0x61] = 0;
-    best[0x62] = saved47;
-    best[0x63] = 0;
-    best[0x64] = 0;
-    best[0x65] = 0;
-    best[0x66] = 0;
-    *(u32 *)(best + 0x5C) = *(u32 *)(lbl_80330708 + 0x5C);
-    *(u32 *)(best + 0x58) = *(u32 *)(lbl_80330708 + 0x58);
+    Save_InitHeader(best, saved47);
+    *(u64 *)(best + 0x58) = *(u64 *)(lbl_80330708 + 0x58);
     best[0x61] = lbl_80330708[0x51C];
     best[0x64] = lbl_80330708[0x10];
     best[0x65] = lbl_80330708[0x54];

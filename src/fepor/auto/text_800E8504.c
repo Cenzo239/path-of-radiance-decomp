@@ -2248,10 +2248,10 @@ fn_800E01C8(arg0);
 *(u32 *)((u8 *)arg0 + 0x20) = 0;
 *(s32 *)((u8 *)arg0 + 0x24) = owner;
 *(u32 *)((u8 *)arg0 + 0x44) = 0;
-made = 0;
 fn_800C96F8((u8 *)arg0 + 0x30, lbl_80272230 + 0xb3, strlen(lbl_80272230 + 0xb3));
 *((u8 *)arg0 + 0x3c) = 1;
 *((u8 *)arg0 + 0x3d) = 1;
+made = 0;
 layer = fn_800C42D8(0x78);
 if (layer) {
   fn_800C9ABC(&temp, lbl_80272230 + 0xb4, &scratch);

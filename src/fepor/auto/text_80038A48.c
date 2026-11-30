@@ -53,6 +53,49 @@ static inline void *Unit_FindEquippedSlotIn(u8 *self, s32 offset) {
     if(index<0) return 0;
     return self+offset+index*8;
 }
+struct UnitSlot {
+    s8 *item;
+    u8 pad;
+    u8 flags;
+    u8 pad2[2];
+};
+struct UnitSlots {
+    u8 pad[0x1CC];
+    struct UnitSlot weapons[4];
+    struct UnitSlot acc[4];
+};
+static inline struct UnitSlot *Unit_WeaponSlot(struct UnitSlots *u) {
+    s8 temp;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (((u->weapons[i].flags >> 7) & 1) && u->weapons[i].item != 0) {
+            temp = i;
+            goto found;
+        }
+    }
+    temp = -1;
+found:
+    if (temp < 0) {
+        return 0;
+    }
+    return &u->weapons[temp];
+}
+static inline struct UnitSlot *Unit_AccSlot(struct UnitSlots *u) {
+    s8 temp;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (((u->acc[i].flags >> 7) & 1) && u->acc[i].item != 0) {
+            temp = i;
+            goto found;
+        }
+    }
+    temp = -1;
+found:
+    if (temp < 0) {
+        return 0;
+    }
+    return &u->acc[temp];
+}
 static inline void Map_WriteColorVertex(f32 x, f32 y, f32 z, const u8 *color) {
 u8 r=color[0],g=color[1],b=color[2],a=color[3];
 *(volatile f32 *)0xCC008000=x;
@@ -334,254 +377,110 @@ s8 fn_80038A48(void *arg0) {
     s32 fn_80105BC0(void*, u8);
     void *fn_8001CB64(void *);
     void *fn_8000D354(void *);
-
-    s8 var_r31;
-    void *class;
-    void *unit;
-    u8 b;
-    unsigned long s;
-    u8 lim_u;
-    s8 lim;
-    s8 var_r5;
-    s8 var_r4;
-    s32 index;
-    unsigned long ptr;
-    u64 *bits;
-    void *item;
+    u8 *self = (u8 *)arg0;
+    s8 result;
+    s8 hp;
+    u8 current;
+    s8 bonus;
+    s8 value;
+    struct UnitSlot *slot;
     void *other;
-    s8 tmp;
-    s32 diff;
-    int sum;
+    u8 *class;
 
-    var_r31 = 0;
-    {
-        void *c;
-        void *u;
-        c = *(void **)((u8 *)arg0 + 0x18C);
-        u = *(void **)((u8 *)arg0 + 0x188);
-        b = *(u8 *)((u8 *)arg0 + 0x1AB);
-        s = *(u8 *)((u8 *)c + 0x44);
-        lim_u = *(u8 *)((u8 *)c + 0x4C);
-        s = s + b;
-        b = *(u8 *)((u8 *)u + 0x1D);
-        lim = (s8)lim_u;
-        var_r4 = *(s8 *)((u8 *)arg0 + 0x1A8);
-        var_r5 = (s8)(b + s);
+    result = 0;
+    hp = Unit_GetCappedStatIn(self, 0x44, 0x1D, 0x1AB);
+    current = self[0x1A8];
+    bonus = 0;
+    slot = Unit_WeaponSlot((struct UnitSlots *)self);
+    if (slot) {
+        bonus = slot->item[0x1F];
     }
-    if (var_r5 > lim) {
-        var_r5 = lim;
+    slot = Unit_AccSlot((struct UnitSlots *)self);
+    if (slot) {
+        bonus += slot->item[0x1F];
     }
-    if (0 > var_r5) {
-        var_r5 = 0;
+    if ((s8)current <= (s8)(hp + bonus) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
+        result = Unit_GetCappedStatIn(self, 0x48, 0x21, 0x1AF) / 2;
     }
-    lim = 0;
-    if ((((*(u8 *)((u8 *)arg0 + 0x1D1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1CC) != 0)) {
-        index = lim;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1D9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1D4) != 0)) {
-        index = 1;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1E1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1DC) != 0)) {
-        index = 2;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1E9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1E4) != 0)) {
-        index = 3;
-    } else {
-        index = -1;
+    if ((*(u32 *)(self + 0x1A0) & 2) != 0 && (u8)fn_80105BC0(self + 0x1BC, 0x16) == 0) {
+        value = Unit_GetCappedStatIn(self, 0x48, 0x21, 0x1AF);
+        result -= (result + value) / 2;
     }
-    if ((s8)index < 0) {
-        ptr = 0;
-    } else {
-        ptr = (s8)index * 8;
-        ptr = ptr + 0x1CC;
-        ptr = ptr + (s32)arg0;
+    slot = Unit_WeaponSlot((struct UnitSlots *)self);
+    if (slot) {
+        result += slot->item[0x23];
     }
-    if ((u32)ptr != 0) {
-        lim = *(u8 *)((u8 *)*(void **)ptr + 0x1F);
-    }
-    if ((((*(u8 *)((u8 *)arg0 + 0x1F1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1EC) != 0)) {
-        index = 0;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1F9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1F4) != 0)) {
-        index = 1;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x201) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1FC) != 0)) {
-        index = 2;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x209) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x204) != 0)) {
-        index = 3;
-    } else {
-        index = -1;
-    }
-    if ((s8)index < 0) {
-        ptr = 0;
-    } else {
-        ptr = (s8)index * 8;
-        ptr = ptr + 0x1EC;
-        ptr = ptr + (s32)arg0;
-    }
-    if ((u32)ptr != 0) {
-        lim = (s8)(lim + *(u8 *)((u8 *)*(void **)ptr + 0x1F));
-    }
-    tmp = (s8)(var_r5 + lim);
-    if (var_r4 <= tmp / 2 && (u8)fn_80105BC0((u8 *)arg0 + 0x1BC, 0x10) != 0) {
-        class = *(void **)((u8 *)arg0 + 0x18C);
-        unit = *(void **)((u8 *)arg0 + 0x188);
-        s = *(u8 *)((u8 *)class + 0x48);
-        b = *(u8 *)((u8 *)arg0 + 0x1AF);
-        lim_u = *(u8 *)((u8 *)class + 0x50);
-        s = s + b;
-        b = *(u8 *)((u8 *)unit + 0x21);
-        lim = (s8)lim_u;
-        tmp = (s8)(b + s);
-        if (tmp > lim) {
-            tmp = lim;
-        }
-        if (tmp < 0) {
-            tmp = 0;
-        }
-        var_r31 = (s8)(tmp / 2);
-    }
-    if ((*(u32 *)((u8 *)arg0 + 0x1A0) & 2) != 0 && (u8)fn_80105BC0((u8 *)arg0 + 0x1BC, 0x16) == 0) {
-        class = *(void **)((u8 *)arg0 + 0x18C);
-        unit = *(void **)((u8 *)arg0 + 0x188);
-        b = *(u8 *)((u8 *)arg0 + 0x1AF);
-        s = *(u8 *)((u8 *)class + 0x48);
-        lim_u = *(u8 *)((u8 *)class + 0x50);
-        s = s + b;
-        b = *(u8 *)((u8 *)unit + 0x21);
-        lim = (s8)lim_u;
-        tmp = (s8)(b + s);
-        if (tmp > lim) {
-            tmp = lim;
-        }
-        if (tmp < 0) {
-            tmp = 0;
-        }
-        sum = (s8)var_r31 + (s8)tmp;
-        var_r31 = (s8)(var_r31 - (sum / 2));
-    }
-    if ((((*(u8 *)((u8 *)arg0 + 0x1D1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1CC) != 0)) {
-        index = 0;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1D9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1D4) != 0)) {
-        index = 1;
-    } else if ((((*(u8 *)((u8 *)arg0 + (s32)0x1E1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1DC) != 0)) {
-        index = 2;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1E9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1E4) != 0)) {
-        index = 3;
-    } else {
-        index = -1;
-    }
-    if ((s8)index < 0) {
-        ptr = 0;
-    } else {
-        ptr = (s8)index * 8;
-        ptr = ptr + 0x1CC;
-        ptr = ptr + (s32)arg0;
-    }
-    if ((u32)ptr != 0) {
-        var_r31 = (s8)(var_r31 + *(u8 *)((u8 *)*(void **)ptr + 0x23));
-    }
-    if ((((*(u8 *)((u8 *)arg0 + 0x1F1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1EC) != 0)) {
-        index = 0;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1F9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1F4) != 0)) {
-        index = 1;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x201) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1FC) != 0)) {
-        index = 2;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x209) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x204) != 0)) {
-        index = 3;
-    } else {
-        index = -1;
-    }
-    if ((s8)index < 0) {
-        ptr = 0;
-    } else {
-        ptr = (s8)index * 8;
-        ptr = ptr + 0x1EC;
-        ptr = ptr + (s32)arg0;
-    }
-    if ((u32)ptr != 0) {
-        item = *(void **)ptr;
-        var_r31 += *(u8 *)((u8 *)item + 0x23);
-        bits = (u64 *)fn_8001CB64((void *)ptr);
-        if ((*bits & 0x200000000ULL) != 0) {
-            other = *(void **)((u8 *)*(void **)((u8 *)arg0 + 0x18C) + 0xC);
+    slot = Unit_AccSlot((struct UnitSlots *)self);
+    if (slot) {
+        result += slot->item[0x23];
+        if ((*(u64 *)fn_8001CB64(slot) & 0x200000000ULL) != 0) {
+            other = *(void **)(*(u8 **)(self + 0x18C) + 0xC);
             if (other != 0) {
                 other = fn_8000D354(other);
             } else {
                 other = 0;
             }
-            class = *(void **)((u8 *)arg0 + 0x18C);
-            diff = (s8)*(u8 *)((u8 *)class + 0x48) - (s8)*(u8 *)((u8 *)other + 0x48);
-            var_r31 = (s8)(var_r31 - (diff / 2));
+            class = *(u8 **)(self + 0x18C);
+            result -= ((s8)class[0x48] - (s8)((u8 *)other)[0x48]) / 2;
         }
     }
-    return var_r31;
+    return result;
 }
 #pragma pop
 s8 fn_80038F28(void *arg0) {
-void *fn_8001CB64(void *);
-void *fn_8000D354(void *);
-u8 fn_80105BC0(void *,s32);
-s8 result=0, hp, value, idx;
-u8 cap,current;
-s8 bonus;
-void *base,*person,**slot,*item,*flags,*other;
-base=M2C_FIELD(arg0,void **,0x18C);
-person=M2C_FIELD(arg0,void **,0x188);
-cap=M2C_FIELD(base,u8 *,0x4C);
-current=M2C_FIELD(arg0,u8 *,0x1A8);
-hp=M2C_FIELD(person,u8 *,0x1D)+(M2C_FIELD(base,u8 *,0x44)+M2C_FIELD(arg0,u8 *,0x1AB));
-if(hp>(s8)cap)hp=(s8)cap;
-if(hp<0)hp=0;
-bonus=0;
-if(((M2C_FIELD(arg0,u8 *,465)>>7)&1)&&M2C_FIELD(arg0,void **,460))idx=0;
-else if(((M2C_FIELD(arg0,u8 *,473)>>7)&1)&&M2C_FIELD(arg0,void **,468))idx=1;
-else if(((M2C_FIELD(arg0,u8 *,481)>>7)&1)&&M2C_FIELD(arg0,void **,476))idx=2;
-else if(((M2C_FIELD(arg0,u8 *,489)>>7)&1)&&M2C_FIELD(arg0,void **,484))idx=3;
-else idx=-1;
-if(idx<0)slot=0;else slot=(void **)((u8 *)arg0+460+idx*8);
-if(slot)bonus=M2C_FIELD(*slot,u8 *,0x1F);
-if(((M2C_FIELD(arg0,u8 *,497)>>7)&1)&&M2C_FIELD(arg0,void **,492))idx=0;
-else if(((M2C_FIELD(arg0,u8 *,505)>>7)&1)&&M2C_FIELD(arg0,void **,500))idx=1;
-else if(((M2C_FIELD(arg0,u8 *,513)>>7)&1)&&M2C_FIELD(arg0,void **,508))idx=2;
-else if(((M2C_FIELD(arg0,u8 *,521)>>7)&1)&&M2C_FIELD(arg0,void **,516))idx=3;
-else idx=-1;
-if(idx<0)slot=0;else slot=(void **)((u8 *)arg0+492+idx*8);
-if(slot)bonus=(s8)(bonus+M2C_FIELD(*slot,u8 *,0x1F));
-if((s8)current<=(s8)(hp+bonus)/2 && fn_80105BC0((u8 *)arg0+0x1BC,0x10)){
-base=M2C_FIELD(arg0,void **,0x18C);
-person=M2C_FIELD(arg0,void **,0x188);
-value=M2C_FIELD(person,u8 *,0x20)+(M2C_FIELD(base,u8 *,0x47)+M2C_FIELD(arg0,u8 *,0x1AE));
-if(value>(s8)M2C_FIELD(base,u8 *,0x4F))value=(s8)M2C_FIELD(base,u8 *,0x4F);
-if(value<0)value=0;
-result=value/2;}
-if((M2C_FIELD(arg0,u32 *,0x1A0)&2)&&!fn_80105BC0((u8 *)arg0+0x1BC,0x16)){
-base=M2C_FIELD(arg0,void **,0x18C);
-person=M2C_FIELD(arg0,void **,0x188);
-value=M2C_FIELD(person,u8 *,0x20)+(M2C_FIELD(base,u8 *,0x47)+M2C_FIELD(arg0,u8 *,0x1AE));
-if(value>(s8)M2C_FIELD(base,u8 *,0x4F))value=(s8)M2C_FIELD(base,u8 *,0x4F);
-if(value<0)value=0;
-result-=(result+value)/2;}
-if(((M2C_FIELD(arg0,u8 *,465)>>7)&1)&&M2C_FIELD(arg0,void **,460))idx=0;
-else if(((M2C_FIELD(arg0,u8 *,473)>>7)&1)&&M2C_FIELD(arg0,void **,468))idx=1;
-else if(((M2C_FIELD(arg0,u8 *,481)>>7)&1)&&M2C_FIELD(arg0,void **,476))idx=2;
-else if(((M2C_FIELD(arg0,u8 *,489)>>7)&1)&&M2C_FIELD(arg0,void **,484))idx=3;
-else idx=-1;
-if(idx<0)slot=0;else slot=(void **)((u8 *)arg0+460+idx*8);
-if(slot)result+=M2C_FIELD(*slot,u8 *,0x22);
-if(((M2C_FIELD(arg0,u8 *,497)>>7)&1)&&M2C_FIELD(arg0,void **,492))idx=0;
-else if(((M2C_FIELD(arg0,u8 *,505)>>7)&1)&&M2C_FIELD(arg0,void **,500))idx=1;
-else if(((M2C_FIELD(arg0,u8 *,513)>>7)&1)&&M2C_FIELD(arg0,void **,508))idx=2;
-else if(((M2C_FIELD(arg0,u8 *,521)>>7)&1)&&M2C_FIELD(arg0,void **,516))idx=3;
-else idx=-1;
-if(idx<0)slot=0;else slot=(void **)((u8 *)arg0+492+idx*8);
-if(slot){
-item=*slot;result+=M2C_FIELD(item,u8 *,0x22);
-flags=fn_8001CB64(item);
-if((M2C_FIELD(flags,u64 *,0)&2)!=0){
-base=M2C_FIELD(arg0,void **,0x18C);
-if(M2C_FIELD(base,void **,0xC))other=fn_8000D354(M2C_FIELD(base,void **,0xC));else other=0;
-base=M2C_FIELD(arg0,void **,0x18C);
-result-=((s8)M2C_FIELD(base,u8 *,0x47)-(s8)M2C_FIELD(other,u8 *,0x47))/2;
-}}
-return result;
+    s32 fn_80105BC0(void*, u8);
+    void *fn_8001CB64(void *);
+    void *fn_8000D354(void *);
+    u8 *self = (u8 *)arg0;
+    s8 result;
+    s8 hp;
+    u8 current;
+    s8 bonus;
+    s8 value;
+    struct UnitSlot *slot;
+    void *other;
+    u8 *class;
+
+    result = 0;
+    hp = Unit_GetCappedStatIn(self, 0x44, 0x1D, 0x1AB);
+    current = self[0x1A8];
+    bonus = 0;
+    slot = Unit_WeaponSlot((struct UnitSlots *)self);
+    if (slot) {
+        bonus = slot->item[0x1F];
+    }
+    slot = Unit_AccSlot((struct UnitSlots *)self);
+    if (slot) {
+        bonus += slot->item[0x1F];
+    }
+    if ((s8)current <= (s8)(hp + bonus) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
+        result = Unit_GetCappedStatIn(self, 0x47, 0x20, 0x1AE) / 2;
+    }
+    if ((*(u32 *)(self + 0x1A0) & 2) != 0 && (u8)fn_80105BC0(self + 0x1BC, 0x16) == 0) {
+        value = Unit_GetCappedStatIn(self, 0x47, 0x20, 0x1AE);
+        result -= (result + value) / 2;
+    }
+    slot = Unit_WeaponSlot((struct UnitSlots *)self);
+    if (slot) {
+        result += slot->item[0x22];
+    }
+    slot = Unit_AccSlot((struct UnitSlots *)self);
+    if (slot) {
+        result += slot->item[0x22];
+        if ((*(u64 *)fn_8001CB64(slot) & 0x200000000ULL) != 0) {
+            other = *(void **)(*(u8 **)(self + 0x18C) + 0xC);
+            if (other != 0) {
+                other = fn_8000D354(other);
+            } else {
+                other = 0;
+            }
+            class = *(u8 **)(self + 0x18C);
+            result -= ((s8)class[0x47] - (s8)((u8 *)other)[0x47]) / 2;
+        }
+    }
+    return result;
 }
-s32 fn_80039408(void *arg0) {
+s8 fn_80039408(void *arg0) {
     s32 fn_80105BC0(void*, u8);
     void *fn_8001CB64(void *);
     void *fn_8000D354(void *);
@@ -589,161 +488,61 @@ s32 fn_80039408(void *arg0) {
     f32 fn_801660C4(s32, u16, u16, u8);
     void fn_80165E90(s32 *, void *);
     extern u8 lbl_80330708[];
-
+    u8 *self = (u8 *)arg0;
     u8 sp[0x10];
-    s8 var_r31;
-    void *class;
-    u64 *bits;
-    u8 b;
-    register s32 s;
-    s8 lim;
-    register s8 var_r5;
-    s8 tmp;
-    s8 var_r6;
-    s32 index;
-    s32 ptr;
-    void *item;
-    s8 var_r4;
+    s8 result;
+    s8 hp;
+    u8 current;
+    s8 bonus;
+    struct UnitSlot *slot;
     void *other;
-    void *unit;
+    u8 *class;
+    u8 *unit;
     s32 id;
-    s32 diff;
 
-    var_r31 = 0;
-    class = *(void **)((u8 *)arg0 + 0x18C);
-    unit = *(void **)((u8 *)arg0 + 0x188);
-    b = *(u8 *)((u8 *)arg0 + 0x1AB);
-    s = *(u8 *)((u8 *)class + 0x44);
-    lim = *(s8 *)((u8 *)class + 0x4C);
-    s = s + b;
-    s = *(u8 *)((u8 *)unit + 0x1D) + (s32)s;
-    var_r4 = *(s8 *)((u8 *)arg0 + 0x1A8);
-    var_r5 = (s8)s;
-    if (var_r5 > lim) {
-        var_r5 = lim;
+    result = 0;
+    hp = Unit_GetCappedStatIn(self, 0x44, 0x1D, 0x1AB);
+    current = self[0x1A8];
+    bonus = 0;
+    slot = Unit_WeaponSlot((struct UnitSlots *)self);
+    if (slot) {
+        bonus = slot->item[0x1F];
     }
-    if (var_r5 < 0) {
-        var_r5 = 0;
+    slot = Unit_AccSlot((struct UnitSlots *)self);
+    if (slot) {
+        bonus += slot->item[0x1F];
     }
-    var_r6 = 0;
-    if ((((*(u8 *)((u8 *)arg0 + 0x1D1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1CC) != 0)) {
-        index = 0;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1D9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1D4) != 0)) {
-        index = 1;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1E1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1DC) != 0)) {
-        index = 2;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1E9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1E4) != 0)) {
-        index = 3;
-    } else {
-        index = -1;
+    if ((s8)current <= (s8)(hp + bonus) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
+        result = Unit_GetCappedStatIn(self, 0x45, 0x1E, 0x1AC) / 2;
     }
-    if ((s8)index < 0) {
-        ptr = 0;
-    } else {
-        ptr = (s32)((u8 *)arg0 + (s8)index * 8 + 0x1CC);
+    slot = Unit_WeaponSlot((struct UnitSlots *)self);
+    if (slot) {
+        result += slot->item[0x20];
     }
-    if ((u32)ptr != 0) {
-        var_r6 = *(s8 *)((u8 *)*(void **)ptr + 0x1F);
-    }
-    if ((((*(u8 *)((u8 *)arg0 + 0x1F1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1EC) != 0)) {
-        index = 0;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1F9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1F4) != 0)) {
-        index = 1;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x201) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1FC) != 0)) {
-        index = 2;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x209) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x204) != 0)) {
-        index = 3;
-    } else {
-        index = -1;
-    }
-    if ((s8)index < 0) {
-        ptr = 0;
-    } else {
-        ptr = (s32)((u8 *)arg0 + (s8)index * 8 + 0x1EC);
-    }
-    if ((u32)ptr != 0) {
-        var_r6 = (s8)(var_r6 + *(s8 *)((u8 *)*(void **)ptr + 0x1F));
-    }
-    tmp = (s8)(var_r5 + var_r6);
-    if (var_r4 <= (s8)(tmp / 2) && (u8)fn_80105BC0((u8 *)arg0 + 0x1BC, 0x10) != 0) {
-        class = *(void **)((u8 *)arg0 + 0x18C);
-        unit = *(void **)((u8 *)arg0 + 0x188);
-        b = *(u8 *)((u8 *)arg0 + 0x1AC);
-        s = *(u8 *)((u8 *)class + 0x45);
-        lim = *(s8 *)((u8 *)class + 0x4D);
-        s = s + b;
-        s = *(u8 *)((u8 *)unit + 0x1E) + s;
-        tmp = (s8)s;
-        if (tmp > lim) {
-            tmp = lim;
-        }
-        if (tmp < 0) {
-            tmp = 0;
-        }
-        var_r31 = (s8)(tmp / 2);
-    }
-    if ((((*(u8 *)((u8 *)arg0 + 0x1D1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1CC) != 0)) {
-        index = 0;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1D9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1D4) != 0)) {
-        index = 1;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1E1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + (short)0x1DC) != 0)) {
-        index = 2;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1E9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1E4) != 0)) {
-        index = 3;
-    } else {
-        index = -1;
-    }
-    if ((s8)index < 0) {
-        ptr = 0;
-    } else {
-        ptr = (s32)((u8 *)arg0 + (s8)index * 8 + 0x1CC);
-    }
-    if ((u32)ptr != 0) {
-        var_r31 = (s8)(var_r31 + *(u8 *)((u8 *)*(void **)ptr + 0x20));
-    }
-    if ((((*(u8 *)((u8 *)arg0 + 0x1F1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1EC) != 0)) {
-        index = 0;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1F9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1F4) != 0)) {
-        index = 1;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x201) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1FC) != 0)) {
-        index = 2;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x209) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x204) != 0)) {
-        index = 3;
-    } else {
-        index = -1;
-    }
-    if ((s8)index < 0) {
-        ptr = 0;
-    } else {
-        ptr = (s32)((u8 *)arg0 + (s8)index * 8 + 0x1EC);
-    }
-    if ((u32)ptr != 0) {
-        item = *(void **)ptr;
-        var_r31 = (s8)(var_r31 + *(u8 *)((u8 *)item + 0x20));
-        bits = (u64 *)fn_8001CB64(item);
-        if ((*bits & 2ULL) != 0) {
-            other = *(void **)((u8 *)*(void **)((u8 *)arg0 + 0x18C) + 0xC);
-            if (other) {
+    slot = Unit_AccSlot((struct UnitSlots *)self);
+    if (slot) {
+        result += slot->item[0x20];
+        if ((*(u64 *)fn_8001CB64(slot) & 0x200000000ULL) != 0) {
+            other = *(void **)(*(u8 **)(self + 0x18C) + 0xC);
+            if (other != 0) {
                 other = fn_8000D354(other);
             } else {
                 other = 0;
             }
-            class = *(void **)((u8 *)arg0 + 0x18C);
-            diff = (s8)*(u8 *)((u8 *)class + 0x45) - (s8)*(u8 *)((u8 *)other + 0x45);
-            var_r31 = (s8)(var_r31 - (s8)(diff / 2));
+            class = *(u8 **)(self + 0x18C);
+            result -= ((s8)class[0x45] - (s8)((u8 *)other)[0x45]) / 2;
         }
     }
     id = fn_801660A8(lbl_80330708 + 0x3C0);
-    unit = *(void **)((u8 *)arg0 + 0x188);
-    fn_801660C4(id, *(u16 *)((u8 *)unit + 0x58), *(u16 *)((u8 *)arg0 + 0x228), *(u8 *)((u8 *)unit + 0x55));
-    fn_80165E90((s32 *)sp, (u8 *)arg0 + 0x1BC);
+    unit = *(u8 **)(self + 0x188);
+    fn_801660C4(id, *(u16 *)(unit + 0x58), *(u16 *)(self + 0x228), unit[0x55]);
+    fn_80165E90((s32 *)sp, self + 0x1BC);
     *(u32 *)(sp + 8) = *(u32 *)sp;
     sp[0xC] = sp[4];
-    var_r31 += sp[8];
-    return var_r31;
+    result += ((s8 *)sp)[8];
+    return result;
 }
 #pragma dont_inline off
-#pragma global_optimizer off
 s8 fn_800398B0(void *arg0, u8 arg1) {
     s8 fn_8003B258(void *);
     s8 fn_8003AFA0(void *);
@@ -756,21 +555,16 @@ s8 fn_800398B0(void *arg0, u8 arg1) {
     u8 cap, flag;
     s32 sum, raw;
     void *ptr, *base, *person;
+    struct UnitSlot *slot;
 
     switch (arg1) {
     case 0: {
-        base = M2C_FIELD(arg0, void **, 0x18C);
-        person = M2C_FIELD(arg0, void **, 0x188);
-        cap = M2C_FIELD(base, u8 *, 0x4C);
-        raw = M2C_FIELD(arg0, u8 *, 0x1AB) + M2C_FIELD(base, u8 *, 0x44);
-        hp = M2C_FIELD(person, u8 *, 0x1D) + raw;
-        if (hp > (s8)cap) hp = (s8)cap;
-        if (hp < 0) hp = 0;
+        hp = Unit_GetCappedStatIn((u8 *)arg0, 0x44, 0x1D, 0x1AB);
         bonus = 0;
-        ptr = Unit_GetActiveItemPtr_Inline(arg0);
-        if (ptr) bonus = M2C_FIELD(*(void **)ptr, u8 *, 31);
-        ptr = Unit_GetActiveEquipPtr_Inline(arg0);
-        if (ptr) bonus = (s8)(bonus + M2C_FIELD(*(void **)ptr, u8 *, 31));
+        slot = Unit_WeaponSlot((struct UnitSlots *)arg0);
+        if (slot) bonus = slot->item[31];
+        slot = Unit_AccSlot((struct UnitSlots *)arg0);
+        if (slot) bonus += slot->item[31];
         return (s8)(hp + bonus);
     }
     case 1: return fn_8003B258(arg0);
@@ -782,10 +576,10 @@ s8 fn_800398B0(void *arg0, u8 arg1) {
         if (value > 40) value = 40;
         if (value < 0) value = 0;
         bonus = 0;
-        ptr = Unit_GetActiveItemPtr_Inline(arg0);
-        if (ptr) bonus = M2C_FIELD(*(void **)ptr, s8 *, 36);
-        ptr = Unit_GetActiveEquipPtr_Inline(arg0);
-        if (ptr) bonus = (s8)(bonus + M2C_FIELD(*(void **)ptr, u8 *, 36));
+        slot = Unit_WeaponSlot((struct UnitSlots *)arg0);
+        if (slot) bonus = (s8)slot->item[36];
+        slot = Unit_AccSlot((struct UnitSlots *)arg0);
+        if (slot) bonus += slot->item[36];
         value += bonus;
         if (value < 0) value = 0;
         return value;
@@ -796,10 +590,10 @@ s8 fn_800398B0(void *arg0, u8 arg1) {
         sum = M2C_FIELD(M2C_FIELD(arg0, void **, 0x188), s8 *, 0x1B) + M2C_FIELD(M2C_FIELD(arg0, void **, 0x18C), u8 *, 0x3C);
         sum += M2C_FIELD(arg0, s8 *, 0x1A9);
         bonus = 0;
-        ptr = Unit_GetActiveItemPtr_Inline(arg0);
-        if (ptr) bonus = M2C_FIELD(*(void **)ptr, s8 *, 40);
-        ptr = Unit_GetActiveEquipPtr_Inline(arg0);
-        if (ptr) bonus = (s8)(bonus + M2C_FIELD(*(void **)ptr, u8 *, 40));
+        slot = Unit_WeaponSlot((struct UnitSlots *)arg0);
+        if (slot) bonus = (s32)slot->item[40];
+        slot = Unit_AccSlot((struct UnitSlots *)arg0);
+        if (slot) bonus += slot->item[40];
         sum += (s8)bonus;
         if (sum > 99) sum = 99;
         if (sum < 0) sum = 0;
@@ -811,11 +605,11 @@ s8 fn_800398B0(void *arg0, u8 arg1) {
         sum += M2C_FIELD(arg0, s8 *, 0x1AA);
         flag = fn_80105BC0((u8 *)arg0 + 0x1BC, 14);
         bonus = 0;
-        sum += 2 & ((-(s32)flag | (s32)flag) >> 31);
-        ptr = Unit_GetActiveItemPtr_Inline(arg0);
-        if (ptr) bonus = M2C_FIELD(*(void **)ptr, s8 *, 39);
-        ptr = Unit_GetActiveEquipPtr_Inline(arg0);
-        if (ptr) bonus = (s8)(bonus + M2C_FIELD(*(void **)ptr, u8 *, 39));
+        sum += flag ? 2 : 0;
+        slot = Unit_WeaponSlot((struct UnitSlots *)arg0);
+        if (slot) bonus = (s32)slot->item[39];
+        slot = Unit_AccSlot((struct UnitSlots *)arg0);
+        if (slot) bonus += slot->item[39];
         sum += (s8)bonus;
         if (sum > 20) sum = 20;
         if (sum < 0) sum = 0;
@@ -824,7 +618,6 @@ s8 fn_800398B0(void *arg0, u8 arg1) {
     default: return -1;
     }
 }
-#pragma global_optimizer reset
 #pragma dont_inline reset
 extern u8 lbl_8026A3A8[176];
 void *fn_800A88E0(u32);

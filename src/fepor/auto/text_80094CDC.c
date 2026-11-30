@@ -1,6 +1,32 @@
 // Segment 0x80094cdc-0x80095070 of fepor unit text_80092438 (tools/carve.py).
 /* Functions from 0x8007C5E4 to 0x8009F0BC, found by decomp-toolkit. */
 #include "common.h"
+static inline u8 Item_CheckUnitFlags(void *unit, u64 flags) {
+    u8 fn_80105BC0(void *, s32);
+    if (flags & 0x200) {
+        if (fn_80105BC0((u8 *)unit + 0x1BC, 9)) return 1;
+        return 0;
+    }
+    if (((*((u8 *)unit + 0x1A5) >> 4) & 7) == 0) return 1;
+    if (flags & 2) return 0;
+    if (flags & 4) return 0;
+    if (flags & 0x40) return 1;
+    return 1;
+}
+
+static inline u8 Item_CheckUse(void *unit, void *item, u64 flags, u64 mask) {
+    u8 fn_800940B0(void *, void *);
+    if (!(flags & mask)) return 0;
+    if (!fn_800940B0(unit, item)) return 0;
+    return 1;
+}
+static inline u8 Item_CheckUseMask(void *unit, void *item, u64 flags, u64 mask) {
+    u8 fn_800940B0(void *, void *);
+    if (!(flags & mask)) return 0;
+    if (!Item_CheckUnitFlags(unit, flags)) return 0;
+    if (!fn_800940B0(unit, item)) return 0;
+    return 1;
+}
 #include "global.h"
 extern void* lbl_803674E8;
 extern f32 lbl_803696C8;
@@ -173,15 +199,7 @@ void *fn_80094CDC(void *arg0, s32 arg1) {
         if (arg1 >= 0) {
             slot = fn_80037BBC(arg0, arg1);
             obj = *slot;
-            result = 0;
-            flags = *(u64 *)((u8 *)obj + 0x38);
-            if ((flags & 1) == 0) {
-            } else if (fn_800940B0(arg0, obj) == 0) {
-                result = 0;
-            } else {
-                result = 1;
-            }
-            if (result == 0) {
+            if (Item_CheckUse(arg0, obj, *(u64 *)((u8 *)obj + 0x38), 1) == 0) {
                 return NULL;
             }
         } else {
@@ -192,32 +210,7 @@ void *fn_80094CDC(void *arg0, s32 arg1) {
                 if (((u32)(-(s32)obj | (s32)obj) >> 31) == 0) {
                     return NULL;
                 }
-                result = 0;
-                ok = 1;
-                flags = *(u64 *)((u8 *)obj + 0x38);
-                if ((flags & 1) == 0) {
-                } else {
-                    if (flags & 0x200) {
-                        if (fn_80105BC0((u8 *)arg0 + 0x1BC, 9) != 0) {
-                            ok = 1;
-                        } else {
-                            ok = 0;
-                        }
-                    } else if (((*(u8 *)((u8 *)arg0 + 0x1A5) >> 4) & 7) == 0) {
-                    } else if (flags & 2) {
-                        ok = 0;
-                    } else if (flags & 4) {
-                        ok = 0;
-                    } else if (flags & 0x40) {
-                    }
-                    if (ok == 0) {
-                        result = 0;
-                    } else if (fn_800940B0(arg0, obj) == 0) {
-                        result = 0;
-                    } else {
-                        result = 1;
-                    }
-                }
+                result = Item_CheckUseMask(arg0, obj, *(u64 *)((u8 *)obj + 0x38), 1);
                 if (result != 0) {
                     break;
                 }

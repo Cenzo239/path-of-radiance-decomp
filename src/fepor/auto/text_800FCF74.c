@@ -3639,8 +3639,8 @@ void fn_800FD774(void *arg0) {
     void **slot;
     void *item;
     u8 v;
-    u8 a;
-    u8 b;
+    s32 a;
+    u32 b;
     u8 t1;
     u8 t2;
     s32 diff;
@@ -3661,7 +3661,7 @@ void fn_800FD774(void *arg0) {
                 } else {
                     unit = NULL;
                 }
-                if ((u8)fn_80015610(*(void **)((u8 *)self + 0x190), *(void **)((u8 *)unit + 0x190)) == 1
+                if (Map_CompareNeighborAllegiance(self, unit) == 1
                     && (*(u32 *)((u8 *)unit + 0x1A0) & 0x9D) == 0) {
                     bestHi = -1;
                     slotHi = NULL;
@@ -3674,34 +3674,14 @@ void fn_800FD774(void *arg0) {
                             break;
                         }
                         if (fn_8009339C(unit, item) != 0) {
-                            if (*slot != NULL) {
-                                v = fn_8001DD54(*slot, unit);
-                            } else {
-                                v = 0;
-                            }
+                            v = GetItemDD54(*slot, unit);
                             if (v > 1) {
                                 if (slotLo != NULL) {
-                                    if (*slotLo != NULL) {
-                                        a = fn_8001DD54(*slotLo, unit);
-                                    } else {
-                                        a = 0;
-                                    }
-                                    if (*slot != NULL) {
-                                        b = fn_8001DD54(*slot, unit);
-                                    } else {
-                                        b = 0;
-                                    }
+                                    a = GetItemDD54(*slotLo, unit);
+                                    b = GetItemDD54(*slot, unit);
                                     if (b <= a) {
-                                        if (*slotLo != NULL) {
-                                            a = fn_8001DD54(*slotLo, unit);
-                                        } else {
-                                            a = 0;
-                                        }
-                                        if (*slot != NULL) {
-                                            b = fn_8001DD54(*slot, unit);
-                                        } else {
-                                            b = 0;
-                                        }
+                                        a = GetItemDD54(*slotLo, unit);
+                                        b = GetItemDD54(*slot, unit);
                                         if (b != a) {
                                             goto next_slot;
                                         }
