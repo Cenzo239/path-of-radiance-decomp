@@ -1045,15 +1045,15 @@ void fn_8008B464(void *self, s32 x, s32 y) {
     f32 tmp;
     f32 width;
     s32 cb;
-    void *tex;
-    s32 handle;
-    void *name;
     void *cls;
+    void *name;
+    s32 handle;
+    void *tex;
 
 
     tex = fn_8007BA4C(fn_8003A114(self), 0);
-    handle = lbl_803674F4;
     cls = *(void **)((u8 *)self + 0x18C);
+    handle = lbl_803674F4;
     name = *(void **)((u8 *)self + 0x188);
 
     fn_8006ECCC(handle, sp.buf, 0x16);
@@ -1108,27 +1108,27 @@ void fn_8008B464(void *self, s32 x, s32 y) {
         void *str = fn_800A8A88(name);
         width = (f32)fn_80010B78(str, -1, lbl_80369704);
         str = fn_800A8A88(name);
-        fn_8001003C((s16)(lbl_80369718 + (f32)x - lbl_80369700 * width), (s16)(y - 0xB), 1, 0, 0, 1.0f, 0.0f, (const char *)str);
+        fn_8001003C((s16)(lbl_80369718 + (f32)x - lbl_80369700 * width), (s16)(y - 0xB), 1, 0, 0, lbl_80369704, lbl_803696E0, (const char *)str);
     }
     {
         void *str = fn_800A8978(cls);
         width = (f32)fn_80010B78(str, -1, lbl_80369704);
-        fn_8001003C((s16)(lbl_8036971C + (f32)x - lbl_80369700 * width), (s16)(y + 0xF), 2, 0, 0, 1.0f, 0.0f, (const char *)(fn_800A8978(cls)));
+        fn_8001003C((s16)(lbl_8036971C + (f32)x - lbl_80369700 * width), (s16)(y + 0xF), 2, 0, 0, lbl_80369704, lbl_803696E0, (const char *)(fn_800A8978(cls)));
     }
 
-    fn_8001003C((s16)(x + 0x12), (s16)(y + 0x23), 8, 0, 0, 1.0f, 0.0f, (const char *)(fn_8000E0E4(lbl_8026CC88 + 0x3B)));
-    fn_8001003C((s16)(x + 0x28), (s16)(y + 0x23), 2, 0, 0, 1.0f, 0.0f, (const char *)(lbl_8026CC88 + 0x41), ((s8 *)self)[0x19A]);
-    fn_8001003C((s16)(x + 0x4C), (s16)(y + 0x23), 8, 0, 0, 1.0f, 0.0f, (const char *)(fn_8000E0E4(lbl_8026CC88 + 0x45)));
+    fn_8001003C((s16)(0x12 + x), (s16)(y + 0x23), 8, 0, 0, lbl_80369704, lbl_803696E0, (const char *)(fn_8000E0E4(lbl_8026CC88 + 0x3B)));
+    fn_8001003C((s16)(x + 0x28), (s16)(y + 0x23), 2, 0, 0, lbl_80369704, lbl_803696E0, (const char *)(lbl_8026CC88 + 0x41), ((s8 *)self)[0x19A]);
+    fn_8001003C((s16)(x + 0x4C), (s16)(y + 0x23), 8, 0, 0, lbl_80369704, lbl_803696E0, (const char *)(fn_8000E0E4(lbl_8026CC88 + 0x45)));
 
     if (fn_800386B0(self) == 0xFF) {
-        fn_8001003C((s16)(x + 0x62), (s16)(y + 0x23), 2, 0, 0, 1.0f, 0.0f, (const char *)(lbl_8026CC88 + 0x4B));
+        fn_8001003C((s16)(x + 0x62), (s16)(y + 0x23), 2, 0, 0, lbl_80369704, lbl_803696E0, (const char *)(lbl_8026CC88 + 0x4B));
     } else {
-        fn_8001003C((s16)(x + 0x62), (s16)(y + 0x23), 2, 0, 0, 1.0f, 0.0f, (const char *)(lbl_8026CC88 + 0x41), (u8)fn_800386B0(self));
+        fn_8001003C((s16)(x + 0x62), (s16)(y + 0x23), 2, 0, 0, lbl_80369704, lbl_803696E0, (const char *)(lbl_8026CC88 + 0x41), (u8)fn_800386B0(self));
     }
 
-    fn_8001003C((s16)(x + 0x10), (s16)(y + 0x3A), 8, 0, 0, 1.0f, 0.0f, (const char *)(fn_8000E0E4(lbl_8026CC88 + 0x50)));
-    fn_8001003C((s16)(x + 0x3A), (s16)(y + 0x3A), 2, 0, 0, 1.0f, 0.0f, (const char *)(lbl_8026CC88 + 0x41), ((s8 *)self)[0x1A8]);
-    fn_8001003C((s16)(x + 0x54), (s16)(y + 0x3A), 0xC, 0, 0, 1.0f, 0.0f, (const char *)(lbl_8026CC88 + 0x56), fn_8003B2D0(self));
+    fn_8001003C((s16)(0x10 + x), (s16)(y + 0x3A), 8, 0, 0, lbl_80369704, lbl_803696E0, (const char *)(fn_8000E0E4(lbl_8026CC88 + 0x50)));
+    fn_8001003C((s16)(x + 0x3A), (s16)(y + 0x3A), 2, 0, 0, lbl_80369704, lbl_803696E0, (const char *)(lbl_8026CC88 + 0x41), ((s8 *)self)[0x1A8]);
+    fn_8001003C((s16)(x + 0x54), (s16)(y + 0x3A), 0xC, 0, 0, lbl_80369704, lbl_803696E0, (const char *)(lbl_8026CC88 + 0x56), fn_8003B2D0(self));
 
     fn_8000A258();
     fn_80009C0C(lbl_80369720);

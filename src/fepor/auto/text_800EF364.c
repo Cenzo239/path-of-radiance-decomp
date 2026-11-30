@@ -3342,7 +3342,7 @@ void fn_800F047C(void) {
     void GXCopyTex(void *, s32);
     void GXPixModeSync(void);
     void GXInvalidateTexAll(void);
-    extern f32 lbl_80369FB8;
+    extern const f32 lbl_80369FB8;
     extern f32 lbl_80369FBC;
     extern f32 lbl_80369FF4;
     extern f32 lbl_8036A000;

@@ -94,12 +94,13 @@ void fn_801E4E8C(void *arg0)
     u8 value;
   } initB;
   struct _PermuterAnon2 initA;
-  struct _PermuterAnon2 keyCopy;
   struct _PermuterAnon2 key;
+  struct _PermuterAnon2 keyCopy;
   struct _PermuterAnon2 bCopy;
   struct _PermuterAnon2 b;
   struct _PermuterAnon2 aCopy;
   struct _PermuterAnon2 a;
+  u8 *entry;
   void *end;
   s32 index;
   void *node;
@@ -112,6 +113,7 @@ void fn_801E4E8C(void *arg0)
   fn_801EA018(((u8 *) arg0) + 0x50, &a);
   ;
   end = ((u8 *) arg0) + 0x54;
+  entry = lbl_80332020;
   index = 0;
   iter.node = *((void **) (((u8 *) arg0) + 0x58));
   for (;;)
@@ -145,10 +147,11 @@ void fn_801E4E8C(void *arg0)
     {
       break;
     }
-    data.node = lbl_80332020;
-    lbl_80332020[1] = index;
+    data.node = entry;
+    entry[1] = index;
     pos.node = node;
     fn_8013FCE0(&result, ((u8 *) arg0) + 0x50, &pos, &data);
+    entry += 0x18;
     index++;
   }
 

@@ -92,15 +92,15 @@ s32 fn_80089ED8(void);
 
 void fn_80089F00(u8 arg0,u8 arg1,u8 arg2,s32 arg3,s32 arg4) {
 extern const f32 lbl_803696C8; extern void *lbl_803674E8; extern u32 lbl_8036C470;
-u8 *ptr; f32 div; union { u32 w; u8 b[4]; } color;
-div=lbl_803696C8; ptr=(u8*)lbl_803674E8;
+u8 *ptr; union { u32 w; u8 b[4]; } color;
+ptr=(u8*)lbl_803674E8;
 *(u16*)(ptr+0x32)=1;
 color.w=lbl_8036C470;
 color.b[0]=arg0; color.b[1]=arg1; color.b[2]=arg2;
 ptr[0x34]=color.b[0]; ptr[0x35]=color.b[1]; ptr[0x36]=color.b[2]; ptr[0x37]=color.b[3];
 *(u16*)(ptr+0x38)=0; *(u16*)(ptr+0x3C)=0;
-*(u16*)(ptr+0x3A)=(s32)((f32)arg3/div);
-*(u16*)(ptr+0x3E)=(s32)((f32)arg4/div);
+*(u16*)(ptr+0x3A)=(s32)((f32)arg3/lbl_803696C8);
+*(u16*)(ptr+0x3E)=(s32)((f32)arg4/lbl_803696C8);
 }
 
 /* Ease fullscreen fade alpha and draw a colored ortho quad when alpha is non-zero. */

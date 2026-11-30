@@ -48,7 +48,7 @@ void fn_800561EC(void *arg0) {
     extern u32 lbl_80369100;
     extern f64 lbl_80369118;
     extern f64 lbl_80369120;
-    extern f32 lbl_80369108;
+    extern const f32 lbl_80369108;
     extern f32 lbl_8036910C;
     extern f32 lbl_80369110;
     extern f32 lbl_80369114;

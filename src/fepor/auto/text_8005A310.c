@@ -189,6 +189,8 @@ extern "C" void fn_8000A258(void);
 extern "C" s32 GXGetTlutObjData(void *);
 extern "C" u32 GXGetTlutObjNumEntries(void *);
 extern "C" void *memcpy(void *, const void *, u32);
+static inline u16 NumEntries(void *t) { return GXGetTlutObjNumEntries(t); }
+static inline s32 NumEntries32(void *t) { return GXGetTlutObjNumEntries(t); }
 extern "C" void fn_8005A79C(void *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) {
     struct Obj {
         u8 pad[0x44];
@@ -214,7 +216,7 @@ extern "C" void fn_8005A79C(void *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) 
     s32 a3;
     s32 a2;
     s32 a1;
-    s32 count;
+    u16 count;
     u32 off;
     s32 src;
     u8 *srcPtr;
@@ -235,11 +237,11 @@ extern "C" void fn_8005A79C(void *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) 
                 src = GXGetTlutObjData((u8 *)arg0 + 0x24);
                 count = GXGetTlutObjNumEntries((u8 *)arg0 + 0x24);
                 srcPtr = (u8 *)((u32)src + 0x80000000);
-                nbytes = ((u16)count) << 1;
-                count = (u16)count;
+                nbytes = count << 1;
                 memcpy(*(void **)((u8 *)arg0 + 0x3C), srcPtr, nbytes);
-                for (off = 0; count > 0; off += 2) {
-                    pix = *(u16 *)(*(u8 **)((u8 *)arg0 + 0x3C) + off);
+                { s32 i; for (i = 0; i < count; i++) {
+                    u16 *pal = *(u16 **)((u8 *)arg0 + 0x3C);
+                    pix = pal[i];
                     if (pix & 0x8000) {
                         r = (pix & 0x7C00) >> 10;
                         g = (pix & 0x3E0) >> 5;
@@ -256,10 +258,9 @@ extern "C" void fn_8005A79C(void *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) 
                         if (b > 0x1F) {
                             b = 0x1F;
                         }
-                        *(u16 *)(*(u8 **)((u8 *)arg0 + 0x3C) + off) = (u16)(0x8000 | (r << 10) | (g << 5) | b);
+                        pal[i] = (u16)(0x8000 | (r << 10) | (g << 5) | b);
                     }
-                    count--;
-                }
+                } }
                 DCFlushRange(*(void **)((u8 *)arg0 + 0x3C), nbytes);
                 fn_8000A03C((u8 *)arg0 + 4, (u8 *)arg0 + 0x30, 0, 0x11);
             }

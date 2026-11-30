@@ -664,8 +664,8 @@ extern "C" void fn_8013795C(void *arg0, s32 arg1) {
         s16 unkC;
         s16 unkE;
         s16 unk10;
-        s16 unk14;
         s16 unk12;
+        s16 unk14;
         s16 unk16;
         s16 unk18;
         u8 pad1A[0x34 - 0x1A];
@@ -789,8 +789,8 @@ extern "C" void fn_8013795C(void *arg0, s32 arg1) {
     }
 
     fn_8000A258();
-    fn_8000A248();
     fn_80009B98();
+    fn_8000A248();
 }
 
 #pragma cplusplus reset

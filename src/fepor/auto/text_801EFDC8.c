@@ -680,7 +680,7 @@ void fn_801F0718(void *arg0) {
     void fn_80067FE8(void *, void *, void *);
     void fn_8000C188(void *);
     extern f32 lbl_8036B7C8;
-    extern f32 lbl_8036B7D4;
+    extern const f32 lbl_8036B7D4;
     extern f64 lbl_8036B7D8;
     extern u8 lbl_8027F250[];
 
@@ -697,7 +697,6 @@ void fn_801F0718(void *arg0) {
     struct Cam *cam;
     f32 t;
     f32 f27, f28, f29, f30, f31, ftmp;
-    f32 angle;
     u32 *src;
     u16 n;
 
@@ -745,13 +744,13 @@ void fn_801F0718(void *arg0) {
     cam->eye[0] = f27;
     src = (u32 *)lbl_8027F250;
     ftmp = -ftmp;
-    angle = (cam->eye[1] = f28, lbl_8036B7D4 * f30);
+    cam->eye[1] = f28;
     cam->eye[2] = f29;
     ((u32 *)vec)[2] = src[2];
     ((u32 *)vec)[0] = src[0];
     ((u32 *)vec)[1] = src[1];
     vec[2] = ftmp;
-    PSMTXRotRad(mtx14, 0x58, angle);
+    PSMTXRotRad(mtx14, 0x58, lbl_8036B7D4 * f30);
     PSMTXRotRad(mtx44, 0x59, lbl_8036B7D4 * f31);
     PSMTXMultVec(mtx14, vec, vec);
     PSMTXMultVec(mtx44, vec, vec);

@@ -876,7 +876,7 @@ void fn_801C6978(u32 arg0) {
     f32 fn_8005A028(s32, f32, f32, f32, f32);
     f32 fn_80059F64(f32, f32, f32, f32);
     void fn_8005FA14(void *, s32);
-    void PSMTXTrans(void *, void *, f32, f32, f32);
+    void PSMTXTrans(void *, f32, f32, f32);
     void PSMTXConcat(void *, void *, void *);
 
     f32 mtx[12];
@@ -929,7 +929,7 @@ void fn_801C6978(u32 arg0) {
                 sp10 = -fn_80059F64(*(f32 *)(entry + 0x10), lbl_8036B424, lbl_8036B434, t);
                 obj = *(void **)entry;
                 *(f32 *)((u8 *)obj + 0x78) = t;
-                PSMTXTrans(mtx, obj, sp8, spC, sp10);
+                PSMTXTrans(mtx, sp8, spC, sp10);
                 obj = *(void **)entry;
                 obj_plus = (u8 *)obj + 0x10;
                 PSMTXConcat(mtx, obj_plus, obj_plus);

@@ -18,7 +18,7 @@ void fn_8000A248(void);
 void fn_8000A258(void);
 s32 fn_8009ADC0(u32,s32,f32,f32);
 void fn_8009B028(void *,u32,s32,f32,f32);
-extern f32 lbl_803697E4;
+extern const f32 lbl_803697E4;
 extern f32 lbl_803697F8;
 extern f32 lbl_803697FC;
 extern f32 lbl_80369800;
@@ -109,7 +109,7 @@ extern void fn_8017E394(void* arg0, void* arg1, void* arg2, s32 arg3);
 extern u8 lbl_80289EB8[16];
 
 extern f32 lbl_803697E0;
-extern f32 lbl_803697E4;
+extern const f32 lbl_803697E4;
 
 #pragma scheduling reset
 
@@ -130,7 +130,7 @@ void fn_8009A76C(void *arg0) {
     extern const f32 lbl_803697E8;
     extern const f64 lbl_803697F0;
     u8 t;
-    f32 end, start;
+    f32 start;
 
     t = *(u8 *)((u8 *)arg0 + 0x3e);
     if (t < *(u8 *)((u8 *)arg0 + 0x40)) {
@@ -142,9 +142,8 @@ void fn_8009A76C(void *arg0) {
         (f32)(u32)*(u8 *)((u8 *)arg0 + 0x40),
         (f32)(u32)*(u8 *)((u8 *)arg0 + 0x3e));
     start = lbl_803697E8;
-    end = lbl_803697E4;
     *(f32 *)((u8 *)arg0 + 0x30) = fn_8005A028(
-        2, start, end,
+        2, start, lbl_803697E4,
         (f32)(u32)*(u8 *)((u8 *)arg0 + 0x40),
         (f32)(u32)*(u8 *)((u8 *)arg0 + 0x3e));
     if (*(u8 *)((u8 *)arg0 + 0x3e) == *(u8 *)((u8 *)arg0 + 0x40)) {
@@ -209,7 +208,7 @@ void fn_8000A248(void);
 void fn_8000A258(void);
 s32 fn_8009ADC0(u32,s32,f32,f32);
 void fn_8009B028(void *,u32,s32,f32,f32);
-extern f32 lbl_803697E4;
+extern const f32 lbl_803697E4;
 extern f32 lbl_803697F8;
 extern f32 lbl_803697FC;
 extern f32 lbl_80369800;
@@ -307,7 +306,7 @@ s32 fn_8009ADC0(s32 arg0, s32 arg1, f32 farg0, f32 farg1) {
     void fn_8005926C(s32, s32, s32, s32, s32, s32, s32, s32);
     void fn_8014C880(void *, s32, u8 *, u8 *);
     extern u8 lbl_8026D3F8[];
-    extern f32 lbl_803697E4;
+    extern const f32 lbl_803697E4;
     extern f32 lbl_803697FC;
     extern f32 lbl_80369808;
     extern f32 lbl_8036980C;
@@ -403,7 +402,7 @@ void fn_8009B028(void *self, u32 tex, s32 arg2, f32 farg0, f32 farg1) {
     extern u8 lbl_8026D404[];
     extern u8 lbl_802CA518[];
     extern u8 lbl_8032BB58[];
-    extern f32 lbl_803697E4;
+    extern const f32 lbl_803697E4;
     extern f32 lbl_80369808;
     extern f32 lbl_8036980C;
     extern f32 lbl_80369864;

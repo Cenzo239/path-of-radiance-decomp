@@ -611,7 +611,7 @@ extern "C" void fn_801BCFF4(void *arg0) {
     void fn_8000D8BC(s32, s32);
     void fn_8013FDA0(void *);
     void *fn_8013FF94(void *, s32, s32);
-    void fn_80140258(void *, void *, s16 *, s32);
+
     void fn_801475FC(void *, s32);
     void fn_801658DC(void *, void *);
     u8 fn_80166D8C(void *);
@@ -628,6 +628,7 @@ extern "C" void fn_801BCFF4(void *arg0) {
         s16 x;
         s16 y;
         Vec2s() {}
+        Vec2s(s16 ax, s16 ay) { x = ax; y = ay; }
         Vec2s(const Vec2s &o) { *(u32 *)this = *(u32 *)&o; }
         Vec2s &operator=(const Vec2s &o) { *(u32 *)this = *(u32 *)&o; return *this; }
     };
@@ -645,17 +646,13 @@ extern "C" void fn_801BCFF4(void *arg0) {
         s32 refcount;
     };
 
+    void fn_80140258(void *, void *, const Vec2s &, s32);
     void *obj;
     register int btn;
     register u8 gate;
     register int flags;
-    u32 sp14;
-    s16 sp8[2];
-    s16 spC[2];
-    u8 pad[8];
     Obj *temp;
     s32 refs;
-    s16 tmp;
 
     obj = fn_8013FF94(arg0, 0x80, 0);
     fn_8013FDA0(arg0);
@@ -674,20 +671,14 @@ extern "C" void fn_801BCFF4(void *arg0) {
             fn_801475FC(lbl_8027C698 + 0x10C, 0x64);
             fn_8000C188(arg0);
         } else if ((btn & 0x800) && fn_80166D8C(lbl_80330D68) == 0) {
-            *(Vec2s *)&sp14 = ((Obj *)*(void **)((u8 *)arg0 + 0x5C))->v9();
-            s32 text = (s32)(lbl_8027C698 + 0x215);
-            fn_8016758C(lbl_80330D68, arg0, text, (f32)*(s16 *)&sp14, (f32)*((s16 *)&sp14 + 1));
+            Vec2s pos = ((Obj *)*(void **)((u8 *)arg0 + 0x5C))->v9();
+            fn_8016758C(lbl_80330D68, arg0, (s32)(lbl_8027C698 + 0x215), (f32)pos.x, (f32)pos.y);
             *(s32 *)lbl_80330D68 = *(s32 *)lbl_80330D68 | lbl_80368DC4;
         } else if ((btn & 0xa00) && fn_80166D8C(lbl_80330D68) != 0) {
             fn_801673D0(lbl_80330D68);
         } else if ((btn & 0x200) && fn_80166D8C(lbl_80330D68) == 0) {
-            spC[0] = *(s16 *)((u8 *)obj + 0xA);
-            spC[1] = -0x3A;
-            fn_80140258(arg0, obj, spC, 0);
-            tmp = *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x5C) + 0xC);
-            sp8[0] = 0x260;
-            sp8[1] = tmp;
-            fn_80140258(arg0, *(void **)((u8 *)arg0 + 0x5C), sp8, 1);
+            fn_80140258(arg0, obj, Vec2s(*(s16 *)((u8 *)obj + 0xA), -0x3A), 0);
+            fn_80140258(arg0, *(void **)((u8 *)arg0 + 0x5C), Vec2s(0x260, *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x5C) + 0xC)), 1);
             temp = *(Obj **)((u8 *)arg0 + 0x5C);
             if (temp != NULL) {
                 refs = temp->refcount - 1;
@@ -701,7 +692,6 @@ extern "C" void fn_801BCFF4(void *arg0) {
             fn_8000C070(arg0, 3);
         }
     }
-    (void)pad;
 }
 
 extern "C" void fn_801BD28C(void *panel);

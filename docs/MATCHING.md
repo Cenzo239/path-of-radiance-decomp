@@ -1692,3 +1692,143 @@ About 140 more drafts closer (objdiff fuzzy and obj_baseline's aligned words bot
   r3` for a global passed after a store through it), fn_802601EC.
 - Accepted score drops: equivalent fn_801958C8 97.49 -> 94.45, fn_80125130 98.47 -> 98.33,
   fn_800F047C 99.39 -> 98.95, fn_80023FF4 98.55 -> 98.29; bug fix fn_80256054 82.20 -> 80.40.
+
+## Equivalent-to-exact round 6
+
+Numbers (this worktree, before merging the parallel drafts branch): exact 8,189 -> 8,193,
+equiv 483 -> 479, draft 578 -> 578. Four new exact functions, all plain C, no pragma:
+fn_8009A76C, fn_801F0718, fn_800F047C, fn_8010A330. Fewer classifier words (still
+equivalent): fn_8008B464 18 -> 4, fn_8008BF68 7 -> 1, fn_80089F00 7 -> 1, fn_801F8A98 12 -> 3,
+fn_8004022C 15 -> 7, fn_800561EC 24 -> 14, fn_80123034 14 -> 10, fn_801F9E00 32 -> 23,
+fn_80043D18 18 -> 15.
+
+Link blockers (tools/link_blockers.py): the unit of fn_8009A76C is now fully matched (240
+bytes, its only blocker); fn_8010A330 was one of the two blockers of a 5,648-byte unit (the
+other, fn_80109F88, is exact on the drafts branch); fn_801F0718 leaves fn_801F0A74 as the only
+blocker of its 1,312-byte unit. Linking them needs configure.py, not done here.
+
+What worked:
+- **const and a second change together (tools/combo_sweep.py).** const_sweep tries `extern
+  const` alone; for fn_8009A76C that made the function worse (1 -> 8 words) because the draft
+  had a temporary that compensated for the non-const load. combo_sweep makes a read-only
+  symbol const in every declaration of the file, then tries every fold (fold_sweep, --far),
+  the fold chain and the pragma_strip removals on top, and optionally a declaration climb.
+  fn_8009A76C exact (`const` + `end = lbl` folded into the call; its merged neighbour
+  fn_8009A890 in the same file went from other to exact too), fn_800F047C exact (const alone:
+  const_sweep's regex had missed it). Its constify also splits comma lists (`extern f32 a, b, c;`
+  -> `extern f32 a, c; extern const f32 b;`); const_sweep.constify made the whole list const or
+  skipped names that are not first in the list. One pass over all equivalents: 2 exact, 7
+  closer (the list above).
+- **Draft hacks that hide a const literal.** fn_801F0718 had `angle = (cam->eye[1] = f28,
+  K * f30);` (a comma expression to move a store). With K const the plain form
+  `cam->eye[1] = f28; ... PSMTXRotRad(m, 0x58, K * f30);` is exact. Look for such shapes
+  in drafts where the diff moves an `lfs K@sda21`.
+- **Byte packing is a plain left-to-right sum.** fn_8010A330: `(p[0] << 24) + (p[1] << 16) +
+  (p[2] << 8) + p[3]` is exact; the draft's `((p[1] << 16) + (p[2] << 8)) + p[3] + (p[0] << 24)`
+  and the `|` form give other load and add orders (33 and 53 rows).
+- **Saved-register order of four locals** (fn_8008B464, the "saved-register order" class of
+  round 1): neither declaration order nor statement order alone helped (decl_sweep and
+  statement permutations: no change), but eqperm perm found one declaration move that did,
+  and a brute force over declaration order x initialisation order (24 x 6) gave
+  `cls, name, handle, tex` declared and `tex, cls, handle, name` assigned (18 -> 4 rows). The
+  two orders interact; a hill climb over one of them misses it.
+- **Early return vs if/else** (fn_8008BF68): `if (!arg2) { ...; return; } ...` and
+  `if (arg2 == 0) {...} else {...}` colour the float registers of the else part differently;
+  eqperm perm hinted at it (`0 == arg2` changed the colouring), the if/else form plus
+  `ratio * K` is 1 row away (the `fmuls` operand order).
+
+Tried without success (still 1 word / few rows): fn_80089F00 (the colour-fade setter: dead
+stores of the colour union land one slot off; every position of the three byte stores, union /
+array / struct forms, pragma_search 1-3), fn_8008BF68 (`fmuls f1, f0, f1` operand order;
+pragma_search 1-3), fn_8008B464 (tmp/constant float registers swapped, 4 rows; pragma_search
+1-3), fn_8018D034 / fn_8018B434 / fn_80187D70 (battle TU, register choice of one value),
+fn_801225D4, fn_8012B488, fn_80023FF4 and the other li/mr zero copies (a natural index loop
+gives `li` for the strength-reduced offset too; other compilers 1.3.2-3.0a3 the same),
+fn_801AB8A8 (`fctiwz f3` vs `f2` before fn_8001003C, constants and inlining `left` do not
+change it), fn_801F0A74 / fn_8019F2D0 (saved registers of an object pointer and a parameter
+swapped; hoisting block locals, an inline helper for the duplicated lookup), fn_800E8BF8 (the
+`saved = farg0; farg0 = vec[0];` hack gives the right registers, the natural form with a local
+for vec[0] is 6 rows away). The battle unit (fn_80184578 ...) still needs the drafts
+fn_80184F20 / fn_80185830 (data ownership, see port-prep round 9) and is not reachable from
+the equivalents alone.
+
+Tool notes: tools/combo_sweep.py `[-j N] [--decl] [--only2] [FN ...]` (variants in
+build/match/combo/<fn>/, never applied). Copy syncs: fn_8008B464's merged copy in
+text_80089A28.c took the new definition (18 -> 4 there too); fn_8008BF68's copy does not
+compile with the new body (it lacks the const declarations) and was left.
+
+## Port-prep round 13 (link blockers, drafts)
+
+Targets came from `tools/link_blockers.py 200`, filtered to the blockers that are not in
+docs/EQUIVALENT.tsv, units with one remaining draft first. Numbers (this branch): exact
+8,189 -> 8,193, equiv 483 -> 486, draft 578 -> 571. Exact: fn_80088FFC, fn_8008BA80,
+fn_80109F88, fn_80040B78. Equivalent (sched): fn_8013795C, fn_80261E6C, fn_801BCFF4. No unit
+became fully matched by this round alone: the units of fn_80088FFC, fn_80109F88 and
+fn_8008BA80 are now blocked only by equivalent functions (fn_80089F00; fn_8010A330;
+fn_8008B464 + fn_8008BF68), and fn_8013795C / fn_80261E6C are the last blocker of their own
+units (2,892 and 512 bytes) as sched-equivalents. Units blocked by one function: 20 -> 21
+(33,376 -> 39,540 bytes waiting on them).
+
+- **Pass the stack object, not a pointer local.** fn_80088FFC: `mtx = &sp8[0]` kept the matrix
+  address in a saved register (`mr r3, r31`); the original rebuilds `addi r3, r1, 8` for every
+  call, which is just `C_MTXOrtho(sp8, ...)`.
+- **Conditional between enum constants, again** (lesson list: "constant in r0"). fn_8008BA80:
+  `u16 tile = 0x18; if (flag) tile = 0x17;` loaded the constant before the global; with
+  `enum { OFF = 0x18, ON = 0x17 }; f(atlas, buf, (u16)(flag ? ON : OFF))`, the atlas global in a
+  local and the buffer passed directly, the order is the original's (`lwz r0; mr r3, r0; li r0`).
+- **`cmpwi; beq +8; b end`** on a single value is a `switch` with one case (fn_80109F88:
+  `switch (elem->type) { case 1: ...; break; }`); an `if` gives `bne end`. A value reloaded
+  from the object after calls (`lwz r3, 0x30(r28)`) was a second read of the field, not the
+  temporary m2c reused.
+- **Unsigned index arithmetic.** fn_80040B78: `addi r0, r29, 0xac; stbx r3, r28, r0` is
+  `((s8 *)self)[(u32)i + 0xAC]`. `i + 0xAC` with a signed `i` reassociates to `add; stb 0xac`,
+  and the draft's `(u16)(i + 0xAC)` added a `clrlwi`.
+- **C++ temporaries fix stack slots.** fn_801BCFF4: two s16 pairs built in named arrays and
+  passed by pointer sat above the vcall's return slot; as `Vec2s(a, b)` temporaries bound to a
+  `const Vec2s &` parameter (and the vcall result in a real `Vec2s pos` local) the frame is the
+  original's (temporaries are laid out downwards in source order). Left: one `addi` scheduled
+  later (sched).
+- **Bugs found by reading every differing row, not only the starred ones.** tools/side_diff.py
+  stars rows whose mnemonic differs; operand-only rows are printed without a star and are
+  where the bugs were: fn_8013795C had the rect fields at 0x12/0x14 swapped in its local struct
+  and its last two calls in the wrong order (fn_80009B98 before fn_8000A248); fn_80261E6C
+  passed a fake `0` where the original passes its fourth integer argument through to
+  fn_8025CC38 (no `li r6`), fn_801C6978's PSMTXTrans prototype had a fake pointer argument
+  (r4 only held the object for a store); fn_801E4E8C wrote every found index into entry 0 of
+  lbl_80332020 (the original steps a pointer by 0x18 per item); fn_80127F8C dereferenced its
+  first argument (`item = *arg0`) where the original uses it as the object (vtable at +0).
+- **MusyX: struct arrays, an inline for the ITD shifts.** fn_80261E6C (hwSetVolume-like):
+  `lbl_8035B838[v->studio].type == 1` on a real 0xBC-byte struct array and the flag test
+  nested in the call give the original argument set-up; the ITD part
+  (`v->itdL = tab[pan]; v->itdR = 32 - tab[pan];` as an inline with a `u8 pan`) reads the table
+  twice like the original, but ours stores between the loads (sched). `extern const u16 tab[]`
+  merges the loads into one, so the table is not const-qualified there.
+- **wip fn_800B7A80** (blocks 4,480 bytes; not built) was rewritten as C++: four 0x30-byte
+  objects (`virtual u8 isBusy()` at +8, flag byte at +0xC, `bool busy()` inline) at
+  lbl_8032FF08, each handled through a local `Fader *f = &lbl_8032FF08[i]`. 85 -> 6 of 97
+  words; the rest is one copy: ours builds the address of element 0 in r3 and copies it
+  (`addi r3; lbz 0xc(r3); mr r30, r3`), the original builds it in r30. The same three
+  instructions are open in fn_8002DA30 (`addi r0; mr r30, r0`) and, for lbl_80332020, in
+  fn_801E4E8C. Tried: struct with members / array / byte array for the global, member and
+  non-member inlines, pointer and reference parameters, getter inlines, a second local, block
+  scopes, flag read through the global, the usual optimisation pragmas.
+- Tried without success (all stay `other` unless noted): fn_800A2FC4 (`addi r3, r5, 8; add;
+  lbz 6` for the first table read and `addi r0, r5, 0xe; lbzx` for the second: with CSE on they
+  merge, struct/array spellings give `add; lbz 0xe`), fn_801C6978 (`fmr f0, f1; ...; fmr f31,
+  f0` for the easing result; it goes away only when the value is stored at once), fn_8005A79C
+  (palette pointer loaded once per pass and an indexed loop took it from 44 to 13 rows; left is
+  `mr r0, r3` after GXGetTlutObjNumEntries, where the original converts the result twice),
+  fn_801C7080 (the original hoists the zero of 32 stores out of a two-pass loop into r5; nested
+  loops, struct arrays and fill inlines keep `li r0, 0` inside), fn_800ABE74 (`lhax` for x and
+  `add; lha 2` for y of one grid cell), fn_8007982C (unrolled search whose first pass reuses
+  the zero stored to three globals: the draft's `n = i + n` is the only spelling found),
+  fn_800ACBD8 (`mr r7, r5` zero copy for the outer counter), fn_801E7D18 (the counter byte is
+  reloaded for `++`/`--` after the compare; only a volatile field does that, not taken),
+  fn_80058A0C (a colour byte loaded twice from the stack copy), fn_80127F8C (register order
+  r30/r31/r28 of the three parameters after the bug fix). fold/decl(--from-folds)/scope sweeps
+  with --drafts over the 29 nearest link-blocking drafts kept nothing (rounds 11/12 already ran
+  them).
+- classify_equiv.py before the rebuild records a function that just became exact as
+  `unplaced` (the report still says < 100): run it after `./build.sh`.
+- Accepted score drops (bug fixes, `--accept`): fn_801E4E8C 98.49 -> 96.93, fn_80127F8C
+  92.99 -> 92.58.

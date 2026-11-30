@@ -3439,7 +3439,7 @@ void fn_801F897C(void) {
 
 void fn_801F89AC(void *arg0, s32 arg1) {
 extern u8 lbl_8029B394[];
-extern f32 lbl_8036BA00;
+extern const f32 lbl_8036BA00;
 void *fn_8000CAA0(void *,s32);
 void fn_801FB410(void *);
 u8 *entry=(u8*)fn_8000CAA0(lbl_8029B394,arg1);
@@ -3517,7 +3517,7 @@ void fn_801F8A98(void *arg0) {
     extern u8 lbl_802B14E4[];
     extern u8 lbl_80281028[];
     extern void *lbl_8029B378[];
-    extern f32 lbl_8036BA00;
+    extern const f32 lbl_8036BA00;
     extern f32 lbl_8036BA04;
 
     typedef struct Node {
@@ -3593,10 +3593,9 @@ void fn_801F8A98(void *arg0) {
     memset((u8 *)self + 0x58, 0, 0x10);
     {
         f32 f = lbl_8036BA04 + *(f32 *)((u8 *)self + 0x3C);
-        f32 lim = lbl_8036BA00;
         s32 count = ((s32 *)self)[0xC];
         *(f32 *)((u8 *)self + 0x40) = f + (f32)(u32)((count - 5) * 0x50);
-        *(s32 *)((u8 *)self + 0x48) = (s32)((*(f32 *)((u8 *)self + 0x40) / lim) * (f32)*(s32 *)((u8 *)self + 0x48));
+        *(s32 *)((u8 *)self + 0x48) = (s32)((*(f32 *)((u8 *)self + 0x40) / lbl_8036BA00) * (f32)*(s32 *)((u8 *)self + 0x48));
         *(f32 *)((u8 *)self + 0x44) = *(f32 *)((u8 *)self + 0x40) / (f32)*(s32 *)((u8 *)self + 0x48);
         fn_80109180(lbl_80281028 + 0x284, self);
         *(void **)((u8 *)self + 0x4C) = fn_80109180(lbl_80281028 + 0x293, self);
@@ -3708,7 +3707,7 @@ void fn_801F8E30(void *arg0) {
     void fn_801F9464(void);
     extern s32 lbl_80367110;
     extern u8 lbl_80281028[];
-    extern f32 lbl_8036BA00, lbl_8036BA04, lbl_8036BA18, lbl_8036BA1C, lbl_8036BA20;
+    extern const f32 lbl_8036BA00, lbl_8036BA04, lbl_8036BA18, lbl_8036BA1C, lbl_8036BA20;
     extern f32 lbl_8036BA38, lbl_8036BA3C, lbl_8036BA40, lbl_8036BA44, lbl_8036BA48;
     extern f32 lbl_8036BA4C, lbl_8036BA50, lbl_8036BA54, lbl_8036BA58, lbl_8036BA5C;
     extern f32 lbl_8036BA60, lbl_8036BA64, lbl_8036BA68, lbl_8036BA6C, lbl_8036BA70;
@@ -4145,7 +4144,7 @@ void fn_801F9D1C(s32 arg0, s32 arg1) {
 void *fn_801F9D50(void *arg0)
 {
     extern u8 lbl_8029B32C[];
-    extern f32 lbl_8036BA00;
+    extern const f32 lbl_8036BA00;
     void *fn_8000CAA0(void *, void *);
     void fn_801FB048(void *, u32);
     u8 *entry;
@@ -4184,7 +4183,7 @@ void fn_801F9E00(void *arg0) {
     void fn_801FAA9C(void *, void *, s32, void *);
     extern u8 lbl_80330708[];
     extern u8 lbl_80281028[];
-    extern f32 lbl_8036BA00;
+    extern const f32 lbl_8036BA00;
     extern f32 lbl_8036BA04;
     extern f64 lbl_8036BA08;
     extern f64 lbl_8036BA10;
@@ -4220,7 +4219,6 @@ void fn_801F9E00(void *arg0) {
     s32 temp_r0;
     u8 pk;
     f32 f;
-    f32 lim;
     s32 count;
 
     temp_r28 = lbl_80330708 + 0x3C4;
@@ -4270,11 +4268,10 @@ loop_check:
     if (packet.kind != 0xFF) {
         fn_801FAA9C(&obj->unk30, obj->unk38 + (obj->unk34 << 3), 1, &packet);
     }
-    lim = lbl_8036BA00;
     f = lbl_8036BA04 + obj->unk3C;
     count = obj->unk34;
     obj->unk40 = f + (f32)(u32)(count << 6);
-    obj->unk48 = (s32)((obj->unk40 / lim) * (f32)obj->unk48);
+    obj->unk48 = (s32)((obj->unk40 / lbl_8036BA00) * (f32)obj->unk48);
     obj->unk44 = obj->unk40 / (f32)obj->unk48;
     fn_80109180(lbl_80281028 + 0x2F3, obj);
     obj->unk4C = fn_80109180(lbl_80281028 + 0x301, obj);
@@ -4429,7 +4426,7 @@ void fn_801FA5DC(void *proc) {
     extern f64 lbl_8036BA30;
     extern f32 lbl_8036BA38;
     extern f64 lbl_8036BA10;
-    extern f32 lbl_8036BA00;
+    extern const f32 lbl_8036BA00;
     extern f32 lbl_8036BAAC;
     extern f32 lbl_8036BAB0;
     extern u8 lbl_80281028[];

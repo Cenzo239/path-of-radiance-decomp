@@ -128,13 +128,11 @@ void fn_80088FFC(void *arg0) {
     void fn_8000C60C(void *);
     u8 sp8[0x40];
     u8 alpha;
-    void *mtx;
 
-    mtx = &sp8[0];
-    C_MTXOrtho(mtx, (0.0f), (480.0f), (0.0f), (640.0f), (0.0f), (-1000.0f));
-    GXSetProjection(mtx, 1);
-    PSMTXTrans(mtx, (0.0f), (0.0f), (10.0f));
-    GXLoadPosMtxImm(mtx, 0);
+    C_MTXOrtho(sp8, (0.0f), (480.0f), (0.0f), (640.0f), (0.0f), (-1000.0f));
+    GXSetProjection(sp8, 1);
+    PSMTXTrans(sp8, (0.0f), (0.0f), (10.0f));
+    GXLoadPosMtxImm(sp8, 0);
     GXSetCurrentMtx(0);
     GXSetViewport((0.0f), (0.0f), (640.0f), (480.0f), (0.0f), (0.01f));
     GXClearVtxDesc();

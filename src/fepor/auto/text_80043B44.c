@@ -442,7 +442,7 @@ void fn_80042558(void *arg0);
 s32 fn_800431E4(void *arg0);
 
 
-extern f32 lbl_80368EE4;
+extern const f32 lbl_80368EE4;
 void fn_800431EC(s32 unused, s32 arg1);
 
 
@@ -476,7 +476,7 @@ void fn_80067FE8(void *,void *,void *);
 void fn_80066124(void *);
 extern u8 lbl_8026A590[],lbl_8026A660[];
 extern u32 lbl_803682A4;
-extern f32 lbl_80368EE4,lbl_80368F34,lbl_80368F38,lbl_80368F10,lbl_80368F3C,lbl_80368F40,lbl_80368F44,lbl_80368F48;
+extern f32 lbl_80368F34, lbl_80368F38, lbl_80368F10, lbl_80368F3C, lbl_80368F40, lbl_80368F44, lbl_80368F48; extern const f32 lbl_80368EE4;
 f32 matrix[16]; f32 a[3]; f32 b[3]; f32 c[3];
 u8 *cam; u8 *table=lbl_8026A590;
 M2C_FIELD(arg0,void **,0x54)=fn_80068548();
@@ -523,13 +523,12 @@ s32 fn_80043D18(s32 unused, s32 x, s32 y, f32 *out) {
     extern void *lbl_803672A8;
     extern f64 lbl_80368EF8;
     extern f32 lbl_80368F00;
-    extern f32 lbl_80368EE4;
+    extern const f32 lbl_80368EE4;
     f32 *p;
     f32 b;
     f32 a;
     f32 zero;
     f32 p3;
-    f32 p1;
     f32 t;
     f32 fy;
     f32 fx;
@@ -550,9 +549,8 @@ s32 fn_80043D18(s32 unused, s32 x, s32 y, f32 *out) {
     p3 = p[3];
     fy = (f32)y;
     a = (half + fx) - t;
-    p1 = p[1];
     zero = lbl_80368EE4;
-    t = p1 - p3 * half;
+    t = p[1] - p3 * half;
     b = (half + fy) - t;
     out[0] = scale * a;
     out[1] = scale * b;

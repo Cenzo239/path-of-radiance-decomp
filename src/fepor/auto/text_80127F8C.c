@@ -95,11 +95,9 @@ void fn_80127F8C(void **arg0, void *arg1, void *arg2) {
     };
     f32 x;
     s32 height,width,y;
-    Model *model;
     Item *item;
-    item=(Item *)*arg0;
-    model=M2C_FIELD(arg1,Model **,0x3c);
-    height=(s16)model->height();
+    item=(Item *)arg0;
+    height=(s16)(M2C_FIELD(arg1,Model **,0x3c))->height();
     height=(height-fn_800102BC(-1,lbl_8036A404))>>1;
     y=(s16)(M2C_FIELD(arg2,s16 *,0x32)+height);
     width=(s16)(M2C_FIELD(arg1,Model **,0x3c))->width();

@@ -953,12 +953,19 @@ void fn_80261D90(s32 arg0, u8 arg1, u16 arg2, u16 arg3);
 #pragma global_optimizer off
 void fn_80261E10(s32 arg0, u8 arg1);
 #pragma global_optimizer reset
+extern u16 lbl_802831E0[];
+struct DV { u8 pad[0x24]; u32 changed; u8 pad28[0xD0 - 0x28]; u16 itdL; u16 itdR; };
+struct Studio { u8 pad[0x54]; u32 type; u8 pad58[0xBC - 0x58]; };
+static inline void SetupITD(struct DV *v, u8 pan) {
+    v->itdL = lbl_802831E0[pan];
+    v->itdR = 0x20 - lbl_802831E0[pan];
+    v->changed |= 0x200;
+}
 void fn_80261E6C(s32 arg0, s32 arg1, s32 arg2, s32 arg6,
                  f32 arg3, f32 arg4, f32 arg5)
 {
     extern u8 *lbl_80368AA0;
-    extern u8 lbl_8035B838[];
-    extern u16 lbl_802831E0[];
+    extern struct Studio lbl_8035B838[];
 
     extern void fn_8025CC38();
 
@@ -986,15 +993,7 @@ void fn_80261E6C(s32 arg0, s32 arg1, s32 arg2, s32 arg6,
         arg5 = (1.0f);
     }
 
-    index = *(u8 *)(entry + 0xF3);
-    flags = *(u32 *)(entry + 0xF4);
-
-    table = lbl_8035B838 + index * 0xBC;
-
-    sign = flags >> 31;
-    option = (*(u32 *)(table + 0x54) == 1);
-
-    fn_8025CC38(arg1, values, arg2, 0, sign, option,
+    fn_8025CC38(arg1, values, arg2, arg6, (*(u32 *)(entry + 0xF4) & 0x80000000) != 0, lbl_8035B838[*(u8 *)(entry + 0xF3)].type == 1,
                   arg3, arg4, arg5);
 
     x = (s32)((32767.0f) * values[0]);
@@ -1049,14 +1048,7 @@ void fn_80261E6C(s32 arg0, s32 arg1, s32 arg2, s32 arg6,
     }
 
     if (*(u32 *)(entry + 0xF4) & 0x80000000) {
-        index = __rlwinm((u32)arg2, 17, 23, 30);
-
-        value = *(u16 *)((u8 *)lbl_802831E0 + index);
-
-        *(u16 *)(entry + 0xD0) = (u16)value;
-        *(u16 *)(entry + 0xD2) = (u16)(0x20 - value);
-
-        *(u32 *)(entry + 0x24) |= 0x200;
+        SetupITD((struct DV *)entry, (u32)arg2 >> 16);
     }
 }
 

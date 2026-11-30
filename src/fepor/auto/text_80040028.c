@@ -439,7 +439,7 @@ void fn_8004022C(void) {
     extern u8 lbl_803672A4;
     extern s32 lbl_803672A0;
     extern f64 lbl_80368EF8;
-    extern f32 lbl_80368EE4;
+    extern const f32 lbl_80368EE4;
     extern f32 lbl_80368EE8;
     extern f32 lbl_80368EEC;
     extern f32 lbl_80368EF0;
@@ -486,10 +486,9 @@ void fn_8004022C(void) {
                         f30v = t30 + lbl_80368EE4;
                         if (*(u8 *)(obj + 0x68) == 1) {
                             a = *(s16 *)obj;
-                            b = *(s16 *)(obj + 2);
                             a = a / 2;
                             f28v -= (f32)a;
-                            f30v -= (f32)(b / 2);
+                            f30v -= (f32)((*(s16 *)(obj + 2)) / 2);
                         }
                         PSMTXTrans(sp98, lbl_80368EE8, lbl_80368EE4, lbl_80368EE8);
                         PSMTXRotRad(sp68, 0x59, lbl_80368EEC * f31v);
@@ -542,7 +541,7 @@ void fn_800404DC(void) {
     extern u8 lbl_803672A4;
     extern s32 lbl_803672A0;
     extern f64 lbl_80368EF8;
-    extern f32 lbl_80368EE4;
+    extern const f32 lbl_80368EE4;
     extern f32 lbl_80368EE8;
     extern f32 lbl_80368EEC;
     extern f32 lbl_80368EF0;
@@ -683,7 +682,7 @@ void fn_80042558(void *arg0);
 s32 fn_800431E4(void *arg0);
 
 
-extern f32 lbl_80368EE4;
+extern const f32 lbl_80368EE4;
 void fn_800431EC(s32 unused, s32 arg1);
 
 

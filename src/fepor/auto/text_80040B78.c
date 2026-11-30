@@ -452,8 +452,8 @@ case 0: x=lbl_80368F00+(f32)(s8)((u8*)item)[9]; y=lbl_80368F00+(f32)(s8)((u8*)it
 case 1: x=(f32)(s8)((u8*)item)[9]*scale; y=(f32)(s8)((u8*)item)[11]*scale; z=(f32)(s8)((u8*)item)[10]*scale; break;
 }
 switch((s32)((u8*)item)[8]){
-case 0: ((s8*)arg0)[(u16)(i+0xAC)]=fn_80147B9C(*(s32*)((u8*)item+4),((u8*)item)[12],1);break;
-case 1: ((s8*)arg0)[(u16)(i+0xAC)]=fn_80147B24(*(s32*)((u8*)item+4),((u8*)item)[12],1,x,y,z);break;
+case 0: ((s8*)arg0)[(u32)i+0xAC]=fn_80147B9C(*(s32*)((u8*)item+4),((u8*)item)[12],1);break;
+case 1: ((s8*)arg0)[(u32)i+0xAC]=fn_80147B24(*(s32*)((u8*)item+4),((u8*)item)[12],1,x,y,z);break;
 }
 }
 }

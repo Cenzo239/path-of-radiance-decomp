@@ -156,11 +156,9 @@ void fn_8008BA80(void *arg0, s32 arg1, s32 arg2, u8 arg3) {
     extern f32 lbl_80369708;
     struct { u8 buf[0x20]; u16 w; u16 h; } sp;
     void *text;
-    u8 *texture = sp.buf;
     s32 atlas = lbl_803674F4;
-    u16 tile = 0x18;
-    if (arg3) tile = 0x17;
-    fn_8006ECCC(atlas, texture, tile);
+    enum { TILE_OFF = 0x18, TILE_ON = 0x17 };
+    fn_8006ECCC(atlas, sp.buf, (u16)(arg3 ? TILE_ON : TILE_OFF));
     sp.w = GXGetTexObjWidth(sp.buf);
     sp.h = GXGetTexObjHeight(sp.buf);
     fn_8000A258();
@@ -341,13 +339,12 @@ void fn_8008BF68(s32 arg0, s32 arg1, u8 arg2) {
         fn_80007898(1);
         fn_800077D8((f32)(arg0 - 0x20), (f32)(arg1 + 0xC), (f32)sp.x, (f32)sp.y);
         fn_80007884();
-        return;
-    }
+    } else {
     ms = OSGetTick() / ((*(u32 *)0x800000F8 >> 2) / 1000);
     rem = ms % 500;
     phase = (f32)rem;
     ratio = phase / lbl_80369724;
-    sin_res = (f32)cos(lbl_80369728 * ratio);
+    sin_res = (f32)cos(ratio * lbl_80369728);
     temp_f31 = lbl_8036972C * (lbl_80369704 + sin_res);
     fn_8006ECCC(lbl_803674F0, sp2.buf, 0x13);
     sp2.x = GXGetTexObjWidth(sp2.buf);
@@ -360,6 +357,7 @@ void fn_8008BF68(s32 arg0, s32 arg1, u8 arg2) {
     t2 = (s32)(temp_f31 * lbl_80369700 + (f32)arg1) + 0xC;
     fn_800077D8((f32)t1, (f32)t2, (f32)sp2.x, (f32)sp2.y);
     fn_80007884();
+    }
 }
 
 #pragma push

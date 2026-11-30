@@ -610,16 +610,18 @@ extern "C" void fn_80109F88(void *arg0, void *arg1) {
     *(f32 *)((u8 *)arg0 + 0x50) = (0.0f);
     *(f32 *)((u8 *)arg0 + 0x4C) = (0.0f);
     temp_r6 = *(u8 **)((u8 *)temp_r3_3 + 0x14);
-    if ((s32)temp_r6[0] == 1) {
+    switch ((s32)temp_r6[0]) {
+    case 1:
         *(f32 *)((u8 *)arg0 + 0x4C) = (f32)(s32)(*(u16 *)(temp_r6 + 0x20) - *(u16 *)(temp_r6 + 0x1C));
         *(f32 *)((u8 *)arg0 + 0x50) = (f32)(s32)(*(u16 *)(temp_r6 + 0x22) - *(u16 *)(temp_r6 + 0x1E));
+        break;
     }
     scale = (0.5f);
     p = (f32 *)((u8 *)arg0 + 0x4C);
     *p = *p * scale;
     p = (f32 *)((u8 *)arg0 + 0x50);
     *p = *p * scale;
-    temp_r0_3 = *((u8 *)temp_r3_3 + 0xC);
+    temp_r0_3 = *((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0xC);
     if (temp_r0_3 != 0 && temp_r0_3 != 0xFF) {
         *((u8 *)arg0 + 0x61) = (u8)((temp_r0_3 >> 1) + 1);
     }
@@ -671,10 +673,10 @@ extern "C" void fn_8010A330(void *arg0) {
         (f32)*(s16 *)(p + 0xE)
     );
     fn_800075D8();
-    sp18.value = ((p[0x11] << 16) + (p[0x12] << 8)) + p[0x13] + (p[0x10] << 24);
-    sp1C.value = ((p[0x15] << 16) + (p[0x16] << 8)) + p[0x17] + (p[0x14] << 24);
-    sp20.value = ((p[0x19] << 16) + (p[0x1A] << 8)) + p[0x1B] + (p[0x18] << 24);
-    sp24.value = ((p[0x1D] << 16) + (p[0x1E] << 8)) + p[0x1F] + (p[0x1C] << 24);
+    sp18.value = (p[0x10] << 24) + (p[0x11] << 16) + (p[0x12] << 8) + p[0x13];
+    sp1C.value = (p[0x14] << 24) + (p[0x15] << 16) + (p[0x16] << 8) + p[0x17];
+    sp20.value = (p[0x18] << 24) + (p[0x19] << 16) + (p[0x1A] << 8) + p[0x1B];
+    sp24.value = (p[0x1C] << 24) + (p[0x1D] << 16) + (p[0x1E] << 8) + p[0x1F];
     sp8.value = sp24.value;
     spC.value = sp20.value;
     sp10.value = sp1C.value;

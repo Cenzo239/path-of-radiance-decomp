@@ -312,13 +312,12 @@ void fn_80123034(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
     void *fn_8005397C(void *, s32);
     void *fn_800C93EC(s32);
     extern f32 lbl_8036A2D0;
-    extern f32 lbl_8036A2D4;
+    extern const f32 lbl_8036A2D4;
     extern const f32 lbl_8036A2D8;
     extern f32 lbl_8036A2C0;
     extern f32 lbl_8036A2C4;
     extern f64 lbl_8036A2C8;
     extern u8 lbl_80274DB0[];
-    void *obj;
     s32 i;
     u32 off;
     void *self;
@@ -326,14 +325,13 @@ void fn_80123034(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
     f32 t3;
     register f32 f31;
     register f32 f30;
-    f32 t0;
+    void *obj;
 
     self = arg0;
     list = arg1;
     t3 = lbl_8036A2D0;
-    t0 = lbl_8036A2D4;
     M2C_FIELD(self, f32 *, 0x78) = t3 * farg0;
-    M2C_FIELD(self, f32 *, 0x80) = t0 * farg0;
+    M2C_FIELD(self, f32 *, 0x80) = lbl_8036A2D4 * farg0;
     M2C_FIELD(self, f32 *, (unsigned)0x7C) = farg1;
     M2C_FIELD(self, s32 *, 0x90) = arg2;
 
