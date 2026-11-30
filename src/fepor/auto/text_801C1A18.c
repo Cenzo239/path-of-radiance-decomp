@@ -924,13 +924,10 @@ void fn_801C1A18(s8 arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4, s32 arg5, s32 
     void *fn_8000CAF0(void *, s32);
     extern u8 lbl_80297FF8[];
     void *obj;
-    union { f64 d; struct { u32 hi; u32 lo; } w; } conv;
     s16 v;
 
     obj = fn_8000CAF0(lbl_80297FF8, arg6);
-    conv.w.hi = 0x43300000;
-    conv.w.lo = (u32)arg5 ^ 0x80000000;
-    v = (s16)((f32)(conv.d - (4503601774854144.0)) / (16.666666f));
+    v = (f32)arg5 / (1000.0f / 60.0f);
     *(s16 *)((u8 *)obj + 0x3C) = arg1;
     *(s16 *)((u8 *)obj + 0x3E) = arg2;
     *(s16 *)((u8 *)obj + 0x40) = arg3;
@@ -946,19 +943,16 @@ void fn_801C1AC8(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5, s32
     void *fn_8000CAF0(void *, s32);
     extern u8 lbl_80297FF8[];
     void *obj;
-    f32 div;
 
     obj = fn_8000CAF0(lbl_80297FF8, arg7);
-    div = (16.666666f);
-    (void)(4503601774854144.0);
     *(s16 *)((u8 *)obj + 0x3C) = arg0;
     *(s16 *)((u8 *)obj + 0x3E) = arg1;
     *(s16 *)((u8 *)obj + 0x40) = arg2;
     *(s32 *)((u8 *)obj + 0x44) = arg3;
     *(s8 *)((u8 *)obj + 0x30) = -1;
-    *(s16 *)((u8 *)obj + 0x36) = (s16)((f32)arg4 / div);
-    *(s16 *)((u8 *)obj + 0x38) = (s16)((f32)arg5 / div);
-    *(s16 *)((u8 *)obj + 0x3A) = (s16)((f32)arg6 / div);
+    *(s16 *)((u8 *)obj + 0x36) = (s32)((f32)arg4 / 16.666666f);
+    *(s16 *)((u8 *)obj + 0x38) = (s32)((f32)arg5 / 16.666666f);
+    *(s16 *)((u8 *)obj + 0x3A) = (s32)((f32)arg6 / 16.666666f);
     *(u8 *)((u8 *)obj + 0x48) = 1;
 }
 #pragma global_optimizer on
@@ -966,15 +960,10 @@ void fn_801C1BC0(s8 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5) {
     void *fn_8000CAF0(void *, s32);
     extern u8 lbl_80297FF8[];
     void *obj;
-    union { f64 d; struct { u32 hi; u32 lo; } w; } conv;
-    union { f64 d; struct { f32 hi; f32 lo; } f; } diff;
     s16 v;
 
     obj = fn_8000CAF0(lbl_80297FF8, arg5);
-    conv.w.hi = 0x43300000;
-    conv.w.lo = (u32)arg4 ^ 0x80000000;
-    diff.d = conv.d - (4503601774854144.0);
-    v = (s16)(diff.f.hi / (16.666666f));
+    v = (f32)arg4 / (1000.0f / 60.0f);
     *(s16 *)((u8 *)obj + 0x3C) = arg1;
     *(s16 *)((u8 *)obj + 0x3E) = arg2;
     *(s32 *)((u8 *)obj + 0x44) = arg3;
@@ -989,18 +978,15 @@ void fn_801C1C64(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32
     void *fn_8000CAF0(void *, s32);
     extern u8 lbl_80297FF8[];
     void *obj;
-    f32 div;
 
     obj = fn_8000CAF0(lbl_80297FF8, arg6);
-    div = (16.666666f);
-    (void)(4503601774854144.0);
     *(s16 *)((u8 *)obj + 0x3C) = arg0;
     *(s16 *)((u8 *)obj + 0x3E) = arg1;
     *(s32 *)((u8 *)obj + 0x44) = arg2;
     *(s8 *)((u8 *)obj + 0x30) = -1;
-    *(s16 *)((u8 *)obj + 0x36) = (s16)((f32)arg3 / div);
-    *(s16 *)((u8 *)obj + 0x38) = (s16)((f32)arg4 / div);
-    *(s16 *)((u8 *)obj + 0x3A) = (s16)((f32)arg5 / div);
+    *(s16 *)((u8 *)obj + 0x36) = (s32)((f32)arg3 / 16.666666f);
+    *(s16 *)((u8 *)obj + 0x38) = (s32)((f32)arg4 / 16.666666f);
+    *(s16 *)((u8 *)obj + 0x3A) = (s32)((f32)arg5 / 16.666666f);
     *(u8 *)((u8 *)obj + 0x48) = 0;
 }
 void fn_801C1D54(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {

@@ -646,7 +646,7 @@ void fn_8018EBC0(void *arg0, s32 arg1) {
     void fn_8001C5F8(void*, s16);
     s32 fn_800102BC(s32, f32);
     void fn_8001019C(s16, s16, s32, ...);
-    void fn_8008CFB4(void *);
+    void fn_8008CFB4(void *, s32, s32);
     extern u8 lbl_80279C40[];
     extern f32 lbl_8036ADF0;
     u8 sp8[8];
@@ -663,7 +663,7 @@ void fn_8018EBC0(void *arg0, s32 arg1) {
     y2 = (s16)y;
     x = (s16)arg1 + half;
     fn_8001019C((s16)(y2 + 0x18), (s16)x, 2, lbl_80279C40 + 0x50, w);
-    fn_8008CFB4(sp8);
+    fn_8008CFB4(sp8, y2, x);
     fn_8001C5F8(sp8, -1);
 }
 

@@ -11,7 +11,10 @@ to the front, to the back, and each adjacent swap (--full: every position and ev
 on from there until nothing lowers the eqperm score. The result must pass classdiff (exact,
 or the same class with fewer words); the variant goes to build/match/decl_sweep/<fn>/.
 --from-folds also starts the climb from every fold of tools/fold_sweep.py (a far fold only
-counts when the result is exact).
+counts when the result is exact). --from-swaps also starts it from every swap of two adjacent
+simple statements (assignments or calls on one line each, outside the declarations); a swap can
+change the meaning, so a swap start only counts when the result is exact (round 7: fn_802590E0
+needed a swapped pair of loads plus two declaration moves; neither helped alone).
 """
 import sys, os, re, tempfile, concurrent.futures
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -41,6 +44,15 @@ def parse(body):
     order = []
     while k < len(lines):
         l = lines[k]
+        if l.count(";") > 1 and "{" not in l and "}" not in l and "//" not in l and "/*" not in l:
+            # several declarations / prototypes on one line: split them when every piece is one
+            ind = re.match(r"^[ \t]*", l).group(0)
+            pieces = [ind + x.strip() + ";" for x in l.split(";")[:-1]]
+            if l.split(";")[-1].strip() == "" and all(
+                    (LINE.match(x) and "=" not in x) or re.match(r"^\s*extern\b", x)
+                    or re.match(r"^\s*" + BASE + r"[\s*]+\w+\s*\([^;]*\)\s*;\s*$", x) for x in pieces):
+                lines[k:k + 1] = pieces
+                continue
         if not l.strip():
             order.append(("raw", l)); k += 1; continue
         m = LINE.match(l)
@@ -151,8 +163,37 @@ def climb(t, fn, src, td, maxd):
     return s_orig, cs, steps, t[:a] + render(pre, cur, rest) + t[b:]
 
 
+SIMPLE = re.compile(r"^\s*[^\s{}#/][^{};]*;\s*$")
+CTRL = re.compile(r"\b(if|else|for|while|do|switch|case|default|return|goto|break|continue)\b")
+
+
+def swaps(t, fn):
+    """Texts with two adjacent simple statement lines of fn swapped (after the declarations)."""
+    d = eqperm.find_def(t, fn)
+    if not d:
+        return
+    a, b = d
+    body = t[a:b]
+    try:
+        pre, order, rest = parse(body)
+    except Exception:
+        return
+    head = render(pre, order, "")
+    if not body.startswith(head):
+        return
+    off = a + len(head)
+    lines = t[off:b].split("\n")
+    ok = [bool(SIMPLE.match(l)) and not CTRL.search(l) and not LINE.match(l) for l in lines]
+    for i in range(len(lines) - 1):
+        if ok[i] and ok[i + 1] and lines[i].strip() != lines[i + 1].strip():
+            nl = list(lines)
+            nl[i], nl[i + 1] = nl[i + 1], nl[i]
+            yield "SWAP %d %s|%s" % (i, lines[i].strip()[:30], lines[i + 1].strip()[:30]), t[:off] + "\n".join(nl) + t[b:]
+
+
 def work(job):
-    fn, cls, w, src, maxd, folds = job
+    fn, cls, w, src, maxd, folds = job[:6]
+    swp = job[6] if len(job) > 6 else False
     try:
         t = open(src).read()
     except Exception:
@@ -167,6 +208,8 @@ def work(job):
             n, ct = fold_sweep.chain(t, fn)
             if n > 1:
                 starts.append(("all %d folds" % n, ct))
+    if swp:
+        starts += list(swaps(t, fn))
     os.makedirs("build/tmp", exist_ok=True)
     out = []
     best = None
@@ -179,7 +222,7 @@ def work(job):
             s_start, cs, steps, new = r
             if s_t is None:
                 s_t = s_start
-            if desc.startswith("FAR") and cs != 0:
+            if (desc.startswith("FAR") or desc.startswith("SWAP")) and cs != 0:
                 continue
             if best is None or cs < best[0]:
                 best = (cs, desc, steps, new)
@@ -199,7 +242,7 @@ def work(job):
             except Exception:
                 ok, lines = False, ["compile failed"]
             ok = bool(ok) and (fnrows.better if DRAFTS else better)(lines, fn)
-            if desc.startswith("FAR") and not any(x.startswith(fn + " ") and "'exact'" in x.split("->")[1] for x in lines):
+            if (desc.startswith("FAR") or desc.startswith("SWAP")) and not any(x.startswith(fn + " ") and "'exact'" in x.split("->")[1] for x in lines):
                 ok = False
             res += " " + ("OK" if ok else "BAD") + " " + " ; ".join(lines) + " FILE " + p
         out.append(res)
@@ -213,14 +256,16 @@ if __name__ == "__main__":
         k = args.index("-j"); jn = int(args[k + 1]); del args[k:k + 2]
     if "--max-decls" in args:
         k = args.index("--max-decls"); maxd = int(args[k + 1]); del args[k:k + 2]
-    only = set(x for x in args if not x.startswith("--"))
+    only = set(x for x in args if not x.startswith("--") and not x.isdigit())
     jobs = []
     for fn, cls, w, sz, src in fnrows.rows():
         if cls == "unplaced" or "/wip/" in src:
             continue
         if only and fn not in only:
             continue
-        jobs.append((fn, cls, w, src, maxd, "--from-folds" in args))
+        if "--max-words" in args and w.isdigit() and int(w) > int(args[args.index("--max-words") + 1]):
+            continue
+        jobs.append((fn, cls, w, src, maxd, "--from-folds" in args, "--from-swaps" in args))
     with concurrent.futures.ProcessPoolExecutor(jn) as ex:
         for out in ex.map(work, jobs):
             for r in out:

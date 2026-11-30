@@ -179,98 +179,25 @@ s32 fn_8009339C(void *arg0,void *arg1);
 #pragma optimization_level reset
 u8 fn_800934CC(void *arg0, void *arg1);
 #pragma optimization_level 3
-u8 fn_80093708(void *arg0, void *arg1) {
+static inline u8 Item_CheckMask10_80093708(void *unit, void *item, u64 flags) {
     u8 fn_800940B0(void *, void *);
-    u8 fn_80105BC0(void *, s32);
-    struct { unsigned ok : 8; unsigned result : 8; } t;
-    u64 flags;
-    u64 flags2;
-    u8 tmp;
-
-    t.result = 0;
-    flags = *(u64 *)((u8 *)arg1 + 0x38);
-    flags2 = flags;
-
-    if (flags & 5) {
-        t.ok = 1;
-        if (flags & 1) {
-            if (!(flags2 & 1)) {
-                return t.result;
-            } else {
-                if (flags & 0x200) {
-                    if (fn_80105BC0((u8 *)arg0 + 0x1BC, 9) != 0) {
-                        t.ok = 1;
-                    } else {
-                        t.ok = 0;
-                    }
-                } else if (((*(u8 *)((u8 *)arg0 + 0x1A5) >> 4) & 7) != 0) {
-                    if (flags & 2) {
-                        t.ok = t.result;
-                    } else if (flags & 4) {
-                        t.ok = t.result;
-                    } else if (flags & 0x40) {
-                        t.ok = 1;
-                    }
-                }
-                if (t.ok == 0) {
-                    t.result = 0;
-                } else if (fn_800940B0(arg0, arg1) == 0) {
-                    t.result = 0;
-                } else {
-                    t.result = 1;
-                }
-            }
-        } else {
-            if (flags & 4) {
-                if (!(flags2 & 4)) {
-                    return t.result;
-                } else {
-                    if (flags & 0x200) {
-                        if (fn_80105BC0((u8 *)arg0 + 0x1BC, 9) != 0) {
-                            t.ok = 1;
-                        } else {
-                            t.ok = 0;
-                        }
-                    } else if (((*(u8 *)((u8 *)arg0 + 0x1A5) >> 4) & 7) != 0) {
-                        if (flags & 2) {
-                            t.ok = t.result;
-                        } else if (flags & 4) {
-                            t.ok = t.result;
-                        } else if (flags & 0x40) {
-                            t.ok = 1;
-                        }
-                    }
-                    if (t.ok == 0) {
-                        t.result = 0;
-                    } else if (fn_800940B0(arg0, arg1) == 0) {
-                        t.result = 0;
-                    } else {
-                        t.result = 1;
-                    }
-                }
-            }
-        }
-        return t.result;
-    }
-    if (flags & 0x18) {
-        if (flags & 8) {
-            if (!(flags2 & 8)) {
-                return t.result;
-            } else if (!(flags & ((u64)0x100 << 32))) {
-                t.result = 1;
-            }
-        } else {
-            if (flags & 0x10) {
-                if (!(flags2 & 0x10)) {
-                    tmp = t.result;
-                } else {
-                    tmp = fn_800940B0(arg0, arg1);
-                }
-                t.result = tmp;
-            }
-        }
-        return t.result;
-    }
+    if (!(flags & 0x10)) return 0;
+    return fn_800940B0(unit, item);
+}
+static inline u8 CheckUse_80093708(void *unit, void *item, u64 flags) {
+    if (flags & 1) return Item_CheckUseMask(unit, item, flags, 1);
+    if (flags & 4) return Item_CheckUseMask(unit, item, flags, 4);
+    return 0;
+}
+static inline u8 CheckSpecial_80093708(void *unit, void *item, u64 flags) {
+    if (flags & 8) return Item_CheckSpecialFlags(flags);
+    if (flags & 0x10) return Item_CheckMask10_80093708(unit, item, flags);
+    return 0;
+}
+u8 fn_80093708(void *arg0, void *arg1) {
+    u64 flags = *(u64 *)((u8 *)arg1 + 0x38);
+    if (flags & 5) return CheckUse_80093708(arg0, arg1, flags);
+    if (flags & 0x18) return CheckSpecial_80093708(arg0, arg1, flags);
     return 0;
 }
 #pragma optimization_level reset

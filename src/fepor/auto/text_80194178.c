@@ -915,7 +915,6 @@ void fn_801940C0(void *arg0);
 
 void fn_80194174(void);
 #pragma cplusplus on
-#pragma scheduling off
 extern "C" void fn_80194178(void *arg0) {
     void fn_8000C070(void *, s32);
     void fn_8000CAA0(void *, void *, void *);
@@ -1014,6 +1013,7 @@ extern "C" void fn_80194178(void *arg0) {
         break;
     }
 }
+#pragma scheduling off
 #pragma scheduling reset
 #pragma cplusplus reset
 

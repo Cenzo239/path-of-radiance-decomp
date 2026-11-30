@@ -1386,6 +1386,7 @@ void fn_80013778(void *arg0, u8 *arg1) {
     extern void *lbl_80367198;
     extern void *lbl_80367180;
 
+    s32 zero;
     void *table;
     void *ctx;
     u8 *inner;
@@ -1395,7 +1396,6 @@ void fn_80013778(void *arg0, u8 *arg1) {
     s32 base;
     s32 unk18;
     s32 i;
-    s32 zero;
     s16 lim;
     s8 d;
     u8 b;

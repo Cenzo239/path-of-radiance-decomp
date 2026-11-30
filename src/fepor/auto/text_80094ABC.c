@@ -138,23 +138,24 @@ s32 fn_80094A08(s32 arg0);
 s32 fn_80094A54(s32 arg0, s32 arg1);
 
 
+static inline s32 FindFree80094ABC(void *arg0) {
+    void *fn_80037BBC(void *, s32);
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (*(u32 *)fn_80037BBC(arg0, i) == 0) return i;
+    }
+    return -1;
+}
 s32 fn_80094ABC(void *arg0, void **arg1) {
     void *fn_80037BBC(void *, s32);
     s32 fn_80094C10(s32, void *);
     M2C_UNK fn_8001C4FC(s32, s32);
     s32 i;
     Unk80037BD0 *slot;
-    i = 0;
     if (*(u64 *)((u8 *)*arg1 + 0x38) & 5ULL) {
-        while (1) {
-            if (*(u32 *)fn_80037BBC(arg0,i)==0) goto found;
-            i++;
-            if (i >= 4) break;
-        }
-        i=-1;
-found:
-        if(i<0) return 0;
-        slot=fn_80037BBC(arg0,i);
+        i = FindFree80094ABC(arg0);
+        if (i < 0) return 0;
+        slot = fn_80037BBC(arg0, i);
     } else {
         s32 index;
         if (*(u32 *)((u8 *)arg0+0x1EC)==0) index=0;
@@ -162,12 +163,12 @@ found:
         else if (*(u32 *)((u8 *)arg0+0x1FC)==0) index=2;
         else if (*(u32 *)((u8 *)arg0+0x204)==0) index=3;
         else index=-1;
-        if(index<0) return 0;
-        slot=(Unk80037BD0 *)((u8 *)arg0+(index*8+0x1EC));
+        if (index < 0) return 0;
+        slot = (Unk80037BD0 *)((u8 *)arg0 + 0x1EC + index * 8);
     }
-    fn_8001C4FC((s32)slot,(s32)arg1);
-    slot->unk5_bit7=0;
-    fn_80094C10((s32)arg0,slot);
+    fn_8001C4FC((s32)slot, (s32)arg1);
+    slot->unk5_bit7 = 0;
+    fn_80094C10((s32)arg0, slot);
     return 1;
 }
 

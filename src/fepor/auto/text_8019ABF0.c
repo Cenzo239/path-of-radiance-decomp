@@ -1258,12 +1258,19 @@ s32 fn_8019ADD8(void *arg0)
     unsigned int alpha;
     u8 *obj;
     void *self;
-    f32 f27;
-    f32 f30;
-    f32 f29;
-    f32 f28;
-    f32 f31;
-    f32 f26;
+    f32 sx;
+    f32 sy;
+    f32 sh;
+    f32 ex;
+    f32 ey;
+    f32 eh;
+    f32 x;
+    f32 y;
+    f32 h;
+    f32 half;
+    f32 z;
+    f32 scale;
+    f32 scaled;
 
     self = arg0;
     obj = *(u8 **)(*(u8 **)((u8 *)arg0 + 0x30) + 0x4C);
@@ -1272,17 +1279,17 @@ s32 fn_8019ADD8(void *arg0)
     }
     (*(s16 *)(obj + 0x68))++;
 
-    f28 = lbl_8036AF00 + (f32)(s8)obj[0x64];
-    f29 = lbl_8036AF00 + (f32)(s8)obj[0x65];
-    f31 = fn_80023068(lbl_802CA518, f28, f29);
-    f30 = lbl_8036AF00 + (f32)(s8)obj[0x66];
-    f27 = lbl_8036AF00 + (f32)(s8)obj[0x67];
-    f26 = fn_80023068(lbl_802CA518, f30, f27);
-    f30 = fn_80059F64(f28, f30,
+    sx = lbl_8036AF00 + (f32)(s8)obj[0x64];
+    sy = lbl_8036AF00 + (f32)(s8)obj[0x65];
+    sh = fn_80023068(lbl_802CA518, sx, sy);
+    ex = lbl_8036AF00 + (f32)(s8)obj[0x66];
+    ey = lbl_8036AF00 + (f32)(s8)obj[0x67];
+    eh = fn_80023068(lbl_802CA518, ex, ey);
+    x = fn_80059F64(sx, ex,
                       (f32)*(s16 *)(obj + 0x6A), (f32)*(s16 *)(obj + 0x68));
-    f29 = fn_80059F64(f29, f27,
+    y = fn_80059F64(sy, ey,
                       (f32)*(s16 *)(obj + 0x6A), (f32)*(s16 *)(obj + 0x68));
-    f28 = fn_80059F64(f31, f26,
+    h = fn_80059F64(sh, eh,
                       (f32)*(s16 *)(obj + 0x6A), (f32)*(s16 *)(obj + 0x68));
 
     alpha = 0xFF;
@@ -1293,20 +1300,18 @@ s32 fn_8019ADD8(void *arg0)
     PSMTXRotRad(mtx, 0x58, lbl_8036AF34);
     PSMTXMultVec(mtx, vec, vec);
 
-    f31 = lbl_8036AF00 * (f32)*(s16 *)(obj + 0x6A);
-    {
-        f32 scaled = lbl_8036AF1C * vec[2];
-        if ((f32)*(s16 *)(obj + 0x68) < f31) {
-            f26 = f28 + fn_8005A028(2, lbl_8036AF24, -scaled, f31, (f32)*(s16 *)(obj + 0x68));
-            f27 = fn_8005A028(2, lbl_8036AF38, lbl_8036AF20, f31, (f32)*(s16 *)(obj + 0x68));
-            alpha = (s32)fn_8005A028(2, lbl_8036AF20, lbl_8036AF28, f31, (f32)*(s16 *)(obj + 0x68));
-        } else {
-            f26 = f28 + fn_80059F78(2, -scaled, lbl_8036AF20, f31, (f32)*(s16 *)(obj + 0x68) - f31);
-            f27 = fn_80059F78(2, lbl_8036AF20, lbl_8036AF3C, f31, (f32)*(s16 *)(obj + 0x68) - f31);
-        }
+    scaled = lbl_8036AF1C * vec[2];
+    half = lbl_8036AF00 * (f32)*(s16 *)(obj + 0x6A);
+    if ((f32)*(s16 *)(obj + 0x68) < half) {
+        z = h + fn_8005A028(2, lbl_8036AF24, -scaled, half, (f32)*(s16 *)(obj + 0x68));
+        scale = fn_8005A028(2, lbl_8036AF38, lbl_8036AF20, half, (f32)*(s16 *)(obj + 0x68));
+        alpha = (s32)fn_8005A028(2, lbl_8036AF20, lbl_8036AF28, half, (f32)*(s16 *)(obj + 0x68));
+    } else {
+        z = h + fn_80059F78(2, -scaled, lbl_8036AF20, half, (f32)*(s16 *)(obj + 0x68) - half);
+        scale = fn_80059F78(2, lbl_8036AF20, lbl_8036AF3C, half, (f32)*(s16 *)(obj + 0x68) - half);
     }
 
-    fn_800536B0(self, f30, f29, f26);
+    fn_800536B0(self, x, y, z);
     {
         u8 *p = *(u8 **)((u8 *)self + 0x30);
         sp8 = lbl_8036AEF4;
@@ -1316,7 +1321,7 @@ s32 fn_8019ADD8(void *arg0)
         p[0x39] = *((u8 *)&spC + 1);
         p[0x3A] = *((u8 *)&spC + 2);
         p[0x3B] = *((u8 *)&spC + 3);
-        *(f32 *)(*(u8 **)((u8 *)self + 0x30) + 0x20) = f27;
+        *(f32 *)(*(u8 **)((u8 *)self + 0x30) + 0x20) = scale;
     }
 
     if (*(s16 *)(obj + 0x68) >= *(s16 *)(obj + 0x6A)) {

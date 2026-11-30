@@ -125,93 +125,10 @@ void *MemAlloc(s32, void *, s32);
 #pragma peephole reset
 
 s32 fn_8000AA60(void *arg0);
-#pragma global_optimizer off
 s32 fn_8000AB90(void *arg0) {
-    extern u8 lbl_802A66D8[];
-    u8 *source;
-    u8 *a;
-    u8 *b;
-    u32 n;
-    u32 diff;
-    u32 raw1;
-    u32 raw2;
-    s32 c1;
-    s32 c2;
-    u8 *p;
-    u32 ctr;
-    u8 *entry;
-
-    p = *(u8 **)((u8 *)arg0 + 4);
-    ctr = 0x80;
-    source = *(u8 **)(p + 4);
-    entry = lbl_802A66D8;
-    n = 0;
-    for (; ctr != 0; ctr--) {
-        if (*(u32 *)entry != 0) {
-            a = *(u8 **)(entry + 0x14);
-            b = source;
-            goto cmp1_ld;
-        cmp1:
-            if ((s8)raw1 != (s8)raw2) {
-                diff = (u32)(c1 - c2);
-                goto cmp1_done;
-            }
-            a += 1;
-            b += 1;
-        cmp1_ld:
-            raw1 = *a;
-            raw2 = *b;
-            c1 = (s8)raw1;
-            c2 = (s8)raw2;
-            if ((c1 | c2) != 0) {
-                goto cmp1;
-            }
-            diff = 0;
-        cmp1_done:
-            if (diff != 0) {
-                goto next1;
-            }
-            goto found;
-        }
-    next1:
-        entry += 0x70;
-        if (*(u32 *)entry != 0) {
-            b = source;
-            a = *(u8 **)(entry + 0x14);
-            goto cmp2_ld;
-        cmp2:
-            if ((s8)raw1 != (s8)raw2) {
-                diff = (u32)(c1 - c2);
-                goto cmp2_done;
-            }
-            a += 1;
-            b += 1;
-        cmp2_ld:
-            raw1 = *a;
-            raw2 = *b;
-            c1 = (s8)raw1;
-            c2 = (s8)raw2;
-            if ((c1 | c2) != 0) {
-                goto cmp2;
-            }
-            diff = 0;
-        cmp2_done:
-            if (diff != 0) {
-                goto next2;
-            }
-            goto found;
-        }
-    next2:
-        n += 1;
-        entry += 0x70;
-    }
-    entry = 0;
-found:
-    if (entry == 0) {
-        *(u8 **)((u8 *)arg0 + 4) = *(u8 **)((u8 *)arg0 + 4) + 8;
-        return 1;
-    }
-    return 0;
+    if (Process_FindName(*(s8 **)(*(u8 **)((u8 *)arg0 + 4) + 4)) != 0) return 0;
+    *(u8 **)((u8 *)arg0 + 4) += 8;
+    return 1;
 }
 #pragma global_optimizer on
 s32 fn_8000ACA0(void *arg0);

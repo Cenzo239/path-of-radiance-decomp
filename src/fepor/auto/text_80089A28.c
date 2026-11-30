@@ -284,17 +284,38 @@ s32 fn_80089ED8(void) {
     return 0;
 }
 
-void fn_80089F00(u8 arg0,u8 arg1,u8 arg2,s32 arg3,s32 arg4) {
-extern const f32 lbl_803696C8; extern void *lbl_803674E8; extern u32 lbl_8036C470;
-u8 *ptr; f32 div; union { u32 w; u8 b[4]; } color;
-div=lbl_803696C8; ptr=(u8*)lbl_803674E8;
-*(u16*)(ptr+0x32)=1;
-color.w=lbl_8036C470;
-color.b[0]=arg0; color.b[1]=arg1; color.b[2]=arg2;
-ptr[0x34]=color.b[0]; ptr[0x35]=color.b[1]; ptr[0x36]=color.b[2]; ptr[0x37]=color.b[3];
-*(u16*)(ptr+0x38)=0; *(u16*)(ptr+0x3C)=0;
-*(u16*)(ptr+0x3A)=(s32)((f32)arg3/div);
-*(u16*)(ptr+0x3E)=(s32)((f32)arg4/div);
+typedef struct {
+    u8 pad[0x32];
+    u16 active;
+    u8 r, g, b, a;
+    u16 time0;
+    u16 dur0;
+    u16 time1;
+    u16 dur1;
+} ScreenFade;
+
+/* Start a screen fade to colour (r, g, b); the durations are scaled by lbl_803696C8. */
+void fn_80089F00(u8 r, u8 g, u8 b, s32 dur0, s32 dur1) {
+    extern const f32 lbl_803696C8;
+    extern void *lbl_803674E8;
+    extern u32 lbl_8036C470;
+    ScreenFade *fade;
+    union { u32 w; u8 b[4]; } color;
+
+    fade = (ScreenFade *)lbl_803674E8;
+    fade->active = 1;
+    color.w = lbl_8036C470;
+    color.b[0] = r;
+    color.b[1] = g;
+    color.b[2] = b;
+    fade->r = color.b[0];
+    fade->g = color.b[1];
+    fade->b = color.b[2];
+    fade->a = color.b[3];
+    fade->time0 = 0;
+    fade->dur0 = dur0 / lbl_803696C8;
+    fade->time1 = 0;
+    fade->dur1 = dur1 / lbl_803696C8;
 }
 
 /* Ease fullscreen fade alpha and draw a colored ortho quad when alpha is non-zero. */
@@ -1043,6 +1064,7 @@ void fn_8008B464(void *self, s32 x, s32 y) {
 
     struct { u8 buf[0x20]; u16 w, h; } sp;
     f32 tmp;
+    f32 off;
     f32 width;
     s32 cb;
     void *cls;
@@ -1067,7 +1089,8 @@ void fn_8008B464(void *self, s32 x, s32 y) {
     fn_80007884();
 
     tmp = *(f32 *)((u8 *)fn_80009E44(0) + 0xC);
-    cb = (u32)(lbl_8036970C + (tmp + (f32)x));
+    off = lbl_8036970C;
+    cb = (u32)(off + (tmp + (f32)x));
     fn_8000A258();
     fn_80009BC0(fn_8008BA50, cb);
     fn_8000A248();

@@ -1072,7 +1072,6 @@ void fn_800D6E8C(void *arg0, void **arg1);
 
 
 s32 fn_800D6F0C(void);
-#pragma scheduling off
 s32 fn_800D6F34(void)
 {
     extern void *lbl_803678A8;
@@ -1085,21 +1084,17 @@ s32 fn_800D6F34(void)
     void fn_800DAAC0(void *, s32);
     void fn_800DA2CC(void *);
 
-    void *p;
+    s32 flag;
 
     fn_800D75C4(lbl_803678A8);
     fn_800D758C(lbl_80367898);
 
-    p = lbl_80367898;
-    fn_800DAAC0(
-        fn_800DC3B0(*(void **)((u8 *)lbl_80367898 + 0x424)),
-        !!fn_8011C9E4(*(void **)((u8 *)p + 0x428))
-    );
+    flag = !!fn_8011C9E4(*(void **)((u8 *)lbl_80367898 + 0x428));
+    fn_800DAAC0(fn_800DC3B0(*(void **)((u8 *)lbl_80367898 + 0x424)), flag);
 
     fn_800DA2CC(lbl_803678A8);
     return 0;
 }
-#pragma scheduling reset
 void fn_800D6FA4(void *arg0, void *name);
 #pragma cplusplus on
 extern "C" void fn_800D6FF0(void *arg0, s32 arg1, s32 arg2, s32 arg3);

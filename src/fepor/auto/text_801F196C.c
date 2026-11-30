@@ -4093,11 +4093,11 @@ void fn_801F9BD8(void *arg0) {
     self = (u8 *)arg0;
     v = *(s8 *)(self + 0x54);
     if (v > 1) {
-        idx = (v & 1) << 3;
-        a = *(void **)(self + idx + 0x58);
+        idx = v & 1;
+        a = ((void **)(self + 0x58))[idx * 2];
         fn_80109C1C(a, 0x18);
         fn_80109448(a, 1, 2, lbl_8036BA18, lbl_8036BA90, lbl_8036BA8C);
-        b = *(void **)(self + idx + 0x5C);
+        b = ((void **)(self + 0x5C))[idx * 2];
         fn_80109C1C(b, 0x18);
         fn_80109448(b, 1, 2, lbl_8036BA18, lbl_8036BA90, lbl_8036BA8C);
     }

@@ -173,7 +173,6 @@ extern "C" void fn_801ADD8C(void *arg0);
 
 /* Move options focus among the main 8-slot row and the two bottom panes; play UI SE on change. */
 extern "C" void fn_801ADDB8(void *opt);
-#pragma peephole off
 extern "C" void fn_801ADFCC(void *arg0, void *arg1) {
     void fn_8000A258(void);
     void fn_80009C0C(f32);
@@ -229,6 +228,7 @@ extern "C" void fn_801ADFCC(void *arg0, void *arg1) {
     fn_8000A248();
 #pragma cplusplus reset
 }
+#pragma peephole off
 #pragma peephole reset
 extern "C" void fn_801AE154(void *arg0);
 #pragma cplusplus reset

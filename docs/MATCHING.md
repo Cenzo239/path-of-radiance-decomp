@@ -1832,3 +1832,222 @@ units (2,892 and 512 bytes) as sched-equivalents. Units blocked by one function:
   `unplaced` (the report still says < 100): run it after `./build.sh`.
 - Accepted score drops (bug fixes, `--accept`): fn_801E4E8C 98.49 -> 96.93, fn_80127F8C
   92.99 -> 92.58.
+
+## Equivalent-to-exact round 7
+
+Numbers (this worktree): exact 8,197 -> 8,205, equiv 482 -> 475, draft 571 -> 570 (fn_80194178
+was re-listed as sched 1 when its merged unit text_80198CA4.c was classified again). Eight new
+exact functions, all plain C, no pragma: fn_80089F00, fn_8008B464, fn_802590E0, fn_8019ADD8,
+fn_801F11A4, fn_801C1AC8, fn_801C1C64, fn_800F6F94 (merged copies synced where they did not get
+worse: fn_80089F00 and fn_8008B464 in text_80089A28.c, fn_8019ADD8 in text_80198CA4.c,
+fn_802590E0 in text_80256000.c 13 -> 2 rows). Fewer classifier words: fn_80121A98 sched 4 -> 1,
+fn_80013778 sched 7 -> 6 (declaration order).
+
+Link blockers (tools/link_blockers.py): the units of fn_80089F00 (4,636 bytes), fn_8019ADD8
+(4,028) and fn_801F11A4 (940) have no blocker left; fn_8008BF68 is now the only blocker of its
+8,444-byte unit (fn_8008B464 is exact), and fn_801C1AC8 / fn_801C1C64 left three drafts in
+theirs. Units blocked by one function: 20 -> 18 (34,448 -> 33,620 bytes waiting on them).
+
+What worked:
+- **Several changes at once; each alone does nothing.** fn_80089F00 (the screen-fade setter,
+  "hopeless" in round 6) needed a struct for the fade object, the stores in field order
+  (time0, dur0, time1, dur1 instead of both zeros first) and the duration conversion without
+  the draft's `(s32)` (`fade->dur0 = dur0 / K;`): any two of the three stay at 4-5 rows.
+  fn_802590E0 needed `base` loaded before `id` and two declarations moved (`node; start; p;
+  id; base`): either alone keeps 11 rows. Found by brute force over small grids (statement
+  order x declaration position x conversion form), a few hundred compiles each.
+  tools/pair_sweep.py does this for the generic edits (adjacent statement swaps, declaration
+  moves, integer casts dropped or made `(s32)`, `x op= y` forms): every single edit, then every
+  pair of them, then single edits greedily on top of the best pair; only byte-exact results
+  count, because a swap can change the meaning. Over the equivalents with <= 4 words (stopped
+  after ~140 of 198 under the machine's load) it found fn_800F6F94 (a single declaration move that decl_sweep could not see, see below).
+- **The cast type of a float-to-int conversion moves the schedule.** fn_801C1AC8 / fn_801C1C64
+  (`*(s16 *)(obj + 0x36) = (s32)((f32)t / 16.666666f);`) became exact with `(s32)` where the
+  drafts had `(s16)`, and the drafts' divisor local plus dummy `(void)(4503601774854144.0);`
+  (a hack for the constant order) could go: plain literals give the same pool. fn_80089F00
+  wanted no cast at all. A sweep over every equivalent (each float conversion cast as is,
+  `(s32)` or none, all combinations up to 6 sites) found nothing else exact; it is cheap to try
+  by hand on any `fctiwz`/`stfd`/`lwz` diff.
+- **Commutative operand order follows the value's age, not the source order.** MWCC
+  canonicalises `a * b`: a constant loaded into a temporary comes first unless the other
+  operand is a named variable created earlier. fn_801F11A4 needed `d = (f32)w - K1; x = d * K2;`
+  (the original's `fmuls f30, f1, f0`); writing `K2 * (...)` or `(...) * K2` both gave
+  `fmuls f30, f0, f1`. The same idea fixed fn_8008B464's register swap: `off = K; cb = (u32)(off
+  + (tmp + (f32)x));` with `f32 off;` declared after `tmp` (round 6's "tmp/constant float
+  registers swapped"). fn_800ADEB0's `mullw` and fn_8008BF68's `fmuls` react the same way
+  (the order flips to the original's with a variable) but the schedule then moves elsewhere.
+- **m2c's register-named variables reused for several values are a hack in disguise.**
+  fn_8019ADD8 (regs 35, the only blocker of its unit) used `f26`..`f31` as C variables, each
+  assigned two or three different values; one variable per value (`sx, sy, sh, ex, ey, eh, x, y,
+  h, half, z, scale`) took it to 6 rows, and computing `scaled` before `half` finished it.
+  fn_801F11A4 had the same plus a dead `if (f30) {}` "to keep y in f31": with the vcalls nested
+  in the argument lists (right-to-left evaluation, round 4), one variable per value and the
+  `y` conversion in its own statement before the call it is exact. Candidates: grep the
+  equivalents for `f2[6-9]|f3[01]` locals that are assigned more than once (fn_800F1C24,
+  fn_801F690C, fn_801877C4 left; fn_800F1C24 also has a `scheduling off` block and goes from
+  sched 1 to 75 rows without it, so its register-named reuse may be the original's).
+- **decl_sweep missed functions whose declarations share a line** (`u8 *node; s32 id; u8
+  *base;` or several prototypes on one line): its parser stopped at the first such line and the
+  function had "no declarations". It now splits a line when every piece is a declaration,
+  extern or prototype. A rerun over the equivalents with <= 12 words gave fn_80121A98 (4 -> 1)
+  and fn_80013778 (7 -> 6); pair_sweep's declaration moves use the same parser.
+
+Tried without success: fn_8008BF68 (`ratio = phase / K24; ratio = K28 * ratio;` gives the
+original `fmuls f1, f0, f1` but schedules an `addi` of the /1000 magic one slot later; K in a
+local, the tick/ms/rem spellings, cos prototypes, if/else forms: 1-2 rows), fn_801F0A74 (the
+`new Actor(String(...))` pattern: the original's register order comes from a C++
+new-expression whose constructor and String calls would need real mangled names, so not
+reachable in C), fn_8013795C (the `lim > mid` flag: statement orders, types, a bitfield, a
+pointer to the halfword: 6 rows), fn_800A9174 (two call results: plain locals in the other
+order give 3 rows with an extra `mr r0`), fn_80163C98, fn_80181608, fn_800CC3D8,
+fn_801E8D34 (statement and declaration grids, no change). `decl_sweep --from-swaps` (a climb
+from every adjacent statement swap) was too slow to run over all equivalents with the load of
+three agents on the machine; pair_sweep covers the same ground faster.
+
+Tool notes: tools/pair_sweep.py `[-j N] [--max-words W] [--max-singles K] [FN ...]` (variants in
+build/match/pair_sweep/<fn>/, never applied); decl_sweep.py gained `--from-swaps` (exact-only
+starts) and `--max-words W`. Brute-force grids were small throwaway generators around
+eqperm.Unit.score (one function body per variant, compiled up to the function's end).
+
+## Port-prep round 14 A (drafts below 0x80110000)
+
+Numbers (this branch; the drafts agent above 0x80110000 and the equivalents agent worked in
+parallel on other branches): exact 8,197 -> 8,208, equiv 482 -> 484, draft 571 -> 558.
+Exact (11): fn_8000BCA4, fn_8000BE54, fn_800D6F34, fn_800C7F10, fn_80094ABC, fn_8001D070,
+fn_8009204C, fn_8009339C, fn_80093708, fn_8000AB90, plus the equivalent fn_8000BD98 (same
+file, same fix as fn_8000BCA4). Equivalent: fn_80105474 (sched), fn_80007898 (regs),
+fn_800C50FC (regs). Closer: fn_800C4B8C 80.4 -> 96.7, fn_800C47E8 96.5 -> 97.0. Units now
+fully matched (not linked; that needs configure.py): text_8000AB90, text_8000BCA4,
+text_8001D070, text_8009204C, text_8009339C, text_80094ABC, text_800D6F34. None of them
+shares an int-to-float constant, so `tools/link_blockers.py` did not list them; check with
+`tools/unit_status.py`. No real bugs found in the drafts touched (all rewrites keep the
+draft's behaviour).
+
+- **Inline functions with early returns (the main lesson of this round).** A value that a
+  search or a classification "returns" was open-coded in the drafts as gotos and flag
+  variables. In the original it comes from a small inline (`if (...) return 1; ... return
+  0;`, `for (...) if (hit) return i; return -1;`). Two signatures in the original's asm:
+  - `bne +8; b join` (or `beq +8; b`): the inline's `return x` is a copy into the caller's
+    variable; MWCC coalesces the copy and leaves the empty block with its branch. Scan the
+    original for a conditional branch over a single `b` (25 drafts below 0x80110000 have it,
+    see the script in this round's notes below).
+  - a `return 0` that takes the register of a zero loaded earlier (for example the zero high
+    word of a 64-bit flag test): no `li 0` on that path, or a `mr rX, rZero`. A top-level
+    `x = 0` in the caller does not do this; the inline's result variable does.
+  fn_8001D070 (item article: `kind = ItemKind(item)`), fn_80094ABC (free slot index),
+  fn_80093708 (two nested inlines over the file's Item_CheckUseMask/Item_CheckSpecialFlags),
+  fn_80007898 (cache lookup with move-to-front: `if (head == node) return node;`).
+- **Reuse the inlines the file already has.** text_8009339C.c and its neighbours define
+  Item_CheckUseMask / Item_CheckUnitFlags / Item_CheckSpecialFlags; the drafts fn_8009204C and
+  fn_8009339C had copied their bodies. With the inline, `if (X(...) == 0) return 0;` gives the
+  original's branch sense where `if (!X(...))` does not. The process table drafts in
+  text_8000xxxx (fn_8000BCA4, fn_8000BD98, fn_8000AB90) are Process_FindName /
+  Process_CompareName loops: the original's hand-unrolled-looking code (two entries per
+  iteration, a dead counter, inlined strcmp) is just MWCC's unrolling of
+  `for (entry = table, i = 0; i < 256; i++, entry += 0x70)`. The drafts had been written out
+  by hand because `#pragma inline_depth(0)` or `#pragma global_optimizer off` stood in front
+  of them; both pragmas were draft workarounds, not the original's.
+- **Loop headers.** fn_8000BE54: `for (p = table, i = 0; i < 256; i++, p++)` (pointer and
+  counter set in the header) is exact; `p` initialised before the loop, nested 32 x 8 loops
+  or index forms are not.
+- **Saved-register order follows declaration order** (MWCC gives the first declared local
+  r31): fn_80105474 (lower_bound; declared key, count, mid_ptr, mid) went from a mid/key swap
+  to sched; fn_800C7F10's four locals needed entry, stride, count, messages (brute force over
+  the 24 orders, one try each).
+- **Heap table searches** (text_800C4740.c): `Heap_FindKey(u32 key, u32 *table)` stepping the
+  table pointer itself gives the original's key/entry registers for three of the four
+  searches in fn_800C4B8C / fn_800C47E8; left in both: the first search builds the table
+  address in r3 and copies it to r31 (the original builds it in r31), and the last search
+  copies the table pointer instead of stepping it (declaration orders, passing the global
+  instead of the local, other loop forms: no change).
+- Tried without success: fn_8005A79C (`mr r0, r3` after GXGetTlutObjNumEntries: count types,
+  prototypes, statement orders), fn_80033080 (static C++ objects addressed from one section
+  base; needs the data layout), fn_8000CC88 (process manager init: `addi r4, r8, 0` this
+  pointers of inline constructors; struct and inline-constructor spellings were worse),
+  fn_8001C690 (bitfield copy: the original extracts and re-inserts the two flag bits; local
+  orders and types give direct inserts, and the closer variant lowers the fuzzy score),
+  fn_8000ACE0 (`mr r4, r6` zero copy of the dead counter; the natural loop is structurally
+  right but scores lower), fn_8007982C (the inline form gets the loop right but the result
+  register is not the zero register of the global stores), fn_8010F3F4 (`addi r0; mr r29,
+  r0` for a const table address), fn_80041254 (three global objects addressed as base + 0x70 /
+  0x20 / `addi 0`: section-relative statics again), fn_800E81A0 (`bne +8; b` around a virtual
+  delete: bool locals and inverted forms do not give it), fn_800CE690 (dead loop counter, see
+  port-prep round 6), fn_8009542C (`off += 8` scheduled before the call).
+- Note for the equivalents work: fn_80093DA8 and fn_800939FC (text_80093708.c) still keep
+  the `t.result` bitfield result variable that fn_80093708 had; dispatching to inlines with
+  early returns (the change that made fn_80093708 exact) may make them exact too.
+- No accepted score drops in functions that stay drafts. Accepted (equivalent): fn_80105474
+  90.56 -> 88.89 (sched); merged copies of fn_800C50FC 82 -> 81 aligned words (regs).
+
+Scan for the `bne +8; b` signature (original asm only; lists drafts by count):
+
+    import re, sys; sys.path.insert(0, "tools"); import draft_triage as dt
+    for fn, ins in dt.asm_index().items():
+        n = sum(1 for k in range(len(ins) - 1)
+                if (m := re.match(r"b(eq|ne|lt|gt|le|ge)\s+\.L_([0-9A-F]+)", ins[k][1]))
+                and int(m.group(2), 16) == ins[k][0] + 8 and ins[k + 1][1].startswith("b "))
+        if n: print(fn, n)
+
+## Port-prep round 14 B (drafts from 0x80110000)
+
+Drafts at 0x80110000 and above (another agent took the drafts below, a third one the
+equivalents). Numbers (this branch): exact 8,197 -> 8,202, equiv 482 -> 490, draft 571 -> 558.
+Exact: fn_801C1A18, fn_801C1BC0, fn_801F9BD8, fn_80165E90, fn_8025FB74. Equivalent:
+fn_801354E8, fn_80136168, fn_8017B5F4, fn_8024DA2C (regs), fn_80163974, fn_80261014,
+fn_80194178 (sched), fn_801ADFCC (remat). Closer: fn_801C36E8 92.4 -> 95.2, fn_801F7A60
+95.1 -> 98.6, fn_801C2284 91.0 -> 93.9, fn_80190C24 66.1 -> 85.1. Link blockers: no unit
+became fully matched; the units of fn_801C1A18/fn_801C1BC0 (now blocked by fn_801C2284 and
+the equivalents fn_801C1AC8/fn_801C1C64) and fn_801F9BD8 moved 520 bytes into "matched,
+waiting".
+
+- **`!!x` is its own temporary.** fn_801354E8, fn_80136168, fn_8017B5F4 (panel item rows):
+  `srwi r0, r0, 31; ...; mr r28, r0` (the flag computed into r0 and copied to a saved register)
+  is `flag = !!arg;`; `arg != 0` and `arg ? 1 : 0` give `srwi r28` directly. A sweep of `!!`
+  over the other drafts of the range found nothing more.
+- **MWCC folds a literal `0.0f + x`, not a zero variable.** Sprite drawing in fn_801C36E8 and
+  fn_801F7A60 adds the texture origin to the width/height: `fadds f1, f6, f0` with f6 = 0.0f
+  loaded once. With the literal `(0.0f) + (f32)w` the add disappears; `f32 zero = 0.0f; zero +
+  (f32)w` keeps it (the original probably passes the origin as an argument of an inline draw
+  helper). Not for `0.0f * x` products (fn_801B484C got worse in obj_baseline's words).
+- **m2c int-to-float unions** (`conv.w.hi = 0x43300000; conv.w.lo = x ^ 0x80000000; conv.d -
+  4503601774854144.0`) are just `(f32)x`: fn_801C1A18 / fn_801C1BC0 exact as
+  `(f32)arg / (1000.0f / 60.0f)`.
+- **Leftover pragma blocks from earlier searches.** For each draft, the set-pragmas right above
+  it were moved below the function (so the code after it keeps its settings) and the draft was
+  rescored: fn_80165E90 (optimization_level 2, then the doubled bonuses are signed bytes
+  `((s8 *)dst)[i] *= 2` -> exact), fn_801ADFCC (peephole off -> remat), fn_80194178
+  (scheduling off; sched 86.6 -> 96.0), fn_80190C24 (global_optimizer on). fn_8025FB74 (MusyX
+  MIDI controller reset) dropped `optimization_level 3` and the m2c 2x-unrolled pointer loop:
+  u8 channel/set parameters, `src = cold ? A : B`, `for (i = 0; i < 0x86; i++) if (src[i] !=
+  0xFF) dst[i] = src[i];` -> exact. Its merged copy in text_80256000.c was not synced: callers
+  later in that file change with the u8 parameter types (obj_baseline caught it).
+- **Indexing a field pair per access.** fn_801F9BD8: `((void **)(self + 0x58))[i * 2]` and
+  `((void **)(self + 0x5C))[i * 2]` re-add the index like the original (`add r3, r29, r31`
+  before each load); one shared `self + idx` was CSE'd.
+- **An inline that advances the caller's pointer.** fn_8024DA2C (MusyX voice search): the
+  first three slot searches walk a copy of the base pointer, the fourth walks the base itself
+  (it is dead afterwards): an inline taking `u8 **` -> regs. Also its loop step order is
+  `ptr += 0x68, i++`.
+- **Prototypes from the definition.** fn_80261014 -> sched once fn_8025F534 is declared with its
+  definition's (K&R, s32/u8) parameter types: the original passes the raw argument register,
+  which a `u8` prototype re-extends and CSEs with the compare (fuzzy 97.8 -> 85.2, accepted as
+  equivalent).
+- **Bug fixed:** fn_8018EBC0 passes y and x to fn_8008CFB4(void *, s32, s32) (r4/r5 set before
+  the call, as in the definition and the merged copy in text_80198CA4.c); the draft declared
+  one parameter. Accepted drop 88.43 -> 86.35.
+- fn_801C2284: the 0.0f literal lbl_8036B338 is reloaded for every draw call in the tile loops;
+  as `extern const` the draft kept it in f29 (non-const extern: 91.0 -> 93.9). A sweep dropping
+  `const` from the other drafts' literals found nothing more.
+- Open, tried without success: the `extsh` of a value loaded by `lha` (fn_80139538,
+  fn_8013475C, fn_80190920, fn_8018EBC0: the original re-extends an s16 local before a compare
+  or an s16 argument; inline getters/params, casts, volatile, peephole off, other compilers
+  all give no extsh in a small test), fn_8016FDA4 (`srawi r0, r5, 31` of the zero comparand of a
+  64-bit mask test), fn_80136AC4 (panel constructor with inlined base/member constructors:
+  the original keeps `this` copies `mr r11, r30; mr r27, r11`; init-function and placement-new
+  rewrites stay far), fn_801F9D50 (same `this` copies for `new` + inline ctor), fn_801EA430
+  (std::list erase: an inline with an early return gives the `bne; b` shape but adds parameter
+  copies), fn_8024B5B0 (8-pass outer loop: ours is always unrolled by 2), fn_80261344 (sqrt
+  with `fcmpo` before `frsqrte` and `beqlr`: hand-written asm), fn_801F7A60's `add r3, r30,
+  r0; lwz 0x98(r3)` (every spelling gives `addi; lwzx`).
+- Accepted score drops: fn_80261014 97.77 -> 85.17 (sched), fn_8018EBC0 88.43 -> 86.35 (bug
+  fix).

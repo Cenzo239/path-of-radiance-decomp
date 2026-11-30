@@ -807,7 +807,6 @@ void *fn_80190B50(void *arg0, s16 arg1);
 #pragma global_optimizer off
 static inline s32 fn_80190BBC_add(s32 b, s32 x) { return b + x; }
 void fn_80190BBC(void *arg0);
-#pragma global_optimizer on
 void *fn_80190C24(void *parent, void **names) {
     void *fn_8000CAA0(void *, void *);
     void *fn_8000CAF0(void *, void *);
@@ -877,6 +876,7 @@ void *fn_80190C24(void *parent, void **names) {
     fn_8001C5F8(item, -1);
     return obj;
 }
+#pragma global_optimizer on
 #pragma push
 #pragma optimization_level 3
 void *fn_80190D9C(void *parent, void **names) {

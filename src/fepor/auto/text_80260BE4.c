@@ -1017,7 +1017,7 @@ return result;
 
 #pragma dont_inline on
 void fn_80261014(SynthVmState *arg0, s32 arg1, s32 arg2) {
- void fn_8025F534(u8,u8,u8,u8);
+ int fn_8025F534(s32,s32,u8,s32); /* its definition's (K&R) parameter types */
  s32 value;
  u32 bank,channel;
  u16 v;

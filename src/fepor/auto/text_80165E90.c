@@ -305,7 +305,6 @@ void *fn_80165BAC(void *self, void *owner, void *xml);
 #pragma global_optimizer off
 /* Construct a BattleTerrain: base strings, load map path, parse param.dbx room/foot fields. */
 void *fn_80165C84(void *arg0, void *arg1, void *arg2, void *arg3);
-#pragma optimization_level 2
 void fn_80165E90(u8 *arg0, void *unit, f32 arg2)
 {
     extern u8 lbl_80277888[];
@@ -322,7 +321,6 @@ void fn_80165E90(u8 *arg0, void *unit, f32 arg2)
     u32 off;
     s8 s;
     f32 f;
-    s16 t;
 
     f = lbl_8036A8C8;
     rom = lbl_80277888;
@@ -364,21 +362,12 @@ void fn_80165E90(u8 *arg0, void *unit, f32 arg2)
     dst[4] = table[off + 4];
 
     if (fn_80105BC0(unit, 0x12) != 0) {
-        t = dst[0];
-        t <<= 1;
-        dst[0] = t;
-        t = dst[1];
-        t <<= 1;
-        dst[1] = t;
-        t = dst[2];
-        t <<= 1;
-        dst[2] = t;
-        t = dst[3];
-        t <<= 1;
-        dst[3] = t;
-        t = dst[4];
-        t <<= 1;
-        dst[4] = t;
+        /* the stat bonuses are signed bytes */
+        ((s8 *)dst)[0] *= 2;
+        ((s8 *)dst)[1] *= 2;
+        ((s8 *)dst)[2] *= 2;
+        ((s8 *)dst)[3] *= 2;
+        ((s8 *)dst)[4] *= 2;
     }
 
     if (fn_80105BC0(unit, 0x13) != 0) {
@@ -394,6 +383,7 @@ void fn_80165E90(u8 *arg0, void *unit, f32 arg2)
         dst[4] = s / 2;
     }
 }
+#pragma optimization_level 2
 #pragma optimization_level reset
 
 s32 fn_801660A8(void *);

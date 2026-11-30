@@ -665,14 +665,14 @@ void fn_8025D9A4(void *,u16); void fn_80245014(u16);
 void fn_802572E8(void *); void fn_80257444(void *);
 void fn_8024FACC(s32); void fn_8024FF5C(u16);
 void fn_80258AE8(s32,void *,u8,u32);
-u8 *node; s32 id; u8 *base; u16 *start; u16 *p; s16 i;
+u8 *node; u16 *start; u16 *p; s32 id; u8 *base; s16 i;
 AudioGroupState *state=(AudioGroupState *)lbl_80368A5C;
 s16 n=--state->count;
 void *slot;
 slot=(u8 *)state+n*12; node=((AudioGroupState *)slot)->slots[0].node;
 state=(AudioGroupState *)((u8 *)state+state->count*12);
-id=state->slots[0].id;
 base=state->slots[0].data;
+id=state->slots[0].id;
 fn_8026372C();
 if(*(u16 *)(node+6)==1) {u16 *p; p=(u16 *)(base+*(u32 *)(node+28)); fn_8025D9A4((u8 *)p+4,*p);}
 else fn_80245014(*(u16 *)(node+4));

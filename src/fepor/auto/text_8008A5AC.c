@@ -563,6 +563,7 @@ void fn_8008B464(void *self, s32 x, s32 y) {
 
     struct { u8 buf[0x20]; u16 w, h; } sp;
     f32 tmp;
+    f32 off;
     f32 width;
     s32 cb;
     void *cls;
@@ -587,7 +588,8 @@ void fn_8008B464(void *self, s32 x, s32 y) {
     fn_80007884();
 
     tmp = *(f32 *)((u8 *)fn_80009E44(0) + 0xC);
-    cb = (u32)(lbl_8036970C + (tmp + (f32)x));
+    off = lbl_8036970C;
+    cb = (u32)(off + (tmp + (f32)x));
     fn_8000A258();
     fn_80009BC0(fn_8008BA50, cb);
     fn_8000A248();

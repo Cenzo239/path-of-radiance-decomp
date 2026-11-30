@@ -485,7 +485,7 @@ void fn_80007884(void); void fn_8005AC24(void *,s16,s16,u8);
 s32 fn_8010586C(void *); s32 *fn_8018D900(s32);
 extern u8 lbl_80276720[],lbl_802F0350[]; extern f32 lbl_8036A5E0;
 s32 sp8; s32 y,tx,x,name; s32 flag;
-flag=arg5!=0;
+flag=!!arg5;
 fn_8000A258(); fn_8000A174(0,(u16)(*(u32 *)((u8 *)arg0+0x34)|0x13)); fn_8000A248();
 name=fn_8010586C(arg4);
 y=arg2; x=arg1; tx=x+0x20;

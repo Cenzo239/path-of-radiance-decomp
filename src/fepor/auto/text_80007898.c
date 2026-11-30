@@ -180,6 +180,29 @@ void fn_80007870(f32 arg0);
 void fn_80007884(void);
 #pragma use_lmw_stmw on
 #pragma global_optimizer off
+static inline void *FindCached_80007898(void *self) {
+    extern void *lbl_80367140;
+    s32 fn_80006264(void*, void*, u32);
+    void *node;
+    void *prev;
+    prev = 0;
+    node = *(void **)((u8 *)self + 0xC);
+    while (node) {
+        if (*(u32 *)((u8 *)node + 8) == *(u32 *)((u8 *)self + 0x18) &&
+            fn_80006264((u8 *)node + 0x10, (u8 *)self + 0x20, 0x70) == 0) {
+            if (*(void **)((u8 *)lbl_80367140 + 0xC) == node) return node;
+            if (prev != 0) {
+                *(void **)prev = *(void **)node;
+            }
+            *(void **)node = *(void **)((u8 *)lbl_80367140 + 0xC);
+            *(void **)((u8 *)lbl_80367140 + 0xC) = node;
+            return node;
+        }
+        prev = node;
+        node = *(void **)node;
+    }
+    return 0;
+}
 void fn_80007898(u8 arg0) {
     extern void *lbl_80367140;
     extern f32 lbl_80368B98;
@@ -199,30 +222,8 @@ void fn_80007898(u8 arg0) {
     if (*(u8 *)((u8 *)lbl_80367140 + 0xA8) == 2) {
         s32 tmp;
         tmp = fn_80006AF4((u8 *)lbl_80367140 + 0x20);
-        prev = 0;
         *(s32 *)((u8 *)lbl_80367140 + 0x18) = tmp;
-        self = lbl_80367140;
-        node = *(void **)((u8 *)self + 0xC);
-        while (node) {
-            if (*(u32 *)((u8 *)node + 8) == *(u32 *)((u8 *)self + 0x18)) {
-                if (fn_80006264((u8 *)node + 0x10, (u8 *)self + 0x20, 0x70) == 0) {
-                    if (*(void **)((u8 *)lbl_80367140 + 0xC) != node)
-                        goto unlink;
-                    goto after_loop;
-                unlink:
-                    if (prev != 0) {
-                        *(void **)prev = *(void **)node;
-                    }
-                    *(void **)node = *(void **)((u8 *)lbl_80367140 + 0xC);
-                    *(void **)((u8 *)lbl_80367140 + 0xC) = node;
-                    goto after_loop;
-                }
-            }
-            prev = node;
-            node = *(void **)node;
-        }
-        node = 0;
-    after_loop:
+        node = FindCached_80007898(lbl_80367140);
         if (node == 0) {
             void *ctx;
             void *entry;
@@ -235,8 +236,7 @@ void fn_80007898(u8 arg0) {
             *(s16 *)((u8 *)entry + 0xC) = -1;
             *(s32 *)((u8 *)entry + 8) = *(s32 *)((u8 *)lbl_80367140 + 0x18);
             fn_800062CC((u8 *)entry + 0x10, (u8 *)lbl_80367140 + 0x20, 0x70);
-            ctx = lbl_80367140;
-            *(s16 *)((u8 *)ctx + 0x90) = (s16)(*(s16 *)((u8 *)ctx + 0x90) + 1);
+            (*(s16 *)((u8 *)lbl_80367140 + 0x90))++;
         }
         *(u8 *)((u8 *)lbl_80367140 + 0xA8) = 3;
     }
@@ -273,59 +273,37 @@ void fn_80007898(u8 arg0) {
         default:
             OSPanic(lbl_80267C70 + 0x1A, 0x54B, lbl_80267C70 + 0x23);
         }
-        ctx = lbl_80367140;
-        neg1 = -1;
         ftmp = lbl_80368B98;
-        entry = *(void **)((u8 *)ctx + 8);
-        *(void **)((u8 *)ctx + 8) = (u8 *)entry + size;
+        entry = *(void **)((u8 *)lbl_80367140 + 8);
+        *(void **)((u8 *)lbl_80367140 + 8) = (u8 *)entry + size;
         *(u8 *)((u8 *)entry + 4) = arg0;
-        *(u8 *)((u8 *)entry + 5) = (u8)size;
+        *(u8 *)((u8 *)entry + 5) = size;
         *(f32 *)((u8 *)entry + 8) = ftmp;
-        *(s32 *)((u8 *)entry + 0xC) = (unsigned)neg1;
-        {
-            void *head;
-            head = *(void **)((u8 *)lbl_80367140 + 0xC);
-            *(void **)entry = *(void **)((u8 *)head + 4);
-            head = *(void **)((u8 *)lbl_80367140 + 0xC);
-            *(void **)((u8 *)head + 4) = entry;
-        }
-        if ((s32)type == 10) {
-            goto init_extra;
-        }
-        if ((s32)type >= 10) {
-            goto skip_extra;
-        }
-        if ((s32)type >= 8) {
-            goto skip_extra;
-        }
-        if ((s32)type >= 5) {
-            goto init_extra;
-        }
-        goto skip_extra;
-    init_extra:
-        {
-            f32 f1;
-            f32 f0;
-            s16 z;
+        *(s32 *)((u8 *)entry + 0xC) = -1;
+        *(void **)entry = *(void **)((u8 *)*(void **)((u8 *)lbl_80367140 + 0xC) + 4);
+        *(void **)((u8 *)*(void **)((u8 *)lbl_80367140 + 0xC) + 4) = entry;
+        switch (type) {
+        case 5:
+        case 6:
+        case 7:
+        case 10: {
             void *e;
             u8 *p;
-            z = 0;
-            f1 = lbl_80368B94;
-            ctx = lbl_80367140;
-            f0 = lbl_80368B98;
-            e = *(void **)((u8 *)*(void **)((u8 *)ctx + 0xC) + 4);
-            *(f32 *)((u8 *)e + 0x20) = f0;
+            f32 f1 = lbl_80368B94;
+            f32 f0 = lbl_80368B98;
+            e = *(void **)((u8 *)*(void **)((u8 *)lbl_80367140 + 0xC) + 4);
             *(f32 *)((u8 *)e + 0x1C) = f1;
-            *(s16 *)((u8 *)e + 0x24) = z;
-            *(s16 *)((u8 *)e + 0x26) = z;
+            *(f32 *)((u8 *)e + 0x20) = f0;
+            *(s16 *)((u8 *)e + 0x24) = 0;
+            *(s16 *)((u8 *)e + 0x26) = 0;
             p = fn_8018D900(1);
             *(u8 *)((u8 *)e + 0x18) = p[0];
             *(u8 *)((u8 *)e + 0x19) = p[1];
             *(u8 *)((u8 *)e + 0x1A) = p[2];
             *(u8 *)((u8 *)e + 0x1B) = p[3];
+            break;
         }
-    skip_extra:
-        ;
+        }
     }
 }
 

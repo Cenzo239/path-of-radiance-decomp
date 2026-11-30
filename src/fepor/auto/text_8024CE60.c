@@ -2,9 +2,17 @@
 // Cut from fepor-decomp unit auto__text_80249DD0.c (tools/cut_fepor.py).
 /* Functions from 0x8022CD68 to 0x80267A7C, found by decomp-toolkit. */
 #include "common.h"
+/* advances the caller's pointer (the original's last search walks the base pointer itself) */
+static inline s32 Sound_FindSlotInAdv(u32 id, u8 **pslot) {
+ s32 i;
+ for(i=0;i<64;*pslot+=0x68,i++) {
+  if((*pslot)[0xC] && id==*(u32 *)(*pslot+4)) return i;
+ }
+ return -1;
+}
 static inline s32 Sound_FindSlotIn(u32 id, u8 *slot) {
  s32 i;
- for(i=0;i<64;i++,slot+=0x68) {
+ for(i=0;i<64;slot+=0x68,i++) {
   if(slot[0xC] && id==*(u32 *)(slot+4)) return i;
  }
  return -1;
@@ -870,7 +878,7 @@ void fn_8024DA2C(u32 arg0)
                         parent = *(u32 *)(lbl_8034D4B8 + off3);
                         if ((u32)(parent + 0x10000) != 0xFFFFU) {
                             fn_8026372C();
-                            index=Sound_FindSlotIn(parent,base);
+                            index=Sound_FindSlotInAdv(parent,&base);
                             if ((u32)(index + 0x10000) != 0xFFFFU) {
                                 fn_8024E758(parent);
                                 off4 = index * 0x68;

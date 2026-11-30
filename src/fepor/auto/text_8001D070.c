@@ -235,12 +235,33 @@ void fn_8001D018(s32 arg0, s32 arg1);
 void fn_8001D044(s32 arg0, s32 arg1);
 
 
-void *fn_8001D070(u8 *p, u8 mode) {
-    extern u8 lbl_80268820[];
+static inline s32 ItemKind8001D070(u8 *item) {
     void *fn_8000D354(void *);
     char *fn_8000E0E4(void *);
-    u8 *item;
     char *name;
+
+    if (*(u64 *)(item + 0x38) & 0x40000000000ULL) return 1;
+    if (*(u64 *)(item + 0x38) & 0x80000000000ULL) return 2;
+    if (*(u64 *)(item + 0x38) & 0x100000000000ULL) return 3;
+    if (*(u64 *)(item + 0x38) & 0x200000000000ULL) return 0;
+    if (*(u64 *)(item + 0x38) & 0x20000000000ULL) return 3;
+    if (fn_8000D354(*(void **)(item + 4))) {
+        name = fn_8000E0E4(*(void **)(item + 4));
+    } else {
+        name = *(char **)item;
+    }
+    if (!name) return 0;
+    switch (*name) {
+    case 'A': case 'E': case 'I': case 'O': case 'U':
+    case 'a': case 'e': case 'i': case 'o': case 'u':
+        return 2;
+    }
+    return 1;
+}
+
+void *fn_8001D070(u8 *p, u8 mode) {
+    extern u8 lbl_80268820[];
+    u8 *item;
     s32 kind;
 
     item = *(u8 **)p;
@@ -250,44 +271,7 @@ void *fn_8001D070(u8 *p, u8 mode) {
     if (p[5] & 0x3F) {
         return mode ? lbl_80268820 + 0x49 : lbl_80268820 + 0x4E;
     }
-    if (*(u64 *)(item + 0x38) & 0x40000000000ULL) {
-        kind = 1;
-    } else if (*(u64 *)(item + 0x38) & 0x80000000000ULL) {
-        kind = 2;
-    } else if (*(u64 *)(item + 0x38) & 0x100000000000ULL) {
-        kind = 3;
-    } else if (*(u64 *)(item + 0x38) & 0x200000000000ULL) {
-        kind = 0;
-    } else if (*(u64 *)(item + 0x38) & 0x20000000000ULL) {
-        kind = 3;
-    } else {
-        if (fn_8000D354(*(void **)(item + 4))) {
-            name = fn_8000E0E4(*(void **)(item + 4));
-        } else {
-            name = *(char **)item;
-        }
-        if (!name) {
-            kind = 0;
-        } else {
-            switch (*name) {
-            case 'A':
-            case 'E':
-            case 'I':
-            case 'O':
-            case 'U':
-            case 'a':
-            case 'e':
-            case 'i':
-            case 'o':
-            case 'u':
-                kind = 2;
-                break;
-            default:
-                kind = 1;
-                break;
-            }
-        }
-    }
+    kind = ItemKind8001D070(item);
     if (mode) {
         switch (kind) {
         case 1:

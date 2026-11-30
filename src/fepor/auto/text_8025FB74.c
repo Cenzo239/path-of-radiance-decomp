@@ -934,8 +934,7 @@ int fn_8025F534();
 
 
 int fn_8025FA50(u8 op, u8 channel, u8 group, u16 value);
-#pragma optimization_level 3
-void fn_8025FB74(u32 arg0, u32 arg1, u32 arg2)
+void fn_8025FB74(u8 arg0, u8 arg1, u32 arg2)
 {
     extern u8 lbl_80283128[];
     extern u8 lbl_802830A0[];
@@ -943,39 +942,27 @@ void fn_8025FB74(u32 arg0, u32 arg1, u32 arg2)
     extern u16 lbl_80361A98[4288];
 
     void *memcpy(void *, void *, u32);
-    void fn_80260174(u32, u32, u32);
+    void fn_80260174(u8, u8, u32);
 
     u8 *dst;
     u8 *src;
     s32 i;
 
-    src = lbl_80283128;
-
-    if (arg2 != 0) {
-        src = lbl_802830A0;
-    }
-
-    if ((u8)arg1 != 0xFF) {
-        dst = lbl_8035D318 + ((u8)arg1 * 0x860) + ((u8)arg0 * 0x86);
+    src = arg2 != 0 ? lbl_802830A0 : lbl_80283128;
+    if (arg1 != 0xFF) {
+        dst = lbl_8035D318 + arg1 * 0x860 + arg0 * 0x86;
     } else {
-        dst = (u8 *)lbl_80361A98 + ((u8)arg0 * 0x86);
+        dst = (u8 *)lbl_80361A98 + arg0 * 0x86;
     }
-
     if (arg2 != 0) {
         memcpy(dst, src, 0x86);
     } else {
-        for (i = 0; i < 0x43; i++) {
-            if (src[0] != 0xFF) {
-                dst[0] = src[0];
+        for (i = 0; i < 0x86; i++) {
+            if (src[i] != 0xFF) {
+                dst[i] = src[i];
             }
-            if (src[1] != 0xFF) {
-                dst[1] = src[1];
-            }
-            dst += 2;
-            src += 2;
         }
     }
-
     fn_80260174(arg0, arg1, 0xFF);
 }
 #pragma optimization_level reset

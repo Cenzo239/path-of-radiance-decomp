@@ -61,21 +61,19 @@ void *fn_801053CC(void *arg0);
 s32 fn_801053E4(s32 arg0, s32 arg1, u16 *arg2, u8 (*arg3)(s32, u16));
 #pragma use_lmw_stmw on
 s32 fn_80105474(s32 arg0, s32 arg1, s32 *arg2, u8 (*arg3)(s32, u16)) {
-    s32 mid;
     s32 key;
     s32 count;
     s32 mid_ptr;
-    u8 (*pred)(s32, u16);
+    s32 mid;
 
+    key = *arg2;
     count = (arg1 - arg0) / 16;
-    pred = arg3;
-    while (count > 0) {
+        while (count > 0) {
         mid = count / 2;
         mid_ptr = arg0 + (mid << 4);
-        key = *arg2;
-        if (pred(mid_ptr, (u16)key) != 0) {
-            arg0 = mid_ptr + 0x10;
-            count -= mid + 1;
+        if (arg3(mid_ptr, (u16)key) != 0) {
+            arg0 = 0x10 + mid_ptr;
+            count -= 1 + mid;
         } else {
             count = mid;
         }

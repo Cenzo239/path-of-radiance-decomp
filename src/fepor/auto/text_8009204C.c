@@ -77,41 +77,30 @@ u8 fn_80091EF0(s32 arg0, void *arg1);
 /* If the item's _UFX resource allows the current game state, invoke it. */
 s32 fn_80091F70(s32 unit, s32 item);
 #pragma opt_common_subs off
-s32 fn_8009204C(void *arg0, void *arg1) {
+static inline u8 Item_CheckUnitFlags(void *unit, u64 flags) {
     u8 fn_80105BC0(void *, s32);
-    u8 fn_800940B0(void *, void *);
-    u32 fn_8001C914(void*, void*);
-    u8 ok;
-    u64 flags = *(u64 *)((u8 *)arg1 + 0x38);
-    if (!(flags & 4)) {
-        ok = 0;
-    } else {
-        if (flags & 0x200) {
-            if (fn_80105BC0((u8 *)arg0 + 0x1BC, 9))
-                ok = 1;
-            else
-                ok = 0;
-        } else if (((*(u8 *)((u8 *)arg0 + 0x1A5) >> 4) & 7) == 0)
-            ok = 1;
-        else if (flags & 2)
-            ok = 0;
-        else if (flags & 4)
-            ok = 0;
-        else if (flags & 0x40)
-            ok = 1;
-        else
-            ok = 1;
-        if (!ok)
-            ok = 0;
-        else if (!fn_800940B0(arg0, arg1))
-            ok = 0;
-        else
-            ok = 1;
+    if (flags & 0x200) {
+        if (fn_80105BC0((u8 *)unit + 0x1BC, 9)) return 1;
+        return 0;
     }
-    if (ok)
-        goto do_call;
-    return 0;
-do_call:
+    if (((*((u8 *)unit + 0x1A5) >> 4) & 7) == 0) return 1;
+    if (flags & 2) return 0;
+    if (flags & 4) return 0;
+    if (flags & 0x40) return 1;
+    return 1;
+}
+
+static inline u8 Item_CheckUseMask(void *unit, void *item, u64 flags, u64 mask) {
+    u8 fn_800940B0(void *, void *);
+    if (!(flags & mask)) return 0;
+    if (!Item_CheckUnitFlags(unit, flags)) return 0;
+    if (!fn_800940B0(unit, item)) return 0;
+    return 1;
+}
+s32 fn_8009204C(void *arg0, void *arg1) {
+    u32 fn_8001C914(void *, void *);
+    u64 flags = *(u64 *)((u8 *)arg1 + 0x38);
+    if (Item_CheckUseMask(arg0, arg1, flags, 4) == 0) return 0;
     return fn_8001C914(arg0, arg1);
 }
 #pragma opt_common_subs reset

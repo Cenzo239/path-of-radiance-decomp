@@ -2001,7 +2001,6 @@ void *fn_80165C84(void *arg0, void *arg1, void *arg2, void *arg3) {
     fn_800C9120(xml, 1);
     return self;
 }
-#pragma optimization_level 2
 void fn_80165E90(u8 *arg0, void *unit, f32 arg2)
 {
     extern u8 lbl_80277888[];
@@ -2018,7 +2017,6 @@ void fn_80165E90(u8 *arg0, void *unit, f32 arg2)
     u32 off;
     s8 s;
     f32 f;
-    s16 t;
 
     f = lbl_8036A8C8;
     rom = lbl_80277888;
@@ -2060,21 +2058,12 @@ void fn_80165E90(u8 *arg0, void *unit, f32 arg2)
     dst[4] = table[off + 4];
 
     if (fn_80105BC0(unit, 0x12) != 0) {
-        t = dst[0];
-        t <<= 1;
-        dst[0] = t;
-        t = dst[1];
-        t <<= 1;
-        dst[1] = t;
-        t = dst[2];
-        t <<= 1;
-        dst[2] = t;
-        t = dst[3];
-        t <<= 1;
-        dst[3] = t;
-        t = dst[4];
-        t <<= 1;
-        dst[4] = t;
+        /* the stat bonuses are signed bytes */
+        ((s8 *)dst)[0] *= 2;
+        ((s8 *)dst)[1] *= 2;
+        ((s8 *)dst)[2] *= 2;
+        ((s8 *)dst)[3] *= 2;
+        ((s8 *)dst)[4] *= 2;
     }
 
     if (fn_80105BC0(unit, 0x13) != 0) {
@@ -2090,6 +2079,7 @@ void fn_80165E90(u8 *arg0, void *unit, f32 arg2)
         dst[4] = s / 2;
     }
 }
+#pragma optimization_level 2
 #pragma optimization_level reset
 
 s32 fn_801660A8(void *unused0) {
@@ -15463,14 +15453,14 @@ void fn_8017B5F4(void *arg0, s16 arg1, s16 arg2, u8 arg3, void *arg4, s32 arg5, 
     void fn_80007668(void *);
     void fn_8001019C(s16, s16, s32, void *, ...);
     s32 fn_800102BC(s32, f32);
-    void fn_8005AC24(void*, s32, s32, s32);
+    void fn_8005AC24(void *, s16, s16, u8);
     s32 fn_8010586C(void *);
-    u32 * fn_8018D900(u8);
+    u32 * fn_8018D900(s32); /* int parameter at this call (no clrlwi in the original) */
     extern u8 lbl_80278780[];
     extern u8 lbl_802F0350[];
     extern f32 lbl_8036AB94;
     extern f32 lbl_8036ABB8;
-    s32 flag = arg6 ? 1 : 0;
+    s32 flag = !!arg6;
     u32 sp8;
     s16 off;
 

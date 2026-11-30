@@ -462,7 +462,7 @@ s32 drawFlag,flag;
 s32 name;
 void *unit;
 u8 capacity,cost;
-flag=arg5!=0;
+flag=!!arg5;
 fn_8000A258();
 fn_8000A174(0,(u16)(M2C_FIELD(arg0,u32 *,0x34)|3));
 fn_8000A248();

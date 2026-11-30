@@ -3085,10 +3085,10 @@ extern f64 lbl_8036A070,lbl_8036A098;
     s32 *var_r3;
     s32 temp_r27_2;
     s32 temp_r29;
-    s32 var_r30;
     u64 temp_ret;
     u8 temp_r4;
     void *temp_r3;
+    s32 var_r30;
 
     base = (u8 *)lbl_80330EAC;
     temp_r29 = *(s16 *)(base + 0x29C) >= (s32)(*(s16 *)(base + 0x57C) + 4);

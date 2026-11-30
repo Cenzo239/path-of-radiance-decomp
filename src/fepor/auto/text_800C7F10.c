@@ -586,18 +586,41 @@ s32 fn_800C7D3C(void *self,void *list,s32 index,void *out);
 void fn_800C7EF8(void *arg0);
 
 
-s32 fn_800C7F10(void *self,void *list,s32 index) {
-extern char lbl_80270350[];
-u32 strlen(const char*);s32 fn_800C9400(String*,u32,u32,char*,u32);
-String * fn_800C9758(String*, String*, u32, u32);void fn_800C9A60(String*,s32);
-u8 fn_800C7B04(void*,String*,void*,void*,s32);
-u8 buffer[0x100];u8 values[0x18];String str;
-String *entry; s32 count;
-str.cap=0;str.size=0;str.data=0;str.cap=0;
-while((entry=*(String**)((u8*)list+8)+index, fn_800C9400(entry,0,entry->size,lbl_80270350,strlen(lbl_80270350)))!=0)index++;
-count=0;
-while((entry=fn_800C9758(&str,*(String**)((u8*)list+8)+index++,0,-1),fn_800C9400(entry,0,entry->size,lbl_80270350+2,strlen(lbl_80270350+2)))!=0){if(fn_800C7B04(self,&str,values,buffer,0))count++;}
-fn_800C9A60(&str,-1);return count;
+s32 fn_800C7F10(void *self, void *list, s32 index) {
+    extern char lbl_80270350[];
+    u32 strlen(const char *);
+    s32 fn_800C9400(String *, u32, u32, char *, u32);
+    String *fn_800C9758(String *, String *, u32, u32);
+    void fn_800C9A60(String *, s32);
+    u8 fn_800C7B04(void *, String *, void *, void *, s32 *);
+    u8 buffer[0x100];
+    u8 values[0x18];
+    String str;
+    String *entry;
+    s32 stride;
+    s32 count;
+    char *messages;
+
+    str.cap = 0;
+    str.size = 0;
+    str.data = 0;
+    str.cap = 0;
+    stride = index * 0xC;
+    while ((entry = (String *)(*(u8 **)((u8 *)list + 8) + stride),
+            fn_800C9400(entry, 0, entry->size, lbl_80270350, strlen(lbl_80270350))) != 0) {
+        index++;
+        stride += 0xC;
+    }
+    count = 0;
+    messages = lbl_80270350;
+    while ((entry = fn_800C9758(&str, *(String **)((u8 *)list + 8) + index++, 0, -1),
+            fn_800C9400(entry, 0, entry->size, messages + 2, strlen(messages + 2))) != 0) {
+        if (fn_800C7B04(self, &str, values, buffer, 0)) {
+            count++;
+        }
+    }
+    fn_800C9A60(&str, -1);
+    return count;
 }
 
 s32 fn_800C802C(void *arg0, s32 arg1) {

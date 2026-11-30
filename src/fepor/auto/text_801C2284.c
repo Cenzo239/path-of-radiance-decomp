@@ -1,7 +1,7 @@
 // Segment 0x801c2284-0x801c29e8 of fepor unit text_801B3258 (tools/carve.py).
 /* Functions from 0x801B3258 to 0x801E4380, found by decomp-toolkit. */
 #include "common.h"
-extern const f32 lbl_8036B338;
+extern f32 lbl_8036B338;
 extern const f32 lbl_8036B340;
 extern const f32 lbl_8036B344;
 extern const f32 lbl_8036B348;

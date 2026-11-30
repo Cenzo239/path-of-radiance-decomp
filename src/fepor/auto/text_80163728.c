@@ -399,7 +399,7 @@ loop_body:
         idx = slot;
         item = fn_80037BD0(self->unk58, idx);
         if ((self->unk5C == 1) && (*item == 0U) &&
-            ((slot == 0) || (idx == 4) ||
+            ((slot == 0) || (slot == 4) ||
              (*fn_80037BD0(self->unk58, idx - 1) != 0U))) {
             ok = 1;
         } else {

@@ -464,6 +464,14 @@ u32 *entry=table;
 s32 i; for(i=0;i<16;entry++,i++) { if(*entry==key)return i; } return -1;
 }
 
+static inline s32 Heap_FindKey(u32 key, u32 *table) {
+    s32 i;
+    for (i = 0; i < 16; table++, i++) {
+        if (*table == key) return i;
+    }
+    return -1;
+}
+
 #pragma cplusplus on
 #pragma use_lmw_stmw on
 #pragma global_optimizer on
@@ -480,16 +488,16 @@ s32 index,selected,diff;
 bool same;
 u32 *heap;
 table=lbl_80320B88;
-index=Heap_FindInTable(table,(u32)lbl_8036786C);
+index=Heap_FindKey((u32)lbl_8036786C,table);
 ConsolePrintf(lbl_802700D8+0xEE,(char *)lbl_8036786C+4);
-same=(index==Heap_FindInTable(table,lbl_80367870));
+same=(index==Heap_FindKey(lbl_80367870,table));
 lbl_8036786C=*(u32 **)((u8 *)lbl_8036786C+0x10);
 heap=(u32 *)lbl_80320B88[index];
 fn_802001F8(heap,heap[7]);
-fn_8005C7A4(Heap_FindInTable(table,(u32)heap));
+fn_8005C7A4(Heap_FindKey((u32)heap,table));
 lbl_80320B88[index]=0;
 if(lbl_8036786C){
-selected=Heap_FindInTable(table,(u32)lbl_8036786C);
+selected=Heap_FindKey((u32)lbl_8036786C,table);
 if(same){
 lbl_80367870=lbl_80320B88[selected];
 fn_8005BA08((s8)selected);
@@ -498,231 +506,32 @@ fn_8005BA08((s8)selected);
 }
 #pragma cplusplus reset
 void fn_800C4B8C(void) {
-    extern u32 lbl_80320B88[];
+    extern u32 lbl_80320B88[], lbl_80367870;
     extern u32 *lbl_80367868;
-    extern u32 lbl_80367870;
     extern char lbl_802700D8[];
     void ConsolePrintf(const char *, ...);
     void fn_802001F8(void *, u32);
     void fn_8005C7A4(s32);
     void fn_8005BA08(s8);
-
     u32 *table;
-    u32 *entry;
+    s32 index, selected;
+    s32 same;
     u32 *heap;
-    u32 key;
-    s32 idx70;
-    s32 groups;
-    s32 diff;
-    u8 same;
-    s32 idx;
 
     table = lbl_80320B88;
-    key = (u32)lbl_80367868;
-    entry = table;
-    idx = 0;
-    for (groups = 2; groups != 0; groups--) {
-        if (*entry != key) {
-        } else {
-            goto found1;
-        }
-        idx += 1;
-        if (*++entry != key) {
-        } else {
-            goto found1;
-        }
-        idx += 1;
-        if (*++entry != key) {
-        } else {
-            goto found1;
-        }
-        idx += 1;
-        if (*++entry != key) {
-        } else {
-            goto found1;
-        }
-        idx += 1;
-        if (*++entry != key) {
-        } else {
-            goto found1;
-        }
-        idx += 1;
-        if (*++entry != key) {
-        } else {
-            goto found1;
-        }
-        idx += 1;
-        if (*++entry != key) {
-        } else {
-            goto found1;
-        }
-        idx += 1;
-        if (*++entry != key) {
-        } else {
-            goto found1;
-        }
-        entry += 1;
-        idx += 1;
-    }
-    idx = -1;
-found1:
+    index = Heap_FindKey((u32)lbl_80367868, table);
     ConsolePrintf(lbl_802700D8 + 0xEE, (char *)lbl_80367868 + 4);
-
-    key = lbl_80367870;
-    entry = table;
-    idx70 = 0;
-    for (groups = 2; groups != 0; groups--) {
-        if (*entry != key) {
-        } else {
-            goto found2;
-        }
-        idx70 += 1;
-        if (*++entry != key) {
-        } else {
-            goto found2;
-        }
-        idx70 += 1;
-        if (*++entry != key) {
-        } else {
-            goto found2;
-        }
-        idx70 += 1;
-        if (*++entry != key) {
-        } else {
-            goto found2;
-        }
-        idx70 += 1;
-        if (*++entry != key) {
-        } else {
-            goto found2;
-        }
-        idx70 += 1;
-        if (*++entry != key) {
-        } else {
-            goto found2;
-        }
-        idx70 += 1;
-        if (*++entry != key) {
-        } else {
-            goto found2;
-        }
-        idx70 += 1;
-        if (*++entry != key) {
-        } else {
-            goto found2;
-        }
-        entry += 1;
-        idx70 += 1;
-    }
-    idx70 = -1;
-found2:
-    diff = idx70 - idx;
-    heap = (u32 *)lbl_80320B88[idx];
+    same = (index == Heap_FindKey(lbl_80367870, table));
     lbl_80367868 = *(u32 **)((u8 *)lbl_80367868 + 0x10);
-    same = (diff == 0);
+    heap = (u32 *)lbl_80320B88[index];
     fn_802001F8(heap, heap[7]);
-
-    entry = table;
-    idx70 = 0;
-    for (groups = 2; groups != 0; groups--) {
-        if (*entry != (u32)heap) {
-        } else {
-            goto found3;
-        }
-        idx70 += 1;
-        if (*++entry != (u32)heap) {
-        } else {
-            goto found3;
-        }
-        idx70 += 1;
-        if (*++entry != (u32)heap) {
-        } else {
-            goto found3;
-        }
-        idx70 += 1;
-        if (*++entry != (u32)heap) {
-        } else {
-            goto found3;
-        }
-        idx70 += 1;
-        if (*++entry != (u32)heap) {
-        } else {
-            goto found3;
-        }
-        idx70 += 1;
-        if (*++entry != (u32)heap) {
-        } else {
-            goto found3;
-        }
-        idx70 += 1;
-        if (*++entry != (u32)heap) {
-        } else {
-            goto found3;
-        }
-        idx70 += 1;
-        if (*++entry != (u32)heap) {
-        } else {
-            goto found3;
-        }
-        entry += 1;
-        idx70 += 1;
-    }
-    idx70 = -1;
-found3:
-    fn_8005C7A4(idx70);
-    lbl_80320B88[idx] = 0;
-
-    if (lbl_80367868 != NULL) {
-        entry = table;
-        idx70 = 0;
-        for (groups = 2; groups != 0; groups--) {
-            if (*entry != (u32)lbl_80367868) {
-            } else {
-                goto found4;
-            }
-            idx70 += 1;
-            if (*++entry != (u32)lbl_80367868) {
-            } else {
-                goto found4;
-            }
-            idx70 += 1;
-            if (*++entry != (u32)lbl_80367868) {
-            } else {
-                goto found4;
-            }
-            idx70 += 1;
-            if (*++entry != (u32)lbl_80367868) {
-            } else {
-                goto found4;
-            }
-            idx70 += 1;
-            if (*++entry != (u32)lbl_80367868) {
-            } else {
-                goto found4;
-            }
-            idx70 += 1;
-            if (*++entry != (u32)lbl_80367868) {
-            } else {
-                goto found4;
-            }
-            idx70 += 1;
-            if (*++entry != (u32)lbl_80367868) {
-            } else {
-                goto found4;
-            }
-            idx70 += 1;
-            if (*++entry != (u32)lbl_80367868) {
-            } else {
-                goto found4;
-            }
-            entry += 1;
-            idx70 += 1;
-        }
-        idx70 = -1;
-found4:
+    fn_8005C7A4(Heap_FindKey((u32)heap, table));
+    lbl_80320B88[index] = 0;
+    if (lbl_80367868) {
+        selected = Heap_FindKey((u32)lbl_80367868, table);
         if (same) {
-            lbl_80367870 = lbl_80320B88[idx70];
-            fn_8005BA08((s8)idx70);
+            lbl_80367870 = lbl_80320B88[selected];
+            fn_8005BA08((s8)selected);
         }
     }
 }
@@ -808,11 +617,9 @@ s32 fn_800C50FC(void *arg0, s32 arg1)
     u32 size;
     u8 *heap;
     u8 *previous;
-    void **table;
     s32 index;
-    s32 groups;
 
-    size = (arg1 + 0x1F) & ~0x1F;
+    size = Heap_AlignSize(arg1);
 
     previous = lbl_80367868;
 
@@ -822,72 +629,7 @@ s32 fn_800C50FC(void *arg0, s32 arg1)
         heap = lbl_80367860;
     }
 
-    table = lbl_80320B88;
-    index = 0;
-
-    for (groups = 2; groups != 0; groups--) {
-        if (*table != 0)
-            goto cont0;
-        goto found;
-        table = table;
-    cont0:
-
-        index++;
-        if (*++table != 0)
-            goto cont1;
-        goto found;
-        table = table;
-    cont1:
-
-        index++;
-        if (*++table != 0)
-            goto cont2;
-        goto found;
-        table = table;
-    cont2:
-
-        index++;
-        if (*++table != 0)
-            goto cont3;
-        goto found;
-        table = table;
-    cont3:
-
-        index++;
-        if (*++table != 0)
-            goto cont4;
-        goto found;
-        table = table;
-    cont4:
-
-        index++;
-        if (*++table != 0)
-            goto cont5;
-        goto found;
-        table = table;
-    cont5:
-
-        index++;
-        if (*++table != 0)
-            goto cont6;
-        goto found;
-        table = table;
-    cont6:
-
-        index++;
-        if (*++table != 0)
-            goto cont7;
-        goto found;
-        table = table;
-    cont7:
-
-        table++;
-        index++;
-    }
-
-    index = -1;
-
-found:
+    index = Heap_FindInTable((u32 *)lbl_80320B88, 0);
     strncpy(heap + 4, arg0, 0xB);
 
     heap[0xF] = 0;
