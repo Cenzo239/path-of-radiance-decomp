@@ -1,3 +1,4 @@
+// Segment 0x8004983c-0x800498a4 of fepor unit text_8004983C (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80042558.c (tools/cut_fepor.py).
 /* Functions from 0x800330F8 to 0x80055C70, found by decomp-toolkit. */
 #include "common.h"
@@ -860,74 +861,8 @@ void fn_8004983C(void *arg0) {
     }
 }
 
-void fn_800498A4(void *arg0, void *arg1, u8 arg2)
-{
-    extern u8 lbl_802856C8[];
-    extern f32 lbl_80368EE4;
-    extern f32 lbl_80368F10;
-    extern f32 lbl_80368F2C;
+void fn_800498A4(void *arg0, void *arg1, u8 arg2);
 
-    void fn_8005FEE8(void *, f32);
-    void *fn_8000CA64(void *, void *);
-
-    u8 *obj;
-    s32 mode;
-    u8 *node;
-    u8 *process;
-    u32 flags;
-    u8 enabled;
-
-    obj = (u8 *)arg0;
-    flags = *(u32 *)(*(u8 **)(obj + 0x10) + 0xBC);
-
-    if (flags & 0x400) {
-        enabled = 0;
-    } else if (flags & 0x200) {
-        enabled = 1;
-    } else {
-        enabled = 0;
-    }
-
-    if (!enabled) {
-        return;
-    }
-
-    mode = (u8)arg2;
-    node = obj + 0x14;
-
-    switch (mode) {
-    case 3:
-        fn_8005FEE8(node, lbl_80368EE4);
-        *(f32 *)(node + 0x5C) = lbl_80368F10;
-        break;
-    case 4:
-        fn_8005FEE8(node, lbl_80368F2C);
-        *(f32 *)(node + 0x5C) = lbl_80368F10;
-        break;
-    default:
-        process = (u8 *)fn_8000CA64(lbl_802856C8, arg1);
-        *(void **)(process + 0x34) = node;
-        *(void **)(process + 0x30) = obj;
-        *(s32 *)(process + 0x44) = mode;
-        process[0x48] = 0;
-        *(f32 *)(process + 0x38) = (f32)((s8)obj[4] + (s8)obj[6]) / 2.0f;
-        *(f32 *)(process + 0x3C) = (f32)((s8)obj[5] + (s8)obj[7]) / 2.0f;
-        *(f32 *)(process + 0x40) = *(f32 *)(obj + 0xC);
-        switch (mode) {
-        case 0:
-            fn_8005FEE8(obj + 0x14, lbl_80368EE4);
-            *(f32 *)(node + 0x5C) = lbl_80368F10;
-            break;
-        case 1:
-            fn_8005FEE8(obj + 0x14, lbl_80368F2C);
-            *(f32 *)(node + 0x5C) = lbl_80368F2C;
-            break;
-        case 2:
-            break;
-        }
-        break;
-    }
-}
 void fn_80049A3C(void *arg0);
 
 

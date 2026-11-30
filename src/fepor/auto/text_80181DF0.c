@@ -757,7 +757,6 @@ void fn_80181DF0(s32 *arg0, void **arg1) {
     s32 sNode;
     u8 t;
     u8 swap;
-    u8 c0;
     u32 half;
     u32 n;
     void **it;
@@ -804,13 +803,10 @@ void fn_80181DF0(s32 *arg0, void **arg1) {
         sNode = fn_80036E48(*arg1, idNode);
         sNode = (s8)sNode;
         sNode2 = (s8)sNode2;
-        c0 = (u8)fn_80036F5C(*arg1, sNode);
-        if ((u8)fn_80036F5C(*arg1, sNode2) != c0) {
-            c0 = (u8)fn_80036F5C(*arg1, sNode);
-            swap = (c0 <= (u8)fn_80036F5C(*arg1, sNode2));
+        if ((u8)fn_80036F5C(*arg1, sNode2) != (u8)fn_80036F5C(*arg1, sNode)) {
+            swap = (((u8)fn_80036F5C(*arg1, sNode)) <= (u8)fn_80036F5C(*arg1, sNode2));
         } else {
-            c0 = fn_80036FC4(*arg1, sNode);
-            swap = (c0 <= fn_80036FC4(*arg1, sNode2));
+            swap = ((fn_80036FC4(*arg1, sNode)) <= fn_80036FC4(*arg1, sNode2));
         }
     }
     if (swap) {
@@ -992,8 +988,7 @@ void fn_8018212C(s32 *arg0, s32 *arg1, void **arg2) {
                         c0 = (u8)fn_80036F5C(*arg2, ss1);
                         take = (c0 <= (u8)fn_80036F5C(*arg2, ss2));
                     } else {
-                        c0 = fn_80036FC4(*arg2, ss1);
-                        take = (c0 <= fn_80036FC4(*arg2, ss2));
+                        take = ((fn_80036FC4(*arg2, ss1)) <= fn_80036FC4(*arg2, ss2));
                     }
                 }
                 if (take == 0) {

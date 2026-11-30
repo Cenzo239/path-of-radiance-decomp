@@ -613,8 +613,8 @@ void fn_80256054(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u16 arg5) {
   } else {
    tbl=base+0xA00;
    *(u16*)(tbl+priority*4)=lbl_80368A4C;
-   *(u16*)(back+priority*4)=0xFFFF;
-   *(u16*)(back+(u16)lbl_80368A4C*4)=priority;
+   *(u16*)(tbl+2+priority*4)=0xFFFF;
+   *(u16*)(tbl+2+(u16)lbl_80368A4C*4)=priority;
    lbl_80368A4C=priority;
   }
  } else {
@@ -641,20 +641,17 @@ s32 fn_802562A0(u8 arg0, u8 arg1, s32 arg2, u8 arg3)
     u8 *base;
     u8 *voices;
     u8 *voice;
-    u8 *selected;
     u8 *group;
     u8 *nextTable;
     u8 *priorityTable;
     u32 limit;
-    u32 count;
-    u32 index;
-    u32 groupIndex;
+    s32 count;
+    u16 groupIndex;
     u32 next;
     u32 restricted;
     u32 flag;
-    u32 currentPriority;
-    u32 selectedPriority;
     s32 candidate;
+    s32 index;
 
     base = lbl_80359710;
 
@@ -708,43 +705,17 @@ s32 fn_802562A0(u8 arg0, u8 arg1, s32 arg2, u8 arg3)
         while (index != 0xFF) {
             voice = voices + index * 0x458;
 
-            if (*(u32 *)(voice + 0x100) == (u32)arg2) {
+            if ((u32)arg2 == *(u32 *)(voice + 0x100)) {
                 count++;
 
                 if (voice[0x11C] == 0) {
-                    if (restricted == 0) {
-                        flag = 0;
-                    } else {
-                        flag = 1;
-
-                        if (voice[0x11D] == arg3) {
-                            u32 flags0;
-                            u32 flags1;
-                            u32 mask0;
-                            u32 mask1;
-
-                            flags0 = *(volatile u32 *)(voice + 0x114);
-                            flags1 = *(volatile u32 *)(voice + 0x118);
-                            mask0 = 0;
-                            mask1 = 2;
-
-                            flag = ((flags0 & mask0) ^ mask0) |
-                                   ((flags1 & mask1) ^ mask0);
-                        }
-                    }
-
-                    if (flag == 0) {
+                    if ((!restricted || voice[0x11D] == arg3) && !(*(u64 *)(voice + 0x114) & 2ULL)) {
                         if (candidate == -1) {
                             candidate = index;
                         } else {
-                            selected = voices + candidate * 0x458;
 
-                            currentPriority =
-                                *(u32 *)(voice + 0x110);
-                            selectedPriority =
-                                *(u32 *)(selected + 0x110);
 
-                            if (currentPriority < selectedPriority) {
+                            if ((*(u32 *)(voice + 0x110)) < (*(u32 *)((voices + candidate * 0x458) + 0x110))) {
                                 candidate = index;
                             }
                         }
@@ -810,39 +781,13 @@ fallback:
             voice = voices + index * 0x458;
 
             if (voice[0x11C] == 0) {
-                if (restricted == 0) {
-                    flag = 0;
-                } else {
-                    flag = 1;
-
-                    if (voice[0x11D] == arg3) {
-                        u32 flags0;
-                        u32 flags1;
-                        u32 mask0;
-                        u32 mask1;
-
-                        flags0 = *(volatile u32 *)(voice + 0x114);
-                        flags1 = *(volatile u32 *)(voice + 0x118);
-                        mask0 = 0;
-                        mask1 = 2;
-
-                        flag = ((flags0 & mask0) ^ mask0) |
-                               ((flags1 & mask1) ^ mask0);
-                    }
-                }
-
-                if (flag == 0) {
+                if ((!restricted || voice[0x11D] == arg3) && !(*(u64 *)(voice + 0x114) & 2ULL)) {
                     if (candidate == -1) {
                         candidate = index;
                     } else {
-                        selected = voices + candidate * 0x458;
 
-                        currentPriority =
-                            *(u32 *)(voice + 0x110);
-                        selectedPriority =
-                            *(u32 *)(selected + 0x110);
 
-                        if (currentPriority < selectedPriority) {
+                        if ((*(u32 *)(voice + 0x110)) < (*(u32 *)((voices + candidate * 0x458) + 0x110))) {
                             candidate = index;
                         }
                     }
@@ -858,7 +803,7 @@ fallback:
             break;
         }
 
-        if (arg0 < groupIndex) {
+        if (arg0 < groupIndex || candidate != -1) {
             break;
         }
     }
@@ -867,9 +812,8 @@ fallback:
         goto not_found;
     }
 
-    voice = voices + candidate * 0x458;
 
-    if (voice[0x10C] > arg0) {
+    if ((voices + candidate * 0x458)[0x10C] > arg0) {
         goto not_found;
     }
 

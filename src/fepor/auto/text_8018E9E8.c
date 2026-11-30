@@ -1,3 +1,4 @@
+// Segment 0x8018e9e8-0x8018ebc0 of fepor unit text_8018E9E8 (tools/carve.py).
 // Segment 0x8018e9e8-0x8018efe0 of fepor unit text_801833E8 (tools/carve.py).
 /* Functions from 0x801833E8 to 0x801A2AB4, found by decomp-toolkit. */
 #include "common.h"
@@ -673,132 +674,12 @@ case 2:self->row2(y+0x38,0);break;
 #pragma pop
 
 #pragma cplusplus reset
-void fn_8018EBC0(void *arg0, s32 arg1) {
-    void fn_8001C76C(void *);
-    s32 fn_8001D2C8(void *);
-    void fn_8001D818(void *, s32);
-    void fn_8001C5F8(void*, s16);
-    s32 fn_800102BC(s32, f32);
-    void fn_8001019C(s16, s16, s32, ...);
-    void fn_8008CFB4(void *);
-    extern u8 lbl_80279C40[];
-    extern f32 lbl_8036ADF0;
-    u8 sp8[8];
-    register u16 y;
-    register s32 y2;
-    register s16 half;
-    register s32 x;
-    s32 w;
-    fn_8001C76C(sp8);
-    fn_8001D818(sp8, *(s32 *)((u8 *)arg0 + 0x40));
-    y = *(s16 *)((u8 *)arg0 + 0x44);
-    half = (s16)((0x1C - fn_800102BC(-1, lbl_8036ADF0)) >> 1);
-    w = fn_8001D2C8(sp8);
-    y2 = (s16)y;
-    x = (s16)arg1 + half;
-    fn_8001019C((s16)(y2 + 0x18), (s16)x, 2, lbl_80279C40 + 0x50, w);
-    fn_8008CFB4(sp8);
-    fn_8001C5F8(sp8, -1);
-}
-
+void fn_8018EBC0(void *arg0, s32 arg1);
 #pragma use_lmw_stmw on
 #pragma opt_strength_reduction off
-void fn_8018EC8C(void *arg0, s16 arg1, u8 arg2) {
-    s32 fn_800102BC(s32, f32);
-    void *fn_8000E0E4(void *);
-    void fn_8001019C(s16, s16, s32, ...);
-    void fn_80007898(s32);
-    s32 * fn_8018D900(u8);
-    void fn_80007668(s32 *);
-    void fn_80006B18(s32, s32, s32, s32, s32);
-    void fn_80007884(void);
-    extern u8 lbl_80279C40[];
-    extern const f32 lbl_8036ADF0;
-    typedef struct Entry {
-        void *ptr;
-        u8 unk4;
-        u8 flags;
-        u8 pad[2];
-    } Entry;
-    extern Entry lbl_803200AC[];
-    s32 spC;
-    s32 sp8;
-    s32 dummy;
-    Entry *e;
-    s32 ctr;
-    s32 count;
-    void *target;
-    void *str;
-    void *p0;
-    s16 y;
-    s32 x;
-    s32 k;
+void fn_8018EC8C(void *arg0, s16 arg1, u8 arg2);
 
-    y = M2C_FIELD(arg0, s16 *, 0x44);
-    x = (s16)((0x1C - fn_800102BC(-1, lbl_8036ADF0)) >> 1);
-    str = fn_8000E0E4(lbl_80279C40 + 0x53);
-    x += arg1;
-    fn_8001019C(y, (s16)x, 0xF, str);
-    if (arg2 != 0 && M2C_FIELD(arg0, void **, 0x40) != NULL) {
-        fn_80007898(6);
-        spC = *fn_8018D900(2);
-        fn_80007668(&spC);
-        target = M2C_FIELD(arg0, void **, 0x40);
-        count = 0;
-        if (target != NULL) {
-            e = lbl_803200AC;
-            dummy = count;
-            for (ctr = 0x28; ctr != 0; ctr--) {
-                for (k = 0; k < 5; k++) {
-                    p0 = e->ptr;
-                    if (p0 != NULL && (e->flags & 0x3F) == 0 && p0 == target) {
-                        count++;
-                    }
-                    e++;
-                }
-                dummy += 4;
-            }
-        }
-        fn_80006B18(y + 0xA4, x, 0, 0, count);
-        fn_80007884();
-    } else {
-        fn_80007898(6);
-        sp8 = *fn_8018D900(2);
-        fn_80007668(&sp8);
-        fn_80006B18(y + 0xA4, x, 0, 0, 0);
-        fn_80007884();
-    }
-    str = fn_8000E0E4(lbl_80279C40 + 0x66);
-    fn_8001019C((s16)(y + 0xB0), (s16)x, 0xF, str);
-}
-void fn_8018EEB0(void *arg0, s16 arg1) {
-    s32 fn_800102BC(s32,f32);
-    void *fn_8000E0E4(void *);
-    void fn_8001019C(s16,s16,s32,void *,...);
-    s32 fn_800C3E54(void *);
-    void fn_80161AA8(s16,s16,s16,s16,s32,void *);
-    extern u8 lbl_80279C40[];
-    extern u8 lbl_803200AC[];
-    s16 width;
-    s16 height;
-    s32 x;
-    s32 y;
-    u8 color[4];
-    width=M2C_FIELD(arg0,s16 *,0x16)-M2C_FIELD(arg0,s16 *,0x12);
-    x=M2C_FIELD(arg0,s16 *,0x44);
-    height=fn_800102BC(-1,1.0f);
-    y=(s16)((0x1C-height)>>1);
-    {
-        void *str=fn_8000E0E4(lbl_80279C40+0x78);
-        y=arg1+y;
-        fn_8001019C(x,y,0xF,str);
-    }
-    fn_8001019C((s16)((s16)x+0x58),y,1,lbl_80279C40+0x8F,fn_800C3E54(lbl_803200AC),0xC8);
-    fn_8001019C((s16)((s16)x+0xB0),y,0xF,fn_8000E0E4(lbl_80279C40+0x66));
-    color[0]=0x70; color[1]=0x5F; color[2]=0x1F; color[3]=0x7F;
-    fn_80161AA8(0,(s16)(arg1+height),width,(s16)(arg1+height),0x10,color);
-}
-
+void fn_8018EEB0(void *arg0, s16 arg1);
 #pragma opt_strength_reduction reset
 #pragma use_lmw_stmw reset
 

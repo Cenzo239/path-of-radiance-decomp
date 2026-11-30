@@ -1,3 +1,4 @@
+// Segment 0x80185830-0x80185a64 of fepor unit text_80185830 (tools/carve.py).
 // Segment 0x80185830-0x80185bd4 of fepor unit text_801833E8 (tools/carve.py).
 /* Functions from 0x801833E8 to 0x801A2AB4, found by decomp-toolkit. */
 #include "common.h"
@@ -365,54 +366,14 @@ void fn_80185830(void *arg0) {
     (void)gap;
 }
 #pragma global_optimizer reset
-void fn_80185A64(void *arg0) {
-    void fn_8004F5EC(void *, s32);
-    u8 fn_800504FC(void *, s32);
-    void fn_8004FC70(void *, s32);
-    void fn_800558D8(void *);
-    extern u8 lbl_80278E24[];
-    void *obj;
-    u8 *flags;
+void fn_80185A64(void *arg0);
 
-    if (*((u8 *)arg0 + 0x3C) != 0) {
-        fn_800558D8(lbl_80278E24 + 0x1C1);
-        obj = *(void **)((u8 *)arg0 + 0x30);
-        if (fn_800504FC(obj, 0xA) != 0) {
-            fn_8004FC70(*(void **)((u8 *)arg0 + 0x30), 0xA);
-        }
-    }
-    flags = (u8 *)*(void **)((u8 *)arg0 + 0x30) + 3;
-    *flags |= 4;
-    fn_8004F5EC(*(void **)((u8 *)arg0 + 0x30), 0);
-    flags = (u8 *)*(void **)((u8 *)arg0 + 0x30) + 3;
-    *flags &= ~4;
-}
 
-void fn_80185AF4(void *arg0) {
-    extern void *lbl_80367240;
-    s32 temp_r0;
+void fn_80185AF4(void *arg0);
 
-    if ((u8) M2C_FIELD(arg0, u8 *, 0x3E) != 0) {
-        temp_r0 = M2C_FIELD(lbl_80367240, s32 *, 4);
-        if ((s32) M2C_FIELD(arg0, s32 *, 0x34) == 1) {
-            if (temp_r0 & 0x100) {
-                M2C_FIELD(arg0, s32 *, 0x34) = 2;
-                M2C_FIELD(M2C_FIELD(arg0, void **, 0x30), f32 *, 0x78) = (f32) M2C_FIELD(arg0, s32 *, 0x34);
-            }
-        } else if (!(temp_r0 & 0x100)) {
-            M2C_FIELD(arg0, s32 *, 0x34) = 1;
-            M2C_FIELD(M2C_FIELD(arg0, void **, 0x30), f32 *, 0x78) = (f32) M2C_FIELD(arg0, s32 *, 0x34);
-        }
-    }
-}
 
-s32 fn_80185B94(void *arg0) {
-    void *temp_r5;
+s32 fn_80185B94(void *arg0);
 
-    temp_r5 = M2C_FIELD(arg0, void **, 0x30);
-    M2C_FIELD(M2C_FIELD(temp_r5, void **, 0x5C), f32 *, 0x5C) = (f32) M2C_FIELD(M2C_FIELD(temp_r5, void **, 0x4C), s32 *, 0x34);
-    return 0;
-}
 
 void *fn_80185BD4(void *arg0);
 

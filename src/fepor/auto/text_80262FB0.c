@@ -1,3 +1,4 @@
+// Segment 0x80262fb0-0x80263074 of fepor unit text_80262FB0 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80256000.c (tools/cut_fepor.py).
 /* Functions from 0x8022CD68 to 0x80267A7C, found by decomp-toolkit. */
 #include "common.h"
@@ -289,14 +290,8 @@ typedef struct VidList {
 
 extern u32 lbl_80368A48;
 
-static u32 GetNewVid(void) {
-    u32 vid;
+ u32 GetNewVid(void);
 
-    do {
-        vid = lbl_80368A48++;
-    } while (vid == 0xFFFFFFFF);
-    return vid;
-}
 
 typedef struct GroupData {
     u8 pad0[4];
@@ -1291,77 +1286,8 @@ void fn_80262FB0(void) {
 
 typedef struct { void *prev; u32 smallest; } HeapWalk80263074;
 
-u8 fn_80263074(u32 arg0, u32 smallest, void *previous)
-{
-    extern u8 lbl_80364430[];
-    extern void *lbl_80368ADC;
-    extern void *lbl_80368AD8;
-    extern void *lbl_80368AE0;
-    extern u32 lbl_80368AEC;
-    extern void *fn_80258AD8(void);
+u8 fn_80263074(u32 arg0, u32 smallest, void *previous);
 
-    void *selected;
-    u32 size;
-    void *current;
-
-    previous = 0;
-    smallest = -1;
-    size = (arg0 + 0x1F) & ~0x1F;
-    selected = 0;
-    current = lbl_80368ADC;
-
-    while (current != 0) {
-        if (*(u32 *)((u8 *)current + 0x0C) == size) {
-            selected = current;
-            break;
-        }
-
-        if (*(u32 *)((u8 *)current + 0x0C) > size) {
-            if (smallest > *(u32 *)((u8 *)current + 0x0C)) {
-                selected = current;
-                smallest = *(u32 *)((u8 *)current + 0x0C);
-            }
-        }
-
-        previous = current;
-        current = *(void **)current;
-    }
-
-    if (selected == 0) {
-        if (lbl_80368AD8 != 0) {
-            if (lbl_80368AEC - size >= *(u32 *)((u8 *)fn_80258AD8() + 8)) {
-                current = lbl_80368AD8;
-                selected = current;
-                lbl_80368AD8 = *(void **)current;
-
-                *(u32 *)((u8 *)current + 0x0C) = size;
-                *(u32 *)((u8 *)current + 8) = size;
-
-                lbl_80368AEC -= size;
-                *(u32 *)((u8 *)current + 4) = lbl_80368AEC;
-
-                *(void **)current = lbl_80368AE0;
-                lbl_80368AE0 = current;
-            }
-        }
-    } else {
-        if (previous != 0) {
-            *(void **)previous = *(void **)selected;
-        } else {
-            lbl_80368ADC = *(void **)selected;
-        }
-
-        *(u32 *)((u8 *)selected + 8) = size;
-        *(void **)selected = lbl_80368AE0;
-        lbl_80368AE0 = selected;
-    }
-
-    if (selected == 0) {
-        return 0xFF;
-    }
-
-    return (u8)((s32)((u8 *)selected - lbl_80364430) / 16);
-}
 
 s32 fn_802631AC(u8 arg0, s32 *arg1);
 

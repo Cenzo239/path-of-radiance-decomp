@@ -610,13 +610,13 @@ void fn_800701FC(void *arg0) {
     self->v29();
     fn_8008B1B0(0, 0);
     fn_8000A258();
-    fn_80009C0C(-1.0f);
+    fn_80009C0C(lbl_80369300);
     fn_8000A174(0, 0x13);
     fn_8000A248();
 
     width = (s16)self->v18();
     text = self->v0();
-    posX = (f32)((width - fn_80010B78(text, -1, 1.0f)) / 2);
+    posX = (f32)((width - fn_80010B78(text, -1, lbl_803692E0)) / 2);
     fn_80007898(6);
     fn_80007858(posX, lbl_80369304);
     fn_800076AC(0, 0, 0, 0xFF);
@@ -625,7 +625,7 @@ void fn_800701FC(void *arg0) {
 
     width = (s16)self->v18();
     text = self->v30();
-    posX = (f32)((width - fn_80010B78(text, -1, 1.0f)) / 2);
+    posX = (f32)((width - fn_80010B78(text, -1, lbl_803692E0)) / 2);
     fn_80007898(6);
     fn_80007858(posX, lbl_80369308);
     fn_800076AC(0, 0, 0, 0xFF);

@@ -109,7 +109,7 @@ u8 fn_80128D98(void *arg0, s32 arg1) {
     u8 *path;
     u8 found,out;
     u8 *target;
-    s16 i;
+    int i;
     if (!(M2C_FIELD(arg0,u32 *,0x254)&0x20000000)) return 0;
     if (fn_80105BC0((u8 *)arg0+0x1bc,0x5b)) {
         if (!fn_80100130(arg0,0x100,&x,&y)) return 0;

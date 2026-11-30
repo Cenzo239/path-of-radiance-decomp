@@ -1,3 +1,4 @@
+// Segment 0x8002f4ec-0x8002f564 of fepor unit text_8002F4EC (tools/carve.py).
 // Segment 0x8002f4ec-0x8002f61c of fepor unit text_8002887C (tools/carve.py).
 /* Functions from 0x8002887C to 0x80033080, found by decomp-toolkit. */
 #include "common.h"
@@ -427,20 +428,7 @@ struct Grid_8002F564 { u8 pad[0xc18e]; s16 mark[1]; };
 static inline Pos_8002F564 *At_8002F564(Lst_8002F564 *l, s32 i) { return i >= l->count ? 0 : &l->e[i].p; }
 
 /* Mark the map cells of every entry of the list lbl_802EF4E0. */
-extern "C" void fn_8002F564(void) {
-    void fn_80022DAC(void *, s32, s32);
-    void fn_8004A224(void);
-    extern u8 lbl_802CA518[];
-    extern Lst_8002F564 lbl_802EF4E0;
-    s32 i;
-    fn_80022DAC(lbl_802CA518, 5, -1);
-    fn_80022DAC(lbl_802CA518, 8, 0);
-    for (i = 0; i < lbl_802EF4E0.count; i++) {
-        Pos_8002F564 *p = At_8002F564(&lbl_802EF4E0, i);
-        ((Grid_8002F564 *)lbl_802CA518)->mark[p->x + p->y * 64] = 1;
-    }
-    fn_8004A224();
-}
+extern "C" void fn_8002F564(void);
 #pragma use_lmw_stmw reset
 #pragma dont_inline reset
 #pragma opt_lifetimes reset

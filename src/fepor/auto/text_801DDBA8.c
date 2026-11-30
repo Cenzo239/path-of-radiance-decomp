@@ -1,6 +1,7 @@
 // Cut from fepor-decomp unit auto__text_801CCED4.c (tools/cut_fepor.py).
 /* Functions from 0x801B3258 to 0x801E4380, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_8036B630;
 static inline void *SaveMenu_GetHeader(void *base) {
     void *fn_801E09B4(void *);
     u8 *slot = fn_801E09B4(base);
@@ -175,9 +176,9 @@ static inline void InitUnitHireWidget(u8 *w) {
         w[0x1E] = 255; w[0x1F] = 255; w[0x20] = 255; w[0x21] = 255;
         *(s16 *)(w+0x22) = 0x1E0;
         *(s16 *)(w+0x24) = 0;
-        *(f32 *)(w+0x28) = 1.0f;
-        *(f32 *)(w+0x2C) = 1.0f;
-        *(f32 *)(w+0x30) = 1.0f;
+        *(f32 *)(w+0x28) = lbl_8036B630;
+        *(f32 *)(w+0x2C) = lbl_8036B630;
+        *(f32 *)(w+0x30) = lbl_8036B630;
         *(s32 *)(w+0x34) = 0;
         *(s32 *)(w+0x38) = 0;
         *(void **)(w+0) = lbl_8029186C;
@@ -1377,7 +1378,7 @@ void fn_801DDBA8(MsgBox *w, s32 msgId, u8 withTitle, u8 withButtons, s16 type) {
                 memcpy(w->lines[n], start, len);
             }
             w->lines[n][len] = 0;
-            width = fn_80010B78(w->lines[n], -1, 1.0f);
+            width = fn_80010B78(w->lines[n], -1, lbl_8036B630);
             if (width > w->width) {
                 w->width = width;
             }

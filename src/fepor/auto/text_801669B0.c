@@ -1,5 +1,7 @@
+// Segment 0x801669b0-0x80166ae8 of fepor unit text_801669B0 (tools/carve.py).
 // Segment 0x801669b0-0x80166cb0 of fepor unit text_80163200 (tools/carve.py).
 #include "common.h"
+extern const f32 lbl_8036A8F0;
 #pragma cplusplus on
 struct UiAnimatedSprite {
     virtual void m08(); virtual void m0C(); virtual void m10();
@@ -363,15 +365,15 @@ u32 off;
 char *fmt;
 fn_800DBBE4(self,owner,xml);
 M2C_FIELD(self,void **,0x40)=lbl_80293CD0;
-M2C_FIELD(self,f32 *,0x134)=0.0f;
-M2C_FIELD(self,f32 *,0x130)=0.0f;
-M2C_FIELD(self,f32 *,0x12C)=0.0f;
-M2C_FIELD(self,f32 *,0x140)=0.0f;
-M2C_FIELD(self,f32 *,0x13C)=0.0f;
-M2C_FIELD(self,f32 *,0x138)=0.0f;
-M2C_FIELD(self,f32 *,0x14C)=0.0f;
-M2C_FIELD(self,f32 *,0x148)=0.0f;
-M2C_FIELD(self,f32 *,0x144)=0.0f;
+M2C_FIELD(self,f32 *,0x134)=lbl_8036A8F0;
+M2C_FIELD(self,f32 *,0x130)=lbl_8036A8F0;
+M2C_FIELD(self,f32 *,0x12C)=lbl_8036A8F0;
+M2C_FIELD(self,f32 *,0x140)=lbl_8036A8F0;
+M2C_FIELD(self,f32 *,0x13C)=lbl_8036A8F0;
+M2C_FIELD(self,f32 *,0x138)=lbl_8036A8F0;
+M2C_FIELD(self,f32 *,0x14C)=lbl_8036A8F0;
+M2C_FIELD(self,f32 *,0x148)=lbl_8036A8F0;
+M2C_FIELD(self,f32 *,0x144)=lbl_8036A8F0;
 fn_800C9ABC(tag,lbl_80277990+0x21,scratchTag);
 fn_800C8DCC(named,xml,tag);
 fn_800C9A60(tag,-1);
@@ -386,65 +388,16 @@ fn_800C8EFC(xml);
 fn_800C8D58(child,xml);
 *(f32 *)((u8 *)self+0xEC+off)=child[0];
 }
-M2C_FIELD(self,f32 *,0x13C)=0.0f;
-M2C_FIELD(self,f32 *,0x138)=0.0f;
-M2C_FIELD(self,f32 *,0x148)=0.0f;
-M2C_FIELD(self,f32 *,0x144)=0.0f;
+M2C_FIELD(self,f32 *,0x13C)=lbl_8036A8F0;
+M2C_FIELD(self,f32 *,0x138)=lbl_8036A8F0;
+M2C_FIELD(self,f32 *,0x148)=lbl_8036A8F0;
+M2C_FIELD(self,f32 *,0x144)=lbl_8036A8F0;
 return self;
 }
 #pragma pop
 
 #pragma use_lmw_stmw on
-void fn_80166AE8(s32 x, s32 y, void *msg, void *parent) {
-    void *fn_8000CAA0(void *, void *);
-    void *fn_8000E0E4(void *);
-    void *fn_8000CAF0(void *, void *);
-    void *fn_8000C0C0(void *);
-    void *memset(void *, s32, s32);
-    void fn_8005C8B4(void *);
-    void fn_801475FC(void *, s32);
-    void fn_80167190(void *, void *, f32, f32);
-    extern u8 lbl_80293D40[];
-    extern u8 lbl_80293D20[];
-    extern u8 lbl_80330D68[];
-    extern f32 lbl_8036A92C;
-    extern s32 lbl_80368DC4;
-    extern u8 lbl_80277A20[];
-    void *p;
-    u8 *popup;
-    u8 open;
-    u8 *base;
-    void *expanded;
-
-    fn_8000CAA0(lbl_80293D40, parent);
-    expanded = fn_8000E0E4(msg);
-    p = fn_8000C0C0(lbl_80293D20);
-    if (p == NULL) {
-        open = 0;
-    } else if (*(u8 *)((u8 *)p + 0x2E) != 0) {
-        open = 0;
-    } else {
-        open = 1;
-    }
-    if (!open) {
-        fn_8000CAF0(lbl_80293D20, parent);
-        memset(lbl_80330D68, 0, 0x124);
-        popup = lbl_80330D68;
-        base = lbl_80277A20;
-        *(f32 *)(popup + 0xDC) = (f32)x;
-        *(f32 *)(popup + 0xE0) = (f32)y;
-        *(f32 *)(popup + 0xF4) = (f32)x;
-        *(f32 *)(popup + 0xF8) = (f32)y;
-        *(f32 *)(popup + 0x10C) = lbl_8036A92C;
-        *(f32 *)(popup + 0x110) = lbl_8036A92C;
-        fn_8005C8B4(base + 0x42);
-        fn_801475FC(base + 0x52, 0x64);
-        fn_80167190(lbl_80330D68, expanded, (f32)x, (f32)y);
-    }
-    popup = lbl_80330D68;
-    *(s16 *)(popup + 0xD8) = 1;
-    *(s32 *)popup = *(s32 *)popup | lbl_80368DC4;
-}
+void fn_80166AE8(s32 x, s32 y, void *msg, void *parent);
 #pragma use_lmw_stmw reset
 
 void fn_80166CB0(s32 arg0);
@@ -1428,7 +1381,7 @@ extern "C" s16 fn_80178A7C(void *arg0);
 
 extern "C" void fn_80178AFC(void *unused, u8 *arg1);
 #pragma cplusplus on
-/* Space each child gfx ent evenly across parent width (v18); y = 0. */
+/* Space each child gfx ent evenly across parent width (v18); y = lbl_8036A8F0 */
 extern "C" void fn_80178B98(void *unused, void *group);
 #pragma cplusplus reset
 extern "C" M2C_UNK fn_80009D74(f32, f32, f32, f32);

@@ -1013,8 +1013,7 @@ extern "C" void fn_801927DC(void *arg0) {
         }
     }
     fn_8011D79C(*(void **)((u8 *)*(void **)((u8 *)self + 0x68) + 0x14));
-    q = *(void **)((u8 *)self + 0x68);
-    list = *(void **)((u8 *)q + 0x48);
+    list = *(void **)((u8 *)(*(void **)((u8 *)self + 0x68)) + 0x48);
     res = fn_8013FF94(self, -0x1000, 0);
     if (res != 0)
         fn_801658DC(res, list);

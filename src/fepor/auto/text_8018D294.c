@@ -1,3 +1,4 @@
+// Segment 0x8018d294-0x8018d4cc of fepor unit text_8018D294 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_801833E8.c (tools/cut_fepor.py).
 /* Functions from 0x801833E8 to 0x801A2AB4, found by decomp-toolkit. */
 #include "common.h"
@@ -637,100 +638,7 @@ u8 fn_8018D294(void *arg0, s32 arg1) {
 
 #pragma push
 #pragma opt_common_subs off
-u8 fn_8018D4CC(void *arg0, s32 arg1) {
-    u8 fn_80105BC0(void *, s32);
-    void fn_80022DAC(void*, u32, u32);
-    void fn_80022FD8(void *, s32);
-    void fn_800FE2A0(void *, s32, s32);
-    void fn_8002F728(void *);
-    void fn_8002C47C(void *, s32);
-    void *fn_8002F658(s32 *arg0, s32 arg1);
-    u32 fn_8002F740(void *arg0);
-    u8 fn_8003DC80(void *, void *);
-    void **fn_80037BD0(void *, s32);
-    u32 *fn_8000D2BC(char *);
-    u8 fn_8003DAC4(void *, void **);
-    s32 strcmp(s32, u32);
-    void fn_8010F3F4(void *, s8, s8, s16 *, s16 *);
-    void fn_800FB96C(s32, s8, s8, void *, s8, s8, s8, s32, s32);
-    extern u8 lbl_802CA518[];
-    extern u8 lbl_80284E20[];
-    extern u8 lbl_80296078[];
-    extern s32 lbl_802EF4E0[];
-    extern u8 lbl_802798D0[];
-    extern u8 lbl_8032B3C0[];
-
-    struct { void *vtbl; void *unk4; s32 unk8; } obj;
-    s16 sp12;
-    s16 sp10;
-    register s32 val;
-    s32 dist;
-    u32 *tbl;
-    u32 t;
-    void *unit;
-    s32 i;
-    void *bestUnit;
-    s32 foundDist;
-    s32 bestDist;
-    s8 bestSlot;
-    void **entry;
-    s8 slot;
-    s8 foundSlot;
-    void *base;
-
-    base = lbl_802CA518;
-    if (!fn_80105BC0((u8 *)arg0 + 0x1BC, 0x3C)) return 0;
-    if ((lbl_8032B3C0[1] & 2) || (*(u32 *)((u8 *)arg0 + 0x254) & 0x03000000)) {
-        fn_80022DAC(base, 5, -1);
-        fn_80022FD8(base, 5);
-        ((s16 *)*(void **)((u8 *)base + 0x14190))[(s8)*(u8 *)((u8 *)arg0 + 0x19E) + ((s8)*(u8 *)((u8 *)arg0 + 0x19F) << 6)] = 0;
-    } else {
-        fn_800FE2A0(arg0, 5, -1);
-    }
-    bestDist = 0x7FFFFFFF;
-    if (!fn_80105BC0((u8 *)arg0 + 0x1BC, 0x3C)) return 0;
-    obj.vtbl = lbl_80284E20;
-    obj.unk4 = arg0;
-    obj.vtbl = lbl_80296078;
-    obj.unk8 = arg1;
-    fn_8002F728(lbl_802EF4E0);
-    fn_8002C47C(&obj, 0);
-    i = 0;
-    while (i < lbl_802EF4E0[0]) {
-        unit = (void *)fn_8002F740((void *)fn_8002F658((s32 *)lbl_802EF4E0, i));
-        if (fn_8003DC80(arg0, unit)) {
-            foundSlot = -1;
-            slot = 0;
-            foundDist = foundSlot;
-            while ((s8)slot < 8) {
-                entry = fn_80037BD0(unit, slot);
-                if (*(u32 *)entry != 0) {
-                    dist = AiItemTableIndex_inl(arg0, entry);
-                    if (dist >= 0) {
-                        foundSlot = slot;
-                        foundDist = dist;
-                        break;
-                    }
-                }
-                slot++;
-            }
-            if ((s8)foundSlot >= 0 && bestDist > foundDist) {
-                bestDist = foundDist;
-                bestUnit = unit;
-                bestSlot = foundSlot;
-            }
-        }
-        i++;
-    }
-    if (bestDist != 0x7FFFFFFF) {
-        s8 bx = *(u8 *)((u8 *)bestUnit + 0x19E);
-        s8 by = *(u8 *)((u8 *)bestUnit + 0x19F);
-        fn_8010F3F4(arg0, bx, by, &sp10, &sp12);
-        *(u16 *)((u8 *)arg0 + 0x258) = *(u16 *)((u8 *)arg0 + 0x258) + 1;
-        fn_800FB96C(0x11, (s8)sp10, (s8)sp12, bestUnit, bx, by, bestSlot, 0, 0);
-    }
-    return lbl_8032B3C0[0x21C];
-}
+u8 fn_8018D4CC(void *arg0, s32 arg1);
 #pragma pop
 
 #pragma global_optimizer reset

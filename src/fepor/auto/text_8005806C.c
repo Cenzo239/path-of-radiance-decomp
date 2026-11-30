@@ -177,7 +177,6 @@ void fn_8005806C(void *arg0) {
 #pragma use_lmw_stmw on
 void fn_800581A4(void *arg0)
 {
-  u16 *new_var4;
   int new_var8;
   u16 new_var9;
   void **new_var6;
@@ -186,6 +185,7 @@ void fn_800581A4(void *arg0)
   double new_var;
   float new_var3;
   f32 new_var2;
+  u16 *new_var4;
   typedef struct 
   {
     f32 v[9];

@@ -1,6 +1,15 @@
 // Segment 0x80014790-0x80014e70 of fepor unit text_800119C0 (tools/carve.py).
 /* Functions from 0x800119C0 to 0x80016EE8, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_80368C4C;
+extern const f32 lbl_80368C50;
+extern const f32 lbl_80368C54;
+extern const f32 lbl_80368C58;
+extern const f32 lbl_80368C5C;
+extern const f32 lbl_80368C60;
+extern const f32 lbl_80368C64;
+extern const f32 lbl_80368C70;
+extern const f32 lbl_80368C74;
 
 u16 *fn_800119C0(void);
 
@@ -245,7 +254,7 @@ void fn_80014790(void) {
             tmp30 = fn_801FB9E0(tmp28);
             fn_8006E748();
             {
-                f32 z = (0.0f);
+                f32 z = (lbl_80368C4C);
                 clearColor = lbl_8036C400;
                 GXSetFog(0, &clearColor, z, z, z, z);
             }
@@ -254,7 +263,7 @@ void fn_80014790(void) {
             GXSetZMode(1, 3, 1);
             GXSetZCompLoc(1);
             GXSetAlphaCompare(7, 0, 1, 7, 0);
-            C_MTXOrtho(ortho, (0.0f), (448.0f), (0.0f), (608.0f), (0.0f), (-100.0f));
+            C_MTXOrtho(ortho, (lbl_80368C4C), (lbl_80368C50), (lbl_80368C4C), (lbl_80368C54), (lbl_80368C4C), (lbl_80368C58));
             GXSetProjection(ortho, 1);
             GXSetCullMode(0);
             PSMTXIdentity(mtx);
@@ -295,9 +304,9 @@ void fn_80014790(void) {
                 *fifo = a;
             }
             uiColor = *fn_8018D900(1);
-            scale = (0.5f);
-            a60 = (10.0f);
-            a64 = (1.0f);
+            scale = (lbl_80368C5C);
+            a60 = (lbl_80368C60);
+            a64 = (lbl_80368C64);
             fw = (f32)(s32)(0x260 - tmp29);
             fh = (f32)(s32)(0x1C0 - tmp30);
             fn_801FB5D8(&uiColor, tmp28, fw * scale, a60, fh * scale, a64);
@@ -437,7 +446,7 @@ void main(void) {
     fn_800895B8();
     fn_80005C18();
     fn_8000A2A8(0);
-    fn_8000A284((1.0f), (0.99f), (0.01f), (0.0f));
+    fn_8000A284((lbl_80368C64), (lbl_80368C70), (lbl_80368C74), (lbl_80368C4C));
     fn_80010FF0();
     fn_8000A280();
     lbl_803671B8 = 0;

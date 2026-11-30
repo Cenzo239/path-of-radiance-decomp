@@ -102,8 +102,7 @@ void fn_80127F8C(void **arg0, void *arg1, void *arg2) {
     height=(s16)model->height();
     height=(height-fn_800102BC(-1,lbl_8036A404))>>1;
     y=(s16)(M2C_FIELD(arg2,s16 *,0x32)+height);
-    model=M2C_FIELD(arg1,Model **,0x3c);
-    width=(s16)model->width();
+    width=(s16)(M2C_FIELD(arg1,Model **,0x3c))->width();
     x=(f32)((width-fn_80010B78(item->text(),-1,lbl_8036A404))/2);
     item->setup(arg1);
     fn_80007898(6);

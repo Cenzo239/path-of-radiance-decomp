@@ -1,6 +1,10 @@
 // Cut from fepor-decomp unit auto__text_801833E8.c (tools/cut_fepor.py).
 /* Functions from 0x801833E8 to 0x801A2AB4, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_8036AF84;
+extern const f32 lbl_8036AF8C;
+extern const f32 lbl_8036AF90;
+extern const f32 lbl_8036AF94;
 #include "global.h"
 
 
@@ -322,7 +326,7 @@ void fn_80186780(void *proc);
 
 void fn_801869D0(void *arg0);
 #pragma opt_strength_reduction off
-/* Clear prior E_MuBlend/E_MuTransfer procs for the unit, scale hit count by class level, then start E_MuBlend mode 0. */
+/* Clear prior E_MuBlend/E_MuTransfer procs for the unit, scale hit count by class level, then start E_MuBlend mode lbl_8036AF84 */
 void fn_80186BC0(void *proc);
 
 
@@ -1090,7 +1094,7 @@ void *fn_80196848(void *arg0, s16 arg1);
 void fn_801968CC(void *arg0, s32 arg1);
 
 
-/* Apply a scroll delta to a UI meter, or refresh its string list when delta is 0. */
+/* Apply a scroll delta to a UI meter, or refresh its string list when delta is lbl_8036AF84 */
 void fn_801968FC(void *meter, s32 delta, u8 useAltTiming, void *stringList);
 
 
@@ -1865,7 +1869,7 @@ void fn_801A27F8(void *arg0) {
         GXPixModeSync();
         GXInvalidateTexAll();
         GXInitTexObj(spC, M2C_FIELD(arg0, u32 *, 0x30), 0x260, 0x1C0, 4, 0, 0, 0);
-        GXInitTexObjLOD(spC, 1, 1, 0, 0, 0, 0.0f, 0.0f, 0.0f);
+        GXInitTexObjLOD(spC, 1, 1, 0, 0, 0, lbl_8036AF84, lbl_8036AF84, lbl_8036AF84);
         GXSetNumChans(1);
         GXSetChanCtrl(4, 0, 1, 1, 0, 0, 2);
         GXSetNumTexGens(1);
@@ -1889,26 +1893,26 @@ void fn_801A27F8(void *arg0) {
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
         fn_80067490(0);
         GXBegin(0x80, 0, 4);
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 608.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 1.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 608.0f;
-        *(f32 *)0xCC008000 = 448.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 1.0f;
-        *(f32 *)0xCC008000 = 1.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 448.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 0.0f;
-        *(f32 *)0xCC008000 = 1.0f;
+        *(f32 *)0xCC008000 = lbl_8036AF84;
+        *(f32 *)0xCC008000 = lbl_8036AF84;
+        *(f32 *)0xCC008000 = lbl_8036AF84;
+        *(f32 *)0xCC008000 = lbl_8036AF84;
+        *(f32 *)0xCC008000 = lbl_8036AF84;
+        *(f32 *)0xCC008000 = lbl_8036AF8C;
+        *(f32 *)0xCC008000 = lbl_8036AF84;
+        *(f32 *)0xCC008000 = lbl_8036AF84;
+        *(f32 *)0xCC008000 = lbl_8036AF90;
+        *(f32 *)0xCC008000 = lbl_8036AF84;
+        *(f32 *)0xCC008000 = lbl_8036AF8C;
+        *(f32 *)0xCC008000 = lbl_8036AF94;
+        *(f32 *)0xCC008000 = lbl_8036AF84;
+        *(f32 *)0xCC008000 = lbl_8036AF90;
+        *(f32 *)0xCC008000 = lbl_8036AF90;
+        *(f32 *)0xCC008000 = lbl_8036AF84;
+        *(f32 *)0xCC008000 = lbl_8036AF94;
+        *(f32 *)0xCC008000 = lbl_8036AF84;
+        *(f32 *)0xCC008000 = lbl_8036AF84;
+        *(f32 *)0xCC008000 = lbl_8036AF90;
         fn_80066D00(-1);
         fn_80067984(0);
     }

@@ -877,7 +877,7 @@ void fn_80260BE4(u8 *arg0)
         arg0[0x290] = 0x80;
         arg0[0x291] = 0;
         *(u32 *)(arg0 + 0x294) = 0x10000;
-        arg0[0x2D6] = 1;
+        arg0[0x2B2] = 1;
         arg0[0x2D8] = 1;
         arg0[0x2D9] = 0;
         *(u32 *)(arg0 + 0x2DC) = 0x10000;
@@ -900,10 +900,10 @@ void fn_80260BE4(u8 *arg0)
         arg0[0x3B1] = 0;
         *(u32 *)(arg0 + 0x3B4) = 0x10000;
         arg0[0x3D2] = 1;
-        arg0[0x2B2] = 1;
         arg0[0x2B4] = 0x84;
         arg0[0x2B5] = 0;
         *(u32 *)(arg0 + 0x2B8) = 0x10000;
+        arg0[0x2D6] = 1;
         arg0[0x3F6] = 0;
         arg0[0x3F8] = 0x4F;
         arg0[0x3F9] = 0;
@@ -917,8 +917,7 @@ void fn_80260BE4(u8 *arg0)
         arg0[0x1D8] = 0;
         arg0[0x1D9] = 0;
         arg0[0xA8] = 0;
-    }
-
+    } else {
     for (a = lbl_8034D034, b = lbl_8034CBB4, i = 0; i < 2; i++) {
         a[0x22] = 0; b[0x22] = 0;
         a[0x46] = 0; b[0x46] = 0;
@@ -940,7 +939,7 @@ void fn_80260BE4(u8 *arg0)
         b += 0x240;
     }
 
-    for (q = (u8 *)lbl_8035D118, i = 0; i < 4; i++) {
+    for (q = (u8 *)lbl_8035D118, i = 0; i < 8; i++) {
         u32 *p = (u32 *)q;
         p[0] = 0xFF;
         p[1] = 0xFF;
@@ -961,6 +960,7 @@ void fn_80260BE4(u8 *arg0)
         q += 0x40;
     }
 
+    }
     lbl_80368ACC = 0x50;
     lbl_80368AC8 = 0x3E80;
 }

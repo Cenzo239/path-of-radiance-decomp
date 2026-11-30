@@ -303,12 +303,12 @@ void fn_80154F1C(s32 x, s32 y, s32 align, s32 value, s32 flags) {
     extern u8 lbl_80330D18[64];
     extern struct { s16 x, y, right, bottom; } lbl_80367F98;
     extern s32 lbl_80367F9C;
+    s16 h;
     char buf[16];
     s16 rect[4];
     s16 *base;
     char *p;
     s16 w;
-    s16 h;
     s32 len;
     s16 totalW;
     s32 dig;

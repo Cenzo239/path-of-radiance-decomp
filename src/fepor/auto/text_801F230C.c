@@ -652,7 +652,7 @@ void fn_801FA508(void *arg0);
 void fn_801FA534(void *arg0);
 
 
-__declspec(section ".rodata") static const char staff_fmt[] = "#F04%s";
+extern const char staff_fmt[];
 
 #pragma global_optimizer off
 void fn_801FA5DC(void *proc);

@@ -1,6 +1,8 @@
 // Cut from fepor-decomp unit auto__text_80089A28.c (tools/cut_fepor.py).
 /* Functions from 0x8007C5E4 to 0x8009F0BC, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_80369724;
+extern const f32 lbl_80369728;
 #include "global.h"
 typedef struct {
     f32 x, y;
@@ -344,8 +346,8 @@ void fn_8008BF68(s32 arg0, s32 arg1, u8 arg2) {
     ms = OSGetTick() / ((*(u32 *)0x800000F8 >> 2) / 1000);
     rem = ms % 500;
     phase = (f32)rem;
-    ratio = phase / 500.0f;
-    sin_res = (f32)cos(6.2831855f * ratio);
+    ratio = phase / lbl_80369724;
+    sin_res = (f32)cos(lbl_80369728 * ratio);
     temp_f31 = lbl_8036972C * (lbl_80369704 + sin_res);
     fn_8006ECCC(lbl_803674F0, sp2.buf, 0x13);
     sp2.x = GXGetTexObjWidth(sp2.buf);

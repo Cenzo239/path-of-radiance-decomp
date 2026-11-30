@@ -1,6 +1,8 @@
 // Cut from fepor-decomp unit auto__text_80143784.c (tools/cut_fepor.py).
 /* Functions from 0x80132800 to 0x80149F38, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_8036A758;
+extern const f32 lbl_8036A774;
 #pragma cplusplus on
 struct MenuCenteredLabel {
 virtual void v0()=0;
@@ -835,9 +837,9 @@ extern "C" void fn_801441A4(void *arg0) {
     s32 i;
 
     self->Update();
-    shade = 1.0f;
+    shade = lbl_8036A758;
     y = lbl_8036A75C;
-    step = (f32)(s16)(self->bottom - self->top) / 11.0f;
+    step = (f32)(s16)(self->bottom - self->top) / lbl_8036A774;
     white.r = 0xFF;
     white.g = 0xFF;
     white.b = 0xFF;
@@ -853,7 +855,7 @@ extern "C" void fn_801441A4(void *arg0) {
             self->drawer.Draw(y, lbl_8036A75C, shade, &grey, self->unk34, i);
         }
         y += step;
-        shade += 1.0f;
+        shade += lbl_8036A758;
     }
 }
 

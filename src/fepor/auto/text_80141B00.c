@@ -1,6 +1,7 @@
 // Cut from fepor-decomp unit auto__text_8013CDCC.c (tools/cut_fepor.py).
 /* Functions from 0x80132800 to 0x80149F38, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_8036A730;
 typedef struct MenuSortTag { u8 value; } MenuSortTag;
 static inline void *MenuSortAddress(void *base, s32 offset) { return (u8 *)base + offset; }
 #pragma cplusplus on
@@ -1053,7 +1054,7 @@ if(key!=0) {
 }
 }
 }
-alpha[0]=1.0f;
+alpha[0]=lbl_8036A730;
 *(s16 *)((u8 *)self+0x28)=*(s16 *)((u8 *)arg1+0x24);
 *(s32 *)((u8 *)self+0x40)=1;
 *(u8 *)((u8 *)self+0x44)=arg3;
@@ -1062,16 +1063,16 @@ switch(*(s32 *)((u8 *)self+0x40)) {
 case 0:
 if(*(u32 *)((u8 *)self+0x34)) child=*(void **)(*(u8 **)((u8 *)self+0x38)+8); else child=0;
 duration=*(s16 *)((u8 *)child+0x24)+1;
-alpha[0]=(1.0f/(f32)duration)*(f32)(duration-time);
+alpha[0]=(lbl_8036A730/(f32)duration)*(f32)(duration-time);
 break;
 case 1:
 if(*(u32 *)((u8 *)self+0x34)) child=*(void **)(*(u8 **)((u8 *)self+0x38)+8); else child=0;
 duration=*(s16 *)((u8 *)child+0x24)+1;
-{ f32 inverse=1.0f/(f32)duration; alpha[0]=inverse*(f32)time; }
+{ f32 inverse=lbl_8036A730/(f32)duration; alpha[0]=inverse*(f32)time; }
 break;
 }
-t=fn_800067BC(5,lbl_8036A740,1.0f,alpha[0],1.0f);
-alpha[0]=*((u8 *)self+0x44)?alpha[0]:1.0f;
+t=fn_800067BC(5,lbl_8036A740,lbl_8036A730,alpha[0],lbl_8036A730);
+alpha[0]=*((u8 *)self+0x44)?alpha[0]:lbl_8036A730;
 if(*(u32 *)((u8 *)self+0x34)) child=*(void **)(*(u8 **)((u8 *)self+0x38)+8); else child=0;
 *(f32 *)((u8 *)child+0x2c)=alpha[0];
 if(*(u32 *)((u8 *)self+0x34)) child=*(void **)(*(u8 **)((u8 *)self+0x38)+8); else child=0;

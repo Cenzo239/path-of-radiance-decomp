@@ -1,3 +1,4 @@
+// Segment 0x80120e4c-0x80120f0c of fepor unit text_80120E4C (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80120CCC.c (tools/cut_fepor.py).
 /* Functions from 0x80120CCC to 0x80127D80, found by decomp-toolkit. */
 #include "common.h"
@@ -53,35 +54,7 @@ void fn_80120E4C(void *proc) {
 #pragma global_optimizer off
 #pragma peephole on
 #pragma scheduling on
-void fn_80120F0C(void) {
-    struct Flags {
-        u16 a;
-        u16 b;
-    };
-    extern struct Flags lbl_80367A58;
-    extern u32 lbl_80367110;
-    extern u8 lbl_80290200[];
-    void *fn_8000C0C0(void *);
-    void fn_8000C60C(void);
-    void fn_8000C188(void);
-    u16 b;
-    u16 a;
-    struct Flags *p = &lbl_80367A58;
-    a = lbl_80367A58.a;
-    b = p->b;
-    lbl_80367110 |= 2;
-    if (!(a & 0x40)) {
-        if ((u32)fn_8000C0C0(lbl_80290200) != 0U) {
-            if (lbl_80367110 & 3) {
-                fn_8000C60C();
-            } else {
-                fn_8000C188();
-            }
-        }
-    }
-    lbl_80367A58.a = a;
-    p->b = b;
-}
+void fn_80120F0C(void);
 #pragma scheduling on
 #pragma peephole on
 #pragma global_optimizer on

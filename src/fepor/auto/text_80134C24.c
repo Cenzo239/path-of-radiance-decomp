@@ -1,3 +1,4 @@
+// Segment 0x80134c24-0x80134ce8 of fepor unit text_80134C24 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80132800.c (tools/cut_fepor.py).
 /* Functions from 0x80132800 to 0x80149F38, found by decomp-toolkit. */
 #include "common.h"
@@ -501,28 +502,7 @@ void fn_80134C24(s32 *arg0, const s16 *arg1)
 #pragma use_lmw_stmw reset
 
 #pragma cplusplus on
-extern "C" void fn_80134CE8(void *arg0) {
-struct Obj {
-virtual void v0()=0; virtual void v1()=0; virtual void v2()=0; virtual void v3()=0; virtual void v4()=0; virtual void v5()=0; virtual void v6()=0; virtual void v7()=0; virtual void v8()=0; virtual void v9()=0; virtual s16 v10()=0;
-u8 pad4[6]; s16 unkA,unkC,unkE,unk10,unk12,unk14,unk16,unk18; u8 pad1A[0x2A]; s16 unk44,unk46; u8 pad48[2]; s16 unk4A;
-};
-Obj *self=(Obj*)arg0;
-s16 h=self->unk44;
-s16 v=self->v10();
-s32 sum=h+v;
-s16 t=(sum + -1)/h;
-s32 tmp=t*self->unk46+self->unk4A*2;
-tmp+=0x10;
-self->unk10=self->unkC+(s16)tmp;
-s16 dw;
-s16 dh=self->unk10-self->unkC;
-dw=self->unkE-self->unkA;
-self->unk12=2;
-dh-=8;
-self->unk14=8;
-self->unk16=dw-2;
-self->unk18=dh;
-}
+extern "C" void fn_80134CE8(void *arg0);
 #pragma cplusplus reset
 void *fn_80134DA8(void *arg0, s16 arg1);
 

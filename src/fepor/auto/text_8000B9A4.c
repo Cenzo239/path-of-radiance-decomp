@@ -1,3 +1,4 @@
+// Segment 0x8000b9a4-0x8000bca4 of fepor unit text_8000B9A4 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_8000AA60.c (tools/cut_fepor.py).
 /* Functions from 0x80006264 to 0x80011968, found by decomp-toolkit. */
 #include "common.h"
@@ -281,130 +282,11 @@ void fn_8000B9A4(void *arg0, void (*arg1)(void *)) {
     }
 }
 #pragma inline_depth(0)
-void *fn_8000BCA4(u8 *arg0) {
-    extern u8 lbl_802A66D8[];
-    s32 c2;
-    s32 c1;
-    u32 raw2;
-    u32 raw1;
-    u32 diff;
-    s32 i;
-    u8 *entry;
-    s32 n;
-    u8 *b;
-    u8 *a;
-
-    entry = lbl_802A66D8;
-    n = 0;
-    for (i = 0; i < 0x80; i++) {
-        if (*(u32 *)entry != 0) {
-            a = *(u8 **)(entry + 0x14);
-            b = arg0;
-            goto cmp1_ld;
-        cmp1:
-            if ((s8)raw1 != (s8)raw2) {
-                diff = (u32)(c1 - c2);
-                goto cmp1_done;
-            }
-            a += 1;
-            b += 1;
-        cmp1_ld:
-            raw1 = *a;
-            raw2 = *b;
-            c1 = (s8)raw1;
-            c2 = (s8)raw2;
-            if ((c1 | c2) != 0) {
-                goto cmp1;
-            }
-            diff = 0;
-        cmp1_done:
-            if (diff == 0) {
-                n = n + 0;
-                return entry;
-            }
-        }
-        if (*(u32 *)(entry += 0x70) != 0) {
-            b = arg0;
-            a = *(u8 **)(entry + 0x14);
-            goto cmp2_ld;
-        cmp2:
-            if ((s8)raw1 != (s8)raw2) {
-                diff = (u32)(c1 - c2);
-                goto cmp2_done;
-            }
-            a += 1;
-            b += 1;
-        cmp2_ld:
-            raw1 = *a;
-            raw2 = *b;
-            c1 = (s8)raw1;
-            c2 = (s8)raw2;
-            if ((c1 | c2) != 0) {
-                goto cmp2;
-            }
-            diff = 0;
-        cmp2_done:
-            if (diff == 0) {
-                n = n + 0;
-                return entry;
-            }
-        }
-        n += 1;
-        entry += 0x70;
-    }
-    return 0;
-}
-
+void *fn_8000BCA4(u8 *arg0);
 #pragma optimization_level 4
-void fn_8000BD98(u8 *arg0) {
-    void fn_8000C60C(void *);
-    extern u8 lbl_802A66D8[];
-    u8 *var_r31;
-    s32 var_r30;
-    u8 *var_r29;
-    u8 *a;
-    u8 *b;
-
-    var_r31 = lbl_802A66D8;
-    var_r30 = 0;
-    var_r29 = arg0;
-    do {
-        if (*(u32 *)var_r31 != 0) {
-            s32 d;
-            s32 c1;
-            s32 c2;
-            a = *(u8 **)(var_r31 + 0x14);
-            b = var_r29;
-            goto load;
-        compare:
-            if ((s8)c1 != (s8)c2) {
-                d = (s8)c1 - (s8)c2;
-                goto check;
-            }
-            a += 1;
-            b += 1;
-        load:
-            c1 = *a;
-            c2 = *b;
-            if (((s8)c1 | (s8)c2) != 0) {
-                goto compare;
-            }
-            d = 0;
-        check:
-            if ((u32)d == 0) {
-                fn_8000C60C(var_r31);
-            }
-        }
-        var_r30 += 1;
-        var_r31 += 0x70;
-    } while (var_r30 < 0x100);
-}
-
+void fn_8000BD98(u8 *arg0);
 #pragma global_optimizer off
-void fn_8000BE54(u32 arg0) {
- extern u8 lbl_802A66D8[]; u8 *p=lbl_802A66D8; s32 i,j;
- for(i=0;i<32;i++){for(j=0;j<8;j++){if(*(u32*)p==arg0)*(u32*)(p+0x10)=0;p+=0x70;}}
-}
+void fn_8000BE54(u32 arg0);
 #pragma global_optimizer reset
 void fn_8000BF00(u32 arg0);
 

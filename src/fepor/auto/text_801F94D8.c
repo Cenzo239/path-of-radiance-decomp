@@ -496,9 +496,9 @@ void fn_801F9BD8(void *arg0) {
     extern f32 lbl_8036BA8C;
     u8 *self;
     s32 idx;
-    void *a;
     void *b;
     s8 v;
+    void *a;
 
     self = (u8 *)arg0;
     v = *(s8 *)(self + 0x54);

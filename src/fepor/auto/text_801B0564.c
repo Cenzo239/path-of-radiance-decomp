@@ -1,3 +1,4 @@
+// Segment 0x801b0564-0x801b0978 of fepor unit text_801B0564 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_801AE3F8.c (tools/cut_fepor.py).
 /* Functions from 0x801AE3F8 to 0x801B3220, found by decomp-toolkit. */
 #include "common.h"
@@ -259,141 +260,14 @@ extern "C" void fn_801B0564(void *arg0) {
     }
 }
 
-extern "C" void fn_801B0978(void *arg0) {
-    void *fn_8013FF94(void *, s32, s32);
-    void fn_801400F4(void *, void *);
-    void fn_8014027C(void *, void *, s16 *, s32);
-    void fn_8011D79C(s32);
-    void fn_8013FF00(void *, void *);
-    void fn_801658DC(void *, s32);
-    struct Helper {
-        static void SetText(void *panel, s32 text) {
-            void *fn_8013FF94(void *, s32, s32);
-            void fn_801658DC(void *, s32);
-            void *p = fn_8013FF94(panel, -0x1000, 0);
-            if (p) fn_801658DC(p, text);
-        }
-    };
-    s16 a[2], b[2], c[2];
-    void *p;
-    s16 y;
-    p = fn_8013FF94(arg0, 4, 0);
-    if (!p) { p = M2C_FIELD(arg0, void **, 0x4c); fn_801400F4(arg0, p); }
-    if (M2C_FIELD(p, s16 *, 10) != 0x138) { a[0] = 0x138; a[1] = 0x74; fn_8014027C(arg0, p, a, 0); }
-    p = fn_8013FF94(arg0, 5, 0);
-    if (!p) { p = M2C_FIELD(arg0, void **, 0x50); fn_801400F4(arg0, p); }
-    if (M2C_FIELD(p, s16 *, 10) != 0x138) { y = M2C_FIELD(p, s16 *, 12); b[0] = 0x138; b[1] = y; fn_8014027C(arg0, p, b, 0); }
-    p = fn_8013FF94(arg0, 7, 0);
-    if (!p) { p = M2C_FIELD(arg0, void **, 0x58); fn_801400F4(arg0, p); }
-    if (M2C_FIELD(p, s16 *, 10) != 0x138) { y = M2C_FIELD(p, s16 *, 12); c[0] = 0x138; c[1] = y; fn_8014027C(arg0, p, c, 0); }
-    fn_8013FF00(arg0, p);
-    fn_8011D79C(M2C_FIELD(M2C_FIELD(arg0, void **, 0x6c), s32 *, 0x28));
-    Helper::SetText(arg0, M2C_FIELD(M2C_FIELD(arg0, void **, 0x6c), s32 *, 0x7c));
-}
-
+extern "C" void fn_801B0978(void *arg0);
 #pragma cplusplus on
-extern "C" void fn_801B0AEC(void *arg0) {
+extern "C" void fn_801B0AEC(void *arg0);
 #pragma cplusplus on
-    void *fn_800C42D8(s32);
-    void *fn_8013FF94(void *, s32, s32);
-    void fn_801658DC(void *, s32);
-    extern u8 lbl_8028FDB0[], lbl_80292230[];
-    extern const u8 lbl_8029759C[];
-    extern const f32 lbl_8036B0A8;
-    u8 *obj;
-    s32 caption;
-    void *child;
-    f32 zf;
-
-    obj = (u8 *)fn_800C42D8(0x48);
-    if (obj) {
-        *(void **)obj = lbl_8028FDB0;
-        *(s32 *)(obj + 4) = 0;
-        *(void **)obj = lbl_80292230;
-        *(s16 *)(obj + 8) = -1;
-        *(s16 *)(obj + 0xA) = 0x260;
-        *(s16 *)(obj + 0xC) = 0x108;
-        *(s16 *)(obj + 0xE) = 0x368;
-        *(s16 *)(obj + 0x10) = 0x180;
-        *(s16 *)(obj + 0x12) = 0;
-        *(s16 *)(obj + 0x14) = 0;
-        *(s16 *)(obj + 0x16) = 0x108;
-        *(s16 *)(obj + 0x18) = 0x78;
-        *(s16 *)(obj + 0x1A) = 0;
-        *(s16 *)(obj + 0x1C) = 0;
-        obj[0x1E] = 0xFF;
-        obj[0x1F] = 0xFF;
-        obj[0x20] = 0xFF;
-        obj[0x21] = 0xFF;
-        *(s16 *)(obj + 0x22) = 0x1F4;
-        *(s16 *)(obj + 0x24) = 0;
-        zf = lbl_8036B0A8;
-        *(f32 *)(obj + 0x28) = zf;
-        *(f32 *)(obj + 0x2C) = zf;
-        *(f32 *)(obj + 0x30) = zf;
-        *(s32 *)(obj + 0x34) = 0;
-        *(s32 *)(obj + 0x38) = 0;
-        *(const void **)obj = lbl_8029759C;
-        obj[0x3C] = 1;
-        *(s16 *)(obj + 0x3E) = 2;
-        *(s16 *)(obj + 0x40) = -1;
-        *(s16 *)(obj + 0x42) = -1;
-        *(s16 *)(obj + 0x44) = -1;
-        ((SetupMenuObj *)obj)->v8();
-    }
-    *(u8 **)((u8 *)arg0 + 0x58) = obj;
-    obj = *(u8 **)((u8 *)arg0 + 0x58);
-    if (obj) (*(s32 *)(obj + 4))++;
-    *(s16 *)(*(u8 **)((u8 *)arg0 + 0x58) + 8) = 7;
-    (*(u8 **)((u8 *)arg0 + 0x58))[0x3C] = 0;
-    *(s16 *)(*(u8 **)((u8 *)arg0 + 0x58) + 0x24) = 8;
-    caption = *(s32 *)(*(u8 **)((u8 *)arg0 + 0x6C) + 0x7C);
-    child = fn_8013FF94(arg0, -0x1000, 0);
-    if (child) fn_801658DC(child, caption);
 #pragma cplusplus reset
-}
 #pragma cplusplus off
 #pragma opt_common_subs off
-void fn_801B0C70(void *arg0) {
-    void fn_8011D650(void);
-    void fn_8001BD4C(void *, void *);
-    s32 fn_8001D2C8(void *);
-    s32 fn_8001ED58(void *);
-    s32 strcmp(s32, s32);
-    void fn_8001BCF4(void *);
-    void fn_8000C070(void *, s32);
-    extern struct unk_struct lbl_80331C6C;
-    extern u8 lbl_802EF4C8[];
-    void *obj48;
-    struct Pair { void *ptr; s32 name; } v;
-    s32 flag;
-
-    obj48 = *(void **)((u8 *)arg0 + 0x48);
-    fn_8011D650();
-    fn_8001BD4C((u8 *)obj48 + 0x60, &lbl_80331C6C);
-    flag = *((u8 *)lbl_802EF4C8 + 8);
-    switch (flag) {
-    case 0: {
-        v.ptr = *(void **)((u8 *)obj48 + 0x60);
-        v.name = fn_8001D2C8((u8 *)obj48 + 0x60);
-        if (strcmp(fn_8001ED58(v.ptr), v.name) == 0) {
-            fn_8001BCF4((u8 *)obj48 + 0x60);
-        }
-        fn_8000C070(arg0, 0xE);
-        break;
-    }
-    default: {
-        v.ptr = *(void * volatile *)((u8 *)obj48 + 0x60);
-        v.name = fn_8001D2C8((u8 *)obj48 + 0x60);
-        if (strcmp(fn_8001ED58(v.ptr), v.name) == 0) {
-            fn_8001BCF4((u8 *)obj48 + 0x60);
-        }
-        if (*(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x40) + 0x3E) == 4) {
-            fn_8000C070(arg0, 0x16);
-        }
-    }
-}
-}
+void fn_801B0C70(void *arg0);
 #pragma opt_common_subs on
 void fn_801B0D6C(void *arg0);
 

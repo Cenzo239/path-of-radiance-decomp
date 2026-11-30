@@ -1,6 +1,13 @@
 // Cut from fepor-decomp unit auto__text_8005F84C.c (tools/cut_fepor.py).
 /* Functions from 0x8005AE20 to 0x80072408, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_80369224;
+extern const f32 lbl_80369228;
+extern const f32 lbl_80369234;
+extern const f32 lbl_8036924C;
+extern const f32 lbl_80369250;
+extern const f32 lbl_80369258;
+extern const f32 lbl_8036925C;
 #include "global.h"
 #pragma push
 #pragma inline on
@@ -238,7 +245,7 @@ void fn_8005C8D8();
 #pragma use_lmw_stmw reset
 /* Return the byte size of the named file-cache entry, or 0 if absent. */
 
-/* Return 1 if a file-cache entry with this name exists, else 0. */
+/* Return 1 if a file-cache entry with this name exists, else lbl_80369228 */
 
 #pragma no_register_save_helpers on
 #pragma use_lmw_stmw on
@@ -663,14 +670,14 @@ void *fn_8006826C(s32 arg0) {
     M2C_FIELD(lbl_803672F8, u16 *, 30)=0;
     M2C_FIELD(lbl_803672F8, u16 *, 32)=0x260;
     M2C_FIELD(lbl_803672F8, u16 *, 34)=0x1C0;
-    M2C_FIELD(lbl_803672F8, f32 *, 4)=0.0f;
-    M2C_FIELD(lbl_803672F8, f32 *, 8)=0.0f;
-    M2C_FIELD(lbl_803672F8, f32 *, 12)=640.0f;
-    M2C_FIELD(lbl_803672F8, f32 *, 16)=480.0f;
-    M2C_FIELD(lbl_803672F8, f32 *, 20)=0.0f;
-    M2C_FIELD(lbl_803672F8, f32 *, 24)=1.0f;
-    M2C_FIELD(lbl_803672F8, f32 *, 384)=1.0f;
-    M2C_FIELD(lbl_803672F8, f32 *, 388)=1000.0f;
+    M2C_FIELD(lbl_803672F8, f32 *, 4)=lbl_80369228;
+    M2C_FIELD(lbl_803672F8, f32 *, 8)=lbl_80369228;
+    M2C_FIELD(lbl_803672F8, f32 *, 12)=lbl_8036924C;
+    M2C_FIELD(lbl_803672F8, f32 *, 16)=lbl_80369250;
+    M2C_FIELD(lbl_803672F8, f32 *, 20)=lbl_80369228;
+    M2C_FIELD(lbl_803672F8, f32 *, 24)=lbl_80369224;
+    M2C_FIELD(lbl_803672F8, f32 *, 384)=lbl_80369224;
+    M2C_FIELD(lbl_803672F8, f32 *, 388)=lbl_80369258;
     a=*defaults++;
     *(f32 *)(cam+212)=a.x;
     *(f32 *)(cam+216)=a.y;
@@ -683,15 +690,15 @@ void *fn_8006826C(s32 arg0) {
     *(f32 *)(cam+236)=c.x;
     *(f32 *)(cam+240)=c.y;
     *(f32 *)(cam+244)=c.z;
-    *(f32 *)(cam+0xF8)=80.0f;
-    *(f32 *)(cam+0xFC)=0.0f;
-    *(f32 *)(cam+0x100)=0.0f;
-    *(f32 *)(cam+0x104)=0.0f;
-    *(f32 *)(cam+0x18C)=30.0f;
+    *(f32 *)(cam+0xF8)=lbl_8036925C;
+    *(f32 *)(cam+0xFC)=lbl_80369228;
+    *(f32 *)(cam+0x100)=lbl_80369228;
+    *(f32 *)(cam+0x104)=lbl_80369228;
+    *(f32 *)(cam+0x18C)=lbl_80369234;
     *(f32 *)(cam+0x188)=*(f32 *)(cam+0xC) / *(f32 *)(cam+0x10);
     C_MTXLookAt((u8 *)lbl_803672F8+0xA4,cam+0xD4,cam+0xEC,cam+0xE0);
     PSMTXCopy((u8 *)lbl_803672F8+0xA4,view);
-    view[12]=0.0f; view[13]=0.0f; view[14]=0.0f; view[15]=1.0f;
+    view[12]=lbl_80369228; view[13]=lbl_80369228; view[14]=lbl_80369228; view[15]=lbl_80369224;
     PSMTX44Concat((u8 *)lbl_803672F8+0x24,view,(u8 *)lbl_803672F8+0x64);
     C_MTXPerspective(proj,*(f32 *)(cam+0x18C),*(f32 *)(cam+0x188),*(f32 *)(cam+0x180),*(f32 *)(cam+0x184));
     *(u16 *)lbl_803672F8 |=1;

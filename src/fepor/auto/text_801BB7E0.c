@@ -1,3 +1,4 @@
+// Segment 0x801bb7e0-0x801bc71c of fepor unit text_801BB7E0 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_801B3258.c (tools/cut_fepor.py).
 /* Functions from 0x801B3258 to 0x801E4380, found by decomp-toolkit. */
 #include "common.h"
@@ -1347,17 +1348,7 @@ extern "C" void fn_801BBDA0(void *arg0) {
     }
 }
 
-extern "C" s32 fn_801BC71C(s32 arg0) {
-    u8 fn_8003D13C(u8 *);
-    s16 fn_8017D604(s32, s16);
-    extern u8 lbl_80330708[];
-    s32 t;
-    if (fn_8003D13C((u8 *)arg0) == 0) {
-        return 0;
-    }
-    t = *(s32 *)(lbl_80330708 + 0x1C);
-    return (fn_8017D604(arg0, 1) <= t) ? 1 : 0;
-}
+extern "C" s32 fn_801BC71C(s32 arg0);
 #pragma opt_propagation on
 extern "C" void fn_801BC784(void *panel);
 #pragma cplusplus on

@@ -61,13 +61,13 @@ void fn_800956D8(u8 *arg0) {
  extern u8 lbl_80330EAC[],lbl_803120C0[];
  extern f32 lbl_803697B8,lbl_803697BC,lbl_803697C0;
  u8 *cam; s32 i; u8 *unit; s32 count; u8 *slot; f32 x,y; f32 minimum;
- cam=fn_80018ADC(); minimum=(40.0f);
+ cam=fn_80018ADC(); minimum=(lbl_803697B8);
  *(f32 *)(arg0+0x30)=*(f32 *)(cam+8);
  *(u32 *)(arg0+0x60)=*(u32 *)(cam+0x20);
  if(*(f32 *)(cam+8)<minimum) *(f32 *)(cam+8)=minimum;
  if(*(s32 *)(lbl_80330EAC+0xCA8)>=5 && *(s32 *)(cam+0x20)==0) fn_80019384(cam,1);
  if(*(s32 *)(lbl_80330EAC+0xCA8)>=5) {
- x=(0.0f); count=0; y=(0.0f);
+ x=(lbl_803697BC); count=0; y=(lbl_803697BC);
  for(i=0;i<3;i++) {
  u8 *event=*(u8 **)(lbl_803120C0+i*20);
  if(event) unit=*(u8 **)(event+0x280); else unit=0;
@@ -75,6 +75,6 @@ void fn_800956D8(u8 *arg0) {
  }
  if(count>0) {x/=(f32)count;y/=(f32)count;fn_8014CBD8(lbl_80330708,x,y);}
  }
- *(f32 *)(cam+0x70)=(3.0f);
+ *(f32 *)(cam+0x70)=(lbl_803697C0);
  fn_80018AF4();
 }

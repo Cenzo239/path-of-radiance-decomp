@@ -1,3 +1,4 @@
+// Segment 0x801fa8b4-0x801faa9c of fepor unit text_801FA8B4 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_801F196C.c (tools/cut_fepor.py).
 /* Functions from 0x801F196C to 0x801FC620, found by decomp-toolkit. */
 #include "common.h"
@@ -359,7 +360,7 @@ void fn_801FA508(void *arg0);
 void fn_801FA534(void *arg0);
 
 
-__declspec(section ".rodata") static const char staff_fmt[] = "#F04%s";
+extern const char staff_fmt[];
 
 #pragma global_optimizer off
 void fn_801FA5DC(void *proc);
@@ -459,175 +460,7 @@ void fn_801FA8B4(void *arg0, u8 (*compare)(void *, void *)) {
 #pragma push
 #pragma peephole on
 #pragma opt_propagation off
-void fn_801FAA9C(void *arg0, void *arg1, u32 arg2, void *arg3) {
-    typedef struct {
-        u8 a;
-        u16 b;
-        u32 c;
-    } Elem;
-    typedef struct {
-        u32 w0;
-        u32 w1;
-    } ElemRaw;
-    typedef struct {
-        u32 cap;
-        u32 size;
-        Elem *data;
-    } Vec;
-    void fn_800C428C(void *);
-    void * fn_800C42D8(s32);
-    void fn_801FB548(Vec *);
-    void fn_8022CF78(void);
-    void fn_80232058(void *, const char *, ...);
-    extern char __files[];
-    extern char lbl_80281028[];
-
-    Vec tmp;
-
-    if (arg2 == 0) {
-        return;
-    }
-    if (arg2 > 0x1FFFFFFFU || ((Vec *)arg0)->size > 0x1FFFFFFFU - arg2) {
-        char *files = __files;
-        char *msg = lbl_80281028;
-        fn_80232058(files + 0xA0, msg + 0x3A1);
-        fn_8022CF78();
-    }
-    if (((Vec *)arg0)->size + arg2 <= ((Vec *)arg0)->cap) {
-        Elem *dst = ((Vec *)arg0)->data + ((Vec *)arg0)->size;
-        Elem *fill_out = (Elem *)arg3;
-        s32 n = dst - (Elem *)arg1;
-        if (arg2 > (u32)n) {
-            Elem *p = dst;
-            Elem *src;
-            while (arg2 > (u32)n) {
-                if (p != NULL) {
-                    *(ElemRaw *)p = *(ElemRaw *)arg3;
-                }
-                p++;
-                arg2--;
-                ((Vec *)arg0)->size++;
-            }
-            for (src = (Elem *)arg1; src < dst; src++, p++) {
-                if (p != NULL) {
-                    *(ElemRaw *)p = *(ElemRaw *)src;
-                }
-                ((Vec *)arg0)->size++;
-            }
-        } else {
-            Elem *src = dst - arg2;
-            Elem *p = dst;
-            Elem *from;
-            Elem *to;
-            s32 off;
-
-            for (; src < dst; src++, p++) {
-                if (p != NULL) {
-                    *(ElemRaw *)p = *(ElemRaw *)src;
-                }
-                ((Vec *)arg0)->size++;
-            }
-            off = n - (s32)arg2;
-            if (dst - off <= (Elem *)arg3 && (Elem *)arg3 < dst) {
-                fill_out = fill_out + arg2;
-            }
-            from = (Elem *)arg1 + off;
-            to = dst;
-            while (from > (Elem *)arg1) {
-                --from;
-                --to;
-                to->a = from->a;
-                to->b = from->b;
-                to->c = from->c;
-            }
-        }
-        {
-            Elem *out = (Elem *)arg1;
-            u32 left = arg2;
-            while (left != 0) {
-                out->a = fill_out->a;
-                out->b = fill_out->b;
-                out->c = fill_out->c;
-                out++;
-                left--;
-            }
-        }
-        return;
-    }
-
-    {
-        Elem *p;
-        u32 cap;
-        Elem *end;
-        Elem *src;
-        Elem *dst;
-        u32 t;
-        Elem *tp;
-        u32 ts;
-        u32 new_size = ((Vec *)arg0)->size + arg2;
-
-        tmp.cap = 0;
-        tmp.size = 0;
-        tmp.data = NULL;
-        cap = ((Vec *)arg0)->cap != 0 ? ((Vec *)arg0)->cap : 1;
-        while (new_size > cap) {
-            if (cap < 0x0FFFFFFFU) {
-                cap *= 2;
-            } else {
-                cap = 0x1FFFFFFFU;
-            }
-        }
-        p = (Elem *)fn_800C42D8(cap * 8);
-        if (p == NULL) {
-            char *files = __files;
-            char *msg = lbl_80281028;
-            fn_80232058(files + 0xA0, msg + 0x3BE);
-            fn_8022CF78();
-        }
-        tmp.data = p;
-        tmp.cap = cap;
-        dst = p;
-        end = ((Vec *)arg0)->data + ((Vec *)arg0)->size;
-        src = ((Vec *)arg0)->data;
-        for (; src < (Elem *)arg1; src++, dst++) {
-            if (dst != NULL) {
-                *(ElemRaw *)dst = *(ElemRaw *)src;
-            }
-            tmp.size++;
-        }
-        {
-            u32 ctr;
-            for (ctr = arg2; ctr != 0; ctr--) {
-                if (dst != NULL) {
-                    *(ElemRaw *)dst = *(ElemRaw *)arg3;
-                }
-                dst++;
-                tmp.size++;
-            }
-        }
-        for (; src < end; src++, dst++) {
-            if (dst != NULL) {
-                *(ElemRaw *)dst = *(ElemRaw *)src;
-            }
-            tmp.size++;
-        }
-        if (&tmp != (Vec *)arg0) {
-            t = tmp.cap;
-            tmp.cap = ((Vec *)arg0)->cap;
-            ((Vec *)arg0)->cap = t;
-            tp = tmp.data;
-            tmp.data = ((Vec *)arg0)->data;
-            ((Vec *)arg0)->data = tp;
-            ts = tmp.size;
-            tmp.size = ((Vec *)arg0)->size;
-            ((Vec *)arg0)->size = ts;
-        }
-        fn_801FB548(&tmp);
-        if (tmp.data != NULL) {
-            fn_800C428C(tmp.data);
-        }
-    }
-}
+void fn_801FAA9C(void *arg0, void *arg1, u32 arg2, void *arg3);
 #pragma pop
 /* Grow the staff-roll vector so it can hold at least newCap elements. */
 void fn_801FB048(void *arg0, u32 newCap);

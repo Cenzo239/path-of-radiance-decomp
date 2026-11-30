@@ -1,3 +1,4 @@
+// Segment 0x80125624-0x80125818 of fepor unit text_80125624 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80120CCC.c (tools/cut_fepor.py).
 /* Functions from 0x80120CCC to 0x80127D80, found by decomp-toolkit. */
 #include "common.h"
@@ -358,48 +359,8 @@ void fn_80125624(void *arg0) {
     fn_80007884();
 }
 
-void fn_80125818(void *arg0) {
-    void *fn_80040844(void);
-    void *fn_8006D948(void *);
-    void fn_80147B9C(void *, s32, s32);
-    extern u8 lbl_80274F74[];
-    extern f32 lbl_8036A308;
-    extern f32 lbl_8036A30C;
-    extern f32 lbl_8036A378;
-    extern const f32 lbl_8036A388;
-    extern const f32 lbl_8036A38C;
-    void *self;
-    f32 f0;
-    f32 f1;
+void fn_80125818(void *arg0);
 
-    self = arg0;
-    *(void **)((u8 *)self + 0x6C) = fn_8006D948(lbl_80274F74 + 0x84);
-    f0 = lbl_8036A30C;
-    *(u8 *)((u8 *)self + 0x49) = 0x40;
-    *(f32 *)((u8 *)self + 0x60) = f0;
-    *(f32 *)((u8 *)self + 0x64) = f0;
-    *(f32 *)((u8 *)self + 0x68) = f0;
-    *(f32 *)((u8 *)self + 0x50) = f0;
-    *(f32 *)((u8 *)self + 0x58) = f0;
-    *(f32 *)((u8 *)self + 0x54) = f0;
-    *(f32 *)((u8 *)self + 0x5C) = f0;
-    if (*(u8 *)((u8 *)self + 0x4C) == 0) {
-        fn_80147B9C(lbl_80274F74 + 0xBB, 0x32, 1);
-    }
-    if (*(u8 *)((u8 *)fn_80040844() + 0x68) == 1) {
-        f1 = lbl_8036A388;
-        *(u8 *)((u8 *)self + 0x4D) = 1;
-        f0 = lbl_8036A378;
-        *(f32 *)((u8 *)self + 0x38) = f1;
-        *(f32 *)((u8 *)self + 0x3C) = f0;
-    } else {
-        f1 = lbl_8036A38C;
-        *(u8 *)((u8 *)self + 0x4D) = 0;
-        f0 = lbl_8036A308;
-        *(f32 *)((u8 *)self + 0x38) = f1;
-        *(f32 *)((u8 *)self + 0x3C) = f0;
-    }
-}
 
 void fn_801258E4(void *arg0);
 

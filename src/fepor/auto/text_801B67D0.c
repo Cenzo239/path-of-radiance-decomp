@@ -1,3 +1,4 @@
+// Segment 0x801b67d0-0x801b69fc of fepor unit text_801B67D0 (tools/carve.py).
 // Segment 0x801b67d0-0x801b6dac of fepor unit text_801B3258 (tools/carve.py).
 /* Functions from 0x801B3258 to 0x801E4380, found by decomp-toolkit. */
 #include "common.h"
@@ -483,111 +484,9 @@ void fn_801B67D0(u8 *out)
 }
 #pragma opt_common_subs reset
 #pragma global_optimizer reset
-void fn_801B69FC(void *bar) {
-    void fn_800075D8(void);
-    void fn_800076AC(s32, s32, s32, s32);
-    void fn_8000770C(f32, f32, f32, f32, f32, f32);
-    void fn_80007884(void);
-    void fn_80007898(s32);
-    void fn_80009B28(void);
-    void fn_80009B8C(s32);
-    void fn_80009D74(f32, f32, f32, f32);
-    void fn_80009F90(void *, s32, s32);
-    void fn_8000A248(void);
-    void fn_8000A258(void);
-    void fn_8005926C(s32, s32, s32, s32, s32, s32, s32, s32);
-    extern f32 lbl_8036B1B8;
-    extern f64 lbl_8036B1D0;
-    extern f32 lbl_8036B1DC;
-    extern f32 lbl_8036B1E0;
-    extern f32 lbl_8036B1E4;
-    extern f32 lbl_8036B1E8;
-    extern f32 lbl_8036B1EC;
-    extern f32 lbl_8036B1F0;
-    extern f32 lbl_8036B1F4;
-    extern f32 lbl_8036B1F8;
-    extern f32 lbl_8036B1FC;
-    extern f32 lbl_8036B200;
-    extern f32 lbl_8036B204;
-    s32 expPct;
-    s32 barW;
-    u16 exp;
-
-    // Draw EXP digits and a fill bar for the current EXP percent (0-99).
-    exp = *(u16 *)((u8 *)bar + 0x3E);
-    expPct = exp % 100;
-    fn_8000A258();
-    fn_80009D74(lbl_8036B1DC, lbl_8036B1E0, lbl_8036B1E4, lbl_8036B1E8);
-    fn_80009F90(*(void **)((u8 *)bar + 0x40), 2, 0x11);
-    fn_80009B8C(*(u8 *)((u8 *)bar + 0x39));
-    fn_8000A248();
-    fn_8005926C(0, 0, 0, 0, 0x13, 0x14, 0xF, expPct);
-    barW = (expPct * 0xAF) / 100;
-    if (expPct > 0 && barW < 2) {
-        barW = 2;
-    }
-    if (barW > 0) {
-        fn_8000A258();
-        fn_80009D74(lbl_8036B1EC, lbl_8036B1F0, lbl_8036B1E4, lbl_8036B1E8);
-        fn_80009F90(*(void **)((u8 *)bar + 0x40), 1, 0x11);
-        fn_80009B8C(*(u8 *)((u8 *)bar + 0x39));
-        fn_8000A248();
-        fn_80007898(2);
-        fn_8000770C(lbl_8036B1B8, lbl_8036B1B8, lbl_8036B1B8, lbl_8036B1B8, (f32)barW, lbl_8036B1F4);
-        fn_800075D8();
-        fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-        fn_80007884();
-    }
-    fn_8000A258();
-    fn_80009D74(lbl_8036B1F8, lbl_8036B1FC, lbl_8036B1E4, lbl_8036B1E8);
-    fn_80009F90(*(void **)((u8 *)bar + 0x40), 0, 0x11);
-    fn_80009B8C(*(u8 *)((u8 *)bar + 0x39));
-    fn_8000A248();
-    fn_80007898(2);
-    fn_8000770C(lbl_8036B1B8, lbl_8036B1B8, lbl_8036B1B8, lbl_8036B1B8, lbl_8036B200, lbl_8036B204);
-    fn_800075D8();
-    fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-    fn_80007884();
-    fn_80009B28();
-}
-
+void fn_801B69FC(void *bar);
 #pragma global_optimizer off
-void fn_801B6BE4(u8 *out) {
-    extern u8 lbl_80330EAC[];
-    void fn_800340E4(void *);
-    void fn_801B6DAC(u8 *);
-    u8 *unit;
-    u8 *p;
-    u8 *arg0 = out;
-    s32 count;
-    s16 saved;
-    u32 off;
-    u8 type;
-
-    unit = Battle_FindActiveSideUnit();
-    *(u8 **)arg0 = unit;
-    count = 0;
-    p = lbl_80330EAC + 0x8A0;
-    saved = *(s16 *)p;
-    fn_800340E4(p);
-    for (;;) {
-        off = *(s16 *)p * 4;
-        switch (*(u8 *)(p + off + 4)) {
-        case 0:
-            goto done1;
-        case 0x29:
-            count++;
-            break;
-        }
-        *(s16 *)p += 1;
-    }
-done1:
-    *(s16 *)p = saved;
-    arg0[8] = count;
-    *(s16 *)(arg0 + 4) = ScanArg27_801B67D0(p);
-    *(s16 *)(arg0 + 6) = ScanArg28_801B67D0(p);
-    fn_801B6DAC(arg0 + 10);
-}
+void fn_801B6BE4(u8 *out);
 #pragma global_optimizer reset
 #pragma global_optimizer off
 void fn_801B6DAC(u8 *arg0);

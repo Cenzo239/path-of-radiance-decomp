@@ -279,9 +279,9 @@ void fn_800381EC(void *arg0, s8 arg1) {
     u8 var_r10;
     u8 var_r6;
     u8 lim_u;
-    s8 lim;
     u8 b;
     s32 s;
+    s8 lim;
 
     var_r4 = arg1;
     {

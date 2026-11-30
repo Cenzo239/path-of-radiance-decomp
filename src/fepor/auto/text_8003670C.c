@@ -207,7 +207,6 @@ void fn_8003670C(void *arg0)
   u8 *unit;
   u8 *partner;
   void *person;
-  void **new_var;
   s8 partnerIndex;
   void *selfPerson;
   register s32 j;
@@ -233,8 +232,7 @@ void fn_8003670C(void *arg0)
       do
       {
         person = *((void **) (partner + 0x188));
-        new_var = &selfPerson;
-        if ((*((void **) (((*((u8 **) (((u8 *) person) + 0x50))) + partnerOffset) + 8))) == (*new_var))
+        if ((*((void **) (((*((u8 **) (((u8 *) person) + 0x50))) + partnerOffset) + 8))) == (*(&selfPerson)))
         {
           partnerIndex = (s8) j;
           goto inner_done;

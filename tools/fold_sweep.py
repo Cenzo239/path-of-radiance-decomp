@@ -21,6 +21,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 import eqperm  # noqa: E402
 import classdiff  # noqa: E402
+import fnrows  # noqa: E402
+DRAFTS = "--drafts" in sys.argv  # drafts of build/c_coverage.json, scored by objdiff fuzzy
+if DRAFTS:
+    fnrows.use_fuzzy(eqperm)
 
 TYPE = r"(?:(?:const|volatile|unsigned|signed|struct|register)\s+)*[A-Za-z_]\w*(?:\s*\*+\s*|\s+)"
 ASSIGN = re.compile(r"\n([ \t]*)(" + TYPE + r")?([A-Za-z_]\w*)\s*=(?!=)\s*([^;{}]+?)\s*;[ \t]*(?=\n)")
@@ -165,13 +169,13 @@ def work(job):
             vs.append(("all %d folds" % n, ct))
     os.makedirs("build/tmp", exist_ok=True)
     with tempfile.TemporaryDirectory(dir="build/tmp") as td:
-        s0 = eqperm.score_fns(eqperm.compile_text(src, t[:eqperm.find_def(t, fn)[1]] + "\n", td), fn)
+        s0 = eqperm.score_fns(eqperm.compile_text(src, t if DRAFTS else t[:eqperm.find_def(t, fn)[1]] + "\n", td), fn)
         for i, (desc, new) in enumerate(vs):
-            s1 = eqperm.score_fns(eqperm.compile_text(src, new[:eqperm.find_def(new, fn)[1]] + "\n", td), fn)
+            s1 = eqperm.score_fns(eqperm.compile_text(src, new if DRAFTS else new[:eqperm.find_def(new, fn)[1]] + "\n", td), fn)
             res = "%s %s %s: %s; score %s -> %s" % (fn, cls, w, desc, s0, s1)
             ok = False
             if s1 < s0 or s1 == 0:
-                dd = os.path.join(ROOT, "build/match/fold_sweep", fn)
+                dd = os.path.join(ROOT, ("build/match/draft_fold" if DRAFTS else "build/match/fold_sweep"), fn)
                 os.makedirs(dd, exist_ok=True)
                 p = os.path.join(dd, "%d_%s" % (i, os.path.basename(src)))
                 open(p, "w").write(new)
@@ -179,7 +183,7 @@ def work(job):
                     ok, lines = classdiff.compare(src, p, fn)
                 except Exception:
                     ok, lines = False, ["compile failed"]
-                ok = bool(ok) and better(lines, fn)
+                ok = bool(ok) and (fnrows.better if DRAFTS else better)(lines, fn)
                 if desc.startswith("FAR") and not any(x.startswith(fn + " ") and "'exact'" in x.split("->")[1] for x in lines):
                     ok = False
                 res += " " + ("OK" if ok else "BAD") + " " + " ; ".join(lines) + " FILE " + p
@@ -197,10 +201,7 @@ if __name__ == "__main__":
     only = set(x for x in args if not x.startswith("--"))
     FAR = "--far" in args
     jobs = []
-    for l in open("docs/EQUIVALENT.tsv"):
-        if l.startswith("#"):
-            continue
-        fn, cls, w, sz, src = l.rstrip("\n").split("\t")
+    for fn, cls, w, sz, src in fnrows.rows():
         if cls == "unplaced" or "/wip/" in src:
             continue
         if only and fn not in only:

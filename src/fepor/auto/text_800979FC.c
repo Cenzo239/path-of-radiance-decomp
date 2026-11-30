@@ -1,3 +1,4 @@
+// Segment 0x800979fc-0x80097ab4 of fepor unit text_800979FC (tools/carve.py).
 // Segment 0x800979fc-0x80098094 of fepor unit text_80095BB0 (tools/carve.py).
 /* Functions from 0x8007C5E4 to 0x8009F0BC, found by decomp-toolkit. */
 #include "common.h"
@@ -196,105 +197,8 @@ void fn_800979FC(void) {
  }
 }
 
-void fn_80097AB4(void) {
-extern u8 lbl_803120C0[],lbl_80330EAC[];
-extern void *lbl_80367500,*lbl_80367504;
-void fn_800340E4(void *);
-u8 *script=lbl_80330EAC+0x8a0;
-u8 *second=((u8 *)lbl_803120C0)+20;
-u8 *other;
-s16 saved=*(s16 *)script;
-M2C_FIELD(lbl_803120C0,void **,0)=0;M2C_FIELD(((u8 *)lbl_803120C0),f32 *,4)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,8)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,12)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,16)=(0.0f);M2C_FIELD(second,void **,0)=0;M2C_FIELD(((u8 *)lbl_803120C0),f32 *,24)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,28)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,32)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,36)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),void **,40)=0;M2C_FIELD(((u8 *)lbl_803120C0),f32 *,44)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,48)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,52)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,56)=(0.0f);M2C_FIELD(lbl_803120C0,void **,0)=lbl_80330EAC+0;{ s32 value=0; fn_800340E4(script); other=lbl_80330EAC+0x2e0;
-for(;;) {
-s32 offset=*(s16 *)script*4;
-switch((s32)script[offset+4]) {
-case 0: case 0x54: goto done00;
-case 4: if(lbl_80330EAC==M2C_FIELD(lbl_803120C0,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-case 16: if(other==M2C_FIELD(lbl_803120C0,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-}
-++*(s16 *)script;
-}
-done00:
-*(s16 *)script=saved;
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,4)=value;
-}
-{ s32 value=0; fn_800340E4(script); 
-for(;;) {
-s32 offset=*(s16 *)script*4;
-switch((s32)script[offset+4]) {
-case 0: case 0x54: goto done01;
-case 3: if(lbl_80330EAC==M2C_FIELD(lbl_803120C0,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-case 15: if(other==M2C_FIELD(lbl_803120C0,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-}
-++*(s16 *)script;
-}
-done01:
-*(s16 *)script=saved;
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,8)=value;
-}
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,16)=M2C_FIELD(((u8 *)lbl_803120C0),f32 *,4); M2C_FIELD(((u8 *)lbl_803120C0),f32 *,12)=(0.0f);M2C_FIELD(second,void **,0)=lbl_80330EAC+736;{ s32 value=0; fn_800340E4(script); 
-for(;;) {
-s32 offset=*(s16 *)script*4;
-switch((s32)script[offset+4]) {
-case 0: case 0x54: goto done10;
-case 4: if(lbl_80330EAC==M2C_FIELD(second,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-case 16: if(other==M2C_FIELD(second,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-}
-++*(s16 *)script;
-}
-done10:
-*(s16 *)script=saved;
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,24)=value;
-}
-{ s32 value=0; fn_800340E4(script); 
-for(;;) {
-s32 offset=*(s16 *)script*4;
-switch((s32)script[offset+4]) {
-case 0: case 0x54: goto done11;
-case 3: if(lbl_80330EAC==M2C_FIELD(second,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-case 15: if(other==M2C_FIELD(second,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-}
-++*(s16 *)script;
-}
-done11:
-*(s16 *)script=saved;
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,28)=value;
-}
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,36)=M2C_FIELD(((u8 *)lbl_803120C0),f32 *,24); M2C_FIELD(((u8 *)lbl_803120C0),f32 *,32)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),void **,40)=lbl_80330EAC+1472;{ s32 value=0; fn_800340E4(script); 
-for(;;) {
-s32 offset=*(s16 *)script*4;
-switch((s32)script[offset+4]) {
-case 0: case 0x54: goto done20;
-case 4: if(lbl_80330EAC==M2C_FIELD(((u8 *)lbl_803120C0),void **,40)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-case 16: if(other==M2C_FIELD(((u8 *)lbl_803120C0),void **,40)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-}
-++*(s16 *)script;
-}
-done20:
-*(s16 *)script=saved;
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,44)=value;
-}
-{ s32 value=0; fn_800340E4(script); 
-for(;;) {
-s32 offset=*(s16 *)script*4;
-switch((s32)script[offset+4]) {
-case 0: case 0x54: goto done21;
-case 3: if(lbl_80330EAC==M2C_FIELD(((u8 *)lbl_803120C0),void **,40)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-case 15: if(other==M2C_FIELD(((u8 *)lbl_803120C0),void **,40)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-}
-++*(s16 *)script;
-}
-done21:
-*(s16 *)script=saved;
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,48)=value;
-}
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,56)=M2C_FIELD(((u8 *)lbl_803120C0),f32 *,44); M2C_FIELD(((u8 *)lbl_803120C0),f32 *,52)=(0.0f);{void *p=lbl_803120C0; u32 valid;
-if(p) {void *unit=*(void **)p; if(unit) valid=M2C_FIELD(unit,u32 *,0x280); else valid=0; if(valid) lbl_80367500=p; else lbl_80367500=0;} else lbl_80367500=0;
-p=second;
-if(p) {void *unit=*(void **)p; if(unit) valid=M2C_FIELD(unit,u32 *,0x280); else valid=0; if(valid) lbl_80367504=p; else lbl_80367504=0;} else lbl_80367504=0;
-}
-fn_800340E4(script);
-}
+void fn_80097AB4(void);
+
 
 s32 fn_80098094(void);
 

@@ -454,8 +454,7 @@ void fn_8012B7DC(void *arg0) {
         pad = (void *)lbl_80367240;
         cam = (void *)lbl_80367A88;
         stick = *(u8 **)pad;
-        t = *(f32 *)((u8 *)cam + 0x5C);
-        *(f32 *)((u8 *)cam + 0x5C) = t + (scale * (f32)(s8)stick[4] * f494);
+        *(f32 *)((u8 *)cam + 0x5C) = (*(f32 *)((u8 *)cam + 0x5C)) + (scale * (f32)(s8)stick[4] * f494);
         (void)conv_s;
         (void)conv_u;
     }
@@ -509,9 +508,8 @@ void fn_8012B7DC(void *arg0) {
         fn_80007858((16.0f), (40.0f));
         fn_80007124(buf);
         fn_80007884();
-        cam = (void *)lbl_80367A88;
         sprintf(buf, lbl_802758F8 + 0x45,
-                    (s32)*(f32 *)((u8 *)cam + 0x5C));
+                    (s32)*(f32 *)((u8 *)((void *)lbl_80367A88) + 0x5C));
         fn_80007898(7);
         fn_80007698((u8)*(s16 *)((u8 *)arg0 + 0x4C));
         fn_80007858((16.0f), (64.0f));

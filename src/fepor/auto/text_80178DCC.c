@@ -1,3 +1,4 @@
+// Segment 0x80178dcc-0x80178ffc of fepor unit text_80178DCC (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80163200.c (tools/cut_fepor.py).
 #include "common.h"
 static inline s16 Ui_CursorRowY(s32 height, s32 row, s32 top) { return row * height + top; }
@@ -1525,100 +1526,7 @@ extern "C" void fn_80178DCC(s32 a0, void *arg1) {
 }
 #pragma pop
 /* Move a horizontal UI row cursor with left/right, refresh unit-info text, and focus/unfocus slots. */
-extern "C" void fn_80178FFC(void *unused, void *menu) {
-    void *fn_8000B908(u8);
-    s32 fn_80166D8C(void *);
-    void fn_80167190(void *, void *, f32, f32);
-    void fn_801475FC(void *, s32);
-    extern u32 lbl_80367110;
-    extern void *lbl_80367240;
-    extern u8 lbl_80330D68[];
-    extern u16 lbl_80278080[];
-    struct Inner {
-        virtual void v0() = 0;
-        virtual void v1() = 0;
-        virtual void *v2() = 0;
-        virtual void v3() = 0;
-        virtual void v4() = 0;
-        virtual void v5() = 0;
-        virtual void v6() = 0;
-        virtual void v7() = 0;
-        virtual void v8() = 0;
-        virtual void v9() = 0;
-        virtual void v10() = 0;
-        virtual void v11() = 0;
-        virtual void v12() = 0;
-        virtual void v13() = 0;
-        virtual void v14(void *, void *) = 0;
-        virtual void v15(void *, void *) = 0;
-    };
-    s32 blocked;
-    s32 flags;
-    s32 pressed;
-    s32 buttons;
-    void *pad;
-    f32 infoX;
-    f32 infoY;
-    void *slot;
-    void *infoObj;
-    u8 *p;
-
-    flags = lbl_80367110;
-    blocked = 0;
-    if ((flags & 0x10) && !(flags & 0x20)) {
-        blocked = 1;
-    }
-    if ((u8)blocked == 0) {
-        u8 prevCursor;
-        s32 prevButtons;
-        pad = lbl_80367240;
-        prevCursor = *(u8 *)((u8 *)menu + 0x62);
-        buttons = *(s32 *)((u8 *)pad + 4);
-        prevButtons = *(s32 *)((u8 *)pad + 8);
-        *(u8 *)((u8 *)menu + 0x63) = prevCursor;
-        pressed = buttons & (prevButtons ^ buttons);
-        if ((s8)*(u8 *)((u8 *)menu + 0x62) != 0) {
-            if ((pressed & 0x01000001) != 0) {
-                *(u8 *)((u8 *)menu + 0x62) = *(u8 *)((u8 *)menu + 0x62) - 1;
-            }
-        }
-        if ((s8)*(u8 *)((u8 *)menu + 0x62) != ((s8)*(u8 *)((u8 *)menu + 0x60) - 1)) {
-            if ((pressed & 0x02000002) != 0) {
-                *(u8 *)((u8 *)menu + 0x62) = *(u8 *)((u8 *)menu + 0x62) + 1;
-            }
-        }
-        if ((s8)*(u8 *)((u8 *)menu + 0x62) != (s8)*(u8 *)((u8 *)menu + 0x63)) {
-            if ((u8)fn_80166D8C(lbl_80330D68) != 0) {
-                p = (u8 *)menu;
-                p += (s8)*(u8 *)((u8 *)menu + 0x62);
-                slot = fn_8000B908(p[0x40]);
-                infoX = (f32)(*(s16 *)((u8 *)menu + 0x30) + *(s16 *)((u8 *)slot + 0x30));
-                p = (u8 *)menu;
-                p += (s8)*(u8 *)((u8 *)menu + 0x62);
-                slot = fn_8000B908(p[0x40]);
-                infoY = (f32)(*(s16 *)((u8 *)menu + 0x32) + *(s16 *)((u8 *)slot + 0x32));
-                p = (u8 *)menu;
-                p += (s8)*(u8 *)((u8 *)menu + 0x62);
-                slot = fn_8000B908(p[0x40]);
-                infoObj = (*(Inner **)((u8 *)slot + 0x34))->v2();
-                if (infoObj != NULL) {
-                    fn_80167190(lbl_80330D68, infoObj, infoX, infoY);
-                }
-            }
-        }
-        if (*(s8 *)((u8 *)menu + 0x62) != *(s8 *)((u8 *)menu + 0x63)) {
-            p = (u8 *)menu;
-            p += *(s8 *)((u8 *)menu + 0x63);
-            slot = fn_8000B908(p[0x40]);
-            (*(Inner **)((u8 *)slot + 0x34))->v15(menu, slot);
-            p = (u8 *)menu;
-            p += *(s8 *)((u8 *)menu + 0x62);
-            slot = fn_8000B908(p[0x40]);
-            (*(Inner **)((u8 *)slot + 0x34))->v14(menu, slot);
-            fn_801475FC((u8 *)lbl_80278080 + 0x64e, 0x64);
-        }
-    }
-}
+extern "C" void fn_80178FFC(void *unused, void *menu);
 #pragma cplusplus reset
 
 #pragma use_lmw_stmw reset

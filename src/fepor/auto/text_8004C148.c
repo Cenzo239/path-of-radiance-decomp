@@ -1030,13 +1030,11 @@ void fn_8004C148(void)
   extern u32 lbl_80368FB0;
   extern u8 lbl_802B14E4[];
   u8 tex[0x20];
-  u8 mask[4];
   f32 trans[3][4];
   f32 view[3][4];
   u32 color;
   u8 *channel;
   u8 *unit;
-  u8 *classData;
   s32 red;
   s32 green;
   s32 blue;
@@ -1044,6 +1042,7 @@ void fn_8004C148(void)
   s32 x;
   s32 y;
   s32 valid;
+  u8 mask[4];
   fn_8006ECCC(lbl_803672B0, tex, 1);
   GXLoadTexObj(tex, 0);
   GXSetCullMode(2);
@@ -1102,8 +1101,7 @@ void fn_8004C148(void)
     {
       continue;
     }
-    classData = *((u8 **) (unit + 0x190));
-    if (mask[classData[8]] == 0)
+    if (mask[(*((u8 **) (unit + 0x190)))[8]] == 0)
     {
       continue;
     }

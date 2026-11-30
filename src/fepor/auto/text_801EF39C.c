@@ -686,5 +686,5 @@ extern void* lbl_8027EE08;
 /* Functions from 0x801EAA2C to 0x801F18D4, found by decomp-toolkit. */
 #include "common.h"
 
-s32 lbl_80367110;
+extern s32 lbl_80367110;
 

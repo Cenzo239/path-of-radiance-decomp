@@ -1,3 +1,4 @@
+// Segment 0x80182f50-0x80182fc4 of fepor unit text_80182F50 (tools/carve.py).
 // Segment 0x80182f50-0x801832f8 of fepor unit text_80181CA4 (tools/carve.py).
 #include "common.h"
 #pragma cplusplus on
@@ -782,132 +783,9 @@ void fn_80182F50(void) {
     fn_8004A1F0();
 }
 
-void fn_80182FC4(void *arg0) {
-    void *fn_800AA794(void);
-    void fn_8000C070(void *, s32);
-    void fn_801475FC(void *, s32);
-    void fn_8009197C(void);
-    extern void *lbl_80367240;
-    extern u8 lbl_80330708[];
-    extern u8 lbl_802CA518[];
-    extern u32 lbl_802EF4C8[];
-    extern u8 lbl_8036723A;
-    extern u8 lbl_80278BB8[];
-    u32 curr;
-    u32 edge;
-    s32 xRaw;
-    s32 yRaw;
-    s8 x;
-    s8 y;
-    s8 *tilePtr;
-    s8 tile;
-    u8 *coords;
-    u8 *coordsBad;
-    s16 mapVal;
-    u8 *mapHi;
-    u8 *mapBase;
-    u8 zero;
-
-    curr = *(u32 *)((u8 *)lbl_80367240 + 4);
-    edge = curr & (*(u32 *)((u8 *)lbl_80367240 + 8) ^ curr);
-    fn_800AA794();
-    xRaw = (s32)*(f32 *)(lbl_80330708 + 0x524);
-    mapBase = lbl_802CA518;
-    yRaw = (s32)*(f32 *)(lbl_80330708 + 0x528);
-    mapHi = mapBase + 0x10000;
-    x = (s8)xRaw;
-    y = (s8)yRaw;
-    tilePtr = (s8 *)(mapHi + x);
-    tilePtr = (s8 *)((u8 *)tilePtr + (y << 6));
-    tile = *(tilePtr -= 0x1E72);
-    if (tile != 0 || ((s16 *)(mapBase + 0x610E))[x + (y << 6)] < 0) {
-        coordsBad = *(u8 **)((u8 *)arg0 + 0x30);
-        coordsBad[0] = 0;
-        goto after_coords;
-    }
-    coords = *(u8 **)((u8 *)arg0 + 0x30);
-    coords[0] = 3;
-    if ((s8)xRaw >= 0) {
-        coords[2] = (u8)xRaw;
-    }
-    if ((s8)yRaw >= 0) {
-        coords[3] = (u8)yRaw;
-    }
-after_coords:
-    if (edge & 0x100) {
-        if (*tilePtr == 0) {
-            mapVal = ((s16 *)(lbl_802CA518 + 0x610E))[x + (y << 6)];
-            if (mapVal >= 0) {
-                u8 *ui;
-                zero = 0;
-                ui = (u8 *)lbl_802EF4C8;
-                lbl_8036723A = zero;
-                ui[0xF] = (u8)xRaw;
-                ui[0x10] = (u8)yRaw;
-                fn_8000C070(arg0, 0x63);
-                fn_801475FC(lbl_80278BB8 + 0xCE, 0x64);
-            }
-        }
-    } else if (edge & 0x200) {
-        lbl_8036723A = 9;
-        ((u8 *)lbl_802EF4C8)[8] = 0;
-        fn_8009197C();
-        coords = *(u8 **)((u8 *)arg0 + 0x30);
-        coords[0] = ((u8 *)arg0)[0x34];
-        coords[1] = ((u8 *)arg0)[0x35];
-        coords[2] = ((u8 *)arg0)[0x36];
-        coords[3] = ((u8 *)arg0)[0x37];
-        fn_8000C070(arg0, 0x63);
-        fn_801475FC(lbl_80278BB8 + 0xDE, 0x64);
-    }
-}
-
+void fn_80182FC4(void *arg0);
 #pragma global_optimizer off
-void fn_80183184(void *arg0) {
-    void fn_80022DAC(void *, s32, s32);
-    void fn_80022FD8(void *, s32);
-    void *fn_80019E48(void *);
-    void fn_800227F8(void *, void *);
-    void fn_80022748(void *, s32);
-    void fn_800213D0(void *, u8, u8, u16, s32, s32);
-    void fn_8004A224(void);
-    void fn_8014CBD8(void *, f32, f32);
-    extern u8 lbl_802CA518[];
-    extern u8 lbl_80330708[];
-    extern u8 lbl_80278BB8[];
-    u8 *unit;
-    u8 *coords;
-    u8 y;
-    u8 x;
-    u8 camX;
-    u8 camY;
-
-    unit = *(u8 **)lbl_802EF4C8;
-    fn_80022DAC(lbl_802CA518, 8, 0);
-    fn_80022FD8(lbl_802CA518, 5);
-    fn_800227F8(lbl_802CA518, fn_80019E48(lbl_80278BB8 + 0xEE));
-    fn_80022748(lbl_802CA518, 0);
-    fn_800213D0(lbl_802CA518, unit[0x19E], unit[0x19F], 0xC8, 0, 0);
-    fn_8004A224();
-
-    coords = *(u8 **)((u8 *)arg0 + 0x30);
-    ((u8 *)arg0)[0x34] = coords[0];
-    ((u8 *)arg0)[0x35] = coords[1];
-    ((u8 *)arg0)[0x36] = coords[2];
-    ((u8 *)arg0)[0x37] = coords[3];
-
-    coords = *(u8 **)((u8 *)arg0 + 0x30);
-    x = coords[2];
-    if ((s8)x < 0 || (y = coords[3], (s8)y < 0) ||
-        ((s16 *)(lbl_802CA518 + 0x610E))[(s8)x + ((s8)y << 6)] < 0) {
-        camX = unit[0x19E];
-        camY = unit[0x19F];
-    } else {
-        camX = x;
-        camY = y;
-    }
-    fn_8014CBD8(lbl_80330708, (f32)(s8)camX, (f32)(s8)camY);
-}
+void fn_80183184(void *arg0);
 #pragma global_optimizer on
 void fn_801832F8(s32 arg0);
 #include "common.h"

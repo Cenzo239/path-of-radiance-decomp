@@ -520,8 +520,6 @@ s32 fn_80046424(void *arg0, void *arg1, void **arg2, s32 arg3) {
     void **p;
     s32 n;
     s32 i;
-    s32 mid;
-    s32 edge;
     u32 mask;
     u32 flags;
     void *found;
@@ -530,6 +528,8 @@ s32 fn_80046424(void *arg0, void *arg1, void **arg2, s32 arg3) {
     u32 nmask;
     u8 ok;
     s32 count;
+    s32 mid;
+    s32 edge;
 
     if (arg1 == NULL) {
         return arg3;
@@ -714,14 +714,10 @@ down:
         arg2[count] = found;
         n = count + 1;
         nmask = *(u32 *)((u8 *)fn_80049E1C(found) + 0xBC) | 0x200000;
-        mid = ((s8)*(u8 *)((u8 *)found + 5) + (s8)*(u8 *)((u8 *)found + 7)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, (s8)*(u8 *)((u8 *)found + 4) - 1, mid, nmask, 0x10), arg2, n);
-        mid = ((s8)*(u8 *)((u8 *)found + 5) + (s8)*(u8 *)((u8 *)found + 7)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, (s8)*(u8 *)((u8 *)found + 6) + 1, mid, nmask, 0x10), arg2, count);
-        mid = ((s8)*(u8 *)((u8 *)found + 4) + (s8)*(u8 *)((u8 *)found + 6)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, mid, (s8)*(u8 *)((u8 *)found + 5) - 1, nmask, 0x10), arg2, count);
-        mid = ((s8)*(u8 *)((u8 *)found + 4) + (s8)*(u8 *)((u8 *)found + 6)) / 2;
-        count = fn_80046424(arg0, fn_8004721C(arg0, mid, (s8)*(u8 *)((u8 *)found + 7) + 1, nmask, 0x10), arg2, count);
+        count = fn_80046424(arg0, fn_8004721C(arg0, (s8)*(u8 *)((u8 *)found + 4) - 1, ((s8)*(u8 *)((u8 *)found + 5) + (s8)*(u8 *)((u8 *)found + 7)) / 2, nmask, 0x10), arg2, n);
+        count = fn_80046424(arg0, fn_8004721C(arg0, (s8)*(u8 *)((u8 *)found + 6) + 1, ((s8)*(u8 *)((u8 *)found + 5) + (s8)*(u8 *)((u8 *)found + 7)) / 2, nmask, 0x10), arg2, count);
+        count = fn_80046424(arg0, fn_8004721C(arg0, ((s8)*(u8 *)((u8 *)found + 4) + (s8)*(u8 *)((u8 *)found + 6)) / 2, (s8)*(u8 *)((u8 *)found + 5) - 1, nmask, 0x10), arg2, count);
+        count = fn_80046424(arg0, fn_8004721C(arg0, ((s8)*(u8 *)((u8 *)found + 4) + (s8)*(u8 *)((u8 *)found + 6)) / 2, (s8)*(u8 *)((u8 *)found + 7) + 1, nmask, 0x10), arg2, count);
     } else {
         goto done;
     }

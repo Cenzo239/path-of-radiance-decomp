@@ -230,12 +230,15 @@ void fn_8002C9A0(void *arg0, void *arg1) {
     u8 fn_8001F85C(void *, s32, s32, s32, s32);
     void fn_8002F6E8(void*, u8, u8, u8, u8);
 
-    u8 x;
+    s32 nextY;
     u8 y;
-    s32 dx, dy;
-    s32 nextX, nextY;
-    s32 secondX, secondY;
+    s32 dx;
+    s32 dy;
+    s32 nextX;
+    s32 secondX;
+    s32 secondY;
     s32 index;
+    u8 x;
     u8 *self = arg0;
     u8 *unit = arg1;
     u8 *other;

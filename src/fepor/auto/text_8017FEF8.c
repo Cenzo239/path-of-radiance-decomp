@@ -1,3 +1,4 @@
+// Segment 0x8017fef8-0x80180084 of fepor unit text_8017FEF8 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80163200.c (tools/cut_fepor.py).
 #include "common.h"
 static inline s16 Ui_CursorRowY(s32 height, s32 row, s32 top) { return row * height + top; }
@@ -2088,161 +2089,7 @@ void fn_8017FEF8(void *arg0) {
 #pragma use_lmw_stmw off
 #pragma peephole off
 #pragma cplusplus on
-extern "C" void fn_80180084(void *arg0)
-{
-    void fn_8000C070(void *, s32);
-    void *fn_80016B7C(u32);
-    s8 fn_80036DE0(s32, void *);
-    u8 fn_80036F5C(s32, s8);
-    void fn_8013FDA0(void *);
-    void *fn_8013FF94(void *, s32, s32);
-    void fn_801475FC(void *, s32);
-    u8 fn_80166D8C(void *);
-    void fn_80167190(void *, void *, f32, f32);
-    void fn_801673D0(void *);
-    void fn_8016758C(void *, void *, void *, f32, f32);
-    void fn_80176888(void *, void *, f32, f32);
-    extern char lbl_802789F0[];
-    extern u8 lbl_80330D68[];
-    extern u32 lbl_80367110;
-    extern void *lbl_80367240;
-    extern s32 lbl_80368DC4;
-
-    class Vec2s {
-    public:
-        s16 x;
-        s16 y;
-        Vec2s() {}
-        Vec2s(const Vec2s &o) { *(u32 *)this = *(u32 *)&o; }
-        Vec2s &operator=(const Vec2s &o) { *(u32 *)this = *(u32 *)&o; return *this; }
-    };
-    struct Obj {
-        virtual void v0() = 0;
-        virtual void v1() = 0;
-        virtual void v2() = 0;
-        virtual void v3() = 0;
-        virtual void v4() = 0;
-        virtual void v5() = 0;
-        virtual void v6() = 0;
-        virtual void v7() = 0;
-        virtual void v8() = 0;
-        virtual Vec2s v9() = 0;
-        virtual u8 v10(void *) = 0;
-    };
-
-    register int btn;
-    void *nodeVal;
-    void *unit;
-    void *self;
-    register u8 gate;
-    register int flags;
-    u32 sp10;
-    u32 spC;
-    u32 sp8;
-    f32 fy;
-    f32 fx;
-
-    self = arg0;
-    unit = fn_8013FF94(self, 0x82, 0);
-    {
-        s32 index = *(s16 *)((u8 *)unit + 0x4E);
-        u8 *node = *(u8 **)((u8 *)unit + 0x64);
-        if ((s16)index >= 0) {
-            while ((s16)index > 0) {
-                node = *(u8 **)(node + 4);
-                index--;
-            }
-        } else {
-            while ((s16)index < 0) {
-                node = *(u8 **)node;
-                index++;
-            }
-        }
-        nodeVal = *(void **)(node + 8);
-    }
-    fn_8013FDA0(self);
-
-    {
-        s32 idx = *(s16 *)((u8 *)unit + 0x4E);
-        u8 *base = *(u8 **)((u8 *)unit + 0x64);
-        u8 *walk = base;
-        s32 t = idx;
-        if ((s16)idx >= 0) {
-            while ((s16)t > 0) {
-                walk = *(u8 **)(walk + 4);
-                t--;
-            }
-        } else {
-            while ((s16)t < 0) {
-                walk = *(u8 **)walk;
-                t++;
-            }
-        }
-        if (nodeVal != *(void **)(walk + 8)) {
-            if ((s16)idx >= 0) {
-                while ((s16)idx > 0) {
-                    base = *(u8 **)(base + 4);
-                    idx--;
-                }
-            } else {
-                while ((s16)idx < 0) {
-                    base = *(u8 **)base;
-                    idx++;
-                }
-            }
-            nodeVal = *(void **)(base + 8);
-            if (fn_80166D8C(lbl_80330D68) != 0) {
-                *(Vec2s *)&sp10 = ((Obj *)unit)->v9();
-                fn_80167190(lbl_80330D68, lbl_802789F0 + 0x3E, (f32)*(s16 *)&sp10, (f32)*((s16 *)&sp10 + 1));
-            }
-        }
-    }
-
-    flags = lbl_80367110;
-    gate = 0;
-    if ((flags & 0x10) && !(flags & 0x20)) {
-        gate = 1;
-    }
-    if (!gate) {
-        btn = *(s32 *)((u8 *)lbl_80367240 + 4);
-        btn = btn & (*(s32 *)((u8 *)lbl_80367240 + 8) ^ btn);
-        if ((btn & 0x100) && nodeVal != 0 && fn_80166D8C(lbl_80330D68) == 0) {
-            btn = *(s32 *)((u8 *)unit + 0x48);
-            nodeVal = fn_80016B7C((u32)nodeVal);
-            *(Vec2s *)&spC = ((Obj *)unit)->v9();
-            fx = (f32)*(s16 *)&spC;
-            fy = (f32)*((s16 *)&spC + 1);
-            if (nodeVal == 0 || (*(u8 *)(*(u8 **)((u8 *)nodeVal + 0x190) + 8) != 0 && *(u8 *)(*(u8 **)((u8 *)nodeVal + 0x190) + 8) != 5)) {
-                fn_80176888(lbl_802789F0 + 0x4E, self, fx, fy);
-            } else if (fn_80036F5C(btn, (s8)fn_80036DE0(btn, nodeVal)) == 3) {
-                fn_80176888(lbl_802789F0 + 0x60, self, fx, fy);
-            } else if (((Obj *)unit)->v10(nodeVal) == 0) {
-                fn_80176888(lbl_802789F0 + 0x73, self, fx, fy);
-            } else {
-                fn_8000C070(self, 7);
-                fn_801475FC(lbl_802789F0 + 0x84, 0x64);
-            }
-        } else if ((btn & 0x800) && nodeVal != 0 && fn_80166D8C(lbl_80330D68) == 0) {
-            *(Vec2s *)&sp8 = ((Obj *)unit)->v9();
-            fn_8016758C(lbl_80330D68, self, lbl_802789F0 + 0x3E, (f32)*(s16 *)&sp8, (f32)*((s16 *)&sp8 + 1));
-            *(s32 *)lbl_80330D68 = *(s32 *)lbl_80330D68 | lbl_80368DC4;
-        } else if ((btn & 0xa00) && fn_80166D8C(lbl_80330D68) != 0) {
-            fn_801673D0(lbl_80330D68);
-        } else if ((btn & 0x200) && fn_80166D8C(lbl_80330D68) == 0) {
-            void *sub = fn_8013FF94(self, 0x81, 0);
-            s16 a = *(s16 *)((u8 *)sub + 0xA);
-            u32 p50;
-            *(u32 *)&p50 = *(u32 *)((u8 *)unit + 0x50);
-            a = (s16)(*(s16 *)&p50 + (*(s16 *)((u8 *)unit + 0xA) - a));
-            *(s16 *)((u8 *)sub + 0x52) = a;
-            *(s16 *)((u8 *)sub + 0x54) = *((s16 *)&p50 + 1);
-            *(s16 *)&p50 = a;
-            fn_8000C070(self, 3);
-            fn_801475FC(lbl_802789F0 + 0x94, 0x64);
-        }
-    }
-}
-
+extern "C" void fn_80180084(void *arg0);
 #pragma global_optimizer on
 #pragma optimization_level 4
 #pragma scheduling on
@@ -2254,28 +2101,7 @@ extern "C" void fn_80180084(void *arg0)
 #pragma opt_lifetimes on
 #pragma opt_dead_code on
 #pragma opt_dead_assignments on
-extern "C" void fn_8018054C(void *arg0) {
-    void *fn_8013FF94(void *, s32, s32);
-    void fn_801658DC(void *, void *);
-    void fn_8013FF00(void *, void *);
-    void *fn_8000E0E4(void *);
-    extern u8 lbl_802789F0[];
-
-    void *a = fn_8013FF94(arg0, 0x81, 0);
-    void *b = fn_8013FF94(arg0, 0x82, 0);
-    s32 one = 1;
-    *(u8 *)((u8 *)a + 0x4C) = one;
-    *(u8 *)((u8 *)b + 0x4C) = one;
-    a = fn_8013FF94(arg0, 0x80, 0);
-    fn_801658DC(a, lbl_802789F0 + 0xA4);
-    *(s32 *)((u8 *)a + 0x48) = one;
-    fn_8013FF00(arg0, b);
-    a = fn_8000E0E4(lbl_802789F0 + 0xBA);
-    void *tmp = fn_8013FF94(arg0, -0x1000, 0);
-    if (tmp != NULL) {
-        fn_801658DC(tmp, a);
-    }
-}
+extern "C" void fn_8018054C(void *arg0);
 #pragma opt_dead_assignments reset
 #pragma opt_dead_code reset
 #pragma opt_lifetimes reset

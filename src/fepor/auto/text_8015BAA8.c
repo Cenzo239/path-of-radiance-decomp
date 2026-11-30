@@ -1280,8 +1280,7 @@ void fn_8015E848(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 *arg4, s32 arg5) {
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x3A);
     p60r = (s16 *)&lbl_80367CD0;
     h = (s16)(p60r[3] - p60r[1]);
-    w2 = (s16)(p38[2] - lbl_80367CA8.f0);
-    xb = (s16)(x + w2);
+    xb = (s16)(x + ((s16)(p38[2] - lbl_80367CA8.f0)));
     yb = (s16)(y2 - h);
     if (midW != 0 && h != 0) {
         fn_8000A258();

@@ -442,15 +442,15 @@ s32 fn_8024866C(u16 id, s16 volume, s32 arg2, s32 arg3, s32 key, s32 arg5, u8 pa
     u32 valid;
     s32 result;
     s32 value;
-    s32 flags;
     s32 note;
-    u8 original;
     u8 *row;
     u8 *alt;
     u8 *entry;
     u8 *table;
     u32 low;
     u32 offset;
+    u8 original;
+    s32 flags;
 
     table = (u8 *)fn_802508E0(id);
     if (table != 0) {
@@ -961,17 +961,12 @@ void fn_8024946C(s32 arg0)
 
     u8 *voice;
     u64 timestamp;
-    u64 previousTimestamp;
     u64 flags64;
     u32 delta;
     u32 globalFlags;
-    u32 flags;
     u32 value;
-    u32 end;
     u32 start;
-    u32 packed;
     u32 capacity;
-    u32 position;
     s32 step;
     s32 target;
     s32 result;
@@ -998,8 +993,7 @@ void fn_8024946C(s32 arg0)
     }
 
     timestamp = ((u64)(u32)lbl_803689B8 << 32) | (u32)lbl_803689BC;
-    previousTimestamp = *(u64 *)(voice + 0x2C);
-    delta = (u32)(timestamp - previousTimestamp);
+    delta = (u32)(timestamp - (*(u64 *)(voice + 0x2C)));
     *(u64 *)(voice + 0x2C) = timestamp;
 
     flags64 = *(u64 *)(voice + 0x114);
@@ -1048,10 +1042,8 @@ void fn_8024946C(s32 arg0)
     phaseB = *(u16 *)(voice + 0x172);
     if ((phaseA | phaseB) != 0) {
         u32 parameter = fn_802607F4(voice);
-        s32 angle = (s16)fn_802609A4(voice);
-        s32 shift = 0x2000 - ((0x4000 - angle) >> 1);
 
-        adjustment = lbl_8036C1D8 * (f32)shift;
+        adjustment = lbl_8036C1D8 * (f32)(0x2000 - ((0x4000 - ((s16)fn_802609A4(voice))) >> 1));
         wanted = lbl_8036C1DC *
             ((f32)phaseA * (lbl_8036C1E0 -
             lbl_8036C1E4 * ((f32)parameter * (f32)(0x1000 - phaseB))));
@@ -1076,8 +1068,7 @@ void fn_8024946C(s32 arg0)
 
     globalFlags = (u32)lbl_803689A4;
     if ((globalFlags & 1) == 0) {
-        flags = *(u32 *)(voice + 0x114);
-        if ((flags & 0x2000) != 0 || (*(u32 *)(voice + 0x220) & 6) != 0) {
+        if (((*(u32 *)(voice + 0x114)) & 0x2000) != 0 || (*(u32 *)(voice + 0x220) & 6) != 0) {
             *(u64 *)(voice + 0x114) &= ~((u64)0x2000 << 32);
 
             result = (s32)((u16)fn_802606D4(voice)) - 0x2000;
@@ -1143,11 +1134,9 @@ void fn_8024946C(s32 arg0)
         if ((u16)value > 0x1FFF) {
             value = fn_80260A34(voice);
             start = *(u32 *)(voice + 0x1E0);
-            end = *(u32 *)(voice + 0x1E4);
-            position = (u32)((lbl_8036C1E0 -
+            fn_80261C98(start + ((u32)((lbl_8036C1E0 -
                        lbl_8036C1EC * (f32)(u16)value) *
-                       (f32)(end - start));
-            fn_80261C98(start + position, &resultA, &resultB);
+                       (f32)((*(u32 *)(voice + 0x1E4)) - start))), &resultA, &resultB);
             fn_80261D90(arg0, 1, resultA, resultB);
         } else {
             fn_80261D90(arg0, 0, 0, 0);
@@ -1161,9 +1150,8 @@ void fn_8024946C(s32 arg0)
         if (result < 0) {
             *(u32 *)(voice + 0x110) = 0;
         }
-        packed = (*(u32 *)(voice + 0x110) >> 15) |
-                 ((u32)voice[0x10C] << 24);
-        fn_8026171C(arg0, packed);
+        fn_8026171C(arg0, (*(u32 *)(voice + 0x110) >> 15) |
+                 ((u32)voice[0x10C] << 24));
     }
 
     fn_80249C1C(voice, 1, (5 - (u8)fn_802616EC()) << 8);

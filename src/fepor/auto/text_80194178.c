@@ -916,7 +916,7 @@ void fn_801940C0(void *arg0);
 void fn_80194174(void);
 #pragma cplusplus on
 #pragma scheduling off
-void fn_80194178(void *arg0) {
+extern "C" void fn_80194178(void *arg0) {
     void fn_8000C070(void *, s32);
     void fn_8000CAA0(void *, void *, void *);
     void *fn_8001CB64(void *);

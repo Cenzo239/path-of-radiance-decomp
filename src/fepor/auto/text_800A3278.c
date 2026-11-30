@@ -1,3 +1,4 @@
+// Segment 0x800a3278-0x800a3314 of fepor unit text_800A3278 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_800A0348.c (tools/cut_fepor.py).
 /* Functions from 0x8009F85C to 0x800A399C, found by decomp-toolkit. */
 #include "common.h"
@@ -521,45 +522,8 @@ s32 fn_800A3278(void *a, void *b, void *arg) {
     return 0;
 }
 #pragma global_optimizer on
-void fn_800A3314(s32 arg0,s32 arg1,void *item) {
-void sprintf(void *,void *,...);
-void fn_8000A258(void);
-void fn_80009C0C(f32);
-void fn_8000A174(s32,s32);
-void fn_8000A248(void);
-void fn_80007898(s32);
-void fn_80007858(f32,f32);
-void fn_80007124(void *);
-void fn_8000727C(f32);
-void fn_80007884(void);
-u8 fn_800BDB9C(void *,s32);
-extern u8 lbl_80330708[],lbl_8026D8D8[];
-extern u8 lbl_80367558;
-extern f32 lbl_80369A04,lbl_803699E8;
-u8 buf[32];
-s32 index=(((s8)lbl_80367558)<<4)+*(u8 *)((u8 *)item+0x3a)-1;
-u8 *base=lbl_80330708+0xb4;
-s32 offset=index*4;
-if(*(u32 *)(base+offset)) {
-fn_8000A258();
-fn_80009C0C(lbl_80369A04);
-fn_8000A174(0,19);
-fn_8000A248();
-sprintf(buf,lbl_8026D8D8+0x6c7,*(u32 *)(base+offset));
-fn_80007898(5);
-fn_80007858((f32)*(s16 *)((u8 *)item+0x30),(f32)*(s16 *)((u8 *)item+0x32));
-fn_80007124(buf);
-fn_8000727C(lbl_803699E8);
-fn_80007884();
-if(fn_800BDB9C(base,index)) {
-fn_80007898(5);
-fn_80007858((f32)(*(s16 *)((u8 *)item+0x30)-16),(f32)*(s16 *)((u8 *)item+0x32));
-fn_80007124(lbl_8026D8D8+0x756);
-fn_8000727C(lbl_803699E8);
-fn_80007884();
-}
-}
-}
+void fn_800A3314(s32 arg0,s32 arg1,void *item);
+
 
 char *fn_800A3490(void);
 

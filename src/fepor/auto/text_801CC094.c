@@ -1219,10 +1219,9 @@ extern "C" void fn_801CC094(void *arg0) {
         done = 0;
         dir = -1;
         while (done == 0) {
-            s8 ch = (s8)*fn_801CD480(*(void **)((u8 *)self + 0x3C),
+            switch ((s8)*fn_801CD480(*(void **)((u8 *)self + 0x3C),
                                       *(s16 *)((u8 *)self + 0x48),
-                                      *(s16 *)((u8 *)self + 0x4A));
-            switch (ch) {
+                                      *(s16 *)((u8 *)self + 0x4A))) {
             case 0xA:
                 if (pressed == held) {
                     s32 w = self->v13();
@@ -1256,10 +1255,9 @@ extern "C" void fn_801CC094(void *arg0) {
         done = 0;
         dir = 1;
         while (done == 0) {
-            s8 ch = (s8)*fn_801CD480(*(void **)((u8 *)self + 0x3C),
+            switch ((s8)*fn_801CD480(*(void **)((u8 *)self + 0x3C),
                                       *(s16 *)((u8 *)self + 0x48),
-                                      *(s16 *)((u8 *)self + 0x4A));
-            switch (ch) {
+                                      *(s16 *)((u8 *)self + 0x4A))) {
             case 0xA:
                 if (pressed == held) {
                     *(s16 *)((u8 *)self + 0x48) = (s16)(-dir);
@@ -1283,14 +1281,11 @@ extern "C" void fn_801CC094(void *arg0) {
         if (y == 0) {
             if (held == pressed) {
                 s16 h;
-                s16 view;
                 *(s16 *)((u8 *)self + 0x4A) = (s16)self->v14() - 1;
                 h = (s16)self->v14();
-                view = (s16)self->v12();
-                if (view < h) {
+                if (((s16)self->v12()) < h) {
                     h = (s16)self->v14();
-                    view = (s16)self->v12();
-                    *(s16 *)((u8 *)self + 0x46) = (s16)(h - view);
+                    *(s16 *)((u8 *)self + 0x46) = (s16)(h - ((s16)self->v12()));
                 } else {
                     *(s16 *)((u8 *)self + 0x46) = 0;
                 }
@@ -1315,10 +1310,8 @@ extern "C" void fn_801CC094(void *arg0) {
             }
         } else {
             *(s16 *)((u8 *)self + 0x4A) = (s16)(y + 1);
-            h = (s16)self->v14();
-            if (*(s16 *)((u8 *)self + 0x4A) < h - 1) {
-                s16 view = (s16)self->v12();
-                if (*(s16 *)((u8 *)self + 0x4A) - *(s16 *)((u8 *)self + 0x46) == view - 1) {
+            if (*(s16 *)((u8 *)self + 0x4A) < ((s16)self->v14()) - 1) {
+                if (*(s16 *)((u8 *)self + 0x4A) - *(s16 *)((u8 *)self + 0x46) == ((s16)self->v12()) - 1) {
                     *(s16 *)((u8 *)self + 0x46) = (s16)(*(s16 *)((u8 *)self + 0x46) + 1);
                     *(f32 *)((u8 *)self + 0x58) = (f32)(s16)self->v10();
                 }
@@ -1329,10 +1322,9 @@ extern "C" void fn_801CC094(void *arg0) {
     done = 0;
     dir = -1;
     while (done == 0) {
-        s8 ch = (s8)*fn_801CD480(*(void **)((u8 *)self + 0x3C),
+        switch ((s8)*fn_801CD480(*(void **)((u8 *)self + 0x3C),
                                   *(s16 *)((u8 *)self + 0x48),
-                                  *(s16 *)((u8 *)self + 0x4A));
-        switch (ch) {
+                                  *(s16 *)((u8 *)self + 0x4A))) {
         case 0xA:
             dir *= -1;
             break;

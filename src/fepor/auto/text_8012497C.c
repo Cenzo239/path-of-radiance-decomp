@@ -631,8 +631,6 @@ void fn_80125130(void *arg0) {
     void *obj;
     void *tmp;
     s32 i;
-    s32 off;
-    s32 idx;
     f32 f0;
     f32 f1;
     u8 t;
@@ -705,16 +703,9 @@ void fn_80125130(void *arg0) {
     DCFlushRange(M2C_FIELD(arr, void **, 0), bytes);
     DCFlushRange(M2C_FIELD(arr, void **, 4), (M2C_FIELD(arr, s32 *, 0x18) + 1) * 4);
 
-    off = 0;
-    M2C_FIELD(arr, s32 *, 0x14) = off;
-    i = off;
-    idx = off;
-    while (i < M2C_FIELD(arr, s32 *, 0x18)) {
-        *(void **)((u8 *)M2C_FIELD(arr, void **, 4) + idx) =
-            (u8 *)M2C_FIELD(arr, void **, 0) + off;
-        i += 1;
-        off += 0x20;
-        idx += 4;
+    M2C_FIELD(arr, s32 *, 0x14) = 0;
+    for (i = 0; i < M2C_FIELD(arr, s32 *, 0x18); i++) {
+        ((void **)M2C_FIELD(arr, void **, 4))[i] = (u8 *)M2C_FIELD(arr, void **, 0) + i * 0x20;
     }
     *(s32 *)((u8 *)M2C_FIELD(arr, void **, 4) + (M2C_FIELD(arr, s32 *, 0x18) << 2)) = 0;
     M2C_FIELD(arr, void **, 8) = M2C_FIELD(arr, void **, 4);

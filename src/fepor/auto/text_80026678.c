@@ -696,10 +696,7 @@ extern u8 lbl_802EF438[];
 #include "common.h"
 #include "unit.h"
 
-s32 func_80025338(struct Unit* unit)
-{
-    return 0;
-}
+s32 func_80025338(struct Unit* unit);
 #include "global.h"
 #include "ef.h"
 

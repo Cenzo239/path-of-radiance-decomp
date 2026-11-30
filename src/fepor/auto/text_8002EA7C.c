@@ -469,8 +469,7 @@ extern "C" void *fn_8002EB54(void *arg0, u32 arg1) {
     *(f32 *)((u8 *)obj + 0x38) = fy;
     ((u8 *)obj)[0x3E] = (u8)(s32)*(f32 *)((u8 *)obj + 0x34);
     ((u8 *)obj)[0x3F] = (u8)(s32)*(f32 *)((u8 *)obj + 0x38);
-    temp0 = ((u8 *)obj)[0x3E];
-    if ((s8)((u8 *)obj)[0x3C] != (s8)temp0 || (s8)((u8 *)obj)[0x3D] != (s8)((u8 *)obj)[0x3F]) {
+    if ((s8)((u8 *)obj)[0x3C] != (s8)(temp0 = ((u8 *)obj)[0x3E]) || (s8)((u8 *)obj)[0x3D] != (s8)((u8 *)obj)[0x3F]) {
         found = map_find_xy(base, (s8)temp0, (s8)((u8 *)obj)[0x3F]);
         *(void **)((u8 *)obj + 0x40) = found;
         if (found != (void *)0) {

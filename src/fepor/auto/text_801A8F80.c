@@ -129,8 +129,7 @@ void fn_801A8F80(void *arg0, void *arg1) {
         }
     }
 
-    flag = *(u8 *)((u8 *)self + 0x2C8);
-    if ((s8)flag <= 0) {
+    if ((s8)(flag = *(u8 *)((u8 *)self + 0x2C8)) <= 0) {
         base = &lbl_80367218;
     } else {
         base = (u8 *)self + 0x284;

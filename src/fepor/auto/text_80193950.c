@@ -849,6 +849,7 @@ extern "C" void *fn_80193950(void *arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern u8 lbl_80292208[];
     extern u8 lbl_80293BB8[];
     extern u8 lbl_80293B74[];
+    extern f32 lbl_8036AE20;
     struct Obj {
         virtual void m08() = 0;
         virtual void m0C() = 0;
@@ -886,9 +887,9 @@ extern "C" void *fn_80193950(void *arg0, s16 arg1, s16 arg2, s16 arg3) {
     *(u8 *)((u8 *)self + 0x21) = 0xFF;
     *(s16 *)((u8 *)self + 0x22) = arg3;
     *(s16 *)((u8 *)self + 0x24) = z;
-    *(f32 *)((u8 *)self + 0x28) = (1.0f);
-    *(f32 *)((u8 *)self + 0x2C) = (1.0f);
-    *(f32 *)((u8 *)self + 0x30) = (1.0f);
+    *(f32 *)((u8 *)self + 0x28) = lbl_8036AE20;
+    *(f32 *)((u8 *)self + 0x2C) = lbl_8036AE20;
+    *(f32 *)((u8 *)self + 0x30) = lbl_8036AE20;
     *(s32 *)((u8 *)self + 0x34) = z;
     *(s32 *)((u8 *)self + 0x38) = z;
     *(void **)self = lbl_80292208;

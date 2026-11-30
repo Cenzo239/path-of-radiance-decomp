@@ -1,3 +1,4 @@
+// Segment 0x8002c47c-0x8002c530 of fepor unit text_8002C47C (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_8002887C.c (tools/cut_fepor.py).
 /* Functions from 0x8002887C to 0x80033080, found by decomp-toolkit. */
 #include "common.h"
@@ -258,7 +259,7 @@ extern "C" void fn_8002C47C(void *arg0, s32 arg1) {
 #pragma opt_lifetimes on
 #pragma dont_inline off
 #pragma use_lmw_stmw on
-struct Unit_8002C530;
+extern struct Unit_8002C530;
 struct Visitor_8002C530 { virtual void Visit(Unit_8002C530 *u); };
 struct Map_8002C530 {
     s32 w, h;
@@ -273,18 +274,7 @@ static inline Unit_8002C530 *GetUnit_8002C530(u8 id) {
 }
 
 /* Pass every unit standing on a map cell with distance >= range to the visitor. */
-extern "C" void fn_8002C530(Visitor_8002C530 *v, s32 r) {
-    s8 range = r;
-    extern u8 lbl_802CA518[];
-    Map_8002C530 *m = (Map_8002C530 *)lbl_802CA518;
-    s8 y, x;
-    for (y = 0; y < m->h; y++)
-        for (x = 0; x < m->w; x++)
-            if (m->dist[y * 64 + x] >= range) {
-                u8 id = m->cells[y * 64 + x];
-                if (id) v->Visit(GetUnit_8002C530(id));
-            }
-}
+extern "C" void fn_8002C530(Visitor_8002C530 *v, s32 r);
 #pragma use_lmw_stmw reset
 #pragma dont_inline reset
 #pragma opt_lifetimes reset
@@ -298,69 +288,12 @@ extern "C" void fn_8002C530(Visitor_8002C530 *v, s32 r) {
 #pragma global_optimizer reset
 #pragma cplusplus reset
 #pragma optimization_level reset
-extern "C" void fn_8002C618(void *arg0, s8 arg1, s8 arg2) {
-    extern s32 lbl_802CA518[];
-    struct Visitor {
-        virtual void v0(s8, s8) = 0;
-        virtual void visit(s8, s8) = 0;
-    };
-    s8 x = arg1;
-    s8 y = arg2;
+extern "C" void fn_8002C618(void *arg0, s8 arg1, s8 arg2);
 
-    if (y - 1 >= 0) {
-        ((Visitor *)arg0)->visit(x, y - 1);
-    }
-    if (x + 1 < lbl_802CA518[0]) {
-        ((Visitor *)arg0)->visit(x + 1, y);
-    }
-    if (y + 1 < lbl_802CA518[1]) {
-        ((Visitor *)arg0)->visit(x, y + 1);
-    }
-    if (x - 1 >= 0) {
-        ((Visitor *)arg0)->visit(x - 1, y);
-    }
-}
 
-extern "C" void fn_8002C6F4(void *obj,s32 arg1,s32 arg2) {
-extern u8 lbl_802CA518[],lbl_802B14E4[];
+extern "C" void fn_8002C6F4(void *obj,s32 arg1,s32 arg2);
 #pragma cplusplus on
-struct Visitor { virtual void apply(void *)=0; };
-s32 x=(s8)arg1;
-s32 y=(s8)arg2;
-u16 *flags;
-s32 yOff=y<<6;
-u16 f;
-void *unit;
-u8 id;
-flags=(u16 *)(lbl_802CA518+0x408E)+(x+yOff);
-f=*flags;
-
-if ((f&8)!=0) {
-id=lbl_802CA518[x+((s8)(y-1)<<6)+0xd];
-if(id) unit=lbl_802B14E4+(id-1)*0x280; else unit=0;
-if(unit) ((Visitor *)obj)->apply(unit);
-}
-
-if ((*flags&2)!=0) {
-id=lbl_802CA518[(s8)(x+1)+yOff+0xd];
-if(id) unit=lbl_802B14E4+(id-1)*0x280; else unit=0;
-if(unit) ((Visitor *)obj)->apply(unit);
-}
-
-if ((*flags&4)!=0) {
-id=lbl_802CA518[x+((s8)(y+1)<<6)+0xd];
-if(id) unit=lbl_802B14E4+(id-1)*0x280; else unit=0;
-if(unit) ((Visitor *)obj)->apply(unit);
-}
-
-if ((*flags&1)!=0) {
-id=lbl_802CA518[(s8)(x-1)+yOff+0xd];
-if(id) unit=lbl_802B14E4+(id-1)*0x280; else unit=0;
-if(unit) ((Visitor *)obj)->apply(unit);
-}
 #pragma cplusplus reset
-}
-
 #pragma use_lmw_stmw reset
 #pragma cplusplus reset
 

@@ -1,6 +1,8 @@
 // Segment 0x8004eb14-0x8004fa88 of fepor unit text_8003FCF0 (tools/carve.py).
 /* Functions from 0x800330F8 to 0x80055C70, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_80368FCC;
+extern const f32 lbl_80368FFC;
 extern f64 lbl_80368F90;
 static inline void Map_WriteColorVertex(f32 x, f32 y, f32 z, const u8 *color) {
 u8 r=color[0],g=color[1],b=color[2],a=color[3];
@@ -893,7 +895,7 @@ void fn_8004EB14(void *arg0, u32 arg1) {
                 sub2 = (u8 *)arg0 + 0x1C;
                 tmp = fn_80060664(sub2);
                 if (tmp != NULL && M2C_FIELD(tmp, s32 *, 0x10) == 0) {
-                    fn_8005FEE8(sub2, (-1.0f));
+                    fn_8005FEE8(sub2, (lbl_80368FFC));
                 }
             }
             M2C_FIELD(arg0, u8 *, 3) &= (u8)~0x10;
@@ -905,9 +907,9 @@ void fn_8004EB14(void *arg0, u32 arg1) {
             bits = (bits | 0x61100000) | 0x8000;
             M2C_FIELD(sub, u32 *, 0) = bits;
         }
-        M2C_FIELD(arg0, f32 *, 0x10) = (0.0f);
-        M2C_FIELD(arg0, f32 *, 0x14) = (0.0f);
-        M2C_FIELD((short)arg0, f32 *, 0x18) = (0.0f);
+        M2C_FIELD(arg0, f32 *, 0x10) = (lbl_80368FCC);
+        M2C_FIELD(arg0, f32 *, 0x14) = (lbl_80368FCC);
+        M2C_FIELD((short)arg0, f32 *, 0x18) = (lbl_80368FCC);
         M2C_FIELD(arg0, s16 *, 0x15E) = 0x3C;
         M2C_FIELD(arg0, s16 *, 0x160) = 0x3C;
         M2C_FIELD(arg0, s16 *, 0x162) = 0x3C;

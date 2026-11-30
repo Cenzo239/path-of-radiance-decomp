@@ -1,6 +1,14 @@
 // Segment 0x800067bc-0x80006ac0 of fepor unit text_80006798 (tools/carve.py).
 /* Functions from 0x80006264 to 0x80011968, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_80368B68;
+extern const f32 lbl_80368B6C;
+extern const f32 lbl_80368B70;
+extern const f32 lbl_80368B74;
+extern const f32 lbl_80368B78;
+extern const f32 lbl_80368B7C;
+extern const f32 lbl_80368B80;
+extern const f32 lbl_80368B84;
 #include "process.h"
 
 typedef struct {
@@ -48,7 +56,7 @@ f32 fn_800067BC(s32 mode, f32 start, f32 end, f32 time, f32 duration)
     f32 f3;
     f32 f4;
 
-    if (duration == (0.0f)) {
+    if (duration == (lbl_80368B68)) {
         return end;
     }
 
@@ -91,8 +99,8 @@ f32 fn_800067BC(s32 mode, f32 start, f32 end, f32 time, f32 duration)
 
     case 7:
         f0 = time / duration;
-        f0 = (3.1415927f) * f0;
-        f1 = (4.0f) * f0;
+        f0 = (lbl_80368B70) * f0;
+        f1 = (lbl_80368B6C) * f0;
 
         f2 = (f32)cos(f1);
 
@@ -109,9 +117,9 @@ f32 fn_800067BC(s32 mode, f32 start, f32 end, f32 time, f32 duration)
     case 8:
         f1 = time * time;
         f1 = f1 / duration;
-        f1 = (3.1415927f) * f1;
-        f1 = (4.0f) * f1;
-        f1 = f1 / (15.0f);
+        f1 = (lbl_80368B70) * f1;
+        f1 = (lbl_80368B6C) * f1;
+        f1 = f1 / (lbl_80368B74);
 
         f2 = (f32)cos(f1);
 
@@ -167,9 +175,9 @@ f32 fn_800067BC(s32 mode, f32 start, f32 end, f32 time, f32 duration)
     case 9:
         f1 = time * time;
         f1 = f1 / duration;
-        f1 = (3.1415927f) * f1;
-        f1 = (4.0f) * f1;
-        f1 = f1 / (40.0f);
+        f1 = (lbl_80368B70) * f1;
+        f1 = (lbl_80368B6C) * f1;
+        f1 = f1 / (lbl_80368B78);
 
         f2 = (f32)cos(f1);
 
@@ -179,27 +187,27 @@ f32 fn_800067BC(s32 mode, f32 start, f32 end, f32 time, f32 duration)
         f2 = f3 * f2;
         f1 = f2 / f1;
 
-        if (f1 < (0.0f)) {
+        if (f1 < (lbl_80368B68)) {
             f1 = -f1;
         }
         f0 = end - start;
         return end - f1 * f0;
 
     case 10:
-        f0 = (3.1415927f) * time;
+        f0 = (lbl_80368B70) * time;
         f1 = f0 / duration;
 
         f3 = (f32)cos(f1);
 
-        f1 = (1.0f) - f3;
+        f1 = (lbl_80368B7C) - f3;
         f2 = end - start;
-        f0 = (0.5f);
+        f0 = (lbl_80368B80);
         f1 = f2 * f1;
 
         return start + f1 * f0;
 
     case 11:
-        f0 = (1.5707964f) * time;
+        f0 = (lbl_80368B84) * time;
         f1 = f0 / duration;
 
         f1 = (f32)sin(f1);
@@ -208,18 +216,18 @@ f32 fn_800067BC(s32 mode, f32 start, f32 end, f32 time, f32 duration)
         return start + f0 * f1;
 
     case 12:
-        f0 = (1.5707964f) * time;
+        f0 = (lbl_80368B84) * time;
         f1 = f0 / duration;
 
         f2 = (f32)cos(f1);
 
-        f0 = (1.0f) - f2;
+        f0 = (lbl_80368B7C) - f2;
         f1 = end - start;
 
         return start + f1 * f0;
     }
 
-    return (0.0f);
+    return (lbl_80368B68);
 }
 
 #pragma optimization_level 3

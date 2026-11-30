@@ -1,6 +1,9 @@
 // Segment 0x80129ca8-0x80129f68 of fepor unit text_80127E94 (tools/carve.py).
 /* Functions from 0x80127E94 to 0x8012C368, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_8036A420;
+extern const f32 lbl_8036A42C;
+extern const f32 lbl_8036A430;
 typedef struct AiItemEntry { char *name; u32 key; u8 (*fn)(void *, s32); } AiItemEntry;
 static inline AiItemEntry *Ai_FindItemEntry(void *unit, u32 key) {
 extern AiItemEntry lbl_802909F8[];
@@ -232,9 +235,9 @@ void fn_80129CA8(s32 arg0, s32 arg1, u8 arg2, s32 arg3, s32 arg4, u32 arg5) {
         node = fn_8000CAF0(lbl_80290AE0, 3);
     }
     *(void **)((u8 *)node + 0x30) = fn_800C45B8(-0xAC, lbl_80275740 + 0x164, 0);
-    f42c = (0.05f);
-    f420 = (0.0f);
-    f430 = (5.0f);
+    f42c = (lbl_8036A42C);
+    f420 = (lbl_8036A420);
+    f430 = (lbl_8036A430);
     *(void **)*(void **)((u8 *)node + 0x30) = obj;
     *(s32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x34) = a4;
     *(f32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x10) = (f32)(s8)*(u8 *)obj;

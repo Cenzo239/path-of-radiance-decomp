@@ -1142,8 +1142,7 @@ void fn_80195178(void *arg0) {
         (f32)(*(u8 *)((u8 *)self + 8) - 1),
         *(f32 *)((u8 *)self + 0xC));
     if ((f32)*(s16 *)((u8 *)self + 0xA) > frac) {
-        k = (s32)frac;
-        if ((0.0f) == frac - (f32)k) {
+        if ((0.0f) == frac - (f32)(k = (s32)frac)) {
             *(s16 *)((u8 *)self + 0xA) = (s16)k;
         } else {
             *(s16 *)((u8 *)self + 0xA) = (s16)(k + 1);

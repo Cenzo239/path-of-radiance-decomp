@@ -1,3 +1,4 @@
+// Segment 0x802576dc-0x80257820 of fepor unit text_802576DC (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80256000.c (tools/cut_fepor.py).
 /* Functions from 0x8022CD68 to 0x80267A7C, found by decomp-toolkit. */
 #include "common.h"
@@ -152,10 +153,10 @@ extern u16 __OSCurrHeap;
 extern char lbl_80282AE8[];
 extern u8 lbl_80368978;
 extern u8 lbl_803689B0;
-extern u8 lbl_8034C110[]; char lbl_80282B20[];
+extern u8 lbl_8034C110[]; extern char lbl_80282B20[];
 extern u8 lbl_8034C110[];
 extern f64 lbl_8036C368;
-extern u16 Ecb_8033E188[192];u16 *D_80256B30;
+extern u16 Ecb_8033E188[192];extern u16 *D_80256B30;
 extern s32 initialized;
 extern f32 lbl_8036C374;
 extern s32 lbl_80368A28;
@@ -289,14 +290,8 @@ typedef struct VidList {
 
 extern u32 lbl_80368A48;
 
-static u32 GetNewVid(void) {
-    u32 vid;
+ u32 GetNewVid(void);
 
-    do {
-        vid = lbl_80368A48++;
-    } while (vid == 0xFFFFFFFF);
-    return vid;
-}
 
 typedef struct GroupData {
     u8 pad0[4];
@@ -690,52 +685,14 @@ void fn_802576DC(void) {
     }
 }
 
-s32 fn_80257820(u16 arg0) {
-    extern f32 lbl_8036C268;
-    return (s32) (lbl_8036C268 * (f32) arg0);
-}
+s32 fn_80257820(u16 arg0);
 
-s32 fn_8025785C(u8 arg0, s32 arg1)
-{
-    extern f32 lbl_8036C278;
-    extern f32 lbl_8029F5F8[];
-    extern f32 lbl_8029F7F8[];
-    f32 scale;
-    f32 factor;
-    f32 tval;
-    f32 frac;
-    u32 pitch;
-    u32 hi;
 
-    pitch = (u32)arg1;
-    if ((u32)(arg1 + 0x10000) == 0xFFFFU) {
-        pitch = 0x40005622;
-    }
-    hi = pitch >> 24;
-    factor = lbl_8036C278;
-    if (arg0 != hi) {
-        frac = (f32)(pitch & 0xFFFFFF);
-        if (hi < arg0) {
-            tval = lbl_8029F5F8[arg0 - hi];
-        } else {
-            tval = lbl_8029F7F8[hi - arg0];
-        }
-        scale = frac * tval;
-    } else {
-        scale = (f32)(pitch & 0xFFFFFF);
-    }
-    return __cvt_fp2unsigned((factor * scale) / (f32)(*(u32 *)lbl_8034C110));
-}
+s32 fn_8025785C(u8 arg0, s32 arg1);
 
-u32 fn_80257940(s32 arg0) {
-    f64 pow(f64, f64);
-    s32 __cvt_fp2unsigned(f32);
-    extern f64 lbl_8036C280;
-    extern const f32 lbl_8036C288;
-    extern const f32 lbl_8036C28C;
 
-    return (u32)__cvt_fp2unsigned(lbl_8036C28C * (f32)pow(lbl_8036C280, lbl_8036C288 * (f32)arg0));
-}
+u32 fn_80257940(s32 arg0);
+
 
 /* Set volume and per-step delta for the voice's current ADSR phase; return 1 when finished. */
 s32 fn_80257998(u8 *env);

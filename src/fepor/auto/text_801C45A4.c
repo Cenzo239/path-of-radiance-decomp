@@ -1366,8 +1366,6 @@ void fn_801C5B80(void *arg0) {
     void *cam;
     u32 off;
     s32 three;
-    u32 idx;
-    s32 z;
     u8 *tbl;
     void *ctrl;
 
@@ -1446,17 +1444,9 @@ void fn_801C5B80(void *arg0) {
     *(void **)((u8 *)ctrl + 0x4) = fn_800C42AC((*(s32 *)((u8 *)ctrl + 0x18) + 1) << 2);
     DCFlushRange(*(void **)((u8 *)ctrl + 0x0), tmp);
     DCFlushRange(*(void **)((u8 *)ctrl + 0x4), (u32)((*(s32 *)((u8 *)ctrl + 0x18) + 1) << 2));
-    z = 0;
-    *(s32 *)((u8 *)ctrl + 0x14) = z;
-    i = z;
-    off = z;
-    idx = z;
-    while (i < *(s32 *)((u8 *)ctrl + 0x18)) {
-        *(void **)((u8 *)*(void **)((u8 *)ctrl + 0x4) + idx) =
-            (u8 *)*(void **)((u8 *)ctrl + 0x0) + off;
-        off += 0xA8;
-        ++i;
-        idx += 4;
+    *(s32 *)((u8 *)ctrl + 0x14) = 0;
+    for (i = 0; i < *(s32 *)((u8 *)ctrl + 0x18); i++) {
+        (*(void ***)((u8 *)ctrl + 0x4))[i] = (u8 *)*(void **)((u8 *)ctrl + 0x0) + i * 0xA8;
     }
     {
         unsigned n = *(s32 *)((u8 *)ctrl + 0x18);

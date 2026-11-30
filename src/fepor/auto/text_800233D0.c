@@ -589,7 +589,7 @@ extern "C" f32 fn_80023EE0(void *arg0) {
 #pragma cplusplus on
 #pragma push
 #pragma optimization_level 3
-void fn_80023FF4(u8 *self) {
+extern "C" void fn_80023FF4(u8 *self) {
 void *fn_8000B908(u8);
 void fn_8000C60C(void *);
 u8 *fn_8000CAF0(void *,void *);
@@ -645,8 +645,7 @@ Item *item;
 s32 i;
 for(i=0;i<(s8)self[0x60];i++) fn_8000C60C(fn_8000B908(self[0x40+i]));
 controller=*(Controller **)(self+0x3c);
-self[0x60]=0;
-total=0;
+self[0x60]=total=0;
 *(s8 *)(self+0x62)=-1;
 index=total;
 while(1) {
@@ -3471,10 +3470,7 @@ extern u8 lbl_802EF438[];
 #include "common.h"
 #include "unit.h"
 
-s32 func_80025338(struct Unit* unit)
-{
-    return 0;
-}
+s32 func_80025338(struct Unit* unit);
 #include "global.h"
 #include "ef.h"
 

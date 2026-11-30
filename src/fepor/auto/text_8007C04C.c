@@ -1042,7 +1042,7 @@ void fn_8007C318(s32 unused, u32 arg1);
 
 void fn_8007C34C(void);
 #pragma global_optimizer off
-static void *fn_8007C378_Pick(s8 *name) {
+static inline void *fn_8007C378_Pick(s8 *name) {
     void *fn_8000D354(s8 *);
     extern u8 lbl_8026C640[];
     void *result = fn_8000D354(name);

@@ -1,3 +1,4 @@
+// Segment 0x800dde28-0x800de4f0 of fepor unit text_800DDE28 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_800C40F4.c (tools/cut_fepor.py).
 /* Functions from 0x800C40F4 to 0x801035C8, found by decomp-toolkit. */
 #include "common.h"
@@ -1915,298 +1916,9 @@ loop_check:
     return self;
 }
 #pragma pop
-void *fn_800DE4F0(u8 *self, void *arg1, String *arg2, String *arg3)
-{
-    void *fn_800C9ABC(void *, char *, void *);
-    void *fn_800C9A60(void *, s32);
-    void *fn_800DFAE0(void *, void *, String *, String *, String *);
-    void fn_800DEF4C(void *, void *, void *);
-    void fn_800D6878(void *, void *, void *);
-    void fn_800CB90C(String *, String *, char *);
-    void fn_800C9758(String *, String *, s32, s32);
-    char *fn_800C93EC(String *);
-    u16 fn_8005C144(char *);
-    void *fn_8005C82C(char *, s32);
-    void *fn_80065EE8(char *);
-    void *fn_8006CE14(char *);
-    void *fn_8006D948(char *);
-
-    extern char lbl_80271860[];
-    extern void *lbl_8028DFA8[];
-
-    String str68;
-    String str5C;
-    String str50;
-    String str44;
-    String str38;
-    String str2C;
-    String str20;
-
-    u32 scratch1C;
-    u32 scratch18;
-    u32 scratch14;
-    u32 scratch10;
-    u32 scratchC;
-    u32 scratch8;
-
-    String *name;
-
-    name = arg3;
-
-    fn_800C9ABC(
-        &str5C,
-        lbl_80271860 + 0x40,
-        &scratch1C
-    );
-
-    fn_800C9ABC(
-        &str50,
-        lbl_80271860,
-        &scratch18
-    );
-
-    fn_800DFAE0(
-        self,
-        arg1,
-        &str5C,
-        arg2,
-        &str50
-    );
-
-    fn_800C9A60(&str50, -1);
-    fn_800C9A60(&str5C, -1);
-
-    *(void **)(self + 0x40) = lbl_8028DFA8;
-
-    fn_800DEF4C(
-        self + 0x58,
-        &scratch10,
-        &scratch14
-    );
-
-    fn_800D6878(
-        self + 0x68,
-        &scratch8,
-        &scratchC
-    );
-
-    str68.cap = 0;
-    str68.size = 0;
-    str68.data = 0;
-    str68.cap = 0;
-
-    *(s32 *)(self + 0x28) = -0x30;
-    self[0x3C] = 0;
-
-    fn_800CB90C(
-        &str44,
-        name,
-        lbl_80271860 + 0x1E
-    );
-
-    fn_800C9758(
-        &str68,
-        &str44,
-        0,
-        -1
-    );
-
-    fn_800C9A60(&str44, -1);
-
-    if (fn_8005C144(fn_800C93EC(&str68)) != 0x8000) {
-        *(void **)(self + 0x48) =
-            fn_8005C82C(
-                fn_800C93EC(&str68),
-                8
-            );
-    } else {
-        *(void **)(self + 0x48) = 0;
-    }
-
-    fn_800CB90C(
-        &str38,
-        name,
-        lbl_80271860 + 0x23
-    );
-
-    fn_800C9758(
-        &str68,
-        &str38,
-        0,
-        -1
-    );
-
-    fn_800C9A60(&str38, -1);
-
-    *(void **)(self + 0x4C) =
-        fn_80065EE8(fn_800C93EC(&str68));
-
-    fn_800CB90C(
-        &str2C,
-        name,
-        lbl_80271860 + 0x26
-    );
-
-    fn_800C9758(
-        &str68,
-        &str2C,
-        0,
-        -1
-    );
-
-    fn_800C9A60(&str2C, -1);
-
-    *(void **)(self + 0x50) =
-        fn_8006CE14(fn_800C93EC(&str68));
-
-    fn_800CB90C(
-        &str20,
-        name,
-        lbl_80271860 + 0x2A
-    );
-
-    fn_800C9758(
-        &str68,
-        &str20,
-        0,
-        -1
-    );
-
-    fn_800C9A60(&str20, -1);
-
-    *(void **)(self + 0x54) =
-        fn_8006D948(fn_800C93EC(&str68));
-
-    fn_800C9A60(&str68, -1);
-
-    return self;
-}
-
+void *fn_800DE4F0(u8 *self, void *arg1, String *arg2, String *arg3);
 #pragma global_optimizer off
-fn_800DE73C(arg0, arg1)
-void *arg0;
-void *arg1;
-{
-    void fn_800C428C(void *);
-    void fn_8022CF78(void);
-    s32 fn_80232058(void *, const char *, ...);
-    s32 memcmp(char *, char *, u32);
-    void fn_800CA728(void *, char *, char *, void *, void *);
-    void *fn_800DEF6C(void *, void *, s32, s32, void *);
-    extern char __files[];
-    extern char lbl_80271860[];
-    struct {
-        u8 tag;
-        u8 pad1[7];
-        u8 tag2;
-        u8 pad2[3];
-        u32 sp14;
-        u32 sp18;
-        u32 sp1C;
-        u32 sp20;
-        u32 sp24;
-        u32 sp28;
-        u32 sp2C;
-        u32 sp30;
-        String str;
-        u32 sp40;
-    } st;
-    s32 setFirst;
-    void *key;
-    void *tree;
-    u32 keySize = *(u32 *)arg1;
-    s32 asLeft;
-    char *errFile = __files + 0xA0;
-    u8 *best;
-    u8 *parent;
-    u8 *cur;
-    const u32 *minPtr;
-    s32 cmp;
-    void *node;
-    u8 *result;
-
-    tree = arg0;
-    key = arg1;
-    parent = (u8 *)tree + 4;
-    best = NULL;
-    asLeft = 1;
-    setFirst = 1;
-    cur = *(u8 **)((u8 *)arg0 + 4);
-
-    while (cur) {
-        char *nodeData;
-        nodeData = *(char **)(cur + 0x14);
-        parent = cur;
-        st.sp24 = *(u32 *)(cur + 0xC);
-        st.sp28 = keySize;
-        if ((s32)keySize < 0) {
-            fn_80232058(errFile, lbl_80271860 + 0x46);
-            fn_8022CF78();
-        }
-        st.sp30 = keySize;
-        minPtr = StrMin(&st.sp30, &st.sp28);
-        st.sp2C = *minPtr;
-        minPtr = StrMin(&st.sp2C, &st.sp24);
-        cmp = memcmp(*(char **)((u8 *)key + 8), nodeData, *minPtr);
-        if (cmp == 0) {
-            if (st.sp2C < st.sp24) {
-                cmp = -1;
-            } else if (st.sp2C == st.sp24) {
-                cmp = 0;
-            } else {
-                cmp = 1;
-            }
-        }
-        if (cmp < 0) {
-            cur = *(u8 **)cur;
-            asLeft = 1;
-        } else {
-            best = cur;
-            cur = *(u8 **)(cur + 4);
-            asLeft = 0;
-            setFirst = 0;
-        }
-    }
-
-    if (best) {
-        char *nodeData;
-        st.sp18 = *(u32 *)(best + 0xC);
-        st.sp14 = *(u32 *)key;
-        nodeData = *(char **)((u8 *)key + 8);
-        if ((s32)*(u32 *)(best + 0xC) < 0) {
-            fn_80232058(errFile, lbl_80271860 + 0x46);
-            fn_8022CF78();
-        }
-        st.sp20 = *(u32 *)(best + 0xC);
-        minPtr = StrMin(&st.sp20, &st.sp18);
-        st.sp1C = *minPtr;
-        minPtr = StrMin(&st.sp1C, &st.sp14);
-        cmp = memcmp(*(char **)(best + 0x14), nodeData, *minPtr);
-        if (cmp == 0) {
-            if (st.sp1C < st.sp14) {
-                cmp = -1;
-            } else if (st.sp1C == st.sp14) {
-                cmp = 0;
-            } else {
-                cmp = 1;
-            }
-        }
-        if (!(cmp < 0)) goto found;
-    }
-
-    st.str.cap = *(u32 *)((u8 *)key + 4);
-    st.tag = st.pad1[3];
-    fn_800CA728(&st.str, *(char **)((u8 *)key + 8), *(char **)((u8 *)key + 8) + keySize, &st.tag2, &st.tag);
-    st.sp40 = 0;
-    node = fn_800DEF6C(tree, parent, asLeft, setFirst, &st.str);
-    result = (u8 *)node + 0xC;
-    if (st.str.data) {
-        fn_800C428C(st.str.data);
-    }
-    return (s32)result;
-found:
-    return (s32)(best + 0xC);
-}
+int fn_800DE73C();
 #pragma global_optimizer reset
 void *fn_800DE99C(void *arg0, s16 arg1);
 #pragma peephole off
@@ -2827,96 +2539,96 @@ void fn_800E76D8(void *arg0, s8 arg1);
 extern "C" void fn_800E76E0(void *obj, f32 decay);
 
 
-u32 field_0x4;
-u32 field_0xC;
-s32 field_0x10;
-s32 field_0x14;
-s32 field_0x18;
-s32 field_0x1C;
-s32 field_0x20;
-s32 field_0x24;
-u32 field_0x28;
-u32 field_0x2C;
-u32 field_0x30;
-u32 field_0x34;
-u32 field_0x38;
-u32 field_0x3C;
-s32 field_0x44;
-s32 field_0x48;
-s32 field_0x50;
-s32 field_0x54;
-s32 field_0x58;
-s32 field_0x5C;
-s32 field_0x60;
-u8 field_0x64;
-u8 field_0x65;
-u8 field_0x66;
-u8 field_0x67;
-u16 field_0x6C;
-u8 field_0x6E;
-u8 field_0x6F;
-s32 field_0x70;
-u32 field_0x74;
-u32 field_0x78;
-s32 field_0x84;
-s32 field_0x88;
-s32 field_0x8C;
-s32 field_0x90;
-s32 field_0x94;
-s32 field_0x98;
-u32 field_0x9C;
-s32 field_0xA0;
-s32 field_0xAC;
-s32 field_0xBC;
-u16 field_0xC0;
-u16 field_0xC2;
-u16 field_0xC4;
-u16 field_0xC6;
-u8 field_0xD8;
-u8 field_0xD9;
-u8 field_0xDA;
-u8 field_0xDB;
-s32 field_0xDC;
-s32 field_0xE0;
-s32 field_0xE4;
-s32 field_0xE8;
-s32 field_0xEC;
-s32 field_0xF0;
-s32 field_0xF4;
-s32 field_0xF8;
-s32 field_0xFC;
-s32 field_0x100;
-s32 field_0x104;
-s32 field_0x108;
-s32 field_0x10C;
-s32 field_0x110;
-s32 field_0x114;
-s32 field_0x130;
-s32 field_0x134;
-s32 field_0x138;
-s32 field_0x13C;
-s32 field_0x140;
-s32 field_0x144;
-s32 field_0x148;
-s32 field_0x14C;
-s32 field_0x150;
-s32 field_0x158;
-s32 field_0x15C;
-s32 field_0x160;
-s32 field_0x164;
-s32 field_0x168;
-s32 field_0x170;
-s32 field_0x174;
-s32 field_0x17C;
-s32 field_0x180;
-s32 field_0x184;
-s32 field_0x188;
-s32 field_0x18C;
-s32 field_0x190;
-s32 field_0x194;
-s32 field_0x198;
-s32 field_0x19C;
-s32 field_0x1A0;
+extern u32 field_0x4;
+extern u32 field_0xC;
+extern s32 field_0x10;
+extern s32 field_0x14;
+extern s32 field_0x18;
+extern s32 field_0x1C;
+extern s32 field_0x20;
+extern s32 field_0x24;
+extern u32 field_0x28;
+extern u32 field_0x2C;
+extern u32 field_0x30;
+extern u32 field_0x34;
+extern u32 field_0x38;
+extern u32 field_0x3C;
+extern s32 field_0x44;
+extern s32 field_0x48;
+extern s32 field_0x50;
+extern s32 field_0x54;
+extern s32 field_0x58;
+extern s32 field_0x5C;
+extern s32 field_0x60;
+extern u8 field_0x64;
+extern u8 field_0x65;
+extern u8 field_0x66;
+extern u8 field_0x67;
+extern u16 field_0x6C;
+extern u8 field_0x6E;
+extern u8 field_0x6F;
+extern s32 field_0x70;
+extern u32 field_0x74;
+extern u32 field_0x78;
+extern s32 field_0x84;
+extern s32 field_0x88;
+extern s32 field_0x8C;
+extern s32 field_0x90;
+extern s32 field_0x94;
+extern s32 field_0x98;
+extern u32 field_0x9C;
+extern s32 field_0xA0;
+extern s32 field_0xAC;
+extern s32 field_0xBC;
+extern u16 field_0xC0;
+extern u16 field_0xC2;
+extern u16 field_0xC4;
+extern u16 field_0xC6;
+extern u8 field_0xD8;
+extern u8 field_0xD9;
+extern u8 field_0xDA;
+extern u8 field_0xDB;
+extern s32 field_0xDC;
+extern s32 field_0xE0;
+extern s32 field_0xE4;
+extern s32 field_0xE8;
+extern s32 field_0xEC;
+extern s32 field_0xF0;
+extern s32 field_0xF4;
+extern s32 field_0xF8;
+extern s32 field_0xFC;
+extern s32 field_0x100;
+extern s32 field_0x104;
+extern s32 field_0x108;
+extern s32 field_0x10C;
+extern s32 field_0x110;
+extern s32 field_0x114;
+extern s32 field_0x130;
+extern s32 field_0x134;
+extern s32 field_0x138;
+extern s32 field_0x13C;
+extern s32 field_0x140;
+extern s32 field_0x144;
+extern s32 field_0x148;
+extern s32 field_0x14C;
+extern s32 field_0x150;
+extern s32 field_0x158;
+extern s32 field_0x15C;
+extern s32 field_0x160;
+extern s32 field_0x164;
+extern s32 field_0x168;
+extern s32 field_0x170;
+extern s32 field_0x174;
+extern s32 field_0x17C;
+extern s32 field_0x180;
+extern s32 field_0x184;
+extern s32 field_0x188;
+extern s32 field_0x18C;
+extern s32 field_0x190;
+extern s32 field_0x194;
+extern s32 field_0x198;
+extern s32 field_0x19C;
+extern s32 field_0x1A0;
 extern "C" void fn_800E8AA0(void *, s32, f32, f32, s32);
 extern "C" void fn_800E77A0(void *obj, s32 flag, s32 frames, f32 duration);
 #pragma dont_inline reset

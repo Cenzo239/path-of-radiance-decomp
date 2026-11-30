@@ -495,22 +495,22 @@ extern "C" void fn_8013475C(void *arg0) {
 extern "C" volatile unsigned char fn_80134988(void *arg0, void *arg1)
 {
   void fn_8000A258();
-  u8 *new_var;
+  s16 row;
   void fn_80009C0C(f32);
   void fn_8000A248();
   void fn_80009B80(u8);
   s32 fn_800102BC(s32, f32);
   void fn_8008BF68(s16, s32, u8);
-  s16 w;
+  u8 active;
+  u8 *new_var;
   s16 h;
   s32 x;
   s32 y;
-  u8 active;
   s32 n;
   s32 d;
   s32 q;
   s16 r;
-  s16 row;
+  s16 w;
   u8 *ctx = (u8 *) arg1;
   u8 *self = (u8 *) arg0;
   ((Menu349 *) ((u8 *) arg0))->prepare();

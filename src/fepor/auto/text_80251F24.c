@@ -809,20 +809,18 @@ void fn_80252188(void *arg0, u32 *arg1)
     u32 fn_802614C4(u32);
     s32 fn_80250884(u16);
 
-    u8 *voice;
-    u32 duration;
-    u32 time;
     u32 value;
-    u32 tableId;
+    u32 duration;
+    u8 *voice;
+    u32 time;
+    u16 tableId;
     u32 index;
     u32 fraction;
-    u32 current;
+    u8 current;
     u32 next;
     u8 *table;
-    u8 *self;
 
     voice = (u8 *)arg0;
-    self = voice;
 
     time = arg1[1] >> 16;
 
@@ -843,25 +841,25 @@ void fn_80252188(void *arg0, u32 *arg1)
     tableId = __rlwimi(arg1[0] >> 24, arg1[1], 8, 16, 23);
 
     if (tableId != 0xFFFF) {
-        table = (u8 *)fn_80250884((u16)tableId);
+        table = (u8 *)fn_80250884(tableId);
         if (table != 0) {
             index = value >> 16;
             fraction = value & 0xFFFF;
             if (index < 0x7F) {
                 current = table[index];
                 next = table[index + 1];
-                value = (current << 16) + fraction * (next - current);
+                value = fraction * (next - current) + ((u32)current << 16);
             } else {
                 value = table[index] << 16;
             }
         }
     }
 
-    *(u32 *)(self + 0x19C) = value;
-    *(u32 *)(self + 0x1A0) = 0;
-    *(s32 *)(self + 0x198) = (s32)value / (s32)duration;
-    *(u32 *)(self + 0x158) = 0;
-    *(u32 *)(self + 0x118) |= 0x8000;
+    *(u32 *)(voice + 0x19C) = value;
+    *(u32 *)(voice + 0x1A0) = 0;
+    *(s32 *)(voice + 0x198) = (s32)value / (s32)duration;
+    *(u32 *)(voice + 0x158) = 0;
+    *(u32 *)(voice + 0x118) |= 0x8000;
 }
 
 void fn_802522C4(void *arg0, u32 *arg1)
@@ -871,11 +869,9 @@ void fn_802522C4(void *arg0, u32 *arg1)
     void fn_80260174(u8, u8, u8);
     void fn_80250B58(void *, u32 *);
 
-    u32 pitch;
+    u8 pitch;
     void *voice;
     u32 *cmd;
-    u32 maximum;
-    u32 minimum;
     u32 word1;
     u32 word0;
     s32 temp;
@@ -883,6 +879,8 @@ void fn_802522C4(void *arg0, u32 *arg1)
     s32 hi;
     s32 rand;
     u32 command;
+    u32 minimum;
+    u8 maximum;
 
     cmd = arg1;
     voice = arg0;
@@ -890,8 +888,8 @@ void fn_802522C4(void *arg0, u32 *arg1)
 
     if (((word1 >> 8) & 0xFF) == 0) {
         word0 = cmd[0];
-        minimum = (word0 >> 8) & 0xFF;
         maximum = word0 >> 24;
+        minimum = (word0 >> 8) & 0xFF;
         if (minimum > maximum) {
             temp = (s32)minimum;
             minimum = maximum;
@@ -899,11 +897,9 @@ void fn_802522C4(void *arg0, u32 *arg1)
         }
     } else {
         word0 = cmd[0];
-        lo = (s32)((word0 >> 8) & 0xFF);
         hi = *(u16 *)((u8 *)voice + 0x12E);
-        temp = (s32)(word0 >> 24);
-        lo = hi - lo;
-        hi = hi + temp;
+        lo = hi - (s32)((word0 >> 8) & 0xFF);
+        hi += (s32)(word0 >> 24);
         if (lo < 0) {
             temp = 0;
         } else {
@@ -928,7 +924,7 @@ void fn_802522C4(void *arg0, u32 *arg1)
         rand = (s32)fn_802611F8();
         pitch = (u8)((rand % 201) - 100);
     } else {
-        pitch = (cmd[0] >> 16) & 0xFF;
+        pitch = cmd[0] >> 16;
     }
 
     minimum = (u8)minimum;
@@ -938,13 +934,13 @@ void fn_802522C4(void *arg0, u32 *arg1)
     rand = (s32)(u16)rand % temp;
     rand = (s32)minimum + rand;
 
-    command = (pitch << 16) | 0x19;
+    command = ((u32)(u8)pitch << 16) | 0x19;
     command |= ((u32)rand << 8);
     cmd[0] = command;
     cmd[1] = 0;
 
-    *(u16 *)((u8 *)voice + 0x12E) = (u16)((command >> 8) & 0x7F);
-    *(u8 *)((u8 *)voice + 0x130) = (u8)(command >> 16);
+    *(u16 *)((u8 *)voice + 0x12E) = (u16)((cmd[0] >> 8) & 0x7F);
+    *(u8 *)((u8 *)voice + 0x130) = cmd[0] >> 16;
 
     if (fn_802575A0(voice) != 0) {
         fn_80260174(

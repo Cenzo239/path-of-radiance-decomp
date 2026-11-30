@@ -1,6 +1,16 @@
 // Segment 0x801c2284-0x801c29e8 of fepor unit text_801B3258 (tools/carve.py).
 /* Functions from 0x801B3258 to 0x801E4380, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_8036B338;
+extern const f32 lbl_8036B340;
+extern const f32 lbl_8036B344;
+extern const f32 lbl_8036B348;
+extern const f32 lbl_8036B34C;
+extern const f32 lbl_8036B35C;
+extern const f32 lbl_8036B360;
+extern const f32 lbl_8036B364;
+extern const f32 lbl_8036B368;
+extern const f32 lbl_8036B36C;
 static inline u8 *Battle_FindActiveSideUnit(void) {
     extern u8 lbl_80330EAC[];
     u8 *unit;
@@ -104,9 +114,9 @@ static inline void InitUnitHireWidget(u8 *w) {
         w[0x1E] = 255; w[0x1F] = 255; w[0x20] = 255; w[0x21] = 255;
         *(s16 *)(w+0x22) = 0x1E0;
         *(s16 *)(w+0x24) = 0;
-        *(f32 *)(w+0x28) = 1.0f;
-        *(f32 *)(w+0x2C) = 1.0f;
-        *(f32 *)(w+0x30) = 1.0f;
+        *(f32 *)(w+0x28) = lbl_8036B340;
+        *(f32 *)(w+0x2C) = lbl_8036B340;
+        *(f32 *)(w+0x30) = lbl_8036B340;
         *(s32 *)(w+0x34) = 0;
         *(s32 *)(w+0x38) = 0;
         *(void **)(w+0) = lbl_8029186C;
@@ -408,7 +418,7 @@ s32 fn_801B70C8(void);
 s32 fn_801B7188(void);
 
 
-/* Return 1 if every player/faction-5 unit has escaped (stateFlags 0x4000); else 0. */
+/* Return 1 if every player/faction-5 unit has escaped (stateFlags 0x4000); else lbl_8036B338 */
 s32 fn_801B7260(void);
 #pragma use_lmw_stmw reset
 s32 fn_801B7330(void);
@@ -661,7 +671,7 @@ void fn_801BE8F0(void);
 void *fn_801BE91C(void);
 
 
-/* Validate skill assign on the unit panel; store error -1/-2/-3 at +4, return 2 on fail or 0. */
+/* Validate skill assign on the unit panel; store error -1/-2/-3 at +4, return 2 on fail or lbl_8036B338 */
 s32 fn_801BE92C(void *item);
 
 
@@ -821,8 +831,8 @@ void fn_801C2284(void *arg0) {
     s16 tx;
     void *self;
     s32 x;
-    s32 i;
     s32 tiles;
+    s32 i;
     void *mgr;
     u16 barW;
     f32 tw;
@@ -830,9 +840,9 @@ void fn_801C2284(void *arg0) {
 
     self = arg0;
     mgr = lbl_803674F4;
-    tw = (f32)fn_80010B78(fn_8000E0E4(*(void **)((u8 *)self + 0x44)), -1, (1.0f));
+    tw = (f32)fn_80010B78(fn_8000E0E4(*(void **)((u8 *)self + 0x44)), -1, (lbl_8036B340));
     fn_8000A258();
-    fn_80009D74((0.0f), (0.0f), (930.0f), (1.0f));
+    fn_80009D74((lbl_8036B338), (lbl_8036B338), (lbl_8036B35C), (lbl_8036B340));
     fn_80009B8C(*(u8 *)((u8 *)self + 0x32));
     fn_8000A248();
 
@@ -842,8 +852,8 @@ void fn_801C2284(void *arg0) {
         fn_80009F90(mgr, 0x3D, 0x11);
         fn_8000A248();
         fn_80007898(1);
-        fn_80007838((f32)x, (f32)*(s16 *)((u8 *)self + 0x3E), (0.0f), (0.0f));
-        fn_80007818((f32)(x + 0x1A), (f32)(*(s16 *)((u8 *)self + 0x3E) + 0x28), (26.0f), (40.0f));
+        fn_80007838((f32)x, (f32)*(s16 *)((u8 *)self + 0x3E), (lbl_8036B338), (lbl_8036B338));
+        fn_80007818((f32)(x + 0x1A), (f32)(*(s16 *)((u8 *)self + 0x3E) + 0x28), (lbl_8036B360), (lbl_8036B364));
         fn_800075D8();
         fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
         fn_80007884();
@@ -855,8 +865,8 @@ void fn_801C2284(void *arg0) {
         tiles = barW >> 4;
         for (i = 0; i < tiles; i++) {
             fn_80007898(1);
-            fn_80007838((f32)(s16)x, (f32)(*(s16 *)((u8 *)self + 0x3E) + 2), (0.0f), (0.0f));
-            fn_80007818((f32)((s16)x + 0x10), (f32)(*(s16 *)((u8 *)self + 0x3E) + 0x22), (16.0f), (32.0f));
+            fn_80007838((f32)(s16)x, (f32)(*(s16 *)((u8 *)self + 0x3E) + 2), (lbl_8036B338), (lbl_8036B338));
+            fn_80007818((f32)((s16)x + 0x10), (f32)(*(s16 *)((u8 *)self + 0x3E) + 0x22), (lbl_8036B368), (lbl_8036B344));
             fn_800075D8();
             fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
             fn_80007884();
@@ -866,20 +876,20 @@ void fn_801C2284(void *arg0) {
         fn_80009F90(mgr, 0x3F, 0x11);
         fn_8000A248();
         fn_80007898(1);
-        fn_80007838((f32)(s16)x, (f32)(*(s16 *)((u8 *)self + 0x3E) - 1), (6.0f), (0.0f));
-        fn_80007818((f32)((s16)x + 0x1A), (f32)(*(s16 *)((u8 *)self + 0x3E) + 0x27), (32.0f), (40.0f));
+        fn_80007838((f32)(s16)x, (f32)(*(s16 *)((u8 *)self + 0x3E) - 1), (lbl_8036B36C), (lbl_8036B338));
+        fn_80007818((f32)((s16)x + 0x1A), (f32)(*(s16 *)((u8 *)self + 0x3E) + 0x27), (lbl_8036B344), (lbl_8036B364));
         fn_800075D8();
         fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
         fn_80007884();
         fn_8000A258();
-        fn_80009C0C((-0.1f));
+        fn_80009C0C((lbl_8036B348));
         fn_8000A248();
-        tx = (s16)((f32)(*(s16 *)((u8 *)self + 0x3C) + (s32)(barW >> 1) + 0x1A) - (0.5f) * tw);
+        tx = (s16)((f32)(*(s16 *)((u8 *)self + 0x3C) + (s32)(barW >> 1) + 0x1A) - (lbl_8036B34C) * tw);
         ty = (s16)(*(s16 *)((u8 *)self + 0x3E) + 2);
         fn_8000A258();
         fn_8000A174(0, 0x13);
         fn_8000A248();
-        fn_8001003C(tx, ty, 2, 0, 0, (1.0f), (0.0f), fn_8000E0E4(*(void **)((u8 *)self + 0x44)));
+        fn_8001003C(tx, ty, 2, 0, 0, (lbl_8036B340), (lbl_8036B338), fn_8000E0E4(*(void **)((u8 *)self + 0x44)));
     }
 
     if (*(u8 *)((u8 *)self + 0x48) == 1) {
@@ -889,8 +899,8 @@ void fn_801C2284(void *arg0) {
         fn_80009F90(mgr, 0x40, 0x11);
         fn_8000A248();
         fn_80007898(1);
-        fn_80007838((f32)x, (f32)(*(s16 *)((u8 *)self + 0x3E) + 2), (0.0f), (0.0f));
-        fn_80007818((f32)(x + 0x1A), (f32)(*(s16 *)((u8 *)self + 0x3E) + 0x2A), (26.0f), (40.0f));
+        fn_80007838((f32)x, (f32)(*(s16 *)((u8 *)self + 0x3E) + 2), (lbl_8036B338), (lbl_8036B338));
+        fn_80007818((f32)(x + 0x1A), (f32)(*(s16 *)((u8 *)self + 0x3E) + 0x2A), (lbl_8036B360), (lbl_8036B364));
         fn_800075D8();
         fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
         fn_80007884();
@@ -901,8 +911,8 @@ void fn_801C2284(void *arg0) {
         tiles = barW >> 4;
         for (i = 0; i < tiles; i++) {
             fn_80007898(1);
-            fn_80007838((f32)(s16)x, (f32)(*(s16 *)((u8 *)self + 0x3E) + 2), (0.0f), (0.0f));
-            fn_80007818((f32)((s16)x + 0x10), (f32)(*(s16 *)((u8 *)self + 0x3E) + 0x22), (16.0f), (32.0f));
+            fn_80007838((f32)(s16)x, (f32)(*(s16 *)((u8 *)self + 0x3E) + 2), (lbl_8036B338), (lbl_8036B338));
+            fn_80007818((f32)((s16)x + 0x10), (f32)(*(s16 *)((u8 *)self + 0x3E) + 0x22), (lbl_8036B368), (lbl_8036B344));
             fn_800075D8();
             fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
             fn_80007884();
@@ -912,20 +922,20 @@ void fn_801C2284(void *arg0) {
         fn_80009F90(mgr, 0x42, 0x11);
         fn_8000A248();
         fn_80007898(1);
-        fn_80007838((f32)(s16)x, (f32)(*(s16 *)((u8 *)self + 0x3E) + 2), (0.0f), (0.0f));
-        fn_80007818((f32)((s16)x + 0x28), (f32)(*(s16 *)((u8 *)self + 0x3E) + 0x2A), (40.0f), (40.0f));
+        fn_80007838((f32)(s16)x, (f32)(*(s16 *)((u8 *)self + 0x3E) + 2), (lbl_8036B338), (lbl_8036B338));
+        fn_80007818((f32)((s16)x + 0x28), (f32)(*(s16 *)((u8 *)self + 0x3E) + 0x2A), (lbl_8036B364), (lbl_8036B364));
         fn_800075D8();
         fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
         fn_80007884();
         fn_8000A258();
-        fn_80009C0C((-0.1f));
+        fn_80009C0C((lbl_8036B348));
         fn_8000A248();
-        tx = (s16)((f32)(*(s16 *)((u8 *)self + 0x3C) + (s32)(barW >> 1) + 0x28) - (0.5f) * tw);
+        tx = (s16)((f32)(*(s16 *)((u8 *)self + 0x3C) + (s32)(barW >> 1) + 0x28) - (lbl_8036B34C) * tw);
         ty = (s16)(*(s16 *)((u8 *)self + 0x3E) + 1);
         fn_8000A258();
         fn_8000A174(0, 0x13);
         fn_8000A248();
-        fn_8001003C(tx, ty, 2, 0, 0, (1.0f), (0.0f), fn_8000E0E4(*(void **)((u8 *)self + 0x44)));
+        fn_8001003C(tx, ty, 2, 0, 0, (lbl_8036B340), (lbl_8036B338), fn_8000E0E4(*(void **)((u8 *)self + 0x44)));
     }
 
     fn_8000A258();

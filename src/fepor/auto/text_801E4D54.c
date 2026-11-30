@@ -73,45 +73,86 @@ void fn_801E4D54(void *arg0) {
 }
 
 #pragma global_optimizer off
-void fn_801E4E8C(void *arg0) {
-    void fn_801EA430(void *, void *);
-    void fn_801EA018(void *, void *);
-    void fn_8013FCE0(void *, void *, void *, void *);
-    void fn_80057898(void *, s32);
-    extern u8 lbl_80332020[];
-    struct { void *node; } iter, data, copy, pos, result;
-    struct { u8 value; } initB, initA, keyCopy, key, bCopy, b, aCopy, a;
-    u8 *entry;
-    void *end;
-    u32 index;
+void fn_801E4E8C(void *arg0)
+{
+  void fn_801EA430(void *, void *);
+  void fn_801EA018(void *, void *);
+  void fn_8013FCE0(void *, void *, void *, void *);
+  void fn_80057898(void *, s32);
+  extern u8 lbl_80332020[];
+  struct _PermuterAnon1
+  {
     void *node;
-    u8 found;
-    bCopy = initB; b = bCopy;
-    fn_801EA430((u8*)arg0+0x50, &b);
-    aCopy = initA; a = aCopy;
-    fn_801EA018((u8*)arg0+0x50, &a);
-    entry = lbl_80332020;
-    end = (u8*)arg0+0x54; index = 0;
-    iter.node = *(void **)((u8*)arg0+0x58);
-    for (;;) {
-        keyCopy.value = index + 1; key = keyCopy;
-        node = iter.node;
-        goto search;
-        next: node = *(void **)((u8*)node+4);
-        search:
-        if (node != end) {
-            s8 *p = *(s8 **)((u8*)node+8);
-            found = 0;
-            if (p[0] >= 0 && (s8)key.value == p[1]) found = 1;
-            if (!found) goto next;
-        }
-        copy.node = node; iter = copy;
-        if (node == end) break;
-        data.node = entry; entry[1] = index; pos.node = node;
-        fn_8013FCE0(&result, (u8*)arg0+0x50, &pos, &data);
-        entry += 0x18; index++;
+  } iter;
+  struct _PermuterAnon1 data;
+  struct _PermuterAnon1 copy;
+  struct _PermuterAnon1 pos;
+  unsigned short new_var;
+  struct _PermuterAnon1 result;
+  struct _PermuterAnon2
+  {
+    u8 value;
+  } initB;
+  struct _PermuterAnon2 initA;
+  struct _PermuterAnon2 keyCopy;
+  struct _PermuterAnon2 key;
+  struct _PermuterAnon2 bCopy;
+  struct _PermuterAnon2 b;
+  struct _PermuterAnon2 aCopy;
+  struct _PermuterAnon2 a;
+  void *end;
+  s32 index;
+  void *node;
+  u8 found;
+  bCopy = initB;
+  b = bCopy;
+  fn_801EA430(((u8 *) arg0) + 0x50, &b);
+  aCopy = initA;
+  a = aCopy;
+  fn_801EA018(((u8 *) arg0) + 0x50, &a);
+  ;
+  end = ((u8 *) arg0) + 0x54;
+  index = 0;
+  iter.node = *((void **) (((u8 *) arg0) + 0x58));
+  for (;;)
+  {
+    new_var = index + 1;
+    keyCopy.value = new_var;
+    key = keyCopy;
+    node = iter.node;
+    goto search;
+    next:
+    node = *((void **) (((u8 *) node) + 4));
+
+    search:
+    if (node != end)
+    {
+      s8 *p = *((s8 **) (((u8 *) node) + 8));
+      found = 0;
+      if ((p[0] >= 0) && (((s8) key.value) == p[1]))
+      {
+        found = 1;
+      }
+      if (!found)
+      {
+        goto next;
+      }
     }
-    fn_80057898(*(void **)((u8*)arg0+0x5C), *(s32*)((u8*)arg0+0x50)<<5);
+
+    copy.node = node;
+    iter = copy;
+    if (node == end)
+    {
+      break;
+    }
+    data.node = lbl_80332020;
+    lbl_80332020[1] = index;
+    pos.node = node;
+    fn_8013FCE0(&result, ((u8 *) arg0) + 0x50, &pos, &data);
+    index++;
+  }
+
+  fn_80057898(*((void **) (((u8 *) arg0) + 0x5C)), (*((s32 *) (((u8 *) arg0) + 0x50))) << 5);
 }
 #pragma global_optimizer on
 

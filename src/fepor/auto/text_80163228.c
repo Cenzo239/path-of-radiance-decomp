@@ -196,8 +196,7 @@ y=mid+(offset+M2C_FIELD(arg0,s16 *,0x66));
 if(i>=4 && i<=7) y+=((s32 (*)(void *))(*(void ***)arg0)[11])(arg0);
 item=fn_80037BD0(M2C_FIELD(arg0,s32 *,0x58),i);
 if(*item) {
-s32 value=((s32 (*)(void *,void *))(*(void ***)arg0)[14])(arg0,item);
-((void (*)(void *,s16,s16,s32,void *,s32))(*(void ***)arg0)[15])(arg0,x,y,0,item,value);
+((void (*)(void *,s16,s16,s32,void *,s32))(*(void ***)arg0)[15])(arg0,x,y,0,item,((s32 (*)(void *,void *))(*(void ***)arg0)[14])(arg0,item));
 }
 }
 if(M2C_FIELD(arg0,u8 *,0x4a)){

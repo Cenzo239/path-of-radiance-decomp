@@ -1,3 +1,4 @@
+// Segment 0x800c53b0-0x800c55b0 of fepor unit text_800C53B0 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_800C40F4.c (tools/cut_fepor.py).
 /* Functions from 0x800C40F4 to 0x801035C8, found by decomp-toolkit. */
 #include "common.h"
@@ -733,130 +734,13 @@ int fn_800C53B0(HeapC55 *heap, HeapC55 *block) {
 #pragma global_optimizer on
 #pragma opt_common_subs off
 #pragma opt_loop_invariants off
-void *fn_800C55B0(HeapC55 *self,s32 bytes){
-void ConsolePrintf(void *,...);void fn_8005BC8C(s8);
-extern u8 lbl_802700D8[];extern u8 lbl_80320B88[];
-u32 size; HeapC55 **base; HeapC55 *block; s32 mb; HeapC55 **table; HeapC55 *p,*head; u32 n; u8 *lo,*hi;
-size=(bytes+0x3f)&~31;
-block=HeapC55_Best(self->free,size);
-if(block==0){mb=24; if((u32)lbl_80367860>0x81800000U)mb=48;
-ConsolePrintf(lbl_802700D8+0x18);
-n=mb<<20; ConsolePrintf(lbl_802700D8+0x1a,0x80000000U,n+0x80000000U,n);
-hi=(u8*)lbl_80367864;lo=(u8*)lbl_80367860;ConsolePrintf(lbl_802700D8+0x46,lo,hi,hi-lo);
-if(lbl_80367868)lo=(u8*)lbl_80367868+((HeapC55*)lbl_80367868)->extent;else lo=(u8*)lbl_80367860;
-hi=HeapC55_End((void*)lbl_8036786C,(void**)&lbl_80367864);
-ConsolePrintf(lbl_802700D8+0x7a,lo,hi,hi-lo);
-base=(HeapC55**)lbl_80320B88;table=base;HeapC55_PrintList(table);
-fn_8005BC8C((s8)HeapC55_FindIndex(base,self));table=base;
-block=HeapC55_Best(self->free,size);
-mb=24; if((u32)lbl_80367860>0x81800000U)mb=48;
-ConsolePrintf(lbl_802700D8+0x18);
-n=mb<<20; ConsolePrintf(lbl_802700D8+0x1a,0x80000000U,n+0x80000000U,n);
-hi=(u8*)lbl_80367864;lo=(u8*)lbl_80367860;ConsolePrintf(lbl_802700D8+0x46,lo,hi,hi-lo);
-if(lbl_80367868)lo=(u8*)lbl_80367868+((HeapC55*)lbl_80367868)->extent;else lo=(u8*)lbl_80367860;
-hi=HeapC55_End((void*)lbl_8036786C,(void**)&lbl_80367864);
-ConsolePrintf(lbl_802700D8+0x7a,lo,hi,hi-lo);
-HeapC55_PrintList(table);
-}
-n=block->size-size;
-if(n<64){p=block->next;head=self->free;if(p)p->prev=block->prev;p=block->prev;if(p)p->next=block->next;else head=block->next;self->free=head;block->owner=self;}
-else{block->size=n;block=(HeapC55*)((u8*)block+n);block->size=-size;block->owner=self;}
-self->owner=HeapC55_Append(self->owner,block);return block;
-}
+void *fn_800C55B0(HeapC55 *self,s32 bytes);
 #pragma global_optimizer on
 #pragma opt_common_subs off
 #pragma opt_propagation off
 #pragma opt_lifetimes off
 #pragma use_lmw_stmw on
-s32 fn_800C5A48(s32 arg0, s32 bytes) {
-    void ConsolePrintf(void *, ...);
-    void fn_8005BC8C(s8);
-    extern u8 lbl_802700D8[], lbl_80320B88[];
-    extern u32 *lbl_80367860, *lbl_80367868;
-    extern u32 lbl_80367864, lbl_8036786C;
-    HeapC55 *block;
-    HeapC55 *p, *head;
-    u32 n;
-    s32 mb;
-    u8 *lo, *hi;
-    HeapC55 **base;
-
-    if (bytes < 0)
-        return (s32)fn_800C55B0((HeapC55 *)arg0, -bytes);
-    bytes = (bytes + 0x3f) & ~31;
-    block = HeapC55_Best(((HeapC55 *)arg0)->free, (u32)bytes);
-    if (!block) {
-        mb = 24;
-        if ((u32)lbl_80367860 > 0x81800000U)
-            mb = 48;
-        ConsolePrintf(lbl_802700D8 + 0x18);
-        n = mb << 20;
-        ConsolePrintf(lbl_802700D8 + 0x1a, 0x80000000U, n + 0x80000000U, n);
-        hi = (u8 *)lbl_80367864;
-        lo = (u8 *)lbl_80367860;
-        ConsolePrintf(lbl_802700D8 + 0x46, lo, hi, hi - lo);
-        if (lbl_80367868)
-            lo = (u8 *)lbl_80367868 + ((HeapC55 *)lbl_80367868)->extent;
-        else
-            lo = (u8 *)lbl_80367860;
-        hi = HeapC55_End((void *)lbl_8036786C, (void **)&lbl_80367864);
-        ConsolePrintf(lbl_802700D8 + 0x7a, lo, hi, hi - lo);
-        base = (HeapC55 **)lbl_80320B88;
-        HeapC55_PrintList(base);
-        fn_8005BC8C((s8)HeapC55_FindIndex(base, (HeapC55 *)arg0));
-        block = HeapC55_Best(((HeapC55 *)arg0)->free, (u32)bytes);
-        mb = 24;
-        if ((u32)lbl_80367860 > 0x81800000U)
-            mb = 48;
-        ConsolePrintf(lbl_802700D8 + 0x18);
-        n = mb << 20;
-        ConsolePrintf(lbl_802700D8 + 0x1a, 0x80000000U, n + 0x80000000U, n);
-        hi = (u8 *)lbl_80367864;
-        lo = (u8 *)lbl_80367860;
-        ConsolePrintf(lbl_802700D8 + 0x46, lo, hi, hi - lo);
-        if (lbl_80367868)
-            lo = (u8 *)lbl_80367868 + ((HeapC55 *)lbl_80367868)->extent;
-        else
-            lo = (u8 *)lbl_80367860;
-        hi = HeapC55_End((void *)lbl_8036786C, (void **)&lbl_80367864);
-        ConsolePrintf(lbl_802700D8 + 0x7a, lo, hi, hi - lo);
-        HeapC55_PrintList(base);
-    }
-    n = block->size - bytes;
-    if (n < 64) {
-        p = block->next;
-        head = ((HeapC55 *)arg0)->free;
-        if (p)
-            p->prev = block->prev;
-        p = block->prev;
-        if (p)
-            p->next = block->next;
-        else
-            head = block->next;
-        ((HeapC55 *)arg0)->free = head;
-        block->owner = (HeapC55 *)arg0;
-    } else {
-        block->size = bytes;
-        p = (HeapC55 *)((u8 *)block + bytes);
-        block->owner = (HeapC55 *)arg0;
-        p->size = n;
-        p->prev = block->prev;
-        p->next = block->next;
-        if (p->next)
-            p->next->prev = p;
-        if (p->prev)
-            p->prev->next = p;
-        else
-            ((HeapC55 *)arg0)->free = p;
-    }
-    head = ((HeapC55 *)arg0)->owner;
-    block->next = head;
-    block->prev = 0;
-    if (head)
-        head->prev = block;
-    ((HeapC55 *)arg0)->owner = block;
-    return (s32)block;
-}
+s32 fn_800C5A48(s32 arg0, s32 bytes);
 #pragma opt_lifetimes on
 #pragma opt_propagation on
 #pragma opt_common_subs on
@@ -2462,96 +2346,96 @@ void fn_800E76D8(void *arg0, s8 arg1);
 extern "C" void fn_800E76E0(void *obj, f32 decay);
 
 
-u32 field_0x4;
-u32 field_0xC;
-s32 field_0x10;
-s32 field_0x14;
-s32 field_0x18;
-s32 field_0x1C;
-s32 field_0x20;
-s32 field_0x24;
-u32 field_0x28;
-u32 field_0x2C;
-u32 field_0x30;
-u32 field_0x34;
-u32 field_0x38;
-u32 field_0x3C;
-s32 field_0x44;
-s32 field_0x48;
-s32 field_0x50;
-s32 field_0x54;
-s32 field_0x58;
-s32 field_0x5C;
-s32 field_0x60;
-u8 field_0x64;
-u8 field_0x65;
-u8 field_0x66;
-u8 field_0x67;
-u16 field_0x6C;
-u8 field_0x6E;
-u8 field_0x6F;
-s32 field_0x70;
-u32 field_0x74;
-u32 field_0x78;
-s32 field_0x84;
-s32 field_0x88;
-s32 field_0x8C;
-s32 field_0x90;
-s32 field_0x94;
-s32 field_0x98;
-u32 field_0x9C;
-s32 field_0xA0;
-s32 field_0xAC;
-s32 field_0xBC;
-u16 field_0xC0;
-u16 field_0xC2;
-u16 field_0xC4;
-u16 field_0xC6;
-u8 field_0xD8;
-u8 field_0xD9;
-u8 field_0xDA;
-u8 field_0xDB;
-s32 field_0xDC;
-s32 field_0xE0;
-s32 field_0xE4;
-s32 field_0xE8;
-s32 field_0xEC;
-s32 field_0xF0;
-s32 field_0xF4;
-s32 field_0xF8;
-s32 field_0xFC;
-s32 field_0x100;
-s32 field_0x104;
-s32 field_0x108;
-s32 field_0x10C;
-s32 field_0x110;
-s32 field_0x114;
-s32 field_0x130;
-s32 field_0x134;
-s32 field_0x138;
-s32 field_0x13C;
-s32 field_0x140;
-s32 field_0x144;
-s32 field_0x148;
-s32 field_0x14C;
-s32 field_0x150;
-s32 field_0x158;
-s32 field_0x15C;
-s32 field_0x160;
-s32 field_0x164;
-s32 field_0x168;
-s32 field_0x170;
-s32 field_0x174;
-s32 field_0x17C;
-s32 field_0x180;
-s32 field_0x184;
-s32 field_0x188;
-s32 field_0x18C;
-s32 field_0x190;
-s32 field_0x194;
-s32 field_0x198;
-s32 field_0x19C;
-s32 field_0x1A0;
+extern u32 field_0x4;
+extern u32 field_0xC;
+extern s32 field_0x10;
+extern s32 field_0x14;
+extern s32 field_0x18;
+extern s32 field_0x1C;
+extern s32 field_0x20;
+extern s32 field_0x24;
+extern u32 field_0x28;
+extern u32 field_0x2C;
+extern u32 field_0x30;
+extern u32 field_0x34;
+extern u32 field_0x38;
+extern u32 field_0x3C;
+extern s32 field_0x44;
+extern s32 field_0x48;
+extern s32 field_0x50;
+extern s32 field_0x54;
+extern s32 field_0x58;
+extern s32 field_0x5C;
+extern s32 field_0x60;
+extern u8 field_0x64;
+extern u8 field_0x65;
+extern u8 field_0x66;
+extern u8 field_0x67;
+extern u16 field_0x6C;
+extern u8 field_0x6E;
+extern u8 field_0x6F;
+extern s32 field_0x70;
+extern u32 field_0x74;
+extern u32 field_0x78;
+extern s32 field_0x84;
+extern s32 field_0x88;
+extern s32 field_0x8C;
+extern s32 field_0x90;
+extern s32 field_0x94;
+extern s32 field_0x98;
+extern u32 field_0x9C;
+extern s32 field_0xA0;
+extern s32 field_0xAC;
+extern s32 field_0xBC;
+extern u16 field_0xC0;
+extern u16 field_0xC2;
+extern u16 field_0xC4;
+extern u16 field_0xC6;
+extern u8 field_0xD8;
+extern u8 field_0xD9;
+extern u8 field_0xDA;
+extern u8 field_0xDB;
+extern s32 field_0xDC;
+extern s32 field_0xE0;
+extern s32 field_0xE4;
+extern s32 field_0xE8;
+extern s32 field_0xEC;
+extern s32 field_0xF0;
+extern s32 field_0xF4;
+extern s32 field_0xF8;
+extern s32 field_0xFC;
+extern s32 field_0x100;
+extern s32 field_0x104;
+extern s32 field_0x108;
+extern s32 field_0x10C;
+extern s32 field_0x110;
+extern s32 field_0x114;
+extern s32 field_0x130;
+extern s32 field_0x134;
+extern s32 field_0x138;
+extern s32 field_0x13C;
+extern s32 field_0x140;
+extern s32 field_0x144;
+extern s32 field_0x148;
+extern s32 field_0x14C;
+extern s32 field_0x150;
+extern s32 field_0x158;
+extern s32 field_0x15C;
+extern s32 field_0x160;
+extern s32 field_0x164;
+extern s32 field_0x168;
+extern s32 field_0x170;
+extern s32 field_0x174;
+extern s32 field_0x17C;
+extern s32 field_0x180;
+extern s32 field_0x184;
+extern s32 field_0x188;
+extern s32 field_0x18C;
+extern s32 field_0x190;
+extern s32 field_0x194;
+extern s32 field_0x198;
+extern s32 field_0x19C;
+extern s32 field_0x1A0;
 extern "C" void fn_800E8AA0(void *, s32, f32, f32, s32);
 extern "C" void fn_800E77A0(void *obj, s32 flag, s32 frames, f32 duration);
 #pragma dont_inline reset
@@ -3194,7 +3078,7 @@ typedef struct Param {
     s32 x8;
     u8 bC[4];
 } Param;
-static const Param lbl_80272EE4 = {0, {0, 0, 0, 1}, 0, {1}};
+extern const Param lbl_80272EE4;
 extern "C" s32 fn_800F773C(s32 attacker, void *target);
 
 

@@ -1,4 +1,6 @@
 #include "m2c_prelude.h"
+extern const f32 lbl_80369224;
+extern const f32 lbl_80369228;
 
 /* wip draft (m2c, fixed by hand: stack Vec/GXColor temporaries instead of invented statics): fn_80067304. Not built; compiles with cflags_game but does not match. */
 
@@ -37,7 +39,7 @@ static inline void LightInit(LightEntry *light) {
     light->pos.x = pos.x;
     light->pos.y = pos.y;
     light->pos.z = pos.z;
-    light->refDist = 1.0f;
+    light->refDist = lbl_80369224;
     c0 = lbl_8036C444;
     light->color0.r = c0.r;
     light->color0.g = c0.g;
@@ -48,8 +50,8 @@ static inline void LightInit(LightEntry *light) {
     light->color.g = c1.g;
     light->color.b = c1.b;
     light->color.a = c1.a;
-    light->unk24 = 0.0f;
-    light->unk28 = 0.0f;
+    light->unk24 = lbl_80369228;
+    light->unk28 = lbl_80369228;
 }
 
 void fn_80066F64(void) {

@@ -1,3 +1,4 @@
+// Segment 0x80025970-0x80025ba0 of fepor unit text_80025970 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_800233D0.c (tools/cut_fepor.py).
 /* Functions from 0x8001EEEC to 0x80028864, found by decomp-toolkit. */
 #include "common.h"
@@ -572,16 +573,8 @@ void fn_80025970(void) {
         PADReset(mask);
     }
 }
-void fn_80025BA0(void) {
-void SISetSamplingRate(u32); void PADInit(void); s32 PADRecalibrate(u32);
-extern u8 lbl_80368DC8; extern u8 lbl_802EF408[]; extern u32 lbl_80367240; extern s32 lbl_80367248; extern s32 lbl_8036724C;
-u8 *pads; u8 *dst; s32 i;
-SISetSamplingRate(1); PADInit();
-pads=lbl_802EF408; dst=lbl_802EF438;
-for(i=0;i<4;i++){dst[0x1c]=(&lbl_80368DC8)[i]; *(u8**)dst=pads; *(s32*)(dst+0x18)=0; dst[0x20]=0; dst+=0x24; pads+=12;}
-PADRecalibrate(0xF0000000);
-lbl_8036724C=0; lbl_80367248=0; lbl_80367240=(u32)lbl_802EF438;
-}
+void fn_80025BA0(void);
+
 
 /* Read a two-unit record from stream: deployment ids become lbl_802B14E4 pointers, then trailing bytes. */
 void fn_80025C5C(void *dst, s32 stream);
@@ -775,10 +768,7 @@ extern u8 lbl_802EF438[];
 #include "common.h"
 #include "unit.h"
 
-s32 func_80025338(struct Unit* unit)
-{
-    return 0;
-}
+s32 func_80025338(struct Unit* unit);
 #include "global.h"
 #include "ef.h"
 

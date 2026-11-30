@@ -38,10 +38,10 @@ extern u8 lbl_802820B8[];
 extern u32 lbl_80368448;
 
 #pragma force_active on
-static u32 lbl_803392E8[8];
-static u32 lbl_80339308[8];
-static s16 lbl_80339328[8];
-static s16 lbl_80339338[8];
+extern u32 lbl_803392E8[8];
+extern u32 lbl_80339308[8];
+extern s16 lbl_80339328[8];
+extern s16 lbl_80339338[8];
 #pragma force_active reset
 
 void fn_801FC634(u32 arg0, f32 farg0);
@@ -432,9 +432,7 @@ typedef f32 Mtx[3][4];
 asm void PSMTXCopy(const register Mtx src, register Mtx dst);
 
 
-static f32 Unit01[2] = {
-    0.0f,
-    1.0f};
+extern f32 Unit01[2];
 asm void PSMTXConcat(const register Mtx a, const register Mtx b, register Mtx ab);
 
 

@@ -287,15 +287,15 @@ void fn_8003712C(void *arg0) {
     void *cls;
     void *unit;
     s8 excess;
-    s8 v;
     s8 lim;
-    s8 sum;
     s8 bonus;
     u8 lim_u;
     s32 index;
     s32 ptr;
     s8 slot_bonus;
     s8 cur;
+    s8 v;
+    s8 sum;
 
     {
         volatile u8 *c = (volatile u8 *)*(void **)((u8 *)arg0 + 0x18C);
@@ -442,8 +442,7 @@ void fn_8003712C(void *arg0) {
     {
         volatile u8 *c = (volatile u8 *)*(void **)((u8 *)arg0 + 0x18C);
         u8 b = *(u8 *)((u8 *)arg0 + 0x1AA);
-        u8 s = c[0x3E];
-        u32 p = b + s;
+        u32 p = b + c[0x3E];
         s8 sm = (s8)p;
         excess = (s8)(sm - 0x14);
     }

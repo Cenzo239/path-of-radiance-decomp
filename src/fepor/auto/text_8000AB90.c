@@ -128,7 +128,6 @@ s32 fn_8000AA60(void *arg0);
 #pragma global_optimizer off
 s32 fn_8000AB90(void *arg0) {
     extern u8 lbl_802A66D8[];
-    u8 *entry;
     u8 *source;
     u8 *a;
     u8 *b;
@@ -140,6 +139,7 @@ s32 fn_8000AB90(void *arg0) {
     s32 c2;
     u8 *p;
     u32 ctr;
+    u8 *entry;
 
     p = *(u8 **)((u8 *)arg0 + 4);
     ctr = 0x80;

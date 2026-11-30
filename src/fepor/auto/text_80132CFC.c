@@ -636,8 +636,7 @@ extern "C" void fn_80133230(void *self, void *other) {
             {
                 f32 f1 = (f32)ms / lbl_8036A5B0;
                 if (r29) {
-                    f64 sv = cos((f64)(lbl_8036A5B4 * f1));
-                    f31 = (f32)__fabs((f64)(lbl_8036A5B8 * (f32)sv));
+                    f31 = (f32)__fabs((f64)(lbl_8036A5B8 * (f32)(cos((f64)(lbl_8036A5B4 * f1)))));
                 } else {
                     f31 = lbl_8036A5BC;
                 }

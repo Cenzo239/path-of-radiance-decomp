@@ -1,3 +1,4 @@
+// Segment 0x80106728-0x801069a0 of fepor unit text_80106728 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_8010554C.c (tools/cut_fepor.py).
 /* Functions from 0x8010554C to 0x80110128, found by decomp-toolkit. */
 #include "common.h"
@@ -381,120 +382,11 @@ static inline void Dispos_GetAvgPos_inline(void *name, s8 *outX, s8 *outY) {
 }
 
 #pragma use_lmw_stmw on
-void fn_801069A0(u8 *arg0) {
-    void *fn_800C45B8(s32, void *, s32);
-    u8 fn_80107874(void *, void *);
-    void fn_8000C070(void *, s32);
-    u8 fn_801A2300(void);
-    void fn_8014CBD8(void *, f32, f32);
-    extern u8 lbl_802738F8[];
-    extern u8 lbl_80330708[];
+void fn_801069A0(u8 *arg0);
 
-    s8 outX;
-    s8 outY;
 
-    *(void **)(arg0 + 0x68) = fn_800C45B8(-0x6A40, lbl_802738F8 + 0x46, 0);
-    arg0[0x63] = fn_80107874(arg0 + 0x30, *(void **)(arg0 + 0x68));
-    arg0[0x62] = 0;
-    arg0[0x61] = 0;
-    if (arg0[0x63] == 0) {
-        fn_8000C070(arg0, 0x63);
-        return;
-    }
-    if (fn_801A2300() == 0) {
-        return;
-    }
-    Dispos_GetAvgPos_inline(arg0 + 0x30, &outX, &outY);
-    fn_8014CBD8(lbl_80330708, (f32)outX, (f32)outY);
-}
+u8 fn_80106BCC(void *name);
 
-u8 fn_80106BCC(void *name) {
-    void *fn_8000D2BC(void *);
-    u8 fn_8001B940(u32 *);
-    u32 fn_8001B894(u32 *);
-    void fn_80107B54(u32 *, u32 *, u8);
-    void fn_8003816C(void *, u8, u8);
-    void fn_80050BCC(void *, s32);
-    void fn_80050C90(void *);
-    extern struct { u8 pad[0x3C]; void *unk3C; } lbl_802CA264;
-    struct Ret { u8 v; };
-    u8 parsed[0x68];
-    u32 cursor;
-    u32 header;
-    u32 data;
-    struct Ret c;
-    struct Ret d;
-    u8 applied;
-    void *next;
-    void *unit;
-    u8 *entry;
-    s32 i;
-
-    applied = 0;
-    for (i = 0; i < 8; i++) {
-        *(s32 *)((unsigned)parsed + 0x10 + i * 4) = 0;
-        parsed[0x30 + i] = 0;
-        *(s32 *)(parsed + 0x48 + i * 4) = 0;
-    }
-
-    header = (u32)fn_8000D2BC(name);
-    if (!header) {
-        data = 0;
-    } else {
-        c.v = fn_8001B940(&header);
-        switch (fn_8001B940(&header)) {
-        case 2:
-            d.v = 0;
-            break;
-        case 3:
-            fn_8001B940(&header);
-            d.v = fn_8001B940(&header);
-            fn_8001B894(&header);
-            break;
-        case 4:
-            fn_8001B940(&header);
-            d.v = fn_8001B940(&header);
-            break;
-        }
-        header = (header + 3) & ~3;
-        data = header;
-    }
-    cursor = data;
-    if (data == 0) {
-        return 0;
-    }
-
-    unit = lbl_802CA264.unk3C;
-    while (unit != NULL) {
-        next = *(void **)((u8 *)unit + 0x184);
-        if (*(u32 *)((u8 *)unit + 0x1A0) & 0x400000) {
-            entry = (u8 *)cursor;
-            fn_80107B54(&cursor, (u32 *)parsed, d.v);
-            fn_8003816C(unit, parsed[0xB], parsed[0xC]);
-            fn_80050C90(unit);
-            fn_80050BCC(unit, 0);
-            applied += 1;
-            entry[0x3C] = *(u8 *)((u8 *)unit + 0x198);
-            if (applied == c.v) {
-                break;
-            }
-        }
-        unit = next;
-    }
-
-    {
-        u8 j = applied;
-        u8 lim = c.v;
-        register u8 zero = 0;
-        while (j < lim) {
-            entry = (u8 *)cursor;
-            entry[0x3C] = zero;
-            fn_80107B54(&cursor, (u32 *)parsed, d.v);
-            j += 1;
-        }
-    }
-    return (u8)applied;
-}
 u8 fn_80106DC8(void *name, u8 *out);
 #pragma optimization_level reset
 #pragma use_lmw_stmw reset

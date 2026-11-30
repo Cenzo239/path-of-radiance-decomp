@@ -1,3 +1,4 @@
+// Segment 0x8007dac4-0x8007dd78 of fepor unit text_8007DAC4 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_8007C5E4.c (tools/cut_fepor.py).
 /* Functions from 0x8007C5E4 to 0x8009F0BC, found by decomp-toolkit. */
 #include "common.h"
@@ -204,110 +205,8 @@ void fn_8007DAC4(void *arg0, void *arg1)
   }
 }
 #pragma use_lmw_stmw on
-void fn_8007DD78(void *arg0)
-{
-  void *fn_80105C5C(void *, u8);
-  s32 i;
-  void *cursor;
-  s32 count;
-  void *new_var[2];
-  void *q;
-  u8 flag;
-  s32 j;
-  new_var[0] = arg0;
-  new_var[1] = new_var[0];
-  i = 0;
-  *((u32 *) (((u8 *) new_var[0]) + 0x38)) = 0;
-  *((u32 *) (((u8 *) new_var[0]) + 0x3C)) = 0;
-  *((u32 *) (((u8 *) new_var[0]) + 0x40)) = 0;
-  *((u32 *) (((u8 *) new_var[0]) + 0x44)) = 0;
-  *((u32 *) (((u8 *) new_var[0]) + 0x48)) = 0;
-  *((u32 *) (((u8 *) new_var[0]) + 0x4C)) = 0;
-  *((u32 *) (((u8 *) new_var[0]) + 0x50)) = 0;
-  *((u32 *) (((u8 *) new_var[0]) + 0x54)) = 0;
-  for (i = 0; i < 0x62; i++)
-  {
-    q = fn_80105C5C(((u8 *) (*((void **) ((*((u8 **) (((u8 *) new_var[0]) + 0x58))) + 0x18C)))) + 0x1C, (u8) i);
-    if ((q != NULL) && ((*((u8 *) (((u8 *) q) + 0x19))) != 0))
-    {
-      *((void **) (((u8 *) new_var[1]) + 0x38)) = q;
-      new_var[1] = ((u8 *) new_var[1]) + 4;
-    }
-  }
+void fn_8007DD78(void *arg0);
 
-  cursor = new_var[0];
-  count = 0;
-  for (j = 0; j < 0x62; j++)
-  {
-    new_var[1] = fn_80105C5C(((u8 *) (*((void **) (((u8 *) new_var[0]) + 0x58)))) + 0x1BC, (u8) j);
-    if ((new_var[1] != NULL) && ((*((u8 *) (((u8 *) new_var[1]) + 0x19))) != 0))
-    {
-      for (i = 0; i < 0x62; i++)
-      {
-        q = fn_80105C5C(((u8 *) (*((void **) ((*((u8 **) (((u8 *) new_var[0]) + 0x58))) + 0x18C)))) + 0x1C, (u8) i);
-        if (q != NULL)
-        {
-          if ((*((u32 *) new_var[1])) == (*((u32 *) q)))
-          {
-            break;
-          }
-          flag = 0;
-          if (((*((u8 *) (((u8 *) new_var[1]) + 0x19))) != 0) && ((*((u8 *) (((u8 *) new_var[1]) + 0x1A))) == 0))
-          {
-            flag = 1;
-          }
-          if (flag == 0)
-          {
-            break;
-          }
-        }
-      }
-
-      if (i == 0x62)
-      {
-        *((void **) (((u8 *) cursor) + 0x40)) = new_var[1];
-        cursor = ((u8 *) cursor) + 4;
-        count++;
-      }
-    }
-  }
-
-  cursor = ((u8 *) new_var[0]) + (count << 2);
-  for (j = 0; j < 0x62; j++)
-  {
-    new_var[1] = fn_80105C5C(((u8 *) (*((void **) (((u8 *) new_var[0]) + 0x58)))) + 0x1BC, (u8) j);
-    if ((new_var[1] != NULL) && ((*((u8 *) (((u8 *) new_var[1]) + 0x19))) != 0))
-    {
-      for (count = 0; count < 0x62; count++)
-      {
-        q = fn_80105C5C(((u8 *) (*((void **) ((*((u8 **) (((u8 *) new_var[0]) + 0x58))) + 0x18C)))) + 0x1C, (u8) count);
-        if (q != NULL)
-        {
-          if ((*((u32 *) new_var[1])) == (*((u32 *) q)))
-          {
-            break;
-          }
-          flag = 0;
-          if (((*((u8 *) (((u8 *) new_var[1]) + 0x19))) != 0) && ((*((u8 *) (((u8 *) new_var[1]) + 0x1A))) == 0))
-          {
-            flag = 1;
-          }
-          if (flag != 0)
-          {
-            break;
-          }
-        }
-      }
-
-      if (count == 0x62)
-      {
-        *((void **) (((u8 *) cursor) + 0x40)) = new_var[1];
-        cursor = ((u8 *) cursor) + 4;
-      }
-    }
-  }
-
-}
 extern u8 lbl_80330708[1400];
 void fn_8007DF6C(void *arg0);
 #pragma push

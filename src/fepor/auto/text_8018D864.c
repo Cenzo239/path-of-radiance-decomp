@@ -1,3 +1,4 @@
+// Segment 0x8018d864-0x8018d900 of fepor unit text_8018D864 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_801833E8.c (tools/cut_fepor.py).
 /* Functions from 0x801833E8 to 0x801A2AB4, found by decomp-toolkit. */
 #include "common.h"
@@ -601,47 +602,9 @@ extern f32 lbl_8036AD80;
 extern f32 lbl_8036AD84;
 #pragma optimization_level 4
 #pragma inline auto
-void *fn_8018D900(u8 arg0)
-{
+void *fn_8018D900(u8 arg0);
 #pragma fp_contract on
-  u32 OSGetTick(void);
-  f64 sin(f64);
-  u8 *color = lbl_80296088 + (arg0 * 4);
-  f32 wave;
-  f32 phase;
-  f32 s;
-  u32 ticks;
-  u32 millis;
-  switch (arg0)
-  {
-    case 19:
-    case 34:
-      ticks = OSGetTick();
-      millis = ticks / (((*((u32 *) 0x800000F8)) / 4) / 1000);
-      wave = ((f32) (millis % 1500)) / 1500.0f;
-      phase = wave;
-      s = (f32) sin(6.2831855f * phase);
-      wave = (0.5f * s) + 0.5f;
-      color[0] = (u8) (32.0f + 92.0f * wave);
-      color[1] = (u8) (160.0f + 92.0f * wave);
-      color[2] = (u8) (32.0f + 92.0f * wave);
-      break;
 
-    case 20:
-      ticks = OSGetTick();
-      millis = ticks / (((*((u32 *) 0x800000F8)) / 4) / 1000);
-      wave = ((f32) (millis % 1500)) / 1500.0f;
-      phase = wave;
-      s = (f32) sin(6.2831855f * phase);
-      wave = (0.5f * s) + 0.5f;
-      color[0] = (u8) (32.0f + 132.0f * wave);
-      color[1] = (u8) (120.0f + 132.0f * wave);
-      color[2] = (u8) (32.0f + 132.0f * wave);
-      break;
-  }
-
-  return color;
-}
 void fn_8018DAD4(void);
 
 

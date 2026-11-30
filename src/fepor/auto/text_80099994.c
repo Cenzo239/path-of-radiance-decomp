@@ -1,3 +1,4 @@
+// Segment 0x80099994-0x80099ad0 of fepor unit text_80099994 (tools/carve.py).
 // Segment 0x80099994-0x80099bf8 of fepor unit text_80098D30 (tools/carve.py).
 /* Functions from 0x8007C5E4 to 0x8009F0BC, found by decomp-toolkit. */
 #include "common.h"
@@ -118,51 +119,7 @@ void fn_80099994(void *arg0) {
     }
     fn_8004FC70(temp_r29, M2C_FIELD(arg0, s16 *, 0x44));
 }
-void fn_80099AD0(void *arg0) {
-    s32 fn_800971F8(s16);
-    void *fn_800980E8(s32);
-    void *fn_800958A4(s32);
-    void *fn_80095FF8(s32);
-    void *fn_80053AE8(void *, void *);
-    void fn_80052FB0(void *, f32 *, f32 *);
-    void fn_80184A00(void *, void *, s32, void *);
-
-    void *ptrs[3];
-    f32 dst[3];
-    f32 src[3];
-    void **var_r31;
-    s32 var_r30;
-    void *temp_r29;
-    void *temp_r3;
-    void *temp_r4;
-
-    if (fn_800971F8(*(s16 *)((u8 *)arg0 + 0x46)) & 0x40000) {
-        ptrs[0] = fn_800980E8(0);
-        ptrs[1] = fn_800958A4(0);
-        temp_r3 = fn_800958A4(1);
-        var_r31 = ptrs;
-        ptrs[2] = temp_r3;
-        if (ptrs[0] != NULL && ptrs[1] != NULL && *(void *volatile *)&var_r31[2] != NULL) {
-            temp_r3 = fn_800980E8(1);
-            temp_r29 = temp_r3;
-            src[0] = *(f32 *)((u8 *)temp_r3 + 4);
-            src[1] = *(f32 *)((u8 *)temp_r3 + 8);
-            src[2] = *(f32 *)((u8 *)temp_r3 + 0xC);
-            for (var_r30 = 0; var_r30 < 3; var_r30++, var_r31++) {
-                fn_80184A00(*var_r31, temp_r29, 0x18, arg0);
-                temp_r4 = *var_r31;
-                dst[0] = *(f32 *)((u8 *)temp_r4 + 4);
-                dst[1] = *(f32 *)((u8 *)temp_r4 + 8);
-                dst[2] = *(f32 *)((u8 *)temp_r4 + 0xC);
-                temp_r3 = fn_80095FF8(0x40000);
-                if (temp_r3 != NULL) {
-                    fn_80052FB0(fn_80053AE8(temp_r3, arg0), dst, src);
-                }
-            }
-        }
-    }
-}
-
+void fn_80099AD0(void *arg0);
 #pragma use_lmw_stmw on
 void fn_80099BF8(void *arg0);
 #pragma use_lmw_stmw off

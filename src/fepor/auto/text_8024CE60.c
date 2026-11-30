@@ -1,3 +1,4 @@
+// Segment 0x8024ce60-0x8024ee6c of fepor unit text_8024CE60 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80249DD0.c (tools/cut_fepor.py).
 /* Functions from 0x8022CD68 to 0x80267A7C, found by decomp-toolkit. */
 #include "common.h"
@@ -256,14 +257,8 @@ typedef struct VidList {
 
 extern u32 lbl_80368A48;
 
-static u32 GetNewVid(void) {
-    u32 vid;
+ u32 GetNewVid(void);
 
-    do {
-        vid = lbl_80368A48++;
-    } while (vid == 0xFFFFFFFF);
-    return vid;
-}
 
 typedef struct GroupData {
     u8 pad0[4];
@@ -617,18 +612,18 @@ void fn_8024CE60(u32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4)
     void fn_8024C808(void *, u8, u8, u8, u8, u8);
     void fn_8024BC58(void *);
 
+    s32 offset;
     u8 sp9;
     u8 sp8;
-    u8 *typep;
     u8 *slot;
     u8 *scan;
     u8 *base;
     s32 index;
-    s32 offset;
     u32 parent;
     u8 pan;
     u8 span;
     s32 i;
+    u8 *typep;
 
     fn_8026372C();
     base = lbl_8034D4B8;
@@ -1188,91 +1183,9 @@ found4:
 }
 
 #pragma global_optimizer on
-s32 fn_8024EE6C(u16 id, s32 data) {
-    void fn_8026372C(void);
-    void fn_802636F4(void);
-    extern AudioTableEntry lbl_8034EEB8[];
-    extern u16 lbl_80368A0E;
+s32 fn_8024EE6C(u16 id, s32 data);
 
-    u16 count;
-    s32 i;
-    s32 j;
-
-    fn_8026372C();
-    count = lbl_80368A0E;
-    for (i = 0; i < (s32)count && lbl_8034EEB8[i].id < id; ++i) {
-    }
-
-    if (i < (s32)count) {
-        if (id != lbl_8034EEB8[i].id) {
-            if (count < 0x100U) {
-                AudioTableEntry *moving;
-                for (j = (s32)count - 1, moving = &lbl_8034EEB8[j]; j >= i; j--, moving--) {
-                    moving[1] = moving[0];
-                }
-                lbl_80368A0E++;
-                goto insert;
-            }
-            fn_802636F4();
-            return 0;
-        }
-        lbl_8034EEB8[i].ref++;
-        fn_802636F4();
-        return 0;
-    }
-
-    if (count < 0x100U) {
-        lbl_80368A0E++;
-        goto insert;
-    }
-    fn_802636F4();
-    return 0;
-
-insert:
-    lbl_8034EEB8[i].id = id;
-    lbl_8034EEB8[i].data = data;
-    lbl_8034EEB8[i].ref = 1;
-    fn_802636F4();
-    return 1;
-}
-s32 fn_8024F05C(u16 id) {
-    struct AudioBankKey {
-        s32 data;
-        u16 id;
-        u16 ref;
-    };
-    void fn_8026372C(void);
-    void fn_802636F4(void);
-    extern struct AudioBankKey lbl_8034EEB8[];
-    extern u16 lbl_80368A0E;
-
-    s32 i;
-    u16 count;
-
-    fn_8026372C();
-    count = lbl_80368A0E;
-    for (i = 0; i < (s32)count && lbl_8034EEB8[i].id != id; ++i) {
-    }
-
-    if (i != (s32)count) {
-        struct AudioBankKey *base;
-        struct AudioBankKey *entry;
-        base = lbl_8034EEB8;
-        entry = base + i;
-        if (--entry->ref == 0) {
-            s32 j;
-            struct AudioBankKey *moving;
-            for (j = i + 1, moving = base + j; j < (s32)count; j++, moving++) {
-                moving[-1] = *moving;
-            }
-            lbl_80368A0E--;
-            fn_802636F4();
-            return 1;
-        }
-    }
-    fn_802636F4();
-    return 0;
-}
+s32 fn_8024F05C(u16 id);
 #pragma global_optimizer on
 
 #pragma global_optimizer on

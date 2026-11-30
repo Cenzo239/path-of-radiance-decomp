@@ -1,3 +1,4 @@
+// Segment 0x8005d9a8-0x8005db40 of fepor unit text_8005D9A8 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_8005B7A4.c (tools/cut_fepor.py).
 /* Functions from 0x8005AE20 to 0x80072408, found by decomp-toolkit. */
 #include "common.h"
@@ -515,70 +516,7 @@ void fn_8005D9A8(u8 *arg0) {
 }
 #pragma global_optimizer on
 
-void fn_8005DB40(u8 *arg0, char *arg1, u8 *arg2, u16 arg3) {
-    s64 OSGetTime(void);
-    u32 fn_8005E594(s8, s32, char *);
-    u32 fn_800C44F4(s8);
-    u32 fn_800C45B8(s32, char *, s32);
-    u32 fn_800C4604(s8, s32, char *, s32);
-    void fn_801ED848(void *, u32, void *, u8 *);
-    void fn_8005E014(void);
-    extern char lbl_8026B330[];
-    extern u8 lbl_803672E8;
-    u32 strlen(char *);
-    char *src;
-    u8 *dst;
-    s32 i;
-    char *p;
-    char *ext;
-    s32 match;
-    u8 c;
-    u8 drive;
-    s32 size;
-    s32 off;
-    u32 handle;
-
-    FileCache_CopyName(arg0, arg1);
-    arg0[0x29] = lbl_803672E8;
-    *(u16 *)(arg0 + 0x32) = 0;
-    *(u16 *)(arg0 + 0x30) = arg3;
-    *(u32 *)(arg0 + 0x34) = (u32)(OSGetTime() / (*(u32 *)0x800000F8 >> 2));
-
-    if (FileCache_HasExtension(arg1, lbl_8026B330 + 0x221)) {
-        *(u16 *)(arg0 + 0x30) = 0xC00;
-    }
-
-    if (FileCache_HasExtension(arg1, lbl_8026B330 + 0x226)) {
-        *(u16 *)(arg0 + 0x30) = 0x800;
-    }
-
-    if (FileCache_HasExtension(arg1, lbl_8026B330 + 0x22B)) {
-        *(u16 *)(arg0 + 0x30) = 0x400;
-    }
-
-    *(s32 *)(arg0 + 0x3C) = *(s32 *)(arg2 + 0x64);
-    if (*(u16 *)(arg0 + 0x30) & 0x410) {
-        *(u32 *)(arg0 + 0x38) = fn_800C45B8(-*(s32 *)(arg0 + 0x3C), lbl_8026B330 + 5, 0);
-    } else {
-        drive = arg0[0x29];
-        size = *(s32 *)(arg0 + 0x3C);
-        if (fn_800C44F4((s8)drive) < (u32)size) {
-            handle = 0;
-        } else {
-            off = (s32)strlen(arg1) - 0xF;
-            if (off < 0) {
-                off = 0;
-            }
-            handle = fn_800C4604((s8)drive, size, arg1 + off, size);
-        }
-        *(u32 *)(arg0 + 0x38) = handle;
-    }
-    if (*(u32 *)(arg0 + 0x38) == 0) {
-        *(u32 *)(arg0 + 0x38) = fn_8005E594((s8)arg0[0x29], *(s32 *)(arg0 + 0x3C), arg1);
-    }
-    fn_801ED848(arg2, *(u32 *)(arg0 + 0x38), fn_8005E014, arg0);
-}
-
+void fn_8005DB40(u8 *arg0, char *arg1, u8 *arg2, u16 arg3);
 #pragma global_optimizer reset
 #pragma use_lmw_stmw reset
 

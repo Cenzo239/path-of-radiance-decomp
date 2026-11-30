@@ -1,3 +1,4 @@
+// Segment 0x8017b908-0x8017bc94 of fepor unit text_8017B908 (tools/carve.py).
 // Segment 0x8017b908-0x8017bd58 of fepor unit text_80163200 (tools/carve.py).
 #include "common.h"
 #pragma cplusplus on
@@ -1743,55 +1744,7 @@ void fn_8017BB94(void *arg0) {
 #pragma scheduling off
 #pragma push
 #pragma opt_propagation off
-s32 fn_8017BC94(void *arg0) {
-    u8 fn_80105BC0(void *, u8);
-    void *fn_80105C5C(void *, u8);
-    void *self;
-    s32 base;
-    s32 count;
-    s32 i;
-    void *p;
-    void *base2;
-    void *addr;
-    u8 slot;
-    u8 r;
-    u8 r2;
-
-    self = arg0;
-    base = *(s32 *)((u8 *)arg0 + 0x4C);
-    count = 0;
-    i = 0;
-    do {
-        p = fn_80105C5C((void *)(base + 0x1BC), (u8)i);
-        if (p != NULL) {
-            if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                    base2 = *(void **)((u8 *)self + 0x4C);
-                    slot = *(u8 *)((u8 *)p + 0x18);
-                    addr = (u8 *)*(void **)((u8 *)base2 + 0x18C) + 0x1C;
-                    r = fn_80105BC0(addr, slot);
-                } else {
-                    r = 0;
-                }
-                if (!r) {
-                    if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                        r2 = 0;
-                        if (*(u8 *)((u8 *)p + 0x19) != 0 && *(u8 *)((u8 *)p + 0x1A) == 0) {
-                            r2 = 1;
-                        }
-                    } else {
-                        r2 = 0;
-                    }
-                    if (!r2) {
-                        count += 1;
-                    }
-                }
-            }
-        }
-        i += 1;
-    } while (i < 0x62);
-    return count;
-}
+s32 fn_8017BC94(void *arg0);
 #pragma pop
 #pragma scheduling on
 #pragma cplusplus off

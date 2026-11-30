@@ -987,8 +987,7 @@ s32 fn_8010DFC0(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
                 do {
                     s32 index;
                     nx=(s16)x+dir[0]; ny=(s16)row+dir[1];
-                    index=(s8)nx+((s8)ny<<6);
-                    if((s16)(*(s16 **)(grid+0x14190))[index]>=0) {
+                    if((s16)(*(s16 **)(grid+0x14190))[(index = (s8)nx+((s8)ny<<6))]>=0) {
                         u8 *p=grid+index;
                         if((s8)p[0xe18e]==0) {
                             u8 occupant=p[13];
@@ -1296,7 +1295,6 @@ s32 fn_8010EA20(void *arg0, s32 slot, u8 (*arg2)(void *)) {
     s32 idx2;
     s8 maximum;
     f32 numerator;
-    f32 denominator;
     s32 ratio;
     s16 chosenX;
     s16 chosenY;
@@ -1367,8 +1365,7 @@ s32 fn_8010EA20(void *arg0, s32 slot, u8 (*arg2)(void *)) {
                             } else {
                                 extra2 = 0;
                             }
-                            item = *itemSlot_store[0];
-                            if (item != NULL) {
+                            if ((item = *itemSlot_store[0]) != NULL) {
                                 kind = *((u8 *)item + 0x1D);
                             } else {
                                 kind = 0;
@@ -1401,8 +1398,7 @@ s32 fn_8010EA20(void *arg0, s32 slot, u8 (*arg2)(void *)) {
                             if ((u32)(bestScore + 0x80000000) != 0) {
                                 maximum = fn_8003B2D0(unit);
                                 numerator = (f32)(s8)*((u8 *)unit + 0x1A8);
-                                denominator = (f32)maximum;
-                                ratio = (s32)((lbl_8036A170 * numerator) / denominator);
+                                ratio = (s32)((lbl_8036A170 * numerator) / ((f32)maximum));
                                 if ((u8)ratio <= bestCost) {
                                     bestCost = (u8)ratio;
                                     bestX = chosenX;

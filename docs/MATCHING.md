@@ -1632,3 +1632,63 @@ drafts (below).
   asm in the original; the new C is correct, the old one computed garbage); fake arguments
   fn_800ABE74 98.57 -> 98.50, fn_801344AC 93.90 -> 93.58, fn_80139084 84.67 -> 84.62,
   fn_8008F4BC 78.67 -> 77.73, fn_800C4B8C 79.59 -> 79.55, fn_80243FB8 72.26 -> 72.23.
+
+## Opus 5.5 port-prep round 12 (sweeps over the drafts, linkage bugs)
+
+Numbers (whole tree; the linking work committed in parallel): exact 8,188 -> 8,189, equiv
+475 -> 483, draft 587 -> 578. Promoted: fn_8025785C exact; fn_8003670C, fn_80125130,
+fn_801C5B80, fn_80023FF4 remat; fn_801958C8, fn_800F047C, fn_80128D98 sched; fn_801EA018 regs.
+About 140 more drafts closer (objdiff fuzzy and obj_baseline's aligned words both not lower).
+
+- **The equivalent-to-exact sweeps now run over the drafts.** fold_sweep, decl_sweep,
+  type_sweep, scope_sweep and transplant_sweep take `--drafts` (the draft list of
+  build/c_coverage.json, fuzzy score via fnrows.use_fuzzy). For drafts they compile the
+  **whole** unit: the truncated unit (cut after the function) gave a different fuzzy score
+  (fn_80191F2C 97.9 % cut vs 99.75 % whole), so the climb optimised the wrong number.
+  Results: fold 52 kept (fn_8003670C remat), decl `--from-folds` 32 (fn_8025785C
+  exact: the int-to-float conversion written inline in the product, not via a `frac`
+  temporary; round 4 had it as "each conversion its own stack slot, open"), type 1
+  (fn_80128D98: `int` loop counter instead of `s16`). Take type_sweep results only when they
+  promote: narrowing a local changes behaviour for the port.
+- **Merged copies are often better drafts (transplant_sweep --drafts).** 17 drafts took the
+  definition of a copy from another merged unit: fn_800213D0 78.6 -> 92.0, fn_80249E3C 76.3
+  -> 97.9, fn_802522C4 81.3 -> 96.8, fn_801EA018 87.9 -> 99.3 (then regs), fn_800F047C 98.1 ->
+  99.4 (then sched). Check every transplant like a new draft: run call_arity / float_check /
+  branch_targets / call_check / uninit_check before and after (fn_800C4B8C's copy brought back
+  a fake argument removed in round 11 and was not taken; fn_80264BF0/fn_80264D88's copies are
+  the old permuter garbage). Rerun fold/decl sweeps on transplanted functions.
+- **Indexed loops instead of m2c induction variables.** `i = off = idx = 0; while (i < n) {
+  p[idx] = base + off; off += size; idx += 4; i++; }` gives three separate `li 0`; MWCC's own
+  strength reduction of `for (i = 0; i < n; i++) ptrs[i] = base + i * size;` copies the
+  counter's zero (`mr r5, r4; mr r6, r4`). fn_80125130 and fn_801C5B80 (pool set-ups) -> remat.
+  Look for `mr rX, rY` copies of a zero next to a loop in the original. The same zero sharing
+  between a store and a counter: fn_80023FF4 `self[0x60] = total = 0; index = total;` -> remat.
+- **Pointer swaps through a helper.** fn_801EA018 (std::list sort, two-element case) reloads
+  both fields of each swap although one is known: `SwapPtr(void **a, void **b) { t = *a; *a =
+  *b; *b = t; }` (as std::swap does) instead of open-coded `t = x->prev; x->prev = x->next;
+  x->next = t` -> regs.
+- **Store-then-compare.** fn_800F047C stores f30 and then compares the constant with f30
+  (`fcmpu f0, f30`); the draft re-read the stored field. `if (z == f30)` is sched (the store
+  is scheduled after the compare in ours).
+- **C++ name mangling in drafts.** Definitions inside `#pragma cplusplus on` regions without
+  `extern "C"` export `fn_X__FPv`: fn_80023FF4, fn_800D38BC, fn_800F8E5C, fn_80194178,
+  fn_801ADFCC (and copies, plus fn_8017D4B8's copies in text_8017AACC/text_80180E2C) could not
+  link and scored 0 in the report. Scan: `nm` every object for ` T fn_[0-9A-F]{8}__`.
+  fn_800D38BC (6.7 KB) scores 0.06 % with the right name: that draft needs a rewrite.
+- **float_check SWAP lines are worth reading** even in big drafts: fn_8002FC64 drew the side-1
+  battle indicator at side 0's x positions (149/44 instead of 44/81; read the sdata2 values
+  from main.dol). uninit_check: fn_80256054 wrote through an uninitialized `back` when the new
+  priority goes before the list head.
+- Workflow note: another session edited and committed in the same checkout during this
+  round. Verification ran in a separate detached worktree at HEAD (orig/, build/tools and
+  build/compilers symlinked); commits were made from the main checkout by staging only the
+  changed function definitions (index blob = index version with the definition replaced),
+  then checked byte-for-byte against the verified worktree files.
+- Tried without success: fn_8017F258 (`srawi r0; mr r27, r0` for the start x), fn_801B0564
+  (`extsh` of an `lha` value), fn_80054C14 (`mr r30, r29` zero copy; `b = a = NULL` does not
+  give it), fn_800ACBD8 (global through r0), fn_8009204C (inline predicate helpers bring it to
+  r6/r7 swaps but stay `other`), fn_80194E38 (dead `j += 3` counter kept by the original),
+  fn_801FAA9C (original reloads `cap` after zeroing the temporary vector), fn_800F8E5C (`addi
+  r3` for a global passed after a store through it), fn_802601EC.
+- Accepted score drops: equivalent fn_801958C8 97.49 -> 94.45, fn_80125130 98.47 -> 98.33,
+  fn_800F047C 99.39 -> 98.95, fn_80023FF4 98.55 -> 98.29; bug fix fn_80256054 82.20 -> 80.40.

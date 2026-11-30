@@ -1,3 +1,4 @@
+// Segment 0x8003ccb0-0x8003ce88 of fepor unit text_8003CCB0 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_8003B69C.c (tools/cut_fepor.py).
 /* Functions from 0x800330F8 to 0x80055C70, found by decomp-toolkit. */
 #include "common.h"
@@ -446,68 +447,12 @@ void fn_8003CCB0(void *arg0, u8 *arg1, u8 *arg2) {
     layer[endIdx] = saved;
 }
 
-void fn_8003CE88(void *unit, s32 range) {
+void fn_8003CE88(void *unit, s32 range);
 #pragma use_lmw_stmw on
 #pragma global_optimizer on
-extern u8 lbl_802CA518[];
-void fn_80022FD8(void *,s32);
-void fn_80022DAC(void *,s32,s32);
-void fn_800227F8(void *,void *);
-s16 fn_8002134C(u8 *,s8,s8);
-s32 negativeDy, dy;
-u8 *row;
-s32 sy, sx;
-s32 x, y;
-x = *((u8 *)unit + 0x19E);
-y = *((u8 *)unit + 0x19F);
-fn_80022FD8(lbl_802CA518, 5);
-fn_80022DAC(lbl_802CA518, 5, -1);
-fn_800227F8(lbl_802CA518, *(void **)((u8 *)unit + 0x18C));
-sy = (s8)y;
-sx = (s8)x;
-for (y = *(s8 *)(lbl_802CA518+9); y <= (s8)lbl_802CA518[11] - 1; y++) {
-    dy = sy - y;
-    negativeDy = -dy;
-    row = lbl_802CA518 + ((s8)y << 6);
-    x = *(s8 *)(lbl_802CA518+8);
-    for (; x <= (s8)lbl_802CA518[10] - 1; x++) {
-        s32 dx, absoluteY;
 
-        if (dy < 0) absoluteY = negativeDy;
-        else absoluteY = dy;
-        if (sx - x < 0) dx = -(sx - x);
-        else dx = sx - x;
-        if (dx + absoluteY <= range) {
-            if (row[(s8)x + 0xD] == 0 && (s8)row[(s8)x + 0xE18E] == 0 && row[(s8)x + 0x200D] != 0 &&
-                fn_8002134C(lbl_802CA518, (s8)x, (s8)y) <= 30000) {
-                (*(s16 **)(lbl_802CA518 + 0x14190))[(s8)x + ((s8)y << 6)] = 0;
-            }
-        }
-    }
-}
-}
-u8 fn_8003CFF0(void *arg0, void *arg1) {
-    s32 fn_8003AFA0(void *);
-    s32 fn_8003A778(void *);
-    s32 fn_8003AF28(void *);
-    u8 fn_80038128(void *, void *);
-    s32 t;
-    s32 u;
-    s32 scaled;
-    s32 v;
+u8 fn_8003CFF0(void *arg0, void *arg1);
 
-    t = (s8)fn_8003AFA0(arg0);
-    scaled = (t - (s8)fn_8003A778(arg1)) * 5;
-    u = (s8)fn_8003AF28(arg0);
-    v = (scaled + u + 0x1E) - ((u8)fn_80038128(arg0, arg1) << 1);
-    if (v > 0x64) {
-        v = 0x64;
-    }
-    if (v < 0) {
-        v = 0;
-    }
-    return (u8)v;
-}
 
 u8 fn_8003D094(s32 arg0, u8 arg1);
 

@@ -1,3 +1,4 @@
+// Segment 0x8017c4bc-0x8017d4b8 of fepor unit text_8017C4BC (tools/carve.py).
 // Segment 0x8017c4bc-0x8017d604 of fepor unit text_80163200 (tools/carve.py).
 #include "common.h"
 #pragma cplusplus on
@@ -2092,13 +2093,7 @@ void fn_8017CE1C(void *self, void *arg1) {
 #pragma use_lmw_stmw off
 extern "C" s32 *fn_8013F748(const void *, void *, s16 *);
 struct R_8017D4B8 { u8 pad[0xa]; s16 xa, xc, xe, x10; };
-extern "C" void fn_8017D4B8(s32 *ret, const R_8017D4B8 *r) {
-    void *spC;
-    s16 sp8[2];
-    sp8[1] = (s16)(r->x10 - r->xc) >> 1;
-    sp8[0] = (s16)(r->xe - r->xa) >> 2;
-    *ret = *fn_8013F748(r, &spC, sp8);
-}
+extern "C" void fn_8017D4B8(s32 *ret, const R_8017D4B8 *r);
 #pragma use_lmw_stmw reset
 #pragma dont_inline reset
 #pragma opt_lifetimes reset
@@ -2125,29 +2120,7 @@ extern "C" void fn_8017D4B8(s32 *ret, const R_8017D4B8 *r) {
 #pragma dont_inline off
 #pragma use_lmw_stmw off
 typedef struct { u8 pad[0x40]; s32 x40; } S_8017D52C;
-s16 fn_8017D52C(S_8017D52C o, s16 arg1) {
-    f32 fn_80037818(s32, u8);
-    u8 fn_80105BC0(s32, s32);
-    s32 temp_r31;
-    s16 var_r30;
-
-    temp_r31 = o.x40;
-    if (arg1 == 0) {
-        var_r30 = 0;
-    } else {
-        var_r30 = (s16) (0.5f + fn_80037818(temp_r31, (u8) arg1));
-        if (fn_80105BC0(temp_r31 + 0x1BC, 0x4B) != 0) {
-            var_r30 = (s16) ((var_r30 * 0xA) / 7);
-        }
-        if (fn_80105BC0(temp_r31 + 0x1BC, 0xB) != 0) {
-            var_r30 = (s16) (var_r30 / 2);
-        }
-        if (var_r30 < 1) {
-            var_r30 = 1;
-        }
-    }
-    return var_r30;
-}
+s16 fn_8017D52C(S_8017D52C o, s16 arg1);
 #pragma use_lmw_stmw reset
 #pragma dont_inline reset
 #pragma opt_lifetimes reset

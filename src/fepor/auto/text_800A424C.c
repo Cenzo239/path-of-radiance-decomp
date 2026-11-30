@@ -148,8 +148,7 @@ s32 fn_800A424C(s32 arg0) {
         }
     } else {
         r23 = p;
-        r24 = 0;
-        while (r24 < p->f6c) {
+        while ((r24 = 0) < p->f6c) {
             if (*(r23->f70) == 0) {
                 if (THPVideoDecode(r26, p->f14c, p->f150, p->f154, p->f9c) != 0) {
                     return 1;

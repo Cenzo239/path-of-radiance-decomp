@@ -547,8 +547,7 @@ s32 fn_8010C674(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
                 do {
                     s32 index;
                     nx=(s16)x+dir[0]; ny=(s16)row+dir[1];
-                    index=(s8)nx+((s8)ny<<6);
-                    if((s16)(*(s16 **)(grid+0x14190))[index]>=0) {
+                    if((s16)(*(s16 **)(grid+0x14190))[(index = (s8)nx+((s8)ny<<6))]>=0) {
                         u8 *p=grid+index;
                         if((s8)p[0xe18e]==0) {
                             u8 occupant=p[13];

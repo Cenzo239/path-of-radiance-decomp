@@ -389,19 +389,19 @@ void fn_8005E12C(u8 *arg0, char *arg1, u16 arg2) {
     extern u8 lbl_803672E8;
     u32 strlen(char *);
     char *src;
-    u8 *dst;
     unsigned ctr;
     char *p;
     char *ext;
     u8 match;
     u8 ch;
     s8 sc;
-    s8 drive;
     s32 size;
     s32 off;
     u32 res;
     s32 z;
     u16 flags;
+    u8 *dst;
+    s8 drive;
 
     flags = arg2;
     src = arg1;
@@ -555,8 +555,7 @@ cmp3_body:
         match = 1;
         goto done3;
     }
-    sc = (s8)*p;
-    if (sc != 0) {
+    if (((s8)*p) != 0) {
         goto cmp3_body;
     }
     match = 0;

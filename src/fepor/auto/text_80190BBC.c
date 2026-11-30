@@ -1,3 +1,4 @@
+// Segment 0x80190bbc-0x80190c24 of fepor unit text_80190BBC (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_801833E8.c (tools/cut_fepor.py).
 /* Functions from 0x801833E8 to 0x801A2AB4, found by decomp-toolkit. */
 #include "common.h"
@@ -826,141 +827,10 @@ void fn_80190BBC(void *arg0) {
     p[0x18/2] = bottom;
 }
 #pragma global_optimizer on
-void *fn_80190C24(void *parent, void **names) {
-    void *fn_8000CAA0(void *, void *);
-    void *fn_8000CAF0(void *, void *);
-    void fn_801403F0(void *);
-    void fn_80193DC0(void *);
-    void fn_80193C3C(ListIter *, List *, ListIter *, ListIter *);
-    void fn_80193CFC(void *, void *, void *, void *);
-    void fn_8001C76C(void *);
-    void fn_8001D780(void *, void *);
-    void fn_8001C5F8(void*, s16);
-    extern u8 lbl_80296298[];
-    u8 item[8];
-    ListIter end;
-    ListIter start;
-    ListIter ret;
-    ListIter pos;
-    ListIter out;
-    void *obj;
-    ListNode *sentinel;
-    u8 *base;
-    u8 mode;
-
-    base = lbl_80296298;
-    if (parent) {
-        obj = fn_8000CAA0(&base[0], parent);
-    } else {
-        obj = fn_8000CAF0(&base[0], parent);
-    }
-    if (obj) {
-        fn_801403F0(obj);
-        fn_80193DC0((u8 *)obj + 0x40);
-        *(s32 *)((u8 *)obj + 0x4C) = 0;
-        *(s32 *)((u8 *)obj + 0x50) = 0;
-        *(s32 *)((u8 *)obj + 0x54) = 0;
-        *(s32 *)((u8 *)obj + 0x58) = 0;
-        ((u8 *)obj)[0x5C] = 0;
-        *(f32 *)((u8 *)obj + 0x64) = 1.0f;
-        *(s32 *)((u8 *)obj + 0x68) = 0;
-    }
-    mode = 1;
-    ((u8 *)obj)[0x5C] = mode;
-    switch (mode) {
-    case 0:
-        *(void **)((u8 *)obj + 0x68) = base + 0x1B0;
-        break;
-    case 1:
-        *(void **)((u8 *)obj + 0x68) = base + 0x210;
-        break;
-    }
-    sentinel = (ListNode *)((u8 *)obj + 0x44);
-    end.node = sentinel;
-    start.node = *(ListNode **)((u8 *)obj + 0x48);
-    fn_80193C3C(&ret, (List *)((u8 *)obj + 0x40), &start, &end);
-    fn_8001C76C(item);
-    if (!names) {
-        names = (void **)(base + 0x1A4);
-        if (!((u8 *)obj)[0x5C]) {
-            names = (void **)(base + 0x180);
-        }
-    }
-    while (*names) {
-        fn_8001D780(item, *names);
-        pos.node = sentinel;
-        fn_80193CFC(&out, (u8 *)obj + 0x40, &pos, item);
-        names++;
-    }
-    fn_8001C5F8(item, -1);
-    return obj;
-}
+void *fn_80190C24(void *parent, void **names);
 #pragma push
 #pragma optimization_level 3
-void *fn_80190D9C(void *parent, void **names) {
-    void *fn_8000CAA0(void *, void *);
-    void *fn_8000CAF0(void *, void *);
-    void fn_801403F0(void *);
-    void fn_80193DC0(void *);
-    void fn_80193C3C(ListIter *, List *, ListIter *, ListIter *);
-    void fn_80193CFC(void *, void *, void *, void *);
-    void fn_8001C76C(void *);
-    void fn_8001D780(void *, void *);
-    void fn_8001C5F8(void*, s16);
-    extern u8 lbl_80296298[];
-    extern const f32 lbl_8036AE20;
-    ListIter end;
-    ListIter start;
-    ListIter ret;
-    ListIter pos;
-    ListIter out;
-    u8 item[8];
-    u8 *base = lbl_80296298;
-    u8 *obj;
-    u8 mode;
-    ListNode *sentinel;
-
-    obj = parent != NULL ? fn_8000CAA0(base, parent) : fn_8000CAF0(base, parent);
-    if (obj != NULL) {
-        fn_801403F0(obj);
-        fn_80193DC0(obj + 0x40);
-        *(s32 *)(obj + 0x4C) = 0;
-        *(s32 *)(obj + 0x50) = 0;
-        *(s32 *)(obj + 0x54) = 0;
-        *(s32 *)(obj + 0x58) = 0;
-        obj[0x5C] = 0;
-        *(f32 *)(obj + 0x64) = lbl_8036AE20;
-        *(s32 *)(obj + 0x68) = 0;
-    }
-    mode = 0;
-    switch (obj[0x5C] = mode) {
-    case 0:
-        *(void **)(obj + 0x68) = base + 0x1B0;
-        break;
-    case 1:
-        *(void **)(obj + 0x68) = base + 0x210;
-        break;
-    }
-    sentinel = (ListNode *)(obj + 0x44);
-    end.node = sentinel;
-    start.node = *(ListNode **)(obj + 0x48);
-    fn_80193C3C(&ret, (List *)(obj + 0x40), &start, &end);
-    fn_8001C76C(item);
-    if (names == NULL) {
-        names = (void **)(base + 0x1A4);
-        if (obj[0x5C] == 0) {
-            names = (void **)(base + 0x180);
-        }
-    }
-    while (*names != NULL) {
-        fn_8001D780(item, *names);
-        pos.node = sentinel;
-        fn_80193CFC(&out, &((List *)(obj + 0x40))[0], &pos, item);
-        names++;
-    }
-    fn_8001C5F8(item, -1);
-    return obj;
-}
+void *fn_80190D9C(void *parent, void **names);
 #pragma pop
 void fn_80190F14(void *);
 #pragma global_optimizer off

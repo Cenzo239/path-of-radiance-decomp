@@ -1,3 +1,4 @@
+// Segment 0x80049174-0x80049238 of fepor unit text_80049174 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80042558.c (tools/cut_fepor.py).
 /* Functions from 0x800330F8 to 0x80055C70, found by decomp-toolkit. */
 #include "common.h"
@@ -870,28 +871,8 @@ create:
     *(void **)(process + 0x30) = self;
 }
 
-void fn_80049238(void *arg0) {
-    f32 fn_80059F64(f32, f32, f32, f32);
-    void fn_8005F7E0(void *, u8, u8, u8);
-    void fn_8005F7B0(void *, u8);
-    void fn_8000C188(void *);
-    struct Color { u8 r, g, b, a; } color, copy;
-    struct Proc { u8 pad[0x30]; u8 *model; s32 frame, duration; u8 start[4], end[4]; };
-    struct Proc *proc = (struct Proc *)arg0;
-    void *model;
-    ++proc->frame;
-    color.r = fn_80059F64((f32)proc->start[0], (f32)proc->end[0], (f32)proc->duration, (f32)proc->frame);
-    color.g = fn_80059F64((f32)proc->start[1], (f32)proc->end[1], (f32)proc->duration, (f32)proc->frame);
-    color.b = fn_80059F64((f32)proc->start[2], (f32)proc->end[2], (f32)proc->duration, (f32)proc->frame);
-    color.a = fn_80059F64((f32)proc->start[3], (f32)proc->end[3], (f32)proc->duration, (f32)proc->frame);
-    model = proc->model + 0x14;
-    copy = color;
-    fn_8005F7E0(model, copy.r, copy.g, copy.b);
-    fn_8005F7B0(model, copy.a);
-    if (proc->duration == proc->frame) {
-        fn_8000C188(arg0);
-    }
-}
+void fn_80049238(void *arg0);
+
 
 void fn_8004949C(void *arg0);
 

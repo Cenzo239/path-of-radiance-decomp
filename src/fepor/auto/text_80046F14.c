@@ -523,19 +523,19 @@ void *fn_80046EB8(void *arg0,void *arg1);
 void *fn_80046F14(void *arg0, s32 arg1, s32 arg2, u32 arg3, u32 arg4)
 {
     s32 count;
-    s32 i;
     s32 offset;
+    s32 i;
     s32 direction;
-    s32 dx;
     s32 dy;
-    s32 x;
     s32 y;
     u32 flags;
     u8 dir;
     u8 valid;
-    u8 *base;
     u8 *entry;
     void *found;
+    s32 x;
+    u8 *base;
+    s32 dx;
 
     count = *(s16 *)((u8 *)arg0 + 6);
     i = count - 1;

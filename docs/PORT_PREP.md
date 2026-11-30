@@ -159,6 +159,10 @@ saw but did not touch (port notes): fn_80071B34, fn_800BAD40, fn_8014BB58, fn_80
 fn_800C0EEC call float functions through `M2C_UNK fn();` (the float is promoted to double; on
 PPC the register is the same); fn_80107874 leaves `n`/`a` uninitialized when sp8 == 0, like the
 original.
+Port-prep round 12 (the linking work ran in parallel): exact 8,188 -> 8,189, equiv 475 -> 483,
+draft 587 -> 578 (fn_8025785C exact, 8 drafts equivalent; 2 literal/uninitialized bugs and 5
+drafts with C++-mangled symbol names fixed; MATCHING.md "port-prep round 12"). fn_80249C1C
+(equivalent) reads `node`/`head` uninitialized on its switch default like the original.
 Run `tools/c_coverage.py` for current numbers.
 
 Notes:

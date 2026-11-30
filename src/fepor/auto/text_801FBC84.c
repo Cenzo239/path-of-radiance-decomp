@@ -436,9 +436,10 @@ void fn_801FBC84(void) {
     u16 spC[2];
     u16 code0;
     u16 code1;
+    u8 *str;
     void *list;
     void *tables;
-    u8 *str;
+    u8 *tempList;
     s32 h1;
     s32 h2;
     void *glyphs;
@@ -448,6 +449,7 @@ void fn_801FBC84(void) {
     u8 temp_r0;
     u8 temp_r0_2;
     u8 var_r0;
+    s32 high;
     u16 code;
     s8 tmp_ch;
 
@@ -464,7 +466,7 @@ outer_body:
 do_list:
     goto list_cond;
 list_body:
-    str = *(u8 **)list;
+    str = tempList;
     goto char_cond;
 char_body:
     if ((s32)(s8)temp_r3 == 0xA) {
@@ -502,7 +504,7 @@ char_cond:
     }
     list = (u8 *)list + 4;
 list_cond:
-    if (*(void **)list != NULL) {
+    if ((tempList = *(u8 **)list) != NULL) {
         goto list_body;
     }
 outer_next:
@@ -528,14 +530,15 @@ outer_cond:
     lbl = lbl_80368410;
     end = &tree.root;
     lbl_80368410[1] = tree.count;
+    glyphs = (void *)lbl_80368410[0];
     goto glyph_cond;
 glyph_body:
     code = *(u16 *)((u8 *)*(void **)sp14b + 0xC);
-    if ((code & 0xFF00) == 0) {
+    if ((high = code & 0xFF00) == 0) {
         sp1C[0] = (u8)code;
         sp1C[1] = 0;
     } else {
-        sp1C[0] = (u8)((s32)(code & 0xFF00) >> 8);
+        sp1C[0] = (u8)(high >> 8);
         sp1C[1] = (u8)code;
         sp1C[2] = 0;
     }

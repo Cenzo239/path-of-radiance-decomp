@@ -17,6 +17,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 import eqperm  # noqa: E402
 import classdiff  # noqa: E402
+import fnrows  # noqa: E402
+DRAFTS = "--drafts" in sys.argv  # drafts of build/c_coverage.json, scored by objdiff fuzzy
+if DRAFTS:
+    fnrows.use_fuzzy(eqperm)
 import decl_sweep  # noqa: E402
 
 
@@ -55,11 +59,11 @@ def work(job):
                 continue
             seen.add(body)
             if s0 is None:
-                s0 = eqperm.score_fns(eqperm.compile_text(src, t[:b] + "\n", td), fn)
-            s1 = eqperm.score_fns(eqperm.compile_text(src, t[:a] + body + "\n", td), fn)
+                s0 = eqperm.score_fns(eqperm.compile_text(src, t if DRAFTS else t[:b] + "\n", td), fn)
+            s1 = eqperm.score_fns(eqperm.compile_text(src, t[:a] + body + (t[b:] if DRAFTS else "\n"), td), fn)
             res = "%s %s %s: copy %s; score %s -> %s" % (fn, cls, w, f, s0, s1)
-            if s1 < 9999:  # the eqperm score and the classifier words can disagree: always classify
-                dd = os.path.join(ROOT, "build/match/transplant", fn)
+            if s1 < (s0 if DRAFTS else 9999):  # drafts: only variants with a better fuzzy score  # the eqperm score and the classifier words can disagree: always classify
+                dd = os.path.join(ROOT, ("build/match/draft_transplant" if DRAFTS else "build/match/transplant"), fn)
                 os.makedirs(dd, exist_ok=True)
                 p = os.path.join(dd, "%s_%s" % (os.path.basename(f).split(".")[0], os.path.basename(src)))
                 open(p, "w").write(t[:a] + body + t[b:])
@@ -67,7 +71,7 @@ def work(job):
                     ok, lines = classdiff.compare(src, p, fn)
                 except Exception:
                     ok, lines = False, ["compile failed"]
-                ok = bool(ok) and decl_sweep.better(lines, fn)
+                ok = bool(ok) and (fnrows.better if DRAFTS else decl_sweep.better)(lines, fn)
                 res += " " + ("OK" if ok else "BAD") + " " + " ; ".join(lines) + " FILE " + p
             out.append(res)
     return out
@@ -80,10 +84,7 @@ if __name__ == "__main__":
         k = args.index("-j"); jn = int(args[k + 1]); del args[k:k + 2]
     only = set(x for x in args if not x.startswith("--"))
     jobs = []
-    for l in open("docs/EQUIVALENT.tsv"):
-        if l.startswith("#"):
-            continue
-        fn, cls, w, sz, src = l.rstrip("\n").split("\t")
+    for fn, cls, w, sz, src in fnrows.rows():
         if cls == "unplaced" or "/wip/" in src:
             continue
         if only and fn not in only:

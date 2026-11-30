@@ -1,3 +1,4 @@
+// Segment 0x801b3dc8-0x801b46fc of fepor unit text_801B3DC8 (tools/carve.py).
 // Segment 0x801b3dc8-0x801b4810 of fepor unit text_801B3258 (tools/carve.py).
 /* Functions from 0x801B3258 to 0x801E4380, found by decomp-toolkit. */
 #include "common.h"
@@ -446,46 +447,8 @@ fn_8000A258();fn_80009C0C(lbl_8036B11C);fn_8000A248();fn_8000A258();fn_80009B8C(
 fn_801B484C(p,lbl_8036B120,lbl_8036B124,35.0f,160.0f);
 }
 
-void fn_801B46FC(void *arg0) {
-    void fn_801B5E2C(void *);
-    u8 fn_80028640(void);
-    void *fn_8005397C(void *, void *);
-    void *fn_8000BCA4(void *);
-    void *fn_80053C30(void *, void *);
-    void fn_800536B0(void *, f32, f32, f32);
-    void fn_801475FC(void *, s32);
-    void fn_8014876C(void *, s32, s32);
+void fn_801B46FC(void *arg0);
 
-    extern u8 lbl_8027C128[];
-    extern u8 lbl_8032FF08[];
-    extern f32 lbl_8036B148;
-    extern f32 lbl_8036B14C;
-    extern f32 lbl_8036B0C4;
-
-    u8 *unitStatus;
-    void *self;
-    void *effect;
-    f32 *pos;
-
-    self = arg0;
-    unitStatus = *(u8 **)((u8 *)self + 0x30);
-    fn_801B5E2C(unitStatus);
-
-    if (fn_80028640() != 0) {
-        effect = fn_8005397C(lbl_8027C128 + 0xB1, self);
-        fn_800536B0(effect, lbl_8036B148, lbl_8036B14C, lbl_8036B0C4);
-    } else if (fn_8000BCA4(lbl_8027C128 + 0xBD) != 0) {
-        effect = fn_8005397C(lbl_8027C128 + 0xB1, self);
-        fn_800536B0(effect, lbl_8036B148, lbl_8036B14C, lbl_8036B0C4);
-    } else {
-        effect = fn_80053C30(lbl_8027C128 + 0xB1, self);
-        pos = *(f32 **)((u8 *)unitStatus + 0x14);
-        fn_800536B0(effect, pos[1], pos[2], pos[3]);
-    }
-    fn_801475FC(lbl_8027C128 + 0xC7, 100);
-    fn_8014876C(lbl_8032FF08 + (u32)unitStatus[0x10C] * 0x30, 50, 250);
-    *(u32 *)((u8 *)unitStatus + 0x18) = 0;
-}
 
 void fn_801B4810(void);
 

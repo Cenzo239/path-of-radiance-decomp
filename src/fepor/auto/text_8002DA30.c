@@ -357,7 +357,6 @@ extern "C" void fn_8002DA30(void)
     void *str;
     Obj *obj;
     void *ctx;
-    void *base;
     u8 ok;
     s8 idx;
     u8 any;
@@ -397,8 +396,7 @@ extern "C" void fn_8002DA30(void)
         str = lbl_80269210 + 0x260;
     }
 
-    base = lbl_80330708;
-    if (fn_800BDD08((u8 *)base + 0xB4, lbl_80269210 + 0x26D) == 0) {
+    if (fn_800BDD08((u8 *)lbl_80330708 + 0xB4, lbl_80269210 + 0x26D) == 0) {
         ok = 0;
         obj = &lbl_8032FF08;
         if (obj->flag & 1) {

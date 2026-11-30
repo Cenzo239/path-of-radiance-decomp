@@ -1,3 +1,4 @@
+// Segment 0x8010ef74-0x8010f52c of fepor unit text_8010EF74 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_8010554C.c (tools/cut_fepor.py).
 /* Functions from 0x8010554C to 0x80110128, found by decomp-toolkit. */
 #include "common.h"
@@ -701,8 +702,7 @@ s32 fn_8010EF74(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
                 do {
                     s32 index;
                     nx=(s16)x+dir[0]; ny=(s16)row+dir[1];
-                    index=(s8)nx+((s8)ny<<6);
-                    if((s16)(*(s16 **)(grid+0x14190))[index]>=0) {
+                    if((s16)(*(s16 **)(grid+0x14190))[(index = (s8)nx+((s8)ny<<6))]>=0) {
                         u8 *p=grid+index;
                         if((s8)p[0xe18e]==0) {
                             u8 occupant=p[13];
@@ -764,9 +764,8 @@ s32 fn_8010F3F4(void *arg0, s16 arg1, s16 arg2, s16 *arg3, s16 *arg4)
         heightTable = *(s16 **)(base + 0x14190);
         y = ay + direction[1];
 
-        index = (s8)x + ((s8)y << 6);
 
-        if (heightTable[index] < 0) {
+        if (heightTable[(index = (s8)x + ((s8)y << 6))] < 0) {
             continue;
         }
 
@@ -800,46 +799,10 @@ s32 fn_8010F3F4(void *arg0, s16 arg1, s16 arg2, s16 *arg3, s16 *arg4)
 
 #pragma opt_strength_reduction reset
 
-u8 fn_8010F52C(void *arg0, s32 arg1) {
-void **fn_80037BBC(void *, s32);
-u8 fn_8009326C(void *, void *);
-extern u32 lbl_8028F5F8[48];
-extern const u8 lbl_8032B3C0[];
+u8 fn_8010F52C(void *arg0, s32 arg1);
 #pragma cplusplus on
-struct Handler {
-static u32 *Find(void *unit, u8 *item) {
-u32 *p;
-if(fn_8009326C(unit,item)) {
-for(p=lbl_8028F5F8;p[1]!=0;p+=3) {
-if(item==(u8*)p[1] && p[2]!=0) return p;
-}
-}
-return NULL;
-}
-};
-u8 *item;
-void **slot;
-u8 best;
-s32 i;
-u32 *entry;
-if((((u8*)arg0)[0x1A5]>>4&7)==0) {
-best=0;
-for(i=0;i<4;i++) {
-slot=fn_80037BBC(arg0,i);
-item=(u8*)*slot;
-if(item==NULL) break;
-if((u8)(item ? item[0x14]:0xC)==0x81) continue;
-if((u8)(item ? item[0x16]:0)<best) continue;
-entry=Handler::Find(arg0,item);
-if(entry!=NULL && ((u8 (*)(void*,s32,s32))entry[2])(arg0,i,arg1)) {
-item=(u8*)*slot;
-best=item ? item[0x16]:0;
-}
-}
-}
-return lbl_8032B3C0[0x21C];
 #pragma cplusplus reset
-}
+
 
 void fn_8010F970(void);
 
@@ -906,116 +869,10 @@ extern u8 D_8017C3CC;
 
 #pragma optimization_level 3
 #pragma use_lmw_stmw on
-u8 fn_8010F670(void *arg0, s32 arg1) {
-void **fn_80037BBC(void *, s32);
-u8 fn_8009326C(void *, void *);
-extern u32 lbl_8028F5F8[48];
-extern const u8 lbl_8032B3C0[];
+u8 fn_8010F670(void *arg0, s32 arg1);
 #pragma cplusplus on
-struct Handler {
-static u32 *Find(void *unit, u8 *item) {
-u32 *p;
-if(fn_8009326C(unit,item)) {
-for(p=lbl_8028F5F8;p[1]!=0;p+=3) {
-if(item==(u8*)p[1] && p[2]!=0) return p;
-}
-}
-return NULL;
-}
-};
-u8 *item;
-void **slot;
-u8 best;
-s32 i;
-u32 *entry;
-if((((u8*)arg0)[0x1A5]>>4&7)==0) {
-best=0;
-for(i=0;i<4;i++) {
-slot=fn_80037BBC(arg0,i);
-item=(u8*)*slot;
-if(item==NULL) break;
-if((u8)(item ? item[0x14]:0xC)!=0x81) continue;
-if((u8)(item ? item[0x16]:0)<best) continue;
-entry=Handler::Find(arg0,item);
-if(entry!=NULL && ((u8 (*)(void*,s32,s32))entry[2])(arg0,i,arg1)) {
-item=(u8*)*slot;
-best=item ? item[0x16]:0;
-}
-}
-}
-return lbl_8032B3C0[0x21C];
 #pragma cplusplus reset
-}
 #pragma optimization_level reset
-u8 fn_8010F7B4(void *arg0, s32 arg1) {
-    void **fn_80037BBC(void *, s32);
-    u8 fn_8009326C(void *, void *);
-    extern u32 lbl_8028F5F8[48];
-    extern const u8 lbl_8032B3C0[];
+u8 fn_8010F7B4(void *arg0, s32 arg1);
 #pragma cplusplus on
-    struct Handler {
-        static u32 *Find(void *unit, u8 *item) {
-            u32 *p;
-            if (fn_8009326C(unit, item)) {
-                for (p = lbl_8028F5F8; p[1] != 0; p += 3) {
-                    if (item == (u8 *)p[1]) {
-                        if (p[2] != 0) {
-                            return p;
-                        }
-                    }
-                }
-            }
-            return NULL;
-        }
-    };
-    void **slot;
-    u8 *item;
-    u8 hasHeal;
-    u8 bestHeal;
-    u8 bestOther;
-    s32 i;
-    u32 *entry;
-    u8 type;
-    u8 val;
-
-    if ((((u8 *)arg0)[0x1A5] >> 4 & 7) == 0) {
-        hasHeal = 0;
-        bestHeal = 0;
-        bestOther = 0;
-        for (i = 0; i < 4; i++) {
-            slot = fn_80037BBC(arg0, i);
-            item = (u8 *)*slot;
-            if (item == NULL) {
-                break;
-            }
-            type = item ? item[0x14] : 0xC;
-            if (type == 0x81) {
-                val = item ? item[0x16] : 0;
-                if (val < bestHeal) {
-                    continue;
-                }
-            } else {
-                if (hasHeal != 0) {
-                    continue;
-                }
-                val = item ? item[0x16] : 0;
-                if (val < bestOther) {
-                    continue;
-                }
-            }
-            entry = Handler::Find(arg0, item);
-            if (entry != NULL && ((u8 (*)(void *, s32, s32))entry[2])(arg0, i, arg1)) {
-                item = (u8 *)*slot;
-                type = item ? item[0x14] : 0xC;
-                if (type == 0x81) {
-                    bestHeal = item ? item[0x16] : 0;
-                    hasHeal = 1;
-                } else {
-                    bestOther = item ? item[0x16] : 0;
-                }
-            }
-        }
-    }
-    return lbl_8032B3C0[0x21C];
 #pragma cplusplus reset
-}

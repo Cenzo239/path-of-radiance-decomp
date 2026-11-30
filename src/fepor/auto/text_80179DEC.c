@@ -1,3 +1,4 @@
+// Segment 0x80179dec-0x80179f8c of fepor unit text_80179DEC (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80163200.c (tools/cut_fepor.py).
 #include "common.h"
 static inline s16 Ui_CursorRowY(s32 height, s32 row, s32 top) { return row * height + top; }
@@ -1601,33 +1602,8 @@ extern "C" void *fn_80179DEC(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
 #pragma cplusplus off
 
 #pragma cplusplus on
-extern "C" void *fn_80179F8C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    void *fn_8017A000(void *, s16 *, s16 *, s32);
-    extern u8 lbl_80291B1C[];
-    struct Obj {
-        virtual void m08() = 0;
-        virtual void m0C() = 0;
-        virtual void m10() = 0;
-        virtual void m14() = 0;
-        virtual void m18() = 0;
-        virtual void m1C() = 0;
-        virtual void m20() = 0;
-        virtual void m24() = 0;
-        virtual void m28() = 0;
-    };
-    s16 ab[2];
-    s16 cd[2];
+extern "C" void *fn_80179F8C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
 
-    cd[0] = arg3;
-    ab[0] = arg1;
-    ab[1] = arg2;
-    cd[1] = arg4;
-    fn_8017A000(arg0, ab, cd, arg5);
-    *(void **)arg0 = lbl_80291B1C;
-    *(s16 *)((u8 *)arg0 + 0xD4) = 1;
-    ((Obj *)arg0)->m28();
-    return arg0;
-}
 extern "C" void fn_80142060(void *);
 static inline void UiPanel_InitBase(void *arg0, s16 *arg1, s16 *arg2, s32 arg3) {
     extern u8 lbl_8028FDB0[], lbl_80292230[], lbl_80292208[];
@@ -1681,86 +1657,7 @@ static inline void UiPanel_InitBase(void *arg0, s16 *arg1, s16 *arg2, s32 arg3) 
 }
 #pragma push
 #pragma optimization_level 4
-extern "C" void *fn_8017A000(void *arg0, s16 *arg1, s16 *arg2, s32 arg3) {
-    void fn_80142060(void *);
-    void fn_8013BBF8(void *);
-    extern u8 lbl_8028FDB0[];
-    extern u8 lbl_80292230[];
-    extern u8 lbl_80292208[];
-    extern u8 lbl_80291B70[];
-    extern u8 lbl_80295478[];
-    extern const f32 lbl_8036AB6C;
-    extern const f32 lbl_8036AB70;
-    struct Obj {
-        virtual void v0() = 0;
-        virtual void v1() = 0;
-        virtual void v2() = 0;
-        virtual void v3() = 0;
-        virtual void v4() = 0;
-        virtual void v5() = 0;
-        virtual void v6() = 0;
-        virtual void v7() = 0;
-        virtual void v8() = 0;
-    };
-    struct Sub {
-        virtual void v0() = 0;
-        virtual void v1() = 0;
-    };
-    void *self = arg0;
-    UiPanel_InitBase(arg0, arg1, arg2, arg3);
-    *(void **)self = lbl_80291B70;
-    *(s32 *)((u8 *)self + 0x48) = 0;
-    *(u8 *)((u8 *)self + 0x4C) = 1;
-    *(u8 *)((u8 *)self + 0x4D) = 0;
-    *(s16 *)((u8 *)self + 0x4E) = 0;
-    *(s16 *)((u8 *)self + 0x52) = -1;
-    *(s16 *)((u8 *)self + 0x54) = -1;
-    *(s16 *)((u8 *)self + 0x56) = 0;
-    *(s16 *)((u8 *)self + 0x58) = 1;
-    *(s16 *)((u8 *)self + 0x5A) = 0x20;
-    *(f32 *)((u8 *)self + 0x5C) = lbl_8036AB70;
-    *(s16 *)((u8 *)self + 0x60) = 0;
-    *(s16 *)((u8 *)self + 0x62) = 0x10;
-    *(s16 *)((u8 *)self + 0x64) = 0;
-    fn_8013BBF8((u8 *)self + 0x70);
-    *(s32 *)((u8 *)self + 0x7C) = 0;
-    *(void **)((u8 *)self + 0x84) = lbl_80295478;
-    {
-        *(s32 *)((u8 *)self + 0x88) = 0;
-        *(s32 *)((u8 *)self + 0x8C) = 2;
-        *(u8 *)((u8 *)self + 0x90) = 1;
-        *(u8 *)((u8 *)self + 0x91) = 1;
-        *(s16 *)((u8 *)self + 0x98) = 0;
-        *(s16 *)((u8 *)self + 0x9A) = 0;
-        *(f32 *)((u8 *)self + 0x9C) = lbl_8036AB6C;
-        *(f32 *)((u8 *)self + 0xA0) = lbl_8036AB6C;
-        *(u8 *)((u8 *)self + 0xA4) = 0xFF;
-        *(u8 *)((u8 *)self + 0xA5) = 0xFF;
-        *(u8 *)((u8 *)self + 0xA6) = 0xFF;
-        *(u8 *)((u8 *)self + 0xA7) = 0xFF;
-        *(f32 *)((u8 *)self + 0xA8) = lbl_8036AB70;
-        ((Sub *)((u8 *)self + 0x84))->v1();
-    }
-    *(void **)((u8 *)self + 0xAC) = lbl_80295478;
-    {
-        *(s32 *)((u8 *)self + 0xB0) = 0;
-        *(s32 *)((u8 *)self + 0xB4) = 3;
-        *(u8 *)((u8 *)self + 0xB8) = 1;
-        *(u8 *)((u8 *)self + 0xB9) = 1;
-        *(s16 *)((u8 *)self + 0xC0) = 0;
-        *(s16 *)((u8 *)self + 0xC2) = 0;
-        *(f32 *)((u8 *)self + 0xC4) = lbl_8036AB6C;
-        *(f32 *)((u8 *)self + 0xC8) = lbl_8036AB6C;
-        *(u8 *)((u8 *)self + 0xCC) = 0xFF;
-        *(u8 *)((u8 *)self + 0xCD) = 0xFF;
-        *(u8 *)((u8 *)self + 0xCE) = 0xFF;
-        *(u8 *)((u8 *)self + 0xCF) = 0xFF;
-        *(f32 *)((u8 *)self + 0xD0) = lbl_8036AB70;
-        ((Sub *)((u8 *)self + 0xAC))->v1();
-    }
-    ((Obj *)self)->v8();
-    return self;
-}
+extern "C" void *fn_8017A000(void *arg0, s16 *arg1, s16 *arg2, s32 arg3);
 #pragma pop
 #pragma cplusplus reset
 

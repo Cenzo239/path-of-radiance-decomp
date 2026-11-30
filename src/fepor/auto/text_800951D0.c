@@ -154,12 +154,12 @@ void *fn_800951D0(void *arg0, s32 arg1) {
     void *fn_8009542C(void *, s32);
     u8 fn_80105BC0(void *, s32);
     void **slot;
-    void *obj;
-    u8 ok;
-    u8 result;
     u64 flags;
+    u8 result;
     s32 var_r29;
     s32 var_r30;
+    u8 ok;
+    void *obj;
 
     if (fn_80105BC0((u8 *)arg0 + 0x1BC, 8) != 0) {
         return fn_80037BBC(arg0, 0);

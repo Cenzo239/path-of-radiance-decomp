@@ -1,3 +1,4 @@
+// Segment 0x8002b89c-0x8002bafc of fepor unit text_8002B89C (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_8002887C.c (tools/cut_fepor.py).
 /* Functions from 0x8002887C to 0x80033080, found by decomp-toolkit. */
 #include "common.h"
@@ -269,105 +270,7 @@ extern "C" void fn_8002B89C(void *arg0, void *arg1) {
 #pragma cplusplus reset
 
 #pragma cplusplus on
-extern "C" void fn_8002BAFC(void *arg0, s32 arg1) {
-    extern u8 lbl_80284E20[];
-    extern u8 lbl_80284CF0[];
-    extern u8 lbl_802EF4E0[];
-    extern u8 lbl_802CA518[];
-    extern u8 lbl_802B14E4[];
-    void fn_8002F728(void *);
-    struct Visitor {
-        virtual void apply(void *unit) = 0;
-    };
-    struct {
-        void *vtbl;
-        void *arg;
-        s32 val;
-    } obj;
-    s8 y;
-    s32 x;
-
-    obj.vtbl = lbl_80284E20;
-    obj.vtbl = lbl_80284CF0;
-    obj.arg = arg0;
-    obj.val = arg1;
-    fn_8002F728(lbl_802EF4E0);
-    y = (s8)*((u8 *)arg0 + 0x19F);
-    x = *(s8 *)((u8 *)arg0 + 0x19E);
-    if ((lbl_802CA518 + x)[((unsigned)y << 6) + 0x100D] != 0x16) {
-        u16 *flags;
-        s32 yOff;
-        void *unit;
-        u8 id;
-        u16 f;
-        u8 *row;
-        u8 *entry;
-        yOff = (unsigned)y << 6;
-        row = lbl_802CA518 + x;
-        flags = (u16 *)(lbl_802CA518 + ((x + yOff) << 1));
-        f = *(u16 *)((u8 *)flags + 0x408E);
-        flags = (u16 *)((u8 *)flags + 0x408E);
-        if ((f & 8) != 0) {
-            entry = row + ((s8)(y - 1) << 6);
-            id = entry[0xD];
-            if (id != 0) {
-                unit = lbl_802B14E4 + (id - 1) * 0x280;
-            } else {
-                unit = 0;
-            }
-            if (unit != 0) {
-                ((Visitor *)&obj)->apply(unit);
-            }
-        }
-        if ((*flags & 2) != 0) {
-            u8 *map;
-            u8 *t;
-            map = lbl_802CA518;
-            t = map + (s8)(x + 1);
-            entry = t + yOff;
-            id = entry[0xD];
-            if (id != 0) {
-                unit = lbl_802B14E4 + (id - 1) * 0x280;
-            } else {
-                unit = 0;
-            }
-            if (unit != 0) {
-                ((Visitor *)&obj)->apply(unit);
-            }
-        }
-        if ((*flags & 4) != 0) {
-            u8 *map = lbl_802CA518;
-            entry = map + x;
-            entry = entry + ((s8)(y + 1) << 6);
-            id = entry[0xD];
-            if (id != 0) {
-                unit = lbl_802B14E4 + (id - 1) * 0x280;
-            } else {
-                unit = 0;
-            }
-            if (unit != 0) {
-                ((Visitor *)&obj)->apply(unit);
-            }
-        }
-        if ((*flags & 1) != 0) {
-            u8 *map;
-            u8 *t;
-            map = lbl_802CA518;
-            t = map + (s8)(x - 1);
-            entry = t + yOff;
-            id = entry[0xD];
-            if (id != 0) {
-                unit = lbl_802B14E4 + (id - 1) * 0x280;
-            } else {
-                unit = 0;
-            }
-            if (unit != 0) {
-                ((Visitor *)&obj)->apply(unit);
-            }
-        }
-    }
-}
-
+extern "C" void fn_8002BAFC(void *arg0, s32 arg1);
 #pragma push
 #pragma opt_propagation off
 #pragma cplusplus on
@@ -382,7 +285,7 @@ extern "C" void fn_8002BAFC(void *arg0, s32 arg1) {
 #pragma opt_lifetimes on
 #pragma dont_inline off
 #pragma use_lmw_stmw on
-struct Unit_8002BD44;
+extern struct Unit_8002BD44;
 struct Visitor_8002BD44 { virtual void Visit(Unit_8002BD44 *u); virtual void VisitXY(s8 x, s8 y); };
 struct VisPod_8002BD44 { void *vt; u8 *unit; };
 struct VisPodR_8002BD44 { void *vt; u8 *unit; s32 range; };
@@ -411,40 +314,7 @@ static inline void ForEachXY_8002BD44(Map_8002BD44 *m, s8 range, Visitor_8002BD4
             if (m->dist[y * 64 + x] >= range) v->VisitXY(x, y);
 }
 
-extern "C" void fn_8002BD44(u8 *arg0, u8 *src) {
-    extern u8 lbl_80284E20[], lbl_802EF4E0[], lbl_802CA518[], lbl_8032BB58[], lbl_80284CE0[], lbl_80284CD0[], lbl_80284CC0[];
-    void *fn_8010FF24(void *, s32, s32, s32);
-    void *fn_80019E24(s32);
-    s32 fn_8001DDBC(void *);
-    void fn_8001EF80(void *, s32, s32, s32);
-    void fn_8002F728(void *);
-    void fn_80022FD8(void *, s32);
-    void fn_8002011C(void *, s32, s32, s32, s32);
-    VisPod_8002BD44 v;
-    u8 *unit;
-    if (!src) {
-        src = (u8 *)fn_8010FF24(lbl_8032BB58, arg0[0x19e], arg0[0x19f], 7);
-        if (!src) {
-            fn_8002F728(lbl_802EF4E0);
-            return;
-        }
-    }
-    v.vt = lbl_80284E20;
-    v.unit = arg0;
-    v.vt = lbl_80284CE0;
-    v.vt = lbl_80284CD0;
-    fn_8002F728(lbl_802EF4E0);
-    fn_80022FD8(lbl_802CA518, 6);
-    unit = (u8 *)fn_80019E24(src[4]);
-    {
-        u8 r = unit[0x1d];
-        u8 y = src[1];
-        u8 x = src[0];
-        fn_8002011C(lbl_802CA518, x, y, r, fn_8001DDBC(unit));
-    }
-    fn_8001EF80(lbl_802CA518, src[0], src[1], src[3]);
-    ForEach_8002BD44((Map_8002BD44 *)lbl_802CA518, unit[0x1d], (Visitor_8002BD44 *)&v);
-}
+extern "C" void fn_8002BD44(u8 *arg0, u8 *src);
 #pragma use_lmw_stmw reset
 #pragma dont_inline reset
 #pragma opt_lifetimes reset
@@ -466,31 +336,7 @@ extern "C" void fn_8002BD44(u8 *arg0, u8 *src) {
 #pragma opt_strength_reduction on
 #pragma opt_common_subs on
 #pragma opt_loop_invariants on
-extern "C" void fn_8002BEFC(void *arg0, u8 *item) {
-    extern u8 lbl_80284E20[], lbl_802EF4E0[], lbl_802CA518[], lbl_8032BB58[], lbl_80284CE0[], lbl_80284CD0[], lbl_80284CC0[];
-    void *fn_8010FF24(void *, s32, s32, s32);
-    void *fn_80019E24(s32);
-    s32 fn_8001DDBC(void *);
-    void fn_8001EF80(void *, s32, s32, s32);
-    void fn_8002F728(void *);
-    void fn_80022FD8(void *, s32);
-    void fn_8002011C(void *, s32, s32, s32, s32);
-    VisPodR_8002BD44 v;
-    v.vt = lbl_80284E20;
-    v.vt = lbl_80284CE0;
-    v.unit = (u8 *)arg0;
-    v.vt = lbl_80284CC0;
-    fn_8002F728(lbl_802EF4E0);
-    fn_80022FD8(lbl_802CA518, 6);
-    {
-        u8 r = item[0x1d];
-        u8 y = v.unit[0x19f];
-        u8 x = v.unit[0x19e];
-        fn_8002011C(lbl_802CA518, x, y, r, fn_8001DDBC(item));
-    }
-    v.range = item[0x1d];
-    ForEachXY_8002BD44((Map_8002BD44 *)lbl_802CA518, v.range, (Visitor_8002BD44 *)&v);
-}
+extern "C" void fn_8002BEFC(void *arg0, u8 *item);
 #pragma opt_loop_invariants reset
 #pragma opt_common_subs reset
 #pragma opt_strength_reduction reset
@@ -515,30 +361,7 @@ extern "C" void fn_8002BEFC(void *arg0, u8 *item) {
 #pragma opt_lifetimes on
 #pragma dont_inline off
 #pragma use_lmw_stmw on
-extern "C" void fn_8002C034(void *arg0, u8 *item) {
-    extern u8 lbl_80284E20[], lbl_802EF4E0[], lbl_802CA518[], lbl_8032BB58[], lbl_80284CE0[], lbl_80284CD0[], lbl_80284CC0[];
-    void *fn_8010FF24(void *, s32, s32, s32);
-    void *fn_80019E24(s32);
-    s32 fn_8001DDBC(void *);
-    void fn_8001EF80(void *, s32, s32, s32);
-    void fn_8002F728(void *);
-    void fn_80022FD8(void *, s32);
-    void fn_8002011C(void *, s32, s32, s32, s32);
-    VisPodR_8002BD44 v;
-    v.vt = lbl_80284E20;
-    v.unit = (u8 *)arg0;
-    v.vt = lbl_80284CE0;
-    fn_8002F728(lbl_802EF4E0);
-    fn_80022FD8(lbl_802CA518, 6);
-    {
-        u8 r = item[0x1d];
-        u8 y = v.unit[0x19f];
-        u8 x = v.unit[0x19e];
-        fn_8002011C(lbl_802CA518, x, y, r, fn_8001DDBC(item));
-    }
-    v.range = item[0x1d];
-    ForEach_8002BD44((Map_8002BD44 *)lbl_802CA518, v.range, (Visitor_8002BD44 *)&v);
-}
+extern "C" void fn_8002C034(void *arg0, u8 *item);
 #pragma use_lmw_stmw reset
 #pragma dont_inline reset
 #pragma opt_lifetimes reset

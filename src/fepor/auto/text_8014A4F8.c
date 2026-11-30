@@ -67,12 +67,19 @@ s32 fn_8014A4F8(s32 arg0, s32 arg1)
     s32 fn_800C42AC(s32);
     void *fn_8003FCCC(void *);
     void fn_80024398(void*, s32, u32);
-    s32 var_r11;
+    s32 temp_r11;
     s32 var_ctr;
-    s32 temp_r9, temp_r8, temp_r7, temp_r6, temp_r5, temp_r4, temp_r0, temp_r11;
+    s32 temp_r9;
+    s32 temp_r8;
+    s32 temp_r7;
+    s32 temp_r6;
+    s32 temp_r4;
+    s32 temp_r5;
+    s32 temp_r0;
     u8 *var_r3;
     u8 var_r5;
     s32 temp_r4_2;
+    s32 var_r11;
 
     (void)arg0;
     lbl_80367B08 = 1;

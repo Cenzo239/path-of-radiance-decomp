@@ -1,3 +1,4 @@
+// Segment 0x802614cc-0x80261620 of fepor unit text_802614CC (tools/carve.py).
 // Segment 0x802614cc-0x802616e4 of fepor unit text_80256000 (tools/carve.py).
 /* Functions from 0x8022CD68 to 0x80267A7C, found by decomp-toolkit. */
 #include "common.h"
@@ -971,51 +972,7 @@ void fn_802614CC(void) {
 #pragma push
 #pragma global_optimizer on
 #pragma optimization_level 2
-s32 fn_80261620(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    s32 fn_802636C8(void);
-    s32 fn_8026341C(void (*)(void), s32, s32);
-    s32 fn_802596A8(u8, u8, u32);
-    void fn_80262504(void);
-    s32 fn_80263534(s32);
-    void fn_802636F4(void);
-    void fn_802634E4(void);
-    extern void fn_802614CC(void);
-    extern u8 lbl_80368AD4;
-    extern u8 lbl_80368AD3;
-    extern u32 lbl_80368AA4;
-    s32 a0 = arg0;
-    s32 a1 = arg1;
-    s32 a2 = arg2;
-    s32 a3 = arg3;
-    s32 t;
-
-    fn_802636C8();
-    lbl_80368AD4 = 0;
-    t = 0;
-    lbl_80368AD3 = t;
-    lbl_80368AA4 = t;
-
-    if ((u32)fn_8026341C(fn_802614CC, a3, a0) == 0) {
-        goto error;
-    }
-    t = a3 & 1;
-    a1 = (u8)a1;
-    a2 = (u8)a2;
-    if ((u32)fn_802596A8(a1, a2, t) == 0) {
-        goto error;
-    }
-    if (a3 & 8) {
-        fn_80262504();
-    }
-    if ((u32)fn_80263534(a3) == 0) {
-        goto error;
-    }
-    fn_802636F4();
-    fn_802634E4();
-    return 0;
-error:
-    return -1;
-}
+s32 fn_80261620(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 #pragma pop
 
 int fn_802616E4(int arg0);

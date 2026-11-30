@@ -1,3 +1,4 @@
+// Segment 0x8025ef0c-0x8025fa50 of fepor unit text_8025EF0C (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80256000.c (tools/cut_fepor.py).
 /* Functions from 0x8022CD68 to 0x80267A7C, found by decomp-toolkit. */
 #include "common.h"
@@ -289,14 +290,8 @@ typedef struct VidList {
 
 extern u32 lbl_80368A48;
 
-static u32 GetNewVid(void) {
-    u32 vid;
+ u32 GetNewVid(void);
 
-    do {
-        vid = lbl_80368A48++;
-    } while (vid == 0xFFFFFFFF);
-    return vid;
-}
 
 typedef struct GroupData {
     u8 pad0[4];
@@ -1265,68 +1260,9 @@ switch(param & 255U) {
     }
 }
 
-int fn_8025FA50(u8 op, u8 channel, u8 group, u16 value) {
-    void fn_8025F534(u8, u8, u8, u8);
-    if (channel != 255) {
-        if (op < 0x40U) {
-            fn_8025F534(op & 31, channel, group, value >> 7);
-            fn_8025F534((op & 31) + 32, channel, group, value & 127);
-        } else if (op == 0x80U || op == 0x81U) {
-            fn_8025F534(op & 0xFE, channel, group, value >> 7);
-            fn_8025F534((op & 0xFE) + 1, channel, group, value & 127);
-        } else if (op == 0x84U || op == 0x85U) {
-            fn_8025F534(op & 0xFE, channel, group, value >> 7);
-            fn_8025F534((op & 0xFE) + 1, channel, group, value & 127);
-        } else {
-            fn_8025F534(op, channel, group, value >> 7);
-        }
-    }
-}
-
+int fn_8025FA50(u8 op, u8 channel, u8 group, u16 value);
 #pragma optimization_level 3
-void fn_8025FB74(u32 arg0, u32 arg1, u32 arg2)
-{
-    extern u8 lbl_80283128[];
-    extern u8 lbl_802830A0[];
-    extern u8 lbl_8035D318[];
-    extern u16 lbl_80361A98[4288];
-
-    void *memcpy(void *, void *, u32);
-    void fn_80260174(u32, u32, u32);
-
-    u8 *dst;
-    u8 *src;
-    s32 i;
-
-    src = lbl_80283128;
-
-    if (arg2 != 0) {
-        src = lbl_802830A0;
-    }
-
-    if ((u8)arg1 != 0xFF) {
-        dst = lbl_8035D318 + ((u8)arg1 * 0x860) + ((u8)arg0 * 0x86);
-    } else {
-        dst = (u8 *)lbl_80361A98 + ((u8)arg0 * 0x86);
-    }
-
-    if (arg2 != 0) {
-        memcpy(dst, src, 0x86);
-    } else {
-        for (i = 0; i < 0x43; i++) {
-            if (src[0] != 0xFF) {
-                dst[0] = src[0];
-            }
-            if (src[1] != 0xFF) {
-                dst[1] = src[1];
-            }
-            dst += 2;
-            src += 2;
-        }
-    }
-
-    fn_80260174(arg0, arg1, 0xFF);
-}
+void fn_8025FB74(u32 arg0, u32 arg1, u32 arg2);
 #pragma optimization_level reset
 /* Read channel param `op` from group/channel tables as a 14-bit value (0 if channel is 255). */
 u16 fn_8025FC64(u8 op,u8 channel,u8 group);

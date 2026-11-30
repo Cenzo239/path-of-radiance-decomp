@@ -1,3 +1,4 @@
+// Segment 0x801cb2a4-0x801cb41c of fepor unit text_801CB2A4 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_801B3258.c (tools/cut_fepor.py).
 /* Functions from 0x801B3258 to 0x801E4380, found by decomp-toolkit. */
 #include "common.h"
@@ -1328,63 +1329,7 @@ void fn_801CB2A4(void *arg0) {
 #pragma cplusplus off
 #pragma optimization_level 2
 #pragma opt_common_subs off
-void *fn_801CB41C(u8 *self, void *arg1, void *arg2) {
-void fn_800DF7A0(void *);
-void fn_800C9ABC(void *,void *,void *); void fn_800C8DCC(void *,void *,void *);
-u32 strlen(void *); void fn_800C96F8(void *,void *,u32); void fn_800C9A60(void *,s32);
-s32 fn_800C9400(void *,s32,u32,void *,u32); u8 *fn_80117CC0(void *,s32);
-void fn_800D5D04(void *,void *,s32,s32); void fn_800C9758(void *,void *,s32,s32);
-void *fn_800E7F60(void *,void *); void fn_800C8EFC(void *); void fn_800C8D58(void *,void *);
-void fn_801CB934(void *,void *,s32,s32);
-extern u8 lbl_80298428[],lbl_8027DAB0[];
-ParseValue801CB41C p180,p160,p140,p120,p100,pe0,pc0,pa0;
-ParseValue801CB41C tmp;
-f32 record[8];
-String801CB41C str,s48,s3c,s30,s24,s18;
-u32 a14,a10,ac,a8;
-void *saved;
-s32 i;
-u32 len;
-u8 *s60;
-
-fn_800DF7A0(self);
-saved=arg1;
-*(void **)(self+0x40)=lbl_80298428;
-*(u32 *)(self+0x48)=0; *(u32 *)(self+0x4c)=0; *(u32 *)(self+0x50)=0;
-*(u32 *)(self+0x54)=0; *(u32 *)(self+0x58)=0; *(u32 *)(self+0x5c)=0; *(u32 *)(self+0x58)=0;
-*(u32 *)(self+0x60)=0; *(u32 *)(self+0x64)=0; *(u32 *)(self+0x68)=0; *(u32 *)(self+0x64)=0;
-str.b=0;str.a=0;str.c=0;str.b=0;
-fn_800C9ABC(&s48,lbl_8027DAB0+0xdd,&a14);
-fn_800C8DCC(&p180,arg2,&s48);arg1=&p180;
-fn_800C96F8(self+0x54,arg1,strlen(arg1));fn_800C9A60(&s48,-1);
-fn_800C9ABC(&s3c,lbl_8027DAB0+0xe5,&a10);
-fn_800C8DCC(&p160,arg2,&s3c);arg1=&p160;
-fn_800C96F8(self+0x60,arg1,strlen(arg1));fn_800C9A60(&s3c,-1);
-len=strlen(lbl_8027DAB0+0xc8);
-s60=self+0x60;
-if(fn_800C9400(s60,0,*(u32 *)s60,lbl_8027DAB0+0xc8,len)==0 && (s32)*fn_80117CC0(self+0x54,4)=='_'){
-fn_800D5D04(&s30,self+0x54,0,4);fn_800C9758(self+0x60,&s30,0,-1);fn_800C9A60(&s30,-1);
-}
-fn_800C9ABC(&s24,lbl_8027DAB0+0xec,&ac);
-fn_800C8DCC(&p140,arg2,&s24);arg1=&p140;
-fn_800C96F8(&str,arg1,strlen(arg1));fn_800C9A60(&s24,-1);
-*(void **)(self+0x6c)=fn_800E7F60(saved,&str);
-fn_800C9ABC(&s18,lbl_8027DAB0+0xf3,&a8);
-fn_800C8DCC(&p120,arg2,&s18);
-*(u32 *)(self+0x70)=*(u32 *)&p120;fn_800C9A60(&s18,-1);
-fn_800C8EFC(arg2);
-for(i=0;i<*(s32 *)(self+0x70);i++){
-fn_800C8D58(&pa0,arg2);tmp=pa0;
-record[0]=tmp.v[0];record[1]=tmp.v[1];record[2]=tmp.v[2];fn_800C8EFC(arg2);
-fn_800C8D58(&pc0,arg2);tmp=pc0;
-record[3]=tmp.v[0];record[4]=tmp.v[1];record[5]=tmp.v[2];fn_800C8EFC(arg2);
-fn_800C8D58(&pe0,arg2);record[6]=pe0.v[0];fn_800C8EFC(arg2);
-fn_800C8D58(&p100,arg2);((u32 *)record)[7]=*(u32 *)&p100;fn_800C8EFC(arg2);
-fn_801CB934(self+0x48,*(u8 **)(self+0x50)+(*(u32 *)(self+0x4c)<<5),1,(s32)record);
-}
-*(s32 *)(self+0x74)=-1;self[0x78]=0;self[0x79]=0;fn_800C9A60(&str,-1);
-return self;
-}
+void *fn_801CB41C(u8 *self, void *arg1, void *arg2);
 #pragma pop
 int fn_801CB7F0(void *arg0, void *arg1, void *unused);
 #pragma push

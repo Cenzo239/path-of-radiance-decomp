@@ -1,3 +1,4 @@
+// Segment 0x802567b0-0x80257224 of fepor unit text_802567B0 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80256000.c (tools/cut_fepor.py).
 /* Functions from 0x8022CD68 to 0x80267A7C, found by decomp-toolkit. */
 #include "common.h"
@@ -289,14 +290,8 @@ typedef struct VidList {
 
 extern u32 lbl_80368A48;
 
-static u32 GetNewVid(void) {
-    u32 vid;
+ u32 GetNewVid(void);
 
-    do {
-        vid = lbl_80368A48++;
-    } while (vid == 0xFFFFFFFF);
-    return vid;
-}
 
 typedef struct GroupData {
     u8 pad0[4];
@@ -1088,136 +1083,13 @@ static inline s32 VidRoot_80257224(u32 vid) {
     }
     return -1;
 }
-s32 fn_80257224(u32 arg0) {
-    extern u8 lbl_80368978;
-    extern s32 lbl_803689A8;
-    void fn_80256FF0(Fn80256FF0Arg);
-    s32 result;
-    s32 root;
-    u8 *voice;
-    s32 next;
-    u32 cur;
-
-    result = -1;
-    if (lbl_80368978 != 0) {
-        root = VidRoot_80257224(arg0);
-        cur = (u32)root;
-        while ((u32)(cur + 0x10000) != 0xFFFFU) {
-            voice = (u8 *)lbl_803689A8 + (u8)cur * 0x458;
-            next = *(s32 *)(voice + 0xEC);
-            if (cur == *(u32 *)(voice + 0xF4)) {
-                fn_80256FF0((u8)cur);
-                result = 0;
-            }
-            cur = (u32)next;
-        }
-    }
-    return result;
-}
+s32 fn_80257224(u32 arg0);
 #pragma optimization_level reset
-void fn_802572E8(u16 *arg0)
-{
-    extern u8 lbl_8034C110[];
-    extern s32 lbl_803689A8;
+void fn_802572E8(u16 *arg0);
 
-    void fn_80256FF0(u32);
 
-    u32 index;
-    u16 id;
-    u8 *voice;
+void fn_80257444(u16 *arg0);
 
-    for (index = 0; index < lbl_8034C110[0x210]; index++) {
-        voice = (u8 *)lbl_803689A8 + index * 0x458;
-
-        if (*(u32 *)(voice + 0x34) == 0 && voice[0x11C] == 0) {
-            fn_80256FF0(index);
-        }
-    }
-
-    while (*arg0 != 0xFFFF) {
-        if (*arg0 & 0x8000) {
-            for (id = *arg0 & 0x3FFF; id <= arg0[1]; id++) {
-                for (index = 0; index < lbl_8034C110[0x210]; index++) {
-                    voice = (u8 *)lbl_803689A8 + index * 0x458;
-
-                    if (*(u32 *)(voice + 0x34) != 0 && id == *(u16 *)(voice + 0x104)) {
-                        fn_80256FF0(index);
-                    }
-                }
-            }
-
-            arg0 += 2;
-        } else {
-            for (index = 0; index < lbl_8034C110[0x210]; index++) {
-                voice = (u8 *)lbl_803689A8 + index * 0x458;
-
-                if (*(u32 *)(voice + 0x34) != 0 && *arg0 == *(u16 *)(voice + 0x104)) {
-                    fn_80256FF0(index);
-                }
-            }
-
-            arg0++;
-        }
-    }
-}
-
-void fn_80257444(u16 *arg0)
-{
-  extern s32 lbl_803689A8;
-  extern u8 lbl_8034C110[];
-  void fn_80256FF0(s32);
-  u16 key;
-  u8 *voice;
-  u32 index;
-  u32 j;
-  for (index = 0; index < lbl_8034C110[0x210]; index++)
-  {
-    voice = ((u8 *) lbl_803689A8) + (index * 0x458);
-    if (((*((u32 *) (voice + 0x34))) == 0) && ((*((u8 *) (voice + 0x11c))) == 0))
-    {
-      fn_80256FF0(index);
-    }
-  }
-
-  while ((*arg0) != 0xFFFF)
-  {
-    if (((*arg0) & 0x8000) != 0)
-    {
-      j = (*arg0) & 0x3FFF;
-      while (((u16) j) <= arg0[1])
-      {
-        key = (u16) j;
-        for (index = 0; index < lbl_8034C110[0x210]; index++)
-        {
-          ;
-          j = key;
-          if (((*((u32 *) ((((u8 *) lbl_803689A8) + (index * 0x458)) + 0x34))) != 0) && ((*((u16 *) ((((u8 *) lbl_803689A8) + (index * 0x458)) + 0x12c))) == j))
-          {
-            fn_80256FF0(index);
-          }
-        }
-
-        j++;
-      }
-
-      arg0 = (u16 *) (((u8 *) arg0) + 4);
-    }
-    else
-    {
-      for (index = 0; index < lbl_8034C110[0x210]; index++)
-      {
-        voice = ((u8 *) lbl_803689A8) + (index * 0x458);
-        if (((*((u32 *) (voice + 0x34))) != 0) && ((*arg0) == (*((u16 *) (voice + 0x12c)))))
-        {
-          fn_80256FF0(index);
-        }
-      }
-
-      arg0 = (u16 *) (((u8 *) arg0) + 2);
-    }
-  }
-
-}
 
 s32 fn_802575A0(void *arg0);
 

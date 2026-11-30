@@ -1498,8 +1498,6 @@ extern "C" void *fn_8017992C(void *arg0, s16 arg1, s16 arg2, s16 arg3) {
     extern u8 lbl_80285CCC[];
     extern u8 lbl_80292504[];
     extern u8 lbl_80295478[];
-    extern f32 lbl_8036AB6C;
-    extern f32 lbl_8036AB70;
     struct Sub {
         virtual void v0() {}
         virtual void v1() {}
@@ -1554,7 +1552,7 @@ extern "C" void *fn_8017992C(void *arg0, s16 arg1, s16 arg2, s16 arg3) {
     z = 0;
     n1 = -1;
     c108 = 0x108;
-    one = lbl_8036AB6C;
+    one = (1.0f);
     self = (Parent *)arg0;
     vtdc = lbl_802924DC;
     vt30 = lbl_80292230;
@@ -1601,9 +1599,9 @@ extern "C" void *fn_8017992C(void *arg0, s16 arg1, s16 arg2, s16 arg3) {
         f32 f0;
         void *vt = lbl_80295478;
         *(void **)((u8 *)self + 0x88) = vt;
-        f1 = lbl_8036AB6C;
+        f1 = (1.0f);
         *(s32 *)((u8 *)self + 0x8C) = 0;
-        f0 = lbl_8036AB70;
+        f0 = (0.0f);
         *(s32 *)((u8 *)self + 0x90) = 0;
         *(u8 *)((u8 *)self + 0x94) = 1;
         *(u8 *)((u8 *)self + 0x95) = 1;
@@ -1623,9 +1621,9 @@ extern "C" void *fn_8017992C(void *arg0, s16 arg1, s16 arg2, s16 arg3) {
         f32 f0;
         void *vt = lbl_80295478;
         *(void **)((u8 *)self + 0xB0) = vt;
-        f1 = lbl_8036AB6C;
+        f1 = (1.0f);
         *(s32 *)((u8 *)self + 0xB4) = 0;
-        f0 = lbl_8036AB70;
+        f0 = (0.0f);
         *(s32 *)((u8 *)self + 0xB8) = 1;
         *(u8 *)((u8 *)self + 0xBC) = 1;
         *(u8 *)((u8 *)self + 0xBD) = 1;

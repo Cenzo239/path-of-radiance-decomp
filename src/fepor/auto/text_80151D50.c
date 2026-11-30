@@ -1,6 +1,7 @@
 // Cut from fepor-decomp unit auto__text_8014E3A0.c (tools/cut_fepor.py).
 /* Functions from 0x8014E3A0 to 0x801620BC, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_8036A850;
 
 
 #pragma cplusplus on
@@ -229,9 +230,9 @@ extern "C" void *fn_80151D50(void *arg0, s32 arg1, s32 arg2, void *arg3, f32 *ar
     fn_800C9A60(kind, -1);
     fn_800C9A60(name, -1);
     M2C_FIELD(arg0, void **, 0x40) = lbl_80293A88;
-    M2C_FIELD(arg0, f32 *, 0xBC) = 0.0f;
-    M2C_FIELD(arg0, f32 *, 0xB8) = 0.0f;
-    M2C_FIELD(arg0, f32 *, 0xB4) = 0.0f;
+    M2C_FIELD(arg0, f32 *, 0xBC) = lbl_8036A850;
+    M2C_FIELD(arg0, f32 *, 0xB8) = lbl_8036A850;
+    M2C_FIELD(arg0, f32 *, 0xB4) = lbl_8036A850;
     M2C_FIELD(arg0, u8 *, 0xC4) = 0;
     task = fn_80053C30(fn_800C93EC(arg3), 4);
     if (task != NULL) {
@@ -1085,10 +1086,10 @@ void fn_80154370(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     s16 temp_r28;
     s16 temp_r29;
     s32 temp_r22;
-    s32 temp_r21;
     s32 width;
     s16 temp_r30;
     s32 temp_r31;
+    s32 temp_r21;
 
     fn_8015FC7C(arg0, arg1, arg2, arg3, arg4, arg5);
     temp_r22 = fn_80009E44(&sp10);

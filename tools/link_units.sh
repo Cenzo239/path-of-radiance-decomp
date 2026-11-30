@@ -7,11 +7,10 @@ L=build/carve
 mkdir -p $L
 python3 tools/set_status.py Matching "$@"
 python3 tools/force_active.py
-for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+for i in $(seq 1 30); do
   if ./build.sh > $L/link.log 2>&1; then echo "OK after $i builds"; exit 0; fi
   if grep -q "Linker Error" $L/link.log; then
-    bad=$(grep -o "in [a-zA-Z_0-9]*\.o" $L/link.log | sed 's/^in //; s/\.o$//' | sort -u)
-    bad=$(for b in $bad; do for u in "$@"; do [ "${u##*/}" = "$b" ] && echo $u; done; done)
+    bad=$(python3 tools/link_blame.py $L/link.log "$@")
   else
     bad=$(python3 tools/dol_bad_units.py --first | awk '{print $1}' | grep -E '^(fepor|game)/' || true)
   fi
@@ -20,4 +19,5 @@ for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
   python3 tools/set_status.py NonMatching $bad
   python3 tools/force_active.py
 done
+echo "still failing after 30 builds"
 exit 1

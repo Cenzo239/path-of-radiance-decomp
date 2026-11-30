@@ -16,6 +16,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 import eqperm  # noqa: E402
 import classdiff  # noqa: E402
+import fnrows  # noqa: E402
+DRAFTS = "--drafts" in sys.argv  # drafts of build/c_coverage.json, scored by objdiff fuzzy
+if DRAFTS:
+    fnrows.use_fuzzy(eqperm)
 import decl_sweep  # noqa: E402
 
 
@@ -120,13 +124,13 @@ def work(job):
     out = []
     os.makedirs("build/tmp", exist_ok=True)
     with tempfile.TemporaryDirectory(dir="build/tmp") as td:
-        cut = lambda x: x[:eqperm.find_def(x, fn)[1]] + "\n"
+        cut = (lambda x: x) if DRAFTS else (lambda x: x[:eqperm.find_def(x, fn)[1]] + "\n")
         s0 = eqperm.score_fns(eqperm.compile_text(src, cut(t), td), fn)
         for k, (desc, new) in enumerate(vs):
             s1 = eqperm.score_fns(eqperm.compile_text(src, cut(new), td), fn)
             res = "%s %s %s: %s; score %s -> %s" % (fn, cls, w, desc, s0, s1)
             if s1 < s0:
-                dd = os.path.join(ROOT, "build/match/scope_sweep", fn)
+                dd = os.path.join(ROOT, ("build/match/draft_scope" if DRAFTS else "build/match/scope_sweep"), fn)
                 os.makedirs(dd, exist_ok=True)
                 p = os.path.join(dd, "%d_%s" % (k, os.path.basename(src)))
                 open(p, "w").write(new)
@@ -134,7 +138,7 @@ def work(job):
                     ok, lines = classdiff.compare(src, p, fn)
                 except Exception:
                     ok, lines = False, ["compile failed"]
-                ok = bool(ok) and decl_sweep.better(lines, fn)
+                ok = bool(ok) and (fnrows.better if DRAFTS else decl_sweep.better)(lines, fn)
                 res += " " + ("OK" if ok else "BAD") + " " + " ; ".join(lines) + " FILE " + p
             out.append(res)
     return out
@@ -147,10 +151,7 @@ if __name__ == "__main__":
         k = args.index("-j"); jn = int(args[k + 1]); del args[k:k + 2]
     only = set(x for x in args if not x.startswith("--"))
     jobs = []
-    for l in open("docs/EQUIVALENT.tsv"):
-        if l.startswith("#"):
-            continue
-        fn, cls, w, sz, src = l.rstrip("\n").split("\t")
+    for fn, cls, w, sz, src in fnrows.rows():
         if cls == "unplaced" or "/wip/" in src:
             continue
         if only and fn not in only:

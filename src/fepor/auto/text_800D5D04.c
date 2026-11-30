@@ -1,3 +1,4 @@
+// Segment 0x800d5d04-0x800d5db0 of fepor unit text_800D5D04 (tools/carve.py).
 // Segment 0x800d5d04-0x800d6314 of fepor unit text_800C40F4 (tools/carve.py).
 /* Functions from 0x800C40F4 to 0x801035C8, found by decomp-toolkit. */
 #include "common.h"
@@ -1017,7 +1018,7 @@ extern char __files[];
 
 #pragma cplusplus on
 struct Str_800D5D04 { u32 size; u32 cap; char *data; };
-struct Str_800D6898;
+extern struct Str_800D6898;
 extern "C" u32 *fn_800D6898(u32 *, const Str_800D6898 &, u32, u32, void *);
 
 
@@ -1039,153 +1040,7 @@ extern "C" void fn_800D5D04(u32 *arg0, const Str_800D5D04 &str, u32 pos, u32 n) 
 #pragma cplusplus reset
 
 #pragma cplusplus on
-extern "C" void fn_800D5DB0(void *arg0, void *arg1, u32 arg2, void *arg3) {
-    void * fn_800C42D8(s32);
-    void fn_800C428C(void *);
-    void fn_800D6940(void *);
-    void fn_8022CF78(void);
-    s32 fn_80232058(void *, const char *, ...);
-    extern char __files[];
-    extern char lbl_802704F8[];
-
-    typedef struct { char b[0x58]; } Elem;
-    typedef struct { u32 words[5]; u8 flag; u32 tail[16]; } Rec;
-    typedef struct { u32 cap; u32 size; Elem *data; } Vec;
-
-    Vec tmp;
-    Elem *allocp;
-    Vec *v;
-    Elem *end;
-    Elem *dst;
-    Elem *posp;
-    Elem *srcp;
-    Elem *p;
-    Elem *q;
-    u32 room;
-    u32 newCap;
-    u32 n;
-
-    v = (Vec *)arg0;
-    posp = (Elem *)arg1;
-    n = arg2;
-    if (n != 0) {
-        if (n > 0x02E8BA2Eu || v->size > 0x02E8BA2Eu - n) {
-            fn_80232058(__files + 0xA0, lbl_802704F8 + 0x97C);
-            fn_8022CF78();
-        }
-        if (v->size + n <= v->cap) {
-            end = v->data + v->size;
-            room = (u32)(end - posp);
-            srcp = (Elem *)arg3;
-            if (n > room) {
-                dst = end;
-                while (n > room) {
-                    if (dst != 0) { *dst = *srcp; }
-                    dst += 1; n -= 1; v->size += 1;
-                }
-                p = posp;
-                while (p < end) {
-                    if (dst != 0) { *dst = *p; }
-                    p += 1; dst += 1; v->size += 1;
-                }
-            } else {
-                q = end;
-                p = end - n;
-                while (p < end) {
-                    if (q != 0) { *q = *p; }
-                    p += 1; q += 1; v->size += 1;
-                }
-                {
-                    u32 shiftBytes = (room - n) * 0x58;
-                    Elem *from = (Elem *)((u8 *)posp + shiftBytes);
-                    if ((u8 *)end - shiftBytes <= (u8 *)srcp && (u8 *)srcp < (u8 *)end) {
-                        srcp = (Elem *)((u8 *)srcp + n * 0x58);
-                    }
-                    if (from > posp) {
-                        Rec *a = (Rec *)from;
-                        Rec *b = (Rec *)end;
-                        u32 ctr = ((u8 *)from + 0x57 - (u8 *)posp) / 0x58;
-                        do {
-                            a -= 1; b -= 1;
-                            b->words[0] = a->words[0]; b->words[1] = a->words[1];
-                            b->words[2] = a->words[2]; b->words[3] = a->words[3];
-                            b->words[4] = a->words[4]; b->flag = a->flag;
-                            b->tail[0] = a->tail[0]; b->tail[1] = a->tail[1];
-                            b->tail[2] = a->tail[2]; b->tail[3] = a->tail[3];
-                            b->tail[4] = a->tail[4]; b->tail[5] = a->tail[5];
-                            b->tail[6] = a->tail[6]; b->tail[7] = a->tail[7];
-                            b->tail[8] = a->tail[8]; b->tail[9] = a->tail[9];
-                            b->tail[10] = a->tail[10]; b->tail[11] = a->tail[11];
-                            b->tail[12] = a->tail[12]; b->tail[13] = a->tail[13];
-                            b->tail[14] = a->tail[14]; b->tail[15] = a->tail[15];
-                            ctr -= 1;
-                        } while (ctr != 0);
-                    }
-                }
-            }
-            {
-                Rec *out = (Rec *)posp;
-                Rec *in = (Rec *)srcp;
-                u32 left = n;
-                if (left != 0) {
-                    do {
-                        out->words[0] = in->words[0]; out->words[1] = in->words[1];
-                        out->words[2] = in->words[2]; out->words[3] = in->words[3];
-                        out->words[4] = in->words[4]; out->flag = in->flag;
-                        out->tail[0] = in->tail[0]; out->tail[1] = in->tail[1];
-                        out->tail[2] = in->tail[2]; out->tail[3] = in->tail[3];
-                        out->tail[4] = in->tail[4]; out->tail[5] = in->tail[5];
-                        out->tail[6] = in->tail[6]; out->tail[7] = in->tail[7];
-                        out->tail[8] = in->tail[8]; out->tail[9] = in->tail[9];
-                        out->tail[10] = in->tail[10]; out->tail[11] = in->tail[11];
-                        out->tail[12] = in->tail[12]; out->tail[13] = in->tail[13];
-                        out->tail[14] = in->tail[14]; out->tail[15] = in->tail[15];
-                        out += 1; in += 1; left -= 1;
-                    } while (left != 0);
-                }
-            }
-        } else {
-            tmp.cap = 0; tmp.size = 0; tmp.data = 0;
-            newCap = v->cap;
-            if (newCap == 0) newCap = 1;
-            while (v->size + n > newCap) {
-                if (newCap < 0x01745D17u) newCap *= 2;
-                else newCap = 0x02E8BA2Eu;
-            }
-            allocp = (Elem *)fn_800C42D8(newCap * 0x58);
-            if (allocp == 0) {
-                fn_80232058(__files + 0xA0, lbl_802704F8 + 0x999);
-                fn_8022CF78();
-            }
-            tmp.data = allocp; tmp.cap = newCap;
-            {
-                Elem *w = allocp;
-                Elem *r = v->data;
-                end = v->data + v->size;
-                while (r < posp) {
-                    if (w != 0) { *w = *r; }
-                    r += 1; w += 1; tmp.size += 1;
-                }
-                while (n != 0) {
-                    if (w != 0) { *w = *srcp; }
-                    w += 1; n -= 1; tmp.size += 1;
-                }
-                while (r < end) {
-                    if (w != 0) { *w = *r; }
-                    r += 1; w += 1; tmp.size += 1;
-                }
-            }
-            if (&tmp != v) {
-                u32 t0 = tmp.cap; u32 ts; Elem *td;
-                tmp.cap = v->cap; v->cap = t0;
-                td = tmp.data; tmp.data = v->data; v->data = td;
-                ts = tmp.size; tmp.size = v->size; v->size = ts;
-            }
-            fn_800D6940(&tmp);
-            if (tmp.data != 0) fn_800C428C(tmp.data);
-        }
-    }
-}
+extern "C" void fn_800D5DB0(void *arg0, void *arg1, u32 arg2, void *arg3);
 #pragma cplusplus reset
 void *fn_800D6314(void *arg0, s16 arg1);
 #pragma use_lmw_stmw on
@@ -2181,96 +2036,96 @@ void fn_800E76D8(void *arg0, s8 arg1);
 extern "C" void fn_800E76E0(void *obj, f32 decay);
 
 
-u32 field_0x4;
-u32 field_0xC;
-s32 field_0x10;
-s32 field_0x14;
-s32 field_0x18;
-s32 field_0x1C;
-s32 field_0x20;
-s32 field_0x24;
-u32 field_0x28;
-u32 field_0x2C;
-u32 field_0x30;
-u32 field_0x34;
-u32 field_0x38;
-u32 field_0x3C;
-s32 field_0x44;
-s32 field_0x48;
-s32 field_0x50;
-s32 field_0x54;
-s32 field_0x58;
-s32 field_0x5C;
-s32 field_0x60;
-u8 field_0x64;
-u8 field_0x65;
-u8 field_0x66;
-u8 field_0x67;
-u16 field_0x6C;
-u8 field_0x6E;
-u8 field_0x6F;
-s32 field_0x70;
-u32 field_0x74;
-u32 field_0x78;
-s32 field_0x84;
-s32 field_0x88;
-s32 field_0x8C;
-s32 field_0x90;
-s32 field_0x94;
-s32 field_0x98;
-u32 field_0x9C;
-s32 field_0xA0;
-s32 field_0xAC;
-s32 field_0xBC;
-u16 field_0xC0;
-u16 field_0xC2;
-u16 field_0xC4;
-u16 field_0xC6;
-u8 field_0xD8;
-u8 field_0xD9;
-u8 field_0xDA;
-u8 field_0xDB;
-s32 field_0xDC;
-s32 field_0xE0;
-s32 field_0xE4;
-s32 field_0xE8;
-s32 field_0xEC;
-s32 field_0xF0;
-s32 field_0xF4;
-s32 field_0xF8;
-s32 field_0xFC;
-s32 field_0x100;
-s32 field_0x104;
-s32 field_0x108;
-s32 field_0x10C;
-s32 field_0x110;
-s32 field_0x114;
-s32 field_0x130;
-s32 field_0x134;
-s32 field_0x138;
-s32 field_0x13C;
-s32 field_0x140;
-s32 field_0x144;
-s32 field_0x148;
-s32 field_0x14C;
-s32 field_0x150;
-s32 field_0x158;
-s32 field_0x15C;
-s32 field_0x160;
-s32 field_0x164;
-s32 field_0x168;
-s32 field_0x170;
-s32 field_0x174;
-s32 field_0x17C;
-s32 field_0x180;
-s32 field_0x184;
-s32 field_0x188;
-s32 field_0x18C;
-s32 field_0x190;
-s32 field_0x194;
-s32 field_0x198;
-s32 field_0x19C;
-s32 field_0x1A0;
+extern u32 field_0x4;
+extern u32 field_0xC;
+extern s32 field_0x10;
+extern s32 field_0x14;
+extern s32 field_0x18;
+extern s32 field_0x1C;
+extern s32 field_0x20;
+extern s32 field_0x24;
+extern u32 field_0x28;
+extern u32 field_0x2C;
+extern u32 field_0x30;
+extern u32 field_0x34;
+extern u32 field_0x38;
+extern u32 field_0x3C;
+extern s32 field_0x44;
+extern s32 field_0x48;
+extern s32 field_0x50;
+extern s32 field_0x54;
+extern s32 field_0x58;
+extern s32 field_0x5C;
+extern s32 field_0x60;
+extern u8 field_0x64;
+extern u8 field_0x65;
+extern u8 field_0x66;
+extern u8 field_0x67;
+extern u16 field_0x6C;
+extern u8 field_0x6E;
+extern u8 field_0x6F;
+extern s32 field_0x70;
+extern u32 field_0x74;
+extern u32 field_0x78;
+extern s32 field_0x84;
+extern s32 field_0x88;
+extern s32 field_0x8C;
+extern s32 field_0x90;
+extern s32 field_0x94;
+extern s32 field_0x98;
+extern u32 field_0x9C;
+extern s32 field_0xA0;
+extern s32 field_0xAC;
+extern s32 field_0xBC;
+extern u16 field_0xC0;
+extern u16 field_0xC2;
+extern u16 field_0xC4;
+extern u16 field_0xC6;
+extern u8 field_0xD8;
+extern u8 field_0xD9;
+extern u8 field_0xDA;
+extern u8 field_0xDB;
+extern s32 field_0xDC;
+extern s32 field_0xE0;
+extern s32 field_0xE4;
+extern s32 field_0xE8;
+extern s32 field_0xEC;
+extern s32 field_0xF0;
+extern s32 field_0xF4;
+extern s32 field_0xF8;
+extern s32 field_0xFC;
+extern s32 field_0x100;
+extern s32 field_0x104;
+extern s32 field_0x108;
+extern s32 field_0x10C;
+extern s32 field_0x110;
+extern s32 field_0x114;
+extern s32 field_0x130;
+extern s32 field_0x134;
+extern s32 field_0x138;
+extern s32 field_0x13C;
+extern s32 field_0x140;
+extern s32 field_0x144;
+extern s32 field_0x148;
+extern s32 field_0x14C;
+extern s32 field_0x150;
+extern s32 field_0x158;
+extern s32 field_0x15C;
+extern s32 field_0x160;
+extern s32 field_0x164;
+extern s32 field_0x168;
+extern s32 field_0x170;
+extern s32 field_0x174;
+extern s32 field_0x17C;
+extern s32 field_0x180;
+extern s32 field_0x184;
+extern s32 field_0x188;
+extern s32 field_0x18C;
+extern s32 field_0x190;
+extern s32 field_0x194;
+extern s32 field_0x198;
+extern s32 field_0x19C;
+extern s32 field_0x1A0;
 extern "C" void fn_800E8AA0(void *, s32, f32, f32, s32);
 extern "C" void fn_800E77A0(void *obj, s32 flag, s32 frames, f32 duration);
 #pragma dont_inline reset
@@ -2850,7 +2705,7 @@ typedef struct Param {
     s32 x8;
     u8 bC[4];
 } Param;
-static const Param lbl_80272EE4 = {0, {0, 0, 0, 1}, 0, {1}};
+extern const Param lbl_80272EE4;
 extern "C" s32 fn_800F773C(s32 attacker, void *target);
 
 

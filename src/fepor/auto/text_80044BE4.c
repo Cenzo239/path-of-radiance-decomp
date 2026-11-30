@@ -1046,8 +1046,7 @@ loop2_body:
         if (r26v > 0) {
             u8 *s2 = ent + 0x14;
             ref = fn_80060664(s2);
-            tmp = r26v + 1;
-            fn_8005FEE8(s2, (f32)((s32)(i * *(s32 *)((u8 *)ref + 0x18)) / tmp));
+            fn_8005FEE8(s2, (f32)((s32)(i * *(s32 *)((u8 *)ref + 0x18)) / (r26v + 1)));
             i += 1;
             if (i > r26v) {
                 r26v = 0;

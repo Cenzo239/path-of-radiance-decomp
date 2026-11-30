@@ -817,8 +817,7 @@ extern "C" void fn_80135CE8(void *arg0, s32 arg1) {
         while(col<(s16)rows) {
             if((u32)(s16)index>=((Obj *)self)->a68) goto done;
             x=xpos+((Obj *)self)->a5c;
-            s32 value=((Obj *)self)->v11(node->obj);
-            ((Obj *)self)->v12(x,y,-1,node->obj,value);
+            ((Obj *)self)->v12(x,y,-1,node->obj,((Obj *)self)->v11(node->obj));
             node=node->next; xpos+=width; ++col; ++index;
         }
     }

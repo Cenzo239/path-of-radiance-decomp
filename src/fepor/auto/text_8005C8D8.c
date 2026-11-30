@@ -1,3 +1,4 @@
+// Segment 0x8005c8d8-0x8005cec0 of fepor unit text_8005C8D8 (tools/carve.py).
 // Segment 0x8005c8d8-0x8005d1dc of fepor unit text_8005B7A4 (tools/carve.py).
 /* Functions from 0x8005AE20 to 0x80072408, found by decomp-toolkit. */
 #include "common.h"
@@ -455,10 +456,10 @@ void fn_8005CBC8(void)
     extern void ConsolePrintf(const char *, ...);
     extern long long OSGetTime(void);
 
+    int total;
     unsigned char *entry;
     unsigned short flags;
     int count;
-    int total;
     int i;
     char buffer[16];
     char *p;
@@ -540,25 +541,7 @@ void fn_8005CBC8(void)
 }
 
 #pragma global_optimizer on
-void *fn_8005CEC0(void) {
-    typedef struct { s8 used; u8 pad[0x7B]; } Ent;
-    void fn_8005C8D8(s32);
-    extern Ent lbl_802F04E0[];
-    s32 i;
-
-    for (i = 0; i < 0x400; i++) {
-        if (lbl_802F04E0[i].used == 0) {
-            return &lbl_802F04E0[i];
-        }
-    }
-    fn_8005C8D8(-1);
-    for (i = 0; i < 0x400; i++) {
-        if (lbl_802F04E0[i].used == 0) {
-            return &lbl_802F04E0[i];
-        }
-    }
-    return NULL;
-}
+void *fn_8005CEC0(void);
 #pragma push
 #pragma always_inline on
 static inline void Release_8005CF6C(u8 *entry) {
@@ -576,18 +559,7 @@ static inline void Release_8005CF6C(u8 *entry) {
  { s32 i; u8 *item; u8 *list; list=*(u8 **)(entry+0x38); i=0; item=list+8; for(;i<*(u16 *)(list+4);item+=0x10,i++) { u8 *found; unsigned long j; u32 key; u8 *e; unsigned ctr; e=lbl_802F04E0; key=*(u32 *)(item+8); j=0; for(ctr=0x400;ctr>0;ctr--) {if(*(u32 *)(e+0x38)==key){found=lbl_802F04E0+j*0x7c;goto found2;}e+=0x7c;j++;}found=0;found2: if(found) {*(found)=0; *(u32 *)(found+0x2c)=0; *(u16 *)(found+0x30)=0; *(u16 *)(found+0x32)=0; *(u32 *)(found+0x38)=0; *(u32 *)(found+0x3c)=0;} } }
  *(entry)=0; *(u32 *)(entry+0x2c)=0; *(u16 *)(entry+0x30)=0; *(u16 *)(entry+0x32)=0; *(u32 *)(entry+0x38)=0; *(u32 *)(entry+0x3c)=0;
 }
-int fn_8005CF6C(int arg0) {
- void DVDCancel(void *); void fn_800C4588(void *); void fn_8003FED8(void *); void OSYieldThread(void); extern u8 lbl_802F04E0[];
- u8 *entry; s32 index;
- index=0;entry=lbl_802F04E0;
- do {
- if(*(s8 *)entry && *(s8 *)(entry+0x29)==(s8)arg0) {
- Release_8005CF6C(entry);
- }
- next: index++;entry+=0x7c;
- }while(index<0x400);
-return;
-}
+int fn_8005CF6C(int arg0);
 #pragma pop
 
 #pragma global_optimizer on

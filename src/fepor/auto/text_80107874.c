@@ -227,13 +227,13 @@ s32 fn_80107874(void *arg0, void *arg1) {
     u8 sp10[0x68];
     s32 a;
     s32 r30v;
-    s32 b;
     s32 n;
     s32 count;
     u8 flags;
     void *self;
     void *out;
     s32 i;
+    s32 b;
 
     self = arg0;
     out = arg1;

@@ -4,7 +4,7 @@
 void fn_8025FFC8(void *arg0, u8 arg1, s32 arg2, u8 arg3, u32 arg4, u8 arg5);
 
 /* MusyX macro helper, inlined into the source-selection macro commands. */
-static void SelectSource(void *svoice, void *dest, u32 *cstep, u64 tstflag, u32 dirtyflag) {
+static inline void SelectSource(void *svoice, void *dest, u32 *cstep, u64 tstflag, u32 dirtyflag) {
     u8 comb;
     s32 scale;
     u32 inv;

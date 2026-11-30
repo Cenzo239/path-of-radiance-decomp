@@ -13,7 +13,7 @@ static inline void *SaveMenu_GetUnit(void *base, void *id) {
     if (slot != NULL && slot[0x60] == 2) return slot;
     return NULL;
 }
-const f64 lbl_8036B670 = 4503816931318784.0;
+extern const f64 lbl_8036B670;
 static inline u8 *Battle_FindActiveSideUnit(void) {
     extern u8 lbl_80330EAC[];
     u8 *unit;

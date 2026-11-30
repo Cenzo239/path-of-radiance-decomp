@@ -1,6 +1,9 @@
 // Cut from fepor-decomp unit auto__text_80132800.c (tools/cut_fepor.py).
 /* Functions from 0x80132800 to 0x80149F38, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_8036A6C0;
+extern const f32 lbl_8036A6E0;
+extern const f32 lbl_8036A6E4;
 #pragma cplusplus on
     struct PortraitPanelObject {
         virtual void v0() = 0;
@@ -983,7 +986,7 @@ extern "C" void fn_8013CA68(void *arg0, void *arg1) {
     void *o;
 
     fade = fn_80023EE0(arg1);
-    scale = fn_800067BC(5, 0.0f, 1.0f, fade, 1.0f);
+    scale = fn_800067BC(5, lbl_8036A6E0, lbl_8036A6C0, fade, lbl_8036A6C0);
     fn_8000A258();
     o = arg0;
     fn_80009C20(
@@ -994,9 +997,9 @@ extern "C" void fn_8013CA68(void *arg0, void *arg1) {
         ((Obj *)o)->getH() / 2,
         scale,
         scale,
-        0.0f
+        lbl_8036A6E0
     );
-    fn_80009B8C((s32)(255.99f * fade));
+    fn_80009B8C((s32)(lbl_8036A6E4 * fade));
     focused = 0;
     if (*((u8 *)arg1 + 0x2D) == 0 && *((u8 *)arg1 + 0x2E) == 0) {
         focused = 1;

@@ -220,9 +220,6 @@ extern "C" void fn_8005A79C(void *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) 
     u8 *srcPtr;
     u16 pix;
     u16 r, g, b;
-    s32 w;
-    s32 cols;
-    s32 h;
     f32 fx, fy, fw;
 
     a3 = arg3;
@@ -270,16 +267,10 @@ extern "C" void fn_8005A79C(void *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) 
             fn_8000A174((u8 *)arg0 + 4, 0x11);
         }
         fn_8000A248();
-        w = ((Obj *)arg0)->v14();
-        cols = ((Obj *)arg0)->v12();
-        fx = (f32)(((a3 - 1) % cols) * w);
-        h = ((Obj *)arg0)->v15();
-        cols = ((Obj *)arg0)->v12();
-        fy = (f32)(((a3 - 1) / cols) * h);
+        fx = (f32)(((a3 - 1) % (((Obj *)arg0)->v12())) * (((Obj *)arg0)->v14()));
+        fy = (f32)(((a3 - 1) / (((Obj *)arg0)->v12())) * (((Obj *)arg0)->v15()));
         fn_80007898(1);
-        fw = (f32)((Obj *)arg0)->v15();
-        w = ((Obj *)arg0)->v14();
-        fn_8000770C((f32)a1, (f32)a2, fx, fy, (f32)w, fw);
+        fn_8000770C((f32)a1, (f32)a2, fx, fy, (f32)(((Obj *)arg0)->v14()), (f32)((Obj *)arg0)->v15());
         fn_80007884();
     }
 }

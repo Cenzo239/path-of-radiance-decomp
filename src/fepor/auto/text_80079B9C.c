@@ -1,3 +1,4 @@
+// Segment 0x80079b9c-0x80079cd8 of fepor unit text_80079B9C (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80074370.c (tools/cut_fepor.py).
 /* Functions from 0x80074370 to 0x8007C534, found by decomp-toolkit. */
 #include "common.h"
@@ -879,56 +880,7 @@ void fn_80079B9C(void *unused, void *parent, void *node) {
 
 #pragma push
 #pragma optimization_level 2
-void fn_80079CD8(void *arg0) {
-    void fn_8000C070(void *, s32);
-    u32 fn_8000CD60(void);
-    void fn_8007A524(void *, s32, s32);
-    s32 var_r31 = 0;
-    u32 temp_r3;
-    s32 var_r0;
-
-    switch (M2C_FIELD(arg0, s16 *, 0x38)) {
-    case 0: case 1: case 2: case 3: case 4: case 5:
-        var_r31 = 1;
-        break;
-    case 6: case 7: case 8: case 9: case 10: case 11:
-        var_r31 = 2;
-        break;
-    case 12: case 13: case 14: case 15: case 16: case 17:
-        var_r31 = 1;
-        break;
-    case 18:
-        fn_8000C070(arg0, 1);
-        M2C_FIELD(arg0, s16 *, 0x36) = 1;
-        temp_r3 = fn_8000CD60() >> 0x10U;
-        switch (M2C_FIELD(arg0, s16 *, 0x34)) {
-        case 3:
-            var_r0 = ((s32)temp_r3 >> 7) + 0x12C;
-            break;
-        case 1:
-            var_r0 = ((s32)temp_r3 >> 7) + 0x1E;
-            break;
-        case 2:
-            var_r0 = ((s32)temp_r3 >> 10) + 1;
-            break;
-        case 4:
-            var_r0 = 1;
-            break;
-        case 5:
-            var_r0 = 0x7FFFFFFF;
-            break;
-        default:
-            var_r0 = 1;
-            break;
-        }
-        M2C_FIELD(arg0, s32 *, 0x3C) = var_r0;
-        break;
-    }
-
-    fn_8007A524(arg0, 0, 7);
-    fn_8007A524(arg0, var_r31, 0xA);
-    M2C_FIELD(arg0, s16 *, 0x38)++;
-}
+void fn_80079CD8(void *arg0);
 #pragma pop
 void fn_80079E08(void *arg0);
 #pragma push
@@ -1053,15 +1005,8 @@ void fn_8007C318(s32 unused, u32 arg1);
 
 void fn_8007C34C(void);
 #pragma global_optimizer off
-static void *fn_8007C378_Pick(s8 *name) {
-    void *fn_8000D354(s8 *);
-    extern u8 lbl_8026C640[];
-    void *result = fn_8000D354(name);
-    if (result)
-        return result;
-    else
-        return fn_8000D354((s8 *)lbl_8026C640 + 0xEF);
-}
+ void *fn_8007C378_Pick(s8 *name);
+
 u8 *fn_8007C378(u8 *);
 #pragma global_optimizer reset
 void *fn_8007C3BC(void *arg0);

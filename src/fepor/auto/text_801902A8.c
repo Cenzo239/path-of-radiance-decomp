@@ -1,6 +1,9 @@
 // Cut from fepor-decomp unit auto__text_801833E8.c (tools/cut_fepor.py).
 /* Functions from 0x801833E8 to 0x801A2AB4, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_8036ADF8;
+extern const f32 lbl_8036ADFC;
+extern const f32 lbl_8036AE00;
 #include "global.h"
 
 
@@ -778,7 +781,7 @@ void fn_801902A8(void *arg0) {
     width = M2C_FIELD(arg0, s16 *, 0x16) - M2C_FIELD(arg0, s16 *, 0x12);
     y = M2C_FIELD(arg0, s16 *, 0xC) + M2C_FIELD(arg0, s16 *, 0x14);
     height = M2C_FIELD(arg0, s16 *, 0x18) - M2C_FIELD(arg0, s16 *, 0x14);
-    C_MTXPerspective(projection, 30.0f, (f32)(width / height), 1.0f, 1000.0f);
+    C_MTXPerspective(projection, lbl_8036ADF8, (f32)(width / height), lbl_8036ADFC, lbl_8036AE00);
     GXSetProjection(projection, 0);
     GXGetViewportv(viewport);
     GXSetViewport((f32)x, (f32)y, (f32)width, (f32)height, viewport[4], viewport[5]);

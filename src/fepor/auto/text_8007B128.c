@@ -968,7 +968,6 @@ void fn_8007B1C4(void *arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4) {
     u8 tint;
     s16 x;
     s16 y;
-    s32 mode;
     u32 pad;
     void *obj;
     void *info;
@@ -979,6 +978,7 @@ void fn_8007B1C4(void *arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4) {
     s32 w2;
     s32 h2;
     f32 scale;
+    s32 mode;
 
     mode = arg4;
     obj = arg0;
@@ -1000,8 +1000,7 @@ void fn_8007B1C4(void *arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4) {
         y = *(u16 *)((u8 *)info + 0x12);
     }
     if (x != -1) {
-        info = *(void **)((u8 *)obj + 0x34);
-        if ((*(u16 *)((u8 *)info + 0x18) & 2) == 0) {
+        if ((*(u16 *)((u8 *)(*(void **)((u8 *)obj + 0x34)) + 0x18) & 2) == 0) {
             mode -= 6;
         }
         pp = fn_8006EDD8(*(void **)((u8 *)obj + 0x30), 0);

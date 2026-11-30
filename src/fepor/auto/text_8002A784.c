@@ -1,3 +1,4 @@
+// Segment 0x8002a784-0x8002a8cc of fepor unit text_8002A784 (tools/carve.py).
 // Segment 0x8002a784-0x8002ae6c of fepor unit text_8002887C (tools/carve.py).
 /* Functions from 0x8002887C to 0x80033080, found by decomp-toolkit. */
 #include "common.h"
@@ -183,77 +184,17 @@ static inline void ForEachInRange_8002AA34(Map_8002AA34 *m, s8 range, Visitor_80
 }
 #pragma use_lmw_stmw on
 #pragma global_optimizer on
-extern "C" void fn_8002A8CC(void *arg0, u8 *item) {
-    extern u8 lbl_80284E20[], lbl_80284DA0[], lbl_80284D90[], lbl_802EF4E0[], lbl_802CA518[];
-    void fn_8002F728(void *);
-    void fn_80022FD8(void *, s32);
-    s32 fn_8001DD54(void *, void *);
-    void fn_8002011C(void *, s32, s32, s32, s32);
-    VisPod_8002AA34 v;
-    v.vt = lbl_80284E20;
-    v.vt = lbl_80284DA0;
-    v.unit = (u8 *)arg0;
-    v.vt = lbl_80284D90;
-    fn_8002F728(lbl_802EF4E0);
-    fn_80022FD8(lbl_802CA518, 6);
-    {
-        u8 r = item[0x1d];
-        u8 y = v.unit[0x19f];
-        u8 x = v.unit[0x19e];
-        fn_8002011C(lbl_802CA518, x, y, r, fn_8001DD54(item, v.unit));
-    }
-    ForEachInRange_8002AA34((Map_8002AA34 *)lbl_802CA518, item[0x1d], (Visitor_8002AA34 *)&v);
-}
+extern "C" void fn_8002A8CC(void *arg0, u8 *item);
 #pragma global_optimizer reset
 #pragma use_lmw_stmw reset
 
 #pragma use_lmw_stmw on
 #pragma global_optimizer off
 #pragma global_optimizer on
-extern "C" void fn_8002AA34(void *arg0, u8 *item) {
-    extern u8 lbl_80284E20[], lbl_80284DA0[], lbl_80284D80[], lbl_802EF4E0[], lbl_802CA518[];
-    void fn_8002F728(void *);
-    void fn_80022FD8(void *, s32);
-    s32 fn_8001DD54(void *, void *);
-    void fn_8002011C(void *, s32, s32, s32, s32);
-    VisPod_8002AA34 v;
-    v.vt = lbl_80284E20;
-    v.vt = lbl_80284DA0;
-    v.unit = (u8 *)arg0;
-    v.vt = lbl_80284D80;
-    fn_8002F728(lbl_802EF4E0);
-    fn_80022FD8(lbl_802CA518, 6);
-    {
-        u8 r = item[0x1d];
-        u8 y = v.unit[0x19f];
-        u8 x = v.unit[0x19e];
-        fn_8002011C(lbl_802CA518, x, y, r, fn_8001DD54(item, v.unit));
-    }
-    ForEachInRange_8002AA34((Map_8002AA34 *)lbl_802CA518, item[0x1d], (Visitor_8002AA34 *)&v);
-}
+extern "C" void fn_8002AA34(void *arg0, u8 *item);
 
-extern "C" void fn_8002AB9C(void *arg0, u8 *item) {
-    extern u8 lbl_80284E20[], lbl_80284DA0[], lbl_80284D70[], lbl_802EF4E0[], lbl_802CA518[];
-    void fn_8002F728(void *);
-    void fn_80022FD8(void *, s32);
-    s32 fn_8001DD54(void *, void *);
-    void fn_8002011C(void *, s32, s32, s32, s32);
-    VisPod_8002AA34 v;
-    v.vt = lbl_80284E20;
-    v.vt = lbl_80284DA0;
-    v.unit = (u8 *)arg0;
-    v.vt = lbl_80284D70;
-    fn_8002F728(lbl_802EF4E0);
-    fn_80022FD8(lbl_802CA518, 6);
-    {
-        u8 r = item[0x1d];
-        u8 y = v.unit[0x19f];
-        u8 x = v.unit[0x19e];
-        fn_8002011C(lbl_802CA518, x, y, r, fn_8001DD54(item, v.unit));
-    }
-    ForEachInRange_8002AA34((Map_8002AA34 *)lbl_802CA518, item[0x1d], (Visitor_8002AA34 *)&v);
-}
 
+extern "C" void fn_8002AB9C(void *arg0, u8 *item);
 #pragma global_optimizer reset
 
 #pragma cplusplus reset
@@ -264,28 +205,7 @@ extern "C" void fn_8002AB9C(void *arg0, u8 *item) {
 #pragma use_lmw_stmw on
 #pragma global_optimizer off
 #pragma global_optimizer on
-extern "C" void fn_8002AD04(void *arg0, u8 *item) {
-    extern u8 lbl_80284E20[], lbl_80284DA0[], lbl_80284D60[], lbl_802EF4E0[], lbl_802CA518[];
-    void fn_8002F728(void *);
-    void fn_80022FD8(void *, s32);
-    s32 fn_8001DD54(void *, void *);
-    void fn_8002011C(void *, s32, s32, s32, s32);
-    VisPod_8002AA34 v;
-    v.vt = lbl_80284E20;
-    v.vt = lbl_80284DA0;
-    v.unit = (u8 *)arg0;
-    v.vt = lbl_80284D60;
-    fn_8002F728(lbl_802EF4E0);
-    fn_80022FD8(lbl_802CA518, 6);
-    {
-        u8 r = item[0x1d];
-        u8 y = v.unit[0x19f];
-        u8 x = v.unit[0x19e];
-        fn_8002011C(lbl_802CA518, x, y, r, fn_8001DD54(item, v.unit));
-    }
-    ForEachInRange_8002AA34((Map_8002AA34 *)lbl_802CA518, item[0x1d], (Visitor_8002AA34 *)&v);
-}
-
+extern "C" void fn_8002AD04(void *arg0, u8 *item);
 #pragma global_optimizer reset
 #pragma global_optimizer reset
 extern "C" void fn_8002AE6C(void *arg0);

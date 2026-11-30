@@ -1,3 +1,4 @@
+// Segment 0x800cb978-0x800cbaf8 of fepor unit text_800CB978 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_800C40F4.c (tools/cut_fepor.py).
 /* Functions from 0x800C40F4 to 0x801035C8, found by decomp-toolkit. */
 #include "common.h"
@@ -980,164 +981,7 @@ void fn_800CB978(u8 *self) {
 #pragma push
 #pragma cplusplus on
 #pragma optimization_level 4
-extern "C" void fn_800CBAF8(s32 self, void *path, u32 arg2) {
-    u16 fn_8005C144(char *);
-    void * fn_800C42D8(s32);
-    void fn_800C8D58(char *, void *);
-    char *fn_800C8DCC(char *, void *, String *);
-    void fn_800C8EFC(void *);
-   void fn_800C8F70(void*, int);;
-    void fn_800C9120(void*, s16);
-    void *fn_800C91EC(void *, String *, String *);
-    char *fn_800C93EC(String *);
-    s32 fn_800C9400(void *, s32, u32, void *, s32);
-    void fn_800C96F8(String *, char *, u32);
-    void fn_800C9758(String *, String *, s32, s32);
-    void fn_800C992C(String *, char *, u32);
-    void fn_800C99A0(String *, String *, s32, s32);
-    void fn_800C9A60(String *, s32);
-    void fn_800C9ABC(String *, char *, void *);
-    void fn_800CB8A4(String *, String *, void *);
-    void fn_800CB90C(String *, String *, char *);
-    void fn_800CBF24(String *, char *, void *);
-    void fn_800E8154(void *, String *);
-    char *fn_801992F8(u32);
-    void fn_801CA1DC(void *, void *);
-    u32 strlen(const char *);
-    extern char lbl_802704F8[];
-    extern void *lbl_803682B8;
-
-    struct Obj {
-        u8 pad[0x10];
-        virtual void v0();
-        virtual void v1();
-        virtual void *v2(char *, char *);
-    };
-
-    char spC0[0x20];
-    char spA0[0x20];
-    String sp94;
-    String sp88;
-    String sp7C;
-    String sp70;
-    String sp64;
-    String sp58;
-    String sp4C;
-    String sp40;
-    String sp34;
-    String sp28;
-    String sp1C;
-    String sp10;
-    void *scratchC;
-    void *scratch8;
-    char *base;
-    void *obj;
-    s32 i;
-    s32 count;
-    char *buf;
-    char *p;
-    void *vret;
-    u8 flag;
-    s8 made;
-
-    sp94.cap = 0;
-    sp88.cap = 0;
-    sp94.size = 0;
-    sp94.data = 0;
-    sp94.cap = 0;
-    sp88.size = 0;
-    sp88.data = 0;
-    sp88.cap = 0;
-
-    if (arg2 != 0) {
-        p = fn_801992F8(arg2);
-        fn_800C96F8(&sp88, p, strlen(p));
-    } else {
-        fn_800C96F8(&sp88, (char *)((s32)lbl_802704F8 + 0x16F), strlen(&lbl_802704F8[0x16F]));
-    }
-
-    fn_800CBF24(&sp7C, lbl_802704F8 + 0x1C7, path);
-    fn_800CB90C(&sp70, &sp7C, lbl_802704F8 + 0x1CD);
-    fn_800CB8A4(&sp64, &sp70, path);
-    fn_800CB90C(&sp58, &sp64, lbl_802704F8 + 0x1CF);
-    fn_800CB8A4(&sp4C, &sp58, &sp88);
-    fn_800CB90C(&sp40, &sp4C, lbl_802704F8 + 0x1D1);
-    fn_800C9758(&sp94, &sp40, 0, -1);
-    fn_800C9A60(&sp40, -1);
-    fn_800C9A60(&sp4C, -1);
-    fn_800C9A60(&sp58, -1);
-    fn_800C9A60(&sp64, -1);
-    fn_800C9A60(&sp70, -1);
-    fn_800C9A60(&sp7C, -1);
-
-    flag = 0;
-    if (sp94.size == *(u32 *)(self + 0x198) &&
-        fn_800C9400(&sp94, 0, sp94.size, *(void **)(self + 0x1A0), *(s32 *)(self + 0x198)) == 0) {
-        flag = 1;
-    }
-    if (flag != 0) {
-        fn_800C9A60(&sp88, -1);
-        fn_800C9A60(&sp94, -1);
-        return;
-    }
-
-    fn_800C9758((String *)(self + 0x198), &sp94, 0, -1);
-    if ((u16)fn_8005C144(fn_800C93EC(&sp94)) == 0x8000) {
-        fn_800C9A60(&sp88, -1);
-        fn_800C9A60(&sp94, -1);
-        return;
-    }
-
-    made = 0;
-    obj = fn_800C42D8(0x60);
-    if (obj != 0) {
-        fn_800C9ABC(&sp34, lbl_802704F8 + 0x1D6, &scratchC);
-        made = 1;
-        obj = fn_800C91EC(obj, &sp94, &sp34);
-    }
-    if (made != 0) {
-        fn_800C9A60(&sp34, -1);
-    }
-
-    fn_800C8F70(obj, 0);
-    fn_800C9ABC(&sp28, lbl_802704F8 + 0x1DB, &scratch8);
-    fn_800C8DCC(spC0, obj, &sp28);
-    count = *(s32 *)spC0;
-    fn_800C9A60(&sp28, -1);
-
-    base = lbl_802704F8;
-    buf = spA0;
-    for (i = 0; i < count; i++) {
-        fn_800C8EFC(obj);
-        fn_800C8D58(spA0, obj);
-        fn_800C96F8(&sp94, buf, strlen(buf));
-
-        sp10.cap = 0;
-        sp10.size = 0;
-        sp10.data = 0;
-        sp10.cap = 0;
-        fn_800C96F8(&sp10, base + 0x1C7, strlen(base + 0x1C7));
-
-        if (fn_800C9400(path, 0, *(u32 *)path, base + 0x1B0, strlen(base + 0x1B0)) != 0) {
-            fn_800CB90C(&sp1C, (String *)path, base + 0x1CD);
-            fn_800C99A0(&sp10, &sp1C, 0, -1);
-            fn_800C9A60(&sp1C, -1);
-        }
-        fn_800C99A0(&sp10, &sp94, 0, -1);
-        fn_800C992C(&sp10, base + 0x1D1, strlen(base + 0x1D1));
-        fn_800E8154(*(void **)(self + 4), &sp10);
-
-        vret = ((Obj *)*(void **)(self + 4))->v2(base + 0x1DF, fn_800C93EC(&sp94));
-        if (vret != 0) {
-            fn_801CA1DC(lbl_803682B8, vret);
-        }
-        fn_800C9A60(&sp10, -1);
-    }
-
-    fn_800C9120(obj, 1);
-    fn_800C9A60(&sp88, -1);
-    fn_800C9A60(&sp94, -1);
-}
+extern "C" void fn_800CBAF8(s32 self, void *path, u32 arg2);
 #pragma pop
 
 void fn_800CBF24(s32 arg0, char *arg1, s32 arg2);
@@ -2456,96 +2300,96 @@ void fn_800E76D8(void *arg0, s8 arg1);
 extern "C" void fn_800E76E0(void *obj, f32 decay);
 
 
-u32 field_0x4;
-u32 field_0xC;
-s32 field_0x10;
-s32 field_0x14;
-s32 field_0x18;
-s32 field_0x1C;
-s32 field_0x20;
-s32 field_0x24;
-u32 field_0x28;
-u32 field_0x2C;
-u32 field_0x30;
-u32 field_0x34;
-u32 field_0x38;
-u32 field_0x3C;
-s32 field_0x44;
-s32 field_0x48;
-s32 field_0x50;
-s32 field_0x54;
-s32 field_0x58;
-s32 field_0x5C;
-s32 field_0x60;
-u8 field_0x64;
-u8 field_0x65;
-u8 field_0x66;
-u8 field_0x67;
-u16 field_0x6C;
-u8 field_0x6E;
-u8 field_0x6F;
-s32 field_0x70;
-u32 field_0x74;
-u32 field_0x78;
-s32 field_0x84;
-s32 field_0x88;
-s32 field_0x8C;
-s32 field_0x90;
-s32 field_0x94;
-s32 field_0x98;
-u32 field_0x9C;
-s32 field_0xA0;
-s32 field_0xAC;
-s32 field_0xBC;
-u16 field_0xC0;
-u16 field_0xC2;
-u16 field_0xC4;
-u16 field_0xC6;
-u8 field_0xD8;
-u8 field_0xD9;
-u8 field_0xDA;
-u8 field_0xDB;
-s32 field_0xDC;
-s32 field_0xE0;
-s32 field_0xE4;
-s32 field_0xE8;
-s32 field_0xEC;
-s32 field_0xF0;
-s32 field_0xF4;
-s32 field_0xF8;
-s32 field_0xFC;
-s32 field_0x100;
-s32 field_0x104;
-s32 field_0x108;
-s32 field_0x10C;
-s32 field_0x110;
-s32 field_0x114;
-s32 field_0x130;
-s32 field_0x134;
-s32 field_0x138;
-s32 field_0x13C;
-s32 field_0x140;
-s32 field_0x144;
-s32 field_0x148;
-s32 field_0x14C;
-s32 field_0x150;
-s32 field_0x158;
-s32 field_0x15C;
-s32 field_0x160;
-s32 field_0x164;
-s32 field_0x168;
-s32 field_0x170;
-s32 field_0x174;
-s32 field_0x17C;
-s32 field_0x180;
-s32 field_0x184;
-s32 field_0x188;
-s32 field_0x18C;
-s32 field_0x190;
-s32 field_0x194;
-s32 field_0x198;
-s32 field_0x19C;
-s32 field_0x1A0;
+extern u32 field_0x4;
+extern u32 field_0xC;
+extern s32 field_0x10;
+extern s32 field_0x14;
+extern s32 field_0x18;
+extern s32 field_0x1C;
+extern s32 field_0x20;
+extern s32 field_0x24;
+extern u32 field_0x28;
+extern u32 field_0x2C;
+extern u32 field_0x30;
+extern u32 field_0x34;
+extern u32 field_0x38;
+extern u32 field_0x3C;
+extern s32 field_0x44;
+extern s32 field_0x48;
+extern s32 field_0x50;
+extern s32 field_0x54;
+extern s32 field_0x58;
+extern s32 field_0x5C;
+extern s32 field_0x60;
+extern u8 field_0x64;
+extern u8 field_0x65;
+extern u8 field_0x66;
+extern u8 field_0x67;
+extern u16 field_0x6C;
+extern u8 field_0x6E;
+extern u8 field_0x6F;
+extern s32 field_0x70;
+extern u32 field_0x74;
+extern u32 field_0x78;
+extern s32 field_0x84;
+extern s32 field_0x88;
+extern s32 field_0x8C;
+extern s32 field_0x90;
+extern s32 field_0x94;
+extern s32 field_0x98;
+extern u32 field_0x9C;
+extern s32 field_0xA0;
+extern s32 field_0xAC;
+extern s32 field_0xBC;
+extern u16 field_0xC0;
+extern u16 field_0xC2;
+extern u16 field_0xC4;
+extern u16 field_0xC6;
+extern u8 field_0xD8;
+extern u8 field_0xD9;
+extern u8 field_0xDA;
+extern u8 field_0xDB;
+extern s32 field_0xDC;
+extern s32 field_0xE0;
+extern s32 field_0xE4;
+extern s32 field_0xE8;
+extern s32 field_0xEC;
+extern s32 field_0xF0;
+extern s32 field_0xF4;
+extern s32 field_0xF8;
+extern s32 field_0xFC;
+extern s32 field_0x100;
+extern s32 field_0x104;
+extern s32 field_0x108;
+extern s32 field_0x10C;
+extern s32 field_0x110;
+extern s32 field_0x114;
+extern s32 field_0x130;
+extern s32 field_0x134;
+extern s32 field_0x138;
+extern s32 field_0x13C;
+extern s32 field_0x140;
+extern s32 field_0x144;
+extern s32 field_0x148;
+extern s32 field_0x14C;
+extern s32 field_0x150;
+extern s32 field_0x158;
+extern s32 field_0x15C;
+extern s32 field_0x160;
+extern s32 field_0x164;
+extern s32 field_0x168;
+extern s32 field_0x170;
+extern s32 field_0x174;
+extern s32 field_0x17C;
+extern s32 field_0x180;
+extern s32 field_0x184;
+extern s32 field_0x188;
+extern s32 field_0x18C;
+extern s32 field_0x190;
+extern s32 field_0x194;
+extern s32 field_0x198;
+extern s32 field_0x19C;
+extern s32 field_0x1A0;
 extern "C" void fn_800E8AA0(void *, s32, f32, f32, s32);
 extern "C" void fn_800E77A0(void *obj, s32 flag, s32 frames, f32 duration);
 #pragma dont_inline reset
@@ -3188,7 +3032,7 @@ typedef struct Param {
     s32 x8;
     u8 bC[4];
 } Param;
-static const Param lbl_80272EE4 = {0, {0, 0, 0, 1}, 0, {1}};
+extern const Param lbl_80272EE4;
 extern "C" s32 fn_800F773C(s32 attacker, void *target);
 
 

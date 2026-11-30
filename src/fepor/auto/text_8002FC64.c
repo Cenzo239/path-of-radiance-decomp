@@ -493,7 +493,6 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     void *slot;
     u8 *battle;
-    s32 mode;
     u32 color;
     u32 bgColors[4];
     u32 altColors[4];
@@ -504,8 +503,6 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 rectData[4];
     u32 *rectSrc;
     u32 t;
-    u32 rate;
-    s64 ticks;
     f32 shift;
     f32 arrowX;
     f32 arrowY;
@@ -513,7 +510,6 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 iconH;
     u8 *nameA;
     u8 *nameB;
-    u8 *msg;
     u16 *meta;
     u8 *ptr;
     s32 len;
@@ -534,9 +530,7 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     fn_8006EEFC(&slot, lbl_802695F0 + 0x11C);
 
-    ticks = OSGetTime();
-    rate = (u32)(((u64)0x10624DD3U * (*(volatile u32 *)0x800000F8 >> 2)) >> 38);
-    t = (u32)(ticks / rate) % 500;
+    t = (u32)((OSGetTime()) / ((u32)(((u64)0x10624DD3U * (*(volatile u32 *)0x800000F8 >> 2)) >> 38))) % 500;
     if (t <= 200) {
         shift = fn_800067BC(4, (0.0f), (5.0f), (f32)t, (200.0f));
     } else {
@@ -547,8 +541,7 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     fn_80009D74((f32)(arg1 + 0x20), (f32)(arg2 + 0x4C), (100.0f), (1.0f));
     fn_80009B8C(arg3 & 0xFF);
     fn_8000A248();
-    mode = (lbl_80330708[0x9D] >> 6) & 3;
-    if (mode == 0) {
+    if (((lbl_80330708[0x9D] >> 6) & 3) == 0) {
         fn_8000A258();
         fn_80009F90(slot, 1, 0x11);
         fn_8000A248();
@@ -585,14 +578,10 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             fn_8001003C(0xC, 0x87, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x133));
             fn_8001003C(0xC, 0xA5, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x133));
         }
-        msg = fn_800A8A88(*(void **)(battle + 0x188));
-        len = fn_80010B78(msg, -1, (1.0f));
-        msg = fn_800A8A88(*(void **)(battle + 0x188));
-        fn_8001003C((s16)((84.0f) - (0.5f) * (f32)len), 0xA, 1, 1, 0, (1.0f), (0.0f), (const char *)msg);
-        msg = fn_800A8A88(*(void **)(battle + 0x468));
-        len = fn_80010B78(msg, -1, (1.0f));
-        msg = fn_800A8A88(*(void **)(battle + 0x468));
-        fn_8001003C((s16)((84.0f) - (0.5f) * (f32)len), 0xCE, 1, 1, 0, (1.0f), (0.0f), (const char *)msg);
+        len = fn_80010B78(fn_800A8A88(*(void **)(battle + 0x188)), -1, (1.0f));
+        fn_8001003C((s16)((84.0f) - (0.5f) * (f32)len), 0xA, 1, 1, 0, (1.0f), (0.0f), (const char *)(fn_800A8A88(*(void **)(battle + 0x188))));
+        len = fn_80010B78(fn_800A8A88(*(void **)(battle + 0x468)), -1, (1.0f));
+        fn_8001003C((s16)((84.0f) - (0.5f) * (f32)len), 0xCE, 1, 1, 0, (1.0f), (0.0f), (const char *)(fn_800A8A88(*(void **)(battle + 0x468))));
 
         nameA = fn_8001D2C8(battle + 0x28C);
         nameB = fn_8001D2C8(battle + 0x56C);
@@ -752,8 +741,8 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             if (icon == 0 || icon == 1) {
                 fn_80007898(1);
                 rect = (s16 *)rectData + icon * 4;
-                fn_80007838((149.0f) + dx, (108.0f) + dy - (0.0f), (f32)rect[0], (f32)rect[1]);
-                fn_80007818((44.0f) + dx, (81.0f) + dy + (0.0f), (f32)rect[2], (f32)rect[3]);
+                fn_80007838((44.0f) + dx, (108.0f) + dy - (0.0f), (f32)rect[0], (f32)rect[1]);
+                fn_80007818((81.0f) + dx, (133.0f) + dy + (0.0f), (f32)rect[2], (f32)rect[3]);
                 indicator2Colors[0] = color;
                 indicator2Colors[1] = color;
                 indicator2Colors[2] = color;
@@ -798,14 +787,9 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             fn_8001003C(0xC, 0xA5, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x133));
             fn_8001003C(0xC, 0xC3, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x133));
         }
-        msg = fn_800A8A88(*(void **)(battle + 0x188));
-        len = fn_80010B78(msg, -1, (1.0f));
-        msg = fn_800A8A88(*(void **)(battle + 0x188));
-        fn_8001003C((s16)((84.0f) - (0.5f) * (f32)len), 0xA, 1, 1, 0, (1.0f), (0.0f), (const char *)msg);
-        msg = fn_800A8A88(*(void **)(battle + 0x468));
-        len = fn_80010B78(msg, -1, (1.0f));
-        msg = fn_800A8A88(*(void **)(battle + 0x468));
-        fn_8001003C((s16)((84.0f) - (0.5f) * (f32)len), 0x106, 1, 1, 0, (1.0f), (0.0f), (const char *)msg);
+        len = fn_80010B78(fn_800A8A88(*(void **)(battle + 0x188)), -1, (1.0f));
+        fn_8001003C((s16)((84.0f) - (0.5f) * (f32)len), 0xA, 1, 1, 0, (1.0f), (0.0f), (const char *)(fn_800A8A88(*(void **)(battle + 0x188))));
+        fn_8001003C((s16)((84.0f) - (0.5f) * (f32)(fn_80010B78(fn_800A8A88(*(void **)(battle + 0x468)), -1, (1.0f)))), 0x106, 1, 1, 0, (1.0f), (0.0f), (const char *)(fn_800A8A88(*(void **)(battle + 0x468))));
 
         nameA = fn_8001D2C8(battle + 0x28C);
         nameB = fn_8001D2C8(battle + 0x56C);
@@ -817,8 +801,7 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
 
         if (*(s16 *)(battle + 0x2C4) > 0) {
-            len = fn_80010B78(nameA, -1, (1.0f));
-            arrowX = (f32)(len + 0x28);
+            arrowX = (f32)((fn_80010B78(nameA, -1, (1.0f))) + 0x28);
             ptr = (u8 *)fn_8006EDD8(slot, 3);
             meta = *(u16 **)ptr;
             iconW = (f32)meta[1];
@@ -836,8 +819,7 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
 
         if (*(s16 *)(battle + 0x2C4) < 0) {
-            len = fn_80010B78(nameA, -1, (1.0f));
-            arrowX = (f32)(len + 0x28);
+            arrowX = (f32)((fn_80010B78(nameA, -1, (1.0f))) + 0x28);
             ptr = (u8 *)fn_8006EDD8(slot, 4);
             meta = *(u16 **)ptr;
             iconW = (f32)meta[1];
@@ -855,8 +837,7 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
 
         if (*(s16 *)(battle + 0x5A4) > 0) {
-            len = fn_80010B78(nameB, -1, (1.0f));
-            arrowX = (f32)(len + 0x28);
+            arrowX = (f32)((fn_80010B78(nameB, -1, (1.0f))) + 0x28);
             ptr = (u8 *)fn_8006EDD8(slot, 3);
             meta = *(u16 **)ptr;
             iconW = (f32)meta[1];
@@ -874,8 +855,7 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
 
         if (*(s16 *)(battle + 0x5A4) < 0) {
-            len = fn_80010B78(nameB, -1, (1.0f));
-            arrowX = (f32)(len + 0x28);
+            arrowX = (f32)((fn_80010B78(nameB, -1, (1.0f))) + 0x28);
             ptr = (u8 *)fn_8006EDD8(slot, 4);
             meta = *(u16 **)ptr;
             iconW = (f32)meta[1];

@@ -1,3 +1,4 @@
+// Segment 0x8018b31c-0x8018b3ac of fepor unit text_8018B31C (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_801833E8.c (tools/cut_fepor.py).
 /* Functions from 0x801833E8 to 0x801A2AB4, found by decomp-toolkit. */
 #include "common.h"
@@ -449,23 +450,8 @@ void fn_8018B31C(void *arg0) {
 }
 #pragma global_optimizer on
 #pragma fp_contract on
-void fn_8018B3AC(void *arg0) {
-    f32 *ptr;
-    f32 c;
-    f32 v;
+void fn_8018B3AC(void *arg0);
 
-    c = 0.0f;
-    ptr = *(f32 **)((u8 *)arg0 + 0x30);
-    v = ptr[1];
-    *(f32 *)((u8 *)arg0 + 0x34) = v;
-    ptr = *(f32 **)((u8 *)arg0 + 0x30);
-    v = ptr[2];
-    *(f32 *)((u8 *)arg0 + 0x38) = v;
-    ptr = *(f32 **)((u8 *)arg0 + 0x30);
-    v = ptr[3];
-    *(f32 *)((u8 *)arg0 + 0x3C) = v;
-    *(f32 *)((u8 *)arg0 + 0x48) = c;
-}
 
 void fn_8018B3DC(void *arg0);
 #pragma push

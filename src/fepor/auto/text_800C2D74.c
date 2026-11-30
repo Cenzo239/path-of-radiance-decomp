@@ -1,3 +1,4 @@
+// Segment 0x800c2d74-0x800c2e3c of fepor unit text_800C2D74 (tools/carve.py).
 // Segment 0x800c2d74-0x800c30cc of fepor unit icon (tools/carve.py).
 /* Functions from 0x800AD24C to 0x800C3F18, found by decomp-toolkit. */
 #include "common.h"
@@ -464,115 +465,8 @@ s32 fn_800C2D74(Unk800C2ACC *arr, s32 idx, u8 val) {
 }
 #pragma pop
 
-char *fn_800C2E3C(void *arg0, s32 index) {
-    extern char lbl_80270088[];
-    extern char lbl_80320B6C[];
-    s32 fn_80010B78(void *, s32, f32);
-    s32 sprintf(char *, const char *, ...);
-    f32 scale;
-    char *text;
-    s16 width;
-
-    scale = (1.0f);
-    text = (char *)arg0 + (index - 1) * 0x18 + 1;
-    width = (s16)fn_80010B78(text, -1, scale);
-
-    if (width < 0x70) {
-        return text;
-    }
-
-    sprintf(lbl_80320B6C, lbl_80270088 + 8,
-                (u8)(s32)((64.0f) * ((112.0f) / (f32)width)),
-                text);
-    return lbl_80320B6C;
-}
-
+char *fn_800C2E3C(void *arg0, s32 index);
 #pragma opt_common_subs off
-s32 fn_800C2EF8(u8 *slots, s32 index, u8 *str) {
-    s32 fn_80010710(u8 *);
-    void *memset(void *, s32, u32);
-    u8 *src;
-    u8 *dst;
-    u32 count;
-    u8 is_sjis;
-    u8 flag;
-    s32 off;
-    u8 *end;
-    u8 *p;
-    u32 b0;
-    u32 b1;
-
-    src = str;
-    dst = slots + ((index - 1) * 0x18) + 1;
-    memset(dst, 0, 0xF);
-    count = 0;
-    goto check;
-body:
-    src += fn_80010710(src);
-    if ((s8)*src == 0) {
-        goto done;
-    }
-    b0 = *(volatile u8 *)src & 0xFF;
-    if (!((b0 >= 0x81U && b0 <= 0x9FU) || (b0 >= 0xE0U && b0 <= 0xFCU))) {
-        goto not_sjis;
-    }
-    b1 = src[1];
-    if (!((b1 >= 0x40U && b1 <= 0x7EU) || (b1 >= 0x80U && b1 <= 0xFCU))) {
-        goto not_sjis;
-    }
-    is_sjis = 1;
-    goto after_sjis;
-not_sjis:
-    is_sjis = 0;
-after_sjis:
-    if (is_sjis != 0) {
-        struct { u8 a; u8 b; } pair;
-        pair.a = src[0];
-        pair.b = src[1];
-        src += 2;
-        dst[0] = pair.a;
-        dst[1] = pair.b;
-        dst += 2;
-    } else {
-        register u32 tmp = src[0];
-        src += 1;
-        dst[0] = (u8)tmp;
-        dst += 1;
-    }
-    ++count;
-check:
-    if ((s8)*src == 0) {
-        goto done;
-    }
-    if (count < 0xEU) {
-        goto body;
-    }
-done:
-    off = index * 0x18;
-    end = slots + off;
-    flag = 0;
-    if (((s8)end[-0x17] == 0) && ((s8)end[-0x8] == 0) && ((s8)end[-0x7] == 0) &&
-        ((s8)end[-0x6] == 0) && ((s8)end[-0x5] == 0) &&
-        (end[-0x4] == 0x80) && (end[-0x3] == 0x80) &&
-        (end[-0x2] == 0x80) && (end[-0x1] == 0xFF)) {
-        flag = 1;
-    }
-    if (flag != 0) {
-        p = slots + off;
-        flag = 0;
-        p[-0x18] = flag;
-        end[-0x17] = flag;
-        p[-0x5] = flag;
-        p[-0x6] = flag;
-        p[-0x7] = flag;
-        p[-0x8] = flag;
-        p[-0x2] = 0x80;
-        p[-0x3] = 0x80;
-        p[-0x4] = 0x80;
-        p[-0x1] = 0xFF;
-        return flag;
-    }
-    return index;
-}
+s32 fn_800C2EF8(u8 *slots, s32 index, u8 *str);
 #pragma opt_common_subs reset
 s32 fn_800C30CC(s32 arg0, s32 arg1);

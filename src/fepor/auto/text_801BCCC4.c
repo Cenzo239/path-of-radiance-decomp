@@ -1,3 +1,4 @@
+// Segment 0x801bccc4-0x801bcd8c of fepor unit text_801BCCC4 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_801B3258.c (tools/cut_fepor.py).
 /* Functions from 0x801B3258 to 0x801E4380, found by decomp-toolkit. */
 #include "common.h"
@@ -784,39 +785,11 @@ void fn_801BCCC4(void *arg0) {
 }
 #pragma pop
 #pragma cplusplus on
-extern "C" void fn_801BCD8C(void *arg0) {
-    extern u8 lbl_802EF4C8[];
-    extern const f32 lbl_8036B2D8;
-    class Pair { public: s16 x, y; Pair(s16 a, s16 b) : x(a), y(b) {} };
-    void fn_80140258(void *, void *, const Pair &, s32);
-    void fn_8000C188(void *);
-    void fn_8000C070(void *, s32);
-    void *obj1;
-    void *obj2;
-    void *obj3;
-    void *obj4;
-
-    obj1 = *(void **)((u8 *)arg0 + 0x4C);
-    obj2 = *(void **)((u8 *)arg0 + 0x54);
-    obj3 = *(void **)((u8 *)arg0 + 0x58);
-
-    switch (lbl_802EF4C8[8]) {
-    case 0x81:
-        fn_80140258(arg0, obj1, Pair(-(s16)(*(s16 *)((u8 *)obj1 + 0xE) - *(s16 *)((u8 *)obj1 + 0xA)), *(s16 *)((u8 *)obj1 + 0xC)), 1);
-        fn_80140258(arg0, obj2, Pair(-(s16)(*(s16 *)((u8 *)obj2 + 0xE) - *(s16 *)((u8 *)obj2 + 0xA)), *(s16 *)((u8 *)obj2 + 0xC)), 0);
-        fn_80140258(arg0, obj3, Pair(0x260, *(s16 *)((u8 *)obj3 + 0xC)), 0);
-        obj4 = *(void **)((u8 *)arg0 + 0x5C);
-        fn_80140258(arg0, obj4, Pair(0x260, *(s16 *)((u8 *)obj4 + 0xC)), 0);
-        fn_8000C188(arg0);
-        break;
-    case 0x80:
-        *(f32 *)((u8 *)obj1 + 0x30) = lbl_8036B2D8;
-        *(f32 *)((u8 *)obj2 + 0x30) = lbl_8036B2D8;
-        *(f32 *)((u8 *)obj3 + 0x30) = lbl_8036B2D8;
-        fn_8000C070(arg0, 6);
-        break;
-    }
-}
+extern "C" void fn_801BCD8C(void *arg0);
+// hoisted
+#pragma cplusplus off
+void fn_8000C070(void *, s32);
+#pragma cplusplus reset
 #pragma cplusplus reset
 void fn_801BCEC4(void *arg0);
 #pragma cplusplus on

@@ -1,3 +1,4 @@
+// Segment 0x80172da4-0x8017312c of fepor unit text_80172DA4 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80163200.c (tools/cut_fepor.py).
 #include "common.h"
 static inline s16 Ui_CursorRowY(s32 height, s32 row, s32 top) { return row * height + top; }
@@ -1177,40 +1178,7 @@ extern "C" void fn_80172DA4(void *arg0) {
     }
 }
 #pragma pop
-extern "C" void fn_8017312C(void *arg0) {
-    u8 fn_80105BC0(void *, s32);
-    s16 fn_80164E78(void *, s32);
-    void fn_8013FF00(void *, void *);
-    u32 fn_8013FF94(void *, s32, s32);
-    void fn_801658DC(u32, void *);
-    void fn_80173220(void);
-    extern u16 lbl_80278080[];
-    extern u32 lbl_802EF4C8[];
-    void *obj;
-    void *p;
-    void *a;
-    u32 ret;
-    s32 val;
-
-    obj = *(void **)((u8 *)arg0 + 0x4C);
-    *(u8 *)((u8 *)obj + 0x48) = 1;
-    p = *(void **)lbl_802EF4C8;
-    if (fn_80105BC0((u8 *)*(void **)((u8 *)p + 0x18C) + 0x1C, 8) != 0) {
-        *(s32 *)((u8 *)obj + 0x60) = 2;
-        *(u8 *)((u8 *)obj + 0x4B) = 1;
-    }
-    val = lbl_802EF4C8[0];
-    a = obj;
-    *(void **)((u8 *)obj + 0x70) = (void *)fn_80173220;
-    *(s32 *)((u8 *)obj + 0x74) = val;
-    *(s16 *)((u8 *)obj + 0x4C) = fn_80164E78(a, 0);
-    fn_8013FF00(arg0, obj);
-    ret = fn_8013FF94(arg0, -0x1000, 0);
-    if (ret != 0) {
-        fn_801658DC(ret, (u8 *)lbl_80278080 + 0x370);
-    }
-}
-
+extern "C" void fn_8017312C(void *arg0);
 #pragma use_lmw_stmw reset
 #pragma cplusplus reset
 

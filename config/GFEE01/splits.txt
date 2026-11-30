@@ -97,7 +97,10 @@ fepor/auto/text_80009B28.c:
 	.text       start:0x80009B28 end:0x80009EB0
 
 fepor/auto/text_80009EB0.c:
-	.text       start:0x80009EB0 end:0x8000A174
+	.text       start:0x80009EB0 end:0x80009F90
+
+fepor/auto/text_80009F90.c:
+	.text       start:0x80009F90 end:0x8000A174
 
 fepor/auto/text_8000A174.c:
 	.text       start:0x8000A174 end:0x8000A454
@@ -145,7 +148,10 @@ fepor/auto/text_8000B660.c:
 	.text       start:0x8000B660 end:0x8000B9A4
 
 fepor/auto/text_8000B9A4.c:
-	.text       start:0x8000B9A4 end:0x8000BF00
+	.text       start:0x8000B9A4 end:0x8000BCA4
+
+fepor/auto/text_8000BCA4.c:
+	.text       start:0x8000BCA4 end:0x8000BF00
 
 fepor/auto/text_8000BF00.c:
 	.text       start:0x8000BF00 end:0x8000CC88
@@ -181,7 +187,16 @@ fepor/auto/text_8000D598.c:
 	.text       start:0x8000D598 end:0x8000D910
 
 fepor/auto/text_8000D910.c:
-	.text       start:0x8000D910 end:0x80010770
+	.text       start:0x8000D910 end:0x8000E0E4
+
+fepor/auto/text_8000E0E4.c:
+	.text       start:0x8000E0E4 end:0x8000E394
+
+fepor/auto/text_8000E394.c:
+	.text       start:0x8000E394 end:0x8000E7FC
+
+fepor/auto/text_8000E7FC.c:
+	.text       start:0x8000E7FC end:0x80010770
 
 fepor/auto/text_80010770.c:
 	.text       start:0x80010770 end:0x80010FF0
@@ -222,6 +237,7 @@ fepor/auto/text_80014E70.c:
 
 fepor/auto/text_80015574.c:
 	.text       start:0x80015574 end:0x80015610
+	.data       start:0x80284108 end:0x80284124
 
 fepor/auto/text_80015610.c:
 	.text       start:0x80015610 end:0x80015718
@@ -234,12 +250,19 @@ fepor/auto/text_800158A0.c:
 
 fepor/auto/text_80015DEC.c:
 	.text       start:0x80015DEC end:0x80015ED4
+	.sdata2     start:0x80368C80 end:0x80368C88
 
 fepor/auto/text_80015ED4.c:
 	.text       start:0x80015ED4 end:0x80016538
 
 fepor/auto/text_80016538.c:
-	.text       start:0x80016538 end:0x800169A8
+	.text       start:0x80016538 end:0x80016628
+
+fepor/auto/text_80016628.c:
+	.text       start:0x80016628 end:0x800167E4
+
+fepor/auto/text_800167E4.c:
+	.text       start:0x800167E4 end:0x800169A8
 
 fepor/auto/text_800169A8.c:
 	.text       start:0x800169A8 end:0x80016DE0
@@ -345,6 +368,7 @@ fepor/auto/text_80019C80.c:
 
 fepor/auto/text_80019CC0.c:
 	.text       start:0x80019CC0 end:0x80019DA8
+	.data       start:0x80284258 end:0x802842A4
 
 fepor/auto/text_80019DA8.c:
 	.text       start:0x80019DA8 end:0x80019FC4
@@ -356,13 +380,20 @@ fepor/auto/text_8001A5D0.c:
 	.text       start:0x8001A5D0 end:0x8001A5E4
 
 fepor/auto/text_8001A5E4.c:
-	.text       start:0x8001A5E4 end:0x8001B84C
+	.text       start:0x8001A5E4 end:0x8001AC18
+
+fepor/auto/text_8001AC18.c:
+	.text       start:0x8001AC18 end:0x8001B134
+
+fepor/auto/text_8001B134.c:
+	.text       start:0x8001B134 end:0x8001B84C
 
 fepor/auto/text_8001B84C.c:
 	.text       start:0x8001B84C end:0x8001B9F4
 
 fepor/auto/text_8001B9F4.c:
 	.text       start:0x8001B9F4 end:0x8001BC18
+	.data       start:0x802842D0 end:0x802842F4
 
 fepor/auto/text_8001BC18.c:
 	.text       start:0x8001BC18 end:0x8001C284
@@ -399,6 +430,7 @@ fepor/auto/text_8001D2A4.c:
 
 fepor/auto/text_8001E4D0.c:
 	.text       start:0x8001E4D0 end:0x8001E71C
+	.data       start:0x80284470 end:0x802844D0
 
 fepor/auto/text_8001E71C.c:
 	.text       start:0x8001E71C end:0x8001EE58
@@ -411,7 +443,10 @@ fepor/auto/text_8001EEEC.c:
 	.text       start:0x8001EEEC end:0x8001EF80
 
 fepor/auto/text_8001EF80.c:
-	.text       start:0x8001EF80 end:0x8001F4CC
+	.text       start:0x8001EF80 end:0x8001F140
+
+fepor/auto/text_8001F140.c:
+	.text       start:0x8001F140 end:0x8001F4CC
 
 fepor/auto/text_8001F4CC.c:
 	.text       start:0x8001F4CC end:0x8001F53C
@@ -426,7 +461,10 @@ fepor/auto/text_8001FC24.c:
 	.text       start:0x8001FC24 end:0x8001FC7C
 
 fepor/auto/text_8001FC7C.c:
-	.text       start:0x8001FC7C end:0x8002134C
+	.text       start:0x8001FC7C end:0x8002011C
+
+fepor/auto/text_8002011C.c:
+	.text       start:0x8002011C end:0x8002134C
 
 fepor/auto/text_8002134C.c:
 	.text       start:0x8002134C end:0x800213D0
@@ -438,7 +476,10 @@ fepor/auto/text_80022748.c:
 	.text       start:0x80022748 end:0x800227F8
 
 fepor/auto/text_800227F8.c:
-	.text       start:0x800227F8 end:0x80022FB0
+	.text       start:0x800227F8 end:0x8002297C
+
+fepor/auto/text_8002297C.c:
+	.text       start:0x8002297C end:0x80022FB0
 
 fepor/auto/text_80022FB0.c:
 	.text       start:0x80022FB0 end:0x8002300C
@@ -480,13 +521,19 @@ fepor/auto/text_80024B6C.c:
 	.text       start:0x80024B6C end:0x80024D74
 
 fepor/auto/text_80024D74.c:
-	.text       start:0x80024D74 end:0x80025338
+	.text       start:0x80024D74 end:0x80024DE4
+
+fepor/auto/text_80024DE4.c:
+	.text       start:0x80024DE4 end:0x80025338
 
 fepor/auto/text_80025338.c:
 	.text       start:0x80025338 end:0x80025970
 
 fepor/auto/text_80025970.c:
-	.text       start:0x80025970 end:0x80025C5C
+	.text       start:0x80025970 end:0x80025BA0
+
+fepor/auto/text_80025BA0.c:
+	.text       start:0x80025BA0 end:0x80025C5C
 
 fepor/auto/text_80025C5C.c:
 	.text       start:0x80025C5C end:0x80026678
@@ -553,19 +600,40 @@ fepor/auto/text_80029C08.c:
 	.text       start:0x80029C08 end:0x8002A784
 
 fepor/auto/text_8002A784.c:
-	.text       start:0x8002A784 end:0x8002AE6C
+	.text       start:0x8002A784 end:0x8002A8CC
+
+fepor/auto/text_8002A8CC.c:
+	.text       start:0x8002A8CC end:0x8002AE6C
 
 fepor/auto/text_8002AE6C.c:
 	.text       start:0x8002AE6C end:0x8002B89C
 
 fepor/auto/text_8002B89C.c:
-	.text       start:0x8002B89C end:0x8002C194
+	.text       start:0x8002B89C end:0x8002BAFC
+
+fepor/auto/text_8002BAFC.c:
+	.text       start:0x8002BAFC end:0x8002BD44
+
+fepor/auto/text_8002BD44.c:
+	.text       start:0x8002BD44 end:0x8002BEFC
+
+fepor/auto/text_8002BEFC.c:
+	.text       start:0x8002BEFC end:0x8002C034
+
+fepor/auto/text_8002C034.c:
+	.text       start:0x8002C034 end:0x8002C194
 
 fepor/auto/text_8002C194.c:
 	.text       start:0x8002C194 end:0x8002C47C
 
 fepor/auto/text_8002C47C.c:
-	.text       start:0x8002C47C end:0x8002C8E0
+	.text       start:0x8002C47C end:0x8002C530
+
+fepor/auto/text_8002C530.c:
+	.text       start:0x8002C530 end:0x8002C6F4
+
+fepor/auto/text_8002C6F4.c:
+	.text       start:0x8002C6F4 end:0x8002C8E0
 
 fepor/auto/text_8002C8E0.c:
 	.text       start:0x8002C8E0 end:0x8002C9A0
@@ -619,7 +687,10 @@ fepor/auto/text_8002F468.c:
 	.text       start:0x8002F468 end:0x8002F4EC
 
 fepor/auto/text_8002F4EC.c:
-	.text       start:0x8002F4EC end:0x8002F61C
+	.text       start:0x8002F4EC end:0x8002F564
+
+fepor/auto/text_8002F564.c:
+	.text       start:0x8002F564 end:0x8002F61C
 
 fepor/auto/text_8002F61C.c:
 	.text       start:0x8002F61C end:0x8002F8DC
@@ -726,6 +797,7 @@ fepor/auto/text_80037710.c:
 
 fepor/auto/text_80037818.c:
 	.text       start:0x80037818 end:0x800378CC
+	.sdata2     start:0x80368EB8 end:0x80368EC0
 
 fepor/auto/text_800378CC.c:
 	.text       start:0x800378CC end:0x80038128
@@ -740,13 +812,31 @@ fepor/auto/text_80038570.c:
 	.text       start:0x80038570 end:0x80038748
 
 fepor/auto/text_80038748.c:
-	.text       start:0x80038748 end:0x8003A064
+	.text       start:0x80038748 end:0x80038A48
+
+fepor/auto/text_80038A48.c:
+	.text       start:0x80038A48 end:0x8003A064
 
 fepor/auto/text_8003A064.c:
 	.text       start:0x8003A064 end:0x8003A1E0
 
 fepor/auto/text_8003A1E0.c:
-	.text       start:0x8003A1E0 end:0x8003B490
+	.text       start:0x8003A1E0 end:0x8003A778
+
+fepor/auto/text_8003A778.c:
+	.text       start:0x8003A778 end:0x8003AEB0
+
+fepor/auto/text_8003AEB0.c:
+	.text       start:0x8003AEB0 end:0x8003AFA0
+
+fepor/auto/text_8003AFA0.c:
+	.text       start:0x8003AFA0 end:0x8003B258
+
+fepor/auto/text_8003B258.c:
+	.text       start:0x8003B258 end:0x8003B2D0
+
+fepor/auto/text_8003B2D0.c:
+	.text       start:0x8003B2D0 end:0x8003B490
 
 fepor/auto/text_8003B490.c:
 	.text       start:0x8003B490 end:0x8003B658
@@ -759,12 +849,16 @@ fepor/auto/text_8003B69C.c:
 
 fepor/auto/text_8003B938.c:
 	.text       start:0x8003B938 end:0x8003BA80
+	.data       start:0x80285680 end:0x802856C8
 
 fepor/auto/text_8003BA80.c:
 	.text       start:0x8003BA80 end:0x8003CCB0
 
 fepor/auto/text_8003CCB0.c:
-	.text       start:0x8003CCB0 end:0x8003D094
+	.text       start:0x8003CCB0 end:0x8003CE88
+
+fepor/auto/text_8003CE88.c:
+	.text       start:0x8003CE88 end:0x8003D094
 
 fepor/auto/text_8003D094.c:
 	.text       start:0x8003D094 end:0x8003D13C
@@ -806,7 +900,10 @@ fepor/auto/text_8003FCCC.c:
 	.text       start:0x8003FCCC end:0x8003FCF0
 
 fepor/auto/text_8003FCF0.c:
-	.text       start:0x8003FCF0 end:0x8003FF90
+	.text       start:0x8003FCF0 end:0x8003FED8
+
+fepor/auto/text_8003FED8.c:
+	.text       start:0x8003FED8 end:0x8003FF90
 
 fepor/auto/text_8003FF90.c:
 	.text       start:0x8003FF90 end:0x80040028
@@ -908,7 +1005,10 @@ fepor/auto/text_800490F0.c:
 	.text       start:0x800490F0 end:0x80049174
 
 fepor/auto/text_80049174.c:
-	.text       start:0x80049174 end:0x8004949C
+	.text       start:0x80049174 end:0x80049238
+
+fepor/auto/text_80049238.c:
+	.text       start:0x80049238 end:0x8004949C
 
 fepor/auto/text_8004949C.c:
 	.text       start:0x8004949C end:0x80049594
@@ -920,7 +1020,10 @@ fepor/auto/text_8004982C.c:
 	.text       start:0x8004982C end:0x8004983C
 
 fepor/auto/text_8004983C.c:
-	.text       start:0x8004983C end:0x80049A3C
+	.text       start:0x8004983C end:0x800498A4
+
+fepor/auto/text_800498A4.c:
+	.text       start:0x800498A4 end:0x80049A3C
 
 fepor/auto/text_80049A3C.c:
 	.text       start:0x80049A3C end:0x80049B1C
@@ -1025,7 +1128,16 @@ fepor/auto/text_800508C4.c:
 	.text       start:0x800508C4 end:0x80050C90
 
 fepor/auto/text_80050C90.c:
-	.text       start:0x80050C90 end:0x80051538
+	.text       start:0x80050C90 end:0x80050E14
+
+fepor/auto/text_80050E14.c:
+	.text       start:0x80050E14 end:0x80050F64
+
+fepor/auto/text_80050F64.c:
+	.text       start:0x80050F64 end:0x80051328
+
+fepor/auto/text_80051328.c:
+	.text       start:0x80051328 end:0x80051538
 
 fepor/auto/text_80051538.c:
 	.text       start:0x80051538 end:0x80051564
@@ -1242,7 +1354,13 @@ fepor/auto/text_8005C268.c:
 	.text       start:0x8005C268 end:0x8005C8D8
 
 fepor/auto/text_8005C8D8.c:
-	.text       start:0x8005C8D8 end:0x8005D1DC
+	.text       start:0x8005C8D8 end:0x8005CEC0
+
+fepor/auto/text_8005CEC0.c:
+	.text       start:0x8005CEC0 end:0x8005CF6C
+
+fepor/auto/text_8005CF6C.c:
+	.text       start:0x8005CF6C end:0x8005D1DC
 
 fepor/auto/text_8005D1DC.c:
 	.text       start:0x8005D1DC end:0x8005D2CC
@@ -1254,7 +1372,10 @@ fepor/auto/text_8005D330.c:
 	.text       start:0x8005D330 end:0x8005D9A8
 
 fepor/auto/text_8005D9A8.c:
-	.text       start:0x8005D9A8 end:0x8005DE84
+	.text       start:0x8005D9A8 end:0x8005DB40
+
+fepor/auto/text_8005DB40.c:
+	.text       start:0x8005DB40 end:0x8005DE84
 
 fepor/auto/text_8005DE84.c:
 	.text       start:0x8005DE84 end:0x8005E12C
@@ -1803,7 +1924,10 @@ fepor/auto/text_80074370.c:
 	.text       start:0x80074370 end:0x800743B4
 
 fepor/auto/text_800743B4.c:
-	.text       start:0x800743B4 end:0x80074758
+	.text       start:0x800743B4 end:0x800745E8
+
+fepor/auto/text_800745E8.c:
+	.text       start:0x800745E8 end:0x80074758
 
 fepor/auto/text_80074758.c:
 	.text       start:0x80074758 end:0x800748E8
@@ -1899,7 +2023,10 @@ fepor/auto/text_80079974.c:
 	.text       start:0x80079974 end:0x80079B9C
 
 fepor/auto/text_80079B9C.c:
-	.text       start:0x80079B9C end:0x80079E08
+	.text       start:0x80079B9C end:0x80079CD8
+
+fepor/auto/text_80079CD8.c:
+	.text       start:0x80079CD8 end:0x80079E08
 
 fepor/auto/text_80079E08.c:
 	.text       start:0x80079E08 end:0x80079E14
@@ -2020,7 +2147,10 @@ fepor/auto/text_8007DAB4.c:
 	.text       start:0x8007DAB4 end:0x8007DAC4
 
 fepor/auto/text_8007DAC4.c:
-	.text       start:0x8007DAC4 end:0x8007DF6C
+	.text       start:0x8007DAC4 end:0x8007DD78
+
+fepor/auto/text_8007DD78.c:
+	.text       start:0x8007DD78 end:0x8007DF6C
 
 fepor/auto/text_8007DF6C.c:
 	.text       start:0x8007DF6C end:0x8007DFE0
@@ -2185,7 +2315,19 @@ fepor/auto/text_800907B8.c:
 	.text       start:0x800907B8 end:0x80090874
 
 fepor/auto/text_80090874.c:
-	.text       start:0x80090874 end:0x800910D8
+	.text       start:0x80090874 end:0x80090990
+
+fepor/auto/text_80090990.c:
+	.text       start:0x80090990 end:0x80090AA4
+
+fepor/auto/text_80090AA4.c:
+	.text       start:0x80090AA4 end:0x80090C50
+
+fepor/auto/text_80090C50.c:
+	.text       start:0x80090C50 end:0x80090E0C
+
+fepor/auto/text_80090E0C.c:
+	.text       start:0x80090E0C end:0x800910D8
 
 fepor/auto/text_800910D8.c:
 	.text       start:0x800910D8 end:0x800913D4
@@ -2213,6 +2355,7 @@ fepor/auto/text_80091B38.c:
 
 fepor/auto/text_80091B84.c:
 	.text       start:0x80091B84 end:0x80091CD8
+	.sdata2     start:0x803697B0 end:0x803697B8
 
 fepor/auto/text_80091CD8.c:
 	.text       start:0x80091CD8 end:0x80091EF0
@@ -2254,7 +2397,16 @@ fepor/auto/text_80093154.c:
 	.text       start:0x80093154 end:0x8009326C
 
 fepor/auto/text_8009326C.c:
-	.text       start:0x8009326C end:0x80094614
+	.text       start:0x8009326C end:0x8009339C
+
+fepor/auto/text_8009339C.c:
+	.text       start:0x8009339C end:0x800934CC
+
+fepor/auto/text_800934CC.c:
+	.text       start:0x800934CC end:0x80093708
+
+fepor/auto/text_80093708.c:
+	.text       start:0x80093708 end:0x80094614
 
 fepor/auto/text_80094614.c:
 	.text       start:0x80094614 end:0x80094ABC
@@ -2320,7 +2472,10 @@ fepor/auto/text_80097970.c:
 	.text       start:0x80097970 end:0x800979FC
 
 fepor/auto/text_800979FC.c:
-	.text       start:0x800979FC end:0x80098094
+	.text       start:0x800979FC end:0x80097AB4
+
+fepor/auto/text_80097AB4.c:
+	.text       start:0x80097AB4 end:0x80098094
 
 fepor/auto/text_80098094.c:
 	.text       start:0x80098094 end:0x80098170
@@ -2351,13 +2506,19 @@ fepor/auto/text_80098D30.c:
 	.text       start:0x80098D30 end:0x80098E9C
 
 fepor/auto/text_80098E9C.c:
-	.text       start:0x80098E9C end:0x8009991C
+	.text       start:0x80098E9C end:0x80099094
+
+fepor/auto/text_80099094.c:
+	.text       start:0x80099094 end:0x8009991C
 
 fepor/auto/text_8009991C.c:
 	.text       start:0x8009991C end:0x80099994
 
 fepor/auto/text_80099994.c:
-	.text       start:0x80099994 end:0x80099BF8
+	.text       start:0x80099994 end:0x80099AD0
+
+fepor/auto/text_80099AD0.c:
+	.text       start:0x80099AD0 end:0x80099BF8
 
 fepor/auto/text_80099BF8.c:
 	.text       start:0x80099BF8 end:0x8009A0A4
@@ -2480,7 +2641,10 @@ fepor/auto/text_800A30D8.c:
 	.text       start:0x800A30D8 end:0x800A3278
 
 fepor/auto/text_800A3278.c:
-	.text       start:0x800A3278 end:0x800A3490
+	.text       start:0x800A3278 end:0x800A3314
+
+fepor/auto/text_800A3314.c:
+	.text       start:0x800A3314 end:0x800A3490
 
 fepor/auto/text_800A3490.c:
 	.text       start:0x800A3490 end:0x800A3770
@@ -2603,6 +2767,7 @@ fepor/auto/text_800A8704.c:
 
 fepor/auto/text_800A886C.c:
 	.text       start:0x800A886C end:0x800A88E0
+	.data       start:0x8028C828 end:0x8028C84C
 
 fepor/auto/text_800A88E0.c:
 	.text       start:0x800A88E0 end:0x800A8C4C
@@ -3575,7 +3740,10 @@ fepor/auto/text_800C2D60.c:
 	.text       start:0x800C2D60 end:0x800C2D74
 
 fepor/auto/text_800C2D74.c:
-	.text       start:0x800C2D74 end:0x800C30CC
+	.text       start:0x800C2D74 end:0x800C2E3C
+
+fepor/auto/text_800C2E3C.c:
+	.text       start:0x800C2E3C end:0x800C30CC
 
 fepor/auto/text_800C30CC.c:
 	.text       start:0x800C30CC end:0x800C30DC
@@ -3645,19 +3813,26 @@ fepor/auto/text_800C52C8.c:
 	.text       start:0x800C52C8 end:0x800C53B0
 
 fepor/auto/text_800C53B0.c:
-	.text       start:0x800C53B0 end:0x800C5EF8
+	.text       start:0x800C53B0 end:0x800C55B0
+
+fepor/auto/text_800C55B0.c:
+	.text       start:0x800C55B0 end:0x800C5EF8
 
 fepor/auto/text_800C5EF8.c:
 	.text       start:0x800C5EF8 end:0x800C6028
 
 fepor/auto/text_800C6028.c:
 	.text       start:0x800C6028 end:0x800C73F0
+	.sdata2     start:0x80369DB0 end:0x80369DB8
 
 fepor/auto/text_800C73F0.c:
 	.text       start:0x800C73F0 end:0x800C7B04
 
 fepor/auto/text_800C7B04.c:
-	.text       start:0x800C7B04 end:0x800C7EF8
+	.text       start:0x800C7B04 end:0x800C7D3C
+
+fepor/auto/text_800C7D3C.c:
+	.text       start:0x800C7D3C end:0x800C7EF8
 
 fepor/auto/text_800C7EF8.c:
 	.text       start:0x800C7EF8 end:0x800C7F10
@@ -3675,7 +3850,10 @@ fepor/auto/text_800C908C.c:
 	.text       start:0x800C908C end:0x800C9400
 
 fepor/auto/text_800C9400.c:
-	.text       start:0x800C9400 end:0x800C96F8
+	.text       start:0x800C9400 end:0x800C94F8
+
+fepor/auto/text_800C94F8.c:
+	.text       start:0x800C94F8 end:0x800C96F8
 
 fepor/auto/text_800C96F8.c:
 	.text       start:0x800C96F8 end:0x800C9BC4
@@ -3705,7 +3883,10 @@ fepor/auto/text_800CB16C.c:
 	.text       start:0x800CB16C end:0x800CB978
 
 fepor/auto/text_800CB978.c:
-	.text       start:0x800CB978 end:0x800CBF24
+	.text       start:0x800CB978 end:0x800CBAF8
+
+fepor/auto/text_800CBAF8.c:
+	.text       start:0x800CBAF8 end:0x800CBF24
 
 fepor/auto/text_800CBF24.c:
 	.text       start:0x800CBF24 end:0x800CC3D8
@@ -3717,7 +3898,10 @@ fepor/auto/text_800CC7E4.c:
 	.text       start:0x800CC7E4 end:0x800CCB9C
 
 fepor/auto/text_800CCB9C.c:
-	.text       start:0x800CCB9C end:0x800CD53C
+	.text       start:0x800CCB9C end:0x800CCEBC
+
+fepor/auto/text_800CCEBC.c:
+	.text       start:0x800CCEBC end:0x800CD53C
 
 fepor/auto/text_800CD53C.c:
 	.text       start:0x800CD53C end:0x800CD678
@@ -3783,7 +3967,10 @@ fepor/auto/text_800D5C88.c:
 	.text       start:0x800D5C88 end:0x800D5D04
 
 fepor/auto/text_800D5D04.c:
-	.text       start:0x800D5D04 end:0x800D6314
+	.text       start:0x800D5D04 end:0x800D5DB0
+
+fepor/auto/text_800D5DB0.c:
+	.text       start:0x800D5DB0 end:0x800D6314
 
 fepor/auto/text_800D6314.c:
 	.text       start:0x800D6314 end:0x800D6374
@@ -3820,12 +4007,19 @@ fepor/auto/text_800D77B0.c:
 
 fepor/auto/text_800D8030.c:
 	.text       start:0x800D8030 end:0x800D83B0
+	.sdata2     start:0x80369E50 end:0x80369E58
 
 fepor/auto/text_800D83B0.c:
 	.text       start:0x800D83B0 end:0x800D85CC
 
 fepor/auto/text_800D85CC.c:
-	.text       start:0x800D85CC end:0x800D8D94
+	.text       start:0x800D85CC end:0x800D8928
+
+fepor/auto/text_800D8928.c:
+	.text       start:0x800D8928 end:0x800D8B14
+
+fepor/auto/text_800D8B14.c:
+	.text       start:0x800D8B14 end:0x800D8D94
 
 fepor/auto/text_800D8D94.c:
 	.text       start:0x800D8D94 end:0x800D8E14
@@ -3855,7 +4049,11 @@ fepor/auto/text_800DB110.c:
 	.text       start:0x800DB110 end:0x800DB228
 
 fepor/auto/text_800DB228.c:
-	.text       start:0x800DB228 end:0x800DB520
+	.text       start:0x800DB228 end:0x800DB338
+	.sdata2     start:0x80369E68 end:0x80369E70
+
+fepor/auto/text_800DB338.c:
+	.text       start:0x800DB338 end:0x800DB520
 
 fepor/auto/text_800DB520.c:
 	.text       start:0x800DB520 end:0x800DB58C
@@ -3897,7 +4095,10 @@ fepor/auto/text_800DC1E4.c:
 	.text       start:0x800DC1E4 end:0x800DC7C4
 
 fepor/auto/text_800DC7C4.c:
-	.text       start:0x800DC7C4 end:0x800DD0B4
+	.text       start:0x800DC7C4 end:0x800DCE54
+
+fepor/auto/text_800DCE54.c:
+	.text       start:0x800DCE54 end:0x800DD0B4
 
 fepor/auto/text_800DD0B4.c:
 	.text       start:0x800DD0B4 end:0x800DD3E8
@@ -3921,7 +4122,13 @@ fepor/auto/text_800DDC04.c:
 	.text       start:0x800DDC04 end:0x800DDE28
 
 fepor/auto/text_800DDE28.c:
-	.text       start:0x800DDE28 end:0x800DE99C
+	.text       start:0x800DDE28 end:0x800DE4F0
+
+fepor/auto/text_800DE4F0.c:
+	.text       start:0x800DE4F0 end:0x800DE73C
+
+fepor/auto/text_800DE73C.c:
+	.text       start:0x800DE73C end:0x800DE99C
 
 fepor/auto/text_800DE99C.c:
 	.text       start:0x800DE99C end:0x800DEA50
@@ -3933,7 +4140,10 @@ fepor/auto/text_800DEE90.c:
 	.text       start:0x800DEE90 end:0x800DEF6C
 
 fepor/auto/text_800DEF6C.c:
-	.text       start:0x800DEF6C end:0x800DF258
+	.text       start:0x800DEF6C end:0x800DF110
+
+fepor/auto/text_800DF110.c:
+	.text       start:0x800DF110 end:0x800DF258
 
 fepor/auto/text_800DF258.c:
 	.text       start:0x800DF258 end:0x800DF2D8
@@ -3988,18 +4198,23 @@ fepor/auto/text_800E2138.c:
 
 fepor/auto/text_800E2220.c:
 	.text       start:0x800E2220 end:0x800E266C
+	.sdata2     start:0x80369ED0 end:0x80369EE0
 
 fepor/auto/text_800E266C.c:
 	.text       start:0x800E266C end:0x800E273C
 
 fepor/auto/text_800E273C.c:
 	.text       start:0x800E273C end:0x800E2884
+	.sdata2     start:0x80369EF0 end:0x80369F00
 
 fepor/auto/text_800E2884.c:
 	.text       start:0x800E2884 end:0x800E2A00
 
 fepor/auto/text_800E2A00.c:
-	.text       start:0x800E2A00 end:0x800E2E50
+	.text       start:0x800E2A00 end:0x800E2CF4
+
+fepor/auto/text_800E2CF4.c:
+	.text       start:0x800E2CF4 end:0x800E2E50
 
 fepor/auto/text_800E2E50.c:
 	.text       start:0x800E2E50 end:0x800E2E70
@@ -4059,7 +4274,10 @@ fepor/auto/text_800E5F84.c:
 	.text       start:0x800E5F84 end:0x800E6058
 
 fepor/auto/text_800E6058.c:
-	.text       start:0x800E6058 end:0x800E6D68
+	.text       start:0x800E6058 end:0x800E6418
+
+fepor/auto/text_800E6418.c:
+	.text       start:0x800E6418 end:0x800E6D68
 
 fepor/auto/text_800E6D68.c:
 	.text       start:0x800E6D68 end:0x800E6E5C
@@ -4083,7 +4301,10 @@ fepor/auto/text_800E8154.c:
 	.text       start:0x800E8154 end:0x800E81A0
 
 fepor/auto/text_800E81A0.c:
-	.text       start:0x800E81A0 end:0x800E8488
+	.text       start:0x800E81A0 end:0x800E82D8
+
+fepor/auto/text_800E82D8.c:
+	.text       start:0x800E82D8 end:0x800E8488
 
 fepor/auto/text_800E8488.c:
 	.text       start:0x800E8488 end:0x800E8504
@@ -4107,7 +4328,10 @@ fepor/auto/text_800E8BB4.c:
 	.text       start:0x800E8BB4 end:0x800E8BF8
 
 fepor/auto/text_800E8BF8.c:
-	.text       start:0x800E8BF8 end:0x800E8F00
+	.text       start:0x800E8BF8 end:0x800E8CEC
+
+fepor/auto/text_800E8CEC.c:
+	.text       start:0x800E8CEC end:0x800E8F00
 
 fepor/auto/text_800E8F00.c:
 	.text       start:0x800E8F00 end:0x800E905C
@@ -4143,7 +4367,10 @@ fepor/auto/text_800EAEF0.c:
 	.text       start:0x800EAEF0 end:0x800EB884
 
 fepor/auto/text_800EB884.c:
-	.text       start:0x800EB884 end:0x800EC0A4
+	.text       start:0x800EB884 end:0x800EBF58
+
+fepor/auto/text_800EBF58.c:
+	.text       start:0x800EBF58 end:0x800EC0A4
 
 fepor/auto/text_800EC0A4.c:
 	.text       start:0x800EC0A4 end:0x800EC2E0
@@ -4203,13 +4430,22 @@ fepor/auto/text_800F0B18.c:
 	.text       start:0x800F0B18 end:0x800F0C54
 
 fepor/auto/text_800F0C54.c:
-	.text       start:0x800F0C54 end:0x800F1BFC
+	.text       start:0x800F0C54 end:0x800F1494
+
+fepor/auto/text_800F1494.c:
+	.text       start:0x800F1494 end:0x800F18A4
+
+fepor/auto/text_800F18A4.c:
+	.text       start:0x800F18A4 end:0x800F1BFC
 
 fepor/auto/text_800F1BFC.c:
 	.text       start:0x800F1BFC end:0x800F1C24
 
 fepor/auto/text_800F1C24.c:
-	.text       start:0x800F1C24 end:0x800F214C
+	.text       start:0x800F1C24 end:0x800F20E0
+
+fepor/auto/text_800F20E0.c:
+	.text       start:0x800F20E0 end:0x800F214C
 
 fepor/auto/text_800F214C.c:
 	.text       start:0x800F214C end:0x800F2174
@@ -4221,7 +4457,10 @@ fepor/auto/text_800F2E50.c:
 	.text       start:0x800F2E50 end:0x800F2E70
 
 fepor/auto/text_800F2E70.c:
-	.text       start:0x800F2E70 end:0x800F488C
+	.text       start:0x800F2E70 end:0x800F2ED8
+
+fepor/auto/text_800F2ED8.c:
+	.text       start:0x800F2ED8 end:0x800F488C
 
 fepor/auto/text_800F488C.c:
 	.text       start:0x800F488C end:0x800F4954
@@ -4251,7 +4490,10 @@ fepor/auto/text_800F74C0.c:
 	.text       start:0x800F74C0 end:0x800F773C
 
 fepor/auto/text_800F773C.c:
-	.text       start:0x800F773C end:0x800F7994
+	.text       start:0x800F773C end:0x800F7838
+
+fepor/auto/text_800F7838.c:
+	.text       start:0x800F7838 end:0x800F7994
 
 fepor/auto/text_800F7994.c:
 	.text       start:0x800F7994 end:0x800F7A60
@@ -4269,7 +4511,13 @@ fepor/auto/text_800F86D4.c:
 	.text       start:0x800F86D4 end:0x800F8780
 
 fepor/auto/text_800F8780.c:
-	.text       start:0x800F8780 end:0x800F8FF4
+	.text       start:0x800F8780 end:0x800F8868
+
+fepor/auto/text_800F8868.c:
+	.text       start:0x800F8868 end:0x800F8994
+
+fepor/auto/text_800F8994.c:
+	.text       start:0x800F8994 end:0x800F8FF4
 
 fepor/auto/text_800F8FF4.c:
 	.text       start:0x800F8FF4 end:0x800F9178
@@ -4347,7 +4595,13 @@ fepor/auto/text_800FCF48.c:
 	.text       start:0x800FCF48 end:0x800FCF74
 
 fepor/auto/text_800FCF74.c:
-	.text       start:0x800FCF74 end:0x800FE074
+	.text       start:0x800FCF74 end:0x800FDDBC
+
+fepor/auto/text_800FDDBC.c:
+	.text       start:0x800FDDBC end:0x800FDF38
+
+fepor/auto/text_800FDF38.c:
+	.text       start:0x800FDF38 end:0x800FE074
 
 fepor/auto/text_800FE074.c:
 	.text       start:0x800FE074 end:0x800FE690
@@ -4413,13 +4667,19 @@ fepor/auto/text_80101448.c:
 	.text       start:0x80101448 end:0x80101530
 
 fepor/auto/text_80101530.c:
-	.text       start:0x80101530 end:0x80101F0C
+	.text       start:0x80101530 end:0x80101D8C
+
+fepor/auto/text_80101D8C.c:
+	.text       start:0x80101D8C end:0x80101F0C
 
 fepor/auto/text_80101F0C.c:
 	.text       start:0x80101F0C end:0x80102360
 
 fepor/auto/text_80102360.c:
-	.text       start:0x80102360 end:0x80102DFC
+	.text       start:0x80102360 end:0x801025BC
+
+fepor/auto/text_801025BC.c:
+	.text       start:0x801025BC end:0x80102DFC
 
 fepor/auto/text_80102DFC.c:
 	.text       start:0x80102DFC end:0x80103200
@@ -4463,6 +4723,7 @@ fepor/auto/text_80104134.c:
 
 fepor/auto/text_801042A8.c:
 	.text       start:0x801042A8 end:0x801043FC
+	.data       start:0x8028F250 end:0x8028F2D0
 
 fepor/auto/text_801043FC.c:
 	.text       start:0x801043FC end:0x801047DC
@@ -4474,7 +4735,10 @@ fepor/auto/text_80104930.c:
 	.text       start:0x80104930 end:0x80104970
 
 fepor/auto/text_80104970.c:
-	.text       start:0x80104970 end:0x80104D90
+	.text       start:0x80104970 end:0x801049E0
+
+fepor/auto/text_801049E0.c:
+	.text       start:0x801049E0 end:0x80104D90
 
 fepor/auto/text_80104D90.c:
 	.text       start:0x80104D90 end:0x80104E68
@@ -4505,7 +4769,10 @@ fepor/auto/text_801065A8.c:
 	.text       start:0x801065A8 end:0x80106728
 
 fepor/auto/text_80106728.c:
-	.text       start:0x80106728 end:0x80106DC8
+	.text       start:0x80106728 end:0x801069A0
+
+fepor/auto/text_801069A0.c:
+	.text       start:0x801069A0 end:0x80106DC8
 
 fepor/auto/text_80106DC8.c:
 	.text       start:0x80106DC8 end:0x80107294
@@ -4556,7 +4823,13 @@ fepor/auto/text_80109BA8.c:
 	.text       start:0x80109BA8 end:0x80109CE8
 
 fepor/auto/text_80109CE8.c:
-	.text       start:0x80109CE8 end:0x8010AB78
+	.text       start:0x80109CE8 end:0x8010A4D4
+
+fepor/auto/text_8010A4D4.c:
+	.text       start:0x8010A4D4 end:0x8010A53C
+
+fepor/auto/text_8010A53C.c:
+	.text       start:0x8010A53C end:0x8010AB78
 
 fepor/auto/text_8010AB78.c:
 	.text       start:0x8010AB78 end:0x8010B01C
@@ -4604,7 +4877,10 @@ fepor/auto/text_8010EF34.c:
 	.text       start:0x8010EF34 end:0x8010EF74
 
 fepor/auto/text_8010EF74.c:
-	.text       start:0x8010EF74 end:0x8010F970
+	.text       start:0x8010EF74 end:0x8010F52C
+
+fepor/auto/text_8010F52C.c:
+	.text       start:0x8010F52C end:0x8010F970
 
 fepor/auto/text_8010F970.c:
 	.text       start:0x8010F970 end:0x8010FAA8
@@ -5074,7 +5350,10 @@ fepor/auto/text_80120CCC.c:
 	.text       start:0x80120CCC end:0x80120E4C
 
 fepor/auto/text_80120E4C.c:
-	.text       start:0x80120E4C end:0x80120F94
+	.text       start:0x80120E4C end:0x80120F0C
+
+fepor/auto/text_80120F0C.c:
+	.text       start:0x80120F0C end:0x80120F94
 
 fepor/auto/text_80120F94.c:
 	.text       start:0x80120F94 end:0x80120FE8
@@ -5098,7 +5377,10 @@ fepor/auto/text_80121754.c:
 	.text       start:0x80121754 end:0x801217AC
 
 fepor/auto/text_801217AC.c:
-	.text       start:0x801217AC end:0x80121A70
+	.text       start:0x801217AC end:0x801218B4
+
+fepor/auto/text_801218B4.c:
+	.text       start:0x801218B4 end:0x80121A70
 
 fepor/auto/text_80121A70.c:
 	.text       start:0x80121A70 end:0x80121A98
@@ -5170,7 +5452,10 @@ fepor/auto/text_80125388.c:
 	.text       start:0x80125388 end:0x80125624
 
 fepor/auto/text_80125624.c:
-	.text       start:0x80125624 end:0x801258E4
+	.text       start:0x80125624 end:0x80125818
+
+fepor/auto/text_80125818.c:
+	.text       start:0x80125818 end:0x801258E4
 
 fepor/auto/text_801258E4.c:
 	.text       start:0x801258E4 end:0x80125AE0
@@ -5201,6 +5486,7 @@ fepor/auto/text_80126A60.c:
 
 fepor/auto/text_80126B34.c:
 	.text       start:0x80126B34 end:0x80126C44
+	.sdata2     start:0x8036A400 end:0x8036A404
 
 fepor/auto/text_80126C44.c:
 	.text       start:0x80126C44 end:0x80127700
@@ -5389,12 +5675,14 @@ fepor/auto/text_80131308.c:
 
 fepor/auto/text_801315B0.c:
 	.text       start:0x801315B0 end:0x801317B0
+	.data       start:0x802912A0 end:0x802912D8
 
 fepor/auto/text_801317B0.c:
 	.text       start:0x801317B0 end:0x80131854
 
 fepor/auto/text_80131854.c:
 	.text       start:0x80131854 end:0x8013196C
+	.data       start:0x802912D8 end:0x802912F4
 
 fepor/auto/text_8013196C.c:
 	.text       start:0x8013196C end:0x80131C78
@@ -5452,7 +5740,10 @@ fepor/auto/text_80134B58.c:
 	.text       start:0x80134B58 end:0x80134C24
 
 fepor/auto/text_80134C24.c:
-	.text       start:0x80134C24 end:0x80134DA8
+	.text       start:0x80134C24 end:0x80134CE8
+
+fepor/auto/text_80134CE8.c:
+	.text       start:0x80134CE8 end:0x80134DA8
 
 fepor/auto/text_80134DA8.c:
 	.text       start:0x80134DA8 end:0x80134E48
@@ -6241,6 +6532,7 @@ fepor/auto/text_80149FB8.c:
 fepor/auto/text_8014A25C.c:
 	.text       start:0x8014A25C end:0x8014A370
 	.ctors      start:0x80267AF4 end:0x80267AF8
+	.data       start:0x80292808 end:0x802928A8
 
 fepor/auto/text_8014A370.c:
 	.text       start:0x8014A370 end:0x8014A3A8
@@ -6419,6 +6711,7 @@ fepor/auto/text_8014E3A0.c:
 
 fepor/auto/text_8014E568.c:
 	.text       start:0x8014E568 end:0x8014E7F8
+	.sdata2     start:0x8036A810 end:0x8036A818
 
 fepor/auto/text_8014E7F8.c:
 	.text       start:0x8014E7F8 end:0x8014E864
@@ -6516,18 +6809,28 @@ fepor/auto/text_801660A8.c:
 
 fepor/auto/text_801660C4.c:
 	.text       start:0x801660C4 end:0x8016614C
+	.sdata2     start:0x8036A8E0 end:0x8036A8F0
 
 fepor/auto/text_8016614C.c:
 	.text       start:0x8016614C end:0x801669B0
 
 fepor/auto/text_801669B0.c:
-	.text       start:0x801669B0 end:0x80166CB0
+	.text       start:0x801669B0 end:0x80166AE8
+
+fepor/auto/text_80166AE8.c:
+	.text       start:0x80166AE8 end:0x80166CB0
 
 fepor/auto/text_80166CB0.c:
 	.text       start:0x80166CB0 end:0x80166DD0
 
 fepor/auto/text_80166DD0.c:
-	.text       start:0x80166DD0 end:0x80168D3C
+	.text       start:0x80166DD0 end:0x8016746C
+
+fepor/auto/text_8016746C.c:
+	.text       start:0x8016746C end:0x801676AC
+
+fepor/auto/text_801676AC.c:
+	.text       start:0x801676AC end:0x80168D3C
 
 fepor/auto/text_80168D3C.c:
 	.text       start:0x80168D3C end:0x8016915C
@@ -6587,7 +6890,10 @@ fepor/auto/text_8016C168.c:
 	.text       start:0x8016C168 end:0x8016C1EC
 
 fepor/auto/text_8016C1EC.c:
-	.text       start:0x8016C1EC end:0x8016E0E4
+	.text       start:0x8016C1EC end:0x8016C3C8
+
+fepor/auto/text_8016C3C8.c:
+	.text       start:0x8016C3C8 end:0x8016E0E4
 
 fepor/auto/text_8016E0E4.c:
 	.text       start:0x8016E0E4 end:0x8016E1B4
@@ -6629,7 +6935,14 @@ fepor/auto/text_80170DB0.c:
 	.text       start:0x80170DB0 end:0x80170EB0
 
 fepor/auto/text_80170EB0.c:
-	.text       start:0x80170EB0 end:0x80171B18
+	.text       start:0x80170EB0 end:0x80171004
+	.sdata2     start:0x8036AB68 end:0x8036AB6C
+
+fepor/auto/text_80171004.c:
+	.text       start:0x80171004 end:0x80171218
+
+fepor/auto/text_80171218.c:
+	.text       start:0x80171218 end:0x80171B18
 
 fepor/auto/text_80171B18.c:
 	.text       start:0x80171B18 end:0x80171F00
@@ -6653,7 +6966,10 @@ fepor/auto/text_80172C44.c:
 	.text       start:0x80172C44 end:0x80172DA4
 
 fepor/auto/text_80172DA4.c:
-	.text       start:0x80172DA4 end:0x801731FC
+	.text       start:0x80172DA4 end:0x8017312C
+
+fepor/auto/text_8017312C.c:
+	.text       start:0x8017312C end:0x801731FC
 
 fepor/auto/text_801731FC.c:
 	.text       start:0x801731FC end:0x80173220
@@ -6785,7 +7101,10 @@ fepor/auto/text_80178D88.c:
 	.text       start:0x80178D88 end:0x80178DCC
 
 fepor/auto/text_80178DCC.c:
-	.text       start:0x80178DCC end:0x80179248
+	.text       start:0x80178DCC end:0x80178FFC
+
+fepor/auto/text_80178FFC.c:
+	.text       start:0x80178FFC end:0x80179248
 
 fepor/auto/text_80179248.c:
 	.text       start:0x80179248 end:0x801792C8
@@ -6809,7 +7128,13 @@ fepor/auto/text_80179D40.c:
 	.text       start:0x80179D40 end:0x80179DEC
 
 fepor/auto/text_80179DEC.c:
-	.text       start:0x80179DEC end:0x8017A238
+	.text       start:0x80179DEC end:0x80179F8C
+
+fepor/auto/text_80179F8C.c:
+	.text       start:0x80179F8C end:0x8017A000
+
+fepor/auto/text_8017A000.c:
+	.text       start:0x8017A000 end:0x8017A238
 
 fepor/auto/text_8017A238.c:
 	.text       start:0x8017A238 end:0x8017A7D4
@@ -6833,7 +7158,10 @@ fepor/auto/text_8017B8F8.c:
 	.text       start:0x8017B8F8 end:0x8017B908
 
 fepor/auto/text_8017B908.c:
-	.text       start:0x8017B908 end:0x8017BD58
+	.text       start:0x8017B908 end:0x8017BC94
+
+fepor/auto/text_8017BC94.c:
+	.text       start:0x8017BC94 end:0x8017BD58
 
 fepor/auto/text_8017BD58.c:
 	.text       start:0x8017BD58 end:0x8017BE54
@@ -6863,7 +7191,13 @@ fepor/auto/text_8017C3C8.c:
 	.text       start:0x8017C3C8 end:0x8017C4BC
 
 fepor/auto/text_8017C4BC.c:
-	.text       start:0x8017C4BC end:0x8017D604
+	.text       start:0x8017C4BC end:0x8017D4B8
+
+fepor/auto/text_8017D4B8.c:
+	.text       start:0x8017D4B8 end:0x8017D52C
+
+fepor/auto/text_8017D52C.c:
+	.text       start:0x8017D52C end:0x8017D604
 
 fepor/auto/text_8017D604.c:
 	.text       start:0x8017D604 end:0x8017D8CC
@@ -6944,7 +7278,13 @@ fepor/auto/text_8017FE84.c:
 	.text       start:0x8017FE84 end:0x8017FEF8
 
 fepor/auto/text_8017FEF8.c:
-	.text       start:0x8017FEF8 end:0x80180620
+	.text       start:0x8017FEF8 end:0x80180084
+
+fepor/auto/text_80180084.c:
+	.text       start:0x80180084 end:0x8018054C
+
+fepor/auto/text_8018054C.c:
+	.text       start:0x8018054C end:0x80180620
 
 fepor/auto/text_80180620.c:
 	.text       start:0x80180620 end:0x80180624
@@ -6998,7 +7338,13 @@ fepor/auto/text_80182E80.c:
 	.text       start:0x80182E80 end:0x80182F50
 
 fepor/auto/text_80182F50.c:
-	.text       start:0x80182F50 end:0x801832F8
+	.text       start:0x80182F50 end:0x80182FC4
+
+fepor/auto/text_80182FC4.c:
+	.text       start:0x80182FC4 end:0x80183184
+
+fepor/auto/text_80183184.c:
+	.text       start:0x80183184 end:0x801832F8
 
 fepor/auto/text_801832F8.c:
 	.text       start:0x801832F8 end:0x80183374
@@ -7065,7 +7411,13 @@ fepor/auto/text_801857F0.c:
 	.text       start:0x801857F0 end:0x80185830
 
 fepor/auto/text_80185830.c:
-	.text       start:0x80185830 end:0x80185BD4
+	.text       start:0x80185830 end:0x80185A64
+
+fepor/auto/text_80185A64.c:
+	.text       start:0x80185A64 end:0x80185AF4
+
+fepor/auto/text_80185AF4.c:
+	.text       start:0x80185AF4 end:0x80185BD4
 
 fepor/auto/text_80185BD4.c:
 	.text       start:0x80185BD4 end:0x80186080
@@ -7083,7 +7435,13 @@ fepor/auto/text_80186318.c:
 	.text       start:0x80186318 end:0x801863F8
 
 fepor/auto/text_801863F8.c:
-	.text       start:0x801863F8 end:0x801872CC
+	.text       start:0x801863F8 end:0x80186E10
+
+fepor/auto/text_80186E10.c:
+	.text       start:0x80186E10 end:0x80186F0C
+
+fepor/auto/text_80186F0C.c:
+	.text       start:0x80186F0C end:0x801872CC
 
 fepor/auto/text_801872CC.c:
 	.text       start:0x801872CC end:0x80187344
@@ -7113,7 +7471,10 @@ fepor/auto/text_8018B2C4.c:
 	.text       start:0x8018B2C4 end:0x8018B31C
 
 fepor/auto/text_8018B31C.c:
-	.text       start:0x8018B31C end:0x8018B3DC
+	.text       start:0x8018B31C end:0x8018B3AC
+
+fepor/auto/text_8018B3AC.c:
+	.text       start:0x8018B3AC end:0x8018B3DC
 
 fepor/auto/text_8018B3DC.c:
 	.text       start:0x8018B3DC end:0x8018B434
@@ -7149,7 +7510,10 @@ fepor/auto/text_8018C964.c:
 	.text       start:0x8018C964 end:0x8018C9CC
 
 fepor/auto/text_8018C9CC.c:
-	.text       start:0x8018C9CC end:0x8018CAD8
+	.text       start:0x8018C9CC end:0x8018CA68
+
+fepor/auto/text_8018CA68.c:
+	.text       start:0x8018CA68 end:0x8018CAD8
 
 fepor/auto/text_8018CAD8.c:
 	.text       start:0x8018CAD8 end:0x8018CCB8
@@ -7167,13 +7531,20 @@ fepor/auto/text_8018D218.c:
 	.text       start:0x8018D218 end:0x8018D294
 
 fepor/auto/text_8018D294.c:
-	.text       start:0x8018D294 end:0x8018D7A4
+	.text       start:0x8018D294 end:0x8018D4CC
+
+fepor/auto/text_8018D4CC.c:
+	.text       start:0x8018D4CC end:0x8018D7A4
 
 fepor/auto/text_8018D7A4.c:
 	.text       start:0x8018D7A4 end:0x8018D864
 
 fepor/auto/text_8018D864.c:
-	.text       start:0x8018D864 end:0x8018DAD4
+	.text       start:0x8018D864 end:0x8018D900
+
+fepor/auto/text_8018D900.c:
+	.text       start:0x8018D900 end:0x8018DAD4
+	.sdata2     start:0x8036AD68 end:0x8036AD90
 
 fepor/auto/text_8018DAD4.c:
 	.text       start:0x8018DAD4 end:0x8018DDA8
@@ -7185,7 +7556,10 @@ fepor/auto/text_8018E98C.c:
 	.text       start:0x8018E98C end:0x8018E9E8
 
 fepor/auto/text_8018E9E8.c:
-	.text       start:0x8018E9E8 end:0x8018EFE0
+	.text       start:0x8018E9E8 end:0x8018EBC0
+
+fepor/auto/text_8018EBC0.c:
+	.text       start:0x8018EBC0 end:0x8018EFE0
 
 fepor/auto/text_8018EFE0.c:
 	.text       start:0x8018EFE0 end:0x8018F0CC
@@ -7216,6 +7590,7 @@ fepor/auto/text_8018FFB4.c:
 
 fepor/auto/text_801902A8.c:
 	.text       start:0x801902A8 end:0x801903D8
+	.sdata2     start:0x8036AE08 end:0x8036AE10
 
 fepor/auto/text_801903D8.c:
 	.text       start:0x801903D8 end:0x80190440
@@ -7239,7 +7614,10 @@ fepor/auto/text_80190B00.c:
 	.text       start:0x80190B00 end:0x80190BBC
 
 fepor/auto/text_80190BBC.c:
-	.text       start:0x80190BBC end:0x80190F14
+	.text       start:0x80190BBC end:0x80190C24
+
+fepor/auto/text_80190C24.c:
+	.text       start:0x80190C24 end:0x80190F14
 
 fepor/auto/text_80190F14.c:
 	.text       start:0x80190F14 end:0x80191590
@@ -7323,7 +7701,10 @@ fepor/auto/text_80196420.c:
 	.text       start:0x80196420 end:0x801964C8
 
 fepor/auto/text_801964C8.c:
-	.text       start:0x801964C8 end:0x80196704
+	.text       start:0x801964C8 end:0x80196558
+
+fepor/auto/text_80196558.c:
+	.text       start:0x80196558 end:0x80196704
 
 fepor/auto/text_80196704.c:
 	.text       start:0x80196704 end:0x80196AD0
@@ -7396,6 +7777,7 @@ fepor/auto/text_8019C394.c:
 
 fepor/auto/text_8019D958.c:
 	.text       start:0x8019D958 end:0x8019DB28
+	.sdata2     start:0x8036AF50 end:0x8036AF58
 
 fepor/auto/text_8019DB28.c:
 	.text       start:0x8019DB28 end:0x8019E6D8
@@ -7449,7 +7831,11 @@ fepor/auto/text_801A0E84.c:
 	.text       start:0x801A0E84 end:0x801A0F68
 
 fepor/auto/text_801A0F68.c:
-	.text       start:0x801A0F68 end:0x801A147C
+	.text       start:0x801A0F68 end:0x801A1198
+
+fepor/auto/text_801A1198.c:
+	.text       start:0x801A1198 end:0x801A147C
+	.data       start:0x80297088 end:0x80297118
 
 fepor/auto/text_801A147C.c:
 	.text       start:0x801A147C end:0x801A1E6C
@@ -7495,13 +7881,19 @@ fepor/auto/text_801A48A4.c:
 	.text       start:0x801A48A4 end:0x801A4A88
 
 fepor/auto/text_801A4A88.c:
-	.text       start:0x801A4A88 end:0x801A4BE0
+	.text       start:0x801A4A88 end:0x801A4B40
+
+fepor/auto/text_801A4B40.c:
+	.text       start:0x801A4B40 end:0x801A4BE0
 
 fepor/auto/text_801A4BE0.c:
 	.text       start:0x801A4BE0 end:0x801A55D4
 
 fepor/auto/text_801A55D4.c:
-	.text       start:0x801A55D4 end:0x801A6C18
+	.text       start:0x801A55D4 end:0x801A601C
+
+fepor/auto/text_801A601C.c:
+	.text       start:0x801A601C end:0x801A6C18
 
 fepor/auto/text_801A6C18.c:
 	.text       start:0x801A6C18 end:0x801A7794
@@ -7599,7 +7991,13 @@ fepor/auto/text_801B04F8.c:
 	.text       start:0x801B04F8 end:0x801B0564
 
 fepor/auto/text_801B0564.c:
-	.text       start:0x801B0564 end:0x801B0D6C
+	.text       start:0x801B0564 end:0x801B0978
+
+fepor/auto/text_801B0978.c:
+	.text       start:0x801B0978 end:0x801B0AEC
+
+fepor/auto/text_801B0AEC.c:
+	.text       start:0x801B0AEC end:0x801B0D6C
 
 fepor/auto/text_801B0D6C.c:
 	.text       start:0x801B0D6C end:0x801B1218
@@ -7648,7 +8046,10 @@ fepor/auto/text_801B3D30.c:
 	.text       start:0x801B3D30 end:0x801B3DC8
 
 fepor/auto/text_801B3DC8.c:
-	.text       start:0x801B3DC8 end:0x801B4810
+	.text       start:0x801B3DC8 end:0x801B46FC
+
+fepor/auto/text_801B46FC.c:
+	.text       start:0x801B46FC end:0x801B4810
 
 fepor/auto/text_801B4810.c:
 	.text       start:0x801B4810 end:0x801B484C
@@ -7690,7 +8091,13 @@ fepor/auto/text_801B6784.c:
 	.text       start:0x801B6784 end:0x801B67D0
 
 fepor/auto/text_801B67D0.c:
-	.text       start:0x801B67D0 end:0x801B6DAC
+	.text       start:0x801B67D0 end:0x801B69FC
+
+fepor/auto/text_801B69FC.c:
+	.text       start:0x801B69FC end:0x801B6BE4
+
+fepor/auto/text_801B6BE4.c:
+	.text       start:0x801B6BE4 end:0x801B6DAC
 
 fepor/auto/text_801B6DAC.c:
 	.text       start:0x801B6DAC end:0x801B70C8
@@ -7762,7 +8169,10 @@ fepor/auto/text_801BB608.c:
 	.text       start:0x801BB608 end:0x801BB7E0
 
 fepor/auto/text_801BB7E0.c:
-	.text       start:0x801BB7E0 end:0x801BC784
+	.text       start:0x801BB7E0 end:0x801BC71C
+
+fepor/auto/text_801BC71C.c:
+	.text       start:0x801BC71C end:0x801BC784
 
 fepor/auto/text_801BC784.c:
 	.text       start:0x801BC784 end:0x801BC924
@@ -7774,7 +8184,10 @@ fepor/auto/text_801BCC60.c:
 	.text       start:0x801BCC60 end:0x801BCCC4
 
 fepor/auto/text_801BCCC4.c:
-	.text       start:0x801BCCC4 end:0x801BCEC4
+	.text       start:0x801BCCC4 end:0x801BCD8C
+
+fepor/auto/text_801BCD8C.c:
+	.text       start:0x801BCD8C end:0x801BCEC4
 
 fepor/auto/text_801BCEC4.c:
 	.text       start:0x801BCEC4 end:0x801BCFF4
@@ -7804,13 +8217,26 @@ fepor/auto/text_801BE8F0.c:
 	.text       start:0x801BE8F0 end:0x801BEA38
 
 fepor/auto/text_801BEA38.c:
-	.text       start:0x801BEA38 end:0x801C09B0
+	.text       start:0x801BEA38 end:0x801BEB24
+
+fepor/auto/text_801BEB24.c:
+	.text       start:0x801BEB24 end:0x801BEB9C
+
+fepor/auto/text_801BEB9C.c:
+	.text       start:0x801BEB9C end:0x801C09B0
 
 fepor/auto/text_801C09B0.c:
 	.text       start:0x801C09B0 end:0x801C0ADC
 
 fepor/auto/text_801C0ADC.c:
-	.text       start:0x801C0ADC end:0x801C0FDC
+	.text       start:0x801C0ADC end:0x801C0C58
+
+fepor/auto/text_801C0C58.c:
+	.text       start:0x801C0C58 end:0x801C0F54
+	.sdata2     start:0x8036B310 end:0x8036B318
+
+fepor/auto/text_801C0F54.c:
+	.text       start:0x801C0F54 end:0x801C0FDC
 
 fepor/auto/text_801C0FDC.c:
 	.text       start:0x801C0FDC end:0x801C10D4
@@ -7870,7 +8296,13 @@ fepor/auto/text_801C6008.c:
 	.text       start:0x801C6008 end:0x801C60E8
 
 fepor/auto/text_801C60E8.c:
-	.text       start:0x801C60E8 end:0x801C68D0
+	.text       start:0x801C60E8 end:0x801C6234
+
+fepor/auto/text_801C6234.c:
+	.text       start:0x801C6234 end:0x801C65E0
+
+fepor/auto/text_801C65E0.c:
+	.text       start:0x801C65E0 end:0x801C68D0
 
 fepor/auto/text_801C68D0.c:
 	.text       start:0x801C68D0 end:0x801C6978
@@ -7948,7 +8380,10 @@ fepor/auto/text_801CB25C.c:
 	.text       start:0x801CB25C end:0x801CB2A4
 
 fepor/auto/text_801CB2A4.c:
-	.text       start:0x801CB2A4 end:0x801CB7F0
+	.text       start:0x801CB2A4 end:0x801CB41C
+
+fepor/auto/text_801CB41C.c:
+	.text       start:0x801CB41C end:0x801CB7F0
 
 fepor/auto/text_801CB7F0.c:
 	.text       start:0x801CB7F0 end:0x801CB934
@@ -8363,7 +8798,13 @@ fepor/auto/text_801E45FC.c:
 	.text       start:0x801E45FC end:0x801E460C
 
 fepor/auto/text_801E460C.c:
-	.text       start:0x801E460C end:0x801E4C48
+	.text       start:0x801E460C end:0x801E4900
+
+fepor/auto/text_801E4900.c:
+	.text       start:0x801E4900 end:0x801E4A60
+
+fepor/auto/text_801E4A60.c:
+	.text       start:0x801E4A60 end:0x801E4C48
 
 fepor/auto/text_801E4C48.c:
 	.text       start:0x801E4C48 end:0x801E4D54
@@ -8375,7 +8816,13 @@ fepor/auto/text_801E551C.c:
 	.text       start:0x801E551C end:0x801E554C
 
 fepor/auto/text_801E554C.c:
-	.text       start:0x801E554C end:0x801E960C
+	.text       start:0x801E554C end:0x801E8B38
+
+fepor/auto/text_801E8B38.c:
+	.text       start:0x801E8B38 end:0x801E8D34
+
+fepor/auto/text_801E8D34.c:
+	.text       start:0x801E8D34 end:0x801E960C
 
 fepor/auto/text_801E960C.c:
 	.text       start:0x801E960C end:0x801E9E30
@@ -8540,6 +8987,7 @@ fepor/auto/text_801F196C.c:
 
 fepor/auto/text_801F230C.c:
 	.text       start:0x801F230C end:0x801F2DB4
+	.sdata2     start:0x8036B840 end:0x8036B850
 
 fepor/auto/text_801F2DB4.c:
 	.text       start:0x801F2DB4 end:0x801F2E08
@@ -8653,7 +9101,10 @@ fepor/auto/text_801FA874.c:
 	.text       start:0x801FA874 end:0x801FA8B4
 
 fepor/auto/text_801FA8B4.c:
-	.text       start:0x801FA8B4 end:0x801FB048
+	.text       start:0x801FA8B4 end:0x801FAA9C
+
+fepor/auto/text_801FAA9C.c:
+	.text       start:0x801FAA9C end:0x801FB048
 
 fepor/auto/text_801FB048.c:
 	.text       start:0x801FB048 end:0x801FB220
@@ -9664,7 +10115,13 @@ fepor/auto/text_80246070.c:
 	.text       start:0x80246070 end:0x80246288
 
 fepor/auto/text_80246288.c:
-	.text       start:0x80246288 end:0x80247D74
+	.text       start:0x80246288 end:0x80246D48
+
+fepor/auto/text_80246D48.c:
+	.text       start:0x80246D48 end:0x80246EBC
+
+fepor/auto/text_80246EBC.c:
+	.text       start:0x80246EBC end:0x80247D74
 
 fepor/auto/text_80247D74.c:
 	.text       start:0x80247D74 end:0x80247F1C
@@ -9776,12 +10233,22 @@ fepor/auto/text_8024B7DC.c:
 
 fepor/auto/text_8024B828.c:
 	.text       start:0x8024B828 end:0x8024B8EC
+	.sdata2     start:0x8036C220 end:0x8036C228
 
 fepor/auto/text_8024B8EC.c:
 	.text       start:0x8024B8EC end:0x8024B94C
 
 fepor/auto/text_8024B94C.c:
-	.text       start:0x8024B94C end:0x8024C5C8
+	.text       start:0x8024B94C end:0x8024BA38
+
+fepor/auto/text_8024BA38.c:
+	.text       start:0x8024BA38 end:0x8024BB90
+
+fepor/auto/text_8024BB90.c:
+	.text       start:0x8024BB90 end:0x8024BC58
+
+fepor/auto/text_8024BC58.c:
+	.text       start:0x8024BC58 end:0x8024C5C8
 
 fepor/auto/text_8024C5C8.c:
 	.text       start:0x8024C5C8 end:0x8024C5CC
@@ -9808,7 +10275,13 @@ fepor/auto/text_8024CE1C.c:
 	.text       start:0x8024CE1C end:0x8024CE60
 
 fepor/auto/text_8024CE60.c:
-	.text       start:0x8024CE60 end:0x8024F1D8
+	.text       start:0x8024CE60 end:0x8024EE6C
+
+fepor/auto/text_8024EE6C.c:
+	.text       start:0x8024EE6C end:0x8024F05C
+
+fepor/auto/text_8024F05C.c:
+	.text       start:0x8024F05C end:0x8024F1D8
 
 fepor/auto/text_8024F1D8.c:
 	.text       start:0x8024F1D8 end:0x8024F420
@@ -9955,7 +10428,10 @@ fepor/auto/text_80253E10.c:
 	.text       start:0x80253E10 end:0x80253E90
 
 fepor/auto/text_80253E90.c:
-	.text       start:0x80253E90 end:0x80254F00
+	.text       start:0x80253E90 end:0x80253F6C
+
+fepor/auto/text_80253F6C.c:
+	.text       start:0x80253F6C end:0x80254F00
 
 fepor/auto/text_80254F00.c:
 	.text       start:0x80254F00 end:0x80255054
@@ -10012,7 +10488,16 @@ fepor/auto/text_80256738.c:
 	.text       start:0x80256738 end:0x802567B0
 
 fepor/auto/text_802567B0.c:
-	.text       start:0x802567B0 end:0x802575A0
+	.text       start:0x802567B0 end:0x80257224
+
+fepor/auto/text_80257224.c:
+	.text       start:0x80257224 end:0x802572E8
+
+fepor/auto/text_802572E8.c:
+	.text       start:0x802572E8 end:0x80257444
+
+fepor/auto/text_80257444.c:
+	.text       start:0x80257444 end:0x802575A0
 
 fepor/auto/text_802575A0.c:
 	.text       start:0x802575A0 end:0x80257614
@@ -10024,7 +10509,10 @@ fepor/auto/text_80257668.c:
 	.text       start:0x80257668 end:0x802576DC
 
 fepor/auto/text_802576DC.c:
-	.text       start:0x802576DC end:0x80257998
+	.text       start:0x802576DC end:0x80257820
+
+fepor/auto/text_80257820.c:
+	.text       start:0x80257820 end:0x80257998
 
 fepor/auto/text_80257998.c:
 	.text       start:0x80257998 end:0x80257C04
@@ -10102,7 +10590,13 @@ fepor/auto/text_80259D94.c:
 	.text       start:0x80259D94 end:0x80259E40
 
 fepor/auto/text_80259E40.c:
-	.text       start:0x80259E40 end:0x8025C99C
+	.text       start:0x80259E40 end:0x8025A14C
+
+fepor/auto/text_8025A14C.c:
+	.text       start:0x8025A14C end:0x8025A3A4
+
+fepor/auto/text_8025A3A4.c:
+	.text       start:0x8025A3A4 end:0x8025C99C
 
 fepor/auto/text_8025C99C.c:
 	.text       start:0x8025C99C end:0x8025C9E0
@@ -10117,7 +10611,13 @@ fepor/auto/text_8025CAE0.c:
 	.text       start:0x8025CAE0 end:0x8025CC38
 
 fepor/auto/text_8025CC38.c:
-	.text       start:0x8025CC38 end:0x8025EC10
+	.text       start:0x8025CC38 end:0x8025D9A4
+
+fepor/auto/text_8025D9A4.c:
+	.text       start:0x8025D9A4 end:0x8025DAA0
+
+fepor/auto/text_8025DAA0.c:
+	.text       start:0x8025DAA0 end:0x8025EC10
 
 fepor/auto/text_8025EC10.c:
 	.text       start:0x8025EC10 end:0x8025EC48
@@ -10138,7 +10638,13 @@ fepor/auto/text_8025EEE8.c:
 	.text       start:0x8025EEE8 end:0x8025EF0C
 
 fepor/auto/text_8025EF0C.c:
-	.text       start:0x8025EF0C end:0x8025FC64
+	.text       start:0x8025EF0C end:0x8025FA50
+
+fepor/auto/text_8025FA50.c:
+	.text       start:0x8025FA50 end:0x8025FB74
+
+fepor/auto/text_8025FB74.c:
+	.text       start:0x8025FB74 end:0x8025FC64
 
 fepor/auto/text_8025FC64.c:
 	.text       start:0x8025FC64 end:0x8025FF28
@@ -10234,7 +10740,10 @@ fepor/auto/text_802614C4.c:
 	.text       start:0x802614C4 end:0x802614CC
 
 fepor/auto/text_802614CC.c:
-	.text       start:0x802614CC end:0x802616E4
+	.text       start:0x802614CC end:0x80261620
+
+fepor/auto/text_80261620.c:
+	.text       start:0x80261620 end:0x802616E4
 
 fepor/auto/text_802616E4.c:
 	.text       start:0x802616E4 end:0x802616EC
@@ -10393,7 +10902,10 @@ fepor/auto/text_80262F98.c:
 	.text       start:0x80262F98 end:0x80262FB0
 
 fepor/auto/text_80262FB0.c:
-	.text       start:0x80262FB0 end:0x802631AC
+	.text       start:0x80262FB0 end:0x80263074
+
+fepor/auto/text_80263074.c:
+	.text       start:0x80263074 end:0x802631AC
 
 fepor/auto/text_802631AC.c:
 	.text       start:0x802631AC end:0x802631E4

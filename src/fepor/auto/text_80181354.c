@@ -1931,7 +1931,6 @@ extern "C" void fn_80181454(void *arg0, void *arg1) {
     s16 t12;
     s16 t16;
     s32 prod;
-    s16 height;
     void *other;
 
     ((void (*)(void *))(*(void ***)self)[5])(self);
@@ -1980,9 +1979,8 @@ extern "C" void fn_80181454(void *arg0, void *arg1) {
         fn_8000A248();
 
         temp_r26 = *(s16 *)((u8 *)self + 0x54);
-        height = (s16)fn_800102BC(-1, lbl_8036ACA8);
         fn_8008BF68(*(s16 *)((u8 *)self + 0x50),
-                           (s16)((s32)(*(s16 *)((u8 *)self + 0x52) + ((temp_r26 - height) >> 1))),
+                           (s16)((s32)(*(s16 *)((u8 *)self + 0x52) + ((temp_r26 - ((s16)fn_800102BC(-1, lbl_8036ACA8))) >> 1))),
                            flag);
 
         fn_8000A258();

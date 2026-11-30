@@ -217,9 +217,16 @@ s32 fn_80164A74(void *arg0, void *arg1);
 #pragma global_optimizer off
 s32 fn_80164BB0(void *arg0);
 #pragma global_optimizer on
-void fn_80164BF0(s32 *arg0, void *arg1) {
+#pragma cplusplus on
+extern "C" void fn_80164BF0(s32 *arg0, void *arg1) {
 struct Point { s16 x; s16 y; };
 struct Point *fn_8013F748(void *,struct Point *,struct Point *);
+struct Obj {
+    virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0;
+    virtual void v3() = 0; virtual void v4() = 0; virtual void v5() = 0;
+    virtual void v6() = 0; virtual void v7() = 0; virtual void v8() = 0;
+    virtual s32 v9() = 0;
+};
 struct Point out,in;
 s32 *dst;
 void *self;
@@ -237,11 +244,12 @@ y=cls * *(s16 *)((u8 *)self+0x54);
 x=*(s16 *)((u8 *)self+0x64);
 y+=*(s16 *)((u8 *)self+0x66);
 y=(s16)y;
-if(cls>=4 && cls<=7) y+=(*(s32 (**)(void *))(*(u8 **)self+0x2C))(self);
+if(cls>=4 && cls<=7) y+=((Obj *)self)->v9();
 }
 in.x=x; in.y=y;
 *dst=*(s32 *)fn_8013F748(self,&out,&in);
 }
+#pragma cplusplus reset
 
 s16 fn_80164CAC(void *arg0);
 

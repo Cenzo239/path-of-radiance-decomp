@@ -277,8 +277,7 @@ void *fn_80094CDC(void *arg0, s32 arg1) {
                 return NULL;
             }
             result = 0;
-            flags = *(u64 *)((u8 *)obj + 0x38);
-            if ((flags & 0x10) != 0) {
+            if (((*(u64 *)((u8 *)obj + 0x38)) & 0x10) != 0) {
                 result = fn_800940B0(arg0, obj);
             }
             if (result != 0) {

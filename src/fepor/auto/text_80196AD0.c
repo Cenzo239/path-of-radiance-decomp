@@ -1223,8 +1223,7 @@ void fn_80196AD0(void *arg0, s32 arg1) {
         r = *(u8 *)((u8 *)self + 0x50);
         copyb[3] = rect[3];
         copyb[1] = ySave;
-        obj38 = *(void **)((u8 *)self + 0x38);
-        alpha = (s32)(*(f32 *)((u8 *)obj38 + 0x6C) * (f32)*(u8 *)((u8 *)self + 0x53));
+        alpha = (s32)(*(f32 *)((u8 *)(*(void **)((u8 *)self + 0x38)) + 0x6C) * (f32)*(u8 *)((u8 *)self + 0x53));
         fn_8000A258();
         {
             s32 t = *(s32 *)((u8 *)self + 0x44) - 1;

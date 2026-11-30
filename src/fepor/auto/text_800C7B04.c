@@ -1,3 +1,4 @@
+// Segment 0x800c7b04-0x800c7d3c of fepor unit text_800C7B04 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_800C40F4.c (tools/cut_fepor.py).
 /* Functions from 0x800C40F4 to 0x801035C8, found by decomp-toolkit. */
 #include "common.h"
@@ -819,70 +820,8 @@ valid:
 #pragma global_optimizer reset
 #pragma peephole reset
 #pragma cplusplus reset
-s32 fn_800C7D3C(void *self, void *list, s32 index, void *out) {
-    extern char lbl_80270350[];
-    void fn_800C7EF8(void *);
-    s32 fn_800C7F10(void *, void *, s32);
-    void fn_800C8328(void *, void *, s32, String *);
-    u32 strlen(const char *);
-    s32 fn_800C9400(String *, u32, u32, char *, u32);
-    String *fn_800C9758(String *, String *, s32, s32);
-    void fn_800C9ABC(void *, void *, void *);
-    void *fn_800C42AC(u32);
-    void *__construct_new_array(void *, void (*)(void *), void *, u32, u32);
-    u8 fn_800C7B04(void *, String *, void *, void *, s32 *);
-    void strcpy(void *, void *);
+s32 fn_800C7D3C(void *self, void *list, s32 index, void *out);
 
-    u8 buffer[0x100];
-    u8 values[0x18];
-    String str;
-    String tmp;
-    s32 count;
-    u8 alloc;
-    String *entry;
-    s32 stride;
-    u8 *value;
-    s32 offset;
-    u8 *dest;
-    s32 i;
-    char *messages;
-
-    str.cap = 0;
-    str.size = 0;
-    str.data = 0;
-    str.cap = 0;
-    *(s32 *)out = fn_800C7F10(self, list, index);
-    *(void **)((u8 *)out + 4) = __construct_new_array(
-        fn_800C42AC(*(s32 *)out * 0x38 + 0x10),
-        fn_800C7EF8,
-        0,
-        0x38,
-        *(s32 *)out
-    );
-    stride = index * 0xC;
-    while ((entry = (String *)(*(u8 **)((u8 *)list + 8) + stride),
-            fn_800C9400(entry, 0, entry->size, lbl_80270350, strlen(lbl_80270350))) != 0) {
-        index++;
-        stride += 0xC;
-    }
-    offset = 0;
-    messages = lbl_80270350;
-    while ((entry = fn_800C9758(&str, *(String **)((u8 *)list + 8) + index++, 0, -1),
-            fn_800C9400(entry, 0, entry->size, messages + 2, strlen(messages + 2))) != 0) {
-        dest = *(u8 **)((u8 *)out + 4) + offset;
-        if (fn_800C7B04(self, &str, values, buffer, &count)) {
-            strcpy(dest, values);
-            for (i = 0, value = buffer; i < count; value += 0x20, i++) {
-                fn_800C9ABC(&tmp, value, &alloc);
-                fn_800C8328(self, dest, i, &tmp);
-                fn_800C9A60(&tmp, -1);
-            }
-            offset += 0x38;
-        }
-    }
-    fn_800C9A60(&str, -1);
-    return index;
-}
 
 void fn_800C7EF8(void *arg0);
 
@@ -2380,96 +2319,96 @@ void fn_800E76D8(void *arg0, s8 arg1);
 extern "C" void fn_800E76E0(void *obj, f32 decay);
 
 
-u32 field_0x4;
-u32 field_0xC;
-s32 field_0x10;
-s32 field_0x14;
-s32 field_0x18;
-s32 field_0x1C;
-s32 field_0x20;
-s32 field_0x24;
-u32 field_0x28;
-u32 field_0x2C;
-u32 field_0x30;
-u32 field_0x34;
-u32 field_0x38;
-u32 field_0x3C;
-s32 field_0x44;
-s32 field_0x48;
-s32 field_0x50;
-s32 field_0x54;
-s32 field_0x58;
-s32 field_0x5C;
-s32 field_0x60;
-u8 field_0x64;
-u8 field_0x65;
-u8 field_0x66;
-u8 field_0x67;
-u16 field_0x6C;
-u8 field_0x6E;
-u8 field_0x6F;
-s32 field_0x70;
-u32 field_0x74;
-u32 field_0x78;
-s32 field_0x84;
-s32 field_0x88;
-s32 field_0x8C;
-s32 field_0x90;
-s32 field_0x94;
-s32 field_0x98;
-u32 field_0x9C;
-s32 field_0xA0;
-s32 field_0xAC;
-s32 field_0xBC;
-u16 field_0xC0;
-u16 field_0xC2;
-u16 field_0xC4;
-u16 field_0xC6;
-u8 field_0xD8;
-u8 field_0xD9;
-u8 field_0xDA;
-u8 field_0xDB;
-s32 field_0xDC;
-s32 field_0xE0;
-s32 field_0xE4;
-s32 field_0xE8;
-s32 field_0xEC;
-s32 field_0xF0;
-s32 field_0xF4;
-s32 field_0xF8;
-s32 field_0xFC;
-s32 field_0x100;
-s32 field_0x104;
-s32 field_0x108;
-s32 field_0x10C;
-s32 field_0x110;
-s32 field_0x114;
-s32 field_0x130;
-s32 field_0x134;
-s32 field_0x138;
-s32 field_0x13C;
-s32 field_0x140;
-s32 field_0x144;
-s32 field_0x148;
-s32 field_0x14C;
-s32 field_0x150;
-s32 field_0x158;
-s32 field_0x15C;
-s32 field_0x160;
-s32 field_0x164;
-s32 field_0x168;
-s32 field_0x170;
-s32 field_0x174;
-s32 field_0x17C;
-s32 field_0x180;
-s32 field_0x184;
-s32 field_0x188;
-s32 field_0x18C;
-s32 field_0x190;
-s32 field_0x194;
-s32 field_0x198;
-s32 field_0x19C;
-s32 field_0x1A0;
+extern u32 field_0x4;
+extern u32 field_0xC;
+extern s32 field_0x10;
+extern s32 field_0x14;
+extern s32 field_0x18;
+extern s32 field_0x1C;
+extern s32 field_0x20;
+extern s32 field_0x24;
+extern u32 field_0x28;
+extern u32 field_0x2C;
+extern u32 field_0x30;
+extern u32 field_0x34;
+extern u32 field_0x38;
+extern u32 field_0x3C;
+extern s32 field_0x44;
+extern s32 field_0x48;
+extern s32 field_0x50;
+extern s32 field_0x54;
+extern s32 field_0x58;
+extern s32 field_0x5C;
+extern s32 field_0x60;
+extern u8 field_0x64;
+extern u8 field_0x65;
+extern u8 field_0x66;
+extern u8 field_0x67;
+extern u16 field_0x6C;
+extern u8 field_0x6E;
+extern u8 field_0x6F;
+extern s32 field_0x70;
+extern u32 field_0x74;
+extern u32 field_0x78;
+extern s32 field_0x84;
+extern s32 field_0x88;
+extern s32 field_0x8C;
+extern s32 field_0x90;
+extern s32 field_0x94;
+extern s32 field_0x98;
+extern u32 field_0x9C;
+extern s32 field_0xA0;
+extern s32 field_0xAC;
+extern s32 field_0xBC;
+extern u16 field_0xC0;
+extern u16 field_0xC2;
+extern u16 field_0xC4;
+extern u16 field_0xC6;
+extern u8 field_0xD8;
+extern u8 field_0xD9;
+extern u8 field_0xDA;
+extern u8 field_0xDB;
+extern s32 field_0xDC;
+extern s32 field_0xE0;
+extern s32 field_0xE4;
+extern s32 field_0xE8;
+extern s32 field_0xEC;
+extern s32 field_0xF0;
+extern s32 field_0xF4;
+extern s32 field_0xF8;
+extern s32 field_0xFC;
+extern s32 field_0x100;
+extern s32 field_0x104;
+extern s32 field_0x108;
+extern s32 field_0x10C;
+extern s32 field_0x110;
+extern s32 field_0x114;
+extern s32 field_0x130;
+extern s32 field_0x134;
+extern s32 field_0x138;
+extern s32 field_0x13C;
+extern s32 field_0x140;
+extern s32 field_0x144;
+extern s32 field_0x148;
+extern s32 field_0x14C;
+extern s32 field_0x150;
+extern s32 field_0x158;
+extern s32 field_0x15C;
+extern s32 field_0x160;
+extern s32 field_0x164;
+extern s32 field_0x168;
+extern s32 field_0x170;
+extern s32 field_0x174;
+extern s32 field_0x17C;
+extern s32 field_0x180;
+extern s32 field_0x184;
+extern s32 field_0x188;
+extern s32 field_0x18C;
+extern s32 field_0x190;
+extern s32 field_0x194;
+extern s32 field_0x198;
+extern s32 field_0x19C;
+extern s32 field_0x1A0;
 extern "C" void fn_800E8AA0(void *, s32, f32, f32, s32);
 extern "C" void fn_800E77A0(void *obj, s32 flag, s32 frames, f32 duration);
 #pragma dont_inline reset

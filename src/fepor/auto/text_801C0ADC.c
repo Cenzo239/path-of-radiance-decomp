@@ -1,3 +1,4 @@
+// Segment 0x801c0adc-0x801c0c58 of fepor unit text_801C0ADC (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_801B3258.c (tools/cut_fepor.py).
 /* Functions from 0x801B3258 to 0x801E4380, found by decomp-toolkit. */
 #include "common.h"
@@ -940,97 +941,11 @@ void fn_801C0ADC(void *arg0) {
 
 #pragma cplusplus on
 #pragma use_lmw_stmw on
-extern "C" void fn_801C0C58(void *arg0) {
-    /* Handle scroll-list pad input: A confirm/error, X unit-info, B back; refresh popup on selection change. */
-    void fn_8000C070(void *, s32);
-    void fn_8000C188(void *);
-    void fn_8013FDA0(void *);
-    void *fn_8013FF94(void *, s32, s32);
-    void fn_801475FC(void *, s32);
-    u8 fn_80166D8C(void *);
-    void fn_80167190(void *, s32, f32, f32);
-    void fn_801673D0(void *);
-    void fn_8016758C(void *, void *, s32, f32, f32);
-    void fn_80176888(void *, void *, f32, f32);
-    u8 fn_801D2A38(void *);
-    s32 fn_801D2AAC(void *);
-    s32 fn_801D2C20(void *);
-    extern char lbl_8027CF10[];
-    extern u8 lbl_80330D68[];
-    extern u32 lbl_80367110;
-    extern void *lbl_80367240;
-    extern s32 lbl_80368DC4;
-
-    class Vec2s {
-    public:
-        s16 x;
-        s16 y;
-        Vec2s() {}
-        Vec2s(const Vec2s &o) { *(u32 *)this = *(u32 *)&o; }
-        Vec2s &operator=(const Vec2s &o) { *(u32 *)this = *(u32 *)&o; return *this; }
-    };
-    struct Obj {
-        virtual void v0() = 0;
-        virtual void v1() = 0;
-        virtual void v2() = 0;
-        virtual void v3() = 0;
-        virtual void v4() = 0;
-        virtual void v5() = 0;
-        virtual void v6() = 0;
-        virtual void v7() = 0;
-        virtual void v8() = 0;
-        virtual Vec2s v9() = 0;
-    };
-
-    void *list;
-    register int btn;
-    void *self;
-    register u8 gate;
-    register int flags;
-    u32 pos1;
-    u32 pos2;
-    u32 pos3;
-
-    self = arg0;
-    list = fn_8013FF94(arg0, 0x81, 0);
-    btn = fn_801D2AAC(list);
-    fn_8013FDA0(self);
-    if (btn != fn_801D2AAC(list)) {
-        fn_801D2AAC(list);
-        if (fn_80166D8C(lbl_80330D68) != 0) {
-            *(Vec2s *)&pos1 = ((Obj *)list)->v9();
-            fn_80167190(lbl_80330D68, fn_801D2C20(list), (f32)*(s16 *)&pos1, (f32)*((s16 *)&pos1 + 1));
-        }
-    }
-
-    flags = lbl_80367110;
-    gate = 0;
-    if ((flags & 0x10) && !(flags & 0x20)) {
-        gate = 1;
-    }
-    if (!gate) {
-        btn = *(s32 *)((u8 *)lbl_80367240 + 4);
-        btn = btn & (*(s32 *)((u8 *)lbl_80367240 + 8) ^ btn);
-        if ((btn & 0x100) && fn_80166D8C(lbl_80330D68) == 0) {
-            if (fn_801D2A38(list) != 0) {
-                *(Vec2s *)&pos2 = ((Obj *)list)->v9();
-                fn_80176888(lbl_8027CF10 + 0x54, self, (f32)*(s16 *)&pos2, (f32)*((s16 *)&pos2 + 1));
-            } else {
-                fn_8000C188(self);
-                fn_801475FC(lbl_8027CF10 + 0x66, 0x64);
-            }
-        } else if ((btn & 0x800) && fn_80166D8C(lbl_80330D68) == 0) {
-            *(Vec2s *)&pos3 = ((Obj *)list)->v9();
-            fn_8016758C(lbl_80330D68, self, fn_801D2C20(list), (f32)*(s16 *)&pos3, (f32)*((s16 *)&pos3 + 1));
-            *(s32 *)lbl_80330D68 = *(s32 *)lbl_80330D68 | lbl_80368DC4;
-        } else if ((btn & 0xa00) && fn_80166D8C(lbl_80330D68) != 0) {
-            fn_801673D0(lbl_80330D68);
-        } else if ((btn & 0x200) && fn_80166D8C(lbl_80330D68) == 0) {
-            fn_8000C070(self, 5);
-            fn_801475FC(lbl_8027CF10 + 0x76, 0x64);
-        }
-    }
-}
+extern "C" void fn_801C0C58(void *arg0);
+// hoisted
+#pragma cplusplus off
+void fn_8000C070(void *, s32);
+#pragma cplusplus reset
 #pragma use_lmw_stmw reset
 #pragma cplusplus reset
 
@@ -1044,18 +959,7 @@ static inline void SetHelpText_801C0F54(s32 self, void *msg) {
     }
 }
 
-void fn_801C0F54(s32 arg0) {
-    u32 fn_8013FF94(s32, s32, s32);
-    void fn_801658DC(u32, void *);
-    void *fn_8000E0E4(void *);
-    extern char lbl_8027CF10[];
-    void *tmp;
-
-    tmp = (void *)fn_8013FF94(arg0, 0x80, 0);
-    *(s32 *)((u8 *)tmp + 0x48) = 1;
-    fn_801658DC((u32)tmp, lbl_8027CF10 + 0x86);
-    SetHelpText_801C0F54(arg0, fn_8000E0E4(lbl_8027CF10 + 0x99));
-}
+void fn_801C0F54(s32 arg0);
 #pragma optimization_level reset
 void fn_801C0FDC(void *arg0);
 #pragma cplusplus on

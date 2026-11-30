@@ -1,3 +1,4 @@
+// Segment 0x8018c9cc-0x8018ca68 of fepor unit text_8018C9CC (tools/carve.py).
 // Segment 0x8018c9cc-0x8018cad8 of fepor unit text_801833E8 (tools/carve.py).
 /* Functions from 0x801833E8 to 0x801A2AB4, found by decomp-toolkit. */
 #include "common.h"
@@ -493,24 +494,7 @@ extern u8 lbl_80296044[];
 #pragma opt_strength_reduction off
 #pragma push
 #pragma opt_propagation off
-void fn_8018CA68(u32 arg0) {
-    void *fn_8000C0C0(void *);
-    void fn_80050BA8(u32, s32, s32);
-    extern u8 lbl_80296044[];
-    void *proc;
-    u32 idx;
-    u32 *p;
-
-    proc = fn_8000C0C0(lbl_80296044);
-    if ((proc != NULL) && (arg0 != 0U)) {
-        idx = *(u32 *)((u8 *)proc + 0x44);
-        p = (u32 *)((u8 *)proc + (idx << 2));
-        p[0x12] = arg0;
-        idx = *(u32 *)((u8 *)proc + 0x44);
-        *(u32 *)((u8 *)proc + 0x44) = idx + 1;
-        fn_80050BA8(arg0, 1, 1);
-    }
-}
+void fn_8018CA68(u32 arg0);
 #pragma pop
 #pragma opt_strength_reduction reset
 void fn_8018CAD8(s32 arg0, s32 arg1, s32 arg2);

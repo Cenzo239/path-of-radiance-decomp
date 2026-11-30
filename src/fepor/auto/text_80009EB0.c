@@ -1,3 +1,4 @@
+// Segment 0x80009eb0-0x80009f90 of fepor unit text_80009EB0 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80006AF4.c (tools/cut_fepor.py).
 /* Functions from 0x80006264 to 0x80011968, found by decomp-toolkit. */
 #include "common.h"
@@ -308,44 +309,10 @@ void fn_80009EB0(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     *(u16 *)(*(u8 **)&lbl_80367140 + 0x20) =
         *(u16 *)(*(u8 **)&lbl_80367140 + 0x20) | flags;
 }
-void fn_80009F90(void *arg0, s32 arg1, u16 flags) {
-    typedef struct { u32 w[8]; } Blk;
-    void fn_8006ECCC(void *, void *, s32);
-    extern u16 lbl_80367140;
-    Blk sp;
+void fn_80009F90(void *arg0, s32 arg1, u16 flags);
 
-    fn_8006ECCC(arg0, &sp, arg1);
-    *(Blk *)(*(u8 **)&lbl_80367140 + 0x34) = sp;
-    (*(u8 **)&lbl_80367140)[0x22] = 0xFF;
-    *(u16 *)(*(u8 **)&lbl_80367140 + 0x20) &= 0xFFFF7B0C;
-    *(u16 *)(*(u8 **)&lbl_80367140 + 0x20) |= flags;
-}
 
-void fn_8000A03C(void *arg0, void *arg1, s8 arg2, u16 arg3) {
-    void fn_80006298(void *, s32, u32);
-    extern u16 lbl_80367140;
-    if (arg0) {
-        typedef struct { u32 words[8]; } Tex;
-        *(Tex *)(*(u8 **)&lbl_80367140 + 0x34) = *(Tex *)arg0;
-    } else {
-        fn_80006298(*(u8 **)&lbl_80367140 + 0x34, 0, 0x20);
-        if ((arg3 & 3) == 0) {
-            arg3 &= ~3;
-            arg3 |= 2;
-        }
-    }
-    if (arg1) {
-        *(Struct_8000B090 *)(*(u8 **)&lbl_80367140 + 0x54) = *(Struct_8000B090 *)arg1;
-        arg3 |= 0x8000;
-        (*(u8 **)&lbl_80367140)[0x22] = (short)arg2;
-    } else {
-        fn_80006298(*(u8 **)&lbl_80367140 + 0x54, 0, 0xC);
-        (*(u8 **)&lbl_80367140)[0x22] = 0xFF;
-    }
-    *(u16 *)(*(u8 **)&lbl_80367140 + 0x20) &= 0xFFFF7B0C;
-    *(u16 *)(*(u8 **)&lbl_80367140 + 0x20) |= arg3;
-}
-
+void fn_8000A03C(void *arg0, void *arg1, s8 arg2, u16 arg3);
 #pragma global_optimizer off
 void fn_8000A174(void *arg0, u32 arg1);
 #pragma global_optimizer reset

@@ -1,6 +1,7 @@
 // Cut from fepor-decomp unit auto__text_8005F84C.c (tools/cut_fepor.py).
 /* Functions from 0x8005AE20 to 0x80072408, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_803691C8;
 #include "global.h"
 #pragma push
 #pragma inline on
@@ -238,7 +239,7 @@ void fn_8005C8D8();
 #pragma use_lmw_stmw reset
 /* Return the byte size of the named file-cache entry, or 0 if absent. */
 
-/* Return 1 if a file-cache entry with this name exists, else 0. */
+/* Return 1 if a file-cache entry with this name exists, else lbl_803691C8 */
 
 #pragma no_register_save_helpers on
 #pragma use_lmw_stmw on
@@ -364,14 +365,14 @@ void fn_8005FC74(u8 *self, void *arg1, s32 arg2) {
  *(void**)(node+4)=self;
  *(void**)(node+0x44)=*(void**)(self+0x44);
  PSMTXCopy(self+0x10,node+0x10);
- frame=0.0f;
+ frame=lbl_803691C8;
  *(f32*)(self+0x78)=frame;
  *(void**)(self+0x44)=arg1;
  anim=GActor_FindAnimation(self);
  if(anim) {
  *(u32*)self&=~0x10;
  last=*(s32*)(anim+0x18);
- if(0.0f>(f32)last) {
+ if(lbl_803691C8>(f32)last) {
  *(u32*)self|=0x10;
  frame=(f32)last;
  }

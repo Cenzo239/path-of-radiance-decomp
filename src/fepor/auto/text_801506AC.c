@@ -270,8 +270,7 @@ s32 fn_801506AC(void *arg0)
       new_var2--;
       values += entryIndex * 0xC;
       frameStart = *((s16 *) (values + 2));
-      frameEnd = *((s16 *) (values + 4));
-      if ((time < ((f32) frameStart)) || (time > ((f32) frameEnd)))
+      if ((time < ((f32) frameStart)) || (time > ((f32) (frameEnd = *((s16 *) (values + 4))))))
       {
         *((f32 *) (output + 0x18)) = (0.0f);
         output[0x28] = 0;

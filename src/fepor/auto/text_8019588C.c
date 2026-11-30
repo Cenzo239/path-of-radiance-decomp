@@ -1004,15 +1004,13 @@ void fn_801958C8(void *arg0, s32 arg1, void *arg2) {
     f32 y;
     f32 z;
 
-#pragma scheduling off
-    x = v->x;
+x = v->x;
     y = v->y;
     z = v->z;
-    dst = (Vec3 *)((u8 *)p + (p->count * 12 + 0xA0));
+    dst = &p->pos[p->count];
     dst->x = x;
     dst->y = y;
     dst->z = z;
-#pragma scheduling reset
     p->keys[p->count] = arg1;
     p->count++;
     for (i = 0; i < p->count; i++) {

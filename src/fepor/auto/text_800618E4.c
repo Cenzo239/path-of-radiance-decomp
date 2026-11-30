@@ -1,6 +1,8 @@
 // Cut from fepor-decomp unit auto__text_8005F84C.c (tools/cut_fepor.py).
 /* Functions from 0x8005AE20 to 0x80072408, found by decomp-toolkit. */
 #include "common.h"
+extern const f32 lbl_803691C8;
+extern const f32 lbl_803691D8;
 #include "global.h"
 #pragma push
 #pragma inline on
@@ -238,7 +240,7 @@ void fn_8005C8D8();
 #pragma use_lmw_stmw reset
 /* Return the byte size of the named file-cache entry, or 0 if absent. */
 
-/* Return 1 if a file-cache entry with this name exists, else 0. */
+/* Return 1 if a file-cache entry with this name exists, else lbl_803691C8 */
 
 #pragma no_register_save_helpers on
 #pragma use_lmw_stmw on
@@ -455,10 +457,10 @@ int fn_800618E4(void *arg0) {
     zero = 0;
     mask = 0x10000;
     *(u32 *)(self + 0) = zero;
-    f1 = 0.0f;
+    f1 = lbl_803691C8;
     *(u32 *)(self + 4) = zero;
     mask = mask - 1;
-    f0 = 1.0f;
+    f0 = lbl_803691D8;
     *(u32 *)(self + 0x40) = zero;
     *(u32 *)(self + 0x44) = zero;
     *(u32 *)(self + 0x48) = zero;

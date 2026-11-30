@@ -1,3 +1,4 @@
+// Segment 0x801964c8-0x80196558 of fepor unit text_801964C8 (tools/carve.py).
 // Segment 0x801964c8-0x80196704 of fepor unit text_801833E8 (tools/carve.py).
 /* Functions from 0x801833E8 to 0x801A2AB4, found by decomp-toolkit. */
 #include "common.h"
@@ -1012,44 +1013,8 @@ s32 fn_801964C8(s32 arg0) {
     return 1;
 }
 #pragma global_optimizer on
-s32 fn_80196558(void *arg0, void *arg1) {
-    s32 fn_8003B258(void *);
-    s32 fn_8003AFA0(void *);
-    s8 fn_8003AF28(void*);
-    s32 fn_8003AEB0(void *);
-    s32 fn_8003ACF8(void *);
-    s32 fn_8003AA40(void *);
-    s32 fn_8003A778(void *);
-    s32 a,b,c,d,e,f,g,h;
-    s32 aa,bb,cc,dd,ee,ff,gg,hh;
-    u8 same;
-    a=M2C_FIELD(arg0,u8 *,0x1A8);
-    b=fn_8003B258(arg0);
-    c=fn_8003AFA0(arg0);
-    d=fn_8003AF28(arg0);
-    e=fn_8003AEB0(arg0);
-    f=fn_8003ACF8(arg0);
-    g=fn_8003AA40(arg0);
-    h=fn_8003A778(arg0);
-    aa=(s8)a+M2C_FIELD(arg1,u8 *,0x1F);
-    bb=(s8)b+M2C_FIELD(arg1,u8 *,0x20);
-    cc=(s8)c+M2C_FIELD(arg1,u8 *,0x21);
-    dd=(s8)d+M2C_FIELD(arg1,u8 *,0x22);
-    ee=(s8)e+M2C_FIELD(arg1,u8 *,0x23);
-    ff=(s8)f+M2C_FIELD(arg1,u8 *,0x24);
-    gg=(s8)g+M2C_FIELD(arg1,u8 *,0x25);
-    hh=(s8)h+M2C_FIELD(arg1,u8 *,0x26);
-    if((s8)a!=(s8)aa) same=0;
-    else if((s8)b!=(s8)bb) same=0;
-    else if((s8)c!=(s8)cc) same=0;
-    else if((s8)e!=(s8)ee) same=0;
-    else if((s8)d!=(s8)dd) same=0;
-    else if((s8)f!=(s8)ff) same=0;
-    else if((s8)g!=(s8)gg) same=0;
-    else if((s8)h!=(s8)hh) same=0;
-    else same=1;
-    return same==0;
-}
+s32 fn_80196558(void *arg0, void *arg1);
+
 
 s32 fn_80196704(s32 arg0);
 

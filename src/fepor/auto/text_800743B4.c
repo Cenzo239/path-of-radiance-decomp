@@ -1,3 +1,4 @@
+// Segment 0x800743b4-0x800745e8 of fepor unit text_800743B4 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_80074370.c (tools/cut_fepor.py).
 /* Functions from 0x80074370 to 0x8007C534, found by decomp-toolkit. */
 #include "common.h"
@@ -122,34 +123,8 @@ extern "C" void fn_800743B4(void *arg0, void *arg1) {
 
 #pragma cplusplus reset
 #pragma use_lmw_stmw reset
-u32 fn_800745E8(void *arg0, void *arg1, u8 arg2) {
-    u64 *fn_8001CB64(void *);
-    void *fn_80037BD0(void *, s32);
-    u8 fn_8014D8DC(void *);
-    extern u64 lbl_8036746C;
-    extern void *lbl_80367468;
-    extern u8 lbl_80330708[];
-    s32 index=arg2;
-    void *item;
-    if(index==4) item=&lbl_8036746C;
-    else {
-        u64 *fp=fn_8001CB64(&lbl_8036746C);
-        s32 offset=((*fp & 5) != 0) ? 0 : 4;
-        item=fn_80037BD0(lbl_80367468,offset+index);
-    }
-    if(*fn_8001CB64(item)&0x200ULL) return 2;
-    if(!fn_8014D8DC(lbl_80330708)) {
-        if(index==4) item=&lbl_8036746C;
-        else {
-            u64 *fp=fn_8001CB64(&lbl_8036746C);
-            s32 offset=((*fp & 5) != 0) ? 0 : 4;
-            item=fn_80037BD0(lbl_80367468,offset+index);
-        }
-        if(*fn_8001CB64(item)&0x20000000000ULL) return 2;
-    }
-    if(arg2==4) return 1;
-    else return 0;
-}
+u32 fn_800745E8(void *arg0, void *arg1, u8 arg2);
+
 
 s32 fn_80074758(s32 arg0, s32 arg1, void *arg2);
 #pragma cplusplus on
@@ -1072,15 +1047,8 @@ void fn_8007C318(s32 unused, u32 arg1);
 
 void fn_8007C34C(void);
 #pragma global_optimizer off
-static void *fn_8007C378_Pick(s8 *name) {
-    void *fn_8000D354(s8 *);
-    extern u8 lbl_8026C640[];
-    void *result = fn_8000D354(name);
-    if (result)
-        return result;
-    else
-        return fn_8000D354((s8 *)lbl_8026C640 + 0xEF);
-}
+ void *fn_8007C378_Pick(s8 *name);
+
 u8 *fn_8007C378(u8 *);
 #pragma global_optimizer reset
 void *fn_8007C3BC(void *arg0);

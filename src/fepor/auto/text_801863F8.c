@@ -1,3 +1,4 @@
+// Segment 0x801863f8-0x80186e10 of fepor unit text_801863F8 (tools/carve.py).
 // Cut from fepor-decomp unit auto__text_801833E8.c (tools/cut_fepor.py).
 /* Functions from 0x801833E8 to 0x801A2AB4, found by decomp-toolkit. */
 #include "common.h"
@@ -571,160 +572,14 @@ void fn_80186BC0(void *proc) {
     }
 }
 
-void fn_80186E10(void *arg0) {
-    f32 fn_8005A028(s32, f32, f32, f32, f32);
-    void fn_80050C50(void *, f32, f32);
-    void fn_8005F7B0(void *, u8);
-    void fn_8000C188(void *);
-    extern f32 lbl_8036ACF8;
-    extern const f32 lbl_8036AD00;
-    extern const f32 lbl_8036ACEC;
-    extern const f32 lbl_8036ACF4;
-    void *p34;
-    void *p30;
-    void *r31;
-    s32 r30;
-    f32 f31;
-    f32 tmp;
+void fn_80186E10(void *arg0);
 
-    *(f32 *)((u8 *)arg0 + 0x44) += lbl_8036ACF8;
-    p34 = *(void **)((u8 *)arg0 + 0x34);
-    r31 = (u8 *)p34 + 0x1C;
-    r30 = (s32)fn_8005A028(2, lbl_8036AD00, lbl_8036ACEC, lbl_8036ACF4, *(f32 *)((u8 *)arg0 + 0x44));
-    p30 = *(void **)((u8 *)arg0 + 0x30);
-    f31 = fn_8005A028(2, *(f32 *)((u8 *)arg0 + 0x38), *(f32 *)((u8 *)p30 + 4), lbl_8036ACF4, *(f32 *)((u8 *)arg0 + 0x44));
-    p30 = *(void **)((u8 *)arg0 + 0x30);
-    tmp = fn_8005A028(2, *(f32 *)((u8 *)arg0 + 0x3C), *(f32 *)((u8 *)p30 + 8), lbl_8036ACF4, *(f32 *)((u8 *)arg0 + 0x44));
-    fn_80050C50(*(void **)((u8 *)arg0 + 0x34), f31, tmp);
-    fn_8005F7B0(r31, (u8)r30);
-    if (*(f32 *)((u8 *)arg0 + 0x44) == lbl_8036ACF4) {
-        fn_8000C188(arg0);
-    }
-}
 
-void fn_80186F0C(void *proc) {
-    void fn_8000A388(void *, void *, void *);
-    void *fn_8000CA64(void *, s32);
-    u8 fn_8004C0F0(void *);
-    void fn_8004FE90(void *, u8);
-    void fn_8004FE98(void *, s32);
-    char *fn_800506E0(void *, s32);
-    void *fn_800508C4(void *);
-    f32 fn_80059F64(f32, f32, f32, f32);
-    void fn_8005FC74(void *, void *, s32);
-    void fn_8005FEE8(void *, f32);
-    s32 fn_80060440(void *);
-    void *fn_800639B4(void *);
-    void fn_80185078(void *, void *);
-    extern u8 lbl_80295A00[];
-    extern u8 lbl_80295A20[];
-    extern f32 lbl_8036ACEC;
-    extern f32 lbl_8036ACF0;
-    extern f32 lbl_8036AD04;
-    u8 blendKey[0x34];
-    u8 transferKey[0x38];
-    void *unit;
-    void *animSrc;
-    s32 hitCount;
-
-    unit = *(void **)((u8 *)proc + 0x34);
-    hitCount = 3;
-    hitCount += 1;
-    if (fn_8004C0F0(unit) != 0) {
-        *(void **)(blendKey + 0x30) = unit;
-        fn_8000A388(lbl_80295A00, fn_80185078, blendKey);
-        *(void **)(transferKey + 0x30) = unit;
-        fn_8000A388(lbl_80295A20, fn_80185078, transferKey);
-        {
-            u8 level = *(u8 *)((u8 *)fn_800508C4(unit) + 9);
-            if ((s32)level > 0x14) {
-                if ((s32)level > 0x28) {
-                    hitCount <<= 1;
-                } else {
-                    hitCount = (s32)((f32)hitCount + fn_80059F64(lbl_8036ACEC, lbl_8036AD04, lbl_8036ACF0, (f32)((s32)level - 0x14)));
-                }
-            }
-        }
-        if ((hitCount == 0) || (fn_80060440((u8 *)unit + 0x1C) >= 4)) {
-            fn_8004FE98(unit, 1);
-            return;
-        }
-        proc = fn_8000CA64(lbl_80295A00, 0);
-        *(void **)((u8 *)proc + 0x30) = unit;
-        *(s32 *)((u8 *)proc + 0x34) = (s32)unit + 0x1C;
-        *(s32 *)((u8 *)proc + 0x38) = 1;
-        *(s32 *)((u8 *)proc + 0x3C) = hitCount;
-        *(s32 *)((u8 *)proc + 0x40) = 0;
-        animSrc = fn_800639B4(fn_800506E0(*(void **)((u8 *)proc + 0x30), 1));
-        hitCount = 0;
-        if (*(void **)((u8 *)*(void **)((u8 *)proc + 0x34) + 0x44) != NULL) {
-            void *range = *(void **)((u8 *)*(void **)((u8 *)proc + 0x34) + 0x44);
-            f32 rangeStart = (f32)*(s32 *)((u8 *)range + 0x14);
-            hitCount = (s32)fn_80059F64((f32)*(s32 *)((u8 *)animSrc + 0x14), (f32)*(s32 *)((u8 *)animSrc + 0x18), (f32)*(s32 *)((u8 *)range + 0x18) - rangeStart, *(f32 *)((u8 *)*(void **)((u8 *)proc + 0x34) + 0x58) - rangeStart);
-        }
-        fn_8005FC74(*(void **)((u8 *)proc + 0x34), animSrc, 1);
-        fn_8005FEE8(*(void **)((u8 *)proc + 0x34), (f32)hitCount);
-        fn_8004FE90(*(void **)((u8 *)proc + 0x30), (u8)*(s32 *)((u8 *)proc + 0x38));
-    }
-}
-
+void fn_80186F0C(void *proc);
 #pragma opt_strength_reduction on
 
-void fn_8018715C(void *arg0) {
-    void fn_8000A388(void *, void *, void *);
-    void *fn_8000CA64(void *, void *);
-    f32 fn_8004BE18(void *, void *);
-    void fn_80185078(void *, void *);
-    extern u16 lbl_80295A78[36];
-    extern f32 lbl_8036ACEC;
-    struct Fields {
-        char pad[0x30];
-        void *field30;
-        void *field34;
-        f32 field38;
-        f32 field3C;
-        char pad2[4];
-        f32 field44;
-    };
-    struct Fields *p = (struct Fields *)arg0;
-    void *check;
-    void *temp_r30;
-    void *temp_r3;
-    f32 temp_f31;
-    u8 sp[0x70];
+void fn_8018715C(void *arg0);
 
-    p->field44 = lbl_8036ACEC;
-    p->field38 = *(f32 *)((u8 *)p->field34 + 4);
-    p->field3C = *(f32 *)((u8 *)p->field34 + 8);
-
-    check = p->field34;
-    temp_r30 = p->field30;
-    if (check) {
-        temp_f31 = fn_8004BE18(temp_r30, check);
-        *(void **)(sp + 0x68) = temp_r30;
-        fn_8000A388(&lbl_80295A78, fn_80185078, sp + 0x38);
-        if (temp_f31 != ((f32)*(s16 *)((u8 *)temp_r30 + 0x15C) / 50.0f)) {
-            temp_r3 = fn_8000CA64(&lbl_80295A78, arg0);
-            *(void **)((u8 *)temp_r3 + 0x30) = temp_r30;
-            *(f32 *)((u8 *)temp_r3 + 0x34) = temp_f31;
-            *(s32 *)((u8 *)temp_r3 + 0x38) = 0x10;
-        }
-    }
-
-    check = p->field30;
-    temp_r30 = p->field34;
-    if (check) {
-        temp_f31 = fn_8004BE18(temp_r30, check);
-        *(void **)(sp + 0x30) = temp_r30;
-        fn_8000A388(&lbl_80295A78, fn_80185078, sp);
-        if (temp_f31 != ((f32)*(s16 *)((u8 *)temp_r30 + 0x15C) / 50.0f)) {
-            temp_r3 = fn_8000CA64(&lbl_80295A78, arg0);
-            *(void **)((u8 *)temp_r3 + 0x30) = temp_r30;
-            *(f32 *)((u8 *)temp_r3 + 0x34) = temp_f31;
-            *(s32 *)((u8 *)temp_r3 + 0x38) = 0x10;
-        }
-    }
-}
 
 void fn_801872CC(void *arg0);
 #pragma push

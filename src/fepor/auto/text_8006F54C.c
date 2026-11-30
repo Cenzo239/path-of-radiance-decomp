@@ -589,7 +589,7 @@ extern "C" void fn_8006F54C(void *arg0, void *arg1) {
     height = group->GetCount() * ((Obj *)arg0)->v20();
     for (i = 0; i < group->count; i++) {
         TextObj *obj = *(TextObj **)((u8 *)fn_8000B908(group->ids[i]) + 0x34);
-        s16 width = fn_80010B78(obj->v1(), -1, 1.0f);
+        s16 width = fn_80010B78(obj->v1(), -1, lbl_803692E0);
         if (width >= *(s16 *)(self + 0xC)) {
             *(s16 *)(self + 0xC) = width;
         }

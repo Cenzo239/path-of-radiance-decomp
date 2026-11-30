@@ -302,22 +302,14 @@ void fn_8005E644(void *arg0) {
 
         if (child != 0 && grand != 0) {
             info = fn_80060690(child);
-            i = 0;
-            off = i;
-            while (i < *(s32 *)((u8 *)info + 8)) {
-                PSMTXCopy((u8 *)*(void **)((u8 *)child + 0x60) + off,
-                            (u8 *)*(void **)((u8 *)grand + 0x60) + off);
-                off += 0x30;
-                i += 1;
-            }
+            for (i = 0; i < *(s32 *)((u8 *)info + 8); i++) {
+                    PSMTXCopy((u8 *)*(void **)((u8 *)child + 0x60) + i * 0x30,
+                                (u8 *)*(void **)((u8 *)grand + 0x60) + i * 0x30);
+                }
             if (*(u32 *)((u8 *)child + 0x64) != 0) {
-                i = 0;
-                off = i;
-                while (i < *(s32 *)((u8 *)info + 8)) {
-                    PSMTXCopy((u8 *)*(void **)((u8 *)child + 0x64) + off,
-                                (u8 *)*(void **)((u8 *)grand + 0x64) + off);
-                    off += 0x30;
-                    i += 1;
+                for (i = 0; i < *(s32 *)((u8 *)info + 8); i++) {
+                    PSMTXCopy((u8 *)*(void **)((u8 *)child + 0x64) + i * 0x30,
+                                (u8 *)*(void **)((u8 *)grand + 0x64) + i * 0x30);
                 }
                 fn_8006D378(grand);
             }

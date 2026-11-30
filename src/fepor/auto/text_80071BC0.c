@@ -658,7 +658,7 @@ extern "C" void fn_80071BC0(void *arg0, void *arg1, void *arg2) {
     param = arg1;
     self = arg0;
     text = ((T *)*(void **)((u8 *)win + 0x34))->e(win);
-    textWidth = fn_80010B78(text, -1, 1.0f);
+    textWidth = fn_80010B78(text, -1, lbl_803692E0);
     textWidth = ((*(W **)((u8 *)param + 0x3C))->s() - textWidth) / 2;
     ((S *)self)->r(param);
     fn_80007898(6);
