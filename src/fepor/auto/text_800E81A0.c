@@ -25972,8 +25972,8 @@ extern "C" void fn_800F8E5C(void *arg0) {
 }
 #pragma cplusplus reset
 void fn_800F8FF4(void *arg0) {
-    extern void *lbl_803678F8;
-    if ((s32) lbl_803678F8 == 0) {
+    extern s32 lbl_803678F4;
+    if (lbl_803678F4 == 0) {
         M2C_FIELD(arg0, u8 *, 0x250) = (u8) (M2C_FIELD(arg0, u8 *, 0x250) + 1);
         return;
     }

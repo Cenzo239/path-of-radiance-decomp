@@ -439,10 +439,10 @@ s32 fn_80126A60(void);
 void fn_80126A98(s32 arg0);
 
 
+void *fn_8013BC10(void *,void *);
+void fn_80024398(void *,s32,s32);
 void fn_80126B34(s32 arg0) {
 #pragma cplusplus on
-    void *fn_8013BC10(void *,void *);
-    void fn_80024398(void *,s32,s32);
     extern u8 lbl_80275048[];
     extern f32 lbl_8036A400;
     struct Item {

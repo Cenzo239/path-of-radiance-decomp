@@ -337,6 +337,7 @@ force_active:
 - fn_80018EC0
 - fn_80019384
 - fn_800193CC
+- fn_80019558
 - fn_800195BC
 - fn_800195CC
 - fn_800195D0
@@ -3132,6 +3133,9 @@ force_active:
 - fn_800F85C8
 - fn_800F86D4
 - fn_800F8868
+- fn_800F8FF4
+- fn_800F9020
+- fn_800F904C
 - fn_800F94D4
 - fn_800F9574
 - fn_800F977C
@@ -3662,6 +3666,7 @@ force_active:
 - fn_80126944
 - fn_80126A60
 - fn_80126A98
+- fn_80126B34
 - fn_80126C44
 - fn_80126C54
 - fn_80126C90
@@ -5282,6 +5287,7 @@ force_active:
 - fn_801B66F4
 - fn_801B6784
 - fn_801B67D0
+- fn_801B6BE4
 - fn_801B6DAC
 - fn_801B6F44
 - fn_801B7094
@@ -6054,6 +6060,7 @@ force_active:
 - fn_80258AE8
 - fn_80258D74
 - fn_80258D94
+- fn_802590E0
 - fn_80259430
 - fn_802596A8
 - fn_80259A5C
@@ -6074,6 +6081,7 @@ force_active:
 - fn_8025ED88
 - fn_8025EEE8
 - fn_8025FA50
+- fn_8025FB74
 - fn_8025FC64
 - fn_8025FF28
 - fn_8025FF6C

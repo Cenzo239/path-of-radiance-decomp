@@ -413,75 +413,7 @@ done:                                                       \
 SCAN_ARG_801B67D0(ScanArg27_801B67D0, 0x27)
 SCAN_ARG_801B67D0(ScanArg28_801B67D0, 0x28)
 
-void fn_801B67D0(u8 *out)
-{
-  extern u8 lbl_80330EAC[];
-  extern u8 lbl_8027C248[];
-  void fn_8000C070(void *, s32);
-  u8 fn_80028640(void);
-  void fn_8005C8B4(void *);
-  void fn_800340E4(void *);
-  void fn_801B6DAC(u8 *);
-  u8 *unit;
-  u8 *p;
-  u8 *arg0 = out;
-  s32 count;
-  s16 saved;
-  u32 off;
-  u8 type;
-  unit = Battle_FindActiveSideUnit();
-  found:
-  *((u8 **) (out + 0x44)) = unit;
-
-  count = 0;
-  p = lbl_80330EAC + 0x8A0;
-  saved = *((s16 *) p);
-  fn_800340E4(p);
-  for (;;)
-  {
-    off = (*((s16 *) p)) * 4;
-    switch (*((u8 *) ((p + off) + 4)))
-    {
-      case 0:
-        goto done1;
-
-      case 0x29:
-        count++;
-        break;
-
-    }
-
-    *((s16 *) p) += 1;
-  }
-
-  done1:
-  *((s16 *) p) = saved;
-
-  arg0[0x4c] = count;
-  *((s16 *) (arg0 + 0x48)) = ScanArg27_801B67D0(p);
-  *((s16 *) (arg0 + 0x4a)) = ScanArg28_801B67D0(p);
-  fn_801B6DAC(arg0 + 0x4e);
-  if ((*((s16 *) (arg0 + 0x4a))) == 0)
-  {
-    fn_8000C070(out, 0x63);
-  }
-  else
-  {
-    *((s16 *) (out + 0x3e)) = *((s16 *) (out + 0x48));
-    *((s16 *) (out + 0x3c)) = 0;
-    out[0x39] = 0;
-    *((s32 *) (out + 0x40)) = 0;
-    if (fn_80028640())
-    {
-      out[0x3a] = 1;
-    }
-    else
-    {
-      out[0x3a] = 0;
-    }
-    fn_8005C8B4(lbl_8027C248 + 0x114);
-  }
-}
+void fn_801B67D0(u8 *out);
 #pragma opt_common_subs reset
 #pragma global_optimizer reset
 void fn_801B69FC(void *bar);
