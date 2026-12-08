@@ -22,11 +22,11 @@ static inline u8 *FindInherited(u8 *node, s32 off) {
 }
 
 void fn_800608AC(u8 *obj) {
+    u8 *dst;
     u8 *model;
     u8 *mtx;
-    u8 *bone;
-    u8 *dst;
     s32 i;
+    u8 *bone;
 
     if (obj == NULL) {
         fn_8006DA64(lbl_8026B590 + 0x28, 0x150, lbl_8026B590 + 0xAB);

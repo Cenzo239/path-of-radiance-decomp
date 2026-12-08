@@ -32,20 +32,18 @@ extern "C" f32 lbl_8036A1B8;
 
 extern "C" Vec fn_801136EC(Unit *unit) {
     Vec v;
-    f32 x, y, z;
+    Vec r;
     s32 node = fn_800E4F0C(unit, lbl_80273DF8 + 0x45B);
     if (node == -1) {
         return unit->GetPosition(0);
     }
     fn_80060F70(*(s32 *)((u8 *)unit + 0xE0), node, &v);
-    x = v.x;
-    if (x > lbl_8036A1B4 && x < lbl_8036A1B8) {
-        y = v.y;
-        z = v.z;
+    if (v.x > lbl_8036A1B4 && v.x < lbl_8036A1B8) {
+        r.x = v.x;
+        r.z = v.z;
+        r.y = v.y;
     } else {
-        z = lbl_8036A184;
-        y = z;
-        x = z;
+        r.x = r.y = r.z = lbl_8036A184;
     }
-    return Vec(x, y, z);
+    return r;
 }

@@ -1,5 +1,7 @@
-/* wip draft: fn_80068D84 (m2c, fixed in port-prep round 8: byte-exact with cflags_game; not linked). The TEV stage table lbl_80285E88 holds s32 stage IDs (the m2c draft read a byte). */
 #include "m2c_prelude.h"
+
+#pragma use_lmw_stmw on
+/* wip draft: fn_80068D84 (m2c, fixed in port-prep round 8: byte-exact with cflags_game; not linked). The TEV stage table lbl_80285E88 holds s32 stage IDs (the m2c draft read a byte). */
 
 M2C_UNK GXSetCullMode();
 M2C_UNK GXSetNumIndStages();
@@ -18,7 +20,6 @@ extern u8 lbl_80367302;
 extern s8 lbl_80367303;
 extern u8 lbl_80367304;
 
-#pragma use_lmw_stmw on
 s32 fn_80068D84(s32 *arg0, s32 arg1, s8 *arg2, s8 *arg3) {
     M2C_UNK (*temp_r12)(s8 *, s32);
     M2C_UNK (*temp_r12_2)(s8 *, s32);
@@ -109,3 +110,4 @@ s32 fn_80068D84(s32 *arg0, s32 arg1, s8 *arg2, s8 *arg3) {
     GXSetNumIndStages(lbl_80367304);
     return 1;
 }
+#pragma use_lmw_stmw reset

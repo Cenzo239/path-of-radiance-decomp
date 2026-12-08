@@ -325,6 +325,9 @@ game/r80016F40/fn_80018AAC.cpp:
 game/r80016F40/fn_80018ADC.c:
 	.text       start:0x80018ADC end:0x80018B24
 
+game/r80016F40/fn_80018B24.cpp:
+	.text       start:0x80018B24 end:0x80018E0C
+
 game/r80016F40/fn_80018EC0.c:
 	.text       start:0x80018EC0 end:0x80018F08
 
@@ -1437,6 +1440,9 @@ fepor/auto/text_8005FC74.c:
 fepor/auto/text_8005FEE8.c:
 	.text       start:0x8005FEE8 end:0x80060060
 
+game/r8005F84C/fn_80060060.c:
+	.text       start:0x80060060 end:0x80060440
+
 game/r8005F84C/fn_80060440.c:
 	.text       start:0x80060440 end:0x80060520
 
@@ -1479,6 +1485,9 @@ game/r8005F84C/fn_80063A14.c:
 game/r8005F84C/fn_80064BBC.c:
 	.text       start:0x80064BBC end:0x80064C4C
 
+game/r8005F84C/fn_80064F24.c:
+	.text       start:0x80064F24 end:0x80064FC4
+
 fepor/auto/text_80064FC4.c:
 	.text       start:0x80064FC4 end:0x800651FC
 
@@ -1496,6 +1505,9 @@ fepor/auto/text_80065634.c:
 
 fepor/auto/text_800656C8.c:
 	.text       start:0x800656C8 end:0x80065AF8
+
+game/r8005F84C/fn_80065AF8.c:
+	.text       start:0x80065AF8 end:0x80065E68
 
 game/r8005F84C/fn_80065E68.c:
 	.text       start:0x80065E68 end:0x80065EE8
@@ -1595,6 +1607,9 @@ fepor/auto/text_800688D4.c:
 
 game/r8005F84C/fn_80068CFC.c:
 	.text       start:0x80068CFC end:0x80068D84
+
+game/r8005F84C/fn_80068D84.c:
+	.text       start:0x80068D84 end:0x80069010
 
 game/r8005F84C/fn_80069010.c:
 	.text       start:0x80069010 end:0x800690D4
@@ -5985,11 +6000,23 @@ game/r8013CDCC/fn_8013D140.cpp:
 fepor/auto/text_8013D18C.c:
 	.text       start:0x8013D18C end:0x8013D2E0
 
+game/r8013CDCC/fn_8013D2E0.cpp:
+	.text       start:0x8013D2E0 end:0x8013D6E0
+
 fepor/auto/text_8013D6E0.c:
 	.text       start:0x8013D6E0 end:0x8013D85C
 
+game/r8013CDCC/fn_8013D85C.cpp:
+	.text       start:0x8013D85C end:0x8013DAD8
+
+game/r8013CDCC/fn_8013DAD8.cpp:
+	.text       start:0x8013DAD8 end:0x8013DD1C
+
 game/r8013CDCC/fn_8013DD1C.c:
 	.text       start:0x8013DD1C end:0x8013DD90
+
+game/r8013CDCC/fn_8013DD90.cpp:
+	.text       start:0x8013DD90 end:0x8013DF7C
 
 fepor/auto/text_8013DF7C.c:
 	.text       start:0x8013DF7C end:0x8013E080
@@ -6069,11 +6096,17 @@ game/r8013CDCC/fn_8013E83C.c:
 game/r8013CDCC/fn_8013E960.cpp:
 	.text       start:0x8013E960 end:0x8013E9BC
 
+game/r8013CDCC/fn_8013E9BC.cpp:
+	.text       start:0x8013E9BC end:0x8013EB6C
+
 game/r8013CDCC/fn_8013EB6C.cpp:
 	.text       start:0x8013EB6C end:0x8013EBA8
 
 game/r8013CDCC/fn_8013EBA8.c:
 	.text       start:0x8013EBA8 end:0x8013EBD8
+
+game/r8013CDCC/fn_8013EBD8.cpp:
+	.text       start:0x8013EBD8 end:0x8013ED84
 
 game/r8013CDCC/fn_8013ED84.c:
 	.text       start:0x8013ED84 end:0x8013EDD4
@@ -6252,6 +6285,9 @@ game/r8013CDCC/fn_8014284C.c:
 fepor/auto/text_80142934.c:
 	.text       start:0x80142934 end:0x801429E0
 
+game/r8013CDCC/fn_801429E0.cpp:
+	.text       start:0x801429E0 end:0x80142C00
+
 game/r8013CDCC/fn_80143424.cpp:
 	.text       start:0x80143424 end:0x80143490
 
@@ -6266,6 +6302,9 @@ game/r8013CDCC/fn_8014351C.c:
 
 fepor/auto/text_80143570.c:
 	.text       start:0x80143570 end:0x801435E0
+
+game/r8013CDCC/fn_801435E0.cpp:
+	.text       start:0x801435E0 end:0x801436AC
 
 fepor/auto/text_801436AC.c:
 	.text       start:0x801436AC end:0x80143784
@@ -6455,6 +6494,15 @@ fepor/auto/text_80148888.c:
 
 game/r80143784/fn_80148980.cpp:
 	.text       start:0x80148980 end:0x80148A28
+
+game/r80143784/fn_80148A28.cpp:
+	.text       start:0x80148A28 end:0x80148D54
+
+game/r80143784/fn_80148D54.cpp:
+	.text       start:0x80148D54 end:0x8014953C
+
+game/r80143784/fn_8014953C.cpp:
+	.text       start:0x8014953C end:0x80149734
 
 game/r80143784/fn_80149734.c:
 	.text       start:0x80149734 end:0x80149784
@@ -6683,6 +6731,9 @@ game/r8014A928/fn_8014CA98.c:
 
 game/r8014A928/fn_8014CAD4.c:
 	.text       start:0x8014CAD4 end:0x8014CB14
+
+game/r8014A928/fn_8014CB14.c:
+	.text       start:0x8014CB14 end:0x8014CBD8
 
 game/r8014A928/fn_8014CBD8.c:
 	.text       start:0x8014CBD8 end:0x8014CC5C
@@ -8436,6 +8487,9 @@ game/r801CCED4/fn_801CD508.c:
 game/r801CCED4/fn_801CD548.c:
 	.text       start:0x801CD548 end:0x801CD5CC
 
+game/r801CCED4/fn_801CDACC.c:
+	.text       start:0x801CDACC end:0x801CDB74
+
 fepor/auto/text_801CDC54.c:
 	.text       start:0x801CDC54 end:0x801CDD10
 
@@ -9238,6 +9292,9 @@ game/r801FC634/fn_801FF3AC.c:
 
 game/r801FC634/fn_801FF3E8.cpp:
 	.text       start:0x801FF3E8 end:0x801FF50C
+
+game/r801FC634/fn_801FF50C.cpp:
+	.text       start:0x801FF50C end:0x801FF6B8
 
 game/r801FC634/fn_801FFD00.c:
 	.text       start:0x801FFD00 end:0x801FFD54

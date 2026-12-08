@@ -20,20 +20,18 @@ extern "C" f32 lbl_8036A1B8;
 
 extern "C" void fn_801137AC(Vec *out, Unit *unit, u8 withY) {
     Vec v;
-    f32 x, y, z;
+    Vec r;
     s32 node = fn_800E4F0C(unit, lbl_80273DF8 + 0x45F);
     fn_80060F70(*(s32 *)((u8 *)unit + 0xE0), node, &v);
-    x = v.x;
-    if (x > lbl_8036A1B4 && x < lbl_8036A1B8) {
-        y = lbl_8036A184;
-        z = v.z;
+    if (v.x > lbl_8036A1B4 && v.x < lbl_8036A1B8) {
+        r.x = v.x;
+        r.z = v.z;
+        r.y = lbl_8036A184;
     } else {
-        z = lbl_8036A184;
-        y = z;
-        x = z;
+        r.x = r.y = r.z = lbl_8036A184;
     }
     if (*(s32 *)((u8 *)unit + 0x19C) != 0 || withY) {
-        y = v.y;
+        r.y = v.y;
     }
-    *out = Vec(x, y, z);
+    *out = r;
 }

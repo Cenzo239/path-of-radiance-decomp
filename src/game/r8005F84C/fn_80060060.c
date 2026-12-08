@@ -1,8 +1,9 @@
+#include "m2c_prelude.h"
+
 /* wip draft: fn_80060060, rewritten from the asm in port-prep round 8; byte-exact since
    equivalent-to-exact round 3 (const lbl_803691D8, the key scan as an inline).
    The m2c draft recursed with NULL instead of the child at +0x74. Not built; compiles with
    cflags_game. */
-#include "m2c_prelude.h"
 
 void fn_80064FC4(u16 *dst, u16 *src, u16 *out);
 s32 fn_800651FC(u8 *anim, u16 *out, f32 from, f32 to);

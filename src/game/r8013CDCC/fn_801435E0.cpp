@@ -1,5 +1,6 @@
-/* wip draft (hand, from asm; the m2c draft scaled the list-table offset by 4 through an s8 ** base): fn_801435E0. Not built; check_regs class regs. */
 #include "m2c_prelude.h"
+
+/* wip draft (hand, from asm; the m2c draft scaled the list-table offset by 4 through an s8 ** base): fn_801435E0. Not built; check_regs class regs. */
 
 /* Position of the entry with value `key` in list number k (k from virtual 0x38) of `obj`;
    -1 if k is 12 or the key is not in the list. The lists are 12-byte headers at obj + 0x90,
@@ -40,12 +41,13 @@ struct ListObj {
 
 extern "C" s16 fn_801435E0(ListObj *obj, u32 key) {
     EqualTo eq;
+    ListNode *first;
     s32 k = obj->GetListIndex();
     if (k == 12) {
         return -1;
     }
     u8 *list = (u8 *)obj + 0x90 + k * 12;
-    ListNode *first = *(ListNode **)(list + 8);
+    first = *(ListNode **)(list + 8);
     ListNode *it = find_if(first, (ListNode *)(list + 4), bind2nd(eq, key));
     s16 pos = -1;
     if (it != (ListNode *)(list + 4)) {

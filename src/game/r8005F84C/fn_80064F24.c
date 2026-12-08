@@ -1,5 +1,6 @@
-/* wip draft (hand, from asm): fn_80064F24, binary search of key in n 4-byte entries keyed by an s16; returns the matching index, else the index of the last entry <= key (-1 if none). Byte-exact: the search is an inline with early returns (its returns give the single r6 exit and the dead branches). */
 #include "m2c_prelude.h"
+
+/* wip draft (hand, from asm): fn_80064F24, binary search of key in n 4-byte entries keyed by an s16; returns the matching index, else the index of the last entry <= key (-1 if none). Byte-exact: the search is an inline with early returns (its returns give the single r6 exit and the dead branches). */
 
 typedef struct Ent_80064F24 { s16 key; s16 val; } Ent_80064F24;
 

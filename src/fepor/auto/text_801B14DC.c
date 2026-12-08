@@ -134,6 +134,10 @@ void fn_801B1400(void *arg0);
 
 void fn_801B1480(void *arg0);
 #pragma cplusplus on
+static inline s32 get3e_801B14DC(void *o) {
+    return *(s16 *)((u8 *)o + 0x3E);
+}
+
 extern "C" void fn_801B14DC(void *arg0) {
     void fn_8000C070(void*, u32);
     void fn_8000C188(void *);
@@ -204,11 +208,10 @@ extern "C" void fn_801B14DC(void *arg0) {
     self = arg0;
     child = (Child *)fn_8013FF94(arg0, 2, 0);
     obj = *(void **)((u8 *)arg0 + 0x48);
-    saved = *(s16 *)((u8 *)obj + 0x3E);
+    saved = get3e_801B14DC(obj);
     *(u8 *)((u8 *)obj + 0x3C) = 1;
     fn_8013FDA0(arg0);
-    a = saved;
-    if ((s16)(u16)a != *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x48) + 0x3E)) {
+    if ((s16)saved != *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x48) + 0x3E)) {
         if (fn_80166D8C(lbl_80330D68) != 0) {
             *(Pair *)&pos1 = ((Obj *)*(void **)((u8 *)arg0 + 0x48))->v9();
             fn_80167190(lbl_80330D68, ((Obj *)*(void **)((u8 *)arg0 + 0x48))->v8(), (f32)*(s16 *)&pos1, (f32)*((s16 *)&pos1 + 1));

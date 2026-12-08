@@ -1,7 +1,7 @@
-/* wip draft (hand, written from asm): fn_8006CAD4. Not built; does not match (register choice of the three mode values: li vs mr copies). Fixes the m2c draft's recursion argument (o->x8c, not 0). */
+/* wip draft (hand, written from asm): fn_8006CAD4. Not built; remat (4 words differ). Fixes the m2c draft's recursion argument (o->x8c, not 0). */
 #include "m2c_prelude.h"
 #pragma use_lmw_stmw on
-#define SET(n) a = n; b = n; c = n;
+#define SET(n) b = n; c = n; a = b;
 
 u8 *fn_80060638(void *);
 void fn_80067708(s32, u8, void *, void *);
@@ -18,8 +18,8 @@ void fn_8006CAD4(u8 *o) {
     m = fn_80060638(o);
     if (o[0xb] != 0) {
         u32 f = *(u32 *)o;
-        u8 k = o[0x87];
         s32 a = 0, b = 1, c = 2;
+        u8 k = o[0x87];
         if (f & 0x380020) {
             if (f & 0x80000) { SET(0) }
             if (f & 0x100000) { SET(1) }

@@ -158,6 +158,22 @@ void fn_80122450(void *talk, void *parent, u8 flag);
 void fn_80122524(void *arg0);
 
 
+static inline void Clear_801225D4(u8 *p, u8 v) {
+    u8 *entry;
+    u8 *walk;
+    s32 i;
+    for (i = 0, walk = p; i < *(s8 *)(p + 0x45); walk += 4, i++) {
+        entry = *(u8 **)(walk + 0x30);
+        if (entry) {
+            entry[0] = v;
+            *(u8 **)(entry + 0x40) = entry;
+        }
+    }
+    p[0x46] = 0;
+    p[0x47] = 0;
+    p[0x48] = 0;
+}
+
 void fn_801225D4(u8 *obj, void *parent) {
     extern s32 lbl_80367110;
     extern u16 lbl_80367A58;
@@ -167,22 +183,7 @@ void fn_801225D4(u8 *obj, void *parent) {
 
     lbl_80367A58 &= ~0x200;
     if (lbl_80367110 & 3) {
-        s32 i;
-        u8 *p;
-        s32 zero;
-        i = 0;
-        p = obj;
-        zero = i;
-        for (; i < (s8)obj[0x45]; p += 4, i++) {
-            void *ptr = *(void **)(p + 0x30);
-            if (ptr) {
-                *(u8 *)ptr = zero;
-                *(void **)((u8 *)ptr + 0x40) = ptr;
-            }
-        }
-        obj[0x46] = 0;
-        obj[0x47] = 0;
-        obj[0x48] = 0;
+        Clear_801225D4(obj, 0);
     } else {
         rem = (s8)obj[0x47] + 1 - (s8)obj[0x46];
         if (rem) {

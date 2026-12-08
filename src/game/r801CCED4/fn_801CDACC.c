@@ -1,5 +1,6 @@
-/* wip draft (hand, from asm): fn_801CDACC, store one character (a Shift-JIS pair or a single byte) in slot x70 of the list at 0x3c and return the slot. The m2c draft stored the bytes as words. Byte-exact: the parameter is a char pointer and the test reads it as u8, so the copy reloads s[0]. */
 #include "m2c_prelude.h"
+
+/* wip draft (hand, from asm): fn_801CDACC, store one character (a Shift-JIS pair or a single byte) in slot x70 of the list at 0x3c and return the slot. The m2c draft stored the bytes as words. Byte-exact: the parameter is a char pointer and the test reads it as u8, so the copy reloads s[0]. */
 
 typedef struct Obj_801CDACC { u8 pad[0x3c]; char ch[13][4]; s16 x70; } Obj_801CDACC;
 

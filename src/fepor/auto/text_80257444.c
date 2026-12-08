@@ -705,10 +705,8 @@ void fn_80257444(u16 *arg0)
   extern s32 lbl_803689A8;
   extern u8 lbl_8034C110[];
   void fn_80256FF0(s32);
-  u16 key;
   u8 *voice;
   u32 index;
-  u32 j;
   for (index = 0; index < lbl_8034C110[0x210]; index++)
   {
     voice = ((u8 *) lbl_803689A8) + (index * 0x458);
@@ -722,21 +720,17 @@ void fn_80257444(u16 *arg0)
   {
     if (((*arg0) & 0x8000) != 0)
     {
-      j = (*arg0) & 0x3FFF;
-      while (((u16) j) <= arg0[1])
+      u16 key;
+      for (key = (*arg0) & 0x3FFF; key <= arg0[1]; key++)
       {
-        key = (u16) j;
         for (index = 0; index < lbl_8034C110[0x210]; index++)
         {
-          ;
-          j = key;
-          if (((*((u32 *) ((((u8 *) lbl_803689A8) + (index * 0x458)) + 0x34))) != 0) && ((*((u16 *) ((((u8 *) lbl_803689A8) + (index * 0x458)) + 0x12c))) == j))
+          voice = ((u8 *) lbl_803689A8) + (index * 0x458);
+          if (((*((u32 *) (voice + 0x34))) != 0) && (key == (*((u16 *) (voice + 0x12c)))))
           {
             fn_80256FF0(index);
           }
         }
-
-        j++;
       }
 
       arg0 = (u16 *) (((u8 *) arg0) + 4);
