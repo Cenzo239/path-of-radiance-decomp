@@ -239,9 +239,8 @@ void fn_80058A0C(void *arg0, s32 arg1, s32 arg2, s32 arg3)
 
     color = lbl_803690D0;
     cp = (u8 *)&color;
-    t = cp[0];
-    self[0x38] = t;
-    t = cp[0];
+    self[0x38] = cp[0];
+    t = *(volatile u8 *)cp;
     b1 = cp[1];
     b2 = cp[2];
     self[0x39] = b1;

@@ -1,5 +1,6 @@
-/* wip draft (hand, from asm): fn_8014CB14 (the m2c draft passed wrong arguments to fn_80023068). */
 #include "m2c_prelude.h"
+
+/* wip draft (hand, from asm): fn_8014CB14 (the m2c draft passed wrong arguments to fn_80023068). */
 
 f32 fn_80023068(void *map, f32 x, f32 y);
 extern u8 lbl_802CA518[];
