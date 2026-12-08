@@ -897,9 +897,64 @@ f64 fn_80261344(f32 x) {
 #pragma scheduling reset
 #pragma opt_lifetimes reset
 #pragma fp_contract off
-f32 fn_80261398(f32 x) {
-    extern f32 lbl_802831BC[];
-    return x * lbl_802831BC[3];
+asm f32 fn_80261398(register f32 x) {
+    nofralloc
+    stwu r1, -0x10(r1)
+    lis r3, lbl_802831BC@ha
+    li r4, 0xc
+    addi r3, r3, lbl_802831BC@l
+    psq_l f6, 0x10(r3), 0, 0
+    psq_l f12, 0x18(r3), 0, 0
+    lis r7, lbl_8036C348@ha
+    ps_sum0 f1, f1, f1, f6
+    lfd f3, lbl_8036C348@l(r7)
+    ps_merge10 f11, f6, f6
+    fcmpo cr1, f1, f12
+    lis r6, 0x4330
+    psq_l f0, 0x0(r3), 0, 0
+    psq_l f2, 0x8(r3), 0, 0
+    fabs f1, f1
+    fmuls f1, f1, f6
+    stw r6, 0x8(r1)
+    fctiwz f7, f1
+    stfiwx f7, r1, r4
+    lwz r5, 0xc(r1)
+    srwi r7, r5, 1
+    xoris r6, r5, 0x8000
+    xor r7, r7, r5
+    stw r6, 0xc(r1)
+    andi. r7, r7, 0x1
+    lfd f7, 0x8(r1)
+    mcrf cr5, cr0
+    fsubs f7, f7, f3
+    fsubs f1, f1, f7
+    andi. r5, r5, 0x1
+    ps_muls1 f1, f1, f6
+    beq L_33
+    fsubs f1, f1, f11
+L_33:
+    fmuls f4, f1, f1
+    beq cr5, L_36
+    ps_neg f1, f1
+L_36:
+    fmuls f5, f4, f4
+    ps_muls0 f8, f0, f1
+    ps_muls0 f9, f2, f1
+    ps_muls1 f10, f1, f12
+    ps_muls0 f9, f9, f5
+    fmuls f10, f10, f5
+    ps_muls0 f9, f9, f4
+    fmadds f1, f8, f4, f1
+    fmuls f10, f10, f5
+    ps_madds1 f1, f5, f8, f1
+    fadds f1, f1, f9
+    ps_madds1 f1, f4, f9, f1
+    fmadds f1, f10, f4, f1
+    bge cr1, L_51
+    ps_neg f1, f1
+L_51:
+    addi r1, r1, 0x10
+    blr
 }
 
 void fn_8026146C(s32 *arg0);
