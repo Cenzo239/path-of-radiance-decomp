@@ -544,6 +544,7 @@ Matching game/r801101D0/fn_801166C4.cpp
 Matching game/r801101D0/fn_8011AC78.c
 Matching game/r801101D0/fn_8011D6F4.c
 Matching game/r8005F84C/fn_80060520.c
+Matching game/r8005F84C/fn_8006D54C.c
 Matching game/r8005F84C/fn_8006D828.c
 Matching game/r800AE5A8/fn_800B7C4C.cpp
 NonMatching game/r800AE5A8/fn_800B864C.c
