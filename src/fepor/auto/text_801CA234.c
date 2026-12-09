@@ -1083,34 +1083,29 @@ void fn_801CA1B8(s32 arg0);
 void fn_801CA1DC(void *arg0, s32 arg1);
 
 
-void fn_801CA234(void *arg0, s32 arg1, u32 arg2, u32 arg3)
+#pragma cplusplus on
+extern "C" void fn_800D7254(void*, u32, s32, s32);
+extern "C" s32 fn_800DC3B0(void *);
+extern "C" void fn_800DC408(void *, s32, void *);
+extern "C" void fn_800C96F8(void *, const char *, u32);
+extern "C" void fn_800C9A60(void *, s32);
+extern "C" s32 sprintf(char *, const char *, ...);
+extern "C" u32 strlen(const char *);
+extern "C" char lbl_8027D8B0[];
+extern "C" void fn_801CA234(void *arg0, s32 arg1, u32 arg2, u32 arg3)
 {
-    void fn_800D7254(void*, u32, s32, s32);
-    s32 fn_800DC3B0(void *);
-    void fn_800DC408(void *, s32, void *);
-    void fn_800C96F8(void *, const char *, u32);
-    void fn_800C9A60(void *, s32);
-    s32 sprintf(char *, const char *, ...);
-    u32 strlen(const char *);
-
-    extern char lbl_8027D8B0[];
-
     struct String {
         u32 size;
         u32 cap;
         char *data;
     };
-    struct Idx { s32 v; } index;
+    s32 index;
 
-    char buf_dec[0x30];
+    char buf_dec[0x24];
     char buf_inc[0x24];
     struct String str_dec;
     struct String str_inc;
     s32 value;
-    void *self;
-
-    index.v = 0;
-    self = arg0;
 
     if (*(u8 *)((u8 *)arg0 + 0x420) != 0 || (arg2 & 0x1000) != 0) {
         fn_800D7254(arg0, arg1, arg2, arg3);
@@ -1118,9 +1113,8 @@ void fn_801CA234(void *arg0, s32 arg1, u32 arg2, u32 arg3)
 
     if (*(s32 *)arg0 == 0) {
         if (*(s32 *)((u8 *)arg0 + 4) == 3) {
-            self = arg0;
-            index.v = fn_800DC3B0(*(void **)((u8 *)arg0 + 0x438));
-            value = (*(s32 **)((u8 *)arg0 + 0x42C))[index.v];
+            index = fn_800DC3B0(*(void **)((u8 *)arg0 + 0x438));
+            value = (*(s32 **)((u8 *)arg0 + 0x42C))[index];
 
             if (arg3 & 1) {
                 value--;
@@ -1133,11 +1127,11 @@ void fn_801CA234(void *arg0, s32 arg1, u32 arg2, u32 arg3)
                 str_dec.data = 0;
                 str_dec.cap = 0;
 
-                (*(s32 **)((u8 *)arg0 + 0x42C))[index.v] = value;
+                (*(s32 **)((u8 *)arg0 + 0x42C))[index] = value;
 
-                sprintf(buf_dec, lbl_8027D8B0 + 0x16, index.v, value);
+                sprintf(buf_dec, lbl_8027D8B0 + 0x16, index, value);
                 fn_800C96F8(&str_dec, buf_dec, strlen(buf_dec));
-                fn_800DC408(*(void **)((u8 *)arg0 + 0x438), index.v, &str_dec);
+                fn_800DC408(*(void **)((u8 *)arg0 + 0x438), index, &str_dec);
                 fn_800C9A60(&str_dec, -1);
             } else if (arg3 & 2) {
                 value++;
@@ -1150,16 +1144,17 @@ void fn_801CA234(void *arg0, s32 arg1, u32 arg2, u32 arg3)
                 str_inc.data = 0;
                 str_inc.cap = 0;
 
-                (*(s32 **)((u8 *)arg0 + 0x42C))[index.v] = value;
+                (*(s32 **)((u8 *)arg0 + 0x42C))[index] = value;
 
-                sprintf(buf_inc, lbl_8027D8B0 + 0x16, index.v, value);
+                sprintf(buf_inc, lbl_8027D8B0 + 0x16, index, value);
                 fn_800C96F8(&str_inc, buf_inc, strlen(buf_inc));
-                fn_800DC408(*(void **)((u8 *)arg0 + 0x438), index.v, &str_inc);
+                fn_800DC408(*(void **)((u8 *)arg0 + 0x438), index, &str_inc);
                 fn_800C9A60(&str_inc, -1);
             }
         }
     }
 }
+#pragma cplusplus reset
 
 #pragma cplusplus off
 /* Construct the ztool CameraWin window and wire its child controls. */

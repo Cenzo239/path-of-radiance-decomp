@@ -283,14 +283,14 @@ extern f32 lbl_80368EB4;
 extern f64 lbl_80368EB8;
 
 typedef struct {
-    u8 unk0;
-    u8 unk1;
-    u8 unk2;
-    u8 unk3;
-    u8 unk4;
+    s8 unk0;
+    s8 unk1;
+    s8 unk2;
+    s8 unk3;
+    s8 unk4;
 } UnkRet800378CC;
 
-M2C_UNK fn_80165E90(s32 *, s32);
+void fn_80165E90(void *, void *, f32);
 
 #pragma use_lmw_stmw on
 
@@ -511,109 +511,58 @@ s8 fn_8003AEB0(void *arg0);
 
 
 s8 fn_8003AF28(void *arg0);
-#pragma push
-#pragma optimization_level 4
-#pragma opt_strength_reduction off
-#pragma opt_common_subs off
-s8 fn_8003AFA0(void *arg0) {
-    void *fn_8000D354(void *);
-    u64 *fn_8001CB64(void *);
-    void fn_80165E90(void *, void *, f32);
-    s32 fn_801660A8(void *);
-    f32 fn_801660C4(s32, s32, u16, u8);
-    extern u8 lbl_80330708[];
-    UnkRet800378CC sp10;
+#pragma cplusplus on
+extern "C" void *fn_8000D354(void *);
+extern "C" u64 *fn_8001CB64(void *);
+extern "C" void fn_80165E90(void *, void *, f32);
+extern "C" s32 fn_801660A8(void *);
+extern "C" f32 fn_801660C4(s32, s32, u16, u8);
+extern "C" u8 lbl_80330708[];
+static inline s8 Base_8003AFA0(Obj *o) {
+    s32 cls = (s32)o->x18c;
+    s8 v = (*(u8 *)((u8 *)o->x188 + 0x1F) + *(u8 *)(cls + 0x46)) + ((u8 *)o)[0x1AD];
+    cls = *(s8 *)(cls + 0x4E);
+    if (v > (s8)cls) v = (s8)cls;
+    if (v < 0) v = 0;
+    return v;
+}
+static inline s8 Bonus_8003AFA0(Obj *o) {
     UnkRet800378CC sp8;
-    void *b;
-    s8 var_r31;
-    int var_r30;
-    u32 temp;
-    void *obj;
-    void *other;
-    void *p;
-    s32 diff;
-    s32 id;
-    void *t;
-    s8 result;
-    void *a;
-    s32 sum;
-    s32 lim;
-
-    a = (void *)*(u32 *)((u8 *)arg0 + 0x18C);
-    var_r31 = (*(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x188) + 0x1F) + *(u8 *)((u8 *)a + 0x46)) + *(u8 *)((u8 *)arg0 + 0x1AD);
-    lim = *(s8 *)((u8 *)a + 0x4E);
-    if (var_r31 > (s8)lim) var_r31 = (s8)lim;
-    if (var_r31 < 0) var_r31 = 0;
-
-    var_r30 = 0;
-    if ((((*(u8 *)((u8 *)arg0 + 0x1D1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1CC) != 0)) {
-        temp = var_r30;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1D9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1D4) != 0)) {
-        temp = 1;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1E1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1DC) != 0)) {
-        temp = 2;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1E9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1E4) != 0)) {
-        temp = 3;
-    } else {
-        temp = -1;
+    UnkRet800378CC sp10;
+    s8 bonus = 0;
+    Slot *s = GetA(o);
+    if (s) {
+        bonus += s->p->f[0x21];
     }
-    if ((s8)temp < 0) {
-        temp = 0;
-    } else {
-        temp = (s8)temp * 8;
-        temp = temp + 0x1CC;
-        temp = temp + (s32)arg0;
-    }
-    if (temp != 0) {
-        var_r30 = *(s8 *)((u8 *)*(void **)temp + 0x21);
-    }
-
-    if ((((*(u8 *)((u8 *)arg0 + 0x1F1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1EC) != 0)) {
-        temp = 0;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1F9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1F4) != 0)) {
-        temp = 1;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x201) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1FC) != 0)) {
-        temp = 2;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x209) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x204) != 0)) {
-        temp = 3;
-    } else {
-        temp = -1;
-    }
-    if ((s8)temp < 0) {
-        temp = 0;
-    } else {
-        temp = (s8)temp * 8;
-        temp = temp + 0x1EC;
-        temp = temp + (s32)arg0;
-    }
-    if (temp != 0) {
-        obj = *(void **)temp;
-        var_r30 += *(u8 *)((u8 *)obj + 0x21);
-        if ((*fn_8001CB64((void *)temp) & 0x200000000ULL) != 0) {
-            p = *(void **)((u8 *)*(void **)((u8 *)arg0 + 0x18C) + 0xC);
-            if (p != NULL) {
-                other = fn_8000D354(p);
-            } else {
-                other = NULL;
-            }
-            diff = (s8)*(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x18C) + 0x46) - (s8)*(u8 *)((u8 *)other + 0x46);
-            var_r30 = (s8)(var_r30 - diff / 2);
+    s = GetB(o);
+    if (s) {
+        bonus += s->p->f[0x21];
+        if ((*fn_8001CB64(s) & 0x200000000ULL) != 0) {
+            void *p = *(void **)(o->x18c + 0xC);
+            void *other = p ? fn_8000D354(p) : 0;
+            s32 diff = (s8)o->x18c[0x46] - *(s8 *)((u8 *)other + 0x46);
+            bonus -= diff / 2;
         }
     }
-
-    id = fn_801660A8(lbl_80330708 + 0x3C0);
-    t = *(void **)((u8 *)arg0 + 0x188);
-    fn_80165E90(&sp8, (u8 *)arg0 + 0x1BC,
-                fn_801660C4(id, *(u16 *)((u8 *)t + 0x58), *(u16 *)((u8 *)arg0 + 0x228), *(u8 *)((u8 *)t + 0x55)));
-    sp10 = sp8;
-    var_r30 += sp10.unk0;
-    result = (s8)(var_r31 + var_r30);
+    {
+        s32 id = fn_801660A8(lbl_80330708 + 0x3C0);
+        u8 *t = (u8 *)o->x188;
+        f32 angle = fn_801660C4(id, *(u16 *)(t + 0x58), *(u16 *)((u8 *)o + 0x228), *(u8 *)(t + 0x55));
+        fn_80165E90(&sp8, o->x1bc, angle);
+        sp10 = sp8;
+        bonus += sp10.unk0;
+    }
+    return bonus;
+}
+extern "C" s8 fn_8003AFA0(Obj *o) {
+    s8 var_r31 = Base_8003AFA0(o);
+    s8 result = var_r31 + Bonus_8003AFA0(o);
     if (result < 0) {
         result = 0;
     }
     return result;
 }
-#pragma pop
+#pragma cplusplus reset
 s8 fn_8003B258(void *arg0);
 
 
