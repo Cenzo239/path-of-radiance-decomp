@@ -27,15 +27,6 @@ void __ptmf_cast(void)
 
 /**
  * @note Address: N/A
- * @note Size: 0x28
- */
-void __ptmf_scall4(void)
-{
-	// UNUSED FUNCTION
-}
-
-/**
- * @note Address: N/A
  * @note Size: 0x34
  */
 void __ptmf_call4(void)
@@ -98,6 +89,30 @@ ASM void __ptmf_scall(...)
 		cmpwi   r11, 0
 		blt-    cr0, loc_0x20
 		lwzx    r12, r3, r12
+		lwzx    r12, r12, r11
+	loc_0x20:
+		mtctr   r12
+		bctr
+#endif // clang-format on
+}
+
+/**
+ * @note Address: 0x8022C540
+ * @note Size: 0x28
+ * Like __ptmf_scall, for a member function that returns a struct:
+ * r3 holds the hidden return slot, so `this` is in r4.
+ */
+ASM void __ptmf_scall4(...)
+{
+#ifdef __MWERKS__ // clang-format off
+	nofralloc
+		lwz     r0, PTMF.this_delta(r12)
+		lwz     r11, PTMF.v_offset(r12)
+		lwz     r12, PTMF.f_data(r12)
+		add     r4, r4, r0
+		cmpwi   r11, 0
+		blt-    cr0, loc_0x20
+		lwzx    r12, r4, r12
 		lwzx    r12, r12, r11
 	loc_0x20:
 		mtctr   r12
