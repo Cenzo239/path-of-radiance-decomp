@@ -326,16 +326,10 @@ struct BgmSlot {
     u8 pad2[0x1F];
     u16 unk2C;
     u16 unk2E;
-};
-static inline u8 BgmSlot_IsPlaying(BgmSlot *obj) {
-    u8 ok = 0;
-    if (obj->flag & 1) {
-        if (obj->v0()) {
-            ok = 1;
-        }
+    bool IsPlaying() {
+        return (flag & 1) && v0();
     }
-    return ok;
-}
+};
 extern "C" void fn_8002DA30(void)
 {
     void *fn_8014D8FC(void *);
@@ -363,6 +357,7 @@ extern "C" void fn_8002DA30(void)
     typedef BgmSlot Obj;
     extern Obj lbl_8032FF08;
 
+    Obj *slotObj;
     void *str;
     Obj *obj;
     void *ctx;
@@ -403,15 +398,15 @@ extern "C" void fn_8002DA30(void)
     }
 
     if (fn_800BDD08((u8 *)lbl_80330708 + 0xB4, lbl_80269210 + 0x26D) == 0) {
-        obj = &lbl_8032FF08;
-        if (BgmSlot_IsPlaying(obj) == 0) {
+        slotObj = &lbl_8032FF08;
+        if (!slotObj->IsPlaying()) {
             lbl_80367250 = 0;
             fn_8014832C(0, str, 0x64, 1);
             return;
         }
-        if (strcmp(*(s32 *)obj->unk0, str) != 0
-            && obj->unk2C > obj->unk2E) {
-            fn_80148980(obj, 0x3E8);
+        if (strcmp(*(s32 *)slotObj->unk0, str) != 0
+            && slotObj->unk2C > slotObj->unk2E) {
+            fn_80148980(slotObj, 0x3E8);
             return;
         }
     }

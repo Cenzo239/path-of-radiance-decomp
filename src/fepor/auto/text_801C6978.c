@@ -873,7 +873,7 @@ void fn_801C6978(u32 arg0) {
     extern f32 lbl_8036B424;
     extern f32 lbl_8036B434;
     void *fn_8000C0C0(void *);
-    f32 fn_8005A028(s32, f32, f32, f32, f32);
+    f64 fn_8005A028(s32, f32, f32, f32, f32);
     f32 fn_80059F64(f32, f32, f32, f32);
     void fn_8005FA14(void *, s32);
     void PSMTXTrans(void *, f32, f32, f32);
@@ -883,7 +883,7 @@ void fn_801C6978(u32 arg0) {
     f32 sp10;
     f32 spC;
     f32 sp8;
-    register f32 t;
+    f32 t;
     void *p;
     u8 *base;
     u8 *entry;

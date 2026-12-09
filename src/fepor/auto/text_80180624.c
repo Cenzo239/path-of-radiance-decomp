@@ -1950,6 +1950,14 @@ extern "C" void fn_80180624(void *arg0) {
 }
 
 #pragma global_optimizer off
+extern "C" void *fn_8013FF94(void*, s16, u8);
+static inline void fn_80180928_set_help(void *arg0, void *msg) {
+    void *obj = fn_8013FF94(arg0, -0x1000, 0);
+    if (obj != 0) {
+        fn_801658DC((s32)obj, (s32)msg);
+    }
+}
+
 extern "C" void fn_80180928(void *arg0) {
     void * fn_8013FF94(void*, s16, u8);
     void *fn_8013AC54(void *);
@@ -2015,15 +2023,13 @@ extern "C" void fn_80180928(void *arg0) {
     *(s16 *)((u8 *)obj82 + 0x4E) = 0;
     *(s16 *)((u8 *)obj82 + 0x50) = -1;
     *(s16 *)((u8 *)obj82 + 0x52) = -1;
-    obj82 = fn_8013FF94(arg0, 0x80, 0);
-    fn_801658DC(obj82, lbl_802789F0 + 0xDD);
-    *(s32 *)((u8 *)obj82 + 0x48) = 1;
-    fn_8013FF00(arg0, obj81);
-    unit = fn_8000E0E4(lbl_802789F0 + 0xF3);
-    obj82 = fn_8013FF94(arg0, -0x1000, 0);
-    if (obj82 != 0) {
-        fn_801658DC(obj82, unit);
+    {
+        void *obj80 = fn_8013FF94(arg0, 0x80, 0);
+        fn_801658DC(obj80, lbl_802789F0 + 0xDD);
+        *(s32 *)((u8 *)obj80 + 0x48) = 1;
     }
+    fn_8013FF00(arg0, obj81);
+    fn_80180928_set_help(arg0, fn_8000E0E4(lbl_802789F0 + 0xF3));
 }
 #pragma global_optimizer on
 

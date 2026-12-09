@@ -1318,7 +1318,7 @@ void fn_801E7FC0(void *arg0) {
 #pragma opt_propagation off
 #pragma opt_loop_unroll off
 void fn_801E80B4(void *arg0) {
-    u8 fn_801E8B38(void *, void *, s8);
+    u8 fn_801E8B38(void *, void *, s32);
     s32 fn_80230BCC(s32);
     void fn_8000C188(void *);
     void fn_8000C070(void*, u32);
@@ -1360,11 +1360,10 @@ void fn_801E80B4(void *arg0) {
     s32 zero;
     s16 scroll;
 
-    pad = lbl_80367240;
-    t = *(u8 *)((u8 *)arg0 + 0x33);
+    old33 = *(s8 *)((u8 *)arg0 + 0x33);
     p33 = (u8 *)((u8 *)arg0 + 0x33);
+    pad = lbl_80367240;
     held = *(u32 *)((u8 *)pad + 0x10);
-    old33 = (s8)t;
     cur = *(u32 *)((u8 *)pad + 4);
     buttons = cur & (*(u32 *)((u8 *)pad + 8) ^ cur);
     max = *(s32 *)((u8 *)arg0 + 0x50);

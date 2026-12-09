@@ -33,12 +33,11 @@ static inline s8 Unit_39408BaseStat(void *self, s32 index) {
     return value;
 }
 static inline s8 Unit_GetCappedStatIn(u8 *self, s32 classOffset, s32 unitOffset, s32 bonusOffset) {
-    u8 *c=*(u8 **)(self+0x18C);
-    u8 *u=*(u8 **)(self+0x188);
-    s8 value=(s8)(u[unitOffset]+(c[classOffset]+self[bonusOffset]));
-    s8 limit=(s8)c[classOffset+8];
-    if(value>limit) value=limit;
-    if(value<0) value=0;
+    s32 cls = (s32)*(void **)(self + 0x18C);
+    s8 value = (*(u8 *)(*(u8 **)(self + 0x188) + unitOffset) + *(u8 *)(cls + classOffset)) + self[bonusOffset];
+    cls = *(s8 *)(cls + classOffset + 8);
+    if (value > (s8)cls) value = (s8)cls;
+    if (value < 0) value = 0;
     return value;
 }
 static inline s8 Unit_FindEquippedIndexIn(u8 *self, s32 offset) {
@@ -373,6 +372,19 @@ s8 fn_800388C8(void *arg0);
 #pragma push
 #pragma optimization_level 4
 #pragma opt_strength_reduction off
+static inline s8 Unit_Bonus1F_In(u8 *self) {
+    s8 bonus = 0;
+    struct UnitSlot *slot = Unit_WeaponSlot((struct UnitSlots *)self);
+    if (slot) {
+        bonus = slot->item[0x1F];
+    }
+    slot = Unit_AccSlot((struct UnitSlots *)self);
+    if (slot) {
+        bonus += slot->item[0x1F];
+    }
+    return bonus;
+}
+
 s8 fn_80038A48(void *arg0) {
     s32 fn_80105BC0(void*, u8);
     void *fn_8001CB64(void *);
@@ -381,7 +393,6 @@ s8 fn_80038A48(void *arg0) {
     s8 result;
     s8 hp;
     u8 current;
-    s8 bonus;
     s8 value;
     struct UnitSlot *slot;
     void *other;
@@ -390,16 +401,7 @@ s8 fn_80038A48(void *arg0) {
     result = 0;
     hp = Unit_GetCappedStatIn(self, 0x44, 0x1D, 0x1AB);
     current = self[0x1A8];
-    bonus = 0;
-    slot = Unit_WeaponSlot((struct UnitSlots *)self);
-    if (slot) {
-        bonus = slot->item[0x1F];
-    }
-    slot = Unit_AccSlot((struct UnitSlots *)self);
-    if (slot) {
-        bonus += slot->item[0x1F];
-    }
-    if ((s8)current <= (s8)(hp + bonus) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
+    if ((s8)current <= (s8)(hp + Unit_Bonus1F_In(self)) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
         result = Unit_GetCappedStatIn(self, 0x48, 0x21, 0x1AF) / 2;
     }
     if ((*(u32 *)(self + 0x1A0) & 2) != 0 && (u8)fn_80105BC0(self + 0x1BC, 0x16) == 0) {
@@ -435,7 +437,6 @@ s8 fn_80038F28(void *arg0) {
     s8 result;
     s8 hp;
     u8 current;
-    s8 bonus;
     s8 value;
     struct UnitSlot *slot;
     void *other;
@@ -444,16 +445,7 @@ s8 fn_80038F28(void *arg0) {
     result = 0;
     hp = Unit_GetCappedStatIn(self, 0x44, 0x1D, 0x1AB);
     current = self[0x1A8];
-    bonus = 0;
-    slot = Unit_WeaponSlot((struct UnitSlots *)self);
-    if (slot) {
-        bonus = slot->item[0x1F];
-    }
-    slot = Unit_AccSlot((struct UnitSlots *)self);
-    if (slot) {
-        bonus += slot->item[0x1F];
-    }
-    if ((s8)current <= (s8)(hp + bonus) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
+    if ((s8)current <= (s8)(hp + Unit_Bonus1F_In(self)) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
         result = Unit_GetCappedStatIn(self, 0x47, 0x20, 0x1AE) / 2;
     }
     if ((*(u32 *)(self + 0x1A0) & 2) != 0 && (u8)fn_80105BC0(self + 0x1BC, 0x16) == 0) {
@@ -493,7 +485,6 @@ s8 fn_80039408(void *arg0) {
     s8 result;
     s8 hp;
     u8 current;
-    s8 bonus;
     struct UnitSlot *slot;
     void *other;
     u8 *class;
@@ -503,16 +494,7 @@ s8 fn_80039408(void *arg0) {
     result = 0;
     hp = Unit_GetCappedStatIn(self, 0x44, 0x1D, 0x1AB);
     current = self[0x1A8];
-    bonus = 0;
-    slot = Unit_WeaponSlot((struct UnitSlots *)self);
-    if (slot) {
-        bonus = slot->item[0x1F];
-    }
-    slot = Unit_AccSlot((struct UnitSlots *)self);
-    if (slot) {
-        bonus += slot->item[0x1F];
-    }
-    if ((s8)current <= (s8)(hp + bonus) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
+    if ((s8)current <= (s8)(hp + Unit_Bonus1F_In(self)) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
         result = Unit_GetCappedStatIn(self, 0x45, 0x1E, 0x1AC) / 2;
     }
     slot = Unit_WeaponSlot((struct UnitSlots *)self);

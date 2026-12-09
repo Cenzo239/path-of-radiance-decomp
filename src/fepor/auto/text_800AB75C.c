@@ -973,22 +973,22 @@ void fn_800AC810(void *arg0)
 }
 #pragma pop
 #pragma optimization_level reset
-void fn_800ACBD8(void *arg0) {
+static inline void fn_800ACBD8_loop(void *arg0) {
 extern u8 lbl_80312ACC[];
-s32 j;
 s32 i;
-u8 *entry;
-u8 *row;
-((u8*)arg0)[0x42]=0;
-row=lbl_80312ACC;
-((u8*)arg0)[0x41]=0;
-for(i=0;i<2;++i,row+=0x80) {
-entry=row;
-for(j=0;j<8;entry+=0x10,++j) {
+s32 j;
+for(i=0;i<2;++i) {
+for(j=0;j<8;++j) {
+u8 *entry = &((u8 (*)[8][0x10])lbl_80312ACC)[i][j][0];
 if(j<4 && ((u8*)arg0)[0x44]!=0) entry[0xC]=0;
 else entry[0xC]=(*(u32*)(entry+4)!=0);
 }
 }
+}
+void fn_800ACBD8(void *arg0) {
+((u8*)arg0)[0x42]=0;
+((u8*)arg0)[0x41]=0;
+fn_800ACBD8_loop(arg0);
 }
 #pragma optimization_level reset
 void fn_800ACCF8(void *);

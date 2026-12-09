@@ -523,11 +523,16 @@ s8 fn_8003B258(void *arg0);
 void *fn_80037D54(void *);
 void *fn_80037C20(void *);
 #pragma cplusplus on
-extern "C" s8 fn_8003B2D0(Obj *o) {
-    s8 v = o->x188[0x1d] + o->x18c[0x44] + o->x1ab;
-    if (v > (s8)o->x18c[0x4c]) v = o->x18c[0x4c];
+static inline s8 Base_8003B2D0(Obj *o) {
+    s32 cls = (s32)o->x18c;
+    s8 v = (*(u8 *)((u8 *)o->x188 + 0x1D) + *(u8 *)(cls + 0x44)) + ((u8 *)o)[0x1AB];
+    cls = *(s8 *)(cls + 0x4C);
+    if (v > (s8)cls) v = (s8)cls;
     if (v < 0) v = 0;
-    return v + Bonus1F(o);
+    return v;
+}
+extern "C" s8 fn_8003B2D0(Obj *o) {
+    return Base_8003B2D0(o) + Bonus1F(o);
 }
 #pragma cplusplus reset
 
