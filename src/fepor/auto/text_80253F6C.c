@@ -861,13 +861,12 @@ void fn_80253F6C(void *arg0)
     extern s32 lbl_80368A28, lbl_80368A2C;
     extern u8 lbl_8034C110[];
 
-    register u8 *v = (u8 *)arg0;
-    register u32 done;
-    register u8 *sd;
-    register u32 *cmd;
-    register u32 insn;
-    register u32 i;
-    register u32 offset;
+    u8 *v = (u8 *)arg0;
+    u32 done;
+    u8 *sd;
+    u32 *cmd;
+    u32 i;
+    u32 insn;
     u32 *pc;
     u8 *p;
     u8 key;
@@ -943,8 +942,8 @@ void fn_80253F6C(void *arg0)
         *(u64 *)(v + 0x114) &= 8ULL;
         *(u32 *)(v + 0x114) |= 0x3000;
         memset(v + 0xAC, 0, 0x40);
-        *(u64 *)(v + 0xA0) = ((u64)(u32)lbl_80368A28 << 32) | (u32)lbl_80368A2C;
-        *(u64 *)(v + 0x90) = ((u64)(u32)lbl_80368A28 << 32) | (u32)lbl_80368A2C;
+        *(u64 *)(v + 0xA0) = *(u64 *)&lbl_80368A28;
+        *(u64 *)(v + 0x90) = *(u64 *)&lbl_80368A28;
         fn_80249D6C(v);
     }
 
@@ -1022,20 +1021,16 @@ void fn_80253F6C(void *arg0)
             u8 *voices;
             u32 voiceOffset;
 
-            note = v[0x131] + (u8)(insn >> 8);
-            i = 0;
-            high = insn & 0xFFFF0000;
-            insn = note << 8;
-            offset = i;
-            insn |= high;
-            for (; i < sd[0x210]; offset += 0x458, ++i) {
-                voices = (u8 *)lbl_803689A8;
-                voiceOffset = offset + 0xF4;
-                id = insn | i;
-                if (*(u32 *)(voices + voiceOffset) == id && id != 0xFFFFFFFF) {
-                    p = voices + (u8)id * 0x458;
-                    if (id == *(u32 *)(p + 0xF4)) {
-                        fn_80255100(p);
+            {
+                u32 base = ((v[0x131] + (u8)(insn >> 8)) << 8) | (insn & 0xFFFF0000);
+                for (i = 0; i < sd[0x210]; ++i) {
+                    voices = (u8 *)lbl_803689A8;
+                    id = base | i;
+                    if (id == *(u32 *)(voices + i * 0x458 + 0xF4) && id != 0xFFFFFFFF) {
+                        p = voices + (u8)id * 0x458;
+                        if (id == *(u32 *)(p + 0xF4)) {
+                            fn_80255100(p);
+                        }
                     }
                 }
             }
@@ -1059,7 +1054,7 @@ void fn_80253F6C(void *arg0)
             center = (u8)(insn >> 16);
             scale = (u8)(insn >> 8);
             pan = (insn >> 8) & 0xFF0000;
-            value = (((note - center) * 0x10000) * (s8)scale >> 7) + pan;
+            value = pan + ((((note - center) << 16) * (s8)scale) >> 7);
             *(s32 *)(v + 0x174) = *(s32 *)(v + 0x184) = value < 0 ? 0 : value > 0x7F0000 ? 0x7F0000 : value;
             break;
         }
@@ -1231,7 +1226,7 @@ void fn_80253F6C(void *arg0)
                 *(u8 **)(v + 0x50 + key * 4) = p;
                 *(u8 **)(v + 0x5C + key * 4) = p + (u16)cmd[1] * 8;
                 v[0x68] = 1;
-                if (key == 0 && (*(u64 *)(v + 0x114) & 0x10000000008ULL) == 0x10000000008ULL) {
+                if (key == 0 && 0x10000000008ULL == (*(u64 *)(v + 0x114) & 0x10000000008ULL)) {
                     *(u64 *)(v + 0x114) |= 0x40000000000ULL;
                 }
             }
@@ -1251,9 +1246,9 @@ void fn_80253F6C(void *arg0)
         case 0x2B:
             value = 0;
             if (v[0x440] != 0) {
-                key = v[0x441];
-                value = *(s32 *)(v + 0x444 + key * 4);
-                v[0x441] = (key + 1) & 3;
+                u32 idx = v[0x441];
+                value = *(s32 *)(v + 0x444 + (u8)idx * 4);
+                v[0x441] = (idx + 1) & 3;
                 --v[0x440];
             }
             key = (lbl_80368A20[0] >> 8) & 0x1F;
@@ -1276,23 +1271,17 @@ void fn_80253F6C(void *arg0)
                 *(u32 *)(v + 0x110) = value << 15;
             }
             {
-                u32 age = *(u32 *)(v + 0x110);
+                u32 age = *(u32 *)(v + 0x110) >> 15;
                 u32 voiceId = *(u32 *)(v + 0xF4);
-                u32 priority = v[0x10C];
-                age >>= 15;
-                age |= priority << 24;
-                fn_8026171C((u8)voiceId, age);
+                fn_8026171C((u8)voiceId, (age & 0x00FFFFFF) | ((u32)v[0x10C] << 24));
             }
             break;
         case 0x31:
             *(u32 *)(v + 0x110) = (u32)(u16)(insn >> 16) << 15;
             {
-                u32 age = *(u32 *)(v + 0x110);
+                u32 age = *(u32 *)(v + 0x110) >> 15;
                 u32 voiceId = *(u32 *)(v + 0xF4);
-                u32 priority = v[0x10C];
-                age >>= 15;
-                age |= priority << 24;
-                fn_8026171C((u8)voiceId, age);
+                fn_8026171C((u8)voiceId, (age & 0x00FFFFFF) | ((u32)v[0x10C] << 24));
             }
             break;
         case 0x32:
@@ -1307,7 +1296,7 @@ void fn_80253F6C(void *arg0)
             v[0x195] = (u8)(lbl_80368A20[0] >> 16);
             break;
         case 0x35:
-            *(u32 *)(v + 0x118) |= 0x10000;
+            *(u64 *)(v + 0x114) |= 0x10000ULL;
             break;
         case 0x36:
             fn_80256054(v, (u8)(insn >> 8));
@@ -1328,16 +1317,13 @@ void fn_80253F6C(void *arg0)
                 u32 velocity = *(u32 *)(v + 0x158);
                 u32 base = insn >> 16;
                 u32 amount = cmd[1];
-                u32 age = base + (((s32)(u16)amount * (u8)(velocity >> 16)) >> 7);
+                u32 age = base + (((u8)(velocity >> 16) * (s32)(u16)amount) >> 7);
                 *(u32 *)(v + 0x110) = age > 60000U ? 0x75300000U : age << 15;
             }
             {
-                u32 age = *(u32 *)(v + 0x110);
+                u32 age = *(u32 *)(v + 0x110) >> 15;
                 u32 voiceId = *(u32 *)(v + 0xF4);
-                u32 priority = v[0x10C];
-                age >>= 15;
-                age |= priority << 24;
-                fn_8026171C((u8)voiceId, age);
+                fn_8026171C((u8)voiceId, (age & 0x00FFFFFF) | ((u32)v[0x10C] << 24));
             }
             break;
         case 0x40:
