@@ -719,6 +719,13 @@ def generate_build_ninja(
         mwcc_extab_implicit.append(transform_dep)
         mwcc_sjis_extab_implicit.append(transform_dep)
 
+    # Optional per-object post-processing of the compiled object (Object option
+    # "post_compile": a command fragment starting with "&&", run after the compiler)
+    mwcc_cmd += " $post"
+    mwcc_sjis_cmd += " $post"
+    mwcc_extab_cmd += " $post"
+    mwcc_sjis_extab_cmd += " $post"
+
     n.comment("Link ELF file")
     n.rule(
         name="link",
@@ -1050,6 +1057,9 @@ def generate_build_ninja(
                 variables["extab_padding"] = "".join(
                     f"{i:02x}" for i in obj.options["extab_padding"]
                 )
+            if obj.options.get("post_compile"):
+                variables["post"] = obj.options["post_compile"]
+                build_implcit = [*build_implcit, *obj.options.get("post_compile_implicit", [])]
             n.comment(f"{obj.name}: {lib_name} (linked {obj.completed})")
             n.build(
                 outputs=obj.src_obj_path,

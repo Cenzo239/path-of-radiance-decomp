@@ -291,6 +291,7 @@ game/r80016F40/fn_80017318.c:
 
 game/r80016F40/fn_80017570.c:
 	.text       start:0x80017570 end:0x8001772C
+	.data       start:0x80284150 end:0x802841B0
 
 game/r80016F40/fn_8001772C.c:
 	.text       start:0x8001772C end:0x8001779C
@@ -592,6 +593,7 @@ fepor/auto/text_80028DBC.c:
 
 fepor/auto/text_80028F28.c:
 	.text       start:0x80028F28 end:0x800294E8
+	.data       start:0x80284C78 end:0x80284C98
 
 fepor/auto/text_800294E8.c:
 	.text       start:0x800294E8 end:0x80029858
@@ -985,6 +987,7 @@ fepor/auto/text_80047AF8.c:
 
 fepor/auto/text_80047B00.c:
 	.text       start:0x80047B00 end:0x80048478
+	.data       start:0x802857E0 end:0x80285804
 
 fepor/auto/text_80048478.c:
 	.text       start:0x80048478 end:0x80048518
@@ -1769,6 +1772,7 @@ game/r8005F84C/fn_8006F014.c:
 
 fepor/auto/Ui_MenuWork.c:
 	.text       start:0x8006F10C end:0x8006F170
+	.bss        start:0x80311CA8 end:0x80311D50
 
 fepor/auto/text_8006F170.c:
 	.text       start:0x8006F170 end:0x8006F2B8
@@ -2235,6 +2239,7 @@ fepor/auto/text_800893E0.c:
 
 fepor/auto/text_80089490.c:
 	.text       start:0x80089490 end:0x800894F8
+	.data       start:0x80289950 end:0x80289A14
 
 fepor/auto/text_800894F8.c:
 	.text       start:0x800894F8 end:0x800895B8
@@ -3543,6 +3548,7 @@ game/r800AE5A8/fn_800BD610.c:
 
 game/r800AE5A8/fn_800BD638.c:
 	.text       start:0x800BD638 end:0x800BD704
+	.data       start:0x8028D370 end:0x8028D40C
 
 game/r800AE5A8/fn_800BDA9C.c:
 	.text       start:0x800BDA9C end:0x800BDAF8
@@ -5350,6 +5356,7 @@ game/r801101D0/fn_8011DED8.c:
 
 fepor/auto/text_8011F184.c:
 	.text       start:0x8011F184 end:0x8011FB58
+	.data       start:0x8028FFF0 end:0x802900BC
 
 game/r801101D0/fn_8011FFE0.cpp:
 	.text       start:0x8011FFE0 end:0x80120304
@@ -5486,6 +5493,7 @@ fepor/auto/text_80125388.c:
 
 fepor/auto/text_80125624.c:
 	.text       start:0x80125624 end:0x80125818
+	.rodata     start:0x80274F50 end:0x80274F68
 
 fepor/auto/text_80125818.c:
 	.text       start:0x80125818 end:0x801258E4
@@ -6437,6 +6445,7 @@ fepor/auto/text_80145308.c:
 
 game/r80143784/fn_801453F0.cpp:
 	.text       start:0x801453F0 end:0x8014589C
+	.data       start:0x80292558 end:0x802925F8
 
 game/r80143784/fn_8014589C.cpp:
 	.text       start:0x8014589C end:0x80145E9C
@@ -9349,6 +9358,7 @@ game/r801FC634/fn_802001F8.c:
 
 game/r801FC634/fn_80200270.c:
 	.text       start:0x80200270 end:0x802002F0
+	.bss        start:0x803392E8 end:0x80339348
 
 fepor/auto/text_802002F0.c:
 	.text       start:0x802002F0 end:0x802003FC
