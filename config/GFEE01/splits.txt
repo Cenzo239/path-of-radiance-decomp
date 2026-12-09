@@ -9907,7 +9907,7 @@ Runtime/NMWException.cp:
 	.text       start:0x8022C1E8 end:0x8022C518
 
 Runtime/ptmf.c:
-	.text       start:0x8022C518 end:0x8022C540
+	.text       start:0x8022C518 end:0x8022C568
 
 Runtime/runtime.c:
 	.text       start:0x8022C568 end:0x8022CCF8
