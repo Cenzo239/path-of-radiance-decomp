@@ -209,15 +209,7 @@ void fn_80056B0C(void *arg0) {
         fn_8000A248();
         temp_r30 = fn_80010B78(*(u8 **)((u8 *)arg0 + 0x14), -1, lbl_8036912C);
         temp_r3_2 = fn_80010770(*(u8 **)((u8 *)arg0 + 0x14), -1, lbl_8036912C);
-        temp_r5 = 0x260 - temp_r30;
-        temp_r4 = (u32)temp_r5 >> 0x1FU;
-        temp_r3_2 = *(s16 *)((u8 *)arg0 + 4) - temp_r3_2;
-        temp_r4 = temp_r4 + temp_r5;
-        temp_r4 = temp_r4 >> 1;
-        temp_r0 = (u32)temp_r3_2 >> 0x1FU;
-        temp_r0 = temp_r0 + temp_r3_2;
-        temp_r0 = (u8)(temp_r0 >> 1);
-        fn_8001003C((s16)temp_r4, (s16)((s32)((((u32)temp_r3_2) >> 0x1FU) + temp_r3_2) >> 1), 1, 1, 0, lbl_8036912C, lbl_80369108, (const char *)(*(u8 **)((u8 *)arg0 + 0x14)));
+        fn_8001003C((s16)((0x260 - temp_r30) / 2), (s16)((*(s16 *)((u8 *)arg0 + 4) - temp_r3_2) / 2), 1, 1, 0, lbl_8036912C, lbl_80369108, (const char *)(*(u8 **)((u8 *)arg0 + 0x14)));
     }
     fn_80009B28();
 }

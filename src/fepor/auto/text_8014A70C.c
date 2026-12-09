@@ -98,10 +98,7 @@ loop:
         goto skip_store;
     }
 store_node:
-    idx = lbl_80367B04;
-    { s32 value=*(s32 *)node;
-    lbl_80367B04 = idx + 1;
-    *(idx + (s32 *)lbl_80367B00) = value; }
+    ((s32 *)lbl_80367B00)[lbl_80367B04++] = *(s32 *)node;
 skip_store:
     if (node[4] == 0) {
         node = NULL;

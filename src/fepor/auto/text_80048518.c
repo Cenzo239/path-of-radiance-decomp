@@ -589,7 +589,7 @@ void fn_80048518(void *arg0) {
     f32 trans[3][4];
     f32 scale[3][4];
     u8 tex[0x20];
-    u32 pt[3];
+    struct { f32 x, y, z; } pt;
     u32 color_tmp;
     u32 color;
     u8 alpha;
@@ -670,14 +670,14 @@ void fn_80048518(void *arg0) {
     PSMTXConcat(rz, out, out);
     PSMTXConcat(trans, out, out);
 draw:
-    pt[0] = lbl_8026A600[0];
-    pt[1] = lbl_8026A600[1];
-    pt[2] = lbl_8026A600[2];
-    PSMTXMultVec(out, pt, pt);
-    fx = *(f32 *)&pt[0];
-    fy = *(f32 *)&pt[1];
+    *(u32 *)&pt.x = lbl_8026A600[0];
+    *(u32 *)&pt.y = lbl_8026A600[1];
+    *(u32 *)&pt.z = lbl_8026A600[2];
+    PSMTXMultVec(out, &pt, &pt);
     alpha = self[0x1F];
-    fn_80051328(0, view, fx, fy, lbl_80368F00, lbl_80368F00, lbl_80368EE4);
+    fx = pt.x;
+    fy = pt.y;
+    fn_80051328(0, view, fx, fy, 0.5f, 0.5f, 0.0f);
     GXLoadTexMtxImm(view, 0x1E, 0);
     GXSetTexCoordGen2(0, 0, 0, 0x1E, 0, 0x7D);
     color_tmp = lbl_80368EDC;

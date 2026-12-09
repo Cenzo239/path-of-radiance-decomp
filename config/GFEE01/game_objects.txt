@@ -807,3 +807,12 @@ NonMatching game/r80143784/fn_80148A28.cpp
 NonMatching game/r80143784/fn_80148D54.cpp
 NonMatching game/r80016F40/fn_80018B24.cpp
 NonMatching game/r8013CDCC/fn_8013D2E0.cpp
+NonMatching game/r8013CDCC/fn_8013F54C.c
+NonMatching game/r800AE5A8/fn_800B1720.c
+NonMatching game/r801CCED4/fn_801DC588.c
+Matching game/r801101D0/fn_80120354.c
+Matching game/r8005F84C/fn_8006C2A4.c
+Matching game/r8005F84C/fn_8006EDE8.c
+NonMatching game/r801101D0/fn_801208BC.c
+NonMatching game/r801CCED4/fn_801DB5B4.c
+Matching game/r80143784/fn_801446C4.c

@@ -548,15 +548,17 @@ void fn_80047B00(void *arg0, s32 arg1, s32 arg2) {
     void PSMTX44Concat(void *, void *, void *);
     void PSMTX44MultVec(void *, void *, void *);
     extern u8 lbl_8026A660[];
-    struct Work { f32 quat[4]; f32 corners[8][3]; } wk;
-    u8 bufF8[0x30], bufC8[0x30], buf98[0x30], buf68[0x30], buf38[0x30], buf8[0x30];
-    f32 *c1 = &wk.corners[1][0]; f32 *c2 = &wk.corners[2][0];
-    f32 *c3 = &wk.corners[3][0]; f32 *c4 = &wk.corners[4][0];
-    f32 *c5 = &wk.corners[5][0]; f32 *c6 = &wk.corners[6][0];
-    f32 *c7 = &wk.corners[7][0];
+    f32 corners[8][3];
+    f32 bufF8[4][4];
+    u8 bufC8[0x30], buf98[0x30], buf68[0x30], buf38[0x30], buf8[0x30];
+    u8 *e;
+    f32 *c1 = &corners[1][0]; f32 *c2 = &corners[2][0];
+    f32 *c3 = &corners[3][0]; f32 *c4 = &corners[4][0];
+    f32 *c5 = &corners[5][0]; f32 *c6 = &corners[6][0];
+    f32 *c7 = &corners[7][0];
     u8 *sub;
     u8 *entry = M2C_FIELD(arg0, u8 **, 0x14) + arg1 * 0xB4;
-    s32 i; u8 *e; u32 mask = 0x10040;
+    s32 i; u32 mask = 0x10040;
     f32 x, y, minX, minY, maxX, maxY, *p, f2c; s32 j; u8 hit;
 
     for (i = arg1; i < arg2; i++, entry += 0xB4) {
@@ -611,16 +613,16 @@ common:
         PSMTXConcat(bufC8, bufF8, bufF8);
         PSMTXConcat(buf38, bufF8, bufF8);
 tail:
-        wk.quat[0] = (0.0f); wk.quat[1] = (0.0f);
-        wk.quat[2] = (0.0f); wk.quat[3] = (1.0f);
+        bufF8[3][0] = (0.0f); bufF8[3][1] = (0.0f);
+        bufF8[3][2] = (0.0f); bufF8[3][3] = (1.0f);
         PSMTX44Concat(fn_80067FD0(), bufF8, bufF8);
 checks:
-        wk.corners[0][0] = M2C_FIELD(sub, f32 *, 0xA4);
-        wk.corners[0][1] = M2C_FIELD(sub, f32 *, 0xA8);
-        wk.corners[0][2] = M2C_FIELD(sub, f32 *, 0xAC);
-        PSMTX44MultVec(bufF8, &wk.corners[0][0], &wk.corners[0][0]);
-        if (wk.corners[0][0]*wk.corners[0][0] < (0.95f) && wk.corners[0][1]*wk.corners[0][1] < (0.98f) &&
-            wk.corners[0][2] > (-1.0f) && wk.corners[0][2] < (0.0f)) hit = 0; else hit = 1;
+        corners[0][0] = M2C_FIELD(sub, f32 *, 0xA4);
+        corners[0][1] = M2C_FIELD(sub, f32 *, 0xA8);
+        corners[0][2] = M2C_FIELD(sub, f32 *, 0xAC);
+        PSMTX44MultVec(bufF8, &corners[0][0], &corners[0][0]);
+        if (corners[0][0]*corners[0][0] < (0.95f) && corners[0][1]*corners[0][1] < (0.98f) &&
+            corners[0][2] > (-1.0f) && corners[0][2] < (0.0f)) hit = 0; else hit = 1;
         if (!hit) continue;
         c1[0] = M2C_FIELD(sub, f32 *, 0xB0); c1[1] = M2C_FIELD(sub, f32 *, 0xA8); c1[2] = M2C_FIELD(sub, f32 *, 0xAC);
         PSMTX44MultVec(bufF8, c1, c1);
@@ -653,10 +655,9 @@ checks:
         if (!(M2C_FIELD(sub, u32 *, 0xBC) & 8)) goto setflag;
         minX = (10000.0f); minY = minX; maxX = (-10000.0f); maxY = maxX;
         f2c = (-1.0f);
-        p = &wk.corners[0][0];
-        for (j = 0; j < 8; j++, p += 3) {
-            x = p[0]; y = p[1];
-            if (p[2] > (0.0f)) { x *= f2c; y *= f2c; }
+        for (j = 0; j < 8; j++) {
+            x = corners[j][0]; y = corners[j][1];
+            if (corners[j][2] > (0.0f)) { x *= f2c; y *= f2c; }
             if (minX > x) minX = x; if (minY > y) minY = y;
             if (maxX < x) maxX = x; if (maxY < y) maxY = y;
         }

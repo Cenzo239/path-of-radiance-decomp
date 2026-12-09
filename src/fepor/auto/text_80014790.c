@@ -304,12 +304,11 @@ void fn_80014790(void) {
                 *fifo = a;
             }
             uiColor = *fn_8018D900(1);
-            scale = (lbl_80368C5C);
-            a60 = (lbl_80368C60);
-            a64 = (lbl_80368C64);
-            fw = (f32)(s32)(0x260 - tmp29);
-            fh = (f32)(s32)(0x1C0 - tmp30);
-            fn_801FB5D8(&uiColor, tmp28, fw * scale, a60, fh * scale, a64);
+            fn_801FB5D8(&uiColor, tmp28,
+                        (f32)(s32)(0x260 - tmp29) * lbl_80368C5C,
+                        (f32)(s32)(0x1C0 - tmp30) * lbl_80368C5C,
+                        lbl_80368C60,
+                        lbl_80368C64);
             fn_8006E660();
             if (status == -1) {
                 /* suspended the main thread above: hang here (the draft ran fn_80025970 only
