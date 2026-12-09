@@ -632,6 +632,43 @@ void fn_8010EF34(void *, s32, u8 (*)(void *));
 
 
 void fn_8010EF54(void *, s32, u8 (*)(void *));
+static inline s32 fn_8010F3F4_inline(void *arg0, s16 arg1, s16 arg2, s16 *arg3, s16 *arg4) {
+    extern u8 lbl_802CA518[];
+    extern s16 lbl_80273B78[];
+    extern s32 fn_800F7994(void *, s32, s32);
+    extern s32 fn_800F7838(void *, s32, s32);
+    extern u16 fn_800FCF48(s8, s8);
+    u8 *base = lbl_802CA518;
+    const s16 *direction = lbl_80273B78;
+    s32 ax = arg1;
+    s32 ay = arg2;
+    s16 x, y;
+    s32 bestScore;
+    s32 score;
+    s32 i;
+    bestScore = (s32)0x80000000;
+    score = 0;
+    for (i = 0; i < 4; i++, score = 0, direction += 2) {
+        s32 index;
+        x = ax + direction[0];
+        y = ay + direction[1];
+        if ((s16)(*(s16 **)(base + 0x14190))[(index = (s8)x + ((s8)y << 6))] < 0) continue;
+        if ((s8)base[0xE18E + index] != 0) continue;
+        {
+            u8 value = base[0xD + index];
+            if (value != 0 && value != *((u8 *)arg0 + 0x198)) continue;
+        }
+        score += fn_800F7994(arg0, x, y);
+        score += fn_800F7838(arg0, x, y);
+        score -= (fn_800FCF48((s8)x, (s8)y) >> 4) & 0xFFF;
+        if (bestScore < score) {
+            *arg3 = x;
+            *arg4 = y;
+            bestScore = score;
+        }
+    }
+    return bestScore != (s32)0x80000000;
+}
 #pragma push
 #pragma optimization_level 4
 #pragma use_lmw_stmw on
@@ -657,12 +694,8 @@ s32 fn_8010EF74(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     s32 range,minY;
     s32 startX,startY;
     void *item;
-    u8 extra;
-    s32 k,score;
-    s32 bestScore;
-    s16 ny,nx;
     void *unit;
-    s16 *dir;
+    u8 extra;
     s32 rank;
     s16 chosenX,chosenY;
     s32 x;
@@ -696,28 +729,7 @@ s32 fn_8010EF74(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
                     ratio=(s32)((lbl_8036A170*numerator)/denominator);
                 }
                 if((u8)ratio>(u8)rank) continue;
-                {
-                u8 *grid=lbl_802CA518;
-                score=0; dir=lbl_80273B78; k=score; bestScore=0x80000000;
-                do {
-                    s32 index;
-                    nx=(s16)x+dir[0]; ny=(s16)row+dir[1];
-                    if((s16)(*(s16 **)(grid+0x14190))[(index = (s8)nx+((s8)ny<<6))]>=0) {
-                        u8 *p=grid+index;
-                        if((s8)p[0xe18e]==0) {
-                            u8 occupant=p[13];
-                            if(occupant==0 || occupant==*((u8 *)arg0+0x198)) {
-                                score+=fn_800F7994(arg0,nx,ny);
-                                score+=fn_800F7838(arg0,nx,ny);
-                                score-=(fn_800FCF48((s8)nx,(s8)ny)>>4)&0xfff;
-                                if(bestScore<score) {chosenX=nx;chosenY=ny;bestScore=score;}
-                            }
-                        }
-                    }
-                    ++k; score=0; dir+=2;
-                } while(k<4);
-                }
-                if((u32)(bestScore+0x80000000)!=0) {
+                if (fn_8010F3F4_inline(arg0, (s16)x, (s16)row, &chosenX, &chosenY)) {
                     rank=ratio;bestX=chosenX;bestY=chosenY;best=unit;
                 }
             }

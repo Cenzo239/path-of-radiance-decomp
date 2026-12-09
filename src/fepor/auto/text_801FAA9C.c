@@ -371,7 +371,6 @@ void fn_801FA874(void *arg0);
 void fn_801FA8B4(void *arg0, u8 (*compare)(void *, void *));
 #pragma push
 #pragma peephole on
-#pragma opt_propagation off
 void fn_801FAA9C(void *arg0, void *arg1, u32 arg2, void *arg3) {
     typedef struct {
         u8 a;
@@ -396,6 +395,7 @@ void fn_801FAA9C(void *arg0, void *arg1, u32 arg2, void *arg3) {
     extern char lbl_80281028[];
 
     Vec tmp;
+    Elem *end;
 
     if (arg2 == 0) {
         return;
@@ -471,7 +471,6 @@ void fn_801FAA9C(void *arg0, void *arg1, u32 arg2, void *arg3) {
     {
         Elem *p;
         u32 cap;
-        Elem *end;
         Elem *src;
         Elem *dst;
         u32 t;
@@ -482,7 +481,10 @@ void fn_801FAA9C(void *arg0, void *arg1, u32 arg2, void *arg3) {
         tmp.cap = 0;
         tmp.size = 0;
         tmp.data = NULL;
-        cap = ((Vec *)arg0)->cap != 0 ? ((Vec *)arg0)->cap : 1;
+        {
+            u32 c = ((volatile Vec *)arg0)->cap;
+            cap = c != 0 ? c : 1;
+        }
         while (new_size > cap) {
             if (cap < 0x0FFFFFFFU) {
                 cap *= 2;
