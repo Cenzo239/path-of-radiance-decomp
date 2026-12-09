@@ -1212,7 +1212,47 @@ void fn_80050E80(void);
 #pragma optimization_level 4
 #pragma opt_common_subs off
 #pragma opt_loop_invariants off
-#pragma opt_propagation off
+static inline void *fn_80050F64_new_pool(void) {
+    void *fn_800C42D8(s32);
+    s32 a = (s32)fn_800C42D8(0x1C);
+    if (a) {
+        *(s32 *)(a + 0) = 0;
+        *(s32 *)(a + 4) = 0;
+        *(s32 *)(a + 8) = 0;
+        *(s32 *)(a + 0x14) = 0;
+        *(s32 *)(a + 0xC) = 0;
+        *(s32 *)(a + 0x10) = 0;
+    }
+    return (void *)a;
+}
+
+static inline void fn_80050F64_setup_pool(s32 a) {
+    void *fn_800C42AC(s32);
+    void *__construct_new_array(void *, void (*)(void *, s32), void *, s32, s32);
+    void DCFlushRange(void *, u32);
+    void fn_80052B44(void *);
+    s32 c;
+    s32 b;
+    s32 i;
+    *(s32 *)(a + 0x18) = 0x40;
+    c = *(s32 *)(a + 0x18);
+    b = c * 0x14;
+    *(s32 *)(a + 0) = (s32)__construct_new_array(fn_800C42AC(b + 0x10),
+                    (void (*)(void *, s32))fn_80052B44, NULL, 0x14, c);
+    *(s32 *)(a + 4) = (s32)fn_800C42AC((*(s32 *)(a + 0x18) + 1) * 4);
+    DCFlushRange((void *)*(s32 *)(a + 0), (u32)b);
+    DCFlushRange((void *)*(s32 *)(a + 4),
+                 (u32)((*(s32 *)(a + 0x18) + 1) * 4));
+    *(s32 *)(a + 0x14) = 0;
+    for (i = 0; i < *(s32 *)(a + 0x18); i++) {
+        *(s32 *)(*(s32 *)(a + 4) + i * 4) = *(s32 *)(a + 0) + i * 0x14;
+    }
+    *(s32 *)(*(s32 *)(a + 4) + (*(s32 *)(a + 0x18) << 2)) = 0;
+    *(s32 *)(a + 8) = *(s32 *)(a + 4);
+    *(s32 *)(a + 0xC) = 0;
+    *(s32 *)(a + 0x10) = 0;
+}
+
 void fn_80050F64(void) {
     void *fn_8006D948(void *);
     void *fn_800C42D8(s32);
@@ -1244,49 +1284,11 @@ void fn_80050F64(void) {
 
     char sp10[0x20];
     u8 sp8[8];
-    s32 a;
-    s32 b;
-    s32 c;
     f32 height;
 
     lbl_803672B0 = (s32)fn_8006D948(lbl_8026AB18 + 0x95);
-    a = (s32)fn_800C42D8(0x1C);
-    if (a) {
-        *(s32 *)(a + 0) = 0;
-        *(s32 *)(a + 4) = 0;
-        *(s32 *)(a + 8) = 0;
-        *(s32 *)(a + 0x14) = 0;
-        *(s32 *)(a + 0xC) = 0;
-        *(s32 *)(a + 0x10) = 0;
-    }
-    lbl_803672CC = (void *)a;
-    *(s32 *)(a + 0x18) = 0x40;
-    c = *(s32 *)(a + 0x18);
-    b = c * 0x14;
-    *(s32 *)(a + 0) = (s32)__construct_new_array(fn_800C42AC(b + 0x10),
-                    (void (*)(void *, s32))fn_80052B44, NULL, 0x14, c);
-    *(s32 *)(a + 4) = (s32)fn_800C42AC((*(s32 *)(a + 0x18) + 1) * 4);
-    DCFlushRange((void *)*(s32 *)(a + 0), (u32)b);
-    DCFlushRange((void *)*(s32 *)(a + 4),
-                 (u32)((*(s32 *)(a + 0x18) + 1) * 4));
-
-    {
-        s32 i, off, idx;
-        i = 0;
-        *(s32 *)(a + 0x14) = i;
-        off = *(s32 *)(a + 0x14);
-        idx = *(s32 *)(a + 0x14);
-        while (i < *(s32 *)(a + 0x18)) {
-            i += 1;
-            *(s32 *)(*(s32 *)(a + 4) + idx) = *(s32 *)(a + 0) + off;
-            off += 0x14;
-            idx += 4;
-        }
-        *(s32 *)(*(s32 *)(a + 4) + (*(s32 *)(a + 0x18) << 2)) = 0;
-        *(s32 *)(a + 8) = *(s32 *)(a + 4);
-        *(s32 *)(a + 0xC) = 0;
-        *(s32 *)(a + 0x10) = 0;
-    }
+    lbl_803672CC = fn_80050F64_new_pool();
+    fn_80050F64_setup_pool((s32)lbl_803672CC);
 
     lbl_803672B4 = fn_800C45B8(GXGetTexBufferSize(0x260, 0x1C0, 0x27, 0, 0),
                                lbl_8026AB18 + 0x52, 0);
@@ -1294,55 +1296,53 @@ void fn_80050F64(void) {
                                lbl_8026AB18 + 0x52, 0);
     fn_80067708(3, 1, fn_8004DE78, 0);
 
-    c = (s32)lbl_802EFFE8;
-    b = 0;
-    a = (s32)lbl_8026AB18;
-    do {
-        fn_80061824((void *)c);
-        if (b + 1 < 0) {
-            sprintf(sp10, (char *)(lbl_8026AB18 + 0xA5),
-                        (char *)(lbl_8026AB18 + 0xB0),
-                        (char *)(lbl_8026AB18 + 0xB6));
-        } else {
-            sprintf(sp10, (char *)(lbl_8026AB18 + 0xBA),
-                        (char *)(lbl_8026AB18 + 0xB0), b + 1,
-                        (char *)(lbl_8026AB18 + 0xB6));
+    {
+        s32 idx2;
+        for (idx2 = 0; idx2 < 5; idx2++) {
+            u8 *p2 = lbl_802EFFE8 + idx2 * 0xA0;
+            fn_80061824(p2);
+            if (idx2 + 1 < 0) {
+                sprintf(sp10, (char *)(lbl_8026AB18 + 0xA5),
+                            (char *)(lbl_8026AB18 + 0xB0),
+                            (char *)(lbl_8026AB18 + 0xB6));
+            } else {
+                sprintf(sp10, (char *)(lbl_8026AB18 + 0xBA),
+                            (char *)(lbl_8026AB18 + 0xB0), idx2 + 1,
+                            (char *)(lbl_8026AB18 + 0xB6));
+            }
+            fn_8005F554(p2, sp10);
+            if (idx2 + 1 < 0) {
+                sprintf(sp10, (char *)(lbl_8026AB18 + 0xA5),
+                            (char *)(lbl_8026AB18 + 0xB0),
+                            (char *)(lbl_8026AB18 + 0xC7));
+            } else {
+                sprintf(sp10, (char *)(lbl_8026AB18 + 0xBA),
+                            (char *)(lbl_8026AB18 + 0xB0), idx2 + 1,
+                            (char *)(lbl_8026AB18 + 0xC7));
+            }
+            fn_8005F4F4(p2, sp10);
+            if (idx2 + 1 < 0) {
+                sprintf(sp10, (char *)(lbl_8026AB18 + 0xA5),
+                            (char *)(lbl_8026AB18 + 0xB0),
+                            (char *)(lbl_8026AB18 + 0xCA));
+            } else {
+                sprintf(sp10, (char *)(lbl_8026AB18 + 0xBA),
+                            (char *)(lbl_8026AB18 + 0xB0), idx2 + 1,
+                            (char *)(lbl_8026AB18 + 0xCA));
+            }
+            fn_8005F5B4(p2, sp10);
+            sprintf(sp10, (char *)(lbl_8026AB18 + 0xA5), (char *)(lbl_8026AB18 + 0xB0),
+                        (char *)(lbl_8026AB18 + 0xCE));
+            fn_8005F494(p2, sp10);
+            fn_8006140C(p2);
         }
-        fn_8005F554((void *)c, sp10);
-        if (b + 1 < 0) {
-            sprintf(sp10, (char *)(lbl_8026AB18 + 0xA5),
-                        (char *)(lbl_8026AB18 + 0xB0),
-                        (char *)(lbl_8026AB18 + 0xC7));
-        } else {
-            sprintf(sp10, (char *)(lbl_8026AB18 + 0xBA),
-                        (char *)(lbl_8026AB18 + 0xB0), b + 1,
-                        (char *)(lbl_8026AB18 + 0xC7));
-        }
-        fn_8005F4F4((void *)c, sp10);
-        if (b + 1 < 0) {
-            sprintf(sp10, (char *)(lbl_8026AB18 + 0xA5),
-                        (char *)(lbl_8026AB18 + 0xB0),
-                        (char *)(lbl_8026AB18 + 0xCA));
-        } else {
-            sprintf(sp10, (char *)(lbl_8026AB18 + 0xBA),
-                        (char *)(lbl_8026AB18 + 0xB0), b + 1,
-                        (char *)(lbl_8026AB18 + 0xCA));
-        }
-        fn_8005F5B4((void *)c, sp10);
-        sprintf(sp10, (char *)(a + 0xA5), (char *)(a + 0xB0),
-                    (char *)(a + 0xCE));
-        fn_8005F494((void *)c, sp10);
-        fn_8006140C((void *)c);
-        b += 1;
-        c += 0xA0;
-    } while (b < 5);
+    }
 
     fn_80015320(5, sp8);
     {
-        s32 id = 1;
         s32 ctr;
         void *unit;
-        height = lbl_80368FCC;
+        s32 id = 1;
         for (ctr = 0x9F; ctr != 0; ctr--) {
             if ((u8)id != 0) {
                 unit = lbl_802B14E4 + ((u8)id - 1) * 0x280;
@@ -1351,18 +1351,17 @@ void fn_80050F64(void) {
             }
             if (*(u32 *)((u8 *)unit + 0x188) != 0 &&
                 sp8[*(u8 *)(*(u8 **)((u8 *)unit + 0x190) + 8)] != 0) {
-                s32 z = 0;
-                s32 m = -1;
-                ((u8 *)unit)[3] = z;
-                *(s16 *)((u8 *)unit + 0x15C) = z;
-                *(s16 *)((u8 *)unit + 0) = z;
-                *(s16 *)((u8 *)unit + 0x16E) = m;
-                ((u8 *)unit)[0x16D] = m;
-                ((u8 *)unit)[0x16C] = m;
+                ((u8 *)unit)[3] = 0;
+                height = lbl_80368FCC;
+                *(s16 *)((u8 *)unit + 0x15C) = 0;
+                *(s16 *)((u8 *)unit + 0) = 0;
+                *(s16 *)((u8 *)unit + 0x16E) = -1;
+                ((s8 *)unit)[0x16D] = -1;
+                ((s8 *)unit)[0x16C] = -1;
                 *(f32 *)((u8 *)unit + 0x170) = height;
                 *(f32 *)((u8 *)unit + 0x174) = height;
                 *(f32 *)((u8 *)unit + 0x178) = height;
-                *(s32 *)((u8 *)unit + 0x17C) = z;
+                *(s32 *)((u8 *)unit + 0x17C) = 0;
             }
             id += 1;
         }
