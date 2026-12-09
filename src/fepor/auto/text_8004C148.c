@@ -995,6 +995,43 @@ s32 fn_8004C0F0(void *arg0);
 void fn_8004C108(void);
 
 
+static inline u8 IsVisible_4C148(u8 *unit)
+{
+  if (((*((u32 *) (unit + 0x1A0))) & 0x010000FC) != 0)
+  {
+    return 0;
+  }
+  if ((u8)(unit[3] & 0x22) != 2)
+  {
+    return 0;
+  }
+  if (unit[0x27] == 0)
+  {
+    return 0;
+  }
+  return 1;
+}
+
+static inline u8 *GetUnit_4C148(u8 id)
+{
+  extern u8 lbl_802B14E4[];
+  return id != 0 ? (lbl_802B14E4 + (id - 1) * 0x280) : 0;
+}
+
+static inline void DrawUnit_4C148(u8 *unit, u8 *mask)
+{
+  void *fn_80040844(void);
+  u8 fn_80040B1C(void *, s32, s32);
+  void fn_8004C444(void *);
+  if (*((void **) (unit + 0x188)) != 0 &&
+      mask[(*((u8 **) (unit + 0x190)))[8]] != 0 &&
+      fn_80040B1C(fn_80040844(), (s32) (*((f32 *) (unit + 4))), (s32) (*((f32 *) (unit + 8)))) == 0 &&
+      IsVisible_4C148(unit) != 0)
+  {
+    fn_8004C444(unit);
+  }
+}
+
 void fn_8004C148(void)
 {
   void fn_8006ECCC(s32, void *, s32);
@@ -1006,7 +1043,8 @@ void fn_8004C148(void)
   void GXSetNumChans(s32);
   void GXSetChanCtrl(s32, s32, s32, s32, s32, s32, s32);
   void *fn_80067440(s32);
-  void GXSetChanAmbColor(s32, void *);
+  typedef struct { u8 r, g, b, a; } GXColor_4C148;
+  void GXSetChanAmbColor(s32, GXColor_4C148);
   void GXSetNumTevStages(s32);
   void GXSetTevOrder(s32, s32, s32, s32);
   void GXSetNumTexGens(s32);
@@ -1029,20 +1067,20 @@ void fn_8004C148(void)
   extern f32 lbl_80368FF0;
   extern u32 lbl_80368FB0;
   extern u8 lbl_802B14E4[];
-  u8 tex[0x20];
-  f32 trans[3][4];
   f32 view[3][4];
-  u32 color;
+  f32 trans[3][4];
+  u8 tex[0x20];
+  u8 mask[8];
+  GXColor_4C148 color;
   u8 *channel;
-  u8 *unit;
+  s32 id;
+  register u8 *unit;
   s32 red;
   s32 green;
   s32 blue;
-  s32 id;
   s32 x;
   s32 y;
-  s32 valid;
-  u8 mask[4];
+  u8 valid;
   fn_8006ECCC(lbl_803672B0, tex, 1);
   GXLoadTexObj(tex, 0);
   GXSetCullMode(2);
@@ -1070,11 +1108,11 @@ void fn_8004C148(void)
   {
     blue = 255;
   }
-  color = lbl_80368FB0;
-  ((u8 *) (&color))[0] = red;
-  ((u8 *) (&color))[1] = green;
-  ((u8 *) (&color))[2] = blue;
-  GXSetChanAmbColor(4, &color);
+  *(u32 *)&color = lbl_80368FB0;
+  color.r = red;
+  color.g = green;
+  color.b = blue;
+  GXSetChanAmbColor(4, color);
   GXSetNumTevStages(1);
   GXSetTevOrder(0, 0, 0, 4);
   GXSetNumTexGens(1);
@@ -1089,50 +1127,7 @@ void fn_8004C148(void)
   fn_80015320(3, mask);
   for (id = 1; id <= 159; id++)
   {
-    if (((u8) id) != 0)
-    {
-      unit = lbl_802B14E4 + (10 * ((((u8) id) - 1) * 64));
-    }
-    else
-    {
-      unit = 0;
-    }
-    if ((*((void **) (unit + 0x188))) == 0)
-    {
-      continue;
-    }
-    if (mask[(*((u8 **) (unit + 0x190)))[8]] == 0)
-    {
-      continue;
-    }
-    x = (s32) (*((f32 *) (unit + 4)));
-    y = (s32) (*((f32 *) (unit + 8)));
-    if (fn_80040B1C(fn_80040844(), x, y) != 0)
-    {
-      continue;
-    }
-    if (((*((u32 *) (unit + 0x1A0))) & 0x010000FC) != 0)
-    {
-      valid = 0;
-    }
-    else
-      if ((unit[3] & 0x22) != 2)
-    {
-      valid = 0;
-    }
-    else
-      if (unit[0x27] == 0)
-    {
-      valid = 0;
-    }
-    else
-    {
-      valid = 1;
-    }
-    if (valid != 0)
-    {
-      fn_8004C444(unit);
-    }
+    DrawUnit_4C148(GetUnit_4C148(id), mask);
   }
 
   fn_80066D00(-1);

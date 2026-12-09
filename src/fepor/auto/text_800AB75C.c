@@ -260,6 +260,19 @@ void fn_800AB5DC(void *arg0);
 void fn_800AB73C(void *);
 
 
+static inline void fn_800ACBD8_loop(void *arg0) {
+extern u8 lbl_80312ACC[];
+s32 i;
+s32 j;
+for(i=0;i<2;++i) {
+for(j=0;j<8;++j) {
+u8 *entry = &((u8 (*)[8][0x10])lbl_80312ACC)[i][j][0];
+if(j<4 && ((u8*)arg0)[0x44]!=0) entry[0xC]=0;
+else entry[0xC]=(*(u32*)(entry+4)!=0);
+}
+}
+}
+
 void fn_800AB75C(void *arg0) {
     void fn_8001C76C(void *);
     void *fn_8001C4FC(void *, void *);
@@ -637,37 +650,17 @@ void fn_800AC0C0(void *arg0) {
 }
 #pragma push
 #pragma optimization_level 3
-#pragma opt_propagation off
-#pragma opt_common_subs off
-#pragma opt_lifetimes off
 void fn_800AC400(u8 *arg0) {
     extern u8 lbl_80312ACC[];
-    s32 zero;
     s32 j;
     s32 i;
-    u8 *entry;
     u8 *scan;
-    u8 *row;
     s32 col;
     s32 row_off;
 
-    zero = 0;
-    arg0[0x42] = zero;
-    row = lbl_80312ACC;
-    i = zero;
+    arg0[0x42] = 0;
     arg0[0x41] = 1;
-    do {
-        entry = row;
-        for (j = 0; j < 8; entry += 0x10, ++j) {
-            if ((j < 4) && (arg0[0x44] != 0)) {
-                entry[0xC] = zero;
-            } else {
-                entry[0xC] = ((*(u32 *)(entry + 4)) != 0);
-            }
-        }
-        ++i;
-        row += 0x80;
-    } while(i < 2);
+    fn_800ACBD8_loop(arg0);
 
     arg0[0x3e] = arg0[0x3c];
     arg0[0x3f] = arg0[0x3d];
@@ -676,8 +669,7 @@ void fn_800AC400(u8 *arg0) {
     row_off = ((s8)arg0[0x3c]) << 7;
     col = (s8)arg0[0x40];
     scan = lbl_80312ACC + row_off;
-    entry = scan + (col << 4);
-    if (entry[0x3c] != 0) {
+    if (((u8 (*)[8][0x10])lbl_80312ACC)[(s8)arg0[0x3c]][col + 3][0xc] != 0) {
         return;
     }
     i = col + 3;
@@ -973,18 +965,6 @@ void fn_800AC810(void *arg0)
 }
 #pragma pop
 #pragma optimization_level reset
-static inline void fn_800ACBD8_loop(void *arg0) {
-extern u8 lbl_80312ACC[];
-s32 i;
-s32 j;
-for(i=0;i<2;++i) {
-for(j=0;j<8;++j) {
-u8 *entry = &((u8 (*)[8][0x10])lbl_80312ACC)[i][j][0];
-if(j<4 && ((u8*)arg0)[0x44]!=0) entry[0xC]=0;
-else entry[0xC]=(*(u32*)(entry+4)!=0);
-}
-}
-}
 void fn_800ACBD8(void *arg0) {
 ((u8*)arg0)[0x42]=0;
 ((u8*)arg0)[0x41]=0;
