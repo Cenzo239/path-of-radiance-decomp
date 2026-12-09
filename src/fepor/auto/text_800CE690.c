@@ -947,12 +947,12 @@ extern "C" void fn_800CE690(void *arg0, s32 *arg1)
     s32 j;
     s32 *list;
     s32 count;
+    s32 secondIndex;
     s32 mode;
     s32 i;
     u8 *self;
     u8 *stat;
     s32 index;
-    s32 secondIndex;
 
     self = (u8 *)arg0;
     stat = (u8 *)arg1;
@@ -996,8 +996,9 @@ extern "C" void fn_800CE690(void *arg0, s32 *arg1)
             }
 
             if (index == 3) {
+                s32 n = *(s32 *)(stat + 0x50);
                 list = (s32 *)stat;
-                for (j = *(s32 *)(stat + 0x50); j > 0; j--,list++) {
+                for (j = 0; j < n; j++, list++) {
                     if (list[12] == 4) goto next_command;
                 }
             }

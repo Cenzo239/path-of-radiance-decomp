@@ -627,12 +627,12 @@ void fn_801B8B94(void *arg0) {
     u8 color2[4];
     void *self;
     void *str;
-    f32 h;
-    f32 w;
     f32 baseY;
+    f32 w;
+    f32 h;
+    s32 i;
     u16 tw, th;
     u16 tw2, th2;
-    s32 i;
     s32 y;
     void *p;
     void **tex;
@@ -698,18 +698,18 @@ void fn_801B8B94(void *arg0) {
     fn_8000A258();
     fn_80009C0C(lbl_8036B284);
     fn_8000A248();
-    baseY = lbl_8036B2AC;
     i = 0;
-    y = i;
+    y = 0;
+    baseY = lbl_8036B2AC;
     p = self;
     while (i < *(s32 *)((u8 *)*(void **)((u8 *)self + 0xC) + 0x224)) {
-        f32 fy = baseY + (f32)y;
+        h = baseY + (f32)y;
         fn_8000A258();
         fn_8000A174(0, 0x13);
         fn_8000A248();
-        fn_8001003C(0x68, (s16)fy, 1, 1, 0, lbl_8036B280,
+        fn_8001003C(0x68, (s16)h, 1, 1, 0, lbl_8036B280,
                     lbl_8036B278, fn_801B77F0(*(void **)((u8 *)self + 0xC), i));
-        fn_8001003C(0x19E, (s16)fy, 6, 1, 0, lbl_8036B280,
+        fn_8001003C(0x19E, (s16)h, 6, 1, 0, lbl_8036B280,
                     lbl_8036B278, (const char *)(lbl_8027C5E8 + 0x79), *(void **)((u8 *)p + 0x10));
         y += 0x20;
         p = (u8 *)p + 4;

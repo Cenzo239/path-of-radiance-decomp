@@ -129,13 +129,12 @@ void fn_801AA178(void *arg0);
 void fn_801AA1B0(void *arg0);
 
 
+#pragma use_lmw_stmw on
 void fn_801AA228(void *arg0)
 {
     extern u8 *lbl_80367240;
     extern u8 lbl_802972C0[];
     extern u8 lbl_8027B838[];
-    extern f32 lbl_8036AF98;
-    extern f32 lbl_8036AF9C;
     extern u8 lbl_80367AE8;
     extern u8 lbl_80367AEA;
     void fn_801475FC(void*, int);
@@ -145,17 +144,23 @@ void fn_801AA228(void *arg0)
     void OSSetSoundMode(s32);
     void fn_80025624(void *, s32);
     u8 *p = (u8 *)arg0;
-    u8 before = p[0x3C];
-    u32 held = *(u32 *)(lbl_80367240 + 4);
-    u32 previous = *(u32 *)(lbl_80367240 + 8);
-    u32 repeat = *(u32 *)(lbl_80367240 + 12);
-    u32 edge = held & (previous ^ held);
-    s32 i;
+    u32 edge;
+    u32 repeat;
+    u32 held;
+    s32 before;
+    u32 previous;
     u8 *entry;
-    s32 top;
-    u8 value;
+    s32 i;
+    u8 top;
+    s32 value;
     s32 next;
-    u16 flags;
+    s32 flags;
+
+    before = p[0x3C];
+    held = *(u32 *)(lbl_80367240 + 4);
+    previous = *(u32 *)(lbl_80367240 + 8);
+    repeat = *(u32 *)(lbl_80367240 + 12);
+    edge = held & (previous ^ held);
 
     if (edge & 0x200) {
         fn_801475FC(lbl_8027B838 + 0x2C8, 100);
@@ -165,16 +170,16 @@ void fn_801AA228(void *arg0)
     if (repeat & 0x08000008) {
         i = before;
         entry = lbl_802972C0 + i * 12;
-        while (i > 0) {
+        do {
+            if (i <= 0) break;
             entry -= 12;
             --i;
-            if (*entry != 0) break;
-        }
+        } while (*entry == 0);
         if (i >= 0) p[0x3C] = (u8)i;
         top = p[0x36];
         if ((s32)p[0x3C] - top <= 0 && top != 0) {
             p[0x36] = (u8)(top - 1);
-            *(f32 *)(p + 0x38) = lbl_8036AF98;
+            *(f32 *)(p + 0x38) = -1.0f;
             fn_80057E6C(*(void **)(p + 0x54));
         }
         p[0x3D] = 4;
@@ -186,16 +191,16 @@ void fn_801AA228(void *arg0)
     if (repeat & 0x04000004) {
         i = p[0x3C];
         entry = lbl_802972C0 + i * 12;
-        while (i < 22) {
+        do {
+            if (i >= 22) break;
             entry += 12;
             ++i;
-            if (*entry != 0) break;
-        }
+        } while (*entry == 0);
         if (i < 22) p[0x3C] = (u8)i;
         top = p[0x36];
         if ((s32)p[0x3C] - top >= 7 && top < p[0x31] - 8) {
             p[0x36] = (u8)(top + 1);
-            *(f32 *)(p + 0x38) = lbl_8036AF9C;
+            *(f32 *)(p + 0x38) = 1.0f;
             fn_80057E6C(*(void **)(p + 0x58));
         }
         p[0x3D] = 4;
@@ -204,7 +209,7 @@ void fn_801AA228(void *arg0)
         *(s16 *)(p + 0x4C) = 20;
         *(s16 *)(p + 0x4E) = (s16)((p[0x3C] - p[0x36]) * 32 + 127);
     }
-    if (p[0x3C] != before)
+    if (before != p[0x3C])
         fn_801475FC(lbl_8027B838 + 0x2D8, 100);
 
     switch (p[0x3C]) {
@@ -216,14 +221,10 @@ void fn_801AA228(void *arg0)
         }
         value = p[0x5E];
         if (repeat & 0x01000001) {
-            next = (s32)p[0x5E] - 1;
-            next &= ~(next >> 31);
-            p[0x5E] = (u8)next;
+            p[0x5E] = (u8)((next = (s32)p[0x5E] - 1) < 0 ? 0 : next);
         }
         if (repeat & 0x02000002) {
-            next = (s32)p[0x5E] + 1;
-            if (next > 2) next = 2;
-            p[0x5E] = (u8)next;
+            p[0x5E] = (u8)((next = (s32)p[0x5E] + 1) > 2 ? 2 : next);
         }
         if (p[0x5E] != value) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
@@ -234,7 +235,7 @@ void fn_801AA228(void *arg0)
         if (repeat & 0x01000001)
             *(u16 *)(p + 0x5C) = flags | 0x4000;
         if (repeat & 0x02000002)
-            *(u16 *)(p + 0x5C) &= (u16)~0x4000;
+            *(u16 *)(p + 0x5C) &= ~0x4000;
         if (*(u16 *)(p + 0x5C) != flags) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
         }
@@ -242,14 +243,10 @@ void fn_801AA228(void *arg0)
     case 2:
         value = p[0x5F];
         if (repeat & 0x01000001) {
-            next = (s32)p[0x5F] - 1;
-            next &= ~(next >> 31);
-            p[0x5F] = (u8)next;
+            p[0x5F] = (u8)((next = (s32)p[0x5F] - 1) < 0 ? 0 : next);
         }
         if (repeat & 0x02000002) {
-            next = (s32)p[0x5F] + 1;
-            if (next > 1) next = 1;
-            p[0x5F] = (u8)next;
+            p[0x5F] = (u8)((next = (s32)p[0x5F] + 1) > 1 ? 1 : next);
         }
         if (p[0x5F] != value) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
@@ -258,14 +255,10 @@ void fn_801AA228(void *arg0)
     case 3:
         value = p[0x60];
         if (repeat & 0x01000001) {
-            next = (s32)p[0x60] - 1;
-            next &= ~(next >> 31);
-            p[0x60] = (u8)next;
+            p[0x60] = (u8)((next = (s32)p[0x60] - 1) < 0 ? 0 : next);
         }
         if (repeat & 0x02000002) {
-            next = (s32)p[0x60] + 1;
-            if (next > 3) next = 3;
-            p[0x60] = (u8)next;
+            p[0x60] = (u8)((next = (s32)p[0x60] + 1) > 3 ? 3 : next);
         }
         if (p[0x60] != value) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
@@ -274,14 +267,10 @@ void fn_801AA228(void *arg0)
     case 4:
         if (edge & 0x400) p[0x61] = 20;
         if (held & 0x01000001) {
-            next = (s32)p[0x61] - 1;
-            next &= ~(next >> 31);
-            p[0x61] = (u8)next;
+            p[0x61] = (u8)((next = (s32)p[0x61] - 1) < 0 ? 0 : next);
         }
         if (held & 0x02000002) {
-            next = (s32)p[0x61] + 1;
-            if (next > 100) next = 100;
-            p[0x61] = (u8)next;
+            p[0x61] = (u8)((next = (s32)p[0x61] + 1) > 100 ? 100 : next);
         }
         break;
     case 5:
@@ -289,7 +278,7 @@ void fn_801AA228(void *arg0)
         if (repeat & 0x01000001)
             *(u16 *)(p + 0x5C) = flags | 0x1;
         if (repeat & 0x02000002)
-            *(u16 *)(p + 0x5C) &= (u16)~0x1;
+            *(u16 *)(p + 0x5C) &= ~0x1;
         if (*(u16 *)(p + 0x5C) != flags) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
         }
@@ -299,7 +288,7 @@ void fn_801AA228(void *arg0)
         if (repeat & 0x01000001)
             *(u16 *)(p + 0x5C) = flags | 0x2;
         if (repeat & 0x02000002)
-            *(u16 *)(p + 0x5C) &= (u16)~0x2;
+            *(u16 *)(p + 0x5C) &= ~0x2;
         if (*(u16 *)(p + 0x5C) != flags) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
         }
@@ -307,14 +296,10 @@ void fn_801AA228(void *arg0)
     case 7:
         value = p[0x62];
         if (repeat & 0x01000001) {
-            next = (s32)p[0x62] - 1;
-            next &= ~(next >> 31);
-            p[0x62] = (u8)next;
+            p[0x62] = (u8)((next = (s32)p[0x62] - 1) < 0 ? 0 : next);
         }
         if (repeat & 0x02000002) {
-            next = (s32)p[0x62] + 1;
-            if (next > 2) next = 2;
-            p[0x62] = (u8)next;
+            p[0x62] = (u8)((next = (s32)p[0x62] + 1) > 2 ? 2 : next);
         }
         if (p[0x62] != value) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
@@ -323,14 +308,10 @@ void fn_801AA228(void *arg0)
     case 8:
         value = p[0x63];
         if (repeat & 0x01000001) {
-            next = (s32)p[0x63] - 1;
-            next &= ~(next >> 31);
-            p[0x63] = (u8)next;
+            p[0x63] = (u8)((next = (s32)p[0x63] - 1) < 0 ? 0 : next);
         }
         if (repeat & 0x02000002) {
-            next = (s32)p[0x63] + 1;
-            if (next > 2) next = 2;
-            p[0x63] = (u8)next;
+            p[0x63] = (u8)((next = (s32)p[0x63] + 1) > 2 ? 2 : next);
         }
         if (p[0x63] != value) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
@@ -341,7 +322,7 @@ void fn_801AA228(void *arg0)
         if (repeat & 0x01000001)
             *(u16 *)(p + 0x5C) = flags | 0x20;
         if (repeat & 0x02000002)
-            *(u16 *)(p + 0x5C) &= (u16)~0x20;
+            *(u16 *)(p + 0x5C) &= ~0x20;
         if (*(u16 *)(p + 0x5C) != flags) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
         }
@@ -351,7 +332,7 @@ void fn_801AA228(void *arg0)
         if (repeat & 0x01000001)
             *(u16 *)(p + 0x5C) = flags | 0x40;
         if (repeat & 0x02000002)
-            *(u16 *)(p + 0x5C) &= (u16)~0x40;
+            *(u16 *)(p + 0x5C) &= ~0x40;
         if (*(u16 *)(p + 0x5C) != flags) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
         }
@@ -361,7 +342,7 @@ void fn_801AA228(void *arg0)
         if (repeat & 0x01000001)
             *(u16 *)(p + 0x5C) = flags | 0x80;
         if (repeat & 0x02000002)
-            *(u16 *)(p + 0x5C) &= (u16)~0x80;
+            *(u16 *)(p + 0x5C) &= ~0x80;
         if (*(u16 *)(p + 0x5C) != flags) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
         }
@@ -377,7 +358,7 @@ void fn_801AA228(void *arg0)
         if (repeat & 0x01000001)
             *(u16 *)(p + 0x5C) = flags | 0x100;
         if (repeat & 0x02000002)
-            *(u16 *)(p + 0x5C) &= (u16)~0x100;
+            *(u16 *)(p + 0x5C) &= ~0x100;
         if (*(u16 *)(p + 0x5C) != flags) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
         }
@@ -387,7 +368,7 @@ void fn_801AA228(void *arg0)
         if (repeat & 0x01000001)
             *(u16 *)(p + 0x5C) = flags | 0x200;
         if (repeat & 0x02000002)
-            *(u16 *)(p + 0x5C) &= (u16)~0x200;
+            *(u16 *)(p + 0x5C) &= ~0x200;
         if (*(u16 *)(p + 0x5C) != flags) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
         }
@@ -397,7 +378,7 @@ void fn_801AA228(void *arg0)
         if (repeat & 0x01000001)
             *(u16 *)(p + 0x5C) = flags | 0x400;
         if (repeat & 0x02000002)
-            *(u16 *)(p + 0x5C) &= (u16)~0x400;
+            *(u16 *)(p + 0x5C) &= ~0x400;
         if (*(u16 *)(p + 0x5C) != flags) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
         }
@@ -407,7 +388,7 @@ void fn_801AA228(void *arg0)
         if (repeat & 0x01000001)
             *(u16 *)(p + 0x5C) = flags | 0x2000;
         if (repeat & 0x02000002)
-            *(u16 *)(p + 0x5C) &= (u16)~0x2000;
+            *(u16 *)(p + 0x5C) &= ~0x2000;
         if (*(u16 *)(p + 0x5C) != flags) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
         }
@@ -415,38 +396,32 @@ void fn_801AA228(void *arg0)
     case 17:
         value = p[0x66];
         if (repeat & 0x01000001) {
-            next = (s32)p[0x66] - 1;
-            next &= ~(next >> 31);
-            p[0x66] = (u8)next;
+            p[0x66] = (u8)((next = (s32)p[0x66] - 1) < 0 ? 0 : next);
             fn_80145E9C(p[0x66]);
         }
         if (repeat & 0x02000002) {
-            next = (s32)p[0x66] + 1;
-            if (next > 2) next = 2;
-            p[0x66] = (u8)next;
+            p[0x66] = (u8)((next = (s32)p[0x66] + 1) > 2 ? 2 : next);
             fn_80145E9C(p[0x66]);
         }
         if (p[0x66] != value) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
-            if (p[0x66] == 0) OSSetSoundMode(0);
-            else if (p[0x66] < 3) OSSetSoundMode(1);
+            switch (p[0x66]) {
+            case 0: OSSetSoundMode(0); break;
+            case 1: case 2: OSSetSoundMode(1); break;
+            }
         }
         break;
     case 18:
         value = p[0x67];
         if (held & 0x01000001) {
-            next = (s32)p[0x67] - 1;
-            next &= ~(next >> 31);
-            p[0x67] = (u8)next;
+            p[0x67] = (u8)((next = (s32)p[0x67] - 1) < 0 ? 0 : next);
             lbl_80367AE8 = p[0x67];
         }
         if (held & 0x02000002) {
-            next = (s32)p[0x67] + 1;
-            if (next > 100) next = 100;
-            p[0x67] = (u8)next;
+            p[0x67] = (u8)((next = (s32)p[0x67] + 1) > 100 ? 100 : next);
             lbl_80367AE8 = p[0x67];
         }
-        if ((edge & 0x400) && p[0x67] != value) {
+        if ((held & 0x400) && p[0x67] != value) {
             p[0x68] = p[0x67];
             lbl_80367AEA = p[0x68];
         }
@@ -454,18 +429,14 @@ void fn_801AA228(void *arg0)
     case 19:
         value = p[0x68];
         if (held & 0x01000001) {
-            next = (s32)p[0x68] - 1;
-            next &= ~(next >> 31);
-            p[0x68] = (u8)next;
+            p[0x68] = (u8)((next = (s32)p[0x68] - 1) < 0 ? 0 : next);
             lbl_80367AEA = p[0x68];
         }
         if (held & 0x02000002) {
-            next = (s32)p[0x68] + 1;
-            if (next > 100) next = 100;
-            p[0x68] = (u8)next;
+            p[0x68] = (u8)((next = (s32)p[0x68] + 1) > 100 ? 100 : next);
             lbl_80367AEA = p[0x68];
         }
-        if ((edge & 0x400) && p[0x68] != value) {
+        if ((held & 0x400) && p[0x68] != value) {
             p[0x67] = p[0x68];
             lbl_80367AE8 = p[0x67];
         }
@@ -475,7 +446,7 @@ void fn_801AA228(void *arg0)
         if (repeat & 0x01000001)
             *(u16 *)(p + 0x5C) = flags | 0x800;
         if (repeat & 0x02000002)
-            *(u16 *)(p + 0x5C) &= (u16)~0x800;
+            *(u16 *)(p + 0x5C) &= ~0x800;
         if (*(u16 *)(p + 0x5C) != flags) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
             if (*(u16 *)(p + 0x5C) & 0x800)
@@ -487,7 +458,7 @@ void fn_801AA228(void *arg0)
         if (repeat & 0x01000001)
             *(u16 *)(p + 0x5C) = flags | 0x1000;
         if (repeat & 0x02000002)
-            *(u16 *)(p + 0x5C) &= (u16)~0x1000;
+            *(u16 *)(p + 0x5C) &= ~0x1000;
         if (*(u16 *)(p + 0x5C) != flags) {
             fn_801475FC(lbl_8027B838 + 0x304, 100);
         }

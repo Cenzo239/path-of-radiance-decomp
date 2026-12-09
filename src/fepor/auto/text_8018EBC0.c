@@ -682,7 +682,7 @@ static inline s32 CountItems(void *target) {
     s32 i;
     s32 count = 0;
     if (target == NULL) return 0;
-    for (e = lbl_803200AC, i = 0; i < 200; i++, e++) {
+    for (i = 0, e = lbl_803200AC; i < 200; e++, i++) {
         if (e->ptr != NULL && (e->flags & 0x3F) == 0 && target == e->ptr) count++;
     }
     return count;
@@ -708,7 +708,7 @@ void fn_8018EC8C(void *arg0, s16 arg1, u8 arg2) {
     y = M2C_FIELD(arg0, s16 *, 0x44);
     x = (s16)((0x1C - fn_800102BC(-1, lbl_8036ADF0)) >> 1);
     str = fn_8000E0E4(lbl_80279C40 + 0x53);
-    x += arg1;
+    x = arg1 + x;
     fn_8001019C(y, (s16)x, 0xF, str);
     if (arg2 != 0 && M2C_FIELD(arg0, void **, 0x40) != NULL) {
         fn_80007898(6);

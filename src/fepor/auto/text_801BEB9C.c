@@ -996,15 +996,8 @@ self[140]=255;self[141]=255;self[142]=255;self[143]=255;
 void *fn_801BEF90(u8 *self)
 {
     typedef struct { u32 size, capacity, data; } LocalString;
-    typedef union { u32 word[8]; f32 real[8]; char text[32]; } LocalXmlValue;
-    typedef struct {
-        u32 allocator[99];
-        LocalString name[100];
-        LocalXmlValue value[97];
-        LocalXmlValue copied;
-        u32 padding;
-        double conversion;
-    } LocalFrame;
+    typedef struct { f32 x, y, z; } Vec3;
+    typedef union { u32 word[8]; f32 real[8]; char text[32]; Vec3 vec; } LocalXmlValue;
 
     void fn_800C9ABC(void *, char *, void *);
     void fn_800CB90C(void *, void *, char *);
@@ -1024,13 +1017,16 @@ void *fn_801BEF90(u8 *self)
     extern f32 lbl_8036B300;
     extern f32 lbl_8036B304;
 
-    LocalFrame frame;
+    LocalXmlValue copied;
+    LocalXmlValue v96, v95, v94, v93, v92, v91, v90, v89, v88, v87, v86, v85, v84, v83, v82, v81, v80, v79, v78, v77, v76, v75, v74, v73, v72, v71, v70, v69, v68, v67, v66, v65, v64, v63, v62, v61, v60, v59, v58, v57, v56, v55, v54, v53, v52, v51, v50, v49, v48, v47, v46, v45, v44, v43, v42, v41, v40, v39, v38, v37, v36, v35, v34, v33, v32, v31, v30, v29, v28, v27, v26, v25, v24, v23, v22, v21, v20, v19, v18, v17, v16, v15, v14, v13, v12, v11, v10, v9, v8, v7, v6, v5, v4, v3, v2, v1, v0;
+    LocalString n99, n98, n97, n96, n95, n94, n93, n92, n91, n90, n89, n88, n87, n86, n85, n84, n83, n82, n81, n80, n79, n78, n77, n76, n75, n74, n73, n72, n71, n70, n69, n68, n67, n66, n65, n64, n63, n62, n61, n60, n59, n58, n57, n56, n55, n54, n53, n52, n51, n50, n49, n48, n47, n46, n45, n44, n43, n42, n41, n40, n39, n38, n37, n36, n35, n34, n33, n32, n31, n30, n29, n28, n27, n26, n25, n24, n23, n22, n21, n20, n19, n18, n17, n16, n15, n14, n13, n12, n11, n10, n9, n8, n7, n6, n5, n4, n3, n2, n1, n0;
+    u32 a98, a97, a96, a95, a94, a93, a92, a91, a90, a89, a88, a87, a86, a85, a84, a83, a82, a81, a80, a79, a78, a77, a76, a75, a74, a73, a72, a71, a70, a69, a68, a67, a66, a65, a64, a63, a62, a61, a60, a59, a58, a57, a56, a55, a54, a53, a52, a51, a50, a49, a48, a47, a46, a45, a44, a43, a42, a41, a40, a39, a38, a37, a36, a35, a34, a33, a32, a31, a30, a29, a28, a27, a26, a25, a24, a23, a22, a21, a20, a19, a18, a17, a16, a15, a14, a13, a12, a11, a10, a9, a8, a7, a6, a5, a4, a3, a2, a1, a0;
     void *allocated;
     void *xml;
     char *str;
-    s8 madePath;
     s8 madeName;
-    f32 zero = lbl_8036B2F0;
+    s8 madePath;
+    f32 zero = 0.0f;
 
     *(u32 *)(self + 0x0) = 0;
     *(u32 *)(self + 0x4) = 0;
@@ -1057,532 +1053,544 @@ void *fn_801BEF90(u8 *self)
     *(u32 *)(self + 0x1B0) = 0;
     *(u32 *)(self + 0x1AC) = 0;
 
-    fn_800C9ABC(&frame.name[99], lbl_8027C9F8 + 0x8, &frame.allocator[98]);
-    madePath = 0;
+    fn_800C9ABC(&n99, lbl_8027C9F8 + 0x8, &a98);
     madeName = 0;
+    madePath = 0;
     allocated = fn_800C42D8(0x60);
     xml = allocated;
     if (allocated != 0) {
-        fn_800C9ABC(&frame.name[98], lbl_8027C9F8 + 0xE, &frame.allocator[97]);
+        fn_800C9ABC(&n98, lbl_8027C9F8 + 0xE, &a97);
         madeName = 1;
-        fn_800CB90C(&frame.name[97], &frame.name[99], lbl_8027C9F8 + 0x13);
+        fn_800CB90C(&n97, &n99, lbl_8027C9F8 + 0x13);
         madePath = 1;
-        xml = fn_800C91EC(allocated, &frame.name[97], &frame.name[98]);
+        xml = fn_800C91EC(allocated, &n97, &n98);
     }
-    if (madePath) fn_800C9A60(&frame.name[97], -1);
-    if (madeName) fn_800C9A60(&frame.name[98], -1);
+    if (madePath) fn_800C9A60(&n97, -1);
+    if (madeName) fn_800C9A60(&n98, -1);
 
-    fn_800C9ABC(&frame.name[96], lbl_8027C9F8 + 0x1D, &frame.allocator[96]);
-    fn_800C8DCC(&frame.value[96], xml, &frame.name[96]);
-    str = frame.value[96].text;
+    fn_800C9ABC(&n96, lbl_8027C9F8 + 0x1D, &a96);
+    fn_800C8DCC(&v96, xml, &n96);
+    str = v96.text;
     fn_800C96F8(self, str, strlen(str));
-    fn_800C9A60(&frame.name[96], -1);
-
-    fn_800C9ABC(&frame.name[95], lbl_8027C9F8 + 0x24, &frame.allocator[95]);
-    fn_800C8DCC(&frame.value[95], xml, &frame.name[95]);
-    frame.copied = frame.value[95];
-    fn_800C9A60(&frame.name[95], -1);
-    *(f32 *)(self + 0xC) = frame.copied.real[0];
-    *(f32 *)(self + 0x10) = frame.copied.real[1];
-    *(f32 *)(self + 0x14) = frame.copied.real[2];
-
-    fn_800C9ABC(&frame.name[94], lbl_8027C9F8 + 0x2D, &frame.allocator[94]);
-    fn_800C8DCC(&frame.value[94], xml, &frame.name[94]);
-    frame.copied = frame.value[94];
-    fn_800C9A60(&frame.name[94], -1);
-    *(f32 *)(self + 0x18) = frame.copied.real[0];
-    *(f32 *)(self + 0x1C) = frame.copied.real[1];
-    *(f32 *)(self + 0x20) = frame.copied.real[2];
-
-    fn_800C9ABC(&frame.name[93], lbl_8027C9F8 + 0x36, &frame.allocator[93]);
-    fn_800C8DCC(&frame.value[93], xml, &frame.name[93]);
-    frame.copied = frame.value[93];
-    fn_800C9A60(&frame.name[93], -1);
-    *(f32 *)(self + 0x24) = frame.copied.real[0];
-    *(f32 *)(self + 0x28) = frame.copied.real[1];
-    *(f32 *)(self + 0x2C) = frame.copied.real[2];
-
-    fn_800C9ABC(&frame.name[92], lbl_8027C9F8 + 0x3F, &frame.allocator[92]);
-    fn_800C8DCC(&frame.value[92], xml, &frame.name[92]);
-    *(f32 *)(self + 0x30) = frame.value[92].real[0];
-    fn_800C9A60(&frame.name[92], -1);
-
-    fn_800C9ABC(&frame.name[91], lbl_8027C9F8 + 0x4A, &frame.allocator[91]);
-    fn_800C8DCC(&frame.value[91], xml, &frame.name[91]);
-    *(u32 *)(self + 0x34) = frame.value[91].word[0];
-    fn_800C9A60(&frame.name[91], -1);
-
-    fn_800C9ABC(&frame.name[90], lbl_8027C9F8 + 0x53, &frame.allocator[90]);
-    fn_800C8DCC(&frame.value[90], xml, &frame.name[90]);
-    *(u32 *)(self + 0x38) = frame.value[90].word[0];
-    fn_800C9A60(&frame.name[90], -1);
-
-    fn_800C9ABC(&frame.name[89], lbl_8027C9F8 + 0x5B, &frame.allocator[89]);
-    fn_800C8DCC(&frame.value[89], xml, &frame.name[89]);
-    *(u32 *)(self + 0x3C) = frame.value[89].word[0];
-    fn_800C9A60(&frame.name[89], -1);
-
-    fn_800C9ABC(&frame.name[88], lbl_8027C9F8 + 0x64, &frame.allocator[88]);
-    fn_800C8DCC(&frame.value[88], xml, &frame.name[88]);
-    *(u32 *)(self + 0x40) = frame.value[88].word[0];
-    fn_800C9A60(&frame.name[88], -1);
-
-    fn_800C9ABC(&frame.name[87], lbl_8027C9F8 + 0x6D, &frame.allocator[87]);
-    fn_800C8DCC(&frame.value[87], xml, &frame.name[87]);
-    *(u32 *)(self + 0x44) = frame.value[87].word[0];
-    fn_800C9A60(&frame.name[87], -1);
-
-    fn_800C9ABC(&frame.name[86], lbl_8027C9F8 + 0x76, &frame.allocator[86]);
-    fn_800C8DCC(&frame.value[86], xml, &frame.name[86]);
-    *(u32 *)(self + 0x48) = frame.value[86].word[0];
-    fn_800C9A60(&frame.name[86], -1);
-
-    fn_800C9ABC(&frame.name[85], lbl_8027C9F8 + 0x80, &frame.allocator[85]);
-    fn_800C8DCC(&frame.value[85], xml, &frame.name[85]);
-    *(u32 *)(self + 0x4C) = frame.value[85].word[0];
-    fn_800C9A60(&frame.name[85], -1);
-
-    fn_800C9ABC(&frame.name[84], lbl_8027C9F8 + 0x8B, &frame.allocator[84]);
-    fn_800C8DCC(&frame.value[84], xml, &frame.name[84]);
-    *(u32 *)(self + 0x50) = frame.value[84].word[0];
-    fn_800C9A60(&frame.name[84], -1);
-
-    fn_800C9ABC(&frame.name[83], lbl_8027C9F8 + 0x96, &frame.allocator[83]);
-    fn_800C8DCC(&frame.value[83], xml, &frame.name[83]);
-    *(u32 *)(self + 0x54) = frame.value[83].word[0];
-    fn_800C9A60(&frame.name[83], -1);
-
-    fn_800C9ABC(&frame.name[82], lbl_8027C9F8 + 0xA1, &frame.allocator[82]);
-    fn_800C8DCC(&frame.value[82], xml, &frame.name[82]);
-    *(u32 *)(self + 0x58) = frame.value[82].word[0];
-    fn_800C9A60(&frame.name[82], -1);
-
-    fn_800C9ABC(&frame.name[81], lbl_8027C9F8 + 0xAA, &frame.allocator[81]);
-    fn_800C8DCC(&frame.value[81], xml, &frame.name[81]);
-    *(u32 *)(self + 0x5C) = frame.value[81].word[0];
-    fn_800C9A60(&frame.name[81], -1);
-
-    fn_800C9ABC(&frame.name[80], lbl_8027C9F8 + 0xB4, &frame.allocator[80]);
-    fn_800C8DCC(&frame.value[80], xml, &frame.name[80]);
-    *(f32 *)(self + 0x60) = frame.value[80].real[0];
-    fn_800C9A60(&frame.name[80], -1);
-
-    fn_800C9ABC(&frame.name[79], lbl_8027C9F8 + 0xC4, &frame.allocator[79]);
-    fn_800C8DCC(&frame.value[79], xml, &frame.name[79]);
-    *(f32 *)(self + 0x64) = frame.value[79].real[0];
-    fn_800C9A60(&frame.name[79], -1);
-
-    fn_800C9ABC(&frame.name[78], lbl_8027C9F8 + 0xD3, &frame.allocator[78]);
-    fn_800C8DCC(&frame.value[78], xml, &frame.name[78]);
-    *(f32 *)(self + 0x68) = frame.value[78].real[0];
-    fn_800C9A60(&frame.name[78], -1);
-
-    fn_800C9ABC(&frame.name[77], lbl_8027C9F8 + 0xE2, &frame.allocator[77]);
-    fn_800C8DCC(&frame.value[77], xml, &frame.name[77]);
-    *(f32 *)(self + 0x6C) = frame.value[77].real[0];
-    fn_800C9A60(&frame.name[77], -1);
-
-    fn_800C9ABC(&frame.name[76], lbl_8027C9F8 + 0xF0, &frame.allocator[76]);
-    fn_800C8DCC(&frame.value[76], xml, &frame.name[76]);
-    *(f32 *)(self + 0x70) = frame.value[76].real[0];
-    fn_800C9A60(&frame.name[76], -1);
-
-    fn_800C9ABC(&frame.name[75], lbl_8027C9F8 + 0xFC, &frame.allocator[75]);
-    fn_800C8DCC(&frame.value[75], xml, &frame.name[75]);
-    *(f32 *)(self + 0x74) = frame.value[75].real[0];
-    fn_800C9A60(&frame.name[75], -1);
-
-    fn_800C9ABC(&frame.name[74], lbl_8027C9F8 + 0x107, &frame.allocator[74]);
-    fn_800C8DCC(&frame.value[74], xml, &frame.name[74]);
-    *(u32 *)(self + 0x78) = frame.value[74].word[0];
-    fn_800C9A60(&frame.name[74], -1);
-
-    fn_800C9ABC(&frame.name[73], lbl_8027C9F8 + 0x112, &frame.allocator[73]);
-    fn_800C8DCC(&frame.value[73], xml, &frame.name[73]);
-    *(u32 *)(self + 0x7C) = frame.value[73].word[0];
-    fn_800C9A60(&frame.name[73], -1);
-
-    fn_800C9ABC(&frame.name[72], lbl_8027C9F8 + 0x11A, &frame.allocator[72]);
-    fn_800C8DCC(&frame.value[72], xml, &frame.name[72]);
-    *(f32 *)(self + 0x80) = frame.value[72].real[0];
-    fn_800C9A60(&frame.name[72], -1);
-
-    fn_800C9ABC(&frame.name[71], lbl_8027C9F8 + 0x126, &frame.allocator[71]);
-    fn_800C8DCC(&frame.value[71], xml, &frame.name[71]);
-    *(f32 *)(self + 0x84) = frame.value[71].real[0];
-    fn_800C9A60(&frame.name[71], -1);
-
-    fn_800C9ABC(&frame.name[70], lbl_8027C9F8 + 0x130, &frame.allocator[70]);
-    fn_800C8DCC(&frame.value[70], xml, &frame.name[70]);
-    *(f32 *)(self + 0x88) = frame.value[70].real[0];
-    fn_800C9A60(&frame.name[70], -1);
-
-    fn_800C9ABC(&frame.name[69], lbl_8027C9F8 + 0x13B, &frame.allocator[69]);
-    fn_800C8DCC(&frame.value[69], xml, &frame.name[69]);
-    *(f32 *)(self + 0x8C) = frame.value[69].real[0];
-    fn_800C9A60(&frame.name[69], -1);
-
-    fn_800C9ABC(&frame.name[68], lbl_8027C9F8 + 0x146, &frame.allocator[68]);
-    fn_800C8DCC(&frame.value[68], xml, &frame.name[68]);
-    *(f32 *)(self + 0x90) = frame.value[68].real[0];
-    fn_800C9A60(&frame.name[68], -1);
-
-    fn_800C9ABC(&frame.name[67], lbl_8027C9F8 + 0x151, &frame.allocator[67]);
-    fn_800C8DCC(&frame.value[67], xml, &frame.name[67]);
-    *(f32 *)(self + 0x94) = frame.value[67].real[0];
-    fn_800C9A60(&frame.name[67], -1);
-
-    fn_800C9ABC(&frame.name[66], lbl_8027C9F8 + 0x15E, &frame.allocator[66]);
-    fn_800C8DCC(&frame.value[66], xml, &frame.name[66]);
-    *(f32 *)(self + 0x98) = frame.value[66].real[0];
-    fn_800C9A60(&frame.name[66], -1);
-
-    fn_800C9ABC(&frame.name[65], lbl_8027C9F8 + 0x164, &frame.allocator[65]);
-    fn_800C8DCC(&frame.value[65], xml, &frame.name[65]);
-    *(f32 *)(self + 0x9C) = frame.value[65].real[0];
-    fn_800C9A60(&frame.name[65], -1);
-
-    fn_800C9ABC(&frame.name[64], lbl_8027C9F8 + 0x16E, &frame.allocator[64]);
-    fn_800C8DCC(&frame.value[64], xml, &frame.name[64]);
-    *(f32 *)(self + 0xA0) = frame.value[64].real[0];
-    fn_800C9A60(&frame.name[64], -1);
-
-    fn_800C9ABC(&frame.name[63], lbl_8027C9F8 + 0x178, &frame.allocator[63]);
-    fn_800C8DCC(&frame.value[63], xml, &frame.name[63]);
-    *(f32 *)(self + 0xA4) = frame.value[63].real[0];
-    fn_800C9A60(&frame.name[63], -1);
-
-    fn_800C9ABC(&frame.name[62], lbl_8027C9F8 + 0x185, &frame.allocator[62]);
-    fn_800C8DCC(&frame.value[62], xml, &frame.name[62]);
-    *(f32 *)(self + 0xA8) = frame.value[62].real[0];
-    fn_800C9A60(&frame.name[62], -1);
-
-    fn_800C9ABC(&frame.name[61], lbl_8027C9F8 + 0x192, &frame.allocator[61]);
-    fn_800C8DCC(&frame.value[61], xml, &frame.name[61]);
-    *(f32 *)(self + 0xAC) = frame.value[61].real[0];
-    fn_800C9A60(&frame.name[61], -1);
-
-    fn_800C9ABC(&frame.name[60], lbl_8027C9F8 + 0x19F, &frame.allocator[60]);
-    fn_800C8DCC(&frame.value[60], xml, &frame.name[60]);
-    *(f32 *)(self + 0xB0) = frame.value[60].real[0];
-    fn_800C9A60(&frame.name[60], -1);
-
-    fn_800C9ABC(&frame.name[59], lbl_8027C9F8 + 0x1AB, &frame.allocator[59]);
-    fn_800C8DCC(&frame.value[59], xml, &frame.name[59]);
-    *(f32 *)(self + 0xB4) = frame.value[59].real[0];
-    fn_800C9A60(&frame.name[59], -1);
-
-    fn_800C9ABC(&frame.name[58], lbl_8027C9F8 + 0x1B7, &frame.allocator[58]);
-    fn_800C8DCC(&frame.value[58], xml, &frame.name[58]);
-    *(u32 *)(self + 0xB8) = frame.value[58].word[0];
-    fn_800C9A60(&frame.name[58], -1);
-
-    fn_800C9ABC(&frame.name[57], lbl_8027C9F8 + 0x1C3, &frame.allocator[57]);
-    fn_800C8DCC(&frame.value[57], xml, &frame.name[57]);
-    *(f32 *)(self + 0xBC) = frame.value[57].real[0];
-    fn_800C9A60(&frame.name[57], -1);
-
-    fn_800C9ABC(&frame.name[56], lbl_8027C9F8 + 0x1D3, &frame.allocator[56]);
-    fn_800C8DCC(&frame.value[56], xml, &frame.name[56]);
-    *(f32 *)(self + 0xC0) = frame.value[56].real[0];
-    fn_800C9A60(&frame.name[56], -1);
-
-    fn_800C9ABC(&frame.name[55], lbl_8027C9F8 + 0x1E3, &frame.allocator[55]);
-    fn_800C8DCC(&frame.value[55], xml, &frame.name[55]);
-    *(u32 *)(self + 0xC4) = frame.value[55].word[0];
-    fn_800C9A60(&frame.name[55], -1);
-
-    fn_800C9ABC(&frame.name[54], lbl_8027C9F8 + 0x1F3, &frame.allocator[54]);
-    fn_800C8DCC(&frame.value[54], xml, &frame.name[54]);
-    *(f32 *)(self + 0xC8) = frame.value[54].real[0];
-    fn_800C9A60(&frame.name[54], -1);
-
-    fn_800C9ABC(&frame.name[53], lbl_8027C9F8 + 0x201, &frame.allocator[53]);
-    fn_800C8DCC(&frame.value[53], xml, &frame.name[53]);
-    *(f32 *)(self + 0xCC) = frame.value[53].real[0];
-    fn_800C9A60(&frame.name[53], -1);
-
-    fn_800C9ABC(&frame.name[52], lbl_8027C9F8 + 0x20F, &frame.allocator[52]);
-    fn_800C8DCC(&frame.value[52], xml, &frame.name[52]);
-    *(u32 *)(self + 0xD0) = frame.value[52].word[0];
-    fn_800C9A60(&frame.name[52], -1);
-
-    fn_800C9ABC(&frame.name[51], lbl_8027C9F8 + 0x21D, &frame.allocator[51]);
-    fn_800C8DCC(&frame.value[51], xml, &frame.name[51]);
-    *(f32 *)(self + 0xD4) = frame.value[51].real[0];
-    fn_800C9A60(&frame.name[51], -1);
-
-    fn_800C9ABC(&frame.name[50], lbl_8027C9F8 + 0x22B, &frame.allocator[50]);
-    fn_800C8DCC(&frame.value[50], xml, &frame.name[50]);
-    *(f32 *)(self + 0xD8) = frame.value[50].real[0];
-    fn_800C9A60(&frame.name[50], -1);
-
-    fn_800C9ABC(&frame.name[49], lbl_8027C9F8 + 0x234, &frame.allocator[49]);
-    fn_800C8DCC(&frame.value[49], xml, &frame.name[49]);
-    *(f32 *)(self + 0xDC) = frame.value[49].real[0];
-    fn_800C9A60(&frame.name[49], -1);
-
-    fn_800C9ABC(&frame.name[48], lbl_8027C9F8 + 0x244, &frame.allocator[48]);
-    fn_800C8DCC(&frame.value[48], xml, &frame.name[48]);
-    *(f32 *)(self + 0xE0) = frame.value[48].real[0];
-    fn_800C9A60(&frame.name[48], -1);
-
-    fn_800C9ABC(&frame.name[47], lbl_8027C9F8 + 0x24F, &frame.allocator[47]);
-    fn_800C8DCC(&frame.value[47], xml, &frame.name[47]);
-    *(f32 *)(self + 0xE4) = frame.value[47].real[0];
-    fn_800C9A60(&frame.name[47], -1);
-
-    fn_800C9ABC(&frame.name[46], lbl_8027C9F8 + 0x25A, &frame.allocator[46]);
-    fn_800C8DCC(&frame.value[46], xml, &frame.name[46]);
-    *(u32 *)(self + 0xE8) = frame.value[46].word[0];
-    fn_800C9A60(&frame.name[46], -1);
-
-    fn_800C9ABC(&frame.name[45], lbl_8027C9F8 + 0x268, &frame.allocator[45]);
-    fn_800C8DCC(&frame.value[45], xml, &frame.name[45]);
-    *(f32 *)(self + 0xEC) = frame.value[45].real[0];
-    fn_800C9A60(&frame.name[45], -1);
-
-    fn_800C9ABC(&frame.name[44], lbl_8027C9F8 + 0x273, &frame.allocator[44]);
-    fn_800C8DCC(&frame.value[44], xml, &frame.name[44]);
-    *(f32 *)(self + 0xF0) = frame.value[44].real[0];
-    fn_800C9A60(&frame.name[44], -1);
-
-    fn_800C9ABC(&frame.name[43], lbl_8027C9F8 + 0x281, &frame.allocator[43]);
-    fn_800C8DCC(&frame.value[43], xml, &frame.name[43]);
-    *(f32 *)(self + 0xF4) = frame.value[43].real[0];
-    fn_800C9A60(&frame.name[43], -1);
-
-    fn_800C9ABC(&frame.name[42], lbl_8027C9F8 + 0x290, &frame.allocator[42]);
-    fn_800C8DCC(&frame.value[42], xml, &frame.name[42]);
-    *(f32 *)(self + 0xF8) = frame.value[42].real[0];
-    fn_800C9A60(&frame.name[42], -1);
-
-    fn_800C9ABC(&frame.name[41], lbl_8027C9F8 + 0x29F, &frame.allocator[41]);
-    fn_800C8DCC(&frame.value[41], xml, &frame.name[41]);
-    *(u32 *)(self + 0xFC) = frame.value[41].word[0];
-    fn_800C9A60(&frame.name[41], -1);
-
-    fn_800C9ABC(&frame.name[40], lbl_8027C9F8 + 0x2AF, &frame.allocator[40]);
-    fn_800C8DCC(&frame.value[40], xml, &frame.name[40]);
-    *(f32 *)(self + 0x100) = frame.value[40].real[0];
-    fn_800C9A60(&frame.name[40], -1);
-
-    fn_800C9ABC(&frame.name[39], lbl_8027C9F8 + 0x2BA, &frame.allocator[39]);
-    fn_800C8DCC(&frame.value[39], xml, &frame.name[39]);
-    frame.copied = frame.value[39];
-    fn_800C9A60(&frame.name[39], -1);
-    *(f32 *)(self + 0x104) = frame.copied.real[0];
-    *(f32 *)(self + 0x108) = frame.copied.real[1];
-    *(f32 *)(self + 0x10C) = frame.copied.real[2];
-
-    fn_800C9ABC(&frame.name[38], lbl_8027C9F8 + 0x2C7, &frame.allocator[38]);
-    fn_800C8DCC(&frame.value[38], xml, &frame.name[38]);
-    *(f32 *)(self + 0x110) = frame.value[38].real[0];
-    fn_800C9A60(&frame.name[38], -1);
-
-    fn_800C9ABC(&frame.name[37], lbl_8027C9F8 + 0x2D2, &frame.allocator[37]);
-    fn_800C8DCC(&frame.value[37], xml, &frame.name[37]);
-    *(f32 *)(self + 0x114) = frame.value[37].real[0];
-    fn_800C9A60(&frame.name[37], -1);
-
-    fn_800C9ABC(&frame.name[36], lbl_8027C9F8 + 0x2DD, &frame.allocator[36]);
-    fn_800C8DCC(&frame.value[36], xml, &frame.name[36]);
-    *(f32 *)(self + 0x118) = frame.value[36].real[0];
-    fn_800C9A60(&frame.name[36], -1);
-
-    fn_800C9ABC(&frame.name[35], lbl_8027C9F8 + 0x2E9, &frame.allocator[35]);
-    fn_800C8DCC(&frame.value[35], xml, &frame.name[35]);
-    *(f32 *)(self + 0x11C) = frame.value[35].real[0];
-    fn_800C9A60(&frame.name[35], -1);
-
-    fn_800C9ABC(&frame.name[34], lbl_8027C9F8 + 0x2F6, &frame.allocator[34]);
-    fn_800C8DCC(&frame.value[34], xml, &frame.name[34]);
-    *(f32 *)(self + 0x120) = frame.value[34].real[0];
-    fn_800C9A60(&frame.name[34], -1);
-
-    fn_800C9ABC(&frame.name[33], lbl_8027C9F8 + 0x301, &frame.allocator[33]);
-    fn_800C8DCC(&frame.value[33], xml, &frame.name[33]);
-    *(f32 *)(self + 0x124) = frame.value[33].real[0];
-    fn_800C9A60(&frame.name[33], -1);
-
-    fn_800C9ABC(&frame.name[32], lbl_8027C9F8 + 0x30E, &frame.allocator[32]);
-    fn_800C8DCC(&frame.value[32], xml, &frame.name[32]);
-    *(f32 *)(self + 0x128) = frame.value[32].real[0];
-    fn_800C9A60(&frame.name[32], -1);
-
-    fn_800C9ABC(&frame.name[31], lbl_8027C9F8 + 0x317, &frame.allocator[31]);
-    fn_800C8DCC(&frame.value[31], xml, &frame.name[31]);
-    *(f32 *)(self + 0x12C) = frame.value[31].real[0];
-    fn_800C9A60(&frame.name[31], -1);
-
-    fn_800C9ABC(&frame.name[30], lbl_8027C9F8 + 0x321, &frame.allocator[30]);
-    fn_800C8DCC(&frame.value[30], xml, &frame.name[30]);
-    *(f32 *)(self + 0x130) = frame.value[30].real[0];
-    fn_800C9A60(&frame.name[30], -1);
-
-    fn_800C9ABC(&frame.name[29], lbl_8027C9F8 + 0x32D, &frame.allocator[29]);
-    fn_800C8DCC(&frame.value[29], xml, &frame.name[29]);
-    *(f32 *)(self + 0x134) = frame.value[29].real[0];
-    fn_800C9A60(&frame.name[29], -1);
-
-    fn_800C9ABC(&frame.name[28], lbl_8027C9F8 + 0x339, &frame.allocator[28]);
-    fn_800C8DCC(&frame.value[28], xml, &frame.name[28]);
-    *(f32 *)(self + 0x138) = frame.value[28].real[0];
-    fn_800C9A60(&frame.name[28], -1);
-
-    fn_800C9ABC(&frame.name[27], lbl_8027C9F8 + 0x341, &frame.allocator[27]);
-    fn_800C8DCC(&frame.value[27], xml, &frame.name[27]);
-    *(f32 *)(self + 0x13C) = frame.value[27].real[0];
-    fn_800C9A60(&frame.name[27], -1);
-
-    fn_800C9ABC(&frame.name[26], lbl_8027C9F8 + 0x34C, &frame.allocator[26]);
-    fn_800C8DCC(&frame.value[26], xml, &frame.name[26]);
-    *(f32 *)(self + 0x140) = frame.value[26].real[0];
-    fn_800C9A60(&frame.name[26], -1);
-
-    fn_800C9ABC(&frame.name[25], lbl_8027C9F8 + 0x357, &frame.allocator[25]);
-    fn_800C8DCC(&frame.value[25], xml, &frame.name[25]);
-    *(f32 *)(self + 0x144) = frame.value[25].real[0];
-    fn_800C9A60(&frame.name[25], -1);
-
-    fn_800C9ABC(&frame.name[24], lbl_8027C9F8 + 0x367, &frame.allocator[24]);
-    fn_800C8DCC(&frame.value[24], xml, &frame.name[24]);
-    *(f32 *)(self + 0x148) = (f32)(s32)frame.value[24].word[0];
-    fn_800C9A60(&frame.name[24], -1);
-
-    fn_800C9ABC(&frame.name[23], lbl_8027C9F8 + 0x373, &frame.allocator[23]);
-    fn_800C8DCC(&frame.value[23], xml, &frame.name[23]);
-    *(f32 *)(self + 0x14C) = frame.value[23].real[0];
-    fn_800C9A60(&frame.name[23], -1);
-
-    fn_800C9ABC(&frame.name[22], lbl_8027C9F8 + 0x37F, &frame.allocator[22]);
-    fn_800C8DCC(&frame.value[22], xml, &frame.name[22]);
-    *(f32 *)(self + 0x150) = frame.value[22].real[0];
-    fn_800C9A60(&frame.name[22], -1);
-
-    fn_800C9ABC(&frame.name[21], lbl_8027C9F8 + 0x38B, &frame.allocator[21]);
-    fn_800C8DCC(&frame.value[21], xml, &frame.name[21]);
-    *(f32 *)(self + 0x154) = frame.value[21].real[0];
-    fn_800C9A60(&frame.name[21], -1);
-
-    fn_800C9ABC(&frame.name[20], lbl_8027C9F8 + 0x394, &frame.allocator[20]);
-    fn_800C8DCC(&frame.value[20], xml, &frame.name[20]);
-    *(f32 *)(self + 0x158) = frame.value[20].real[0];
-    fn_800C9A60(&frame.name[20], -1);
-    if (*(f32 *)(self + 0x158) == lbl_8036B2F0)
+    fn_800C9A60(&n96, -1);
+
+    fn_800C9ABC(&n95, lbl_8027C9F8 + 0x24, &a95);
+    fn_800C8DCC(&v95, xml, &n95);
+    copied = v95;
+    fn_800C9A60(&n95, -1);
+    {
+        Vec3 *dst = (Vec3 *)(self + 0xC);
+        dst->x = copied.real[0];
+        dst->y = copied.real[1];
+        dst->z = copied.real[2];
+    }
+
+    fn_800C9ABC(&n94, lbl_8027C9F8 + 0x2D, &a94);
+    fn_800C8DCC(&v94, xml, &n94);
+    copied = v94;
+    fn_800C9A60(&n94, -1);
+    {
+        Vec3 *dst = (Vec3 *)(self + 0x18);
+        dst->x = copied.real[0];
+        dst->y = copied.real[1];
+        dst->z = copied.real[2];
+    }
+
+    fn_800C9ABC(&n93, lbl_8027C9F8 + 0x36, &a93);
+    fn_800C8DCC(&v93, xml, &n93);
+    copied = v93;
+    fn_800C9A60(&n93, -1);
+    {
+        Vec3 *dst = (Vec3 *)(self + 0x24);
+        dst->x = copied.real[0];
+        dst->y = copied.real[1];
+        dst->z = copied.real[2];
+    }
+
+    fn_800C9ABC(&n92, lbl_8027C9F8 + 0x3F, &a92);
+    fn_800C8DCC(&v92, xml, &n92);
+    *(f32 *)(self + 0x30) = v92.real[0];
+    fn_800C9A60(&n92, -1);
+
+    fn_800C9ABC(&n91, lbl_8027C9F8 + 0x4A, &a91);
+    fn_800C8DCC(&v91, xml, &n91);
+    *(u32 *)(self + 0x34) = v91.word[0];
+    fn_800C9A60(&n91, -1);
+
+    fn_800C9ABC(&n90, lbl_8027C9F8 + 0x53, &a90);
+    fn_800C8DCC(&v90, xml, &n90);
+    *(u32 *)(self + 0x38) = v90.word[0];
+    fn_800C9A60(&n90, -1);
+
+    fn_800C9ABC(&n89, lbl_8027C9F8 + 0x5B, &a89);
+    fn_800C8DCC(&v89, xml, &n89);
+    *(u32 *)(self + 0x3C) = v89.word[0];
+    fn_800C9A60(&n89, -1);
+
+    fn_800C9ABC(&n88, lbl_8027C9F8 + 0x64, &a88);
+    fn_800C8DCC(&v88, xml, &n88);
+    *(u32 *)(self + 0x40) = v88.word[0];
+    fn_800C9A60(&n88, -1);
+
+    fn_800C9ABC(&n87, lbl_8027C9F8 + 0x6D, &a87);
+    fn_800C8DCC(&v87, xml, &n87);
+    *(u32 *)(self + 0x44) = v87.word[0];
+    fn_800C9A60(&n87, -1);
+
+    fn_800C9ABC(&n86, lbl_8027C9F8 + 0x76, &a86);
+    fn_800C8DCC(&v86, xml, &n86);
+    *(u32 *)(self + 0x48) = v86.word[0];
+    fn_800C9A60(&n86, -1);
+
+    fn_800C9ABC(&n85, lbl_8027C9F8 + 0x80, &a85);
+    fn_800C8DCC(&v85, xml, &n85);
+    *(u32 *)(self + 0x4C) = v85.word[0];
+    fn_800C9A60(&n85, -1);
+
+    fn_800C9ABC(&n84, lbl_8027C9F8 + 0x8B, &a84);
+    fn_800C8DCC(&v84, xml, &n84);
+    *(u32 *)(self + 0x50) = v84.word[0];
+    fn_800C9A60(&n84, -1);
+
+    fn_800C9ABC(&n83, lbl_8027C9F8 + 0x96, &a83);
+    fn_800C8DCC(&v83, xml, &n83);
+    *(u32 *)(self + 0x54) = v83.word[0];
+    fn_800C9A60(&n83, -1);
+
+    fn_800C9ABC(&n82, lbl_8027C9F8 + 0xA1, &a82);
+    fn_800C8DCC(&v82, xml, &n82);
+    *(u32 *)(self + 0x58) = v82.word[0];
+    fn_800C9A60(&n82, -1);
+
+    fn_800C9ABC(&n81, lbl_8027C9F8 + 0xAA, &a81);
+    fn_800C8DCC(&v81, xml, &n81);
+    *(u32 *)(self + 0x5C) = v81.word[0];
+    fn_800C9A60(&n81, -1);
+
+    fn_800C9ABC(&n80, lbl_8027C9F8 + 0xB4, &a80);
+    fn_800C8DCC(&v80, xml, &n80);
+    *(f32 *)(self + 0x60) = v80.real[0];
+    fn_800C9A60(&n80, -1);
+
+    fn_800C9ABC(&n79, lbl_8027C9F8 + 0xC4, &a79);
+    fn_800C8DCC(&v79, xml, &n79);
+    *(f32 *)(self + 0x64) = v79.real[0];
+    fn_800C9A60(&n79, -1);
+
+    fn_800C9ABC(&n78, lbl_8027C9F8 + 0xD3, &a78);
+    fn_800C8DCC(&v78, xml, &n78);
+    *(f32 *)(self + 0x68) = v78.real[0];
+    fn_800C9A60(&n78, -1);
+
+    fn_800C9ABC(&n77, lbl_8027C9F8 + 0xE2, &a77);
+    fn_800C8DCC(&v77, xml, &n77);
+    *(f32 *)(self + 0x6C) = v77.real[0];
+    fn_800C9A60(&n77, -1);
+
+    fn_800C9ABC(&n76, lbl_8027C9F8 + 0xF0, &a76);
+    fn_800C8DCC(&v76, xml, &n76);
+    *(f32 *)(self + 0x70) = v76.real[0];
+    fn_800C9A60(&n76, -1);
+
+    fn_800C9ABC(&n75, lbl_8027C9F8 + 0xFC, &a75);
+    fn_800C8DCC(&v75, xml, &n75);
+    *(f32 *)(self + 0x74) = v75.real[0];
+    fn_800C9A60(&n75, -1);
+
+    fn_800C9ABC(&n74, lbl_8027C9F8 + 0x107, &a74);
+    fn_800C8DCC(&v74, xml, &n74);
+    *(u32 *)(self + 0x78) = v74.word[0];
+    fn_800C9A60(&n74, -1);
+
+    fn_800C9ABC(&n73, lbl_8027C9F8 + 0x112, &a73);
+    fn_800C8DCC(&v73, xml, &n73);
+    *(u32 *)(self + 0x7C) = v73.word[0];
+    fn_800C9A60(&n73, -1);
+
+    fn_800C9ABC(&n72, lbl_8027C9F8 + 0x11A, &a72);
+    fn_800C8DCC(&v72, xml, &n72);
+    *(f32 *)(self + 0x80) = v72.real[0];
+    fn_800C9A60(&n72, -1);
+
+    fn_800C9ABC(&n71, lbl_8027C9F8 + 0x126, &a71);
+    fn_800C8DCC(&v71, xml, &n71);
+    *(f32 *)(self + 0x84) = v71.real[0];
+    fn_800C9A60(&n71, -1);
+
+    fn_800C9ABC(&n70, lbl_8027C9F8 + 0x130, &a70);
+    fn_800C8DCC(&v70, xml, &n70);
+    *(f32 *)(self + 0x88) = v70.real[0];
+    fn_800C9A60(&n70, -1);
+
+    fn_800C9ABC(&n69, lbl_8027C9F8 + 0x13B, &a69);
+    fn_800C8DCC(&v69, xml, &n69);
+    *(f32 *)(self + 0x8C) = v69.real[0];
+    fn_800C9A60(&n69, -1);
+
+    fn_800C9ABC(&n68, lbl_8027C9F8 + 0x146, &a68);
+    fn_800C8DCC(&v68, xml, &n68);
+    *(f32 *)(self + 0x90) = v68.real[0];
+    fn_800C9A60(&n68, -1);
+
+    fn_800C9ABC(&n67, lbl_8027C9F8 + 0x151, &a67);
+    fn_800C8DCC(&v67, xml, &n67);
+    *(f32 *)(self + 0x94) = v67.real[0];
+    fn_800C9A60(&n67, -1);
+
+    fn_800C9ABC(&n66, lbl_8027C9F8 + 0x15E, &a66);
+    fn_800C8DCC(&v66, xml, &n66);
+    *(f32 *)(self + 0x98) = v66.real[0];
+    fn_800C9A60(&n66, -1);
+
+    fn_800C9ABC(&n65, lbl_8027C9F8 + 0x164, &a65);
+    fn_800C8DCC(&v65, xml, &n65);
+    *(f32 *)(self + 0x9C) = v65.real[0];
+    fn_800C9A60(&n65, -1);
+
+    fn_800C9ABC(&n64, lbl_8027C9F8 + 0x16E, &a64);
+    fn_800C8DCC(&v64, xml, &n64);
+    *(f32 *)(self + 0xA0) = v64.real[0];
+    fn_800C9A60(&n64, -1);
+
+    fn_800C9ABC(&n63, lbl_8027C9F8 + 0x178, &a63);
+    fn_800C8DCC(&v63, xml, &n63);
+    *(f32 *)(self + 0xA4) = v63.real[0];
+    fn_800C9A60(&n63, -1);
+
+    fn_800C9ABC(&n62, lbl_8027C9F8 + 0x185, &a62);
+    fn_800C8DCC(&v62, xml, &n62);
+    *(f32 *)(self + 0xA8) = v62.real[0];
+    fn_800C9A60(&n62, -1);
+
+    fn_800C9ABC(&n61, lbl_8027C9F8 + 0x192, &a61);
+    fn_800C8DCC(&v61, xml, &n61);
+    *(f32 *)(self + 0xAC) = v61.real[0];
+    fn_800C9A60(&n61, -1);
+
+    fn_800C9ABC(&n60, lbl_8027C9F8 + 0x19F, &a60);
+    fn_800C8DCC(&v60, xml, &n60);
+    *(f32 *)(self + 0xB0) = v60.real[0];
+    fn_800C9A60(&n60, -1);
+
+    fn_800C9ABC(&n59, lbl_8027C9F8 + 0x1AB, &a59);
+    fn_800C8DCC(&v59, xml, &n59);
+    *(f32 *)(self + 0xB4) = v59.real[0];
+    fn_800C9A60(&n59, -1);
+
+    fn_800C9ABC(&n58, lbl_8027C9F8 + 0x1B7, &a58);
+    fn_800C8DCC(&v58, xml, &n58);
+    *(u32 *)(self + 0xB8) = v58.word[0];
+    fn_800C9A60(&n58, -1);
+
+    fn_800C9ABC(&n57, lbl_8027C9F8 + 0x1C3, &a57);
+    fn_800C8DCC(&v57, xml, &n57);
+    *(f32 *)(self + 0xBC) = v57.real[0];
+    fn_800C9A60(&n57, -1);
+
+    fn_800C9ABC(&n56, lbl_8027C9F8 + 0x1D3, &a56);
+    fn_800C8DCC(&v56, xml, &n56);
+    *(f32 *)(self + 0xC0) = v56.real[0];
+    fn_800C9A60(&n56, -1);
+
+    fn_800C9ABC(&n55, lbl_8027C9F8 + 0x1E3, &a55);
+    fn_800C8DCC(&v55, xml, &n55);
+    *(u32 *)(self + 0xC4) = v55.word[0];
+    fn_800C9A60(&n55, -1);
+
+    fn_800C9ABC(&n54, lbl_8027C9F8 + 0x1F3, &a54);
+    fn_800C8DCC(&v54, xml, &n54);
+    *(f32 *)(self + 0xC8) = v54.real[0];
+    fn_800C9A60(&n54, -1);
+
+    fn_800C9ABC(&n53, lbl_8027C9F8 + 0x201, &a53);
+    fn_800C8DCC(&v53, xml, &n53);
+    *(f32 *)(self + 0xCC) = v53.real[0];
+    fn_800C9A60(&n53, -1);
+
+    fn_800C9ABC(&n52, lbl_8027C9F8 + 0x20F, &a52);
+    fn_800C8DCC(&v52, xml, &n52);
+    *(u32 *)(self + 0xD0) = v52.word[0];
+    fn_800C9A60(&n52, -1);
+
+    fn_800C9ABC(&n51, lbl_8027C9F8 + 0x21D, &a51);
+    fn_800C8DCC(&v51, xml, &n51);
+    *(f32 *)(self + 0xD4) = v51.real[0];
+    fn_800C9A60(&n51, -1);
+
+    fn_800C9ABC(&n50, lbl_8027C9F8 + 0x22B, &a50);
+    fn_800C8DCC(&v50, xml, &n50);
+    *(f32 *)(self + 0xD8) = v50.real[0];
+    fn_800C9A60(&n50, -1);
+
+    fn_800C9ABC(&n49, lbl_8027C9F8 + 0x234, &a49);
+    fn_800C8DCC(&v49, xml, &n49);
+    *(f32 *)(self + 0xDC) = v49.real[0];
+    fn_800C9A60(&n49, -1);
+
+    fn_800C9ABC(&n48, lbl_8027C9F8 + 0x244, &a48);
+    fn_800C8DCC(&v48, xml, &n48);
+    *(f32 *)(self + 0xE0) = v48.real[0];
+    fn_800C9A60(&n48, -1);
+
+    fn_800C9ABC(&n47, lbl_8027C9F8 + 0x24F, &a47);
+    fn_800C8DCC(&v47, xml, &n47);
+    *(f32 *)(self + 0xE4) = v47.real[0];
+    fn_800C9A60(&n47, -1);
+
+    fn_800C9ABC(&n46, lbl_8027C9F8 + 0x25A, &a46);
+    fn_800C8DCC(&v46, xml, &n46);
+    *(u32 *)(self + 0xE8) = v46.word[0];
+    fn_800C9A60(&n46, -1);
+
+    fn_800C9ABC(&n45, lbl_8027C9F8 + 0x268, &a45);
+    fn_800C8DCC(&v45, xml, &n45);
+    *(f32 *)(self + 0xEC) = v45.real[0];
+    fn_800C9A60(&n45, -1);
+
+    fn_800C9ABC(&n44, lbl_8027C9F8 + 0x273, &a44);
+    fn_800C8DCC(&v44, xml, &n44);
+    *(f32 *)(self + 0xF0) = v44.real[0];
+    fn_800C9A60(&n44, -1);
+
+    fn_800C9ABC(&n43, lbl_8027C9F8 + 0x281, &a43);
+    fn_800C8DCC(&v43, xml, &n43);
+    *(f32 *)(self + 0xF4) = v43.real[0];
+    fn_800C9A60(&n43, -1);
+
+    fn_800C9ABC(&n42, lbl_8027C9F8 + 0x290, &a42);
+    fn_800C8DCC(&v42, xml, &n42);
+    *(f32 *)(self + 0xF8) = v42.real[0];
+    fn_800C9A60(&n42, -1);
+
+    fn_800C9ABC(&n41, lbl_8027C9F8 + 0x29F, &a41);
+    fn_800C8DCC(&v41, xml, &n41);
+    *(u32 *)(self + 0xFC) = v41.word[0];
+    fn_800C9A60(&n41, -1);
+
+    fn_800C9ABC(&n40, lbl_8027C9F8 + 0x2AF, &a40);
+    fn_800C8DCC(&v40, xml, &n40);
+    *(f32 *)(self + 0x100) = v40.real[0];
+    fn_800C9A60(&n40, -1);
+
+    fn_800C9ABC(&n39, lbl_8027C9F8 + 0x2BA, &a39);
+    fn_800C8DCC(&v39, xml, &n39);
+    copied = v39;
+    fn_800C9A60(&n39, -1);
+    {
+        Vec3 *dst = (Vec3 *)(self + 0x104);
+        dst->x = copied.real[0];
+        dst->y = copied.real[1];
+        dst->z = copied.real[2];
+    }
+
+    fn_800C9ABC(&n38, lbl_8027C9F8 + 0x2C7, &a38);
+    fn_800C8DCC(&v38, xml, &n38);
+    *(f32 *)(self + 0x110) = v38.real[0];
+    fn_800C9A60(&n38, -1);
+
+    fn_800C9ABC(&n37, lbl_8027C9F8 + 0x2D2, &a37);
+    fn_800C8DCC(&v37, xml, &n37);
+    *(f32 *)(self + 0x114) = v37.real[0];
+    fn_800C9A60(&n37, -1);
+
+    fn_800C9ABC(&n36, lbl_8027C9F8 + 0x2DD, &a36);
+    fn_800C8DCC(&v36, xml, &n36);
+    *(f32 *)(self + 0x118) = v36.real[0];
+    fn_800C9A60(&n36, -1);
+
+    fn_800C9ABC(&n35, lbl_8027C9F8 + 0x2E9, &a35);
+    fn_800C8DCC(&v35, xml, &n35);
+    *(f32 *)(self + 0x11C) = v35.real[0];
+    fn_800C9A60(&n35, -1);
+
+    fn_800C9ABC(&n34, lbl_8027C9F8 + 0x2F6, &a34);
+    fn_800C8DCC(&v34, xml, &n34);
+    *(f32 *)(self + 0x120) = v34.real[0];
+    fn_800C9A60(&n34, -1);
+
+    fn_800C9ABC(&n33, lbl_8027C9F8 + 0x301, &a33);
+    fn_800C8DCC(&v33, xml, &n33);
+    *(f32 *)(self + 0x124) = v33.real[0];
+    fn_800C9A60(&n33, -1);
+
+    fn_800C9ABC(&n32, lbl_8027C9F8 + 0x30E, &a32);
+    fn_800C8DCC(&v32, xml, &n32);
+    *(f32 *)(self + 0x128) = v32.real[0];
+    fn_800C9A60(&n32, -1);
+
+    fn_800C9ABC(&n31, lbl_8027C9F8 + 0x317, &a31);
+    fn_800C8DCC(&v31, xml, &n31);
+    *(f32 *)(self + 0x12C) = v31.real[0];
+    fn_800C9A60(&n31, -1);
+
+    fn_800C9ABC(&n30, lbl_8027C9F8 + 0x321, &a30);
+    fn_800C8DCC(&v30, xml, &n30);
+    *(f32 *)(self + 0x130) = v30.real[0];
+    fn_800C9A60(&n30, -1);
+
+    fn_800C9ABC(&n29, lbl_8027C9F8 + 0x32D, &a29);
+    fn_800C8DCC(&v29, xml, &n29);
+    *(f32 *)(self + 0x134) = v29.real[0];
+    fn_800C9A60(&n29, -1);
+
+    fn_800C9ABC(&n28, lbl_8027C9F8 + 0x339, &a28);
+    fn_800C8DCC(&v28, xml, &n28);
+    *(f32 *)(self + 0x138) = v28.real[0];
+    fn_800C9A60(&n28, -1);
+
+    fn_800C9ABC(&n27, lbl_8027C9F8 + 0x341, &a27);
+    fn_800C8DCC(&v27, xml, &n27);
+    *(f32 *)(self + 0x13C) = v27.real[0];
+    fn_800C9A60(&n27, -1);
+
+    fn_800C9ABC(&n26, lbl_8027C9F8 + 0x34C, &a26);
+    fn_800C8DCC(&v26, xml, &n26);
+    *(f32 *)(self + 0x140) = v26.real[0];
+    fn_800C9A60(&n26, -1);
+
+    fn_800C9ABC(&n25, lbl_8027C9F8 + 0x357, &a25);
+    fn_800C8DCC(&v25, xml, &n25);
+    *(f32 *)(self + 0x144) = v25.real[0];
+    fn_800C9A60(&n25, -1);
+
+    fn_800C9ABC(&n24, lbl_8027C9F8 + 0x367, &a24);
+    fn_800C8DCC(&v24, xml, &n24);
+    *(f32 *)(self + 0x148) = (f32)(s32)v24.word[0];
+    fn_800C9A60(&n24, -1);
+
+    fn_800C9ABC(&n23, lbl_8027C9F8 + 0x373, &a23);
+    fn_800C8DCC(&v23, xml, &n23);
+    *(f32 *)(self + 0x14C) = v23.real[0];
+    fn_800C9A60(&n23, -1);
+
+    fn_800C9ABC(&n22, lbl_8027C9F8 + 0x37F, &a22);
+    fn_800C8DCC(&v22, xml, &n22);
+    *(f32 *)(self + 0x150) = v22.real[0];
+    fn_800C9A60(&n22, -1);
+
+    fn_800C9ABC(&n21, lbl_8027C9F8 + 0x38B, &a21);
+    fn_800C8DCC(&v21, xml, &n21);
+    *(f32 *)(self + 0x154) = v21.real[0];
+    fn_800C9A60(&n21, -1);
+
+    fn_800C9ABC(&n20, lbl_8027C9F8 + 0x394, &a20);
+    fn_800C8DCC(&v20, xml, &n20);
+    *(f32 *)(self + 0x158) = v20.real[0];
+    fn_800C9A60(&n20, -1);
+    if (0.0f == *(f32 *)(self + 0x158))
         *(f32 *)(self + 0x158) = lbl_8036B2F4;
 
-    fn_800C9ABC(&frame.name[19], lbl_8027C9F8 + 0x39E, &frame.allocator[19]);
-    fn_800C8DCC(&frame.value[19], xml, &frame.name[19]);
-    *(f32 *)(self + 0x15C) = frame.value[19].real[0];
-    fn_800C9A60(&frame.name[19], -1);
-    if (*(f32 *)(self + 0x15C) == lbl_8036B2F0)
+    fn_800C9ABC(&n19, lbl_8027C9F8 + 0x39E, &a19);
+    fn_800C8DCC(&v19, xml, &n19);
+    *(f32 *)(self + 0x15C) = v19.real[0];
+    fn_800C9A60(&n19, -1);
+    if (0.0f == *(f32 *)(self + 0x15C))
         *(f32 *)(self + 0x15C) = lbl_8036B2F8;
 
-    fn_800C9ABC(&frame.name[18], lbl_8027C9F8 + 0x3A9, &frame.allocator[18]);
-    fn_800C8DCC(&frame.value[18], xml, &frame.name[18]);
-    *(f32 *)(self + 0x164) = frame.value[18].real[0];
-    fn_800C9A60(&frame.name[18], -1);
+    fn_800C9ABC(&n18, lbl_8027C9F8 + 0x3A9, &a18);
+    fn_800C8DCC(&v18, xml, &n18);
+    *(f32 *)(self + 0x164) = v18.real[0];
+    fn_800C9A60(&n18, -1);
 
-    fn_800C9ABC(&frame.name[17], lbl_8027C9F8 + 0x3B6, &frame.allocator[17]);
-    fn_800C8DCC(&frame.value[17], xml, &frame.name[17]);
-    *(u32 *)(self + 0x168) = frame.value[17].word[0];
-    fn_800C9A60(&frame.name[17], -1);
+    fn_800C9ABC(&n17, lbl_8027C9F8 + 0x3B6, &a17);
+    fn_800C8DCC(&v17, xml, &n17);
+    *(u32 *)(self + 0x168) = v17.word[0];
+    fn_800C9A60(&n17, -1);
 
-    fn_800C9ABC(&frame.name[16], lbl_8027C9F8 + 0x3C4, &frame.allocator[16]);
-    fn_800C8DCC(&frame.value[16], xml, &frame.name[16]);
-    *(u32 *)(self + 0x16C) = frame.value[16].word[0];
-    fn_800C9A60(&frame.name[16], -1);
+    fn_800C9ABC(&n16, lbl_8027C9F8 + 0x3C4, &a16);
+    fn_800C8DCC(&v16, xml, &n16);
+    *(u32 *)(self + 0x16C) = v16.word[0];
+    fn_800C9A60(&n16, -1);
 
-    fn_800C9ABC(&frame.name[15], lbl_8027C9F8 + 0x3D4, &frame.allocator[15]);
-    fn_800C8DCC(&frame.value[15], xml, &frame.name[15]);
-    *(u32 *)(self + 0x170) = frame.value[15].word[0];
-    fn_800C9A60(&frame.name[15], -1);
+    fn_800C9ABC(&n15, lbl_8027C9F8 + 0x3D4, &a15);
+    fn_800C8DCC(&v15, xml, &n15);
+    *(u32 *)(self + 0x170) = v15.word[0];
+    fn_800C9A60(&n15, -1);
 
-    fn_800C9ABC(&frame.name[14], lbl_8027C9F8 + 0x3E7, &frame.allocator[14]);
-    fn_800C8DCC(&frame.value[14], xml, &frame.name[14]);
-    *(u32 *)(self + 0x174) = frame.value[14].word[0];
-    fn_800C9A60(&frame.name[14], -1);
+    fn_800C9ABC(&n14, lbl_8027C9F8 + 0x3E7, &a14);
+    fn_800C8DCC(&v14, xml, &n14);
+    *(u32 *)(self + 0x174) = v14.word[0];
+    fn_800C9A60(&n14, -1);
 
-    fn_800C9ABC(&frame.name[13], lbl_8027C9F8 + 0x3F7, &frame.allocator[13]);
-    fn_800C8DCC(&frame.value[13], xml, &frame.name[13]);
-    *(u32 *)(self + 0x178) = frame.value[13].word[0];
-    fn_800C9A60(&frame.name[13], -1);
+    fn_800C9ABC(&n13, lbl_8027C9F8 + 0x3F7, &a13);
+    fn_800C8DCC(&v13, xml, &n13);
+    *(u32 *)(self + 0x178) = v13.word[0];
+    fn_800C9A60(&n13, -1);
 
-    fn_800C9ABC(&frame.name[12], lbl_8027C9F8 + 0x40A, &frame.allocator[12]);
-    fn_800C8DCC(&frame.value[12], xml, &frame.name[12]);
-    *(f32 *)(self + 0x17C) = frame.value[12].real[0];
-    fn_800C9A60(&frame.name[12], -1);
+    fn_800C9ABC(&n12, lbl_8027C9F8 + 0x40A, &a12);
+    fn_800C8DCC(&v12, xml, &n12);
+    *(f32 *)(self + 0x17C) = v12.real[0];
+    fn_800C9A60(&n12, -1);
 
-    fn_800C9ABC(&frame.name[11], lbl_8027C9F8 + 0x416, &frame.allocator[11]);
-    fn_800C8DCC(&frame.value[11], xml, &frame.name[11]);
-    *(u32 *)(self + 0x180) = frame.value[11].word[0];
-    fn_800C9A60(&frame.name[11], -1);
+    fn_800C9ABC(&n11, lbl_8027C9F8 + 0x416, &a11);
+    fn_800C8DCC(&v11, xml, &n11);
+    *(u32 *)(self + 0x180) = v11.word[0];
+    fn_800C9A60(&n11, -1);
 
-    fn_800C9ABC(&frame.name[10], lbl_8027C9F8 + 0x420, &frame.allocator[10]);
-    fn_800C8DCC(&frame.value[10], xml, &frame.name[10]);
-    *(u32 *)(self + 0x184) = frame.value[10].word[0];
-    fn_800C9A60(&frame.name[10], -1);
+    fn_800C9ABC(&n10, lbl_8027C9F8 + 0x420, &a10);
+    fn_800C8DCC(&v10, xml, &n10);
+    *(u32 *)(self + 0x184) = v10.word[0];
+    fn_800C9A60(&n10, -1);
 
-    fn_800C9ABC(&frame.name[9], lbl_8027C9F8 + 0x42F, &frame.allocator[9]);
-    fn_800C8DCC(&frame.value[9], xml, &frame.name[9]);
-    *(u32 *)(self + 0x188) = frame.value[9].word[0];
-    fn_800C9A60(&frame.name[9], -1);
+    fn_800C9ABC(&n9, lbl_8027C9F8 + 0x42F, &a9);
+    fn_800C8DCC(&v9, xml, &n9);
+    *(u32 *)(self + 0x188) = v9.word[0];
+    fn_800C9A60(&n9, -1);
 
-    fn_800C9ABC(&frame.name[8], lbl_8027C9F8 + 0x43C, &frame.allocator[8]);
-    fn_800C8DCC(&frame.value[8], xml, &frame.name[8]);
-    *(u32 *)(self + 0x18C) = frame.value[8].word[0];
-    fn_800C9A60(&frame.name[8], -1);
+    fn_800C9ABC(&n8, lbl_8027C9F8 + 0x43C, &a8);
+    fn_800C8DCC(&v8, xml, &n8);
+    *(u32 *)(self + 0x18C) = v8.word[0];
+    fn_800C9A60(&n8, -1);
 
-    fn_800C9ABC(&frame.name[7], lbl_8027C9F8 + 0x446, &frame.allocator[7]);
-    fn_800C8DCC(&frame.value[7], xml, &frame.name[7]);
-    *(u32 *)(self + 0x190) = frame.value[7].word[0];
-    fn_800C9A60(&frame.name[7], -1);
+    fn_800C9ABC(&n7, lbl_8027C9F8 + 0x446, &a7);
+    fn_800C8DCC(&v7, xml, &n7);
+    *(u32 *)(self + 0x190) = v7.word[0];
+    fn_800C9A60(&n7, -1);
 
-    fn_800C9ABC(&frame.name[6], lbl_8027C9F8 + 0x454, &frame.allocator[6]);
-    fn_800C8DCC(&frame.value[6], xml, &frame.name[6]);
-    *(u32 *)(self + 0x194) = frame.value[6].word[0];
-    fn_800C9A60(&frame.name[6], -1);
+    fn_800C9ABC(&n6, lbl_8027C9F8 + 0x454, &a6);
+    fn_800C8DCC(&v6, xml, &n6);
+    *(u32 *)(self + 0x194) = v6.word[0];
+    fn_800C9A60(&n6, -1);
 
-    fn_800C9ABC(&frame.name[5], lbl_8027C9F8 + 0x45E, &frame.allocator[5]);
-    fn_800C8DCC(&frame.value[5], xml, &frame.name[5]);
-    str = frame.value[5].text;
+    fn_800C9ABC(&n5, lbl_8027C9F8 + 0x45E, &a5);
+    fn_800C8DCC(&v5, xml, &n5);
+    str = v5.text;
     fn_800C96F8(self + 0x19C, str, strlen(str));
-    fn_800C9A60(&frame.name[5], -1);
+    fn_800C9A60(&n5, -1);
 
-    fn_800C9ABC(&frame.name[4], lbl_8027C9F8 + 0x46A, &frame.allocator[4]);
-    fn_800C8DCC(&frame.value[4], xml, &frame.name[4]);
-    *(u32 *)(self + 0x1B4) = frame.value[4].word[0];
-    fn_800C9A60(&frame.name[4], -1);
+    fn_800C9ABC(&n4, lbl_8027C9F8 + 0x46A, &a4);
+    fn_800C8DCC(&v4, xml, &n4);
+    *(u32 *)(self + 0x1B4) = v4.word[0];
+    fn_800C9A60(&n4, -1);
 
-    fn_800C9ABC(&frame.name[3], lbl_8027C9F8 + 0x477, &frame.allocator[3]);
-    fn_800C8DCC(&frame.value[3], xml, &frame.name[3]);
-    *(u32 *)(self + 0x1B8) = frame.value[3].word[0];
-    fn_800C9A60(&frame.name[3], -1);
+    fn_800C9ABC(&n3, lbl_8027C9F8 + 0x477, &a3);
+    fn_800C8DCC(&v3, xml, &n3);
+    *(u32 *)(self + 0x1B8) = v3.word[0];
+    fn_800C9A60(&n3, -1);
 
-    fn_800C9ABC(&frame.name[2], lbl_8027C9F8 + 0x484, &frame.allocator[2]);
-    fn_800C8DCC(&frame.value[2], xml, &frame.name[2]);
-    *(f32 *)(self + 0x1BC) = frame.value[2].real[0];
-    fn_800C9A60(&frame.name[2], -1);
-    if (*(f32 *)(self + 0x1BC) == lbl_8036B2F0)
+    fn_800C9ABC(&n2, lbl_8027C9F8 + 0x484, &a2);
+    fn_800C8DCC(&v2, xml, &n2);
+    *(f32 *)(self + 0x1BC) = v2.real[0];
+    fn_800C9A60(&n2, -1);
+    if (0.0f == *(f32 *)(self + 0x1BC))
         *(f32 *)(self + 0x1BC) = lbl_8036B2FC;
 
-    fn_800C9ABC(&frame.name[1], lbl_8027C9F8 + 0x48F, &frame.allocator[1]);
-    fn_800C8DCC(&frame.value[1], xml, &frame.name[1]);
-    *(f32 *)(self + 0x1C0) = frame.value[1].real[0];
-    fn_800C9A60(&frame.name[1], -1);
-    if (*(f32 *)(self + 0x1C0) == lbl_8036B2F0)
+    fn_800C9ABC(&n1, lbl_8027C9F8 + 0x48F, &a1);
+    fn_800C8DCC(&v1, xml, &n1);
+    *(f32 *)(self + 0x1C0) = v1.real[0];
+    fn_800C9A60(&n1, -1);
+    if (0.0f == *(f32 *)(self + 0x1C0))
         *(f32 *)(self + 0x1C0) = lbl_8036B300;
 
-    fn_800C9ABC(&frame.name[0], lbl_8027C9F8 + 0x49A, &frame.allocator[0]);
-    fn_800C8DCC(&frame.value[0], xml, &frame.name[0]);
-    *(f32 *)(self + 0x1C4) = frame.value[0].real[0];
-    fn_800C9A60(&frame.name[0], -1);
-    if (*(f32 *)(self + 0x1C4) == lbl_8036B2F0)
+    fn_800C9ABC(&n0, lbl_8027C9F8 + 0x49A, &a0);
+    fn_800C8DCC(&v0, xml, &n0);
+    *(f32 *)(self + 0x1C4) = v0.real[0];
+    fn_800C9A60(&n0, -1);
+    if (0.0f == *(f32 *)(self + 0x1C4))
         *(f32 *)(self + 0x1C4) = lbl_8036B304;
 
     fn_800C9120(xml, 1);
-    fn_800C9A60(&frame.name[99], -1);
+    fn_800C9A60(&n99, -1);
     return self;
 }
 
