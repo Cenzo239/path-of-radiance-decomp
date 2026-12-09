@@ -1,5 +1,7 @@
-/* wip draft: fn_801208BC, rewritten from the asm (round 7). Not built; compiles with cflags_game. */
 #include "m2c_prelude.h"
+
+#pragma use_lmw_stmw on
+/* wip draft: fn_801208BC, rewritten from the asm (round 7). Not built; compiles with cflags_game. */
 s32 fn_80010428();
 s32 fn_80010710(u8 *text);
 u8 *fn_80104970(u8 *arg0);
@@ -7,14 +9,14 @@ extern u8 lbl_8032FE24[];
 extern f32 lbl_8036A248;
 
 /* Copy the text up to the next '|' into the shared name buffer and skip the '|'. */
-#define FN_801208BC_COPY_ARG(p)                 \
-    do {                                        \
-        dst = lbl_8032FE24;                     \
-        while ((s32)*(p) != '|')                   \
-            *dst++ = *(p)++;                    \
-        *dst = 0;                               \
-        (p)++;                                  \
-    } while (0)
+static inline void copy_arg_801208BC(u8 **pp) {
+    u8 *dst = lbl_8032FE24;
+    while ((s32)**pp != '|')
+        *dst++ = *(*pp)++;
+    *dst = 0;
+    (*pp)++;
+}
+#define FN_801208BC_COPY_ARG(p) copy_arg_801208BC(&(p))
 
 /*
  * Width of the widest line that `speaker` says in a script text: control codes are skipped
@@ -22,16 +24,14 @@ extern f32 lbl_8036A248;
  * $WD / $d<n> of the speaker end the text), other characters are measured with fn_80010428
  * while the speaker talks and skipped otherwise.
  */
-#pragma use_lmw_stmw on
 s32 fn_801208BC(u8 *text, s32 speaker)
 {
     u8 *p;
-    s32 cur;
     s32 maxWidth;
     s32 width;
+    s32 cur;
     s32 font;
     u8 *code;
-    u8 *dst;
     u8 c;
 
     cur = speaker;
@@ -41,9 +41,9 @@ s32 fn_801208BC(u8 *text, s32 speaker)
     for (;;) {
         width = 0;
         for (;;) {
-            c = *p;
-            if ((s8)c == 0)
+            if ((s8)*p == 0)
                 goto done;
+            c = *p;
             if ((s8)c == '\n') {
                 p++;
                 goto newline;
@@ -107,8 +107,11 @@ s32 fn_801208BC(u8 *text, s32 speaker)
                     p += 4;
                     break;
                 case 'F':
-                    if ((s32)*p++ == 'C')
+                    switch ((s32)*p++) {
+                    case 'C':
                         FN_801208BC_COPY_ARG(p);
+                        break;
+                    }
                     break;
                 case 'B':
                 case 'R':
@@ -132,3 +135,4 @@ done:
         maxWidth = width;
     return maxWidth;
 }
+#pragma use_lmw_stmw reset

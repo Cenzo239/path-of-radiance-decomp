@@ -1,5 +1,7 @@
-/* wip draft (m2c, compile errors fixed by repair_draft.py; OSInitFastCast for the M2C_ERROR mtspr, lmw/stmw, no invented static for the unset r27): fn_8006C2A4. Not built; equivalent (renamed registers). */
 #include "m2c_prelude.h"
+
+#pragma use_lmw_stmw on
+/* wip draft (m2c, compile errors fixed by repair_draft.py; OSInitFastCast for the M2C_ERROR mtspr, lmw/stmw, no invented static for the unset r27): fn_8006C2A4. Not built; equivalent (renamed registers). */
 
 M2C_UNK GXCallDisplayList();
 M2C_UNK GXSetArray();
@@ -26,22 +28,21 @@ extern u8 lbl_8026B8AC[0xd4];
 extern s8 *lbl_80367308;
 extern s8 *lbl_8036730C;
 
-#pragma use_lmw_stmw on
 void fn_8006C2A4(s8 *arg0, s32 arg1) {
+    u32 temp_r31;
+    s8 *temp_r30;
+    s32 temp_r29;
+    s32 temp_r28;
+    s8 *var_r27;
+    u32 var_r26;
+    u8 var_r25;
+    u32 temp_r22;
     s32 temp_r21;
     s32 temp_r21_2;
-    s32 temp_r28;
-    s32 temp_r29;
     s32 temp_r5;
     u16 temp_r4;
     u16 temp_r4_2;
-    u32 temp_r22;
-    u32 temp_r31;
-    u32 var_r26;
     u8 var_r0;
-    u8 var_r25;
-    s8 *temp_r30;
-    s8 *var_r27;
     s8 *var_r4;
 
     temp_r30 = fn_80060638(arg0);
@@ -162,3 +163,4 @@ void fn_8006C2A4(s8 *arg0, s32 arg1) {
         fn_80066D00(-1);
     }
 }
+#pragma use_lmw_stmw reset

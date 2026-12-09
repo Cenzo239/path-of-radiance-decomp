@@ -1579,12 +1579,51 @@ extern "C" void fn_800CFDDC(void *arg0) {
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
 
-void fn_800D06BC(u8 *self) {
+#pragma cplusplus on
+struct Vec3_D06BC { f32 x, y, z; };
+struct PosObj_D06BC {
+    u8 pad[0x40];
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual Vec3_D06BC getPos();
+};
+static inline void calcMid_D06BC(u8 *self, Vec3_D06BC *mid, f32 half) {
+    void *obj = *(void **)(self + 0x90);
+    f32 x1, y1, z1;
+    f32 yOff = *(f32 *)(self + 0x18C);
+    {
+        const Vec3_D06BC &v1 = ((PosObj_D06BC *)obj)->getPos();
+        x1 = v1.x;
+        y1 = v1.y;
+        z1 = v1.z;
+    }
+    obj = *(void **)(self + 0x94);
+    {
+        const Vec3_D06BC &v2 = ((PosObj_D06BC *)obj)->getPos();
+        mid->z = half * (z1 + v2.z);
+        mid->x = half * (x1 + v2.x);
+        mid->y = half * (y1 + v2.y) + yOff;
+    }
+}
+extern "C" void fn_800D06BC(u8 *self) {
+    typedef Vec3_D06BC Vec3;
+    typedef PosObj_D06BC PosObj;
     void fn_800C9ABC(void *, char *, void *);
     void fn_800C9A60(void *, s32);
     s32 fn_800E7F60(s32, void *);
     void fn_800DF494(void *, f32, f32, f32);
-    void fn_800E9020(s32, f32 *, s32);
+    void fn_800E9020(s32, Vec3, s32);
     void fn_800E7AD4(s32, void *, s32, u8, u8);
     u8 fn_800E8BC4(s32);
     f32 fn_800E9018(s32);
@@ -1605,16 +1644,11 @@ void fn_800D06BC(u8 *self) {
 
     f32 xf1[24];
     f32 xf2[24];
-    f32 mid[3];
+    Vec3 mid;
     char str0[12];
-    f32 tmp[3];
+    Vec3 tmp;
     char str1[12];
     char str2[12];
-    f32 pos[3];
-    f32 pos2[3];
-    f32 tmp2[3];
-    f32 v2[3];
-    f32 v1[3];
     f32 scaled;
     char scratch0[4];
     char scratch1[4];
@@ -1632,23 +1666,7 @@ void fn_800D06BC(u8 *self) {
     u8 b;
     s32 i;
 
-    obj = *(void **)(self + 0x90);
-    yOff = *(f32 *)(self + 0x18C);
-    ((GetPosFn)*(void **)(*(u8 **)((u8 *)obj + 0x40) + 0x3C))(v1, obj);
-    x1 = v1[0];
-    y1 = v1[1];
-    z1 = v1[2];
-
-    obj = *(void **)(self + 0x94);
-    ((GetPosFn)*(void **)(*(u8 **)((u8 *)obj + 0x40) + 0x3C))(v2, obj);
-    x2 = v2[0];
-    y2 = v2[1];
-    z2 = v2[2];
-
-    half = lbl_80369DCC;
-    mid[2] = half * (z1 + z2);
-    mid[0] = half * (x1 + x2);
-    mid[1] = half * (y1 + y2) + yOff;
+    calcMid_D06BC(self, &mid, lbl_80369DCC);
 
     fn_800C9ABC(str0, lbl_802704F8 + 0x5BE, scratch0);
     handle = fn_800E7F60(*(s32 *)(self + 4), str0);
@@ -1660,7 +1678,7 @@ void fn_800D06BC(u8 *self) {
         *(s32 *)(self + 0x17C) = state + 1;
         break;
     case 1:
-        fn_800DF494(xf1, mid[0], mid[1], mid[2]);
+        fn_800DF494(xf1, mid.x, mid.y, mid.z);
         ((f32 *)(self + 0x280))[0] = xf1[0];
         ((f32 *)(self + 0x280))[1] = xf1[1];
         ((f32 *)(self + 0x280))[2] = xf1[2];
@@ -1685,10 +1703,10 @@ void fn_800D06BC(u8 *self) {
         ((f32 *)(self + 0x2B0))[9] = xf1[21];
         ((f32 *)(self + 0x2B0))[10] = xf1[22];
         ((f32 *)(self + 0x2B0))[11] = xf1[23];
-        ((u32 *)tmp)[0] = ((u32 *)mid)[0];
-        ((u32 *)tmp)[1] = ((u32 *)mid)[1];
-        ((u32 *)tmp)[2] = ((u32 *)mid)[2];
-        fn_800E9020(handle, tmp, 0);
+        ((u32 *)&tmp)[0] = ((u32 *)&mid)[0];
+        ((u32 *)&tmp)[1] = ((u32 *)&mid)[1];
+        ((u32 *)&tmp)[2] = ((u32 *)&mid)[2];
+        ((void (*)(s32, Vec3 *, s32))fn_800E9020)(handle, &tmp, 0);
         flag = self[0x278];
         if (flag == 0) {
             if (*(s32 *)(self + 0x228) == 1 || flag != 0) {
@@ -1746,26 +1764,27 @@ void fn_800D06BC(u8 *self) {
     case 3:
         if (fn_800DF6A8(*(void **)(self + 0x90)) == 0) {
             obj = *(void **)(self + 0x94);
-            ((GetPosFn)*(void **)(*(u8 **)((u8 *)obj + 0x40) + 0x3C))(pos, obj);
-            mid[0] = pos[0];
-            mid[1] = pos[1];
-            mid[2] = pos[2];
-            mid[1] += *(f32 *)(self + 0x18C);
+            {
+                const Vec3 &pos = ((PosObj *)obj)->getPos();
+                mid.x = pos.x;
+                mid.y = pos.y;
+                mid.z = pos.z;
+            }
+            mid.y += *(f32 *)(self + 0x18C);
         } else if (fn_800DF6A8(*(void **)(self + 0x94)) == 0) {
             obj = *(void **)(self + 0x90);
-            ((GetPosFn)*(void **)(*(u8 **)((u8 *)obj + 0x40) + 0x3C))(pos2, obj);
-            mid[0] = pos2[0];
-            mid[1] = pos2[1];
-            mid[2] = pos2[2];
-            mid[1] += *(f32 *)(self + 0x18C);
+            {
+                const Vec3 &pos2 = ((PosObj *)obj)->getPos();
+                mid.x = pos2.x;
+                mid.y = pos2.y;
+                mid.z = pos2.z;
+            }
+            mid.y += *(f32 *)(self + 0x18C);
         }
-        fn_800DF44C(self + 0x280, 8, mid[0], mid[1], mid[2]);
+        fn_800DF44C(self + 0x280, 8, mid.x, mid.y, mid.z);
         fn_800DF2D8(self + 0x280);
-        fn_800DF430(self + 0x280, mid);
-        ((u32 *)tmp2)[0] = ((u32 *)mid)[0];
-        ((u32 *)tmp2)[1] = ((u32 *)mid)[1];
-        ((u32 *)tmp2)[2] = ((u32 *)mid)[2];
-        fn_800E9020(handle, tmp2, 0);
+        fn_800DF430(self + 0x280, &mid.x);
+        fn_800E9020(handle, mid, 0);
         if (self[0x278] != 0) {
             scaled = fn_80113658(*(s32 *)(self + 0x84), *(s32 *)(self + 0x88));
             game = lbl_80368278;
@@ -1774,8 +1793,7 @@ void fn_800D06BC(u8 *self) {
             if (scaled < minFov) {
                 scaled = minFov;
             }
-            maxFov = *(f32 *)(game + 0x1C4);
-            if (scaled > maxFov) {
+            if (scaled > (maxFov = *(f32 *)(game + 0x1C4))) {
                 scaled = maxFov;
             }
             {
@@ -1789,6 +1807,7 @@ void fn_800D06BC(u8 *self) {
         break;
     }
 }
+#pragma cplusplus reset
 #pragma cplusplus on
 #pragma inline_depth(0)
 extern "C" s32 fn_800D0C5C(void *arg0) {

@@ -8,10 +8,10 @@ f32 fn_800067BC(s32 type, f32 from, f32 to, f32 t, f32 dur); /* easing */
 #define TARGET(o) ((M2C_FIELD(o, u32 *, 0x34) != 0U) ? M2C_FIELD(M2C_FIELD(o, s8 **, 0x38), s8 **, 8) : NULL)
 
 /* Move target's rect (0xA..0x10, size kept) to from + (to - from) * ease(step) and set its 0x2C (alpha) by mode 0x48. */
-void fn_8014127C(const s8 *arg0) {
+void fn_8014127C(s8 *arg0) {
     f32 n;
-    f32 n2;
     f32 i;
+    f32 n2;
     f32 alpha;  /* f31: left as is for a mode outside 0..2, as in the original */
     f32 f;
     Pt p;       /* spC */

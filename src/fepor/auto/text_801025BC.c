@@ -3585,8 +3585,8 @@ s32 fn_801025BC(void *arg0, s16 *arg1, s16 *arg2) {
 
     u8 *colp;
     u8 *rowp;
-    s8 x0;
-    s8 y0;
+    s32 x0;
+    s32 y0;
     u8 *base;
     u16 best;
     s16 best_x;
@@ -3610,8 +3610,8 @@ s32 fn_801025BC(void *arg0, s16 *arg1, s16 *arg2) {
     } else {
         fn_800FE2A0(arg0, 5, -1);
     }
-    x0 = (s8)*(u8 *)((u8 *)arg0 + 0x19e);
-    y0 = (s8)*(u8 *)((u8 *)arg0 + 0x19f);
+    x0 = *(s8 *)((u8 *)arg0 + 0x19e);
+    y0 = *(s8 *)((u8 *)arg0 + 0x19f);
     {
         s8 rad = fn_8003A398(arg0);
         x_lo = x0 - rad;

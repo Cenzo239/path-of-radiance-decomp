@@ -1,5 +1,6 @@
-/* wip draft (m2c): fn_80120354. Not built; compiles with cflags_game but does not match (225/256). */
 #include "m2c_prelude.h"
+
+/* wip draft (m2c): fn_80120354. Not built; compiles with cflags_game but does not match (225/256). */
 
 u32 VIGetRetraceCount();
 M2C_UNK fn_8000C188();
@@ -13,7 +14,7 @@ extern u8 lbl_8028FE30[0x20];
 extern u8 lbl_80330708[0x578];
 extern s32 lbl_80367110;
 extern s8 *lbl_80367240;
-extern volatile u16 lbl_80367A58;
+extern u16 lbl_80367A58;
 extern u32 lbl_80367A60;
 extern u8 lbl_80367A64;
 
@@ -28,7 +29,7 @@ void fn_80120354(s8 *arg0) {
     u16 temp_r0;
     u32 var_r3_4;
     u8 temp_r0_3;
-    u8 temp_r3_2;
+    s32 temp_r3_2;
     u8 temp_r4_5;
     s8 var_r0;
     u8 var_r3_2;
@@ -53,8 +54,7 @@ void fn_80120354(s8 *arg0) {
         M2C_FIELD(temp_r3, s32 *, 0x34) = 0;
         return;
     }
-    temp_r0 = lbl_80367A58 & 0xFFFFFBFF;
-    lbl_80367A58 = temp_r0;
+    lbl_80367A58 &= ~0x400;
     temp_r6 = M2C_FIELD(lbl_80367240, s32 *, 4);
     temp_r7 = temp_r6 & (M2C_FIELD(lbl_80367240, s32 *, 8) ^ temp_r6);
     if (!(temp_r7 & 0x100)) {
@@ -71,7 +71,7 @@ void fn_80120354(s8 *arg0) {
                 var_r3_2 = 0;
             }
         } else {
-            lbl_80367A58 = temp_r0 | 0x400;
+            lbl_80367A58 |= 0x400;
             goto block_18;
         }
     } else {
@@ -145,24 +145,24 @@ block_18:
                 }
             }
         }
-        temp_r3_2 = M2C_FIELD(arg0, u8 *, 0x5E);
-        if ((s8) temp_r3_2 < 0) {
+        temp_r3_2 = M2C_FIELD(arg0, s8 *, 0x5E);
+        if (temp_r3_2 < 0) {
             var_r3_3 = -1;
         } else {
             temp_r4 = M2C_FIELD(arg0, s8 **, 0x48);
-            if ((temp_r4 != NULL) && ((s8) M2C_FIELD(temp_r4, u8 *, 0x43) == (s8) temp_r3_2)) {
+            if ((temp_r4 != NULL) && ((s8) M2C_FIELD(temp_r4, u8 *, 0x43) == temp_r3_2)) {
                 var_r3_3 = 0;
             } else {
                 temp_r4_2 = M2C_FIELD(arg0, s8 **, 0x4C);
-                if ((temp_r4_2 != NULL) && ((s8) M2C_FIELD(temp_r4_2, u8 *, 0x43) == (s8) temp_r3_2)) {
+                if ((temp_r4_2 != NULL) && ((s8) M2C_FIELD(temp_r4_2, u8 *, 0x43) == temp_r3_2)) {
                     var_r3_3 = 1;
                 } else {
                     temp_r4_3 = M2C_FIELD(arg0, s8 **, 0x50);
-                    if ((temp_r4_3 != NULL) && ((s8) M2C_FIELD(temp_r4_3, u8 *, 0x43) == (s8) temp_r3_2)) {
+                    if ((temp_r4_3 != NULL) && ((s8) M2C_FIELD(temp_r4_3, u8 *, 0x43) == temp_r3_2)) {
                         var_r3_3 = 2;
                     } else {
                         temp_r4_4 = M2C_FIELD(arg0, s8 **, 0x54);
-                        if ((temp_r4_4 != NULL) && ((s8) M2C_FIELD(temp_r4_4, u8 *, 0x43) == (s8) temp_r3_2)) {
+                        if ((temp_r4_4 != NULL) && ((s8) M2C_FIELD(temp_r4_4, u8 *, 0x43) == temp_r3_2)) {
                             var_r3_3 = 3;
                         } else {
                             var_r3_3 = -1;

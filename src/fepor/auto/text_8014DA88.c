@@ -158,18 +158,16 @@ static inline s32 FreeSlot_8014DA88(void *arg0) {
     return -1;
 }
 void fn_8014DA88(void *arg0, s8 arg1) {
-    u8 *base;
-    s32 offset;
+    struct Slot8014DA88 { u8 a; s8 b; s16 c; u32 d; };
+    struct Slot8014DA88 *base;
     s32 i;
 
-    base = (u8 *)arg0;
+    base = (struct Slot8014DA88 *)arg0;
     i = FreeSlot_8014DA88(arg0);
-    offset = i << 3;
-    base[offset] = lbl_80330708[0x10];
-    base[offset + 1] = arg1;
-    *(s16 *)&base[offset + 2] = *(s16 *)(lbl_80330708 + 0x12);
-    *(u32 *)&base[offset + 4] =
-        (u32)(*(s64 *)(lbl_80330708 + 0x58) / (*(u32 *)0x800000F8 >> 2));
+    base[i].a = lbl_80330708[0x10];
+    base[i].b = arg1;
+    base[i].c = *(s16 *)(lbl_80330708 + 0x12);
+    base[i].d = (u32)(*(s64 *)(lbl_80330708 + 0x58) / (*(u32 *)0x800000F8 >> 2));
 }
 
 void fn_8014DBE0(u8 *base, s32 idx, u8 *out0, u16 *out1, s32 *out2);

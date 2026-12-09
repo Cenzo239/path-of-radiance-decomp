@@ -822,11 +822,12 @@ extern "C" void fn_8018DE24(void *arg0) {
                 {
                     struct Prefixes {char *v[6];} prefix = *(struct Prefixes *)(ro+0x1C8);
                     struct Names {void *v[15];} names = *(struct Names *)(ro+0x1E0);
-                    textBuffer[0]=0;
-                    for(i=0;i<6;i++,row++) {
-                        if (*(u16 *)(((u8 *)arg0)+0x48+i*2)!=0xFFFF) {
-                            strcat(textBuffer,prefix.v[i]);
-                            if (i==4) strcat(textBuffer,(char *)lbl_80279B1C+0x119);
+                    s32 j;
+                    textBuffer[0] = (char)(j = 0);
+                    for (; j < 6; j++, row++) {
+                        if (*(u16 *)(((u8 *)arg0)+0x48+j*2)!=0xFFFF) {
+                            strcat(textBuffer,prefix.v[j]);
+                            if (j==4) strcat(textBuffer,(char *)lbl_80279B1C+0x119);
                             strcat(textBuffer,(char *)fn_8000E0E4(names.v[*row-8]));
                         }
                     }

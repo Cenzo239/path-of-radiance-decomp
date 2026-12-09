@@ -18,13 +18,22 @@ Pt *fn_8013FC64(Pt *p);                      /* identity */
 #pragma use_lmw_stmw on
 Pt *fn_8013F748(u8 *node, Pt *out, Pt *off) {
     Pt pos;     /* sp3C */
+    Pt s38;     /* sp38 */
+    Pt s34;     /* sp34 */
+    Pt s30;     /* sp30 */
+    Pt t2C;     /* sp2C */
+    Pt t28;     /* sp28 */
     Pt p1pos;   /* sp24 */
+    Pt t20;     /* sp20 */
+    Pt t1C;     /* sp1C */
     Pt p2pos;   /* sp18 */
-    Pt p3pos;   /* spC */
-    Pt t14, t10, t20, t1C, t2C, t8, t28, s30, s34, s38;
+    Pt t14;     /* sp14 */
+    Pt t10;     /* sp10 */
+    Pt p3pos;   /* sp0C */
+    Pt t8;      /* sp08 */
+    u8 *p3;
     u8 *p1;
     u8 *p2;
-    u8 *p3;
 
     pos = *(Pt *)(node + 0xA);
     p1 = *(u8 **)(node + 0x38);
