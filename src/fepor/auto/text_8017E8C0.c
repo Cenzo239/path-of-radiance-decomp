@@ -1854,7 +1854,10 @@ void fn_8017E8C0(void *arg0) {
     }
 }
 
-void fn_8017EE3C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 farg0, f32 farg1) {
+#pragma push
+#pragma global_optimizer off
+void fn_8017EE3C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 farg0, f32 farg1)
+{
     void fn_800076AC(u8, u8, u8, u8);
     void fn_80009B8C(u8);
     void fn_8000A258(void);
@@ -1870,11 +1873,12 @@ void fn_8017EE3C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32
     extern f32 lbl_8036AC48;
     extern f32 lbl_8036AC30;
     extern f32 lbl_8036AC4C;
+    s32 var_r30_2;
+    s32 var_r30;
+    s32 var_r29;
     f32 var_f31;
 
     if (arg3 != 0) {
-        s32 var_r30;
-        s32 var_r29;
         var_f31 = lbl_8036AC44;
         var_r30 = 0x10;
         if ((u8) arg5 != 0) {
@@ -1889,7 +1893,7 @@ void fn_8017EE3C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32
             fn_8000A248();
             var_r29 = -6;
             for (; arg3 > 0; arg3 -= 0x28, var_r29 += 0xE) {
-                s32 var_r30_2 = 0x28;
+                var_r30_2 = 0x28;
                 if (arg3 <= 0x28) {
                     var_r30_2 = arg3;
                 }
@@ -1914,6 +1918,8 @@ void fn_8017EE3C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32
         fn_80009B28();
     }
 }
+#pragma global_optimizer reset
+#pragma pop
 
 void fn_8017F040(s32 arg0, s32 arg1, s32 arg2);
 

@@ -1456,7 +1456,10 @@ void fn_8016D5A8(void *arg0, f32 farg0, f32 farg1) {
 #pragma opt_common_subs off
 #pragma opt_loop_invariants off
 #pragma opt_strength_reduction off
-void fn_8016DBA4(void *arg0, f32 farg0, f32 farg1) {
+#pragma push
+#pragma always_inline on
+static inline void Body_fn_8016DBA4(void *arg0, f32 farg0, f32 farg1)
+{
     void fn_800075D8(void);
     void fn_800076AC(u8, u8, u8, u8);
     void fn_80007818(f32, f32, f32, f32);
@@ -1475,7 +1478,7 @@ void fn_8016DBA4(void *arg0, f32 farg0, f32 farg1) {
     s32 fn_800377D8(void *);
     void *fn_80040844(void);
     void fn_800431EC(void *, void *);
-    void fn_80043D18(void *, s8, s8, f32 *);
+    void fn_80043D18(void *, s32, s32, f32 *);
     f32 fn_80043DD8(void);
     u8 fn_8004C0A0(void *);
     void fn_800536B0(void *, f32, f32, f32);
@@ -1495,24 +1498,24 @@ void fn_8016DBA4(void *arg0, f32 farg0, f32 farg1) {
     extern f32 lbl_8036AB1C;
     extern const f32 lbl_8036AB20;
 
-    f32 sp2C[2][4];
-    f32 sp20[3];
-    u8 sp18[8];
-    s32 sp14;
-    s32 sp10;
-    s32 spC;
-    s32 sp8;
-    f32 f26;
-    f32 f25;
-    f32 f24;
-    f32 f31;
-    f32 f30;
-    f32 scale;
-    void **tex;
-    void *unit;
-    void *node;
-    u32 mode;
     s32 i;
+    u32 mode;
+    void *node;
+    void *unit;
+    void **tex;
+    f32 scale;
+    f32 f30;
+    f32 f31;
+    f32 f24;
+    f32 f25;
+    f32 f26;
+    s32 sp8;
+    s32 spC;
+    s32 sp10;
+    s32 sp14;
+    u8 sp18[8];
+    f32 sp20[3];
+    f32 sp2C[2][4];
 
     fn_800431EC(fn_80040844(), sp2C);
     mode = 1;
@@ -1561,8 +1564,7 @@ void fn_8016DBA4(void *arg0, f32 farg0, f32 farg1) {
                     case 1: mode = 3; break;
                     case 2: mode = 4; break;
                     }
-                    fn_80043D18(fn_80040844(), (s8)*(u8 *)((u8 *)unit + 0x19E),
-                                (s8)*(u8 *)((u8 *)unit + 0x19F), sp20);
+                    fn_80043D18(fn_80040844(), *(s8 *)((u8 *)unit + 0x19E), *(s8 *)((u8 *)unit + 0x19F), sp20);
                     node = *(void **)((u8 *)arg0 + 0x3C);
                     while (node != NULL) {
                         u8 *allegiance = *(u8 **)((u8 *)unit + 0x190);
@@ -1585,11 +1587,14 @@ void fn_8016DBA4(void *arg0, f32 farg0, f32 farg1) {
                                 *(void **)((u8 *)node + 0x30) = obj;
                                 fn_800536B0(obj, farg0 + sp20[0], farg1 + sp20[1], lbl_8036AB20);
                                 *(f32 *)(*(u8 **)((u8 *)obj + 0x30) + 0x18) = f31;
+                                {
+                                u8 r = ((u8 *)&sp14)[0] >> 1;
                                 spC = lbl_8036A9E8;
                                 gfx = *(void **)((u8 *)obj + 0x30);
-                                ((u8 *)&spC)[0] = (u8)(((u8 *)&sp14)[0] >> 1);
+                                ((u8 *)&spC)[0] = r;
                                 ((u8 *)&spC)[1] = (u8)(((u8 *)&sp14)[1] >> 1);
                                 ((u8 *)&spC)[2] = (u8)(((u8 *)&sp14)[2] >> 1);
+                                }
                                 sp10 = spC;
                                 ((u8 *)gfx)[0x38] = ((u8 *)&sp10)[0];
                                 ((u8 *)gfx)[0x39] = ((u8 *)&sp10)[1];
@@ -1608,8 +1613,8 @@ void fn_8016DBA4(void *arg0, f32 farg0, f32 farg1) {
                         void *tmp;
                         u16 th, tw;
                         f25 = (farg1 + sp20[1]) - scale;
-                        f26 = (farg0 + sp20[0]) - scale;
                         f24 = f30 / (f32)w;
+                        f26 = (farg0 + sp20[0]) - scale;
                         sp8 = *fn_8018D900(mode);
                         tmp = *fn_8006EDD8(*(void **)((u8 *)arg0 + 0x38), 4);
                         th = *(u16 *)((u8 *)tmp + 2);
@@ -1633,6 +1638,9 @@ void fn_8016DBA4(void *arg0, f32 farg0, f32 farg1) {
     fn_80009C0C(lbl_8036AAB4);
     fn_8000A248();
 }
+void fn_8016DBA4(void *arg0, f32 farg0, f32 farg1) { Body_fn_8016DBA4(arg0, farg0, farg1); }
+#pragma always_inline reset
+#pragma pop
 #pragma pop
 /* Draw the fullscreen map overlay: dim backdrop, then map and unit markers. */
 void fn_8016E0E4(void *self);
