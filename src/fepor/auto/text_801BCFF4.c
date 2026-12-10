@@ -616,7 +616,7 @@ extern "C" void fn_801BCFF4(void *arg0) {
     void fn_801658DC(void *, void *);
     u8 fn_80166D8C(void *);
     void fn_801673D0(void *);
-    void fn_8016758C(void *, void *, s32, f32, f32);
+    void fn_8016758C(void *, void *, f32, f32, s32);
     extern u8 lbl_8027C698[];
     extern u8 lbl_80330D68[];
     extern u32 lbl_80367110;
@@ -672,7 +672,7 @@ extern "C" void fn_801BCFF4(void *arg0) {
             fn_8000C188(arg0);
         } else if ((btn & 0x800) && fn_80166D8C(lbl_80330D68) == 0) {
             Vec2s pos = ((Obj *)*(void **)((u8 *)arg0 + 0x5C))->v9();
-            fn_8016758C(lbl_80330D68, arg0, (s32)(lbl_8027C698 + 0x215), (f32)pos.x, (f32)pos.y);
+            fn_8016758C(lbl_80330D68, arg0, (f32)pos.x, (f32)pos.y, (s32)(lbl_8027C698 + 0x215));
             *(s32 *)lbl_80330D68 = *(s32 *)lbl_80330D68 | lbl_80368DC4;
         } else if ((btn & 0xa00) && fn_80166D8C(lbl_80330D68) != 0) {
             fn_801673D0(lbl_80330D68);

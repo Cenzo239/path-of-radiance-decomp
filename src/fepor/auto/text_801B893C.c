@@ -551,11 +551,8 @@ void fn_801B893C(void *arg0) {
         }
         {
             s32 idx = *(s32 *)st - 1;
-            void *slot = (u8 *)st + (idx * 4);
-            void *src = (u8 *)data + (idx * 4);
-            s32 cur = *(s32 *)((u8 *)slot + 0x10);
-            if (cur >= *(s32 *)((u8 *)src + 0x200)) {
-                *(s32 *)((u8 *)slot + 0x10) = *(s32 *)((u8 *)src + 0x200);
+            if (((s32 *)((u8 *)st + 0x10))[idx] >= ((s32 *)((u8 *)data + 0x200))[idx]) {
+                ((s32 *)((u8 *)st + 0x10))[idx] = ((s32 *)((u8 *)data + 0x200))[idx];
                 *(s32 *)((u8 *)st + 4) = *(s32 *)((u8 *)st + 4) + 1;
                 if (*(s32 *)((u8 *)st + 4) >= 0xA) {
                     if (idx < *(s32 *)((u8 *)data + 0x224) - 1) {
@@ -569,7 +566,7 @@ void fn_801B893C(void *arg0) {
                 }
                 break;
             }
-            *(s32 *)((u8 *)slot + 0x10) = cur + 7;
+            ((s32 *)((u8 *)st + 0x10))[idx] += 7;
             *(s32 *)((u8 *)st + 0x24) = *(s32 *)((u8 *)st + 0x24) + 7;
             if (*(s32 *)((u8 *)st + 0x24) > fn_801B7734(data)) {
                 *(s32 *)((u8 *)st + 0x24) = fn_801B7734(data);
