@@ -2469,3 +2469,35 @@ Still open, recurring: `li rA,0; mr rB,rA` where we emit two `li`
 (fn_8012F360, fn_8017CC50, fn_80167190, fn_801B8B94, fn_80138E58); base
 address loaded into a temp and copied instead of straight into a saved
 register (fn_8010F3F4, fn_8000D048, fn_800F8E5C, fn_80041254, fn_8007BD30).
+
+## Round 26 (drafts)
+
+17 functions became exact (16 drafts + 1 equivalent; 8410 exact / 398
+equivalent / 441 draft). The main lever this round was inlined bodies:
+
+- MWCC allocates registers and shares constants differently inside an
+  inlined body. Moving a function's whole body into a file-scope
+  `static inline Body_FN(...)` that the exported function only calls
+  (scoped `#pragma push` / `#pragma always_inline on` … `reset` / `pop`)
+  produces the original's `li rA,0; mr rB,rA` zero copies, which plain
+  function code never does. `x = y = 0` inside the inline brings back two
+  separate `li`. Declaration order inside the inline then fixes registers;
+  reversing the declaration list worked several times.
+- Passing a global table to an inline as a pointer parameter and copying it
+  into a local there loads the address straight into the saved register
+  (no `addi r0; mr rY,r0`).
+- Splitting into a head inline and a tail inline (fn_800C47E8, fn_800C4B8C)
+  or keeping the head in the function and inlining the rest can beat a
+  whole-body inline.
+- Gotchas: files with `inline_depth(0)` need `inline_depth(4)` in the push;
+  in C++ regions the inline's callees need file-scope `extern "C"`
+  prototypes or calls get mangled; in units with `optimization_level` /
+  `global_optimizer` / `opt_register_coloring` blocks, `#pragma pop` alone
+  did not undo them — add explicit `X reset` lines before the pop.
+- A sweep tool for the transform (variants A/B, scored with the variant
+  tester) found 3 exact matches among drafts and 1 among equivalents.
+
+Still open: fn_80041254, fn_8007BD30 and fn_8018A0A8 need their referenced
+data defined in the unit (`addi rX,rY,0x0`); fn_801E4FB8 (3 words) and
+fn_801E4E8C (4) differ only in scheduling before the loop; fn_8010F3F4 (2)
+has two `li` in swapped order.

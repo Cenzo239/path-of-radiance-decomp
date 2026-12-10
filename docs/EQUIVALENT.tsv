@@ -188,7 +188,6 @@ fn_800FC170	renamed	12	340	src/fepor/auto/text_80101F0C.c
 fn_800FDF38	regs	2	316	src/fepor/auto/text_80101F0C.c
 fn_800FEC9C	sched	11	824	src/fepor/auto/text_800FEC9C.c
 fn_800FF9A8	sched	4	208	src/fepor/auto/text_800FF9A8.c
-fn_800FFA78	regs	6	212	src/fepor/auto/text_800FF9A8.c
 fn_800FFEFC	regs	32	520	src/fepor/auto/text_800FFC58.c
 fn_801007A0	unplaced	0	872	src/fepor/auto/text_80101F0C.c
 fn_80100F10	sched	1	192	src/fepor/auto/text_80101F0C.c
