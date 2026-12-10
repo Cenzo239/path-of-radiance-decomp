@@ -2501,3 +2501,31 @@ Still open: fn_80041254, fn_8007BD30 and fn_8018A0A8 need their referenced
 data defined in the unit (`addi rX,rY,0x0`); fn_801E4FB8 (3 words) and
 fn_801E4E8C (4) differ only in scheduling before the loop; fn_8010F3F4 (2)
 has two `li` in swapped order.
+
+## Round 27 (drafts)
+
+11 more functions exact (8421 exact / 388 equivalent / 440 draft), all from
+the inline-body family of Round 26:
+
+- Tail inlines: the wrapper keeps its declarations and the first K top-level
+  statements and passes the locals the rest needs into an inline
+  (fn_800C4F30, fn_800C50FC, fn_801218B4). A sweep generator for this lives
+  in the session scratchpad (gentail.py); it is mechanical once the moved
+  part only uses parameters and passable locals.
+- Whole-body inline combined with `global_optimizer off` or
+  `optimization_level 3` inside the same push (fn_80184578, fn_800E3040).
+  The `opt_*` off pragmas (lifetimes, propagation, common_subs,
+  loop_invariants, strength_reduction) produced byte-identical code in every
+  tested case, so sweeping them is wasted time.
+- `i = score = 0` emits the two `li` in source order without a `li; mr`
+  copy; a do-while instead of a for drops the initial branch to the test
+  (fn_8010F3F4).
+- In C++ regions where file-scope `extern "C"` prototypes clash with
+  existing declarations, wrap the inline in `#pragma cplusplus off` …
+  `reset` (fn_8017AACC).
+- Block-local pointers for repeated global loads and reading an array
+  element into a temp before comparing fixed the last register swaps.
+
+Close but open: fn_800ADEB0 (1 word, `mullw` operand order), fn_8010FDB8
+(1, `andc` vs `li r7,0`), fn_80123988 (2, `addi rX,rY,0` vs `mr`),
+fn_80099AD0 (2), fn_801F18D4 (2, likely an inlined C++ ctor chain).
