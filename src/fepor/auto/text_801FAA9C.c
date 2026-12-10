@@ -502,8 +502,8 @@ void fn_801FAA9C(void *arg0, void *arg1, u32 arg2, void *arg3) {
         tmp.data = p;
         tmp.cap = cap;
         dst = p;
-        end = ((Vec *)arg0)->data + ((Vec *)arg0)->size;
         src = ((Vec *)arg0)->data;
+        end = src + ((Vec *)arg0)->size;
         for (; src < (Elem *)arg1; src++, dst++) {
             if (dst != NULL) {
                 *(ElemRaw *)dst = *(ElemRaw *)src;
