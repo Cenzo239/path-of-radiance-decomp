@@ -345,13 +345,10 @@ void fn_801F7A60(void *arg0) {
         slot = (u8 *)self;
         do {
             if ((s32)*(s16 *)(slot + 0xC) > 0) {
-                s16 x0, x1;
-                *(s16 *)(slot + 0xC) = (s16)(*(s16 *)(slot + 0xC) - 1);
-                x0 = *(s16 *)(slot + 0xE);
-                x1 = *(s16 *)(slot + 0x12);
+                (*(s16 *)(slot + 0xC))--;
                 t = 4 - *(s16 *)(slot + 0xC);
-                *(s16 *)(slot + 8) = (s16)fn_800067BC(4, (f32)x0, (f32)x1, (f32)t, (4.0f));
-                *(s16 *)(slot + 0xA) = (s16)fn_800067BC(4, (f32)*(s16 *)(slot + 0x10), (f32)*(s16 *)(slot + 0x14), (f32)t, (4.0f));
+                *(s16 *)(slot + 8) = fn_800067BC(4, *(s16 *)(slot + 0xE), *(s16 *)(slot + 0x12), t, (4.0f));
+                *(s16 *)(slot + 0xA) = fn_800067BC(4, *(s16 *)(slot + 0x10), *(s16 *)(slot + 0x14), t, (4.0f));
             }
             i += 1;
             slot += 0x12;
@@ -562,9 +559,11 @@ void fn_801F7A60(void *arg0) {
         fn_80009C0C((-1.0f));
         fn_8000A248();
 
-        t = (s16)fn_80010B78(fn_8000E0E4(self->ptrs[self->idx]), -1, (1.0f));
-        fn_8001003C((s16)(-6 - (t / 2)), -0x68, 2, 0, 0,
+        {
+            s16 tw = fn_80010B78(fn_8000E0E4(self->ptrs[self->idx]), -1, (1.0f));
+            fn_8001003C((s16)(-6 - (tw / 2)), -0x68, 2, 0, 0,
                     (1.0f), (0.0f), fn_8000E0E4(self->ptrs[self->idx]));
+        }
 
         item = fn_80019F04(self->items[self->idx] + 0x5B);
         if (fn_8016614C(item, 0) != 0) {
