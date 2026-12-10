@@ -173,7 +173,11 @@ extern "C" void fn_801ADD8C(void *arg0);
 
 /* Move options focus among the main 8-slot row and the two bottom panes; play UI SE on change. */
 extern "C" void fn_801ADDB8(void *opt);
-extern "C" void fn_801ADFCC(void *arg0, void *arg1) {
+#pragma push
+#pragma always_inline on
+extern "C" {
+static inline void Body_fn_801ADFCC(void *arg0, void *arg1, u8 *self, u8 *ctx)
+{
     void fn_8000A258(void);
     void fn_80009C0C(f32);
     void fn_8000A248(void);
@@ -182,12 +186,10 @@ extern "C" void fn_801ADFCC(void *arg0, void *arg1) {
     extern f32 lbl_8036B0A0;
 #pragma cplusplus on
     struct Obj { virtual void v0()=0; virtual void v1()=0; virtual void v2()=0; virtual void update(void *)=0; };
-    s32 active;
-    s16 x;
     s16 y;
-    u8 *self = (u8 *)arg0;
-    u8 *ctx = (u8 *)arg1;
-    ((Obj *)arg0)->update(arg1);
+    s16 x;
+    s32 active;
+
     switch (*(s16 *)(self + 0x3E)) {
     case 0: x = *(s16 *)(self + 0x40) * 26 + 27; y = 16; break;
     case 1: x = 36; y = 64; break;
@@ -228,6 +230,24 @@ extern "C" void fn_801ADFCC(void *arg0, void *arg1) {
     fn_8000A248();
 #pragma cplusplus reset
 }
+}
+extern "C" void fn_801ADFCC(void *arg0, void *arg1) {
+    void fn_8000A258(void);
+    void fn_80009C0C(f32);
+    void fn_8000A248(void);
+    void fn_8008BF68(s32, s32, s32);
+    void fn_80009B80(s32);
+    extern f32 lbl_8036B0A0;
+#pragma cplusplus on
+    struct Obj { virtual void v0()=0; virtual void v1()=0; virtual void v2()=0; virtual void update(void *)=0; };
+    u8 *ctx = (u8 *)arg1;
+    u8 *self = (u8 *)arg0;
+    ((Obj *)arg0)->update(arg1);
+    Body_fn_801ADFCC(arg0, arg1, self, ctx);
+#pragma cplusplus reset
+}
+#pragma always_inline reset
+#pragma pop
 #pragma peephole off
 #pragma peephole reset
 extern "C" void fn_801AE154(void *arg0);

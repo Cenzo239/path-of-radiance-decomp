@@ -105,5 +105,5 @@ extern "C" void fn_801D1CAC(Obj_801D1CAC *arg0) {
             fn_801475FC(lbl_8027E0F8 + 8, 0x64);
         }
     }
-    fn_8013ED84(arg0->f48, (s16)(arg0->scroll * arg0->step - (s32)arg0->f5C));
+    fn_8013ED84(arg0->f48, (s16)((s16)arg0->scroll * arg0->step - (s32)arg0->f5C));
 }

@@ -330,7 +330,10 @@ struct BgmSlot {
         return (flag & 1) && v0();
     }
 };
-extern "C" void fn_8002DA30(void)
+#pragma push
+#pragma always_inline on
+extern "C" {
+static inline void Body_fn_8002DA30(void)
 {
     void *fn_8014D8FC(void *);
     u8 fn_80146AE4(void);
@@ -357,13 +360,13 @@ extern "C" void fn_8002DA30(void)
     typedef BgmSlot Obj;
     extern Obj lbl_8032FF08;
 
-    Obj *slotObj;
-    void *str;
-    Obj *obj;
-    void *ctx;
-    s32 idx;
-    u8 any;
     s32 slot;
+    u8 any;
+    s32 idx;
+    void *ctx;
+    Obj *obj;
+    void *str;
+    Obj *slotObj;
 
     str = 0;
     ctx = fn_8014D8FC(lbl_80330708);
@@ -438,6 +441,10 @@ extern "C" void fn_8002DA30(void)
         }
     }
 }
+}
+extern "C" void fn_8002DA30(void) { Body_fn_8002DA30(); }
+#pragma always_inline reset
+#pragma pop
 #pragma cplusplus reset
 
 void fn_8002DEB4(s32 arg0);

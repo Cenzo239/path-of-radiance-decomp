@@ -1,4 +1,4 @@
-/* wip draft (hand, written from asm): fn_800B7A80. Not built; compiles with cflags_game but does not match (91/97): the first fader is kept in r30 through a copy (addi r3; mr r30, r3), the original builds the address in r30. */
+/* wip draft (hand, written from asm): fn_800B7A80. Not built; compiles with cflags_game and matches (97/97) with the body in an always_inline static inline (that keeps the first fader address in r30 instead of copying it). */
 #include "m2c_prelude.h"
 
 extern "C" {
@@ -26,7 +26,11 @@ struct Fader {
 
 extern Fader lbl_8032FF08[4];
 
-extern "C" s32 fn_800B7A80(void) {
+#pragma push
+#pragma always_inline on
+extern "C" {
+static inline s32 Body_fn_800B7A80(void)
+{
     Fader *f;
     fn_801457B4();
     f = &lbl_8032FF08[0];
@@ -49,3 +53,7 @@ extern "C" s32 fn_800B7A80(void) {
     }
     return 1;
 }
+}
+extern "C" s32 fn_800B7A80(void) { return Body_fn_800B7A80(); }
+#pragma always_inline reset
+#pragma pop
