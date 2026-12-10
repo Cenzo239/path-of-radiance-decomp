@@ -283,6 +283,15 @@ void fn_801F8A18(void *arg0);
 #pragma optimization_level 2
 #pragma use_lmw_stmw on
 #pragma opt_pointer_aliasing off
+#pragma push
+#pragma optimization_level 4
+#pragma opt_loop_invariants off
+#pragma opt_lifetimes off
+#pragma opt_common_subs off
+#pragma opt_strength_reduction off
+static inline s32 G4_801F8A98(const void *p) {
+    return *(s32 *)((u8 *)p + 0x48);
+}
 void fn_801F8A98(void *arg0) {
     void fn_800152F8(s32, s32, s32, s32, s32, s32, s32, s32, void *);
     char *fn_800506E0(void *, s32);
@@ -302,7 +311,7 @@ void fn_801F8A98(void *arg0) {
     extern u8 lbl_802B14E4[];
     extern u8 lbl_80281028[];
     extern void *lbl_8029B378[];
-    extern f32 lbl_8036BA00;
+    extern const f32 lbl_8036BA00;
     extern f32 lbl_8036BA04;
 
     typedef struct Node {
@@ -378,16 +387,17 @@ void fn_801F8A98(void *arg0) {
     memset((u8 *)self + 0x58, 0, 0x10);
     {
         f32 f = lbl_8036BA04 + *(f32 *)((u8 *)self + 0x3C);
-        f32 lim = lbl_8036BA00;
         s32 count = ((s32 *)self)[0xC];
         *(f32 *)((u8 *)self + 0x40) = f + (f32)(u32)((count - 5) * 0x50);
-        *(s32 *)((u8 *)self + 0x48) = (s32)((*(f32 *)((u8 *)self + 0x40) / lim) * (f32)*(s32 *)((u8 *)self + 0x48));
+        *(s32 *)((u8 *)self + 0x48) = (s32)((*(f32 *)((u8 *)self + 0x40) / lbl_8036BA00) * (f32)G4_801F8A98(self));
         *(f32 *)((u8 *)self + 0x44) = *(f32 *)((u8 *)self + 0x40) / (f32)*(s32 *)((u8 *)self + 0x48);
         fn_80109180(lbl_80281028 + 0x284, self);
         *(void **)((u8 *)self + 0x4C) = fn_80109180(lbl_80281028 + 0x293, self);
     }
     fn_8006EEFC((u8 *)self + 0x50, lbl_8029B378[1]);
 }
+#pragma pop
+
 #pragma opt_pointer_aliasing reset
 #pragma optimization_level reset
 #pragma use_lmw_stmw on
