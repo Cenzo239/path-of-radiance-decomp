@@ -996,6 +996,23 @@ table += idx * 0x458;
 return 1;
 }
 
+static inline void appendE00(u8 *base, u8 *fn, u8 id8) {
+  extern u8 lbl_80368A50;
+  extern u8 lbl_80368A51;
+    if (lbl_80368A51 != 255) {
+      u32 last = lbl_80368A50;
+      u8 *tbl;
+      fn[1] = 255;
+      fn[0] = last;
+      tbl = base + 0xE00;
+      tbl += last * 4;
+      tbl[1] = id8;
+    } else {
+      lbl_80368A51 = id8;
+      fn[1] = 255;
+      fn[0] = 255;
+    }
+}
 #pragma push
 #pragma global_optimizer off
 void fn_802567B0(void *arg0)
@@ -1009,7 +1026,6 @@ void fn_802567B0(void *arg0)
   extern u8 lbl_80368A51;
   u8 *node;
   u8 *base;
-  u32 last;
   u8 *tbl;
   u8 prev;
   u8 next;
@@ -1072,18 +1088,7 @@ void fn_802567B0(void *arg0)
   freeNode += id8 * 4;
   if ((*((u16 *)(freeNode + 2))) == 0) {
     *((u16 *)(freeNode + 2)) = 1;
-    if (lbl_80368A51 != 255) {
-      last = lbl_80368A50;
-      freeNode[1] = 255;
-      freeNode[0] = last;
-      tbl = base + 0xE00;
-      tbl += last * 4;
-      tbl[1] = id8;
-    } else {
-      lbl_80368A51 = id8;
-      freeNode[1] = 255;
-      freeNode[0] = 255;
-    }
+    appendE00(base, freeNode, id8);
     lbl_80368A50 = id8;
     if (((u8 *)arg0)[0x11D]) {
       lbl_80368A4F--;
@@ -1429,17 +1434,7 @@ void fn_80256FF0(Fn80256FF0Arg arg0) {
         freeNode += (id8 << 2);
         if (*(u16 *)(freeNode + 2) == 0) {
             *(u16 *)(freeNode + 2) = 1;
-            if (lbl_80368A51 != 0xFF) {
-                tbl = base + 0xE00;
-                freeNode[1] = 0xFF;
-                freeNode[0] = lbl_80368A50;
-                tbl += (lbl_80368A50 << 2);
-                tbl[1] = id8;
-            } else {
-                lbl_80368A51 = id8;
-                freeNode[1] = 0xFF;
-                freeNode[0] = 0xFF;
-            }
+            appendE00(base, freeNode, id8);
             lbl_80368A50 = id8;
             if (voice[0x11D] != 0) {
                 lbl_80368A4F -= 1;

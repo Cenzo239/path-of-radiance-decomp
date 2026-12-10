@@ -706,25 +706,20 @@ extern "C" void fn_80157930(s32, s32, s16, s16, s32, s32);
 #pragma peephole on
 
 #pragma scheduling on
-void fn_80181C40(s32 *arg0, void *arg1) {
+static inline void h_80181C40(s32 *out, const void *self, s32 off) {
     s32 *fn_8013F748(void *, s32 *, s16 *);
-    s32 spC;
     s16 sp8[2];
-    void *self;
-    s16 index;
-    s16 step;
-    s16 x;
-    s16 y;
-
-    self = arg1;
-    index = *(s16 *)((u8 *)arg1 + 0x4E);
-    step = *(s16 *)((u8 *)arg1 + 0x54);
-    x = *(s16 *)((u8 *)self + 0x56);
-    y = *(s16 *)((u8 *)self + 0x58);
-    sp8[0] = x;
-    sp8[1] = (s16)(step * index + y);
-    *arg0 = *fn_8013F748(self, &spC, sp8);
+    s32 spC;
+    sp8[1] = (s16)(off + *(const s16 *)((const u8 *)self + 0x58));
+    sp8[0] = *(const s16 *)((const u8 *)self + 0x56);
+    *out = *fn_8013F748((void *)self, &spC, sp8);
 }
+void fn_80181C40(s32 *arg0, const void *arg1) {
+    s16 index = *(const s16 *)((const u8 *)arg1 + 0x4E);
+    s16 step = *(const s16 *)((const u8 *)arg1 + 0x54);
+    h_80181C40(arg0, arg1, index * step);
+}
+
 #pragma scheduling reset
 typedef struct ListNode {
     struct ListNode *prev;
