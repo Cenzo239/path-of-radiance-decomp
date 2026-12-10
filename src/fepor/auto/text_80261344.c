@@ -897,6 +897,15 @@ f64 fn_80261344(f32 x) {
 #pragma scheduling reset
 #pragma opt_lifetimes reset
 #pragma fp_contract off
+/* Cosine approximation: sin(x + pi/2), reduced to a quadrant with 2/pi and evaluated as a
+   degree-9 odd polynomial (constants at lbl_802831BC). The C model calls sinf, which is
+   more precise than the original. */
+#ifdef TARGET_PC
+#include <math.h>
+f32 fn_80261398(f32 x) {
+    return sinf(x + 1.57079637f);
+}
+#else
 asm f32 fn_80261398(register f32 x) {
     nofralloc
     stwu r1, -0x10(r1)
@@ -956,6 +965,7 @@ L_51:
     addi r1, r1, 0x10
     blr
 }
+#endif
 
 void fn_8026146C(s32 *arg0);
 
