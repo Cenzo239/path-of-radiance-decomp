@@ -1633,7 +1633,7 @@ extern "C" void fn_8016562C(void *arg0) {
 extern "C" void fn_801656E4(void *arg0, s32 arg1) {
     void fn_8000A258(void);
     void fn_80009C0C(f32);
-    void fn_8000A174(s32, u16);
+    void fn_8000A174(s32, u32);
     void fn_8000A248(void);
     void *fn_800C93EC(void *);
     s32 fn_80010B78(void *, s32, f32);
@@ -1701,21 +1701,19 @@ extern "C" void fn_801656E4(void *arg0, s32 arg1) {
             break;
         case 1:
             str = fn_800C93EC(&self->str_obj);
-            t = self->unk4E;
-            avail = (s16)(avail - fn_80010B78(str, -1, lbl_8036A8B8));
-            x = (s16)(t + (avail >> 1));
+            t = (s16)self->unk4E;
+            x = (s16)((s16)t + ((avail - fn_80010B78(str, -1, lbl_8036A8B8)) >> 1));
             break;
         case 2:
             str = fn_800C93EC(&self->str_obj);
             x = (s16)(self->unkE - self->unkA);
-            r = self->unk52;
-            x = (s16)(x - (r + fn_80010B78(str, -1, lbl_8036A8B8)));
+            t = (s16)self->unk52;
+            x = (s16)(x - ((s16)t + fn_80010B78(str, -1, lbl_8036A8B8)));
             break;
         }
-        y = (s16)(self->unk10 - self->unkC);
-        t = self->unk50;
-        y = (s16)(y - fn_800102BC(-1, lbl_8036A8B8));
-        y = (s16)((t + y) >> 1);
+        r = (s16)(self->unk10 - self->unkC);
+        t = (s16)self->unk50;
+        y = (s16)((t + (r - fn_800102BC(-1, lbl_8036A8B8))) >> 1);
         fn_80007898(6);
         fn_80007858((f32)x, (f32)y);
         sp8 = *fn_8018D900(self->unk4C);
@@ -17542,7 +17540,7 @@ void fn_8017F258(void *arg0)
   void fn_8009822C(void *, s32);
   void fn_8000A258(void);
   void fn_80009D74(f32, f32, f32, f32);
-  void fn_80009F90(s32, s32, s32);
+  void fn_80009F90(s32, s32, u16);
   void fn_80009B8C(u8);
   int new_var;
   void fn_8000A248(void);
@@ -17618,7 +17616,8 @@ void fn_8017F258(void *arg0)
       digitCount++;
     }
 
-    xOffset = ((digitCount - 2) * 12) / 2;
+    digitCount = ((digitCount - 2) * 12) / 2;
+    xOffset = digitCount;
     while (number != 0)
     {
       fn_80007898(1);
