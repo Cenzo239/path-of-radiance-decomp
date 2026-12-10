@@ -257,6 +257,11 @@ void fn_800A84C8(s32 arg0);
 u32 fn_800A8504(void *arg0, u32 arg1);
 
 
+#pragma dont_inline off
+static inline u32 Key_800A8524(const char *s) {
+    return (s[0]<<24)+(s[1]<<16)+(s[2]<<8)+s[3];
+}
+#pragma dont_inline reset
 u8 *fn_800A8524(void *arg0, void *arg1, u8 arg2) {
 void strcpy(void *,void *);
 void strcat(void *,void *);
@@ -267,8 +272,8 @@ u32 ka,kb;
 strcpy(lbl_80312A80,(u8 *)lbl_8026E408+8);
 a=(u8 *)strchr(*(char **)arg0,'_')+1;
 b=(u8 *)strchr(*(char **)arg1,'_')+1;
-ka=(a[0]<<24)+((s8)a[1]<<16)+((s8)a[2]<<8)+(s8)a[3];
-kb=(b[0]<<24)+((s8)b[1]<<16)+((s8)b[2]<<8)+(s8)b[3];
+ka=Key_800A8524((const char *)a);
+kb=Key_800A8524((const char *)b);
 if(ka<kb) {
 strcat(lbl_80312A80,a);
 strcat(lbl_80312A80,(u8 *)lbl_8026E408+15);

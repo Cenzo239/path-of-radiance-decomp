@@ -22498,29 +22498,7 @@ typedef struct Chord_800F0A3C {
     u8 pad[0x100];
     s8 cur;
 } Chord_800F0A3C;
-void fn_800F0A3C(s32 arg0) {
-    extern u8 lbl_8032B2B8[];
-    u8 *base;
-    u8 *p;
-    s8 delta;
-    u8 t;
-
-    base = lbl_8032B2B8;
-    delta = arg0 - base[0x80];
-    for (((Chord_800F0A3C *)base)->cur = 0; ((Chord_800F0A3C *)base)->cur < 0x40; ((Chord_800F0A3C *)base)->cur++) {
-        p = base + ((Chord_800F0A3C *)base)->cur;
-        p[0x80] += delta;
-        p = base + ((Chord_800F0A3C *)base)->cur;
-        if ((s8)p[0xC0] < 0xC && (s8)p[0xC0] >= 8) {
-            break;
-        }
-        if ((s8)p[0x80] <= 0) {
-            break;
-        }
-    }
-
-    p = lbl_8032B2B8 + ((Chord_800F0A3C *)lbl_8032B2B8)->cur;
-    t = *(p += 0xC0);
+static inline u8 Conv_800F0A3C(u8 t) {
     switch (t) {
     case 0:
     case 0x10:
@@ -22543,6 +22521,32 @@ void fn_800F0A3C(s32 arg0) {
         t = 0xA;
         break;
     }
+    return t;
+}
+void fn_800F0A3C(s32 arg0) {
+    extern u8 lbl_8032B2B8[];
+    u8 *base;
+    u8 *p;
+    s8 delta;
+    u8 t;
+
+    base = lbl_8032B2B8;
+    delta = arg0 - base[0x80];
+    for (((Chord_800F0A3C *)base)->cur = 0; ((Chord_800F0A3C *)base)->cur < 0x40; ((Chord_800F0A3C *)base)->cur++) {
+        p = base + ((Chord_800F0A3C *)base)->cur;
+        p[0x80] += delta;
+        p = base + ((Chord_800F0A3C *)base)->cur;
+        if ((s8)p[0xC0] < 0xC && (s8)p[0xC0] >= 8) {
+            break;
+        }
+        if ((s8)p[0x80] <= 0) {
+            break;
+        }
+    }
+
+    p = lbl_8032B2B8;
+    p += ((Chord_800F0A3C *)lbl_8032B2B8)->cur;
+    t = Conv_800F0A3C(*(p += 0xC0));
     *p = t;
 }
 
