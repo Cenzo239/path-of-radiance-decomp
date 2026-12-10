@@ -5057,19 +5057,15 @@ extern "C" void fn_8016B060(void *self, void *unused, void *slot) {
 s32 fn_8016B25C(void *arg0, void *arg1, void *arg2) {
     void fn_8000C070(void *, u8);
     void *fn_8000C0C0(void *);
-    void fn_80176888(s32, s32, f32, f32);
+    void fn_80176888(f32, f32, s32, s32);
     extern u8 lbl_80277BC0[];
     extern u8 lbl_80293D8C[];
     extern f64 lbl_8036A9B8;
-    s32 msg;
-    s32 h;
 
     if (*(u8 *)((u8 *)arg2 + 0x39) == 2) {
-        msg = (s32)(lbl_80277BC0 + 0x225);
-        h = *(s16 *)((u8 *)arg1 + 0x30);
-        h += *(s16 *)((u8 *)arg2 + 0x30);
-        fn_80176888(msg, (s32)arg1, (f32)h,
-                    (f32)(*(s16 *)((u8 *)arg1 + 0x32) + *(s16 *)((u8 *)arg2 + 0x32)));
+        fn_80176888((f32)(*(s16 *)((u8 *)arg1 + 0x30) + *(s16 *)((u8 *)arg2 + 0x30)),
+                    (f32)(*(s16 *)((u8 *)arg1 + 0x32) + *(s16 *)((u8 *)arg2 + 0x32)),
+                    (s32)(lbl_80277BC0 + 0x225), (s32)arg1);
         return 0;
     }
     {
@@ -5180,16 +5176,15 @@ extern "C" void fn_8016B348(void *self, void *unused, void *slot) {
 s32 fn_8016B538(void *arg0, void *arg1, void *arg2) {
     void fn_8000C070(void *, u8);
     void *fn_8000C0C0(void *);
-    void fn_80176888(s32, s32, f32, f32);
+    void fn_80176888(f32, f32, s32, s32);
     extern u8 lbl_80277BC0[];
     extern u8 lbl_80293D8C[];
     extern f64 lbl_8036A9B8;
-    s32 h;
 
     if (*(u8 *)((u8 *)arg2 + 0x39) == 2) {
-        h = *(s16 *)((u8 *)arg1 + 0x30);
-        h += *(s16 *)((u8 *)arg2 + 0x30);
-        fn_80176888((s32)(lbl_80277BC0 + 0x242), (s32)arg1, (f32)h, (f32)(*(s16 *)((u8 *)arg1 + 0x32) + *(s16 *)((u8 *)arg2 + 0x32)));
+        fn_80176888((f32)(*(s16 *)((u8 *)arg1 + 0x30) + *(s16 *)((u8 *)arg2 + 0x30)),
+                    (f32)(*(s16 *)((u8 *)arg1 + 0x32) + *(s16 *)((u8 *)arg2 + 0x32)),
+                    (s32)(lbl_80277BC0 + 0x242), (s32)arg1);
         return 0;
     }
     {
