@@ -77,6 +77,9 @@ void fn_801F230C(void *arg0);
 
 void fn_801F2DB4(s32 arg0);
 #pragma use_lmw_stmw on
+static inline s16 G9_801F2E08(const void *p) {
+    return *(s16 *)((u8 *)p + 0x2C);
+}
 void fn_801F2E08(void *arg0) {
     s32 fn_80019E8C(s32);
     void fn_8000C070(void*, u32);
@@ -122,7 +125,7 @@ void fn_801F2E08(void *arg0) {
         }
         goto scroll_dec_test;
     scroll_dec_body:
-        *(s16 *)((u8 *)obj + 0x2C) = (s16)(*(s16 *)((u8 *)obj + 0x2C) - 1);
+        *(s16 *)((u8 *)obj + 0x2C) = (s16)(G9_801F2E08(obj) - 1);
     scroll_dec_test:
         idx = *(s16 *)((u8 *)obj + 0xE);
         if ((idx / 3) - *(s16 *)((u8 *)obj + 0x2C) > 0) {

@@ -678,6 +678,17 @@ void fn_801E601C(u8 *arg0) {
         goto loop_body;
     }
 }
+static inline s16 G0_801E6694(const void *p) {
+    return *(s16 *)((u8 *)p + 0x36);
+}
+static inline s8 W4_fn_801E4A60(void * w0, s32 w1) {
+    s8 fn_801E4A60(void *, s32);
+    return fn_801E4A60(w0, w1);
+}
+static inline u8 W5_fn_80105BC0(void * w0, u8 w1) {
+    u8 fn_80105BC0(void *, u8);
+    return fn_80105BC0(w0, w1);
+}
 void fn_801E6694(void *self) {
     void fn_8000A258(void);
     void fn_80009D74(f32, f32, f32, f32);
@@ -733,7 +744,7 @@ void fn_801E6694(void *self) {
     fn_80009D74(lbl_8036B70C, lbl_8036B710, lbl_8036B714, lbl_8036B6E8);
     fn_8000A248();
 
-    unk36 = *(s16 *)((u8 *)self + 0x36);
+    unk36 = G0_801E6694(self);
     sent = (struct Node *)((u8 *)self + 0x54);
     node = *(struct Node **)((u8 *)self + 0x58);
     row = (s8)(unk36 / 32);
@@ -802,7 +813,7 @@ void fn_801E6694(void *self) {
         fn_80007668(&color_word);
         fn_80007884();
     } else {
-        if (fn_801E4A60(self, node->data[2]) == (s8)row) {
+        if (W4_fn_801E4A60(self, node->data[2]) == (s8)row) {
             str = fn_8000E0E4(((void **)*(void **)((u8 *)self + 0x44))[(s8)node->data[2]]);
             sel = 0;
             t = (s8)*(u8 *)((u8 *)self + 0x33);
@@ -846,7 +857,7 @@ void fn_801E6694(void *self) {
             fn_801E5C1C(self, 0x13, (s16)(y0 + 3), 0x5A, 0x1A, sel, str);
         }
         mark = 0;
-        if (fn_80105BC0(tbl74, node->data[0]) != 0) {
+        if (W5_fn_80105BC0(tbl74, node->data[0]) != 0) {
             mark = (u8)(fn_80105BC0(tbl84, node->data[0]) != 0 ? 1 : 0x14);
         }
         fn_8000A258();

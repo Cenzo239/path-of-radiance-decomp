@@ -1713,6 +1713,10 @@ void fn_8017E5B0(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void fn_8017E8A0(void *);
 
 
+static inline u32 W1_fn_80098170(void * w0) {
+    u32 fn_80098170(void *);
+    return fn_80098170(w0);
+}
 void fn_8017E8C0(void *arg0) {
     M2C_UNK fn_800075D8();
     M2C_UNK fn_8000770C(f32, f32, f32, f32, f32, f32);
@@ -1764,7 +1768,7 @@ void fn_8017E8C0(void *arg0) {
 
     if (((void *) M2C_FIELD(arg0, void **, 0x38) != NULL) && ((u32) M2C_FIELD(arg0, u32 *, 0x3C) != 0U) && ((u8) M2C_FIELD(arg0, u8 *, 0x40) != 0)) {
         temp_r29 = fn_800981D0(M2C_FIELD(arg0, void **, 0x38));
-        temp_r28 = fn_80098170(M2C_FIELD(arg0, void **, 0x38));
+        temp_r28 = W1_fn_80098170(M2C_FIELD(arg0, void **, 0x38));
         temp_r4 = M2C_FIELD(arg0, void **, 0x38);
         temp_r27 = (s32) M2C_FIELD(temp_r4, f32 *, 4);
         temp_r26 = (s32) M2C_FIELD(temp_r4, f32 *, 8);

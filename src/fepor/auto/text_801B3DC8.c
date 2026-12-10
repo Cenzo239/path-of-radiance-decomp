@@ -325,6 +325,10 @@ void fn_801B3D30(void *arg0);
 void fn_801B3D68(void *arg0);
 
 
+static inline void * W35_fn_8007BA4C(void * w0, s32 w1) {
+    void * fn_8007BA4C(void *,s32);
+    return fn_8007BA4C(w0, w1);
+}
 void fn_801B3DC8(void *proc) {
 extern u32 *lbl_80367240;
 extern u8 lbl_80297928[], lbl_8027C128[];
@@ -427,7 +431,7 @@ fn_80007838(lbl_8036B0C4,lbl_8036B0C4,lbl_8036B0C4,lbl_8036B0C4);
 fn_80007818(lbl_8036B0FC,lbl_8036B100,lbl_8036B0C4,lbl_8036B0C4);
 fn_800076AC(0,0,0,128);fn_800075D8();fn_80007884();
 fn_8000A258();fn_80009B8C(alpha);fn_8000A248();fn_8000A258();fn_80009C0C(lbl_8036B104);fn_8000A248();
-face=fn_8007BA4C(*(void **)(p+0x110),0);
+face=W35_fn_8007BA4C(*(void **)(p+0x110),0);
 fn_8007B4D8((s32)faceX,(s32)lbl_8036B108,255,face);fn_8007AD6C(face);
 fn_8000A258();fn_80009C0C(lbl_8036B10C);fn_8000A248();color=*fn_8018D900(1);
 tex=*(u16 **)fn_8006EDD8(*(void **)(p+0x18),7);

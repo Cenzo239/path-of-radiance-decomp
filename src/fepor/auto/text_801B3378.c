@@ -315,6 +315,14 @@ void fn_801B32C8(s32 arg0, s32 arg1);
 void fn_801B3338(void *arg0);
 #pragma use_lmw_stmw on
 #pragma opt_strength_reduction off
+static inline f32 W19_fn_800067BC(s32 w0, f32 w1, f32 w2, f32 w3, f32 w4) {
+    f32 fn_800067BC(s32,f32,f32,f32,f32);
+    return fn_800067BC(w0, w1, w2, w3, w4);
+}
+static inline void * W18_fn_8005397C(void * w0, void * w1) {
+    void * fn_8005397C(void *,void *);
+    return fn_8005397C(w0, w1);
+}
 void fn_801B3378(void *proc) {
 extern u32 *lbl_80367240;
 extern u8 lbl_80297928[], lbl_8027C128[];
@@ -396,7 +404,7 @@ animate:
 stat=(table+0x50)[*(s32 *)(p+8)];
 if(!skipped) fn_801475FC(lbl_8027C128+0x7F,100);
 if(*(u32 *)p&1) skipped=1;
-fn_800536B0(fn_8005397C(lbl_8027C128+0x95,proc),lbl_8036B0E4+(lbl_8036B0E8+(f32)((s16 *)(table+0x28))[stat]),lbl_8036B0EC+(lbl_8036B0F0+(f32)((s16 *)(table+0x3C))[stat]),(0.0f));
+fn_800536B0(W18_fn_8005397C(lbl_8027C128+0x95,proc),lbl_8036B0E4+(lbl_8036B0E8+(f32)((s16 *)(table+0x28))[stat]),lbl_8036B0EC+(lbl_8036B0F0+(f32)((s16 *)(table+0x3C))[stat]),(0.0f));
 ((Anim *)(p+stat*16))->state=5;
 *(s32 *)(p+4)=16; *(s32 *)(p+12)=0; ((f32 *)(p+stat*4))[14]=2.0f;
 if(*(u32 *)p&1) {*(s32 *)(p+4)=10;++*(s32 *)(p+8);*(s32 *)(p+12)=0;goto scan;} break;
@@ -408,7 +416,7 @@ case 19:
 if(*(s32 *)(p+12)>=160 || (*(s32 *)(p+12)>=20 && (pressed&0x1000))) {*(s32 *)(p+4)=20;*(s32 *)(p+12)=0;} break;
 case 20:
 ++*(s32 *)(p+12);
-faceX=fn_800067BC(4,445.0f,465.0f,(f32)*(s32 *)(p+12),10.0f);
+faceX=W19_fn_800067BC(4,445.0f,465.0f,(f32)*(s32 *)(p+12),10.0f);
 fn_800067BC(4,lbl_8036B0DC,lbl_8036B0D8,(f32)*(s32 *)(p+12),10.0f);
 alpha=(s32)fn_800067BC(0,lbl_8036B0C8,(0.0f),(f32)*(s32 *)(p+12),10.0f);
 if(*(s32 *)(p+12)>=10) {*(s32 *)(p+4)=25;*(s32 *)(p+12)=0;} break;

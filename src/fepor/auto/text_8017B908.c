@@ -1544,6 +1544,10 @@ void fn_8017B810(void *arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5,
 #pragma use_lmw_stmw reset
 s32 fn_8017B8F8(s32 unused, s32 arg1);
 #pragma use_lmw_stmw on
+static inline void * W2_fn_80105C5C(void * w0, u8 w1) {
+    void * fn_80105C5C(void *, u8);
+    return fn_80105C5C(w0, w1);
+}
 void *fn_8017B908(void *arg0) {
     u8 fn_80105BC0(void *, u8);
     void *fn_80105C5C(void *, u8);
@@ -1595,7 +1599,7 @@ void *fn_8017B908(void *arg0) {
     i = 0;
     count = (u32)*(void **)((u8 *)self + 0x4C);
     do {
-        p = fn_80105C5C((void *)(count + 0x1BC), (u8)i);
+        p = W2_fn_80105C5C((void *)(count + 0x1BC), (u8)i);
         if (p != NULL) {
             if (*(u8 *)((u8 *)p + 0x19) != 0) {
                 if (*(u8 *)((u8 *)p + 0x19) != 0) {
