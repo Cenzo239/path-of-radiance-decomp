@@ -1927,10 +1927,10 @@ void fn_80025970(void) {
 void fn_80025BA0(void) {
 void SISetSamplingRate(u32); void PADInit(void); s32 PADRecalibrate(u32);
 extern u8 lbl_80368DC8; extern u8 lbl_802EF408[]; extern u32 lbl_80367240; extern s32 lbl_80367248; extern s32 lbl_8036724C;
-u8 *pads; u8 *dst; s32 i;
+struct PadInit_80025BA0 { u8 *status; u8 pad4[0x14]; s32 x18; u8 port; u8 pad1d[3]; u8 rumble; u8 pad21[3]; };
+s32 i;
 SISetSamplingRate(1); PADInit();
-pads=lbl_802EF408; dst=lbl_802EF438;
-for(i=0;i<4;i++){dst[0x1c]=(&lbl_80368DC8)[i]; *(u8**)dst=pads; *(s32*)(dst+0x18)=0; dst[0x20]=0; dst+=0x24; pads+=12;}
+for(i=0;i<4;i++){ ((struct PadInit_80025BA0 *)lbl_802EF438)[i].port=(&lbl_80368DC8)[i]; ((struct PadInit_80025BA0 *)lbl_802EF438)[i].status=lbl_802EF408+i*12; ((struct PadInit_80025BA0 *)lbl_802EF438)[i].x18=0; ((struct PadInit_80025BA0 *)lbl_802EF438)[i].rumble=0;}
 PADRecalibrate(0xF0000000);
 lbl_8036724C=0; lbl_80367248=0; lbl_80367240=(u32)lbl_802EF438;
 }
