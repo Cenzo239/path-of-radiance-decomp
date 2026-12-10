@@ -1037,7 +1037,22 @@ void fn_801E14F4(void *arg0);
 #pragma use_lmw_stmw on
 #pragma opt_strength_reduction off
 #pragma opt_strength_reduction on
-void fn_801E1540(u8 **arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
+#pragma push
+#pragma always_inline on
+static inline void Save_CountIds_1540(s8 *hist, u8 *p)
+{
+u8 b;
+u8 *q = p;
+s32 i;
+for(i=0;i<30;i++) {
+b=q[0x12];
+if(b==0) break;
+hist[b]++;
+q++;
+}
+}
+static inline void Body_fn_801E1540(u8 **arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4)
+{
     void fn_80006298(void*, u32, u32);
     void fn_800167E4(void *);
     void fn_80016A3C(void *);
@@ -1071,14 +1086,15 @@ void fn_801E1540(u8 **arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
         u8 pad[3];
         void *vtbl;
     } w;
-    s32 i;
     void *other;
     u8 *rec;
     s32 n;
     u8 *found;
     u8 b;
+    s32 i;
     u8 *p;
     s32 diff;
+    u8 *pw;
 
     other = arg1;
     lbl_80331FB8[0x47] = (u8)arg2;
@@ -1128,7 +1144,7 @@ void fn_801E1540(u8 **arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
     hist[0x25] = 0;
     hist[0x26] = 0;
     hist[0x27] = 0;
-    Save_CountIds(hist, rec);
+    Save_CountIds_1540(hist, rec);
     for (i = 0; i < 5; i++) {
         found = Save_FindLinkedSlot((u8 *)lbl_803682F0, i);
         if (found != NULL && (b = found[0x61]) < 0x28) {
@@ -1143,18 +1159,19 @@ void fn_801E1540(u8 **arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
 
     fn_8014D698(lbl_80330708, best[0x61], best[0x66], arg4, (u8)(n + 1));
 
+    pw = (u8 *)&w;
     p = best + 0xB8;
-    w.owned = 0;
-    w.vtbl = lbl_802842A4;
-    w.cur = NULL;
-    w.start = NULL;
-    w.size = 0;
-    w.vtbl = lbl_80284C98;
-    w.owned = 0;
-    w.start = p;
-    w.cur = p;
-    w.size = 0x100000;
-    fn_8017A38C(&w, lbl_8027E980 + 0x14F);
+    pw[12] = 0;
+    *(void **)(pw + 16) = lbl_802842A4;
+    *(void **)(pw + 4) = NULL;
+    *(void **)pw = NULL;
+    *(u32 *)(pw + 8) = 0;
+    *(void **)(pw + 16) = lbl_80284C98;
+    pw[12] = 0;
+    *(void **)pw = p;
+    *(void **)(pw + 4) = p;
+    *(u32 *)(pw + 8) = 0x100000;
+    fn_8017A38C(pw, lbl_8027E980 + 0x14F);
     fn_8014C39C(lbl_80330708, &w);
     fn_8017A38C(&w, lbl_8027E980 + 0x154);
     fn_80048C5C(&w);
@@ -1182,6 +1199,9 @@ void fn_801E1540(u8 **arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
     diff = (s32)best - (s32)lbl_803682F0;
     fn_800E9B80(best, *(s32 *)(best + 0x4C), diff, diff, other);
 }
+void fn_801E1540(u8 **arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) { Body_fn_801E1540(arg0, arg1, arg2, arg3, arg4); }
+#pragma always_inline reset
+#pragma pop
 #pragma opt_strength_reduction off
 
 #pragma use_lmw_stmw on
