@@ -36,6 +36,8 @@ void fn_80127EF4(void);
 extern "C" s32 fn_80127F20(void *arg0, void *arg1, void *arg2);
 #pragma cplusplus reset
 
+#pragma push
+#pragma opt_propagation off
 void fn_80127F8C(void **arg0, void *arg1, void *arg2) {
     void fn_80007124(void *);
     void fn_800076AC(u8, u8, u8, u8);
@@ -94,13 +96,9 @@ void fn_80127F8C(void **arg0, void *arg1, void *arg2) {
         virtual void setup(void *)=0;
     };
     f32 x;
-    s32 height,width,y;
-    Item *item;
-    item=(Item *)arg0;
-    height=(s16)(M2C_FIELD(arg1,Model **,0x3c))->height();
-    height=(height-fn_800102BC(-1,lbl_8036A404))>>1;
-    y=(s16)(M2C_FIELD(arg2,s16 *,0x32)+height);
-    width=(s16)(M2C_FIELD(arg1,Model **,0x3c))->width();
+    s32 height,width; s16 y;
+#define item ((Item *)arg0)
+    {Model *m = M2C_FIELD(arg1,Model **,0x3c); height=(s16)m->height(); y=(s16)(M2C_FIELD(arg2,s16 *,0x32)+((height-fn_800102BC(-1,lbl_8036A404))>>1)); m = M2C_FIELD(arg1,Model **,0x3c); width=(s16)m->width();}
     x=(f32)((width-fn_80010B78(item->text(),-1,lbl_8036A404))/2);
     item->setup(arg1);
     fn_80007898(6);
@@ -111,8 +109,11 @@ void fn_80127F8C(void **arg0, void *arg1, void *arg2) {
     fn_8000A258();
     fn_80009C0C(lbl_8036A404);
     fn_8000A248();
+#undef item
 #pragma cplusplus reset
 }
+#pragma opt_propagation reset
+#pragma pop
 
 void fn_80128108(void);
 
