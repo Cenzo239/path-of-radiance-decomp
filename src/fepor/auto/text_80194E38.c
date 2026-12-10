@@ -946,38 +946,28 @@ extern u8 lbl_802966D8[16];
   void fn_80194E10(void);
 
 
+/* All eight 0x3250-byte entries of proc+0x30 have field 0x10 >= field 0x18. */
+static inline u8 AllEntriesReady(void *proc, s32 start) {
+    s32 off;
+    u8 *entry;
+    s32 i;
+    for (i = start, off = 0; i < 8; off += 0x3250, i++) {
+        entry = *(u8 **)((u8 *)proc + 0x30) + off;
+        if ((*(f32 *)(entry + 0x10) >= *(f32 *)(entry + 0x18)) == 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
 s32 fn_80194E38(void) {
     void *fn_8000C0C0(void *);
     void *proc;
-    u8 *base;
-    s32 off;
-    s32 i;
-    s32 k;
-    s32 j;
-    u8 ok;
-    u8 *entry;
 
     proc = fn_8000C0C0(lbl_802966D8);
     if (proc == NULL) {
         return 0;
     }
-    j = 0;
-    off = j;
-    for (i = 0; i < 2; i++) {
-        base = *(u8 **)((u8 *)proc + 0x30);
-        for (k = 0; k < 4; k++) {
-            entry = base + off;
-            if ((*(f32 *)(entry + 0x10) >= *(f32 *)(entry + 0x18)) == 0) {
-                ok = 0;
-                goto done;
-            }
-            off += 0x3250;
-        }
-        j += 3;
-    }
-    ok = 1;
-done:
-    if (ok) {
+    if (AllEntriesReady(proc, 0)) {
         return 0;
     }
     return 1;
