@@ -2437,3 +2437,35 @@ What worked, roughly by frequency:
 - Close misses (1–2 words) for the next round: fn_8003670C, fn_8019E8B0,
   fn_800F51A0, fn_8004E178, fn_800F9950, fn_800F9A54, fn_8026386C,
   fn_80076A88 (3 words).
+
+## Round 25 (drafts)
+
+21 drafts became exact (8393 exact / 399 equivalent / 457 draft). Levers that
+closed one-instruction size misses:
+
+- Natural C instead of asm-shaped drafts: `/` on s64 instead of explicit
+  `__div2i`, `&arr[i]` instead of `p++` walks, real `for` loops (counted
+  `bdnz`, compiler unrolling) instead of hand-split loops, and dropping
+  leftover `opt_strength_reduction off` / `global_optimizer off` pragmas.
+- A global array used directly every time (`lbl[i-1].next = &lbl[i]`) rather
+  than through a pointer local.
+- "Constant-argument inline": moving a loop into a file-scope `static inline`
+  that takes the constant (e.g. `0`) as a parameter reproduces the original's
+  `mr` copy of that constant. Loops in inlines that start from a parameter
+  give the `mr` of the start value; increment order fixes the last `addi`.
+- C++ `new` pattern: the null-check branch skips only the constructor stores,
+  so close `if (obj)` right after them and do the rest unconditionally.
+- Redundant `(s16)` casts on s16 locals/fields restore an `extsh`; computing
+  into a temp then copying (`a = expr; b = a;`) restores an `mr`.
+- Returning `self` (`void *`) where the asm ends in `mr r3,r31`; storing back
+  into a parameter instead of a new local.
+- Scoped pragmas: `optimize_for_size on` (stops an unwanted 2x unroll),
+  `opt_propagation off`, `opt_loop_invariants off`, `global_optimizer off`.
+- `*(volatile u8 *)` read to force a reload the original does.
+- fn_80261344 uses `fcmpo` + `beqlr`, which MWCC never emits from C; it is an
+  `asm` function like its neighbour fn_80261398.
+
+Still open, recurring: `li rA,0; mr rB,rA` where we emit two `li`
+(fn_8012F360, fn_8017CC50, fn_80167190, fn_801B8B94, fn_80138E58); base
+address loaded into a temp and copied instead of straight into a saved
+register (fn_8010F3F4, fn_8000D048, fn_800F8E5C, fn_80041254, fn_8007BD30).
