@@ -755,85 +755,17 @@ result = next + ((u8)current << 16);
 
     *(u32 *)(data + 0x114) |= 0x1000;
 }
-#pragma push
-#pragma global_optimizer off
-void fn_80252058(void *arg0, u32 *arg1) {
-void fn_8026146C(s32 *);
-void fn_8026147C(u32 *, s32);
-u32 fn_802614C4(u32);
-s32 fn_80250884(u16);
-u32 time;
-u32 duration;
-u8 *voice;
-s32 value;
-u32 original;
-u32 *command=arg1;
-u32 word0;
-u16 tableId;
-u8 *table;
-u32 index, fraction;
-u32 limit;
-voice=arg0;
-original=*(u32*)(voice+0x158);
-time=command[1]>>16;
-if((command[1]>>8)&1) fn_8026146C((s32*)&time);
-else fn_8026147C(&time,(s32)voice);
-duration=fn_802614C4(time);
-if(!duration) duration=1;
-word0=command[0];
-limit=0x7F0000;
-value=(*(u32*)(voice+0x158)*((word0>>8)&255))>>7;
-value+=word0&0xFF0000;
-if((u32)value>limit) value=limit;
-tableId=__rlwimi(word0>>24,command[1],8,16,23);
-if(tableId!=65535) {
-table=(u8*)fn_80250884(tableId);
-if(table) {
-index=(u32)value>>16; fraction=value&65535;
-if(index<127) {s32 current=table[index]; s32 next=table[index+1]; value=fraction*(next-current)+((u8)current<<16);}
-else value=table[index]<<16;
-}
-}
-*(u32*)(voice+0x19C)=value;
-*(u32*)(voice+0x1A0)=original;
-*(s32*)(voice+0x198)=(s32)(value-original)/(s32)duration;
-*(u32*)(voice+0x158)=original;
-*(unsigned long long*)(voice+0x114)|=0x8000;
-}
-#pragma pop
 
-static inline u32 TranslateVolume_80252188(u32 volume, u16 curve) {
-    s32 fn_80250884(u16);
-    u8 *ptr;
-    u32 vhigh;
-    u32 vlow;
-    u8 cur;
-    u32 next;
-
-    if (curve != 0xFFFF) {
-        if ((ptr = (u8 *)fn_80250884(curve)) != 0) {
-            vhigh = volume >> 16;
-            vlow = volume & 0xFFFF;
-            if (vhigh < 0x7F) {
-                cur = ptr[vhigh];
-                next = ptr[vhigh + 1];
-                next = vlow * (next - cur);
-                volume = next + ((cur & 0xFF) << 16);
-            } else {
-                volume = ptr[vhigh] << 16;
-            }
-        }
-    }
-    return volume;
-}
-
-static inline void StartEnvelope_80252188(u8 *voice, u32 *cmd, u32 start) {
+static inline void DoEnvelope_80252058(u8 *voice, u32 *cmd, s32 start) {
     void fn_8026146C(s32 *);
     void fn_8026147C(u32 *, s32);
     u32 fn_802614C4(u32);
+    s32 fn_80250884(u16);
+    u32 tvol;
     u32 time;
-    u32 duration;
-    u32 value;
+    s32 mstime;
+    u16 curve;
+    u8 *ptr;
 
     time = cmd[1] >> 16;
     if ((cmd[1] >> 8) & 1) {
@@ -841,25 +773,45 @@ static inline void StartEnvelope_80252188(u8 *voice, u32 *cmd, u32 start) {
     } else {
         fn_8026147C(&time, (s32)voice);
     }
-    duration = fn_802614C4(time);
-    if (duration == 0) duration = 1;
-
-    value = (*(u32 *)(voice + 0x158) * ((cmd[0] >> 8) & 0xFF)) >> 7;
-    value += cmd[0] & 0x00FF0000;
-    if (value > 0x7F0000) value = 0x7F0000;
-
-    value = TranslateVolume_80252188(value, __rlwimi(cmd[0] >> 24, cmd[1], 8, 16, 23));
-
-    *(u32 *)(voice + 0x19C) = value;
+    mstime = fn_802614C4(time);
+    if (mstime == 0) {
+        mstime = 1;
+    }
+    tvol = (*(u32 *)(voice + 0x158) * ((cmd[0] >> 8) & 0xFF)) >> 7;
+    tvol += ((cmd[0] >> 16) & 0xFF) << 16;
+    if (tvol > 0x7F0000) {
+        tvol = 0x7F0000;
+    }
+    curve = __rlwimi(cmd[0] >> 24, cmd[1], 8, 16, 23);
+    if (curve != 0xFFFF) {
+        if ((ptr = (u8 *)fn_80250884(curve)) != 0) {
+            u32 vhigh = tvol >> 16;
+            u32 vlow = tvol & 0xFFFF;
+            if (vhigh < 0x7F) {
+                u8 cur = ptr[vhigh];
+                u32 next = ptr[vhigh + 1];
+                next = vlow * (next - cur);
+                tvol = next + ((cur & 0xFF) << 16);
+            } else {
+                tvol = ptr[vhigh] << 16;
+            }
+        }
+    }
+    *(u32 *)(voice + 0x19C) = tvol;
     *(u32 *)(voice + 0x1A0) = start;
-    *(s32 *)(voice + 0x198) = (s32)(value - start) / (s32)duration;
+    *(s32 *)(voice + 0x198) = (s32)(tvol - start) / mstime;
     *(u32 *)(voice + 0x158) = start;
     *(u64 *)(voice + 0x114) |= 0x8000;
 }
 
+void fn_80252058(void *arg0, u32 *arg1)
+{
+    DoEnvelope_80252058((u8 *)arg0, arg1, *(u32 *)((u8 *)arg0 + 0x158));
+}
+
 void fn_80252188(void *arg0, u32 *arg1)
 {
-    StartEnvelope_80252188((u8 *)arg0, arg1, 0);
+    DoEnvelope_80252058((u8 *)arg0, arg1, 0);
 }
 
 void fn_802522C4(void *arg0, u32 *arg1)
