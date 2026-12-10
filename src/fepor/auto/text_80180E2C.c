@@ -14965,7 +14965,11 @@ extern "C" void fn_8017AAA0(void *arg0) {
 }
 
 #pragma use_lmw_stmw on
-extern "C" void fn_8017AACC(void *arg0) {
+#pragma push
+#pragma always_inline on
+#pragma cplusplus off
+static inline void Body_fn_8017AACC(void *arg0)
+{
     void *fn_80105C5C(void *, u8);
     u8 fn_80105BC0(void *, u8);
     void fn_801475FC(void *, s32);
@@ -14973,16 +14977,16 @@ extern "C" void fn_8017AACC(void *arg0) {
     extern void *lbl_80367240;
     extern u8 lbl_80278780[];
     s32 baseAddr;
-    u32 count;
-    void *item;
-    s32 buttons;
-    s32 edge;
-    s16 saved;
-    s32 idx;
-    s32 held;
-    s32 prev;
-    u8 gate;
     u8 has;
+    u8 gate;
+    s32 prev;
+    s32 held;
+    s32 idx;
+    s16 saved;
+    s32 edge;
+    s32 buttons;
+    void *item;
+    u32 count;
     u8 skip;
 
     gate = 0;
@@ -14992,9 +14996,12 @@ extern "C" void fn_8017AACC(void *arg0) {
     if (gate == 0) {
         count = 0;
         saved = *(s16 *)((u8 *)arg0 + 0x3E);
-        held = *(s32 *)((u8 *)lbl_80367240 + 4);
-        prev = *(s32 *)((u8 *)lbl_80367240 + 8);
-        buttons = *(s32 *)((u8 *)lbl_80367240 + 0xC);
+        {
+            u8 *pad = (u8 *)lbl_80367240;
+            held = *(s32 *)(pad + 4);
+            prev = *(s32 *)(pad + 8);
+            buttons = *(s32 *)(pad + 0xC);
+        }
         edge = held & (prev ^ held);
         baseAddr = *(s32 *)((u8 *)arg0 + 0x4C);
         for (idx = (s32)count; idx < 0x62; idx++) {
@@ -15052,6 +15059,10 @@ extern "C" void fn_8017AACC(void *arg0) {
         }
     }
 }
+#pragma cplusplus reset
+extern "C" void fn_8017AACC(void *arg0) { Body_fn_8017AACC(arg0); }
+#pragma always_inline reset
+#pragma pop
 
 #pragma use_lmw_stmw on
 #pragma cplusplus on
