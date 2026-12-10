@@ -346,29 +346,29 @@ void fn_80123308(void *arg0, s32 arg1)
         fn_800C9A60(str0, -1);
     } else {
         void *panel;
+        s32 sp, cy, cx, k, n;
         fn_800C9ABC(str1, fn_80238ABC(M2C_FIELD(arg0, s32 *, 0x68), buf1, 10), &alloc1);
         panel = M2C_FIELD(arg0, void **, 0x38);
-        i = 0;
-        x = (s32)(M2C_FIELD(panel, f32 *, 0x68) + (f32)(M2C_FIELD(arg0, s32 *, 0x48) + M2C_FIELD(panel, s32 *, 0x60)));
-        spacing = (s32)(M2C_FIELD(panel, f32 *, 0x6C) * (f32)M2C_FIELD(arg0, u8 *, 0x53));
-        w = (s32)str1[0];
-        y = M2C_FIELD(arg0, s32 *, 0x4C) + M2C_FIELD(panel, s32 *, 0x64);
-        for (; i < w; i++) {
-            digit = (s8)(*fn_80117CC0(str1, i)) - 0x30;
+        k = 0;
+        cx = (s32)(M2C_FIELD(panel, f32 *, 0x68) + (f32)(M2C_FIELD(arg0, s32 *, 0x48) + M2C_FIELD(panel, s32 *, 0x60)));
+        sp = (s32)(M2C_FIELD(panel, f32 *, 0x6C) * (f32)M2C_FIELD(arg0, u8 *, 0x53));
+        n = (s32)str1[0];
+        cy = M2C_FIELD(arg0, s32 *, 0x4C) + M2C_FIELD(panel, s32 *, 0x64);
+        for (; k < n; k++) {
+            digit = (s8)(*fn_80117CC0(str1, k)) - 0x30;
             fn_800E3428(
                 M2C_FIELD(arg0, void **, 0x60),
                 arg1,
                 digit,
-                x,
-                y,
+                cx,
+                cy,
                 M2C_FIELD(arg0, s32 *, 0x44),
                 M2C_FIELD(arg0, u8 *, 0x50),
                 M2C_FIELD(arg0, u8 *, 0x51),
                 M2C_FIELD(arg0, u8 *, 0x52),
-                spacing,
+                sp,
                 0);
-            x = x + fn_800E2E68(M2C_FIELD(arg0, void **, 0x60));
-            x = x + M2C_FIELD(arg0, s32 *, 0x94);
+            cx = M2C_FIELD(arg0, s32 *, 0x94) + (fn_800E2E68(M2C_FIELD(arg0, void **, 0x60)) + cx);
         }
         fn_800C9A60(str1, -1);
     }
