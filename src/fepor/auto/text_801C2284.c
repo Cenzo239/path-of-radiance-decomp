@@ -809,6 +809,9 @@ void fn_801C2084(void *arg0);
 void fn_801C2250(void *arg0);
 
 
+static inline s16 GA3_801C2284(const void *p) {
+    return *(s16 *)((u8 *)p + 0x3C);
+}
 void fn_801C2284(void *arg0) {
     void fn_800075D8(void);
     void fn_800076AC(u8, u8, u8, u8);
@@ -847,7 +850,7 @@ void fn_801C2284(void *arg0) {
     fn_8000A248();
 
     if (*(u8 *)((u8 *)self + 0x48) == 0) {
-        x = *(s16 *)((u8 *)self + 0x3C);
+        x = GA3_801C2284(self);
         fn_8000A258();
         fn_80009F90(mgr, 0x3D, 0x11);
         fn_8000A248();
@@ -884,7 +887,7 @@ void fn_801C2284(void *arg0) {
         fn_8000A258();
         fn_80009C0C((lbl_8036B348));
         fn_8000A248();
-        tx = (s16)((f32)(*(s16 *)((u8 *)self + 0x3C) + (s32)(barW >> 1) + 0x1A) - (lbl_8036B34C) * tw);
+        tx = (s16)((f32)(GA3_801C2284(self) + (s32)(barW >> 1) + 0x1A) - (lbl_8036B34C) * tw);
         ty = (s16)(*(s16 *)((u8 *)self + 0x3E) + 2);
         fn_8000A258();
         fn_8000A174(0, 0x13);
@@ -894,7 +897,7 @@ void fn_801C2284(void *arg0) {
 
     if (*(u8 *)((u8 *)self + 0x48) == 1) {
         barW = (u16)(((((s32)(u16)(s32)tw - 1) / 16) * 16) + *(s16 *)((u8 *)self + 0x40) + 0x30);
-        x = *(s16 *)((u8 *)self + 0x3C);
+        x = GA3_801C2284(self);
         fn_8000A258();
         fn_80009F90(mgr, 0x40, 0x11);
         fn_8000A248();
@@ -930,7 +933,7 @@ void fn_801C2284(void *arg0) {
         fn_8000A258();
         fn_80009C0C((lbl_8036B348));
         fn_8000A248();
-        tx = (s16)((f32)(*(s16 *)((u8 *)self + 0x3C) + (s32)(barW >> 1) + 0x28) - (lbl_8036B34C) * tw);
+        tx = (s16)((f32)(GA3_801C2284(self) + (s32)(barW >> 1) + 0x28) - (lbl_8036B34C) * tw);
         ty = (s16)(*(s16 *)((u8 *)self + 0x3E) + 1);
         fn_8000A258();
         fn_8000A174(0, 0x13);
