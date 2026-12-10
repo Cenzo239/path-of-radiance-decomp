@@ -2382,3 +2382,29 @@ fn_8018EC8C (37), fn_80253F6C (88).
   `global_optimizer off`), fn_8002DA30 (`&lbl_8032FF08` built in r3 then copied),
   fn_801B8B94 (`y = i * 0x20` gives 2 words: y's start must be a non-folding copy of i),
   fn_801E80B4 (an s8 parameter removes the clrlwi but changes the idx compare).
+
+## Round 23 (near-match drafts and equivalents)
+
+Exact 8,308 → 8,322 (+14), equivalent 463 → 449, draft 478.
+
+Newly exact: fn_8016F694, fn_80176BB4, fn_8018B434, fn_801F99C4, fn_8002BAFC,
+fn_801A47B0, fn_80182704, fn_8004022C, fn_800940B0, fn_800888A4, fn_8017BB94,
+fn_800067BC, fn_800D540C, fn_800D9804. fn_8018F374 went from 30 to 2 words.
+
+Lessons:
+- The word column of docs/EQUIVALENT.tsv is not always the real diff: "sched 1"
+  rows were 63–89 words off. Run check_func -d first.
+- `#pragma scheduling off` in a draft's push block is often wrong: turning it on
+  (fn_800D9804) or dropping it (fn_800D540C) got these functions most of the way.
+  After that, routing a call result through an existing local removed the leftover
+  `mr` copies.
+- fn_800067BC: a draft written as one statement per instruction matched once it was
+  rewritten as plain C expressions per case.
+- `li rA,0; mr rB,rA` (index starts as a copy of the count's zero) comes from a loop
+  inside a counting inline (fn_8017BB94).
+- Two load getters can be needed together where either alone does nothing (fn_80182704).
+- A `base = lbl_X;` statement moved after a store fixed a lis/addi swap (fn_800888A4).
+- Some files set `#pragma dont_inline on` without resetting it; new static inlines
+  there are emitted as calls unless `#pragma dont_inline off` is added in the region.
+- Wrapper-sweep changes that lower the word diff can still lower objdiff's fuzzy %;
+  four such draft edits were dropped so obj_baseline stays clean.

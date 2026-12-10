@@ -366,10 +366,6 @@ void fn_80123034(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
     }
 }
 
-static inline f64 W1_sin(f64 w0) {
-    f64 sin(f64);
-    return sin(w0);
-}
 void fn_8012323C(void *arg0) {
     extern f32 lbl_8036A2DC;
     f64 sin(f64);
@@ -384,7 +380,7 @@ void fn_8012323C(void *arg0) {
         cos_v = (f32)sin(M2C_FIELD(arg0, f32 *, 0x84));
         halfpi = lbl_8036A2DC;
         M2C_FIELD(arg0, f32 *, 0x88) = M2C_FIELD(arg0, f32 *, 0x78) * cos_v;
-        sin_v = (f32)W1_sin(halfpi + M2C_FIELD(arg0, f32 *, 0x84));
+        sin_v = (f32)sin(halfpi + M2C_FIELD(arg0, f32 *, 0x84));
         clamp = lbl_8036A2E8;
         M2C_FIELD(arg0, f32 *, 0x8C) = (f32)(lbl_8036A2E0 * (f64)(M2C_FIELD(arg0, f32 *, 0x78) * sin_v));
         M2C_FIELD(arg0, f32 *, 0x84) = M2C_FIELD(arg0, f32 *, 0x84) + M2C_FIELD(arg0, f32 *, 0x7C);
