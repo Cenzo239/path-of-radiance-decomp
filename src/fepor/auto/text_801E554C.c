@@ -1317,6 +1317,17 @@ void fn_801E7FC0(void *arg0) {
 #pragma opt_common_subs off
 #pragma opt_propagation off
 #pragma opt_loop_unroll off
+static inline void **Advance_E80B4(void **node, s32 n) {
+    if ((s8)n >= 0) {
+        while ((s8)n > 0) { node = (void **)node[1]; n--; }
+    } else {
+        while ((s8)n < 0) { node = (void **)*node; n++; }
+    }
+    return node;
+}
+static inline s8 G0_801E80B4(const void *p) {
+    return *(s8 *)((u8 *)p + 0x33);
+}
 void fn_801E80B4(void *arg0) {
     u8 fn_801E8B38(void *, void *, s32);
     s32 fn_80230BCC(s32);
@@ -1354,13 +1365,13 @@ void fn_801E80B4(void *arg0) {
     s32 tgt32;
     void *str;
     void **node;
-    s8 idx;
+    u8 idx;
     s8 mode;
     u8 b;
     s32 zero;
     s16 scroll;
 
-    old33 = *(s8 *)((u8 *)arg0 + 0x33);
+    old33 = G0_801E80B4(arg0);
     p33 = (u8 *)((u8 *)arg0 + 0x33);
     pad = lbl_80367240;
     held = *(u32 *)((u8 *)pad + 0x10);
@@ -1389,8 +1400,8 @@ void fn_801E80B4(void *arg0) {
         }
     }
 
-    t = *p33;
-    if (old33 != (s8)t) {
+    idx = *p33;
+    if (old33 != (s8)idx) {
         if (fn_801E8B38(arg0, p33, old33) != 0) {
             if (fn_80230BCC((s32)(old33 - (s8)*p33)) <= 2) {
                 pos = *(s16 *)((u8 *)arg0 + 0x36);
@@ -1444,19 +1455,7 @@ void fn_801E80B4(void *arg0) {
     if (buttons & 0x01000001U) {
         begin.node = *(void ***)((u8 *)arg0 + 0x58);
         it = begin;
-        node = it.node;
-        idx = (s8)t;
-        if (idx >= 0) {
-            while (idx > 0) {
-                node = (void **)node[1];
-                idx--;
-            }
-        } else {
-            while (idx < 0) {
-                node = (void **)*node;
-                idx++;
-            }
-        }
+        node = Advance_E80B4(it.node, idx);
         mode = (s8)*(u8 *)((u8 *)arg0 + 0x30);
         switch (mode) {
         case 0:
