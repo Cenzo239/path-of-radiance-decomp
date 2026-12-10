@@ -444,10 +444,6 @@ void fn_8003EA24(void *arg0, s32 arg1, s32 arg2);
 
 void fn_8003EA84(void *arg0, void *arg1);
 #pragma use_lmw_stmw on
-static inline s32 W15_fn_8003B2D0(void * w0) {
-    s32 fn_8003B2D0(void *);
-    return fn_8003B2D0(w0);
-}
 void fn_8003EAE8(void *arg0, void *arg1) {
     void *fn_8000D354(void *);
     void fn_80104410(void *);
@@ -718,7 +714,7 @@ void fn_8003EAE8(void *arg0, void *arg1) {
     fn_80036834(self);
     fn_800951D0(self, -1);
     fn_80095070(self, -1);
-    fn_800381EC(self, (s8)W15_fn_8003B2D0(self));
+    fn_800381EC(self, (s8)fn_8003B2D0(self));
     if (fn_80091D74(self) != 0 && fn_80105BC0(&self->unk1BC, 9) == 0) {
         fn_8003BE50(self);
     }
