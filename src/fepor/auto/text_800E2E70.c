@@ -1806,7 +1806,12 @@ void fn_800E2E70(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
 }
 
 #pragma global_optimizer off
-void fn_800E3040(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12) {
+#pragma push
+#pragma always_inline on
+#pragma inline_depth(4)
+#pragma optimization_level 3
+static inline void Body_fn_800E3040(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12)
+{
     M2C_UNK fn_800076AC(u8, u8, u8, u8);
     M2C_UNK fn_80007770(f32, f32, f32, f32);
     M2C_UNK fn_800077D8(f32, f32, f32, f32);
@@ -1818,15 +1823,15 @@ void fn_800E3040(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     M2C_UNK fn_8000A258();
     extern f32 lbl_80369F20;
     extern f32 lbl_80369F24;
-    s32 w;
-    s32 h;
-    s32 x2;
     s32 y2;
-    s32 cols;
-    s32 v1;
-    s32 u1;
-    s32 v0;
+    s32 x2;
     s32 u0;
+    s32 v0;
+    s32 u1;
+    s32 v1;
+    s32 cols;
+    s32 h;
+    s32 w;
 
     x2 = arg3 + arg6;
     y2 = arg4 + arg7;
@@ -1852,6 +1857,11 @@ void fn_800E3040(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         fn_80007884();
     }
 }
+void fn_800E3040(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12) { Body_fn_800E3040(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12); }
+#pragma optimization_level reset
+#pragma always_inline reset
+#pragma pop
+
 #pragma global_optimizer on
 void fn_800E320C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, f32 scale) {
     M2C_UNK fn_800076AC(u8, u8, u8, u8);

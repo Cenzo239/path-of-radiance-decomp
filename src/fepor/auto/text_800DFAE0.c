@@ -610,59 +610,26 @@ void fn_800C4728(s32 arg0) {
 }
 
 #pragma global_optimizer off
-s32 fn_800C4740(void) {
+#pragma push
+#pragma always_inline on
+#pragma global_optimizer on
+#pragma inline_depth(4)
+static inline s32 Body_fn_800C4740(void)
+{
     extern u32 lbl_80320B88[];
     extern u32 lbl_80367870;
-    u32 active;
-    u32 *entry;
-    s32 index;
-    s32 groups;
-
-    groups = 2;
-    active = lbl_80367870;
-    entry = &lbl_80320B88[0];
-    index = 0;
-
-    for (; groups != 0; groups--) {
-        if (*entry == active) {
-            return index;
-        }
-
-        index += 1;
-        if (*++entry == active) {
-            return index;
-        }
-        index += 1;
-        if (*++entry == active) {
-            return index;
-        }
-        index += 1;
-        if (*++entry == active) {
-            return index;
-        }
-        index += 1;
-        if (*++entry == active) {
-            return index;
-        }
-        index += 1;
-        if (*++entry == active) {
-            return index;
-        }
-        index += 1;
-        if (*++entry == active) {
-            return index;
-        }
-        index += 1;
-        if (*++entry == active) {
-            return index;
-        }
-
-        entry += 1;
-        index += 1;
+    s32 i;
+    u32 cur = lbl_80367870;
+    for (i = 0; i < 16; i++) {
+        u32 v = lbl_80320B88[i];
+        if (v == cur) return i;
     }
-
     return -1;
 }
+s32 fn_800C4740(void) { return Body_fn_800C4740(); }
+#pragma global_optimizer reset
+#pragma always_inline reset
+#pragma pop
 #pragma use_lmw_stmw on
 static inline u32 Heap_AlignSize(u32 n) { u32 aligned=(n+31)&~31U; return aligned; }
 static inline s32 Heap_FindInTable(u32 *table,u32 key) {
@@ -770,7 +737,10 @@ void fn_800C4B8C(void) { extern u32 lbl_80320B88[]; Body_fn_800C4B8C(lbl_80320B8
 #pragma use_lmw_stmw reset
 
 #pragma global_optimizer off
-s32 fn_800C4F30(void *arg0, s32 arg1)
+#pragma push
+#pragma always_inline on
+#pragma inline_depth(4)
+static inline s32 Body_fn_800C4F30(void *arg0, s32 arg1, u32 size)
 {
     extern u32 lbl_8036786C;
     extern u32 lbl_80367864;
@@ -784,13 +754,7 @@ s32 fn_800C4F30(void *arg0, s32 arg1)
 
     s32 index;
     u8 *heap;
-    u32 size;
-    u8 *data;
-    u32 *table;
-    s32 groups;
     u32 end;
-
-    size = Heap_AlignSize(arg1);
 
     end=lbl_8036786C;
     if (end != 0) {
@@ -805,7 +769,6 @@ s32 fn_800C4F30(void *arg0, s32 arg1)
 
     heap[0xF] = 0;
     *(u32 *)(heap + 0x10) = 0;
-
 
     *(u32 *)(heap + 0x1C) = size;
     *(u32 *)(heap + 0x14) = 0;
@@ -833,8 +796,18 @@ s32 fn_800C4F30(void *arg0, s32 arg1)
 
     return index;
 }
+s32 fn_800C4F30(void *arg0, s32 arg1) {
+    u32 size;
+    size = Heap_AlignSize(arg1);
+    return Body_fn_800C4F30(arg0, arg1, size);
+}
+#pragma always_inline reset
+#pragma pop
 #pragma global_optimizer reset
-s32 fn_800C50FC(void *arg0, s32 arg1)
+#pragma push
+#pragma always_inline on
+#pragma inline_depth(4)
+static inline s32 Body_fn_800C50FC(void *arg0, s32 arg1, u32 size)
 {
     extern u8 *lbl_80367868;
     extern u8 *lbl_80367860;
@@ -846,12 +819,9 @@ s32 fn_800C50FC(void *arg0, s32 arg1)
     void fn_8005BA08(s8);
     void ConsolePrintf(const char *, ...);
 
-    u32 size;
     u8 *heap;
     u8 *previous;
     s32 index;
-
-    size = Heap_AlignSize(arg1);
 
     previous = lbl_80367868;
 
@@ -892,6 +862,13 @@ s32 fn_800C50FC(void *arg0, s32 arg1)
 
     return index;
 }
+s32 fn_800C50FC(void *arg0, s32 arg1) {
+    u32 size;
+    size = Heap_AlignSize(arg1);
+    return Body_fn_800C50FC(arg0, arg1, size);
+}
+#pragma always_inline reset
+#pragma pop
 
 extern u32* lbl_80367860;
 extern u32 lbl_80367864;
@@ -2543,7 +2520,10 @@ s32 fn_800C9400(String *arg0, u32 pos, u32 n, char *s, u32 n2) {
     return cmp;
 }
 
-String *fn_800C94F8(String *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4)
+#pragma push
+#pragma always_inline on
+#pragma inline_depth(4)
+static inline String * Body_fn_800C94F8(String *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4)
 {
     extern char __files[];
     extern char lbl_80270350[];
@@ -2558,15 +2538,15 @@ String *fn_800C94F8(String *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4)
     void *memset(void *, s32, u32);
     void *memmove(void *, const void *, u32);
 
-    u32 newCapacity;
-    u32 count;
+    u32 n;
     u32 newSize;
+    u32 count;
+    u32 newCapacity;
     u32 ch;
     u32 ins;
     u32 pos;
     char *newData;
     u32 rem;
-    u32 n;
 
     pos = arg1;
     ins = arg3;
@@ -2622,6 +2602,10 @@ String *fn_800C94F8(String *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4)
 
     return arg0;
 }
+String *fn_800C94F8(String *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) { return Body_fn_800C94F8(arg0, arg1, arg2, arg3, arg4); }
+#pragma always_inline reset
+#pragma pop
+
 
 #pragma auto_inline off
 String *fn_800C96F8(String *arg0, const char *arg1, u32 arg2) {
@@ -14780,7 +14764,12 @@ void fn_800E2E70(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
 }
 
 #pragma global_optimizer off
-void fn_800E3040(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12) {
+#pragma push
+#pragma always_inline on
+#pragma inline_depth(4)
+#pragma optimization_level 3
+static inline void Body_fn_800E3040(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12)
+{
     M2C_UNK fn_800076AC(u8, u8, u8, u8);
     M2C_UNK fn_80007770(f32, f32, f32, f32);
     M2C_UNK fn_800077D8(f32, f32, f32, f32);
@@ -14792,15 +14781,15 @@ void fn_800E3040(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     M2C_UNK fn_8000A258();
     extern f32 lbl_80369F20;
     extern f32 lbl_80369F24;
-    s32 w;
-    s32 h;
-    s32 x2;
     s32 y2;
-    s32 cols;
-    s32 v1;
-    s32 u1;
-    s32 v0;
+    s32 x2;
     s32 u0;
+    s32 v0;
+    s32 u1;
+    s32 v1;
+    s32 cols;
+    s32 h;
+    s32 w;
 
     x2 = arg3 + arg6;
     y2 = arg4 + arg7;
@@ -14826,6 +14815,11 @@ void fn_800E3040(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         fn_80007884();
     }
 }
+void fn_800E3040(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12) { Body_fn_800E3040(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12); }
+#pragma optimization_level reset
+#pragma always_inline reset
+#pragma pop
+
 #pragma global_optimizer on
 void fn_800E320C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, f32 scale) {
     M2C_UNK fn_800076AC(u8, u8, u8, u8);

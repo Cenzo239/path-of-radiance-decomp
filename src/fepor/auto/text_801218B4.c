@@ -83,22 +83,18 @@ extern "C" void fn_801217AC(void);
 #pragma optimization_level 4
 #pragma push
 #pragma opt_propagation off
-void fn_801218B4(void *proc) {
+#pragma push
+#pragma always_inline on
+static inline void Body_fn_801218B4(void *proc, u8 *pad, u32 active)
+{
     extern void *lbl_80367240;
     extern u32 lbl_80367110;
     extern u8 lbl_8032BDE8[];
     void fn_8000C188(void *);
     void fn_8000C60C(void *);
-    u8 *pad = lbl_80367240;
-    u32 active=0;
     s32 pos;
     s32 held;
-    if ((*(u32 *)(pad+4)&0x08000008) &&
-        ((s8)lbl_8032BDE8[0x4012]>0 || (s8)lbl_8032BDE8[0x4013]==0)) {
-        active=1;
-        *(s8 *)(lbl_8032BDE8+0x4012)=active;
-        lbl_8032BDE8[0x4013]++;
-    }
+
     if ((*(u32 *)(pad+4)&0x04000004) &&
         ((s8)lbl_8032BDE8[0x4012]<0 || (s8)lbl_8032BDE8[0x4013]==0)) {
         *(s8 *)(lbl_8032BDE8+0x4012)=-1;
@@ -108,7 +104,7 @@ void fn_801218B4(void *proc) {
     if (!(u8)active) lbl_8032BDE8[0x4013]--;
     if ((s8)lbl_8032BDE8[0x4013]>12) lbl_8032BDE8[0x4013]=12;
     if ((s8)lbl_8032BDE8[0x4013]<0) lbl_8032BDE8[0x4013]=0;
-    pos=*(s16 *)(lbl_8032BDE8+0x4010)+(s8)lbl_8032BDE8[0x4013]*(s8)lbl_8032BDE8[0x4012];
+    pos=*(s16 *)(lbl_8032BDE8+0x4010)+*(s8 *)(lbl_8032BDE8+0x4013)**(s8 *)(lbl_8032BDE8+0x4012);
     *(s16 *)(lbl_8032BDE8+0x4010)=pos;
     if ((s16)pos>*(s16 *)(lbl_8032BDE8+0x400E)) {
         *(s16 *)(lbl_8032BDE8+0x4010)=*(s16 *)(lbl_8032BDE8+0x400E);
@@ -125,6 +121,24 @@ void fn_801218B4(void *proc) {
         fn_8000C188(proc);
     } else if (lbl_80367110 & 3) fn_8000C60C(proc);
 }
+void fn_801218B4(void *proc) {
+    extern void *lbl_80367240;
+    extern u32 lbl_80367110;
+    extern u8 lbl_8032BDE8[];
+    void fn_8000C188(void *);
+    void fn_8000C60C(void *);
+    u8 *pad = lbl_80367240;
+    u32 active=0;
+    if ((*(u32 *)(pad+4)&0x08000008) &&
+        ((s8)lbl_8032BDE8[0x4012]>0 || (s8)lbl_8032BDE8[0x4013]==0)) {
+        active=1;
+        *(s8 *)(lbl_8032BDE8+0x4012)=active;
+        lbl_8032BDE8[0x4013]++;
+    }
+    Body_fn_801218B4(proc, pad, active);
+}
+#pragma always_inline reset
+#pragma pop
 #pragma pop
 #pragma pop
 extern u8 lbl_8032BDE8[16];
