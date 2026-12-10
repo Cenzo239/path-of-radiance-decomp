@@ -818,6 +818,10 @@ void fn_800CAE38(void);
 
 void fn_800CAE9C(void *scene);
 #pragma optimization_level 3
+static inline u32 W0_strlen(const char * w0) {
+    u32 strlen(const char *);
+    return strlen(w0);
+}
 void fn_800CAF74(void *arg0) {
     extern char lbl_802704F8[];
     extern u8 lbl_80367878;
@@ -838,7 +842,7 @@ void fn_800CAF74(void *arg0) {
     fn_800C9ABC(&str, lbl_802704F8 + 0x1B0, &scratch);
     if (lbl_80367878 != 0) {
         char *p = (char *)lbl_8036787C + 0x268;
-        fn_800C96F8(&str, p, strlen(p));
+        fn_800C96F8(&str, p, W0_strlen(p));
     } else if ((u8 *)lbl_80330EAC + 0x56C != 0) {
         void *obj = *(void **)((u8 *)lbl_80330EAC + 0x56C);
         if (obj != 0) {
@@ -870,7 +874,7 @@ void fn_800CB070(void *arg0) {
     fn_800C9ABC(&str, lbl_802704F8 + 0x1B0, &scratch);
     if (lbl_80367878 != 0) {
         char *p = (char *)lbl_8036787C + 0x100;
-        fn_800C96F8(&str, p, strlen(p));
+        fn_800C96F8(&str, p, W0_strlen(p));
     } else if ((u8 *)lbl_80330EAC + 0x28C != 0) {
         void *obj = *(void **)((u8 *)lbl_80330EAC + 0x28C);
         if (obj != 0) {
