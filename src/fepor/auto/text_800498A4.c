@@ -852,12 +852,12 @@ void fn_800498A4(void *arg0, void *arg1, u8 arg2)
     void fn_8005FEE8(void *, f32);
     void *fn_8000CA64(void *, void *);
 
-    u8 *obj;
-    s32 mode;
     u8 *node;
+    u8 mode;
     u8 *process;
-    u32 flags;
+    u8 *obj;
     u8 enabled;
+    u32 flags;
 
     obj = (u8 *)arg0;
     flags = *(u32 *)(*(u8 **)(obj + 0x10) + 0xBC);
@@ -874,8 +874,8 @@ void fn_800498A4(void *arg0, void *arg1, u8 arg2)
         return;
     }
 
-    mode = (u8)arg2;
     node = obj + 0x14;
+    mode = (u8)arg2;
 
     switch (mode) {
     case 3:

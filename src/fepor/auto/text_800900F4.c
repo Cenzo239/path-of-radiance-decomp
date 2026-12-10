@@ -114,7 +114,13 @@ void fn_800900F4(u8 *arg0) {
     fn_8001003C(0x86, 0x2C, 1, 1, 0, lbl_80369754, lbl_80369764, lbl_8026CD60 + 0x117, p, (s8)t);
     p = fn_8000E0E4(lbl_8026CD60 + 0x135);
     fn_8001003C(0x10, 0x48, 1, 1, 0, lbl_80369754, lbl_80369764, lbl_8026CD60 + 0x12D, p);
-    UnitInfo_DrawIcons(self, 0x4A, lbl_802F0308);
+    b = 0;
+    x = 0x48;
+    while (b < fn_8010424C(self + 0x1A4)) {
+        fn_8005AC24(lbl_802F0308, x, 0x4A, fn_8010418C(self + 0x1A4, b));
+        x += 0x1A;
+        b++;
+    }
     self = *(u8 **)(self + 0x194);
     fn_80090E0C(9, 0x68, ((u8 *)*(void **)(self + 0x190))[8]);
     fn_8008CD64(lbl_80369768);
@@ -131,6 +137,12 @@ void fn_800900F4(u8 *arg0) {
     fn_8001003C(0x86, 0x90, 1, 1, 0, lbl_80369754, lbl_80369764, lbl_8026CD60 + 0x117, p, (s8)t);
     p = fn_8000E0E4(lbl_8026CD60 + 0x135);
     fn_8001003C(0x10, 0xAC, 1, 1, 0, lbl_80369754, lbl_80369764, lbl_8026CD60 + 0x12D, p);
-    UnitInfo_DrawIcons(self, 0xAE, lbl_802F0308);
+    b = 0;
+    x = 0x48;
+    while (b < fn_8010424C(self + 0x1A4)) {
+        fn_8005AC24(lbl_802F0308, x, 0xAE, fn_8010418C(self + 0x1A4, b));
+        x += 0x1A;
+        b++;
+    }
 }
 
