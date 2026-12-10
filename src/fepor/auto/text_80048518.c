@@ -692,26 +692,19 @@ draw:
 #pragma opt_peephole reset
 #pragma opt_loop_invariants reset
 #pragma use_lmw_stmw reset
-void fn_80048A3C(u8 arg0, u8 arg1, u8 arg2, u8 *arg3) {
-    extern volatile u8 lbl_8036728C;
-    extern volatile u8 lbl_8036728D;
-    extern volatile u8 lbl_8036728E;
-    extern volatile u8 lbl_80367290;
-    volatile u8 *p;
-    u8 d, c, b, a;
-
-    a = arg3[0];
-    b = arg3[1];
-    c = arg3[2];
-    d = arg3[3];
+typedef struct { u8 r, g, b, a; } C_80048A3C;
+void fn_80048A3C(u8 arg0, u8 arg1, u8 arg2, C_80048A3C arg3) {
+    extern u8 lbl_8036728C;
+    extern u8 lbl_8036728D;
+    extern u8 lbl_8036728E;
+    extern C_80048A3C lbl_80367290;
     lbl_8036728C = arg0;
     lbl_8036728D = arg1;
     lbl_8036728E = arg2;
-    p = &lbl_80367290;
-    p[0] = a;
-    p[1] = b;
-    p[2] = c;
-    p[3] = d;
+    lbl_80367290.r = arg3.r;
+    lbl_80367290.g = arg3.g;
+    lbl_80367290.b = arg3.b;
+    lbl_80367290.a = arg3.a;
 }
 
 void fn_80048A70(s8 arg0);

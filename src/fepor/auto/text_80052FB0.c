@@ -1254,8 +1254,9 @@ void fn_80052FB0(void *arg0, f32 *arg1, f32 *arg2) {
     void *temp_r3;
     f32 *var_r4;
     f32 x;
-    f32 z;
     f32 y;
+    f32 z;
+    f32 w;
 
     if (arg1 != NULL && arg2 != NULL) {
         *(f32 *)((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x24) =
@@ -1271,11 +1272,12 @@ void fn_80052FB0(void *arg0, f32 *arg1, f32 *arg2) {
 
     if (var_r4 != NULL) {
         z = var_r4[2];
+        w = lbl_8036909C + z;
         y = var_r4[1];
         x = var_r4[0];
         *(f32 *)((u8 *)temp_r3 + 0xC) = x;
         *(f32 *)((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x10) = y;
-        *(f32 *)((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x14) = lbl_8036909C + z;
+        *(f32 *)((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x14) = w;
     }
 }
 
