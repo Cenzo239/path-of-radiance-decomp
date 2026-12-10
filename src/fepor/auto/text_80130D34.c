@@ -238,7 +238,9 @@ extern f32 lbl_8036A50C;
 extern f32 lbl_8036A510;
 }
 /* Draw the text of entry arg3 at (x + its offset, y). */
-extern "C" void fn_80130D34(Drawer_80130D34 *self, void *arg1, s32 arg2, s32 arg3, f32 x, f32 y) {
+/* Float params before arg3: same registers as the (.., s32, s32, f32, f32) prototypes elsewhere,
+   but the original prologue copies x/y first. */
+extern "C" void fn_80130D34(Drawer_80130D34 *self, void *arg1, s32 arg2, f32 x, f32 y, s32 arg3) {
     f32 drawY = y;
     f32 drawX = x;
     char *text = (char *)self->Get(arg1, arg3);
