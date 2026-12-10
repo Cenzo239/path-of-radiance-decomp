@@ -3160,8 +3160,11 @@ static inline u8 InPhase_800FFA78(u8 one) {
 struct Cur_800FFA78 { void *obj; u8 pad[9]; s8 x, y; };
 struct Obj_800FFA78 { u8 pad[0x30]; f32 x30, x34; };
 
-extern "C" void fn_800FFA78(Obj_800FFA78 *o) {
-    void *fn_801848D8(void *, s32, s32, s32, s32);
+extern "C" void *fn_801848D8(void *, s32, s32, s32, s32);
+#pragma push
+#pragma always_inline on
+static inline void Body_fn_800FFA78(Obj_800FFA78 *o)
+{
     extern Cur_800FFA78 lbl_802EF4C8;
     extern u8 lbl_80330708[];
     extern u8 lbl_802CA518[];
@@ -3171,6 +3174,9 @@ extern "C" void fn_800FFA78(Obj_800FFA78 *o) {
     }
     fn_801848D8(obj, (s32)o->x30, (s32)o->x34, 0x10, (s32)o);
 }
+extern "C" void fn_800FFA78(Obj_800FFA78 *o) { Body_fn_800FFA78(o); }
+#pragma always_inline reset
+#pragma pop
 #pragma use_lmw_stmw reset
 #pragma dont_inline reset
 #pragma opt_lifetimes reset

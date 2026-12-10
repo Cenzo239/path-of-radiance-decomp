@@ -30128,40 +30128,57 @@ void fn_800FF9A8(void *arg0) {
     fn_8014CBD8(lbl_80330708, *(f32 *)((u8 *)arg0 + 0x30), *(f32 *)((u8 *)arg0 + 0x34));
 }
 #pragma optimization_level 1
-void fn_800FFA78(void *arg0) {
-    void fn_801848D8(void *, s32, s32, s32);
+#pragma cplusplus on
+#pragma global_optimizer on
+#pragma optimization_level 4
+#pragma scheduling on
+#pragma peephole on
+#pragma opt_strength_reduction on
+#pragma opt_common_subs on
+#pragma opt_loop_invariants on
+#pragma opt_propagation on
+#pragma opt_lifetimes on
+#pragma dont_inline off
+#pragma use_lmw_stmw off
+static inline u8 InPhase_800FFA78(u8 one) {
     extern u8 lbl_80367289;
+    u8 b = one;
+    u8 t = lbl_80367289 - 1;
+    if (!(t <= one)) b = 0;
+    return b;
+}
+struct Cur_800FFA78 { void *obj; u8 pad[9]; s8 x, y; };
+struct Obj_800FFA78 { u8 pad[0x30]; f32 x30, x34; };
+
+extern "C" void *fn_801848D8(void *, s32, s32, s32, s32);
+#pragma push
+#pragma always_inline on
+static inline void Body_fn_800FFA78(Obj_800FFA78 *o)
+{
+    extern Cur_800FFA78 lbl_802EF4C8;
     extern u8 lbl_80330708[];
     extern u8 lbl_802CA518[];
-    extern u8 lbl_802EF4C8[];
-
-    void *self;
-    void *saved;
-    u8 f;
-    s32 t;
-    u8 *base;
-    s8 x;
-    s8 y;
-
-    f = 1;
-    self = arg0;
-    saved = *(void **)lbl_802EF4C8;
-    t = (u8)(lbl_80367289 - 1);
-    if (((u32)((1 | ~t) - ((u32)(1 - t) >> 1)) >> 31) == 0) {
-        f = 0;
+    void *obj = lbl_802EF4C8.obj;
+    if (InPhase_800FFA78(1) && lbl_80330708[0x11] == 1) {
+        if (lbl_802CA518[lbl_802EF4C8.x + (lbl_802EF4C8.y << 6) + 0x200d] == 0) return;
     }
-    if (f != 0) {
-        if (lbl_80330708[0x11] == 1) {
-            base = lbl_802EF4C8;
-            x = (s8)base[0xD];
-            y = (s8)base[0xE];
-            if (lbl_802CA518[x + (y << 6) + 0x200D] == 0) {
-                return;
-            }
-        }
-    }
-    fn_801848D8(saved, (s32)*(f32 *)((u8 *)self + 0x30), (s32)*(f32 *)((u8 *)self + 0x34), 0x10);
+    fn_801848D8(obj, (s32)o->x30, (s32)o->x34, 0x10, (s32)o);
 }
+extern "C" void fn_800FFA78(Obj_800FFA78 *o) { Body_fn_800FFA78(o); }
+#pragma always_inline reset
+#pragma pop
+#pragma use_lmw_stmw reset
+#pragma dont_inline reset
+#pragma opt_lifetimes reset
+#pragma opt_propagation reset
+#pragma opt_loop_invariants reset
+#pragma opt_common_subs reset
+#pragma opt_strength_reduction reset
+#pragma peephole reset
+#pragma scheduling reset
+#pragma optimization_level reset
+#pragma global_optimizer reset
+#pragma cplusplus reset
 #pragma optimization_level reset
 void fn_800FFB4C(void *arg0, s16 arg1, s16 arg2) {
     void fn_8002F728(void *);
