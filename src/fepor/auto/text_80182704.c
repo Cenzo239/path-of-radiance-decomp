@@ -750,6 +750,8 @@ s32 fn_80182574(s32 unit);
 s32 fn_80182670(void *arg0);
 
 
+static inline u8 GD(void) { return ((u8 *)lbl_802EF4C8)[0xD]; }
+static inline u8 GE(void) { return ((u8 *)lbl_802EF4C8)[0xE]; }
 s32 fn_80182704(void *arg0) {
     struct Obj {
         u8 pad0[0x236];
@@ -778,10 +780,10 @@ s32 fn_80182704(void *arg0) {
         fn_80101448(p, temp_r3, temp_r30, 1, 0xFFFF, 1, 0, -1);
     }
     if (lbl_8032B3C0[0x21C] != 0) {
-        u8 d = ((u8 *)lbl_802EF4C8)[0xD];
+        u8 d = GD();
         t = fn_800172D4(&p->unk236);
         if (t == (s8)d) {
-            u8 e = ((u8 *)lbl_802EF4C8)[0xE];
+            u8 e = GE();
             t = fn_80017290(&p->unk236);
             if (t == (s8)e) {
                 if (fn_800BE968(0xE, ((u8 *)lbl_802EF4C8)[0xD], ((u8 *)lbl_802EF4C8)[0xE]) != 0) {
