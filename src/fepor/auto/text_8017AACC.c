@@ -2783,13 +2783,64 @@ after_type:
 #pragma use_lmw_stmw reset
 
 #pragma use_lmw_stmw on
-void fn_80167190(void *arg0, void *arg1, f32 farg0, f32 farg1) {
+#pragma push
+#pragma global_optimizer off
+/* Split arg1's text at newlines into 64-byte line buffers at r31+4; store the line count (+0xD0) and widest line (+0xD4). */
+static inline void MeasureTextLines_80167190(void *r31, void *arg1) {
     u8 *fn_8000E0E4(void *);
     s32 fn_80010B78(void *, s32, f32);
     void *memcpy(void *, void *, u32);
+    u8 *var_r26;
+    s32 var_r27;
+    s32 var_r28;
+    s32 var_r29;
+    u8 *var_r30;
+    u8 *var_r4;
+    u8 temp_r3;
+    s32 temp_r3_2;
+
+    var_r30 = fn_8000E0E4(arg1);
+    var_r29 = 0;
+    var_r26 = ((u8 *)r31) + (var_r29 << 6);
+    ((u8 *)r31)[4] = var_r29;
+    /* copy chain (inline, global optimizer off): li r28; mr r27,r28 */
+    var_r28 = var_r29;
+    var_r4 = var_r30;
+    ((u8 *)r31)[0x44] = var_r29;
+    var_r27 = var_r28;
+    ((u8 *)r31)[0x84] = var_r29;
+    goto loop_3;
+loop_3:
+    temp_r3 = var_r30[0];
+    /* the text's last line (ended by NUL, not '\n') is measured too */
+    if ((s8)temp_r3 != 0 && (s8)var_r30[0] != 0xa) goto advance_char;
+    if (var_r28 > 0) {
+        memcpy(var_r26 + 4, var_r4, (u32)var_r28);
+    }
+    (var_r26 + 4)[var_r28] = 0;
+    temp_r3_2 = fn_80010B78(var_r26 + 4, -1, (1.0f));
+    var_r26 += 0x40;
+    var_r27 += 1;
+    if (temp_r3_2 > var_r29) {
+        var_r29 = temp_r3_2;
+    }
+    if ((s8)var_r30[0] == 0) goto done;
+    var_r30 += 1;
+    var_r28 = 0;
+    var_r4 = var_r30;
+    goto loop_3;
+advance_char:
+    var_r30 += 1;
+    var_r28 += 1;
+    goto loop_3;
+done:
+    *(s32 *)((u8 *)r31 + 0xd0) = var_r27;
+    *(s32 *)((u8 *)r31 + 0xd4) = var_r29;
+}
+
+void fn_80167190(void *arg0, void *arg1, f32 farg0, f32 farg1) {
     extern f32 lbl_8036A93C;
     extern f32 lbl_8036A940;
-    extern f32 lbl_8036A944;
     extern f32 lbl_8036A954;
     extern f32 lbl_8036A958;
     extern f32 lbl_8036A95C;
@@ -2797,22 +2848,11 @@ void fn_80167190(void *arg0, void *arg1, f32 farg0, f32 farg1) {
     extern f32 lbl_8036A964;
     extern f32 lbl_8036A968;
     extern f32 lbl_8036A96C;
-    typedef struct { u8 data[0x40]; } Line;
-
     void *r31;
-    u8 *var_r30;
-    s32 var_r29;
-    s32 var_r28;
-    s32 var_r27;
-    u8 *var_r26;
-    u8 *var_r4;
     f32 var_f5;
     f32 var_f6;
     f32 var_f7;
     f32 var_f2;
-    u8 temp_r3;
-    s32 temp_r3_2;
-    s32 var_idx;
 
     r31 = arg0;
     if (!(*(u32 *)r31 & 1)) {
@@ -2822,45 +2862,7 @@ void fn_80167190(void *arg0, void *arg1, f32 farg0, f32 farg1) {
         *(f32 *)((u8 *)r31 + 0xf0) = farg1;
         *(s32 *)((u8 *)r31 + 0xc8) = 0;
         if (arg1 != 0) {
-            var_r30 = fn_8000E0E4(arg1);
-            var_r29 = 0;
-            var_r26 = ((Line *)r31)[var_r29].data;
-            ((u8 *)r31)[4] = var_r29;
-            var_r28 = 0;
-            var_r4 = var_r30;
-            ((u8 *)r31)[0x44] = var_r29;
-            var_r27 = var_r28;
-            ((u8 *)r31)[0x84] = var_r29;
-            goto loop_3;
-loop_3:
-            temp_r3 = var_r30[0];
-            /* the text's last line (ended by NUL, not '\n') is measured too; the draft
-               stopped at the NUL without it */
-            if ((s8)temp_r3 != 0 && (s8)var_r30[0] != 0xa) goto advance_char;
-            if (var_r28 > 0) {
-                memcpy(var_r26 + 4, var_r4, (u32)var_r28);
-            }
-            var_idx = var_r28 + 4;
-            var_r26[var_idx] = 0;
-            temp_r3_2 = fn_80010B78(var_r26 + 4, -1, lbl_8036A944);
-            var_r26 += 0x40;
-            var_r27 += 1;
-            if (temp_r3_2 > var_r29) {
-                var_r29 = temp_r3_2;
-            }
-            temp_r3 = var_r30[0];
-            if ((s8)temp_r3 == 0) goto done;
-            var_r30 += 1;
-            var_r28 = 0;
-            var_r4 = var_r30;
-            goto loop_3;
-advance_char:
-            var_r30 += 1;
-            var_r28 += 1;
-            goto loop_3;
-done:
-            *(s32 *)((u8 *)r31 + 0xd0) = var_r27;
-            *(s32 *)((u8 *)r31 + 0xd4) = var_r29;
+            MeasureTextLines_80167190(r31, arg1);
         } else {
             ((u8 *)r31)[4] = 0;
         }
@@ -2872,8 +2874,8 @@ done:
         if (var_f7 < lbl_8036A954) {
             var_f7 = lbl_8036A954;
         }
-        var_f5 = lbl_8036A940 + farg1;
         var_f2 = (lbl_8036A95C + farg0) - (lbl_8036A960 * var_f6);
+        var_f5 = lbl_8036A940 + farg1;
         if (var_f2 < lbl_8036A964) {
             var_f2 = lbl_8036A95C;
         }
@@ -2894,6 +2896,8 @@ done:
         *(s32 *)((u8 *)r31 + 0xcc) = 8;
     }
 }
+#pragma global_optimizer reset
+#pragma pop
 
 #pragma dont_inline on
 void fn_801673D0(void *arg0) {
@@ -16326,10 +16330,15 @@ void fn_8017C4BC(void *arg0) {
 #pragma optimization_level 3
 #pragma cplusplus on
 #pragma use_lmw_stmw on
-extern "C" void fn_8017CC50(void *arg0, void *arg1) {
-    f32 fn_80037818(s32, u8);
-    u8 fn_8003D13C(s32);
-    u8 fn_80105BC0(s32, s32);
+#pragma push
+#pragma dont_inline off
+#pragma bool off
+extern "C" f32 fn_80037818(s32, u8);
+extern "C" u8 fn_8003D13C(s32);
+extern "C" u8 fn_80105BC0(s32, s32);
+
+/* Inlined body: inside an inline, `check = active` right after `active = 0` stays a register copy (li r30,0; mr r3,r30). */
+static inline void Body_8017CC50(void *arg0, void *arg1) {
     extern f32 lbl_8036ABD8;
     extern u8 lbl_80330708[];
 
@@ -16346,11 +16355,11 @@ extern "C" void fn_8017CC50(void *arg0, void *arg1) {
         virtual void v9(void *);
     };
 
-    s32 unit;
     s16 cost;
+    s32 unit;
     void *panel;
-    s32 funds;
     s32 active;
+    s32 funds;
     s32 check;
     s32 can;
     s32 show;
@@ -16358,12 +16367,10 @@ extern "C" void fn_8017CC50(void *arg0, void *arg1) {
     s16 qty;
     s16 next;
     s32 diff;
-    s32 *pActive;
 
-    pActive = &active;
-    *pActive = 0;
+    active = 0;
     panel = arg0;
-    check = *pActive;
+    check = active;
     if (*(u8 *)((u8 *)arg1 + 0x2D) == 0 && *(u8 *)((u8 *)arg1 + 0x2E) == 0) {
         check = 1;
     }
@@ -16416,6 +16423,13 @@ extern "C" void fn_8017CC50(void *arg0, void *arg1) {
     ((Obj *)((u8 *)panel + 0x44))->v9(*(void **)((u8 *)panel + 0x34));
     ((Obj *)((u8 *)panel + 0x6C))->v9(*(void **)((u8 *)panel + 0x34));
 }
+
+extern "C" void fn_8017CC50(void *arg0, void *arg1) {
+    Body_8017CC50(arg0, arg1);
+}
+#pragma bool reset
+#pragma dont_inline reset
+#pragma pop
 #pragma use_lmw_stmw reset
 #pragma cplusplus reset
 #pragma optimization_level reset

@@ -1827,10 +1827,15 @@ void fn_8017C4BC(void *arg0) {
 #pragma optimization_level 3
 #pragma cplusplus on
 #pragma use_lmw_stmw on
-extern "C" void fn_8017CC50(void *arg0, void *arg1) {
-    f32 fn_80037818(s32, u8);
-    u8 fn_8003D13C(s32);
-    u8 fn_80105BC0(s32, s32);
+#pragma push
+#pragma dont_inline off
+#pragma bool off
+extern "C" f32 fn_80037818(s32, u8);
+extern "C" u8 fn_8003D13C(s32);
+extern "C" u8 fn_80105BC0(s32, s32);
+
+/* Inlined body: inside an inline, `check = active` right after `active = 0` stays a register copy (li r30,0; mr r3,r30). */
+static inline void Body_8017CC50(void *arg0, void *arg1) {
     extern f32 lbl_8036ABD8;
     extern u8 lbl_80330708[];
 
@@ -1847,11 +1852,11 @@ extern "C" void fn_8017CC50(void *arg0, void *arg1) {
         virtual void v9(void *);
     };
 
-    s32 unit;
     s16 cost;
+    s32 unit;
     void *panel;
-    s32 funds;
     s32 active;
+    s32 funds;
     s32 check;
     s32 can;
     s32 show;
@@ -1859,12 +1864,10 @@ extern "C" void fn_8017CC50(void *arg0, void *arg1) {
     s16 qty;
     s16 next;
     s32 diff;
-    s32 *pActive;
 
-    pActive = &active;
-    *pActive = 0;
+    active = 0;
     panel = arg0;
-    check = *pActive;
+    check = active;
     if (*(u8 *)((u8 *)arg1 + 0x2D) == 0 && *(u8 *)((u8 *)arg1 + 0x2E) == 0) {
         check = 1;
     }
@@ -1917,6 +1920,13 @@ extern "C" void fn_8017CC50(void *arg0, void *arg1) {
     ((Obj *)((u8 *)panel + 0x44))->v9(*(void **)((u8 *)panel + 0x34));
     ((Obj *)((u8 *)panel + 0x6C))->v9(*(void **)((u8 *)panel + 0x34));
 }
+
+extern "C" void fn_8017CC50(void *arg0, void *arg1) {
+    Body_8017CC50(arg0, arg1);
+}
+#pragma bool reset
+#pragma dont_inline reset
+#pragma pop
 #pragma use_lmw_stmw reset
 #pragma cplusplus reset
 #pragma optimization_level reset

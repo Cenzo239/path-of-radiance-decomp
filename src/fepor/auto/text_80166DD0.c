@@ -586,11 +586,74 @@ after_type:
 #pragma use_lmw_stmw reset
 
 #pragma use_lmw_stmw on
-void fn_80167190(void *arg0, void *arg1, f32 farg0, f32 farg1)
+#pragma push
+#pragma global_optimizer off
+/* Split arg1's text at newlines into 64-byte line buffers at r31+4; store the line count (+0xD0) and widest line (+0xD4). */
+static inline void MeasureTextLines_80167190(void *r31, void *arg1)
 {
   u8 *fn_8000E0E4(void *);
   s32 fn_80010B78(void *, s32, f32);
   void *memcpy(void *, void *, u32);
+  u8 *var_r26;
+  s32 var_r27;
+  s32 var_r28;
+  s32 var_r29;
+  u8 *var_r30;
+  u8 *var_r4;
+  u8 temp_r3;
+  s32 temp_r3_2;
+  var_r30 = fn_8000E0E4(arg1);
+  var_r29 = 0;
+  var_r26 = ((u8 *) r31) + (var_r29 << 6);
+  ((u8 *) r31)[4] = var_r29;
+  /* copy chain (inline, global optimizer off): li r28; mr r27,r28 */
+  var_r28 = var_r29;
+  var_r4 = var_r30;
+  ((u8 *) r31)[0x44] = var_r29;
+  var_r27 = var_r28;
+  ((u8 *) r31)[0x84] = var_r29;
+  goto loop_3;
+  loop_3:
+  temp_r3 = var_r30[0];
+
+  /* the text's last line (ended by NUL, not '\n') is measured too */
+  if ((((s8) temp_r3) != 0) && (((s8) var_r30[0]) != 0xa))
+  {
+    goto advance_char;
+  }
+  if (var_r28 > 0)
+  {
+    memcpy(var_r26 + 4, var_r4, (u32) var_r28);
+  }
+  (var_r26 + 4)[var_r28] = 0;
+  temp_r3_2 = fn_80010B78(var_r26 + 4, -1, (1.0f));
+  var_r26 += 0x40;
+  var_r27 += 1;
+  if (temp_r3_2 > var_r29)
+  {
+    var_r29 = temp_r3_2;
+  }
+  if (((s8) var_r30[0]) == 0)
+  {
+    goto done;
+  }
+  var_r30 += 1;
+  var_r28 = 0;
+  var_r4 = var_r30;
+  goto loop_3;
+  advance_char:
+  var_r30 += 1;
+
+  var_r28 += 1;
+  goto loop_3;
+  done:
+  *((s32 *) (((u8 *) r31) + 0xd0)) = var_r27;
+
+  *((s32 *) (((u8 *) r31) + 0xd4)) = var_r29;
+}
+
+void fn_80167190(void *arg0, void *arg1, f32 farg0, f32 farg1)
+{
   extern f32 lbl_8036A93C;
   extern f32 lbl_8036A940;
   extern f32 lbl_8036A95C;
@@ -598,19 +661,10 @@ void fn_80167190(void *arg0, void *arg1, f32 farg0, f32 farg1)
   extern f32 lbl_8036A964;
   extern f32 lbl_8036A96C;
   void *r31;
-  u8 *var_r30;
-  s32 var_r29;
-  s32 var_r28;
-  s32 var_r27;
-  u8 *var_r26;
-  u8 *var_r4;
   f32 var_f5;
   f32 var_f6;
   f32 var_f7;
   f32 var_f2;
-  u8 temp_r3;
-  s32 temp_r3_2;
-  s32 var_idx;
   r31 = arg0;
   if (!((*((u32 *) r31)) & 1))
   {
@@ -621,55 +675,7 @@ void fn_80167190(void *arg0, void *arg1, f32 farg0, f32 farg1)
     *((s32 *) (((u8 *) r31) + 0xc8)) = 0;
     if (arg1 != 0)
     {
-      var_r30 = fn_8000E0E4(arg1);
-      var_r29 = 0;
-      var_r26 = ((u8 *) r31) + (var_r29 << 6);
-      ((u8 *) r31)[4] = var_r29;
-      var_r28 = 0;
-      var_r4 = var_r30;
-      ((u8 *) r31)[0x44] = var_r29;
-      var_r27 = var_r28;
-      ((u8 *) r31)[0x84] = var_r29;
-      goto loop_3;
-      loop_3:
-      temp_r3 = var_r30[0];
-
-      /* the text's last line (ended by NUL, not '\n') is measured too */
-      if ((((s8) temp_r3) != 0) && (((s8) var_r30[0]) != 0xa))
-      {
-        goto advance_char;
-      }
-      if (var_r28 > 0)
-      {
-        memcpy(var_r26 + 4, var_r4, (u32) var_r28);
-      }
-      var_idx = var_r28 + 4;
-      var_r26[var_idx] = 0;
-      temp_r3_2 = fn_80010B78(var_r26 + 4, -1, (1.0f));
-      var_r26 += 0x40;
-      var_r27 += 1;
-      if (temp_r3_2 > var_r29)
-      {
-        var_r29 = temp_r3_2;
-      }
-      temp_r3 = var_r30[0];
-      if (((s8) temp_r3) == 0)
-      {
-        goto done;
-      }
-      var_r30 += 1;
-      var_r28 = 0;
-      var_r4 = var_r30;
-      goto loop_3;
-      advance_char:
-      var_r30 += 1;
-
-      var_r28 += 1;
-      goto loop_3;
-      done:
-      *((s32 *) (((u8 *) r31) + 0xd0)) = var_r27;
-
-      *((s32 *) (((u8 *) r31) + 0xd4)) = var_r29;
+      MeasureTextLines_80167190(r31, arg1);
     }
     else
     {
@@ -685,8 +691,8 @@ void fn_80167190(void *arg0, void *arg1, f32 farg0, f32 farg1)
     {
       var_f7 = (64.0f);
     }
-    var_f5 = lbl_8036A940 + farg1;
     var_f2 = (lbl_8036A95C + farg0) - (lbl_8036A960 * var_f6);
+    var_f5 = lbl_8036A940 + farg1;
     if (var_f2 < lbl_8036A964)
     {
       var_f2 = lbl_8036A95C;
@@ -710,6 +716,9 @@ void fn_80167190(void *arg0, void *arg1, f32 farg0, f32 farg1)
     *((s32 *) (((u8 *) r31) + 0xcc)) = 8;
   }
 }
+#pragma global_optimizer reset
+#pragma pop
+
 
 static inline f32 G3_801673D0(const void *p) {
     return *(f32 *)((u8 *)p + 0xE0);
