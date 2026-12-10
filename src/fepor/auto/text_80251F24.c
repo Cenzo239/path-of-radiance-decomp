@@ -802,64 +802,64 @@ else value=table[index]<<16;
 }
 #pragma pop
 
-void fn_80252188(void *arg0, u32 *arg1)
-{
-    void fn_8026146C(s32 *);
-    void fn_8026147C(u32 *, s32);
-    u32 fn_802614C4(u32);
+static inline u32 TranslateVolume_80252188(u32 volume, u16 curve) {
     s32 fn_80250884(u16);
-
-    u32 value;
-    u32 duration;
-    u8 *voice;
-    u32 time;
-    u16 tableId;
-    u32 index;
-    u32 fraction;
-    u8 current;
+    u8 *ptr;
+    u32 vhigh;
+    u32 vlow;
+    u8 cur;
     u32 next;
-    u8 *table;
 
-    voice = (u8 *)arg0;
-
-    time = arg1[1] >> 16;
-
-    if ((arg1[1] >> 8) & 1) {
-        fn_8026146C((s32 *)&time);
-    } else {
-        fn_8026147C(&time, (s32)arg0);
-    }
-
-    duration = fn_802614C4(time);
-    if (duration == 0) duration = 1;
-
-    value = *(u32 *)(voice + 0x158);
-    value = ((value * ((arg1[0] >> 8) & 0xFF)) >> 7) +
-            (arg1[0] & 0x00FF0000);
-    if (value > 0x7F0000) value = 0x7F0000;
-
-    tableId = __rlwimi(arg1[0] >> 24, arg1[1], 8, 16, 23);
-
-    if (tableId != 0xFFFF) {
-        table = (u8 *)fn_80250884(tableId);
-        if (table != 0) {
-            index = value >> 16;
-            fraction = value & 0xFFFF;
-            if (index < 0x7F) {
-                current = table[index];
-                next = table[index + 1];
-                value = fraction * (next - current) + ((u32)current << 16);
+    if (curve != 0xFFFF) {
+        if ((ptr = (u8 *)fn_80250884(curve)) != 0) {
+            vhigh = volume >> 16;
+            vlow = volume & 0xFFFF;
+            if (vhigh < 0x7F) {
+                cur = ptr[vhigh];
+                next = ptr[vhigh + 1];
+                next = vlow * (next - cur);
+                volume = next + ((cur & 0xFF) << 16);
             } else {
-                value = table[index] << 16;
+                volume = ptr[vhigh] << 16;
             }
         }
     }
+    return volume;
+}
+
+static inline void StartEnvelope_80252188(u8 *voice, u32 *cmd, u32 start) {
+    void fn_8026146C(s32 *);
+    void fn_8026147C(u32 *, s32);
+    u32 fn_802614C4(u32);
+    u32 time;
+    u32 duration;
+    u32 value;
+
+    time = cmd[1] >> 16;
+    if ((cmd[1] >> 8) & 1) {
+        fn_8026146C((s32 *)&time);
+    } else {
+        fn_8026147C(&time, (s32)voice);
+    }
+    duration = fn_802614C4(time);
+    if (duration == 0) duration = 1;
+
+    value = (*(u32 *)(voice + 0x158) * ((cmd[0] >> 8) & 0xFF)) >> 7;
+    value += cmd[0] & 0x00FF0000;
+    if (value > 0x7F0000) value = 0x7F0000;
+
+    value = TranslateVolume_80252188(value, __rlwimi(cmd[0] >> 24, cmd[1], 8, 16, 23));
 
     *(u32 *)(voice + 0x19C) = value;
-    *(u32 *)(voice + 0x1A0) = 0;
-    *(s32 *)(voice + 0x198) = (s32)value / (s32)duration;
-    *(u32 *)(voice + 0x158) = 0;
-    *(u32 *)(voice + 0x118) |= 0x8000;
+    *(u32 *)(voice + 0x1A0) = start;
+    *(s32 *)(voice + 0x198) = (s32)(value - start) / (s32)duration;
+    *(u32 *)(voice + 0x158) = start;
+    *(u64 *)(voice + 0x114) |= 0x8000;
+}
+
+void fn_80252188(void *arg0, u32 *arg1)
+{
+    StartEnvelope_80252188((u8 *)arg0, arg1, 0);
 }
 
 void fn_802522C4(void *arg0, u32 *arg1)
