@@ -612,50 +612,42 @@ s32 fn_8024FD80(u16 id, s32 arg1);
 s32 fn_8024FE1C(u16 arg0, void *arg1, u16 arg2);
 
 
-s32 fn_8024FF5C(u16 arg0)
-{
-  extern u16 lbl_80368A08;
-  void fn_8026372C(void);
-  void fn_802636F4(void);
-  struct Entry
-  {
-    u16 id;
-    u16 field2;
-    u16 refCount;
-    u16 field6;
-    void *data;
-  };
-  struct Entry *p;
-  extern u8 lbl_803548B8[1536];
-  struct Entry *moving;
-  s32 i;
-  s32 j;
-  u16 count;
-  for (i = 0; (i < ((s32) lbl_80368A08)) && (arg0 != p->id); p++, i++)
-  {
-    p = (struct Entry *) lbl_803548B8;
-  }
+s32 fn_8024FF5C(u16 arg0) {
+    extern u8 lbl_803548B8[1536];
+    extern u16 lbl_80368A08;
+    void fn_8026372C(void);
+    void fn_802636F4(void);
+    struct Entry {
+        u16 id;
+        u16 field2;
+        u16 refCount;
+        u16 field6;
+        void *data;
+    };
+    s32 i;
 
-  if (i != ((s32) lbl_80368A08))
-  {
-    p = ((struct Entry *) lbl_803548B8) + i;
-    p->refCount--;
-    if ((((struct Entry *) lbl_803548B8) + i)->refCount == 0)
-    {
-      fn_8026372C();
-      count = lbl_80368A08;
-      for (j = i + 1; j < ((s32) count); j++, moving++)
-      {
-        moving = ((struct Entry *) lbl_803548B8) + (i - (-1));
-        moving[-1] = *(((struct Entry *) lbl_803548B8) + (i - (-1)));
-      }
-
-      lbl_80368A08--;
-      fn_802636F4();
-      return 1;
+    for (i = 0; i < (s32)lbl_80368A08 && arg0 != ((struct Entry *)lbl_803548B8)[i].id; i++) {
     }
-  }
-  return lbl_80368A08 * 0;
+
+    if (i != (s32)lbl_80368A08) {
+        struct Entry *entry = (struct Entry *)lbl_803548B8;
+        entry += i;
+        entry->refCount--;
+        if (entry->refCount == 0) {
+            struct Entry *moving;
+            s32 count;
+            s32 j;
+            fn_8026372C();
+            count = lbl_80368A08;
+            for (j = i + 1, moving = ((struct Entry *)lbl_803548B8) + j; j < count; j++, moving++) {
+                moving[-1] = *moving;
+            }
+            lbl_80368A08--;
+            fn_802636F4();
+        }
+        return 1;
+    }
+    return 0;
 }
 
 #pragma opt_strength_reduction off
