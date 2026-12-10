@@ -1608,32 +1608,30 @@ void fn_8017C170(void *arg0) {
 }
 
 #pragma global_optimizer off
-s32 fn_8017C22C(void *arg0) {
 u8 fn_80105BC0(void *, u8); void *fn_80105C5C(void *, u8);
-void *self; s32 i; void *unit; void *parent; void *item; u8 check;
-self = arg0;
-unit = *(void **)((u8 *)*(void **)((u8 *)self + 0x30) + 0x4c);
-for (i = 0; i < 0x62; i++) {
-item = fn_80105C5C((u8 *)unit + 0x1bc, (u8)i);
-if (item && *(u8 *)((u8 *)item + 0x19)) {
-parent = *(void **)((u8 *)self + 0x30);
-if (*(u8 *)((u8 *)item + 0x19) == 0)
-check = 0;
-else {
-if (*(u8 *)((u8 *)item + 0x19) != 0)
-check = fn_80105BC0((u8 *)*(void **)((u8 *)*(void **)((u8 *)parent + 0x4c) + 0x18c) + 0x1c, *(u8 *)((u8 *)item + 0x18));
-else
-check = 0;
-if (check)
-check = 0;
-else
-check = fn_80105BC0((u8 *)*(void **)((u8 *)parent + 0x4c) + 0x1bc, *(u8 *)((u8 *)item + 0x18));
+static inline u8 InB_C22C(void *parent, void *item) {
+    if (*(u8 *)((u8 *)item + 0x19) != 0)
+        return fn_80105BC0((u8 *)*(void **)((u8 *)*(void **)((u8 *)parent + 0x4c) + 0x18c) + 0x1c, *(u8 *)((u8 *)item + 0x18));
+    return 0;
 }
-if (check && *(u8 *)((u8 *)*(void **)((u8 *)self + 0x38) + 0x18) < *(u8 *)((u8 *)item + 0x18))
-return 1;
+static inline u8 InA_C22C(void *parent, void *item) {
+    if (*(u8 *)((u8 *)item + 0x19) == 0)
+        return 0;
+    if (InB_C22C(parent, item))
+        return 0;
+    return fn_80105BC0((u8 *)*(void **)((u8 *)parent + 0x4c) + 0x1bc, *(u8 *)((u8 *)item + 0x18));
 }
-}
-return 0;
+s32 fn_8017C22C(void *arg0) {
+    void *unit = *(void **)((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x4c);
+    s32 i;
+    for (i = 0; i < 0x62; i++) {
+        void *item = fn_80105C5C((u8 *)unit + 0x1bc, i);
+        if (item && *(u8 *)((u8 *)item + 0x19)) {
+            if (InA_C22C(*(void **)((u8 *)arg0 + 0x30), item) && *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x38) + 0x18) < *(u8 *)((u8 *)item + 0x18))
+                return 1;
+        }
+    }
+    return 0;
 }
 #pragma global_optimizer on
 void fn_8017C304(void *arg0);
