@@ -273,22 +273,25 @@ else entry[0xC]=(*(u32*)(entry+4)!=0);
 }
 }
 
-void fn_800AB75C(void *arg0) {
+#pragma push
+#pragma always_inline on
+static inline void Body_fn_800AB75C(void *arg0)
+{
     void fn_8001C76C(void *);
     void *fn_8001C4FC(void *, void *);
     void * fn_8001C5F8(void*, s16);
     void fn_800ABA3C(void *);
     extern u8 lbl_80312ACC[];
 
-    u8 sp8[8];
-    u8 *var_r3;
-    s32 j;
-    u8 temp_x;
-    void *self;
-    s32 i;
-    s8 y;
-    u8 *var_r7;
     u8 *var_r8;
+    u8 *var_r7;
+    s32 y;
+    s32 i;
+    void *self;
+    u8 temp_x;
+    s32 j;
+    u8 *var_r3;
+    u8 sp8[8];
 
     self = arg0;
     *(u8 *)((u8 *)self + 0x43) = 1;
@@ -317,16 +320,14 @@ void fn_800AB75C(void *arg0) {
         }
     }
     temp_x = *(u8 *)((u8 *)self + 0x3E);
-    y = *(u8 *)((u8 *)self + 0x3F);
+    y = *(s8 *)((u8 *)self + 0x3F);
     var_r3 = lbl_80312ACC + ((s8)*(u8 *)((u8 *)self + 0x3E) << 7) + (y << 4);
-    if (y >= 0) {
-        while (1) {
-            if (*(u8 *)(var_r3 + 0xC) != 0) {
-                break;
-            }
-            var_r3 -= 0x10;
-            y -= 1;
+    while (1) {
+        if (y < 0 || *(u8 *)(var_r3 + 0xC) != 0) {
+            break;
         }
+        var_r3 -= 0x10;
+        y -= 1;
     }
     if (y - (s8)*(u8 *)((u8 *)self + 0x40) >= 0) {
         *(u8 *)((u8 *)self + 0x3C) = temp_x;
@@ -334,6 +335,9 @@ void fn_800AB75C(void *arg0) {
     }
     fn_8001C5F8(sp8, -1);
 }
+void fn_800AB75C(void *arg0) { Body_fn_800AB75C(arg0); }
+#pragma always_inline reset
+#pragma pop
 
 #pragma cplusplus on
 #pragma opt_strength_reduction off

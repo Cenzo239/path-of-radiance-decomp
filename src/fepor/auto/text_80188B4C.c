@@ -576,7 +576,17 @@ void fn_80188FAC(void *p) {
     }
 }
 #pragma pop
-void fn_801890B4(void *anim) {
+static inline s32 alpha_801890B4(u8 *self) {
+    s32 alpha = (M2C_FIELD(self, u16 *, 0x52) & 0x10) ? 255 : 255;
+    if (M2C_FIELD(self, u16 *, 0x52) & 0x20) {
+        alpha = 0;
+    }
+    return alpha;
+}
+#pragma push
+#pragma optimization_level 3
+#pragma always_inline on
+static inline void Body_801890B4(void *anim) {
     void fn_80050C90(void *);
     void fn_8004FE98(void *, s32);
     void fn_8000A388(void *, void *, void *);
@@ -594,7 +604,8 @@ void fn_801890B4(void *anim) {
 
     u8 fadeKey[0x34];
     u8 *self;
-    s32 x, y;
+    s8 x;
+    s32 y;
     u8 *unit;
     s16 degrees;
     f32 angle;
@@ -605,8 +616,8 @@ void fn_801890B4(void *anim) {
     self = (u8 *)anim;
     if (M2C_FIELD(self, u16 *, 0x52) & 0x80) {
         unit = M2C_FIELD(self, u8 **, 0x30);
-        x = (s8)unit[0x19E];
-        y = (s8)unit[0x19F];
+        x = unit[0x19E];
+        y = ((s8 *)unit)[0x19F];
         fn_80050C90(unit);
 
         unit = M2C_FIELD(self, u8 **, 0x30);
@@ -635,10 +646,7 @@ void fn_801890B4(void *anim) {
             fn_8004FE98(unit, 0);
         }
 
-        alpha = (M2C_FIELD(self, u16 *, 0x52) & 0x10) ? 255 : 255;
-        if (M2C_FIELD(self, u16 *, 0x52) & 0x20) {
-            alpha = 0;
-        }
+        alpha = alpha_801890B4(self);
         blend = MoveAnim_IsBlendMode(lbl_80367289);
         if (blend) {
             unit = M2C_FIELD(self, u8 **, 0x30);
@@ -663,6 +671,11 @@ void fn_801890B4(void *anim) {
     fn_800C4588(M2C_FIELD(self, void **, 0x6C));
     M2C_FIELD(self, void **, 0x6C) = NULL;
 }
+#pragma always_inline reset
+void fn_801890B4(void *anim) {
+    Body_801890B4(anim);
+}
+#pragma pop
 
 #pragma global_optimizer off
 /* Advance a unit move animation: lerp xyz, optional fast-forward, update camera. */
