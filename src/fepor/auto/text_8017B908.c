@@ -1681,62 +1681,44 @@ void fn_8017BA98(s32 *arg0, void *arg1) {
     *arg0 = *fn_8013F748(arg1, &spC, &sp8.x);
 }
 
-void fn_8017BB94(void *arg0) {
+static inline u8 ItOn_J(void *p) { return *(u8 *)((u8 *)p + 0x19); }
+static inline u8 ItB_J(void *self, void *p) {
     u8 fn_80105BC0(void *, u8);
+    if (ItOn_J(p)) {
+        return fn_80105BC0((u8 *)*(void **)((u8 *)*(void **)((u8 *)self + 0x4C) + 0x18C) + 0x1C, *(u8 *)((u8 *)p + 0x18));
+    }
+    return 0;
+}
+static inline u8 ItC_J(void *p) {
+    if (ItOn_J(p)) {
+        u8 r = 0;
+        if (ItOn_J(p) && *(u8 *)((u8 *)p + 0x1A) == 0) r = 1;
+        return r;
+    }
+    return 0;
+}
+static inline s16 Count_J(void *self) {
     void *fn_80105C5C(void *, u8);
-    void *self;
-    void *p;
+    s16 n = 0;
+    s32 base = (s32)*(void **)((u8 *)self + 0x4C);
     s32 i;
-    s32 base;
-    s16 count;
-    u8 r;
-    u8 r2;
-    s32 lim;
-    s32 cur;
-    s32 total;
-
-    count = 0;
-    self = arg0;
-    i = count;
-    base = (s32)*(void **)((u8 *)arg0 + 0x4C);
-    do {
+    void *p;
+    for (i = 0; i < 0x62; i++) {
         p = fn_80105C5C((void *)(base + 0x1BC), (u8)i);
-        if (p != NULL) {
-            if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                    r = fn_80105BC0(
-                        (u8 *)*(void **)((u8 *)*(void **)((u8 *)self + 0x4C) + 0x18C) + 0x1C,
-                        *(u8 *)((u8 *)p + 0x18));
-                } else {
-                    r = 0;
-                }
-                if (r == 0) {
-                    if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                        r2 = 0;
-                        if (*(u8 *)((u8 *)p + 0x19) != 0 && *(u8 *)((u8 *)p + 0x1A) == 0) {
-                            r2 = 1;
-                        }
-                    } else {
-                        r2 = 0;
-                    }
-                    if (r2 == 0) {
-                        count += 1;
-                    }
-                }
-            }
-        }
-        i += 1;
-    } while (i < 0x62);
-    total = (s16)count;
-    if (total == 0) {
+        if (p != NULL && ItOn_J(p) && !ItB_J(self, p) && !ItC_J(p)) n++;
+    }
+    return n;
+}
+void fn_8017BB94(void *arg0) {
+    void *self;
+    s32 count;
+
+    self = arg0;
+    count = Count_J(self);
+    if (count == 0) {
         *(s16 *)((u8 *)self + 0x3E) = -1;
     } else {
-        cur = *(s16 *)((u8 *)self + 0x3E);
-        lim = total - 1;
-        if (cur < total) {
-            lim = cur;
-        }
-        *(s16 *)((u8 *)self + 0x3E) = lim;
+        *(s16 *)((u8 *)self + 0x3E) = (*(s16 *)((u8 *)self + 0x3E) < count) ? *(s16 *)((u8 *)self + 0x3E) : count - 1;
         if (*(s16 *)((u8 *)self + 0x3E) < 0) {
             *(s16 *)((u8 *)self + 0x3E) = 0;
         }
