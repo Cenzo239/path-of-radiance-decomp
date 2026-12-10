@@ -217,33 +217,26 @@ void fn_8012B42C(s32 arg0);
 void fn_8012B458(void *arg0);
 
 
-void fn_8012B488(s32 arg0) {
-    void *fn_8000CAA0(void *, s32);
-    void *fn_8005C84C(void *);
+static inline void load_8012B488(void *self, void *src) {
     s32 fn_8003F47C(void *);
     void *fn_800C42AC(s32);
     s32 fn_8003F224(void *, s32);
+    s32 i;
+    *(s32 *)((u8 *)self + 0x38) = fn_8003F47C(src);
+    *(void **)((u8 *)self + 0x3C) = fn_800C42AC(*(s32 *)((u8 *)self + 0x38) << 2);
+    for (i = 0; i < *(s32 *)((u8 *)self + 0x38); i++) {
+        (*(s32 **)((u8 *)self + 0x3C))[i] = fn_8003F224(src, i);
+    }
+}
+void fn_8012B488(s32 arg0) {
+    void *fn_8000CAA0(void *, s32);
+    void *fn_8005C84C(void *);
     extern u8 lbl_80290C44[];
     extern u8 lbl_802758F8[];
     void *self;
-    s32 i;
-    void *src;
-    s32 off;
-    void *arr;
 
     self = fn_8000CAA0(lbl_80290C44, arg0);
-    src = fn_8005C84C(lbl_802758F8 + 0x21);
-    *(s32 *)((u8 *)self + 0x38) = fn_8003F47C(src);
-    arr = fn_800C42AC(*(s32 *)((u8 *)self + 0x38) << 2);
-    i = 0;
-    off = i;
-    *(void **)((u8 *)self + 0x3C) = arr;
-    while (i < *(s32 *)((u8 *)self + 0x38)) {
-        s32 v = fn_8003F224(src, i);
-        i += 1;
-        *(s32 *)((u8 *)*(void **)((u8 *)self + 0x3C) + off) = v;
-        off += 4;
-    }
+    load_8012B488(self, fn_8005C84C(lbl_802758F8 + 0x21));
     *(s32 *)((u8 *)self + 0x30) = 0;
     *(s32 *)((u8 *)self + 0x34) = 0;
     *((u8 *)self + 0x40) = 0;

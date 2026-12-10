@@ -951,7 +951,7 @@ if(code==0){stat[6]=12;fn_800D5DB0((u8*)arg0+0x200,*(s32*)((u8*)arg0+0x208)+*(s3
 if(empty)return 1;
 if(fn_800CEB6C(arg0,stat))return 0;
 done=0;
-while(!done){s32 idx4; p=*(s16**)((u8*)arg0+0x1fc);idx4=*p*4;switch((s32)*((u8*)p+idx4+4)){
+while(!done){s32 idx4; p=*(s16**)((u8*)arg0+0x1fc);idx4=*p*4;switch((s32)*(u8*)((s32)p+idx4+4)){
 case 0x55:{s32 jump=(s8)*(s16*)((u8*)p+idx4+6);++*p;if(jump){p=*(s16**)((u8*)arg0+0x1fc);*p=jump+*p;}}break;
 case 0x56:fn_800CE690(arg0,stat);break;
 case 0x57:fn_800CE214(arg0,stat);break;
