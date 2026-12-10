@@ -403,30 +403,22 @@ s32 fn_801506AC(void *arg0)
 #pragma use_lmw_stmw on
 void fn_80150F38(void *arg0) {
     void fn_800C4588(void *);
-    long i;
-    register int off;
     void *self;
     void *work;
-    u32 z1;
-    register void *z0;
     void *meta;
+    s32 i;
 
     self = arg0;
     work = *(void **)((u8 *)arg0 + 0x54);
     if (work != NULL) {
         meta = *(void **)((u8 *)work + 0x34);
         if (*(void **)((u8 *)work + 0x38) != NULL) {
-            off = 0;
-            i = 0;
-            z0 = (void *)off;
-            z1 = (u32)off;
-            while (i < (s32)*(u16 *)((u8 *)meta + 6)) {
-                fn_800C4588(*(void **)((u8 *)*(void **)((u8 *)work + 0x38) + off));
-                i += 1;
-                *(void **)((u8 *)*(void **)((u8 *)work + 0x38) + off) = z0;
-                *(void **)((u8 *)*(void **)((u8 *)work + 0x38) + off) = (void *)z1;
-                off += 4;
+            for (i = 0; i < *(u16 *)((u8 *)meta + 6); i++) {
+                fn_800C4588((*(void ***)((u8 *)work + 0x38))[i]);
+                (*(void ***)((u8 *)work + 0x38))[i] = 0;
+                (*(void ***)((u8 *)work + 0x38))[i] = 0;
             }
+
             fn_800C4588(*(void **)((u8 *)work + 0x38));
             *(void **)((u8 *)work + 0x38) = 0;
             *(void **)((u8 *)work + 0x38) = 0;

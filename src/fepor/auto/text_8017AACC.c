@@ -13386,7 +13386,7 @@ extern "C" void fn_801788A0(void *arg0) {
     extern f32 lbl_8036AB80;
     extern u8 lbl_803200AC[];
 
-    s32 x;
+    s16 x;
     s32 y;
     s32 result;
 
@@ -13399,9 +13399,8 @@ extern "C" void fn_801788A0(void *arg0) {
     y = *(s16 *)((u8 *)arg0 + 0x3E);
     fn_8001019C((s16)x, (s16)y, 0xF, fn_8000E0E4((u8 *)lbl_80278080 + 0x618));
     result = fn_800C3E54(lbl_803200AC);
-    x = (s16)x;
-    fn_8001019C((s16)(x + 0x40), (s16)y, 1, (u8 *)lbl_80278080 + 0x62D, result, 0xC8);
-    fn_8001019C((s16)(x + 0xA0), (s16)y, 0xF, fn_8000E0E4((u8 *)lbl_80278080 + 0x63E));
+    fn_8001019C((s16)((s16)x + 0x40), (s16)y, 1, (u8 *)lbl_80278080 + 0x62D, result, 0xC8);
+    fn_8001019C((s16)((s16)x + 0xA0), (s16)y, 0xF, fn_8000E0E4((u8 *)lbl_80278080 + 0x63E));
 }
 extern "C" void fn_8017899C(void *arg0) {
     void fn_8015BA88(s32, s32, s16, s16, s32, s32);
