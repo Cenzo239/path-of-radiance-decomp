@@ -308,7 +308,6 @@ fn_8019F2D0	sched	1	472	src/fepor/auto/text_8019F2D0.c
 fn_8019F4A8	sched	1	480	src/fepor/auto/text_8019F2D0.c
 fn_801A601C	sched	5	1244	src/fepor/auto/text_801A601C.c
 fn_801A7794	sched	3	724	src/fepor/auto/text_801A7794.c
-fn_801ADFCC	remat	1	392	src/fepor/auto/text_801ADFCC.c
 fn_801AEE58	renamed	18	456	src/fepor/auto/text_801AEE58.c
 fn_801AF48C	sched	3	560	src/fepor/auto/text_801AF48C.c
 fn_801AFF9C	sched	1	1372	src/fepor/auto/text_801AFF9C.c
