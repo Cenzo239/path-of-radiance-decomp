@@ -1822,7 +1822,8 @@ void fn_8017F258(void *arg0)
       digitCount++;
     }
 
-    xOffset = ((digitCount - 2) * 12) / 2;
+    digitCount = ((digitCount - 2) * 12) / 2;
+    xOffset = digitCount;
     while (number != 0)
     {
       fn_80007898(1);
