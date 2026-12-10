@@ -2876,10 +2876,8 @@ void fn_800F9FC4(void *arg0) {
 
         if (lbl_8032B3C0[0x21C] != 0) {
             ctx = lbl_802EF4C8;
-            t0 = ctx[0xE];
-            t1 = ctx[0xD];
-            t0 = (s8)t0;
-            t1 = (s8)t1;
+            t0 = (s8)ctx[0xE];
+            t1 = ((s8 *)ctx)[0xD];
             dx = x - t0;
             if (dx < 0) {
                 dx = -dx;

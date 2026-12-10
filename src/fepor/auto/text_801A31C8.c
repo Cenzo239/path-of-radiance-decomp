@@ -50,7 +50,7 @@ s32 fn_801A31C8(s32 arg0) {
     void fn_801A7794(void *, void *, void *);
     void fn_801A49AC(void *, u8);
     void fn_80036150(void *);
-    void fn_8019BC50(s8, s8, s32);
+    void fn_8019BC50(s32, s32, s32);
     extern u8 lbl_802CA518[];
     extern u8 lbl_802EF4C8[];
     extern u8 lbl_80330EAC[];
@@ -72,7 +72,7 @@ s32 fn_801A31C8(s32 arg0) {
     fn_801A7794(lbl_80330EAC, *(void **)lbl_802EF4C8, *(void **)(ctx + 4));
     fn_801A49AC(lbl_80330EAC, lbl_802EF4C8[0xA]);
     fn_80036150(lbl_80330EAC);
-    fn_8019BC50((s8)sp9, (s8)sp8, arg0);
+    fn_8019BC50(*(s8 *)&sp9, *(s8 *)&sp8, arg0);
     return 1;
 }
 
