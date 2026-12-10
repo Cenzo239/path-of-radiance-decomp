@@ -721,8 +721,10 @@ def generate_build_ninja(
 
     # Optional per-object post-processing of the compiled object (Object option
     # "post_compile": a command fragment starting with "&&", run after the compiler)
-    mwcc_cmd += " $post"
-    mwcc_sjis_cmd += " $post"
+    # The fragment chains with "&&", which needs a shell on Windows (CHAIN), as the
+    # extab rules above already do.
+    mwcc_cmd = f"{CHAIN}{mwcc_cmd} $post"
+    mwcc_sjis_cmd = f"{CHAIN}{mwcc_sjis_cmd} $post"
     mwcc_extab_cmd += " $post"
     mwcc_sjis_extab_cmd += " $post"
 
