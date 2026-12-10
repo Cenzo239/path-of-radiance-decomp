@@ -594,7 +594,10 @@ void fn_801B893C(void *arg0) {
 }
 
 #pragma use_lmw_stmw on
-void fn_801B8B94(void *arg0) {
+#pragma push
+#pragma always_inline on
+/* Inlined body: the inline's `i = 0; y = 0;` become li r28,0; mr r27,r28. */
+static inline void Body_801B8B94(void *arg0) {
     void fn_8000A258(void);
     void fn_80009D74(f32, f32, f32, f32);
     void fn_8000A248(void);
@@ -620,19 +623,19 @@ void fn_801B8B94(void *arg0) {
     extern f32 lbl_8036B2B4, lbl_8036B2B8;
     extern u8 lbl_8027C5E8[];
 
-    u8 color[4];
-    u8 color2[4];
-    void *self;
-    void *str;
-    f32 baseY;
-    f32 w;
-    f32 h;
-    s32 i;
-    u16 tw, th;
-    u16 tw2, th2;
-    s32 y;
-    void *p;
     void **tex;
+    void *p;
+    s32 y;
+    u16 th2, tw2;
+    u16 th, tw;
+    s32 i;
+    f32 h;
+    f32 w;
+    f32 baseY;
+    void *str;
+    void *self;
+    u8 color2[4];
+    u8 color[4];
 
     self = *(void **)((u8 *)arg0 + 0x30);
     fn_8000A258();
@@ -763,6 +766,12 @@ void fn_801B8B94(void *arg0) {
     fn_80009C0C(lbl_8036B2A0);
     fn_8000A248();
 }
+
+void fn_801B8B94(void *arg0) {
+    Body_801B8B94(arg0);
+}
+#pragma always_inline reset
+#pragma pop
 
 #pragma global_optimizer off
 void fn_801B91D8(void *arg0);
