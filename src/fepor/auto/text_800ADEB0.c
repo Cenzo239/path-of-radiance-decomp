@@ -154,8 +154,11 @@ s32 fn_800ADEB0(s32 arg0) {
             terrain = fn_80019DBC(M2C_FIELD(lbl_802CA518 + (s8)unit[0x19E] + ((s8)unit[0x19F] << 6), u8 *, 0x100D));
             if (((u8 *)*(void **)(terrain+8))[6] != 0) {
                 hp = unit[0x1A8];
-                if ((s8)hp != fn_8003B2D0(unit))
-                    fn_8002F6E8(lbl_802EF4E0, 0, (s8)(((u8 *)*(void **)(terrain+8))[6] * fn_8003B2D0(unit) / 100), unit[0x198], 0);
+                if ((s8)hp != fn_8003B2D0(unit)) {
+                    s32 heal = fn_8003B2D0(unit);
+                    heal = heal * ((u8 *)*(void **)(terrain+8))[6] / 100;
+                    fn_8002F6E8(lbl_802EF4E0, 0, heal, unit[0x198], 0);
+                }
             }
             if (fn_80105BC0(unit+0x1BC, 12)) {
                 statusHp = unit[0x1A8];
