@@ -844,6 +844,14 @@ void fn_801C4564(void *);
 void fn_801C4584(void *);
 
 
+static inline f32 W15_fn_80059F64(f32 w0, f32 w1, f32 w2, f32 w3) {
+    f32 fn_80059F64(f32, f32, f32, f32);
+    return fn_80059F64(w0, w1, w2, w3);
+}
+static inline s32 W13_fn_8006135C(void * w0, char * w1) {
+    s32 fn_8006135C(void *, char *);
+    return fn_8006135C(w0, w1);
+}
 void fn_801C45A4(void *arg0) {
     u32 fn_8000CD60(void);
     f32 fn_80059F64(f32, f32, f32, f32);
@@ -995,7 +1003,7 @@ void fn_801C45A4(void *arg0) {
         id2 = fn_8006135C(*(void **)(self + 0x3C), (char *)lbl_8027D594 + 0xE4);
         id3 = fn_8006135C(*(void **)(self + 0x3C), (char *)lbl_8027D594 + 0xEA);
         id4 = fn_8006135C(*(void **)(self + 0x3C), (char *)lbl_8027D594 + 0xF1);
-        id5 = fn_8006135C(*(void **)(self + 0x3C), (char *)lbl_8027D594 + 0xF8);
+        id5 = W13_fn_8006135C(*(void **)(self + 0x3C), (char *)lbl_8027D594 + 0xF8);
         if (id1 < 0 || id2 < 0) {
             return;
         }
@@ -1009,7 +1017,7 @@ void fn_801C45A4(void *arg0) {
             if (*(u32 *)(self + 0x34) & 1) {
                 if (spF8.f[1] < lbl_8036B40C) {
                     spF8.f[0] = fn_80059F64(spF8.f[0], sp104.f[0], lbl_8036B434, lbl_8036B438);
-                    spF8.f[2] = fn_80059F64(spF8.f[2], sp104.f[2], lbl_8036B434, lbl_8036B438);
+                    spF8.f[2] = W15_fn_80059F64(spF8.f[2], sp104.f[2], lbl_8036B434, lbl_8036B438);
                     list = *(u8 **)(self + 0x44);
                     n = **(u8 ***)(list + 8);
                     spB0 = spF8;
