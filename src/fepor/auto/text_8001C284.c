@@ -179,14 +179,17 @@ extern f32 lbl_80368D60;
 extern f64 lbl_80368D68;
 extern f64 lbl_80368D70;
 double fabs(double);
+static inline u16 GA1_8001C284(const void *p) {
+    return *(u16 *)((u8 *)p + 0x10);
+}
 s32 fn_8001C284(void *arg0, u8 arg1, s8 arg2, s8 arg3, s8 arg4, s8 arg5) {
 extern f32 lbl_80368D5C; extern f32 lbl_80368D60;
 f32 total = lbl_80368D5C;
 if ((arg5 | (arg4 | (arg2 | arg3))) == 0) return 0;
-if (arg2) { f32 next, square, base; base=(f32)*(u8*)((u8*)arg0+0x19); square=base*base; next=base+(f32)(arg2); total+=(f32)arg1*((f32)__fabs(next*next-square)*((f32)*(u16*)((u8*)arg0+0x10)/square)); }
-if (arg3) { f32 next, square, base; base=(f32)*(u8*)((u8*)arg0+0x1A); square=base*base; next=base+(f32)(arg3*5); total+=(f32)arg1*((f32)__fabs(next*next-square)*((f32)*(u16*)((u8*)arg0+0x10)/square)); }
-if (arg4) { f32 next, square, base; base=(f32)(*(u8*)((u8*)arg0+0x1C)+10); square=base*base; next=base+(f32)(arg4*3); total+=(f32)arg1*((f32)__fabs(next*next-square)*((f32)*(u16*)((u8*)arg0+0x10)/square)); }
-if (arg5) { f32 next, square, base; base=(f32)(23-*(u8*)((u8*)arg0+0x1B)); square=base*base; next=base+(f32)(arg5); total+=(f32)arg1*((f32)__fabs(next*next-square)*((f32)*(u16*)((u8*)arg0+0x10)/square)); }
+if (arg2) { f32 next, square, base; base=(f32)*(u8*)((u8*)arg0+0x19); square=base*base; next=base+(f32)(arg2); total+=(f32)arg1*((f32)__fabs(next*next-square)*((f32)GA1_8001C284(arg0)/square)); }
+if (arg3) { f32 next, square, base; base=(f32)*(u8*)((u8*)arg0+0x1A); square=base*base; next=base+(f32)(arg3*5); total+=(f32)arg1*((f32)__fabs(next*next-square)*((f32)GA1_8001C284(arg0)/square)); }
+if (arg4) { f32 next, square, base; base=(f32)(*(u8*)((u8*)arg0+0x1C)+10); square=base*base; next=base+(f32)(arg4*3); total+=(f32)arg1*((f32)__fabs(next*next-square)*((f32)GA1_8001C284(arg0)/square)); }
+if (arg5) { f32 next, square, base; base=(f32)(23-*(u8*)((u8*)arg0+0x1B)); square=base*base; next=base+(f32)(arg5); total+=(f32)arg1*((f32)__fabs(next*next-square)*((f32)GA1_8001C284(arg0)/square)); }
 return (s32)(total*lbl_80368D60);
 }
 void *fn_8001C4FC(void *dstItem, void *srcItem);
