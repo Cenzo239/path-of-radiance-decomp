@@ -2529,3 +2529,21 @@ the inline-body family of Round 26:
 Close but open: fn_800ADEB0 (1 word, `mullw` operand order), fn_8010FDB8
 (1, `andc` vs `li r7,0`), fn_80123988 (2, `addi rX,rY,0` vs `mr`),
 fn_80099AD0 (2), fn_801F18D4 (2, likely an inlined C++ ctor chain).
+
+## Round 28 (drafts)
+
+Full sweeps of all 440 drafts with the inline families (whole body, tail,
+head, head + tail, each with declaration reversal/rotation and with
+`global_optimizer`/`optimization_level`/`scheduling`/`peephole` variants)
+found only fn_8002DA30 exact (plus the equivalent fn_801ADFCC and the wip
+files fn_800B7A80, fn_801D1CAC). 8423 exact / 387 equivalent / 439 draft.
+Almost every remaining draft stays at a size mismatch under every variant:
+they need real source rewrites (wrong types, missing/extra statements,
+C++ constructs such as inlined constructor chains or local statics), not
+compiler-shape tricks. Near misses: fn_80190920 (3 words, `optimization_level
+1` + tail inline, `cmplwi` scheduling), fn_8009542C (2, `off += 8` placed
+after the call), fn_800BBA38 (wip, 2: an inline with several returns routes
+the value through r0).
+- In C++-mode files the generated inlines must be wrapped in `extern "C" { }`
+  or their block-scope prototypes get mangled; check_func masks such
+  references, so check with `check_func -v`.
