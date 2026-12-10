@@ -1,5 +1,38 @@
 #include "m2c_prelude.h"
+#ifdef TARGET_PC
+#include "r8005F84C/skin_pc.h"
+#endif
 
+/* Blend n bone matrices (Mtx 3x4, 0x30 bytes each, selected by idx[]) with quantized
+   weights (GQR7, u8/256 in practice) into the matrix fn_8006D54C / fn_8006D66C use.
+   The asm leaves it in f0-f7; n must be at least 1. */
+#ifdef TARGET_PC
+void fn_8006D828(void *mats, u16 *idx, u8 *weights, s32 n) {
+    f32 acc[3][4];
+    const f32 (*m)[4];
+    f32 w;
+    s32 i, r, c;
+
+    m = (const f32 (*)[4])((u8 *)mats + idx[0] * 0x30);
+    w = SkinPc_Load(skinPcGqr7, &weights[0]);
+    for (r = 0; r < 3; r++) {
+        for (c = 0; c < 4; c++) {
+            /* A single matrix is used as is: the asm skips the weight when n == 1. */
+            acc[r][c] = n == 1 ? m[r][c] : m[r][c] * w;
+        }
+    }
+    for (i = 1; i < n; i++) {
+        m = (const f32 (*)[4])((u8 *)mats + idx[i] * 0x30);
+        w = SkinPc_Load(skinPcGqr7, &weights[i]);
+        for (r = 0; r < 3; r++) {
+            for (c = 0; c < 4; c++) {
+                acc[r][c] = m[r][c] * w + acc[r][c];
+            }
+        }
+    }
+    memcpy(skinPcMtx, acc, sizeof(acc));
+}
+#else
 asm void fn_8006D828(register void *mats, register u16 *idx, register u8 *weights, register s32 n) {
     nofralloc
     subi r6, r6, 1
@@ -53,3 +86,4 @@ done:
     ps_merge11 f7, f13, f7
     blr
 }
+#endif

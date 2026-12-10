@@ -1245,7 +1245,22 @@ s32 fn_80263D30(
 }
 
 #pragma optimization_level 3
-/* Hand-written paired-single loop (80 sample pairs), transcribed as asm. Byte-exact. */
+/* Stereo cross-mix over 160 samples (80 pairs, paired-single loop):
+   a' = a*c1 + b*c0, b' = a*c0 + b*c1. The asm converts with fctiw, which rounds to
+   nearest in the default FPSCR mode, the same as lrintf. */
+#ifdef TARGET_PC
+#include <math.h>
+void fn_8026423C(s32 *a, s32 *b, f32 c0, f32 c1) {
+    s32 i;
+    f32 x, y;
+    for (i = 0; i < 0xA0; i++) {
+        x = (f32)a[i];
+        y = (f32)b[i];
+        a[i] = (s32)lrintf(x * c1 + y * c0);
+        b[i] = (s32)lrintf(x * c0 + y * c1);
+    }
+}
+#else
 extern f64 lbl_8036C3D8;
 asm void fn_8026423C(register s32 *a, register s32 *b, register f32 c0, register f32 c1) {
     nofralloc
@@ -1348,6 +1363,7 @@ L_35:
     addi r1, r1, 0x30
     blr
 }
+#endif
 #pragma optimization_level reset
 #pragma push
 void fn_802643C0(s32 *arg0, u8 *arg1, s32 arg2)
