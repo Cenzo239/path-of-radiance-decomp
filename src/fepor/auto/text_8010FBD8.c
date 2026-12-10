@@ -550,8 +550,8 @@ void fn_8010FBD8(void *arg0)
     u8 *entry;
     s32 i;
     u8 type;
-    s32 b0;
-    s32 b1;
+    s8 b0;
+    s8 b1;
     u8 b3;
     u8 b4;
     u8 b5;
@@ -571,8 +571,8 @@ void fn_8010FBD8(void *arg0)
         type = entry[2];
         sp.t1 = *p1;
         sp.t2 = *p2;
-        b0 = entry[0];
-        b1 = entry[1];
+        b0 = ((s8 *)entry)[0];
+        b1 = ((s8 *)entry)[1];
         b3 = entry[3];
         b4 = entry[4];
         b5 = entry[5];
@@ -581,7 +581,7 @@ void fn_8010FBD8(void *arg0)
         } else {
             name = *(char **)((u8 *)&sp.t1 + (type << 2));
         }
-        ConsolePrintf(strBase + 0xEC, i, (s32)(s8)b0, (s32)(s8)b1, b3, b4, b5, name);
+        ConsolePrintf(strBase + 0xEC, i, (s32)b0, (s32)b1, b3, b4, b5, name);
         entry += 8;
     }
 }

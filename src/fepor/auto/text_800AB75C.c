@@ -743,8 +743,9 @@ void fn_800AC5DC(void *arg0) {
             off_c = (s8)*(u8 *)((char *)arg0 + 0x3C) << 7;
             {
                 s32 str = fn_8000E0E4(lbl_8026E858 + 0xE7);
+                u8 *entry;
                 u8 *row = lbl_80312ACC + off_c;
-                u8 *entry = row + temp;
+                entry = row + temp;
                 fn_80166AE8(*(s16 *)(row + temp),
                             *(s16 *)(entry + 2) + 0x28,
                             str, arg0);
