@@ -350,16 +350,30 @@ s32 fn_8000CEE4(s32 arg0);
 void fn_8000CF4C(u32 arg0);
 
 
+#pragma push
+#pragma inline_depth(4)
+#pragma always_inline on
+static inline void fn_8000D048_printTable(u32 *tbl) {
+    s32 ConsolePrintf(const char *, ...);
+    extern u8 lbl_80267D40[];
+    s32 i;
+    u32 *table = tbl;
+    for (i = 0; i < 0x1FD; i++) {
+        if ((i % 18) == 0) {
+            ConsolePrintf((const char *)(lbl_80267D40 + 0x13));
+        }
+        ConsolePrintf((const char *)(lbl_80267D40 + 0x15), table[0x1FF]);
+        table++;
+    }
+}
 void fn_8000D048(void)
 {
     s32 ConsolePrintf(const char *, ...);
     extern u8 lbl_802ADB20[];
     extern u8 lbl_80267D40[];
-    u32 *table;
-    s32 index;
     s32 total;
-    s32 i;
     u8 *entry;
+    s32 index;
 
     entry = *(u8 **)(lbl_802ADB20 + 4);
     total = 0;
@@ -377,20 +391,16 @@ void fn_8000D048(void)
         entry += 0x10;
     }
 
-    table = (u32 *)lbl_802ADB20;
-    for (i = 0; i < 0x1FD; i++) {
-        if ((i % 18) == 0) {
-            ConsolePrintf((const char *)(lbl_80267D40 + 0x13));
-        }
-        ConsolePrintf((const char *)(lbl_80267D40 + 0x15), table[0x1FF]);
-        table++;
-    }
+    fn_8000D048_printTable((u32 *)lbl_802ADB20);
     ConsolePrintf((const char *)(lbl_80267D40 + 0x1A));
     ConsolePrintf((const char *)(lbl_80267D40 + 0x1D), *(u32 *)lbl_802ADB20);
     ConsolePrintf((const char *)(lbl_80267D40 + 0x3D), total);
     ConsolePrintf((const char *)(lbl_80267D40 + 0x59), 0x28FF0);
     ConsolePrintf((const char *)(lbl_80267D40 + 0x13));
 }
+#pragma always_inline reset
+#pragma inline_depth reset
+#pragma pop
 
 s32 fn_8000D1B4(s32 arg0);
 
