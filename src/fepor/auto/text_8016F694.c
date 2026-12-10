@@ -795,6 +795,10 @@ void fn_8016F5DC(void *arg0);
 
 void fn_8016F628(void *arg0);
 #pragma cplusplus on
+extern "C" s16 fn_80164FBC(void *, s16);
+static inline s16 W0_fn_80164FBC(void * w0, s16 w1) {
+    return fn_80164FBC(w0, w1);
+}
 extern "C" void fn_8016F694(void *arg0) {
     void fn_8000C070(void *, s32);
     s8 fn_80037E00(void *);
@@ -804,8 +808,8 @@ extern "C" void fn_8016F694(void *arg0) {
     s16 fn_80164E78(void *, s16);
     s16 fn_80164FBC(void *, s16);
     void fn_80184C7C(void *, s32, s32, s32);
-    void *temp_r29;
     s16 temp_r30;
+    void *temp_r29;
     s16 var_r3;
     void *temp_r3;
     void *temp_r4;
@@ -813,7 +817,7 @@ extern "C" void fn_8016F694(void *arg0) {
     temp_r29 = M2C_FIELD(arg0, void **, 0x4C);
     temp_r30 = M2C_FIELD(temp_r29, s16 *, 0x4C);
     fn_80164A48(temp_r29);
-    var_r3 = fn_80164FBC(temp_r29, temp_r30);
+    var_r3 = W0_fn_80164FBC(temp_r29, temp_r30);
     if (var_r3 < 0) {
         var_r3 = fn_80164E78(temp_r29, temp_r30);
     }
