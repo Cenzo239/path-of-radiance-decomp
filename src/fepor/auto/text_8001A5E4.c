@@ -111,6 +111,11 @@ void fn_8001A5D0(void *arg0);
 #pragma use_lmw_stmw on
 #pragma opt_common_subs off
 #pragma opt_loop_invariants off
+static inline void * W1___construct_new_array(void * w0, void * w1, s32 w2, s32 w3, s32 w4) {
+    void * __construct_new_array(void *, void *, s32, s32, s32);
+    return __construct_new_array(w0, w1, w2, w3, w4);
+}
+static inline s32 BE32_1A5E4(u8 *p) { return (p[0] << 24) + (p[1] << 16) + (p[2] << 8) + p[3]; }
 void fn_8001A5E4(void) {
     u8 *fn_8000D2BC(char *);
     void *fn_800C42AC(s32);
@@ -138,10 +143,10 @@ void fn_8001A5E4(void) {
     char *base;
 
     data = fn_8000D2BC(lbl_80268510 + 0x73);
-    count = (data[0] << 24) + (data[1] << 16) + (data[2] << 8) + data[3];
+    count = BE32_1A5E4(data);
     ptr = data + 4;
     lbl_803671D8 = count;
-    lbl_803671DC = __construct_new_array(fn_800C42AC(count * 0x64 + 0x10), fn_800A89C0, 0, 0x64, count);
+    lbl_803671DC = W1___construct_new_array(fn_800C42AC(count * 0x64 + 0x10), fn_800A89C0, 0, 0x64, count);
     rec = lbl_803671DC;
     base = lbl_80268510;
 
