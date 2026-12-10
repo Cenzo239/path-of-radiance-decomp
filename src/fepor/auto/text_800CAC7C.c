@@ -824,10 +824,8 @@ void fn_800CAC7C(void *arg0) {
         s32 val = *(s32 *)((u8 *)p + 0x244);
         if ((val >= 0xE && val <= 0x11) || val == 0x19) {
             u8 *p1 = *(u8 **)((u8 *)arg0 + 0x1C4);
-            u8 *p2 = *(u8 **)((u8 *)arg0 + 0x1F8);
-            s32 x = *(s32 *)((u8 *)arg0 + 0x1F4);
             mul = val * 0xC;
-            fn_800CA18C((u8 *)arg0 + 0x1F0, p2 + x * 0xC, 1, p1 + mul);
+            fn_800CA18C((u8 *)arg0 + 0x1F0, *(u8 **)((u8 *)arg0 + 0x1F8) + *(s32 *)((u8 *)arg0 + 0x1F4) * 0xC, 1, p1 + mul);
             ConsolePrintf(lbl_802704F8 + 0x19B, fn_800C93EC(*(u8 **)((u8 *)arg0 + 0x1C4) + mul));
         }
     }

@@ -3435,10 +3435,8 @@ void fn_800CAC7C(void *arg0) {
         s32 val = *(s32 *)((u8 *)p + 0x244);
         if ((val >= 0xE && val <= 0x11) || val == 0x19) {
             u8 *p1 = *(u8 **)((u8 *)arg0 + 0x1C4);
-            u8 *p2 = *(u8 **)((u8 *)arg0 + 0x1F8);
-            s32 x = *(s32 *)((u8 *)arg0 + 0x1F4);
             mul = val * 0xC;
-            fn_800CA18C((u8 *)arg0 + 0x1F0, p2 + x * 0xC, 1, p1 + mul);
+            fn_800CA18C((u8 *)arg0 + 0x1F0, *(u8 **)((u8 *)arg0 + 0x1F8) + *(s32 *)((u8 *)arg0 + 0x1F4) * 0xC, 1, p1 + mul);
             ConsolePrintf(lbl_802704F8 + 0x19B, fn_800C93EC(*(u8 **)((u8 *)arg0 + 0x1C4) + mul));
         }
     }
@@ -22525,29 +22523,7 @@ typedef struct Chord_800F0A3C {
     u8 pad[0x100];
     s8 cur;
 } Chord_800F0A3C;
-void fn_800F0A3C(s32 arg0) {
-    extern u8 lbl_8032B2B8[];
-    u8 *base;
-    u8 *p;
-    s8 delta;
-    u8 t;
-
-    base = lbl_8032B2B8;
-    delta = arg0 - base[0x80];
-    for (((Chord_800F0A3C *)base)->cur = 0; ((Chord_800F0A3C *)base)->cur < 0x40; ((Chord_800F0A3C *)base)->cur++) {
-        p = base + ((Chord_800F0A3C *)base)->cur;
-        p[0x80] += delta;
-        p = base + ((Chord_800F0A3C *)base)->cur;
-        if ((s8)p[0xC0] < 0xC && (s8)p[0xC0] >= 8) {
-            break;
-        }
-        if ((s8)p[0x80] <= 0) {
-            break;
-        }
-    }
-
-    p = lbl_8032B2B8 + ((Chord_800F0A3C *)lbl_8032B2B8)->cur;
-    t = *(p += 0xC0);
+static inline u8 Conv_800F0A3C(u8 t) {
     switch (t) {
     case 0:
     case 0x10:
@@ -22570,6 +22546,32 @@ void fn_800F0A3C(s32 arg0) {
         t = 0xA;
         break;
     }
+    return t;
+}
+void fn_800F0A3C(s32 arg0) {
+    extern u8 lbl_8032B2B8[];
+    u8 *base;
+    u8 *p;
+    s8 delta;
+    u8 t;
+
+    base = lbl_8032B2B8;
+    delta = arg0 - base[0x80];
+    for (((Chord_800F0A3C *)base)->cur = 0; ((Chord_800F0A3C *)base)->cur < 0x40; ((Chord_800F0A3C *)base)->cur++) {
+        p = base + ((Chord_800F0A3C *)base)->cur;
+        p[0x80] += delta;
+        p = base + ((Chord_800F0A3C *)base)->cur;
+        if ((s8)p[0xC0] < 0xC && (s8)p[0xC0] >= 8) {
+            break;
+        }
+        if ((s8)p[0x80] <= 0) {
+            break;
+        }
+    }
+
+    p = lbl_8032B2B8;
+    p += ((Chord_800F0A3C *)lbl_8032B2B8)->cur;
+    t = Conv_800F0A3C(*(p += 0xC0));
     *p = t;
 }
 
