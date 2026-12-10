@@ -113,8 +113,9 @@ void fn_8012CA6C(void *arg0) {
     for (; i < count; i++, entry += 0x24) {
         if (*(u32 *)entry == selected) { object[0x62] = i; break; }
     }
+    delta = *(s16 *)(object + 0x6A) / 32;
     index = *(s8 *)(object + 0x62);
-    delta = index - *(s16 *)(object + 0x6A) / 32;
+    delta = index - delta;
     if (delta < 1 || delta >= 8) {
         if (!index) *(s16 *)(object + 0x6A) = 0;
         else {

@@ -27726,7 +27726,6 @@ u8 fn_800FB868(void) {
     u8 flag;
     s32 key;
     s32 gap;
-    s32 *pval;
 
     obj = *(u8 **)lbl_802EF4C8;
     entry = lbl_80272F90;
@@ -27734,11 +27733,10 @@ u8 fn_800FB868(void) {
     off = obj[0x250] * 0x1C;
     lbl_803678F0 = 0;
     lbl_803678F4 = 0;
-    entry += off;
-    pval = (s32 *)(entry + 8);
-    lbl_803678F8 = entry;
+    lbl_803678F8 += off;
+    entry = lbl_803678F8;
 
-    val = *pval;
+    val = *(s32 *)(entry + 8);
     if (val != 0) {
         *(s16 *)(lbl_8032B3C0 + 4) = (s16)val;
     }

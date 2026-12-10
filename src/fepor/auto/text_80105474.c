@@ -60,13 +60,15 @@ void *fn_801053CC(void *arg0);
 #pragma use_lmw_stmw on
 s32 fn_801053E4(s32 arg0, s32 arg1, u16 *arg2, u8 (*arg3)(s32, u16));
 #pragma use_lmw_stmw on
-s32 fn_80105474(s32 arg0, s32 arg1, s32 *arg2, u8 (*arg3)(s32, u16)) {
+/* The key is a one-word struct passed by value (its load sits with the parameter copies). */
+typedef struct Key_80105474 { s32 v; } Key_80105474;
+s32 fn_80105474(s32 arg0, s32 arg1, Key_80105474 k, u8 (*arg3)(s32, u16)) {
     s32 key;
     s32 count;
     s32 mid_ptr;
     s32 mid;
 
-    key = *arg2;
+    key = k.v;
     count = (arg1 - arg0) / 16;
         while (count > 0) {
         mid = count / 2;
