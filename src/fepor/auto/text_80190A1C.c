@@ -728,44 +728,35 @@ extern "C" void fn_80190920(void *arg0);
 s32 fn_801909E4(void *arg0, s32 *arg1);
 
 
-void fn_80190A1C(void *arg0) {
-    M2C_UNK fn_80009C0C(f32);
-    M2C_UNK fn_8000A248();
-    M2C_UNK fn_8000A258();
-    M2C_UNK fn_8008BD90(s16, s16, s32);
-    M2C_UNK fn_801583D0(M2C_UNK, M2C_UNK, s16, s16, M2C_UNK, M2C_UNK);
-    extern f32 lbl_8036AE1C;
+void fn_80009C0C(f32);
+void fn_8000A248(void);
+void fn_8000A258(void);
+void fn_8008BD90(s16, s16, s32);
+void fn_801583D0(s32, s32, s16, s16, s32, s32);
+extern f32 lbl_8036AE1C;
+static inline void DrawCursor_80190A1C(s16 x, s16 y, s32 mode) {
+    fn_8008BD90(x, y, (u8)mode == 1);
+}
 #pragma cplusplus on
+extern "C" void fn_80190A1C(void *arg0) {
     struct Obj {
         virtual void v0() = 0;
         virtual void v1() = 0;
         virtual void v2() = 0;
     };
-    s16 var_r4;
-    register u32 temp;
-
     ((Obj *)arg0)->v2();
-    fn_801583D0(0, 0, (s16) (M2C_FIELD(arg0, s16 *, 0xE) - M2C_FIELD(arg0, s16 *, 0xA)), (s16) (M2C_FIELD(arg0, s16 *, 0x10) - M2C_FIELD(arg0, s16 *, 0xC)), 0xFF, 0x10);
-    if ((u8) M2C_FIELD(arg0, u8 *, 0x44) != 0) {
+    fn_801583D0(0, 0, *(s16 *)((u8 *)arg0 + 0xE) - *(s16 *)((u8 *)arg0 + 0xA),
+                *(s16 *)((u8 *)arg0 + 0x10) - *(s16 *)((u8 *)arg0 + 0xC), 0xFF, 0x10);
+    if (*((u8 *)arg0 + 0x44) != 0) {
         fn_8000A258();
         fn_80009C0C(lbl_8036AE1C);
         fn_8000A248();
-        temp = M2C_FIELD(arg0, u8 *, 0x44);
-        if (temp == 1) {
-            var_r4 = -0x12;
-        } else {
-            var_r4 = (s16) (M2C_FIELD(arg0, s16 *, 0x10) - M2C_FIELD(arg0, s16 *, 0xC)) - 6;
-        }
-#pragma cplusplus reset
-        {
-            s32 eq = ((u8)temp == 1);
-#pragma cplusplus on
-            fn_8008BD90((s16) (((s16) (M2C_FIELD(arg0, s16 *, 0xE) - M2C_FIELD(arg0, s16 *, 0xA)) >> 1) - 0x10), var_r4, eq);
-        }
-#pragma cplusplus reset
+        DrawCursor_80190A1C(((s16)(*(s16 *)((u8 *)arg0 + 0xE) - *(s16 *)((u8 *)arg0 + 0xA)) >> 1) - 0x10,
+                            *((u8 *)arg0 + 0x44) == 1 ? -0x12 : (s16)(*(s16 *)((u8 *)arg0 + 0x10) - *(s16 *)((u8 *)arg0 + 0xC)) - 6,
+                            *((u8 *)arg0 + 0x44));
     }
-#pragma cplusplus reset
 }
+#pragma cplusplus reset
 
 void fn_80190B00(void *arg0);
 
