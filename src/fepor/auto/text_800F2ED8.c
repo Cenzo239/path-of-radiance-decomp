@@ -3079,6 +3079,10 @@ t=p[13]; if(!t || t==M2C_FIELD(arg0,u8*,0x198))return 1;
 }return 0;
 }
 #pragma pop
+static inline void W14_fn_800FDDBC(s32 w0, s32 w1, s32 w2, s32 w3, s32 w4) {
+    void fn_800FDDBC(s32 x, s32 y, s32 min, s32 max, s32 layer);
+    fn_800FDDBC(w0, w1, w2, w3, w4);
+}
 s32 fn_800F35B0(u8 (*filter)(void *),s32 name,u8 *out,s8 mode) {
 extern u8 lbl_802EF4C8[],lbl_802CA518[],lbl_802B14E4[];
 void fn_8001C76C(void *); void fn_8001D780(void *,s32); void *fn_8001C5F8(void *,s16);
@@ -3108,7 +3112,7 @@ if((s8)cx<(s8)map[8]||(s8)map[10]-1<(s8)cx||(s8)cy<(s8)map[9]||(s8)map[11]-1<(s8
 if(outside)continue;
 r=*(void **)weapon?fn_8001DD54(*(void **)weapon,unit):0;
 t=*(void **)weapon?M2C_FIELD(*(void **)weapon,u8 *,29):0;
-fn_800FDDBC((s8)unit[0x19E],(s8)unit[0x19F],t,r,6);
+W14_fn_800FDDBC((s8)unit[0x19E],(s8)unit[0x19F],t,r,6);
 *(void **)(result+4)=unit;
 if(fn_800F7D28(self,result)&&*(s32 *)(result+8)>*(s32 *)(out+8)) {
 out[0]=result[0];out[1]=result[1];*(u16 *)(out+2)=*(u16 *)(result+2);*(void **)(out+4)=*(void **)(result+4);*(s32 *)(out+8)=*(s32 *)(result+8);

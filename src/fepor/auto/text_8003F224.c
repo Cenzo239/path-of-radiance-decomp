@@ -480,6 +480,9 @@ u8 fn_8003F214(void *arg0);
 s32 fn_8003F21C(s32 arg0);
 
 
+static inline u32 G2_8003F224(const void *p) {
+    return *(u32 *)((u8 *)p + 8);
+}
 void *fn_8003F224(void *arg0, s32 arg1) {
     extern s8 *lbl_80366DC0;
     s8 *ref;
@@ -535,7 +538,7 @@ done2:
         unkC = *(u32 *)((u8 *)ptr + 0xC);
         unk4 &= ~3u;
         var_r7 = (u32 *)((u8 *)ptr + unk4);
-        count = *(u32 *)((u8 *)ptr + 8);
+        count = G2_8003F224(ptr);
         unk10 = *(u32 *)((u8 *)ptr + 0x10);
         t = count << 2;
         unkC <<= 3;

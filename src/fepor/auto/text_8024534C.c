@@ -490,6 +490,18 @@ found:
     }
 }
 
+static inline u32 GA1_80245518(const void *p) {
+    return *(u32 *)((u8 *)p + 8);
+}
+static inline u16 GA4_80245518(const void *p) {
+    return *(u16 *)((u8 *)p + 0x24);
+}
+static inline s32 GA2_80245518(const void *p) {
+    return *(s32 *)((u8 *)p + 0x20);
+}
+static inline s32 G5_80245518(const void *p) {
+    return *(s32 *)((u8 *)p + 0x1C);
+}
 void fn_80245518(void *arg0, s32 *arg1, u8 arg2) {
     void fn_8024A780(u8, u16, u8, u8, s32);
     void fn_8024B4B0(s32, s32, s32, s32);
@@ -634,10 +646,10 @@ void fn_80245518(void *arg0, s32 *arg1, u8 arg2) {
     }
     flags = *((u8 *)arg0 + 0x26);
     if (flags & 2) {
-        id = SynthFindVoice(*(u32 *)((u8 *)arg0 + 8));
+        id = SynthFindVoice(GA1_80245518(arg0));
         if ((u32)(id + 0x10000) != 0xFFFF) {
             if (arg2 != 0) {
-                id = SynthFindVoice(*(u32 *)((u8 *)arg0 + 8));
+                id = SynthFindVoice(GA1_80245518(arg0));
                 if (!(id & 0x80000000)) {
                     sv = (SynthVoice *)((u8 *)lbl_8033F990 + id * 0x1888);
                     if (sv->state == 2) {
@@ -663,12 +675,12 @@ void fn_80245518(void *arg0, s32 *arg1, u8 arg2) {
                 }
                 vol = *(u16 *)((u8 *)arg0 + 0xC);
                 pan = *((u8 *)arg0 + 0x18);
-                id = SynthFindVoice(*(u32 *)((u8 *)arg0 + 8));
+                id = SynthFindVoice(GA1_80245518(arg0));
                 if ((u32)(id + 0x10000) != 0xFFFF) {
                     if (!(id & 0x80000000)) {
                         off = id * 0x1888;
                         fn_8024A780(pan, (u16)vol, ((u8 *)lbl_8033F990 + off)[0xED0], 0,
-                                    *(u32 *)((u8 *)arg0 + 8));
+                                    GA1_80245518(arg0));
                         p = (u8 *)lbl_8033F990 + off;
                         ed0 = p + 0xED0;
                         for (i = 0; i < 0x40; i++, p++) {
@@ -683,9 +695,9 @@ void fn_80245518(void *arg0, s32 *arg1, u8 arg2) {
                 }
                 if (*((u8 *)arg0 + 0x26) & 0x10) {
                     s32 a, b;
-                    b = *(s32 *)((u8 *)arg0 + 0x20);
-                    a = *(s32 *)((u8 *)arg0 + 0x1C);
-                    id = SynthFindVoice(*(u32 *)((u8 *)arg0 + 8));
+                    b = GA2_80245518(arg0);
+                    a = G5_80245518(arg0);
+                    id = SynthFindVoice(GA1_80245518(arg0));
                     if ((u32)(id + 0x10000) != 0xFFFF) {
                         if (!(id & 0x80000000)) {
                             sv = (SynthVoice *)((u8 *)lbl_8033F990 + id * 0x1888);
@@ -700,8 +712,8 @@ void fn_80245518(void *arg0, s32 *arg1, u8 arg2) {
                     }
                 }
                 if (*((u8 *)arg0 + 0x26) & 0x20) {
-                    t = *(u16 *)((u8 *)arg0 + 0x24);
-                    id = SynthFindVoice(*(u32 *)((u8 *)arg0 + 8));
+                    t = GA4_80245518(arg0);
+                    id = SynthFindVoice(GA1_80245518(arg0));
                     if (!(id & 0x80000000)) {
                         base = (u8 *)lbl_8033F990 + id * 0x1888;
                         for (k = 0; k < 16; k++) {
@@ -720,10 +732,10 @@ void fn_80245518(void *arg0, s32 *arg1, u8 arg2) {
                 if (*((u8 *)arg0 + 0x26) & 0x10) {
                     fn_8024B458(*(s32 *)((u8 *)arg0 + 8),
                                 *(s32 *)((u8 *)arg0 + 0x1C),
-                                *(s32 *)((u8 *)arg0 + 0x20));
+                                GA2_80245518(arg0));
                 }
                 if (*((u8 *)arg0 + 0x26) & 0x20) {
-                    fn_8024B3D8(*(s32 *)((u8 *)arg0 + 8), *(u16 *)((u8 *)arg0 + 0x24));
+                    fn_8024B3D8(*(s32 *)((u8 *)arg0 + 8), GA4_80245518(arg0));
                 }
             }
             *arg1 = *(s32 *)((u8 *)arg0 + 8);
@@ -738,12 +750,12 @@ void fn_80245518(void *arg0, s32 *arg1, u8 arg2) {
     }
     if (*((u8 *)arg0 + 0x26) & 0x20) {
         play.flags |= 2;
-        play.key = *(u16 *)((u8 *)arg0 + 0x24);
+        play.key = GA4_80245518(arg0);
     }
     if (*((u8 *)arg0 + 0x26) & 0x10) {
         play.flags |= 1;
         play.fx = *(s32 *)((u8 *)arg0 + 0x1C);
-        play.voldown = *(s32 *)((u8 *)arg0 + 0x20);
+        play.voldown = GA2_80245518(arg0);
     }
     play.vol = *(u16 *)((u8 *)arg0 + 0xC);
     play.pan = *((u8 *)arg0 + 0x18);
