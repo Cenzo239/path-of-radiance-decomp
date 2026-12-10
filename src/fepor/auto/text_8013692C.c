@@ -518,26 +518,21 @@ extern "C" void fn_801367FC(void *arg0);
 #pragma cplusplus on
 
 
-extern "C" void fn_8013692C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+extern "C" void *fn_8013692C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
 struct Sub { virtual void v0()=0; virtual void v1()=0; virtual void v2()=0; virtual void v3()=0; virtual void v4()=0; virtual void v5()=0; virtual void v6()=0; virtual s16 height()=0; };
 extern u8 lbl_802921B0[];
-extern f32 lbl_8036A5FC;
+extern const f32 lbl_8036A5FC;
 void *fn_80136AC4(void *, s32, s32, s32, s32, s32, s32);
 u8 *self = (u8 *)arg0;
-s32 bottom;
 s16 halfWidth, halfHeight;
 fn_80136AC4(self,1,arg1,arg2,arg3,arg4,arg5);
 *(void **)self=lbl_802921B0;
-bottom=(s32)((f32)arg4-lbl_8036A5FC*(f32)((Sub *)(self+0x74))->height());
-{ s16 height=((Sub *)(self+0x4c))->height();
-f32 h;
-f32 scale;
-h=(f32)height;
-scale=lbl_8036A5FC;
+arg4=(s32)((f32)arg4-lbl_8036A5FC*(f32)((Sub *)(self+0x74))->height());
+{ f32 h=(f32)((Sub *)(self+0x4c))->height();
 *(s16 *)(self+0x12)=0;
-*(s16 *)(self+0x14)=(s32)(h*scale); }
+*(s16 *)(self+0x14)=(s32)(lbl_8036A5FC*h); }
 *(s16 *)(self+0x16)=arg3;
-*(s16 *)(self+0x18)=bottom;
+*(s16 *)(self+0x18)=arg4;
 halfWidth=((s16)(*(s16 *)(self+0x16)-*(s16 *)(self+0x12))+1)>>1;
 halfHeight=((Sub *)(self+0x74))->height()>>1;
 *(s16 *)(self+0x5a)=halfWidth;
@@ -547,6 +542,7 @@ halfHeight=((Sub *)(self+0x74))->height()>>1;
 *(s16 *)(self+0x82)=halfWidth;
 *(s16 *)(self+0x84)=halfHeight+span; }
 *(s16 *)(self+0x86)=0;
+return self;
 
 }
 
@@ -1048,7 +1044,7 @@ struct RefObj {
     s32 refCount;
 };
 extern "C" void fn_8015B954(s32, s32, s32);
-extern "C" void fn_8013692C(s32, s32, s32, s32, s32, s32);
+extern "C" void *fn_8013692C(s32, s32, s32, s32, s32, s32);
 extern "C" void fn_8013CA2C(void *arg0);
 
 
