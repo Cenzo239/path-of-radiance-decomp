@@ -682,22 +682,19 @@ static inline s32 Heap_FindKey(u32 key, u32 *table) {
 #pragma cplusplus on
 #pragma use_lmw_stmw on
 #pragma global_optimizer on
-extern "C" void fn_800C47E8(void) {
+extern "C" void ConsolePrintf(const char *,...);
+extern "C" void fn_802001F8(void*, s32);
+extern "C" void fn_8005C7A4(s32);
+extern "C" void fn_8005BA08(s8);
+#pragma push
+#pragma always_inline on
+
+static inline void Tail_fn_800C47E8(u32 *table, s32 index, bool same)
+{
 extern u32 lbl_80320B88[],lbl_80367870;
 extern u32 *lbl_8036786C;
-extern char lbl_802700D8[];
-void ConsolePrintf(const char *,...);
-void fn_802001F8(void*, s32);
-void fn_8005C7A4(s32);
-void fn_8005BA08(s8);
-u32 *table;
-s32 index,selected,diff;
-bool same;
 u32 *heap;
-table=lbl_80320B88;
-index=Heap_FindKey((u32)lbl_8036786C,table);
-ConsolePrintf(lbl_802700D8+0xEE,(char *)lbl_8036786C+4);
-same=(index==Heap_FindKey(lbl_80367870,table));
+s32 selected;
 lbl_8036786C=*(u32 **)((u8 *)lbl_8036786C+0x10);
 heap=(u32 *)lbl_80320B88[index];
 fn_802001F8(heap,heap[7]);
@@ -711,37 +708,66 @@ fn_8005BA08((s8)selected);
 }
 }
 }
-#pragma cplusplus reset
-void fn_800C4B8C(void) {
-    extern u32 lbl_80320B88[], lbl_80367870;
-    extern u32 *lbl_80367868;
-    extern char lbl_802700D8[];
-    void ConsolePrintf(const char *, ...);
-    void fn_802001F8(void *, u32);
-    void fn_8005C7A4(s32);
-    void fn_8005BA08(s8);
-    u32 *table;
-    s32 index, selected;
-    s32 same;
-    u32 *heap;
-
-    table = lbl_80320B88;
-    index = Heap_FindKey((u32)lbl_80367868, table);
-    ConsolePrintf(lbl_802700D8 + 0xEE, (char *)lbl_80367868 + 4);
-    same = (index == Heap_FindKey(lbl_80367870, table));
-    lbl_80367868 = *(u32 **)((u8 *)lbl_80367868 + 0x10);
-    heap = (u32 *)lbl_80320B88[index];
-    fn_802001F8(heap, heap[7]);
-    fn_8005C7A4(Heap_FindKey((u32)heap, table));
-    lbl_80320B88[index] = 0;
-    if (lbl_80367868) {
-        selected = Heap_FindKey((u32)lbl_80367868, table);
-        if (same) {
-            lbl_80367870 = lbl_80320B88[selected];
-            fn_8005BA08((s8)selected);
-        }
-    }
+static inline void Body_fn_800C47E8(u32 *tbl)
+{
+extern u32 lbl_80367870;
+extern u32 *lbl_8036786C;
+extern char lbl_802700D8[];
+s32 index;
+bool same;
+u32 *table;
+table=tbl;
+index=Heap_FindKey((u32)lbl_8036786C,table);
+ConsolePrintf(lbl_802700D8+0xEE,(char *)lbl_8036786C+4);
+same=(index==Heap_FindKey(lbl_80367870,table));
+Tail_fn_800C47E8(table,index,same);
 }
+extern "C" void fn_800C47E8(void) { extern u32 lbl_80320B88[]; Body_fn_800C47E8(lbl_80320B88); }
+#pragma always_inline reset
+#pragma pop
+#pragma cplusplus reset
+#pragma push
+#pragma always_inline on
+static inline void Tail_fn_800C4B8C(u32 *table, s32 index, s32 same)
+{
+extern u32 lbl_80320B88[],lbl_80367870;
+extern u32 *lbl_80367868;
+void fn_802001F8(void *, u32);
+void fn_8005C7A4(s32);
+void fn_8005BA08(s8);
+u32 *heap;
+s32 selected;
+lbl_80367868=*(u32 **)((u8 *)lbl_80367868+0x10);
+heap=(u32 *)lbl_80320B88[index];
+fn_802001F8(heap,heap[7]);
+fn_8005C7A4(Heap_FindKey((u32)heap,table));
+lbl_80320B88[index]=0;
+if(lbl_80367868){
+selected=Heap_FindKey((u32)lbl_80367868,table);
+if((u8)same){
+lbl_80367870=lbl_80320B88[selected];
+fn_8005BA08((s8)selected);
+}
+}
+}
+static inline void Body_fn_800C4B8C(u32 *tbl)
+{
+extern u32 lbl_80367870;
+extern u32 *lbl_80367868;
+extern char lbl_802700D8[];
+void ConsolePrintf(const char *, ...);
+s32 index;
+s32 same;
+u32 *table;
+table=tbl;
+index=Heap_FindKey((u32)lbl_80367868,table);
+ConsolePrintf(lbl_802700D8+0xEE,(char *)lbl_80367868+4);
+same=(index==Heap_FindKey(lbl_80367870,table));
+Tail_fn_800C4B8C(table,index,same);
+}
+void fn_800C4B8C(void) { extern u32 lbl_80320B88[]; Body_fn_800C4B8C(lbl_80320B88); }
+#pragma always_inline reset
+#pragma pop
 #pragma use_lmw_stmw reset
 
 #pragma global_optimizer off
