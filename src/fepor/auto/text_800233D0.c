@@ -3177,9 +3177,9 @@ void fn_80027F98(void *arg0, u8 arg1) {
         fn_800C1060(0);
     }
     if ((s8)*(u8 *)((u8 *)*(void **)arg0 + 0x1A8) != 0) {
-        v = fn_8003A398(*(void **)arg0);
+        v = fn_8003A398(*(void **)arg0) - ((u8 *)arg0)[0x11];
         p = *(u8 **)arg0;
-        *(u16 *)(p + 0x22E) = *(u16 *)(p + 0x22E) + (u16)(v - ((u8 *)arg0)[0x11]);
+        *(u16 *)(p + 0x22E) += (u16)v;
         if (arg1 == 0) {
             p = *(u8 **)arg0;
             *(s32 *)(p + 0x1A0) |= 1;
