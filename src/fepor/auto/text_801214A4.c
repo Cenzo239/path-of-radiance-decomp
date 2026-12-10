@@ -130,6 +130,7 @@ void fn_80121630(void *arg0)
 
     void *obj;
     s32 n;
+    s32 cur;
 
     if ((lbl_80367110 & 0x800) == 0) {
         fn_8000CAA0(lbl_80290250, arg0);
@@ -140,11 +141,8 @@ void fn_80121630(void *arg0)
             *(u8 *)&lbl_8032BDE8[0x4012] =
             *(u8 *)&lbl_8032BDE8[0x4013] = 0;
 
-        n = 0x100;
-
-        if (*(s32 *)&lbl_8032BDE8[0x4000] < 0x100) {
-            n = *(s32 *)&lbl_8032BDE8[0x4000];
-        }
+        cur = *(s32 *)&lbl_8032BDE8[0x4000];
+        n = cur < 0x100 ? cur : 0x100;
 
         *(s16 *)&lbl_8032BDE8[0x400E] =
             (n - 0xF) * 0x19;

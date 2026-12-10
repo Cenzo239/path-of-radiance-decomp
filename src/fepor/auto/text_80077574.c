@@ -544,15 +544,15 @@ s32 fn_80077574(void *arg0) {
     u8 bits;
     void *unit;
     void *uiUnit;
-    Obj *obj = (Obj *)arg0;
+
     if (*(s8 *)(lbl_802EF4C8 + 0x12)) return 3;
     uiUnit = *(void **)lbl_802EF4C8;
     bits = fn_8009233C(uiUnit).bits;
-    if (!(bits & 0x38) && !(u8)(bits & obj->flags().bits)) return 3;
+    if (!(bits & 0x38) && !(u8)(bits & ((Obj *)arg0)->flags().bits)) return 3;
     unit = *(void **)lbl_802EF4C8;
-    fn_8002A784(unit, &obj->flags());
+    fn_8002A784(unit, &((Obj *)arg0)->flags());
     if (lbl_802EF4E0[0] == 0) return 3;
-    if ((bits & 0x20) && !(u8)(bits & obj->flags().bits)) return 2;
+    if ((bits & 0x20) && !(u8)(bits & ((Obj *)arg0)->flags().bits)) return 2;
     return 0;
 #pragma cplusplus reset
     }

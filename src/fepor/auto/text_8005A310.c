@@ -276,12 +276,17 @@ extern "C" void fn_8005A79C(void *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4) 
     }
 }
 
+struct Color { u32 bits; };
+extern s32 lbl_80369180;
+static inline Color PulseColor_8005AABC(s32 level) { Color color; color=*(Color *)&lbl_80369180;
+((u8 *)&color)[0]=level;
+((u8 *)&color)[1]=level;
+((u8 *)&color)[2]=level; return color; }
 extern "C" void fn_8005AABC(void *arg0,s32 arg1,s32 arg2,s32 arg3,u8 arg4) {
 extern s32 lbl_80369180;
 extern f32 lbl_80369188,lbl_80369198,lbl_8036919C;
 long long OSGetTime(void);
 f32 fn_800067BC(s32,f32,f32,f32,f32);
-struct Color { u32 bits; };
 struct Obj {
 u8 pad[0x44];
 virtual void v0()=0;
@@ -291,7 +296,6 @@ virtual void v3(s32,s32,s32)=0;
 virtual void v4()=0;
 virtual void v5(s32,s32,s32,Color)=0;
 };
-Color color;
 u32 time;
 s32 level;
 if(!arg4) {
@@ -301,11 +305,7 @@ return;
 time=(u32)(OSGetTime()/((*(u32 *)0x800000F8>>2)/1000))%600;
 if(time<300) level=(s32)fn_800067BC(0,lbl_80369188,lbl_80369198,(f32)time,lbl_8036919C);
 else level=(s32)fn_800067BC(0,lbl_80369198,lbl_80369188,(f32)(time-300),lbl_8036919C);
-color=*(Color *)&lbl_80369180;
-((u8 *)&color)[0]=level;
-((u8 *)&color)[1]=level;
-((u8 *)&color)[2]=level;
-((Obj *)arg0)->v5(arg1,arg2,arg3,color);
+((Obj *)arg0)->v5(arg1,arg2,arg3,PulseColor_8005AABC(level));
 }
 
 #pragma cplusplus reset
