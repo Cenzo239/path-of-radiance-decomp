@@ -957,8 +957,10 @@ extern u16 lbl_802831E0[];
 struct DV { u8 pad[0x24]; u32 changed; u8 pad28[0xD0 - 0x28]; u16 itdL; u16 itdR; };
 struct Studio { u8 pad[0x54]; u32 type; u8 pad58[0xBC - 0x58]; };
 static inline void SetupITD(struct DV *v, u8 pan) {
-    v->itdL = lbl_802831E0[pan];
-    v->itdR = 0x20 - lbl_802831E0[pan];
+    u16 l = ((volatile u16 *)lbl_802831E0)[pan];
+    u16 r = ((volatile u16 *)lbl_802831E0)[pan];
+    v->itdL = l;
+    v->itdR = 0x20 - r;
     v->changed |= 0x200;
 }
 void fn_80261E6C(s32 arg0, s32 arg1, s32 arg2, s32 arg6,
