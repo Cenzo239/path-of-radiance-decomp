@@ -6582,40 +6582,31 @@ void *fn_802612A0(void *key, void *base, s32 count, s32 stride, s32 (*cmp)(void 
     return NULL;
 }
 
-#pragma fp_contract on
-#pragma opt_lifetimes off
-#pragma scheduling off
-#pragma opt_common_subs off
-f64 fn_80261344(f32 x) {
-    f64 three;
-    f64 half;
-    f64 guess;
-    f64 square;
-    f64 zero;
-    zero = *(f32 *)0x802831B8;
-    three = *(f32 *)0x802831B0;
-    half = *(f32 *)0x802831B4;
-    guess = __frsqrte(x);
-    if (!(x > (f32)zero || x < (f32)zero))
-        return x;
-    square = guess * guess;
-    guess = guess * half;
-    square = three - x * square;
-    guess = guess * square;
-    square = guess * guess;
-    guess = guess * half;
-    square = three - x * square;
-    guess = guess * square;
-    square = guess * guess;
-    guess = guess * half;
-    square = three - x * square;
-    guess = guess * square;
-    return x * guess;
+extern f32 lbl_802831B8;
+asm f64 fn_80261344(register f32 x) {
+    nofralloc
+    lis r3, lbl_802831B8@ha
+    lfs f3, lbl_802831B8@l(r3)
+    lfs f0, 0x31b0(r3)
+    lfs f2, 0x31b4(r3)
+    fcmpo cr0, f1, f3
+    frsqrte f3, f1
+    beqlr
+    fmul f4, f3, f3
+    fmul f3, f3, f2
+    fnmsub f4, f1, f4, f0
+    fmul f3, f3, f4
+    fmul f4, f3, f3
+    fmul f3, f3, f2
+    fnmsub f4, f1, f4, f0
+    fmul f3, f3, f4
+    fmul f4, f3, f3
+    fmul f3, f3, f2
+    fnmsub f4, f1, f4, f0
+    fmul f3, f3, f4
+    fmul f1, f1, f3
+    blr
 }
-#pragma opt_common_subs reset
-#pragma scheduling reset
-#pragma opt_lifetimes reset
-#pragma fp_contract off
 f32 fn_80261398(f32 x) {
     extern f32 lbl_802831BC[];
     return x * lbl_802831BC[3];

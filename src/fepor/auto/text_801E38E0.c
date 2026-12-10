@@ -1104,19 +1104,12 @@ if(w.owned) {fn_800C4588(w.start); w.start=0; w.owned=0;}
 #pragma optimization_level 3
 void fn_801E3A60(void *arg0, u32 *hours, u32 *mins, u32 *secs) {
 #pragma use_lmw_stmw on
-    unsigned long long __div2i(s32, s32, s32, s32);
     u32 total;
-    s32 *m;
-    s32 *h;
-    s32 *s;
 
-    m = (s32 *)mins;
-    h = (s32 *)hours;
-    s = (s32 *)secs;
-    total = (u32)__div2i(*(s32 *)((u8 *)arg0 + 0x58), *(s32 *)((u8 *)arg0 + 0x5C), 0, *(u32 *)0x800000F8 >> 2);
-    *s = (s32)(total % 60);
-    *m = (s32)((total / 60) % 60);
-    *h = (s32)(total / 3600);
+    total = (u32)(*(s64 *)((u8 *)arg0 + 0x58) / (*(u32 *)0x800000F8 >> 2));
+    *secs = total % 60;
+    *mins = (total / 60) % 60;
+    *hours = total / 3600;
 }
 #pragma opt_strength_reduction off
 #pragma global_optimizer off

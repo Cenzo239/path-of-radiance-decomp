@@ -602,7 +602,6 @@ s32 fn_8024F964(void *entries, s32 data);
 
 s32 fn_8024FACC(void *arg0);
 #pragma optimization_level 3
-#pragma opt_strength_reduction off
 s32 fn_8024FCA8(u16 id, void *arg1)
 {
     struct Entry {
@@ -631,12 +630,12 @@ s32 fn_8024FCA8(u16 id, void *arg1)
     u32 count;
     void *stackPtr;
 
-    group = lbl_803542B8;
     selected = NULL;
     count = lbl_80368A18;
     base = lbl_80368A14;
 
     {s32 i; for (i = 0; i < count; i++) {
+        group = &lbl_803542B8[i];
         entries = group->entries;
         e = entries;
         while (e->id != 0xFFFF) {
@@ -653,7 +652,6 @@ s32 fn_8024FCA8(u16 id, void *arg1)
             }
             e++;
         }
-        group++;
     }}
 
     selected->unk8 = selected->unk4 + selectedGroup->unk4;
@@ -662,7 +660,6 @@ s32 fn_8024FCA8(u16 id, void *arg1)
     selected->ref = 1;
     return 1;
 }
-#pragma opt_strength_reduction reset
 #pragma optimization_level reset
 s32 fn_8024FD80(u16 id, s32 arg1);
 
