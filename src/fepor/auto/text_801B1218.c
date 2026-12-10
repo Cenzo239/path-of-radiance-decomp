@@ -142,15 +142,15 @@ void fn_801B1218(void *self) {
     void fn_8000C070(void *, s32);
     extern u8 lbl_802EF4C8[];
     extern u8 lbl_80330708[];
+    unsigned long text;
+    void *weapon;
+    void *obj;
     void *child2;
     void *child;
-    void *obj;
     void *slide;
-    void *weapon;
     s16 pos[2];
     s16 pos2[2];
     s16 pos3[2];
-    unsigned long text;
 
     obj = *(void **)((u8 *)self + 0x48);
     switch (lbl_802EF4C8[8]) {
@@ -174,8 +174,7 @@ void fn_801B1218(void *self) {
         ((u8 *)obj)[0x51] = 0;
         ((u8 *)obj)[0x3C] = 0;
         ((u8 *)obj)[0x50] = 0;
-        pos[1] = *(s16 *)((u8 *)child2 + 0xC);
-        pos[0] = 0x260;
+        {s16 t = *(s16 *)((u8 *)child2 + 0xC); pos[0] = 0x260; pos[1] = t;}
         fn_80140258(self, child2, pos, 0);
         if (*(s16 *)((u8 *)*(void **)((u8 *)self + 0x40) + 0x3E) != 4) {
             ((u8 *)obj)[0x3D] = 0;
@@ -188,9 +187,9 @@ void fn_801B1218(void *self) {
             pos3[0] = (s16)(*(s16 *)((u8 *)slide + 0xE) - *(s16 *)((u8 *)slide + 0xA));
             pos3[1] = 0xE0;
             fn_8014017C(self, slide, pos3, 0);
-            fn_801905FC(slide, weapon);
+            fn_801905FC(slide, (void *)((s32)obj + 0x60));
         }
-        *(void **)((u8 *)*(void **)((u8 *)self + 0x4C) + 0x3C) = weapon;
+        *(void **)((u8 *)*(void **)((u8 *)self + 0x4C) + 0x3C) = (void *)((s32)obj + 0x60);
         break;
     case 0x80:
         fn_8000C070(self, 0xB);

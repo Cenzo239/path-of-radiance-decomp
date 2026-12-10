@@ -174,6 +174,8 @@ void fn_8000BF00(void *);
 #pragma cplusplus reset
 
 
+#pragma push
+#pragma opt_common_subs off
 void fn_801F5830(u8 *self) {
 void *fn_8000C0C0(void *);
 s32 fn_8000E0E4(void *);
@@ -183,13 +185,13 @@ void fn_800077D8(f32,f32,f32,f32);
 void fn_80009C0C(f32);
 extern f32 lbl_8036B8E0,lbl_8036B8E4,lbl_8036B8E8,lbl_8036B8EC,lbl_8036B8F0,lbl_8036B8F4,lbl_8036B8F8;
 extern f64 lbl_8036B900;
-u32 progress;
+s32 progress;
 u8 *p;
 s32 state;
-progress = ((u8 *)fn_8000C0C0(&lbl_8029B068))[0x4A];
+progress = (u8)((u8 *)fn_8000C0C0(&lbl_8029B068))[0x4A];
 if (!(*(s16 *)*(void **)(self+0x50)&1))
  fn_801DDBA8(*(void **)(self+0x50),fn_8000E0E4((u8 *)lbl_80280B58+0x104),0,0,0);
-if (progress & 0xFF) {
+if ((u8)progress) {
  fn_8000A258();
  fn_80009D74(lbl_8036B8E0,lbl_8036B8E4,lbl_8036B8E8,lbl_8036B8EC);
  fn_8000A174(0,0x10); fn_8000A248(); fn_80007898(1);
@@ -197,7 +199,7 @@ if (progress & 0xFF) {
  fn_800076AC(100,100,100,255); fn_80007884();
  fn_8000A258(); fn_80009C0C(lbl_8036B8F8);
  fn_8000A248(); fn_80007898(1);
- fn_800077D8(lbl_8036B8E8,lbl_8036B8E8,(f32)((progress & 0xFF)*3),lbl_8036B8F4);
+ fn_800077D8(lbl_8036B8E8,lbl_8036B8E8,(f32)((u8)progress*3),lbl_8036B8F4);
  fn_800076AC(0,255,0,255); fn_80007884();
 } else {
  self[0x54]++;
@@ -215,6 +217,7 @@ if (progress & 0xFF) {
  fn_8000C188(self);
  }
 }
+#pragma pop
 
 /* While waiting on a card-link scan: end when status is 2, or cancel on B. */
 void fn_801F5A28(void *proc);
