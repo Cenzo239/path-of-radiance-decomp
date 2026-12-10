@@ -498,6 +498,8 @@ s32 fn_8024B518(s32 arg0, s32 arg1, s32 arg2, s32 arg3, M2C_UNK arg_sp0);
 u16 fn_8024B594(s32 arg0, s32 arg1);
 
 
+#pragma push
+#pragma optimize_for_size on
 s32 fn_8024B5B0(u32 arg0)
 {
     extern SynthVoice *lbl_80368974;
@@ -506,9 +508,8 @@ s32 fn_8024B5B0(u32 arg0)
     VidList *vl;
     s32 n;
 
-    head = lbl_80368974;
-    n = 8;
-    do {
+    for (n = 0; n < 8; n++) {
+        head = lbl_80368974;
         sv = head;
         while (sv != NULL) {
             vl = *(VidList **)((u8 *)sv + 0xE64);
@@ -534,9 +535,10 @@ s32 fn_8024B5B0(u32 arg0)
             }
             sv = sv->next;
         }
-    } while (--n != 0);
+    }
     return -1;
 }
+#pragma pop
 
 s32 fn_8024B654(s32 arg0, s32 arg1, s32 arg2);
 
