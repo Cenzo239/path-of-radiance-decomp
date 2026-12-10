@@ -88,7 +88,6 @@ s32 fn_8009226C(u8 *arg0, u8 *arg1) {
     void fn_8001EDB8(u8 *, s32);
     u8 sp8;
     s32 i;
-    u8 *p;
 
     if (fn_80105BC0(arg0 + 0x1BC, 0x5B) != 0) {
         return -2;
@@ -96,16 +95,14 @@ s32 fn_8009226C(u8 *arg0, u8 *arg1) {
     if (fn_80105BC0(arg0 + 0x1BC, 0x50) != 0 && *(s32 *)(lbl_80330708 + 0x18) >= 0x32) {
         return -2;
     }
-    p = arg0;
     for (i = 0; i < 4; i++) {
-        if (*(u32 *)(p + 0x1EC) == 0) {
+        if (*(u32 *)(arg0 + i * 8 + 0x1EC) == 0) {
             break;
         }
-        fn_8001EDB8(&sp8, *(s32 *)(p + 0x1EC));
+        fn_8001EDB8(&sp8, *(s32 *)(arg0 + i * 8 + 0x1EC));
         if ((u8)(sp8 & *arg1) != 0) {
             return i;
         }
-        p += 8;
     }
     return -1;
 }

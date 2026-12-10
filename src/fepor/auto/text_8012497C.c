@@ -611,26 +611,43 @@ void fn_80124E58(void *arg0, f32 *arg1, f32 *arg2) {
 
 #pragma use_lmw_stmw reset
 
+static inline void Init_80125130(void *arr, s32 cnt) {
+    void *fn_800C42AC(s32);
+    void fn_8012600C(void *, s32);
+    void *__construct_new_array(void *, void (*)(void *, s32), void *, s32, s32);
+    void DCFlushRange(void *, u32);
+    s32 n;
+    s32 bytes;
+    s32 i;
+    M2C_FIELD(arr, s32 *, 0x18) = cnt;
+    n = M2C_FIELD(arr, s32 *, 0x18);
+    bytes = n << 5;
+    M2C_FIELD(arr, void **, 0) = __construct_new_array(fn_800C42AC(bytes + 0x10), fn_8012600C, NULL, 0x20, n);
+    M2C_FIELD(arr, void **, 4) = fn_800C42AC((M2C_FIELD(arr, s32 *, 0x18) + 1) * 4);
+    DCFlushRange(M2C_FIELD(arr, void **, 0), bytes);
+    DCFlushRange(M2C_FIELD(arr, void **, 4), (M2C_FIELD(arr, s32 *, 0x18) + 1) * 4);
+
+    M2C_FIELD(arr, s32 *, 0x14) = 0;
+    for (i = 0; i < M2C_FIELD(arr, s32 *, 0x18); i++) {
+        ((void **)M2C_FIELD(arr, void **, 4))[i] = (u8 *)M2C_FIELD(arr, void **, 0) + i * 0x20;
+    }
+    *(s32 *)((u8 *)M2C_FIELD(arr, void **, 4) + (M2C_FIELD(arr, s32 *, 0x18) << 2)) = 0;
+    M2C_FIELD(arr, void **, 8) = M2C_FIELD(arr, void **, 4);
+    M2C_FIELD(arr, s32 *, 0xC) = 0;
+    M2C_FIELD(arr, s32 *, 0x10) = 0;
+}
 void fn_80125130(void *arg0) {
     void *fn_8000CAF0(void *, void *);
     void *fn_80040844(void);
     void *fn_8006D948(void *);
-    void *fn_800C42AC(s32);
     void *fn_800C42D8(s32);
     void fn_80147B9C(void*, s8, s16);
-    void fn_8012600C(void *, s32);
     void PSVECScale(void *, void *, f32);
-    void *__construct_new_array(void *, void (*)(void *, s32), void *, s32, s32);
-    void DCFlushRange(void *, u32);
     extern u8 lbl_80274F74[];
     extern u8 lbl_80290388[];
-    void *arr;
     void *self;
-    s32 bytes;
-    s32 n;
     void *obj;
     void *tmp;
-    s32 i;
     f32 f0;
     f32 f1;
     u8 t;
@@ -694,23 +711,7 @@ void fn_80125130(void *arg0) {
     }
     M2C_FIELD(self, void **, 0x58) = obj;
 
-    arr = M2C_FIELD(self, void **, 0x58);
-    M2C_FIELD(arr, s32 *, 0x18) = 0x7D0;
-    n = M2C_FIELD(arr, s32 *, 0x18);
-    bytes = n << 5;
-    M2C_FIELD(arr, void **, 0) = __construct_new_array(fn_800C42AC(bytes + 0x10), fn_8012600C, NULL, 0x20, n);
-    M2C_FIELD(arr, void **, 4) = fn_800C42AC((M2C_FIELD(arr, s32 *, 0x18) + 1) * 4);
-    DCFlushRange(M2C_FIELD(arr, void **, 0), bytes);
-    DCFlushRange(M2C_FIELD(arr, void **, 4), (M2C_FIELD(arr, s32 *, 0x18) + 1) * 4);
-
-    M2C_FIELD(arr, s32 *, 0x14) = 0;
-    for (i = 0; i < M2C_FIELD(arr, s32 *, 0x18); i++) {
-        ((void **)M2C_FIELD(arr, void **, 4))[i] = (u8 *)M2C_FIELD(arr, void **, 0) + i * 0x20;
-    }
-    *(s32 *)((u8 *)M2C_FIELD(arr, void **, 4) + (M2C_FIELD(arr, s32 *, 0x18) << 2)) = 0;
-    M2C_FIELD(arr, void **, 8) = M2C_FIELD(arr, void **, 4);
-    M2C_FIELD(arr, s32 *, 0xC) = 0;
-    M2C_FIELD(arr, s32 *, 0x10) = 0;
+    Init_80125130(M2C_FIELD(self, void **, 0x58), 0x7D0);
     M2C_FIELD(self, u8 *, 0x4E) = 1;
     M2C_FIELD(self, u8 *, 0x4D) = 0x64;
 }
