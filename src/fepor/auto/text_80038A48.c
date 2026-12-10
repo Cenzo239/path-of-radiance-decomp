@@ -518,6 +518,62 @@ s8 fn_80039408(void *arg0) {
     result += ((s8 *)sp)[8];
     return result;
 }
+static inline s8 Unit_Mov_In(u8 *self) {
+    s8 value = M2C_FIELD(M2C_FIELD(self, void **, 0x188), u8 *, 0x22) + M2C_FIELD(self, u8 *, 0x1B0);
+    if (value > 40) value = 40;
+    if (value < 0) value = 0;
+    return value;
+}
+static inline s8 Unit_Bonus24_In(u8 *self) {
+    s8 bonus = 0;
+    struct UnitSlot *slot = Unit_WeaponSlot((struct UnitSlots *)self);
+    if (slot) {
+        bonus = (s8)slot->item[0x24];
+    }
+    slot = Unit_AccSlot((struct UnitSlots *)self);
+    if (slot) {
+        bonus += slot->item[0x24];
+    }
+    return bonus;
+}
+static inline s8 Unit_MovTotal_In(u8 *self) {
+    s8 v = Unit_Mov_In(self) + Unit_Bonus24_In(self);
+    if (v < 0) v = 0;
+    return v;
+}
+static inline s8 Unit_Bonus28_In(u8 *self) {
+    s8 bonus = 0;
+    struct UnitSlot *slot = Unit_WeaponSlot((struct UnitSlots *)self);
+    if (slot) {
+        bonus = (s8)slot->item[0x28];
+    }
+    slot = Unit_AccSlot((struct UnitSlots *)self);
+    if (slot) {
+        bonus += slot->item[0x28];
+    }
+    return bonus;
+}
+static inline s8 Unit_Bonus27_In(u8 *self) {
+    s8 bonus = 0;
+    struct UnitSlot *slot = Unit_WeaponSlot((struct UnitSlots *)self);
+    if (slot) {
+        bonus = (s8)slot->item[0x27];
+    }
+    slot = Unit_AccSlot((struct UnitSlots *)self);
+    if (slot) {
+        bonus += slot->item[0x27];
+    }
+    return bonus;
+}
+static inline s8 Unit_Skl_In(u8 *self) {
+    s32 v = *(s8 *)(*(u8 **)(self + 0x188) + 0x1B);
+    v += *(u8 *)(*(u8 **)(self + 0x18C) + 0x3C);
+    v += *(s8 *)(self + 0x1A9);
+    v += Unit_Bonus28_In(self);
+    if (v > 99) v = 99;
+    if (v < 0) v = 0;
+    return v;
+}
 #pragma dont_inline off
 s8 fn_800398B0(void *arg0, u8 arg1) {
     s8 fn_8003B258(void *);
@@ -527,66 +583,26 @@ s8 fn_800398B0(void *arg0, u8 arg1) {
     s8 fn_8003AA40(void *);
     s8 fn_8003A778(void *);
     s32 fn_80105BC0(void*, u8);
-    s8 hp, bonus, value;
-    u8 cap, flag;
-    s32 sum, raw;
-    void *ptr, *base, *person;
-    struct UnitSlot *slot;
+    u8 flag;
+    s32 sum;
 
     switch (arg1) {
-    case 0: {
-        hp = Unit_GetCappedStatIn((u8 *)arg0, 0x44, 0x1D, 0x1AB);
-        bonus = 0;
-        slot = Unit_WeaponSlot((struct UnitSlots *)arg0);
-        if (slot) bonus = slot->item[31];
-        slot = Unit_AccSlot((struct UnitSlots *)arg0);
-        if (slot) bonus += slot->item[31];
-        return (s8)(hp + bonus);
-    }
+    case 0: return (s8)(Unit_GetCappedStatIn((u8 *)arg0, 0x44, 0x1D, 0x1AB) + Unit_Bonus1F_In((u8 *)arg0));
     case 1: return fn_8003B258(arg0);
     case 2: return fn_8003AFA0(arg0);
     case 3: return fn_8003AF28(arg0);
     case 4: return fn_8003AEB0(arg0);
-    case 5: {
-        value = M2C_FIELD(M2C_FIELD(arg0, void **, 0x188), u8 *, 0x22) + M2C_FIELD(arg0, u8 *, 0x1B0);
-        if (value > 40) value = 40;
-        if (value < 0) value = 0;
-        bonus = 0;
-        slot = Unit_WeaponSlot((struct UnitSlots *)arg0);
-        if (slot) bonus = (s8)slot->item[36];
-        slot = Unit_AccSlot((struct UnitSlots *)arg0);
-        if (slot) bonus += slot->item[36];
-        value += bonus;
-        if (value < 0) value = 0;
-        return value;
-    }
+    case 5: return Unit_MovTotal_In((u8 *)arg0);
     case 6: return fn_8003AA40(arg0);
     case 7: return fn_8003A778(arg0);
-    case 8: {
-        sum = M2C_FIELD(M2C_FIELD(arg0, void **, 0x188), s8 *, 0x1B) + M2C_FIELD(M2C_FIELD(arg0, void **, 0x18C), u8 *, 0x3C);
-        sum += M2C_FIELD(arg0, s8 *, 0x1A9);
-        bonus = 0;
-        slot = Unit_WeaponSlot((struct UnitSlots *)arg0);
-        if (slot) bonus = (s32)slot->item[40];
-        slot = Unit_AccSlot((struct UnitSlots *)arg0);
-        if (slot) bonus += slot->item[40];
-        sum += (s8)bonus;
-        if (sum > 99) sum = 99;
-        if (sum < 0) sum = 0;
-        return (s8)sum;
-    }
+    case 8: return Unit_Skl_In((u8 *)arg0);
     case 9: {
         if ((M2C_FIELD(arg0, u8 *, 0x1A4) >> 2) & 7) return 0;
         sum = M2C_FIELD(M2C_FIELD(arg0, void **, 0x18C), u8 *, 0x3E);
         sum += M2C_FIELD(arg0, s8 *, 0x1AA);
         flag = fn_80105BC0((u8 *)arg0 + 0x1BC, 14);
-        bonus = 0;
         sum += flag ? 2 : 0;
-        slot = Unit_WeaponSlot((struct UnitSlots *)arg0);
-        if (slot) bonus = (s32)slot->item[39];
-        slot = Unit_AccSlot((struct UnitSlots *)arg0);
-        if (slot) bonus += slot->item[39];
-        sum += (s8)bonus;
+        sum += Unit_Bonus27_In((u8 *)arg0);
         if (sum > 20) sum = 20;
         if (sum < 0) sum = 0;
         return (s8)sum;
