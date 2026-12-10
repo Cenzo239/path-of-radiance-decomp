@@ -385,23 +385,25 @@ static inline s8 Unit_Bonus1F_In(u8 *self) {
     return bonus;
 }
 
+static inline s8 Unit_CurHP_In(u8 *self) { return *(s8 *)(self + 0x1A8); }
+static inline s8 Unit_MaxHP_In(u8 *self) {
+    s8 v = Unit_GetCappedStatIn(self, 0x44, 0x1D, 0x1AB);
+    v += Unit_Bonus1F_In(self);
+    return v;
+}
 s8 fn_80038A48(void *arg0) {
     s32 fn_80105BC0(void*, u8);
     void *fn_8001CB64(void *);
     void *fn_8000D354(void *);
     u8 *self = (u8 *)arg0;
     s8 result;
-    s8 hp;
-    u8 current;
     s8 value;
     struct UnitSlot *slot;
     void *other;
     u8 *class;
 
     result = 0;
-    hp = Unit_GetCappedStatIn(self, 0x44, 0x1D, 0x1AB);
-    current = self[0x1A8];
-    if ((s8)current <= (s8)(hp + Unit_Bonus1F_In(self)) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
+    if (Unit_CurHP_In(self) <= Unit_MaxHP_In(self) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
         result = Unit_GetCappedStatIn(self, 0x48, 0x21, 0x1AF) / 2;
     }
     if ((*(u32 *)(self + 0x1A0) & 2) != 0 && (u8)fn_80105BC0(self + 0x1BC, 0x16) == 0) {
@@ -435,17 +437,13 @@ s8 fn_80038F28(void *arg0) {
     void *fn_8000D354(void *);
     u8 *self = (u8 *)arg0;
     s8 result;
-    s8 hp;
-    u8 current;
     s8 value;
     struct UnitSlot *slot;
     void *other;
     u8 *class;
 
     result = 0;
-    hp = Unit_GetCappedStatIn(self, 0x44, 0x1D, 0x1AB);
-    current = self[0x1A8];
-    if ((s8)current <= (s8)(hp + Unit_Bonus1F_In(self)) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
+    if (Unit_CurHP_In(self) <= Unit_MaxHP_In(self) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
         result = Unit_GetCappedStatIn(self, 0x47, 0x20, 0x1AE) / 2;
     }
     if ((*(u32 *)(self + 0x1A0) & 2) != 0 && (u8)fn_80105BC0(self + 0x1BC, 0x16) == 0) {
@@ -483,8 +481,6 @@ s8 fn_80039408(void *arg0) {
     u8 *self = (u8 *)arg0;
     u8 sp[0x10];
     s8 result;
-    s8 hp;
-    u8 current;
     struct UnitSlot *slot;
     void *other;
     u8 *class;
@@ -492,9 +488,7 @@ s8 fn_80039408(void *arg0) {
     s32 id;
 
     result = 0;
-    hp = Unit_GetCappedStatIn(self, 0x44, 0x1D, 0x1AB);
-    current = self[0x1A8];
-    if ((s8)current <= (s8)(hp + Unit_Bonus1F_In(self)) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
+    if (Unit_CurHP_In(self) <= Unit_MaxHP_In(self) / 2 && (u8)fn_80105BC0(self + 0x1BC, 0x10) != 0) {
         result = Unit_GetCappedStatIn(self, 0x45, 0x1E, 0x1AC) / 2;
     }
     slot = Unit_WeaponSlot((struct UnitSlots *)self);
