@@ -2569,3 +2569,36 @@ equivalent / 437 draft), many brought to the right size.
   fn_800A2FC4 (4), fn_80190920 (8).
 - C++ `this` copies (`mr r26,r31` in fn_801CA814, `mr. r4,r31` in
   fn_801F9D50) are propagated away by every constructor spelling tried.
+
+## Round 30 (near candidates + equivalents)
+
++20 exact (8445 exact / 369 equivalent / 435 draft): 3 drafts
+(fn_80252058, fn_80190920, fn_80075A9C) and 17 equivalents.
+
+Levers that worked:
+- Shared helper inline for sibling functions: fn_80252058/fn_80252188
+  (one envelope inline, `u32 tvol; u32 time; s32 mstime; u16 curve; u8 *ptr;`,
+  `__rlwimi` for the curve index), fn_802567B0/fn_80256FF0 (`appendE00`).
+- MWCC orders commutative operands by how they were created, not by source
+  order: a call result or loaded value in a named local (own statement, or a
+  comma expression inside a call argument) flips `add`/`mullw` operands
+  (fn_800ADEB0, fn_800776A0, fn_80250E48).
+- Popup draw family (`fn_80166AE8(x, y, str, proc)`): drop
+  `#pragma scheduling off`, scope `global_optimizer off` inside push/pop with
+  an explicit reset, call the virtuals inside the args via comma expressions,
+  `s16` results declared first, no `str` local (fn_80075930, fn_80076A88,
+  fn_80078224, fn_80078AB8, fn_80075A9C).
+- `volatile` reads keep two loads separate / move a load (fn_80261E6C,
+  fn_800F3860).
+- An `s16` local receiving an `s32`-returning inline puts the `extsh` into the
+  variable's register (fn_80190920).
+- Pointer-to-const parameter + body in an inline with an `s32` parameter
+  (fn_80181C40).
+- Two index expressions differing only by a `(u32)` cast give two induction
+  variables (`li r31,0 … mr r30,r31`, fn_800DFEFC).
+- Small casts/types: `(s16)` on a u16 argument (fn_800F9E90), `s8` → `s32`
+  local (fn_800AC400), statement order (fn_80136168).
+
+Near misses (1–4 words): fn_8003670C, fn_8007386C, fn_80075C78,
+fn_8026386C, fn_8019E8B0, fn_800A2FC4, fn_800F9950/fn_800F9A54 (same `(s16)`
+cast → 3), fn_80128630/fn_801283D4 (likely a shared inline), fn_800A9174.
