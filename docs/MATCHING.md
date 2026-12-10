@@ -2547,3 +2547,25 @@ the value through r0).
 - In C++-mode files the generated inlines must be wrapped in `extern "C" { }`
   or their block-scope prototypes get mangled; check_func masks such
   references, so check with `check_func -v`.
+
+## Round 29 (hand rewrites of drafts)
+
+Drafts rewritten from the asm by hand: 2 exact (8425 exact / 387
+equivalent / 437 draft), many brought to the right size.
+
+- fn_80190A1C: the original drew through a helper taking a plain `int`
+  and testing `(u8)mode == 1` inside; that is the "redundant" `clrlwi`.
+- fn_80252188 (MusyX envelope command): the body is two inlined helpers
+  (curve-table volume translation and envelope start); the 0x7F0000 clamp
+  inside the inlined body gives the original's `mr r29,r0`. The sibling
+  fn_80252058 calls the same helper with `*(u32 *)(voice + 0x158)` (13 words
+  left, one saved-register pair).
+- Extension levers: `s32 v = (s16)field;` then `(s16)v` keeps an `extsh`
+  that `s32 v = field;` loses; the 0x8013 grid/UI functions hoist `lha`
+  loads into the prologue only with a pointer-to-const object parameter.
+- Right size but registers still off (best sources in the session
+  scratchpad): fn_8013406C (56), fn_801344AC (20), fn_80134988 (26),
+  fn_80133EA4 (20), fn_80136320 (22), fn_80181354 (10), fn_80164BF0 (14),
+  fn_800A2FC4 (4), fn_80190920 (8).
+- C++ `this` copies (`mr r26,r31` in fn_801CA814, `mr. r4,r31` in
+  fn_801F9D50) are propagated away by every constructor spelling tried.
