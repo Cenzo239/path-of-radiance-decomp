@@ -1248,7 +1248,7 @@ fn_800C9A60(s78,-1);fn_800C9A60(s84,-1);fn_800C9A60(s90,-1);
 
 #pragma use_lmw_stmw on
 #pragma push
-#pragma scheduling off
+#pragma scheduling on
 s32 fn_800D9804(void *arg0, s32 arg1, u32 arg2) {
 #pragma opt_common_subs off
     u16 fn_8005C144(char *);
@@ -1303,10 +1303,10 @@ s32 fn_800D9804(void *arg0, s32 arg1, u32 arg2) {
         fn_800C9A60(&a, -1);
     }
     if ((u16)fn_8005C144(fn_800C93EC(&name)) != 0x8000) {
-        ret = fn_8005C84C((s32)fn_800C93EC(&name));
+        p = (char *)fn_8005C84C((s32)fn_800C93EC(&name));
         fn_800C9A60(&name, -1);
         fn_800C9A60(&result, -1);
-        return ret;
+        return (s32)p;
     }
 
     {
@@ -1326,10 +1326,10 @@ s32 fn_800D9804(void *arg0, s32 arg1, u32 arg2) {
         fn_800C9A60(&a, -1);
     }
     if ((u16)fn_8005C144(fn_800C93EC(&name)) != 0x8000) {
-        ret = fn_8005C84C((s32)fn_800C93EC(&name));
+        p = (char *)fn_8005C84C((s32)fn_800C93EC(&name));
         fn_800C9A60(&name, -1);
         fn_800C9A60(&result, -1);
-        return ret;
+        return (s32)p;
     }
 
     fn_800C9A60(&name, -1);
