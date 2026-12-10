@@ -1190,6 +1190,8 @@ void fn_801E6CEC(void *arg0) {
     }
     fn_80057020(*(void **)((u8 *)arg0 + 0x5C));
 }
+#pragma push
+#pragma global_optimizer off
 void fn_801E7D18(void *arg0) {
     f32 fn_800067BC(s32, u8, f32, f32, f32, f32);
     void fn_80009B8C(s32);
@@ -1249,10 +1251,8 @@ void fn_801E7D18(void *arg0) {
             *(s16 *)((u8 *)self + 0x3C) = 0xA0;
             *(s16 *)((u8 *)self + 0x3E) = y;
         } else {
-            s32 targetX = (x + 0xA1) >> 1;
-            s32 targetY = y + 1;
-            *(s16 *)((u8 *)self + 0x3C) = targetX;
-            *(s16 *)((u8 *)self + 0x3E) = (s16)((targetY + *(s16 *)((u8 *)self + 0x3E)) >> 1);
+            *(s16 *)((u8 *)self + 0x3C) = (x + 0xA0 + 1) >> 1;
+            *(s16 *)((u8 *)self + 0x3E) = (*(s16 *)((u8 *)self + 0x3E) + y + 1) >> 1;
         }
         drawX = *(s16 *)((u8 *)self + 0x3C);
         drawY = *(s16 *)((u8 *)self + 0x3E);
@@ -1267,10 +1267,10 @@ void fn_801E7D18(void *arg0) {
     m = *(u8 *)((u8 *)self + 0x31);
     if (m == 1) {
         if (*(u8 *)((u8 *)arg0 + 0x34) < 8) {
-            *(u8 *)((u8 *)self + 0x34) = *(u8 *)((u8 *)self + 0x34) + 1;
+            *(u8 *)((u8 *)self + 0x34) = *(volatile u8 *)((u8 *)self + 0x34) + 1;
         }
     } else if (*(u8 *)((u8 *)arg0 + 0x34) != 0) {
-        *(u8 *)((u8 *)self + 0x34) = *(u8 *)((u8 *)self + 0x34) - 1;
+        *(u8 *)((u8 *)self + 0x34) = *(volatile u8 *)((u8 *)self + 0x34) - 1;
     }
 
     fade = fn_800067BC(5, *(u8 *)((u8 *)self + 0x34), lbl_8036B6EC, lbl_8036B6E8, (f32)*(u8 *)((u8 *)self + 0x34), lbl_8036B718);
@@ -1287,6 +1287,8 @@ void fn_801E7D18(void *arg0) {
     fn_80009B8C(0xFF);
     fn_8000A248();
 }
+#pragma global_optimizer reset
+#pragma pop
 #pragma pop
 #pragma optimization_level reset
 #pragma peephole on

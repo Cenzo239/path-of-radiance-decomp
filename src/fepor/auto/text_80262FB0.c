@@ -1229,59 +1229,24 @@ u32 fn_80262B74(void *arg0, u32 size, void *arg2);
 void fn_80262F98(s32 unused, s32 arg1, void *arg2);
 
 
+struct Node80262FB0 { struct Node80262FB0 *next; u32 pad[3]; };
 void fn_80262FB0(void) {
-    extern u8 lbl_80364430[];
+    extern struct Node80262FB0 lbl_80364430[];
     extern void *lbl_80368AE0;
     extern void *lbl_80368ADC;
     extern void *lbl_80368AD8;
     extern u32 lbl_80368AF0;
     extern u32 lbl_80368AEC;
-
-    u8 *base;
-    u8 *p;
     u32 i;
-    u32 z;
-    s32 n;
 
-    base = lbl_80364430;
-    z = 0;
-    n = 7;
-    lbl_80368AE0 = (void *)z;
-    p = base + 0x10;
-    i = 1;
-    lbl_80368ADC = (void *)z;
-    lbl_80368AD8 = base;
-    for (; n > 0; n--) {
-        *(u8 **)(p - 0x10) = p;
-        *(u8 **)(p + 0x00) = p + 0x10;
-        *(u8 **)(p + 0x10) = p + 0x20;
-        *(u8 **)(p + 0x20) = p + 0x30;
-        *(u8 **)(p + 0x30) = p + 0x40;
-        *(u8 **)(p + 0x40) = p + 0x50;
-        *(u8 **)(p + 0x50) = p + 0x60;
-        *(u8 **)(p + 0x60) = p + 0x70;
-        i += 8;
-        p += 0x80;
+    lbl_80368AE0 = 0;
+    lbl_80368ADC = 0;
+    lbl_80368AD8 = lbl_80364430;
+    for (i = 1; i < 0x40; i++) {
+        lbl_80364430[i - 1].next = &lbl_80364430[i];
     }
-
-    base = lbl_80364430;
-    p = base + (i << 4);
-    if (i < 0x40U) {
-        do {
-            *(u8 **)(p - 0x10) = p;
-            p += 0x10;
-            i += 1;
-        } while (i < 0x40U);
-    }
-
-    base = lbl_80364430;
-    {
-        u32 af0 = lbl_80368AF0;
-        p = base + (i << 4);
-        z = 0;
-        *(u8 **)(p - 0x10) = (u8 *)z;
-        lbl_80368AEC = af0;
-    }
+    lbl_80364430[i - 1].next = 0;
+    lbl_80368AEC = lbl_80368AF0;
 }
 
 typedef struct { void *prev; u32 smallest; } HeapWalk80263074;
