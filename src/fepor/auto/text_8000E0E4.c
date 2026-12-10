@@ -75,6 +75,8 @@ u8 *fn_8000D910(u8 *arg0, u8 arg1);
 #pragma optimization_level reset
 #pragma push
 #pragma global_optimizer off
+#pragma optimization_level 3
+#pragma opt_common_subs off
 u8 *fn_8000E0E4(u8 *arg0) {
     u8 *fn_8000D354(u8 *);
     void strcpy(u8 *, void *);
@@ -82,8 +84,8 @@ u8 *fn_8000E0E4(u8 *arg0) {
     extern u8 lbl_802AED10[];
     extern u8 *lbl_80366DA8;
 
-    u8 *dst;
     u8 *out;
+    u8 *dst;
     u8 *src;
     u8 *entry;
     u32 need;
@@ -187,12 +189,15 @@ copy_body:
                 }
             }
         }
-        *dst = 0;
-        lbl_80366DA8 = dst + 1;
+        *dst++ = 0;
+        lbl_80366DA8 = dst;
         return out;
     }
     return resolved;
 }
+#pragma opt_common_subs reset
+#pragma optimization_level reset
+#pragma global_optimizer reset
 #pragma pop
 #pragma global_optimizer on
 int fn_8000E7FC(int a0, int a1, int a2, int a3, int a4, int a5, float f0, float f1, float f2, float f3, float f4);

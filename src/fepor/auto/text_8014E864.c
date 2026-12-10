@@ -762,6 +762,14 @@ haveModel:
     }
 }
 
+static inline void fn_801502EC_color(const u8 r, const u8 g, const u8 b, const u8 a)
+{
+    *(volatile u8 *)0xCC008000 = r;
+    *(volatile u8 *)0xCC008000 = g;
+    *(volatile u8 *)0xCC008000 = b;
+    *(volatile u8 *)0xCC008000 = a;
+}
+
 void fn_801502EC(void *arg0, void *arg1, void *arg2, void *arg3) {
     void GXSetCullMode(s32);
     void GXClearVtxDesc(void);
@@ -776,103 +784,59 @@ void fn_801502EC(void *arg0, void *arg1, void *arg2, void *arg3) {
     void GXSetTevOp(s32, s32);
     void GXEnableTexOffsets(s32, s32, s32);
     void GXBegin(s32, s32, s32);
-    void GXSetPointSize(s32, s32);
+    void GXSetPointSize(u8, s32);
     extern f32 lbl_8036A820;
-    extern f32 lbl_8036A838;
-    u8 sp8[0x20];
-    void *var_r28;
-    void *var_r30;
-    void *var_r29;
-    register void *var_r31;
-    f32 f3, f2, f1, f0;
-    u8 r5b, r4b, r3b, r0b;
-    s32 ctr;
+    extern const f32 lbl_8036A838;
+    u8 texObj[0x20];
+    u8 *emitter = arg0;
+    u8 *p = arg1;
+    u8 *desc = arg2;
+    u8 *cur;
+    s32 i;
 
-    var_r31 = arg1;
-    var_r30 = arg0;
-    var_r29 = arg2;
-    var_r28 = arg3;
     GXSetCullMode(0);
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(0xB, 1);
     GXSetVtxAttrFmt(0, 9, 1, 4, 0);
     GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
-    if (*(u8 *)((u8 *)var_r29 + 6) != 0) {
+    if (desc[6] != 0) {
         GXSetVtxDesc(0xD, 1);
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
-        fn_8006ECCC(var_r28, sp8, *(u16 *)(*(u8 **)((u8 *)var_r29 + 0x14) + 4));
-        GXLoadTexObj(sp8, 0);
+        fn_8006ECCC(arg3, texObj, *(u16 *)(*(u8 **)(desc + 0x14) + 4));
+        GXLoadTexObj(texObj, 0);
         GXSetNumTexGens(1);
         GXSetNumTevStages(1);
         GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
         GXSetTevOrder(0, 0, 0, 4);
         GXSetTevOp(0, 0);
         GXEnableTexOffsets(0, 0, 1);
-        ctr = 0;
-        goto check1;
-        do {
-            r0b = *(u8 *)((u8 *)var_r31 + 0x28);
-            var_r28 = var_r31;
-            var_r31 = (u8 *)var_r31 + 0x2C;
-            if (r0b) {
-                GXSetPointSize((s32)(lbl_8036A820 * *(f32 *)((u8 *)var_r28 + 0x1C)), 5);
+        for (i = 0; i < *(u16 *)(emitter + 0x1E); i++) {
+            cur = p;
+            p += 0x2C;
+            if (cur[0x28]) {
+                GXSetPointSize(lbl_8036A820 * *(f32 *)(cur + 0x1C), 5);
                 GXBegin(0xB8, 0, 1);
-                f3 = *(f32 *)((u8 *)var_r28 + 8);
-                f2 = *(f32 *)((u8 *)var_r28 + 4);
-                f1 = *(f32 *)((u8 *)var_r28 + 0);
-                f0 = lbl_8036A838;
-                *(volatile f32 *)0xCC008000 = f2;
-                *(volatile f32 *)0xCC008000 = f1;
-                *(volatile f32 *)0xCC008000 = f3;
-                r5b = *(u8 *)((u8 *)var_r28 + 0x28);
-                r4b = *(u8 *)((u8 *)var_r28 + 0x2B);
-                r3b = *(u8 *)((u8 *)var_r28 + 0x2A);
-                r0b = *(u8 *)((u8 *)var_r28 + 0x29);
-                *(volatile u8 *)0xCC008000 = r0b;
-                *(volatile u8 *)0xCC008000 = r3b;
-                *(volatile u8 *)0xCC008000 = r5b;
-                *(volatile u8 *)0xCC008000 = r4b;
-                *(volatile f32 *)0xCC008000 = f0;
-                *(volatile f32 *)0xCC008000 = f0;
+                fn_8014EFB8_pos(*(f32 *)(cur + 0), *(f32 *)(cur + 4), *(f32 *)(cur + 8));
+                fn_801502EC_color(cur[0x29], cur[0x2A], cur[0x2B], cur[0x28]);
+                fn_8014EFB8_tex(lbl_8036A838, lbl_8036A838);
             }
-            ctr++;
-        check1:
-            ;
-        } while (ctr < (s32)*(u16 *)((u8 *)var_r30 + 0x1E));
+        }
     } else {
         GXSetNumTexGens(0);
         GXSetNumTevStages(1);
         GXSetTevOrder(0, 0xFF, 0xFF, 4);
         GXSetTevOp(0, 4);
-        ctr = 0;
-        goto check2;
-        do {
-            r0b = *(u8 *)((u8 *)var_r31 + 0x28);
-            var_r29 = var_r31;
-            var_r31 = (u8 *)var_r31 + 0x2C;
-            if (r0b) {
-                GXSetPointSize((s32)(lbl_8036A820 * *(f32 *)((u8 *)var_r29 + 0x1C)), 5);
+        for (i = 0; i < *(u16 *)(emitter + 0x1E); i++) {
+            desc = p;
+            p += 0x2C;
+            if (desc[0x28]) {
+                GXSetPointSize(lbl_8036A820 * *(f32 *)(desc + 0x1C), 5);
                 GXBegin(0xB8, 0, 1);
-                f2 = *(f32 *)((u8 *)var_r29 + 8);
-                f1 = *(f32 *)((u8 *)var_r29 + 4);
-                f0 = *(f32 *)((u8 *)var_r29 + 0);
-                *(volatile f32 *)0xCC008000 = f0;
-                *(volatile f32 *)0xCC008000 = f1;
-                *(volatile f32 *)0xCC008000 = f2;
-                r5b = *(u8 *)((u8 *)var_r29 + 0x28);
-                r4b = *(u8 *)((u8 *)var_r29 + 0x2B);
-                r3b = *(u8 *)((u8 *)var_r29 + 0x2A);
-                r0b = *(u8 *)((u8 *)var_r29 + 0x29);
-                *(volatile u8 *)0xCC008000 = r0b;
-                *(volatile u8 *)0xCC008000 = r3b;
-                *(volatile u8 *)0xCC008000 = r5b;
-                *(volatile u8 *)0xCC008000 = r4b;
+                fn_8014EFB8_pos(*(f32 *)(desc + 0), *(f32 *)(desc + 4), *(f32 *)(desc + 8));
+                fn_801502EC_color(desc[0x29], desc[0x2A], desc[0x2B], desc[0x28]);
             }
-            ctr += 1;
-        check2:
-            ;
-        } while (ctr < (s32)*(u16 *)((u8 *)var_r30 + 0x1E));
+        }
     }
 }
 
