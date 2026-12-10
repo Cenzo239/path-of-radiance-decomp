@@ -669,7 +669,6 @@ void fn_8007812C(void);
 s32 fn_80078158(void);
 #pragma global_optimizer off
 #pragma push
-#pragma scheduling off
 s32 fn_80078224(void *arg0, void *arg1, void *arg2) {
     s32 fn_8000E0E4(void *);
     void fn_80166AE8(s32, s32, s32, void *);
@@ -705,12 +704,11 @@ s32 fn_80078224(void *arg0, void *arg1, void *arg2) {
         virtual s16 v21() = 0;
         virtual s16 v22() = 0;
     };
-    s32 vy;
-    s32 str;
+    s16 vx;
+    s16 vy;
     s16 y;
     s16 x;
     Obj *obj;
-    s32 vx;
     u8 *event;
     void *ptr;
     u8 *item;
@@ -720,10 +718,7 @@ s32 fn_80078224(void *arg0, void *arg1, void *arg2) {
         obj = *(Obj **)((u8 *)arg1 + 0x3C);
         y = *(s16 *)((u8 *)arg2 + 0x32);
         x = *(s16 *)((u8 *)arg2 + 0x30);
-        str = fn_8000E0E4(lbl_8026C0B8 + 0x4C6);
-        vy = obj->v22();
-        vx = obj->v21();
-        fn_80166AE8(vx + x, vy + y, str, arg1);
+        fn_80166AE8((vx = obj->v21(), vx + x), (vy = obj->v22(), vy + y), fn_8000E0E4(lbl_8026C0B8 + 0x4C6), arg1);
         return 0;
     }
 #pragma cplusplus reset

@@ -236,7 +236,6 @@ extern "C" void fn_80166AE8(s32, s32, s32, void *);
 #pragma cplusplus on
 #pragma global_optimizer off
 #pragma push
-#pragma scheduling off
 extern "C" s32 fn_80075930(void *arg0, void *arg1, void *arg2) {
     struct Obj {
         u8 pad[4];
@@ -269,23 +268,17 @@ extern "C" s32 fn_80075930(void *arg0, void *arg1, void *arg2) {
     s32 fn_8000E0E4(void *);
     void fn_80166AE8(s32, s32, s32, void *);
     s32 fn_80024398(void *, void *, s32);
+    s16 b;
+    s16 a;
     s16 y;
-    s32 ym;
-    s32 a;
-    s32 str;
     s16 x;
     Obj *obj;
-    s32 b;
 
     if (*(u8 *)((char *)arg2 + 0x39) != 0) {
         obj = *(Obj **)((char *)arg1 + 0x3C);
         y = *(s16 *)((char *)arg2 + 0x32);
         x = *(s16 *)((char *)arg2 + 0x30);
-        str = fn_8000E0E4(lbl_8026C0B8 + 0x235);
-        a = obj->v22();
-        ym = y - 0x3C;
-        b = obj->v21();
-        fn_80166AE8(b + x, a + ym, str, arg1);
+        fn_80166AE8((b = obj->v21(), b + x), (a = obj->v22(), a + y - 0x3C), fn_8000E0E4(lbl_8026C0B8 + 0x235), arg1);
         return 0;
     }
     fn_80024398(lbl_80311F80, arg1, 0);
