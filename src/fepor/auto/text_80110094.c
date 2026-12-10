@@ -559,6 +559,8 @@ s32 fn_80110030(void *arg0);
 
 
 s32 fn_80110048(void *arg0);
+#pragma push
+#pragma optimization_level 2
 s32 fn_80110094(void) {
     extern u32 lbl_8032BD5C[32];
     s32 ret;
@@ -598,6 +600,7 @@ s32 fn_80110094(void) {
     lbl_8032BD5C[31] = 0;
     return ret;
 }
+#pragma pop
 #include "global.h"
 extern u16 lbl_8028F3AC;
 #include "common.h"
