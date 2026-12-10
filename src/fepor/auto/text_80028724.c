@@ -543,7 +543,10 @@ void fn_80028694(void);
 
 void fn_800286C8(void *arg0);
 #pragma global_optimizer off
-void fn_80028724(void) {
+#pragma push
+#pragma always_inline on
+static inline void Body_fn_80028724(void)
+{
     u8 fn_800BDD08(void *, void *);
     void fn_80146AF0(void);
     void fn_801487D0(void*, s16);
@@ -554,14 +557,17 @@ void fn_80028724(void) {
     u8 *battle;
     u8 *channels;
 
-    battle = lbl_80330708;
     channels = lbl_8032FF08;
+    battle = lbl_80330708;
     if (fn_800BDD08(battle + 0xB4, ((u8 *)lbl_80268E40) + 0x21E) == 0) {
         fn_80146AF0();
         fn_801487D0(channels, 0x3E8);
         fn_8014876C(channels, 0x64, 0x3E8);
     }
 }
+void fn_80028724(void) { Body_fn_80028724(); }
+#pragma always_inline reset
+#pragma pop
 #pragma global_optimizer reset
 void fn_80028794(void);
 

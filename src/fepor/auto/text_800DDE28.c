@@ -1650,7 +1650,16 @@ void *fn_800DDD08(u8 *self, s16 arg1);
 #pragma optimization_level 4
 #pragma global_optimizer off
 #pragma opt_register_coloring off
-void *fn_800DDE28(void *arg0, void *unused, void *arg2) {
+#pragma push
+#pragma always_inline on
+static inline s32 StrCmp_800DDE28(String *a, char *s) {
+    s32 fn_800C9400(String*, u32, u32, char*, u32);
+    u32 strlen(const char *);
+    u32 n = strlen(s);
+    return fn_800C9400(a, 0, a->size, s, n);
+}
+static inline void * Body_fn_800DDE28(void *arg0, void *unused, void *arg2)
+{
     void ConsolePrintf(char *, char *, ...);
     u16 fn_8005C144(char *name);
     s32 fn_8005C84C(char *name);
@@ -1683,57 +1692,57 @@ void *fn_800DDE28(void *arg0, void *unused, void *arg2) {
     extern char lbl_80271860[];
     extern char lbl_8028DFA8[];
 
-    char buf1DC[0x20];
-    char buf1BC[0x20];
-    char buf19C[0x20];
-    char buf17C[0x20];
-    char buf15C[0x20];
-    String str150;
-    String str144;
-    String str138;
-    String str12C;
-    String str120;
-    String str114;
-    String str108;
-    String strFC;
-    String strF0;
-    String strE4;
-    String strD8;
-    String strCC;
-    String strC0;
-    String strB4;
-    String strA8;
-    String str9C;
-    String str90;
-    String str84;
-    String str78;
-    String str6C;
-    String str60;
-    String str54;
-    String str48;
-    String str3C;
-    String str30;
-    String str24;
-    void *scratch20;
-    void *scratch1C;
-    void *scratch18;
-    void *scratch14;
-    void *scratch10;
-    void *scratchC;
-    void *scratch8;
-    void *self;
-    void *iter;
-    char *compareBase;
-    char *strBase;
-    char *childBuf;
-    char *pBuf;
-    s32 flag_word;
-    u8 match;
-    void *entry;
-    char *name;
-    u8 ok;
-    void *owner;
     char *resourceName;
+    void *owner;
+    u8 ok;
+    char *name;
+    void *entry;
+    u8 match;
+    s32 flag_word;
+    char *pBuf;
+    char *childBuf;
+    char *strBase;
+    char *compareBase;
+    void *iter;
+    void *self;
+    void *scratch8;
+    void *scratchC;
+    void *scratch10;
+    void *scratch14;
+    void *scratch18;
+    void *scratch1C;
+    void *scratch20;
+    String str24;
+    String str30;
+    String str3C;
+    String str48;
+    String str54;
+    String str60;
+    String str6C;
+    String str78;
+    String str84;
+    String str90;
+    String str9C;
+    String strA8;
+    String strB4;
+    String strC0;
+    String strCC;
+    String strD8;
+    String strE4;
+    String strF0;
+    String strFC;
+    String str108;
+    String str114;
+    String str120;
+    String str12C;
+    String str138;
+    String str144;
+    String str150;
+    char buf15C[0x20];
+    char buf17C[0x20];
+    char buf19C[0x20];
+    char buf1BC[0x20];
+    char buf1DC[0x20];
 
     self = arg0;
     iter = arg2;
@@ -1777,7 +1786,7 @@ void *fn_800DDE28(void *arg0, void *unused, void *arg2) {
     fn_800C96F8(&str138, pBuf, strlen(pBuf));
     fn_800C9A60(&strFC, -1);
 
-    if (fn_800C9400(&str138, 0, str138.size, lbl_80271860, strlen(lbl_80271860)) != 0) {
+    if (StrCmp_800DDE28(&str138, lbl_80271860) != 0) {
         fn_800CB90C(&strF0, &str138, lbl_80271860 + 0xC);
         fn_800C99A0(&str144, &strF0, 0, -1);
         fn_800C9A60(&strF0, -1);
@@ -1915,6 +1924,9 @@ loop_check:
     fn_800CA6C8(&str150, 0);
     return self;
 }
+void *fn_800DDE28(void *arg0, void *unused, void *arg2) { return Body_fn_800DDE28(arg0, unused, arg2); }
+#pragma always_inline reset
+#pragma pop
 #pragma pop
 void *fn_800DE4F0(u8 *self, void *arg1, String *arg2, String *arg3);
 #pragma global_optimizer off
