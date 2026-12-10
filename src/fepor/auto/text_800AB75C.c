@@ -658,7 +658,7 @@ void fn_800AC400(u8 *arg0) {
     extern u8 lbl_80312ACC[];
     u8 *scan;
     s32 j;
-    s8 col;
+    s32 col;
     s32 i;
     s32 row_off;
 
@@ -670,7 +670,7 @@ void fn_800AC400(u8 *arg0) {
     arg0[0x3f] = arg0[0x3d];
     arg0[0x3c] ^= 1;
     arg0[0x40] = arg0[0x3d] & 4;
-    col = (s8)arg0[0x40];
+    col = *(s8 *)(arg0 + 0x40);
     scan = lbl_80312ACC;
     row_off = ((s8)arg0[0x3c]) << 7;
     scan += row_off;

@@ -243,6 +243,8 @@ extern "C" s32 fn_80075930(void *arg0, void *arg1, void *arg2);
 
 s32 fn_800759E8(void);
 #pragma cplusplus on
+#pragma push
+#pragma global_optimizer off
 extern "C" s32 fn_80075A9C(s32 arg0, void *arg1, void *arg2) {
     struct Obj {
         u8 pad[4];
@@ -274,27 +276,24 @@ extern "C" s32 fn_80075A9C(s32 arg0, void *arg1, void *arg2) {
     extern u8 lbl_802EF4C8[];
     s32 fn_8000E0E4(void *);
     void fn_80166AE8(s32, s32, s32, void *);
-    s16 y;
-    s32 a;
-    s32 str;
+    s16 b;
+    s16 a;
+    s32 y;
     s16 x;
     Obj *obj;
-    s32 b;
 
     if (((u8 *)arg2)[0x39] != 0) {
         obj = *(Obj **)((u8 *)arg1 + 0x3C);
         y = *(s16 *)((u8 *)arg2 + 0x32);
         x = *(s16 *)((u8 *)arg2 + 0x30);
-        str = fn_8000E0E4(lbl_8026C0B8 + 0x23c);
-        a = obj->v22();
-        y = (s16)(y - 0x3c);
-        b = obj->v21();
-        fn_80166AE8(b + x, a + y, str, arg1);
+        fn_80166AE8((b = obj->v21(), b + x), (a = obj->v22(), a + y - 0x3C), fn_8000E0E4(lbl_8026C0B8 + 0x23c), arg1);
         return 0;
     }
     lbl_802EF4C8[8] = 0x28;
     return 6;
 }
+#pragma global_optimizer reset
+#pragma pop
 #pragma cplusplus reset
 void fn_80075B54(void);
 
