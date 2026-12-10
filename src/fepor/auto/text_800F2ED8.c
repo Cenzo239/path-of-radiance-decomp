@@ -3166,7 +3166,7 @@ result.unit=unit;
 if(fn_800F7D28(self,&result)&&result.score>score){bx=result.x;score=result.score;by=result.y;item=result.item;best=result.unit;}
 }
 if(best)fn_800FB96C(ctx[8],(s8)bx,(s8)by,best,best[0x19E],best[0x19F],(s8)item,0,0);
-ret=lbl_8032B3C0[0x21C];fn_8001C5F8(&weapon,-1);return ret;
+ret=((volatile u8 *)lbl_8032B3C0)[0x21C];fn_8001C5F8(&weapon,-1);return ret;
 }
 #pragma pop
 u8 fn_800F3BA4(s16 *arg0, u8 arg1) {

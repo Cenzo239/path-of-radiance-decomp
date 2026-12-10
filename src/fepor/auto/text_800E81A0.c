@@ -13277,29 +13277,15 @@ extern "C" void fn_800DFEFC(void *arg0, const char *arg1, const char *arg2) {
         virtual void v3() = 0;
         virtual ~Obj() = 0;
     };
-    void *self;
-    const char *a;
-    const char *b;
-    s32 off_load;
-    s32 off_erase;
     s32 i;
 
-    off_load = 0;
-    self = arg0;
-    a = arg1;
-    b = arg2;
-    off_erase = off_load;
-    i = 0;
-    while (i < *(s32 *)((u8 *)self + 4)) {
-        if (fn_800DF298(*(void **)(*(u8 **)((u8 *)self + 8) + off_load), a)) {
-            if (fn_800DF258(*(void **)(*(u8 **)((u8 *)self + 8) + off_load), b)) {
-                delete *(Obj **)(*(u8 **)((u8 *)self + 8) + off_load);
-                fn_800DD87C(self, (s32)(*(u8 **)((u8 *)self + 8) + off_erase));
+    for (i = 0; i < *(s32 *)((u8 *)arg0 + 4); i++) {
+        if (fn_800DF298((*(Obj ***)((u8 *)arg0 + 8))[(u32)i], arg1)) {
+            if (fn_800DF258((*(Obj ***)((u8 *)arg0 + 8))[(u32)i], arg2)) {
+                delete (*(Obj ***)((u8 *)arg0 + 8))[(u32)i];
+                fn_800DD87C(arg0, (s32)(*(Obj ***)((u8 *)arg0 + 8) + i));
             }
         }
-        off_erase += 4;
-        i += 1;
-        off_load += 4;
     }
 }
 
