@@ -652,6 +652,9 @@ void *fn_801BE7F8(void);
 u8 fn_801BE808(void);
 
 
+static inline s16 G1_801BE854(const void *p) {
+    return *(s16 *)((u8 *)p + 0x30);
+}
 s32 fn_801BE854(s32 unused, void *parent, void *entry) {
     void fn_80176888(void *, void *, f32, f32);
     extern u8 lbl_8027C698[];
@@ -661,7 +664,7 @@ s32 fn_801BE854(s32 unused, void *parent, void *entry) {
     f32 y;
 
     if (*(u8 *)((u8 *)entry + 0x39) == 2) {
-        px = *(s16 *)((u8 *)parent + 0x30);
+        px = G1_801BE854(parent);
         ex = *(s16 *)((u8 *)entry + 0x30);
         py = *(s16 *)((u8 *)parent + 0x32);
         ey = *(s16 *)((u8 *)entry + 0x32);

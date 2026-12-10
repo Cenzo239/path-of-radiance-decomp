@@ -652,10 +652,10 @@ void fn_800AC0C0(void *arg0) {
 #pragma optimization_level 3
 void fn_800AC400(u8 *arg0) {
     extern u8 lbl_80312ACC[];
-    s32 j;
-    s32 i;
     u8 *scan;
-    s32 col;
+    s32 j;
+    s8 col;
+    s32 i;
     s32 row_off;
 
     arg0[0x42] = 0;
@@ -666,10 +666,11 @@ void fn_800AC400(u8 *arg0) {
     arg0[0x3f] = arg0[0x3d];
     arg0[0x3c] ^= 1;
     arg0[0x40] = arg0[0x3d] & 4;
-    row_off = ((s8)arg0[0x3c]) << 7;
     col = (s8)arg0[0x40];
-    scan = lbl_80312ACC + row_off;
-    if (((u8 (*)[8][0x10])lbl_80312ACC)[(s8)arg0[0x3c]][col + 3][0xc] != 0) {
+    scan = lbl_80312ACC;
+    row_off = ((s8)arg0[0x3c]) << 7;
+    scan += row_off;
+    if ((scan + (col << 4))[0x3c] != 0) {
         return;
     }
     i = col + 3;

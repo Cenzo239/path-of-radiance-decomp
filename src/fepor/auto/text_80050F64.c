@@ -1231,8 +1231,8 @@ static inline void fn_80050F64_setup_pool(s32 a) {
     void *__construct_new_array(void *, void (*)(void *, s32), void *, s32, s32);
     void DCFlushRange(void *, u32);
     void fn_80052B44(void *);
-    s32 c;
     s32 b;
+    s32 c;
     s32 i;
     *(s32 *)(a + 0x18) = 0x40;
     c = *(s32 *)(a + 0x18);

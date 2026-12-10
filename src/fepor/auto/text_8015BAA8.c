@@ -339,8 +339,10 @@ static inline void DrawCorner_8015BAA8(s16 x, s16 y, UiRect *r, s32 flags) {
     void fn_8000770C(f32, f32, f32, f32, f32, f32);
     void fn_80007884(void);
     extern u8 lbl_80330D18[64];
-    s16 w = (s16)(r->f4 - r->f0);
-    s16 h = (s16)(r->f6 - r->f2);
+    s16 w;
+    s16 h;
+    h = (s16)(r->f6 - r->f2);
+    w = (s16)(r->f4 - r->f0);
     if (w != 0 && h != 0) {
         fn_8000A258();
         fn_8000A174(lbl_80330D18, (u16)(flags | 1));

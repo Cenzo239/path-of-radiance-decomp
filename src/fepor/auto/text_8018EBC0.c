@@ -687,6 +687,8 @@ static inline s32 CountItems(void *target) {
     }
     return count;
 }
+#pragma push
+#pragma opt_lifetimes off
 void fn_8018EC8C(void *arg0, s16 arg1, u8 arg2) {
     s32 fn_800102BC(s32, f32);
     void *fn_8000E0E4(void *);
@@ -727,6 +729,7 @@ void fn_8018EC8C(void *arg0, s16 arg1, u8 arg2) {
     str = fn_8000E0E4(lbl_80279C40 + 0x66);
     fn_8001019C((s16)(y + 0xB0), (s16)x, 0xF, str);
 }
+#pragma pop
 void fn_8018EEB0(void *arg0, s16 arg1) {
     s32 fn_800102BC(s32,f32);
     void *fn_8000E0E4(void *);
