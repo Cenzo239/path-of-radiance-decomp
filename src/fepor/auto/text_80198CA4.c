@@ -6528,15 +6528,21 @@ extern "C" void fn_801908B8(void *arg0, s32 arg1) {
     ((Obj *)arg0)->v11(arg1);
 }
 #pragma cplusplus reset
+void fn_80009C0C(f32);
+void fn_8000A248(void);
+void fn_8000A258(void);
+s32 fn_800102BC(s32, f32);
+void fn_8008D510(void *, s32, s16, s16);
+extern f32 lbl_8036ADFC;
+extern f32 lbl_8036AE18;
+static inline s32 CenterX_80190920(s32 width) {
+    s16 w = width;
+    return (w - fn_800102BC(-1, lbl_8036ADFC)) >> 1;
+}
 #pragma cplusplus on
+#pragma push
+#pragma optimization_level 3
 extern "C" void fn_80190920(void *arg0) {
-    void fn_80009C0C(f32);
-    void fn_8000A248(void);
-    void fn_8000A258(void);
-    s32 fn_800102BC(s32, f32);
-    void fn_8008D510(void *, s32, s16, s16);
-    extern f32 lbl_8036ADFC;
-    extern f32 lbl_8036AE18;
     struct Obj {
         virtual void v0() = 0;
         virtual void v1() = 0;
@@ -6551,27 +6557,23 @@ extern "C" void fn_80190920(void *arg0) {
         virtual void v10() = 0;
         virtual void v11() = 0;
     };
-    void *self;
-    s16 h1;
-    s16 h2;
     void *p3c;
-    s32 y;
+    s16 x;
+    s32 h2;
 
-    self = arg0;
-    ((Obj *)self)->v3();
-    h1 = *(s16 *)((u8 *)self + 0x46);
-    y = fn_800102BC(-1, lbl_8036ADFC);
-    p3c = *(void **)((u8 *)self + 0x3C);
-    y = h1 - y;
-    h2 = *(s16 *)((u8 *)self + 0x4A);
-    y = (y >> 1) + *(s16 *)((u8 *)self + 0x4C);
+    ((Obj *)arg0)->v3();
+    x = CenterX_80190920(*(s16 *)((u8 *)arg0 + 0x46));
+    p3c = *(void **)((u8 *)arg0 + 0x3C);
+    h2 = (s16)*(s16 *)((u8 *)arg0 + 0x4A);
+    x += *(s16 *)((u8 *)arg0 + 0x4C);
     if (p3c != NULL) {
         fn_8000A258();
         fn_80009C0C(lbl_8036AE18);
         fn_8000A248();
-        fn_8008D510(p3c, ((Obj *)self)->v9(p3c), h2, (s16)y);
+        fn_8008D510(p3c, ((Obj *)arg0)->v9(p3c), (s16)h2, (s16)x);
     }
 }
+#pragma pop
 #pragma cplusplus reset
 
 s32 fn_801909E4(void *arg0, s32 *arg1) {
