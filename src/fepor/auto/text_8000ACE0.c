@@ -132,36 +132,22 @@ s32 fn_8000ACA0(void *arg0);
 
 
 s32 fn_8000ACD8(void);
-#pragma global_optimizer off
-#pragma opt_strength_reduction off
-#pragma opt_common_subs off
-s32 fn_8000ACE0(void *arg0) {
+/* Clear field 0x10 of every process table entry whose first word is value. */
+static inline void ClearMatchingEntries(u32 value, u32 zero) {
     extern u8 lbl_802A66D8[];
-    register u8 *p;
-    register u32 value;
-    register u32 zero;
-    register s32 i;
-    s32 j;
-
-    value = *(u32 *)((u8 *)*(void **)((u8 *)arg0 + 4) + 4);
-    i = 0;
-    p = lbl_802A66D8;
-    zero = i;
-    for (; i < 0x100; i++) {
-        for (j = 0; j < 8; j++) {
-            if (*(u32 *)p == value) {
-                *(u32 *)(p + 0x10) = zero;
-            }
-            p += 0x70;
+    u8 *p;
+    s32 i;
+    for (p = lbl_802A66D8, i = 0; i < 0x100; i++, p += 0x70) {
+        if (*(u32 *)p == value) {
+            *(u32 *)(p + 0x10) = zero;
         }
-        i += 7;
     }
+}
+s32 fn_8000ACE0(void *arg0) {
+    ClearMatchingEntries(*(u32 *)((u8 *)*(void **)((u8 *)arg0 + 4) + 4), 0);
     *(u8 **)((u8 *)arg0 + 4) = *(u8 **)((u8 *)arg0 + 4) + 8;
     return 1;
 }
-#pragma opt_common_subs reset
-#pragma opt_strength_reduction reset
-#pragma global_optimizer reset
 s32 fn_8000ADA0(void *arg0);
 
 
