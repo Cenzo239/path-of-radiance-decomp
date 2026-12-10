@@ -463,7 +463,11 @@ void fn_80134C24(s32 *arg0, const s16 *arg1);
 #pragma scheduling reset
 #pragma use_lmw_stmw reset
 
+static inline void rect_80134CE8(s16 *r, s16 x, s16 y, s16 w, s16 h) { r[0]=x; r[1]=y; r[2]=w; r[3]=h; }
 #pragma cplusplus on
+#pragma push
+#pragma optimization_level 3
+#pragma opt_propagation off
 extern "C" void fn_80134CE8(void *arg0) {
 struct Obj {
 virtual void v0()=0; virtual void v1()=0; virtual void v2()=0; virtual void v3()=0; virtual void v4()=0; virtual void v5()=0; virtual void v6()=0; virtual void v7()=0; virtual void v8()=0; virtual void v9()=0; virtual s16 v10()=0;
@@ -471,21 +475,13 @@ u8 pad4[6]; s16 unkA,unkC,unkE,unk10,unk12,unk14,unk16,unk18; u8 pad1A[0x2A]; s1
 };
 Obj *self=(Obj*)arg0;
 s16 h=self->unk44;
-s16 v=self->v10();
-s32 sum=h+v;
-s16 t=(sum + -1)/h;
-s32 tmp=t*self->unk46+self->unk4A*2;
-tmp+=0x10;
-self->unk10=self->unkC+(s16)tmp;
-s16 dw;
-s16 dh=self->unk10-self->unkC;
-dw=self->unkE-self->unkA;
-self->unk12=2;
-dh-=8;
-self->unk14=8;
-self->unk16=dw-2;
-self->unk18=dh;
+s16 lines=(h-1+self->v10())/h;
+self->unk10=self->unkC+(s16)(0x10+self->unk4A*2+lines*self->unk46);
+rect_80134CE8(&self->unk12,2,8,(s16)(self->unkE-self->unkA)-2,(s16)(self->unk10-self->unkC)-8);
 }
+#pragma opt_propagation reset
+#pragma optimization_level reset
+#pragma pop
 #pragma cplusplus reset
 void *fn_80134DA8(void *arg0, s16 arg1);
 
