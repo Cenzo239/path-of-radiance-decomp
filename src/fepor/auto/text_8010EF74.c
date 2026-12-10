@@ -741,73 +741,67 @@ s32 fn_8010EF74(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     return best!=NULL;
 }
 #pragma pop
-s32 fn_8010F3F4(void *arg0, s16 arg1, s16 arg2, s16 *arg3, s16 *arg4)
+#pragma push
+#pragma always_inline on
+static inline s32 P2_inl(void *arg0, s16 arg1, s16 arg2, s16 *arg3, s16 *arg4)
 {
     extern u8 lbl_802CA518[];
     extern s16 lbl_80273B78[];
-
     extern s32 fn_800F7994(void *, s32, s32);
     extern s32 fn_800F7838(void *, s32, s32);
     extern u16 fn_800FCF48(s8, s8);
-
-    u8 *base;
-    const s16 *direction;
-    s32 ax;
-    s32 ay;
-    s16 x;
-    s16 y;
-    s32 bestScore;
-    s32 score;
     s32 i;
-
+    s32 score;
+    s32 bestScore;
+    s16 y;
+    s16 x;
+    s32 ay;
+    s32 ax;
+    const s16 *direction;
+    u8 *base;
     base = lbl_802CA518;
     direction = lbl_80273B78;
     ax = arg1;
     ay = arg2;
     bestScore = (s32)0x80000000;
-    score = 0;
-
-    for (i = 0; i < 4; i++, score = 0, direction += 2) {
+    i = score = 0;
+    do {
         const s16 *heightTable;
         s32 index;
         u32 value;
-
         x = ax + direction[0];
         heightTable = *(s16 **)(base + 0x14190);
         y = ay + direction[1];
-
-
         if (heightTable[(index = (s8)x + ((s8)y << 6))] < 0) {
             continue;
         }
-
         if ((s8)base[0xE18E + index] != 0) {
             continue;
         }
-
         value = base[0xD + index];
-
         if (value != 0) {
             if (value != *((u8 *)arg0 + 0x198)) {
                 continue;
             }
         }
-
         score += fn_800F7994(arg0, x, y);
         score += fn_800F7838(arg0, x, y);
-
         value = fn_800FCF48((s8)x, (s8)y);
         score -= (value >> 4) & 0xFFF;
-
         if (bestScore < score) {
             *arg3 = x;
             *arg4 = y;
             bestScore = score;
         }
-    }
-
+    } while (i++, score = 0, direction += 2, i < 4);
     return bestScore != (s32)0x80000000;
 }
+s32 fn_8010F3F4(void *arg0, s16 arg1, s16 arg2, s16 *arg3, s16 *arg4)
+{
+    return P2_inl(arg0, arg1, arg2, arg3, arg4);
+}
+#pragma always_inline reset
+#pragma pop
 
 #pragma opt_strength_reduction reset
 
