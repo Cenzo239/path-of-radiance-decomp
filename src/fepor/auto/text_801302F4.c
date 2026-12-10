@@ -170,6 +170,9 @@ void fn_8012FF60(void *arg0);
 void fn_801302C0(void);
 #pragma cplusplus reset
 #pragma use_lmw_stmw on
+static inline s16 G5_801302F4(const void *p) {
+    return *(s16 *)((u8 *)p + 0x58);
+}
 void fn_801302F4(void *arg0) {
     void fn_80009B98(void);
     void fn_8000A258(void);
@@ -226,7 +229,7 @@ void fn_801302F4(void *arg0) {
             var8 = 0x16;
             var6 = (s16)(((unk62 << 5) + 0x60) - temp);
         }
-        t = *(s16 *)((u8 *)arg0 + 0x58) + var4;
+        t = G5_801302F4(arg0) + var4;
         *(s16 *)((u8 *)arg0 + 0x58) = (s16)(t / 2);
         t = *(s16 *)((u8 *)arg0 + 0x5A) + var6;
         *(s16 *)((u8 *)arg0 + 0x5A) = (s16)(t / 2);

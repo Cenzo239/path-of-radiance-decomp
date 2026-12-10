@@ -926,33 +926,67 @@ void fn_800CDFFC(void *arg0);
 #pragma cplusplus on
 extern "C" void fn_800CE214(void *self, void *stat);
 #pragma opt_strength_reduction off
-extern "C" void fn_800CE690(void *arg0, s32 *arg1)
+extern "C" {
+static inline void PlayEntry800CE690(u8 *self, s32 index)
 {
     extern char lbl_802704F8[];
-
     u32 strlen(const char *);
     s32 fn_800C9400(String *, u32, u32, char *, u32);
     char *fn_800C93EC(void *);
     void *fn_8000D354(void *);
     void fn_800558D8(char *);
-    void ConsolePrintf(const char *, ...);
     void fn_80232138(char *, ...);
     void ConsoleSetVisible(s32);
+    s32 offset;
+    String *entry;
+    char *name;
+    u32 length;
 
+    if (index < 0 || (u32)index >= *(u32 *)(self + 0x1C0)) return;
+    offset = index * 0xC;
+    entry = (String *)(*(u8 **)(self + 0x1C4) + offset);
+    length = strlen(lbl_802704F8 + 0x16F);
+    if (fn_800C9400(entry, 0, entry->size, lbl_802704F8 + 0x16F, length) != 0) {
+        name = fn_800C93EC(*(u8 **)(self + 0x1C4) + offset);
+        if ((u32)fn_8000D354(name) == 0U) {
+            ConsoleSetVisible(0);
+            return;
+        }
+        fn_800558D8(name);
+        fn_80232138(lbl_802704F8 + 0x172, name);
+    }
+}
 
+static inline void PushIndex800CE690(u8 *stat, s32 off, s32 cntoff, s32 index)
+{
+    extern char lbl_802704F8[];
+    void ConsolePrintf(const char *, ...);
+    s32 n = *(s32 *)(stat + cntoff);
+    if (n < 4) {
+        *(s32 *)(stat + off + n * 4) = index;
+        (*(s32 *)(stat + cntoff))++;
+    } else {
+        ConsolePrintf(lbl_802704F8 + 0x4AE);
+    }
+}
+
+}
+
+extern "C" void fn_800CE690(void *arg0, s32 *arg1)
+{
+    extern char lbl_802704F8[];
+    void ConsolePrintf(const char *, ...);
     s16 *stream;
     s16 *header;
-    u32 code;
-
     s32 j;
     s32 *list;
     s32 count;
-    s32 secondIndex;
     s32 mode;
     s32 i;
     u8 *self;
     u8 *stat;
     s32 index;
+    s32 secondIndex;
 
     self = (u8 *)arg0;
     stat = (u8 *)arg1;
@@ -972,38 +1006,37 @@ extern "C" void fn_800CE690(void *arg0, s32 *arg1)
         u8 opcode;
         stream = *(s16 **)(self + 0x1FC);
         opcode = *(u8 *)((u8 *)stream + (*stream * 4) + 4);
-        code = opcode - 0x0A;
 
-        {
-            switch (opcode) {
-            case 0xa: index = 0x1A; mode = 1; break;
-            case 0xc: index = 0; mode = 0; break;
-            case 0x16: index = 0x1A; mode = 0; break;
-            case 0x18: index = 0; mode = 1; break;
-            case 0x36: index = 1; mode = 1; break;
-            case 0x35: case 0x4c: mode = -1; break;
-            case 0x37: case 0x38: case 0x39: case 0x3a: case 0x3b:
-            case 0x3c: case 0x3d: case 0x3e: case 0x3f: case 0x40:
-            case 0x42: case 0x47: case 0x48: case 0x49: case 0x4a:
-            case 0x4b: case 0x4d:
-                index = opcode - 0x35; mode = 0; break;
-            case 0x43: case 0x44: case 0x45: case 0x46: case 0x4e:
-                index = opcode - 0x35; mode = 1; break;
-            case 0x41:
-                index = 0xC; secondIndex = 0x1B; mode = 2; break;
-            default:
-                break;
+        switch (opcode) {
+        case 0xa: index = 0x1A; mode = 1; break;
+        case 0xc: index = 0; mode = 0; break;
+        case 0x16: index = 0x1A; mode = 0; break;
+        case 0x18: index = 0; mode = 1; break;
+        case 0x36: index = 1; mode = 1; break;
+        case 0x35: case 0x4c: mode = -1; break;
+        case 0x37: case 0x38: case 0x39: case 0x3a: case 0x3b:
+        case 0x3c: case 0x3d: case 0x3e: case 0x3f: case 0x40:
+        case 0x42: case 0x47: case 0x48: case 0x49: case 0x4a:
+        case 0x4b: case 0x4d:
+            index = opcode - 0x35; mode = 0; break;
+        case 0x43: case 0x44: case 0x45: case 0x46: case 0x4e:
+            index = opcode - 0x35; mode = 1; break;
+        case 0x41:
+            index = 0xC; secondIndex = 0x1B; mode = 2; break;
+        default:
+            break;
+        }
+
+        if (index == 3) {
+            s32 n = *(s32 *)(stat + 0x50);
+            list = (s32 *)stat;
+            for (j = 0; j < n; j++, list++) {
+                if (list[12] == 4) goto next_command;
             }
+        }
 
-            if (index == 3) {
-                s32 n = *(s32 *)(stat + 0x50);
-                list = (s32 *)stat;
-                for (j = 0; j < n; j++, list++) {
-                    if (list[12] == 4) goto next_command;
-                }
-            }
-
-            if (mode == 0) {
+        if (mode == 0) {
+            {
                 s32 used = *(s32 *)(stat + 0x50);
                 j = used;
                 if (used < 4) {
@@ -1012,58 +1045,22 @@ extern "C" void fn_800CE690(void *arg0, s32 *arg1)
                 } else {
                     ConsolePrintf(lbl_802704F8 + 0x4AE);
                 }
-                if (index < 0) goto next_command;
-                if ((u32)index >= *(u32 *)(self + 0x1C0)) goto next_command;
-                s32 offset = index * 0xC;
-                String *entry;
-                char *name;
-                u32 length;
-                entry = (String *)(*(u8 **)(self + 0x1C4) + offset);
-                length = strlen(lbl_802704F8 + 0x16F);
-                if (fn_800C9400(entry, 0, entry->size,
-                        lbl_802704F8 + 0x16F, length) != 0) {
-                    name = fn_800C93EC(*(u8 **)(self + 0x1C4) + offset);
-                    if ((u32)fn_8000D354(name) == 0U) {
-                        ConsoleSetVisible(0);
-                        goto next_command;
-                    }
-                    fn_800558D8(name);
-                    fn_80232138(lbl_802704F8 + 0x172, name);
-                }
-                goto next_command;
             }
-
-            if (mode == 1) {
-                s32 used54 = *(s32 *)(stat + 0x54);
-                j = used54;
-                if (used54 < 4) {
+            PlayEntry800CE690(self, index);
+        } else if (mode == 1) {
+            {
+                s32 used = *(s32 *)(stat + 0x54);
+                j = used;
+                if (used < 4) {
                     *(s32 *)(stat + 0x40 + j * 4) = index;
                     (*(s32 *)(stat + 0x54))++;
                 } else {
                     ConsolePrintf(lbl_802704F8 + 0x4AE);
                 }
-                if (index < 0) goto next_command;
-                if ((u32)index >= *(u32 *)(self + 0x1C0)) goto next_command;
-                s32 offset = index * 0xC;
-                String *entry;
-                char *name;
-                u32 length;
-                entry = (String *)(*(u8 **)(self + 0x1C4) + offset);
-                length = strlen(lbl_802704F8 + 0x16F);
-                if (fn_800C9400(entry, 0, entry->size,
-                        lbl_802704F8 + 0x16F, length) != 0) {
-                    name = fn_800C93EC(*(u8 **)(self + 0x1C4) + offset);
-                    if ((u32)fn_8000D354(name) == 0U) {
-                        ConsoleSetVisible(0);
-                        goto next_command;
-                    }
-                    fn_800558D8(name);
-                    fn_80232138(lbl_802704F8 + 0x172, name);
-                }
-                goto next_command;
             }
-
-            if (mode == 2) {
+            PlayEntry800CE690(self, index);
+        } else if (mode == 2) {
+            {
                 s32 used = *(s32 *)(stat + 0x50);
                 j = used;
                 if (used < 4) {
@@ -1072,52 +1069,19 @@ extern "C" void fn_800CE690(void *arg0, s32 *arg1)
                 } else {
                     ConsolePrintf(lbl_802704F8 + 0x4AE);
                 }
-                s32 used54 = *(s32 *)(stat + 0x54);
-                j = used54;
-                if (used54 < 4) {
+            }
+            {
+                s32 used = *(s32 *)(stat + 0x54);
+                j = used;
+                if (used < 4) {
                     *(s32 *)(stat + 0x40 + j * 4) = secondIndex;
                     (*(s32 *)(stat + 0x54))++;
                 } else {
                     ConsolePrintf(lbl_802704F8 + 0x4AE);
                 }
-                if (index >= 0 && (u32)index < *(u32 *)(self + 0x1C0)) {
-                    s32 offset = index * 0xC;
-                String *entry;
-                char *name;
-                u32 length;
-                    entry = (String *)(*(u8 **)(self + 0x1C4) + offset);
-                    length = strlen(lbl_802704F8 + 0x16F);
-                    if (fn_800C9400(entry, 0, entry->size,
-                            lbl_802704F8 + 0x16F, length) != 0) {
-                        name = fn_800C93EC(*(u8 **)(self + 0x1C4) + offset);
-                        if ((u32)fn_8000D354(name) == 0U) {
-                            ConsoleSetVisible(0);
-                        } else {
-                            fn_800558D8(name);
-                            fn_80232138(lbl_802704F8 + 0x172, name);
-                        }
-                    }
-                }
-                if (secondIndex >= 0 &&
-                    (u32)secondIndex < *(u32 *)(self + 0x1C0)) {
-                    s32 offset = secondIndex * 0xC;
-                    String *entry;
-                    char *name;
-                    u32 length;
-                    entry = (String *)(*(u8 **)(self + 0x1C4) + offset);
-                    length = strlen(lbl_802704F8 + 0x16F);
-                    if (fn_800C9400(entry, 0, entry->size,
-                            lbl_802704F8 + 0x16F, length) != 0) {
-                        name = fn_800C93EC(*(u8 **)(self + 0x1C4) + offset);
-                        if ((u32)fn_8000D354(name) == 0U) {
-                            ConsoleSetVisible(0);
-                        } else {
-                            fn_800558D8(name);
-                            fn_80232138(lbl_802704F8 + 0x172, name);
-                        }
-                    }
-                }
             }
+            PlayEntry800CE690(self, index);
+            PlayEntry800CE690(self, secondIndex);
         }
 
     next_command:

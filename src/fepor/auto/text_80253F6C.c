@@ -1022,10 +1022,10 @@ void fn_80253F6C(void *arg0)
             u32 voiceOffset;
 
             {
-                u32 base = ((v[0x131] + (u8)(insn >> 8)) << 8) | (insn & 0xFFFF0000);
+                insn = ((v[0x131] + (u8)(insn >> 8)) << 8) | (insn & 0xFFFF0000);
                 for (i = 0; i < sd[0x210]; ++i) {
                     voices = (u8 *)lbl_803689A8;
-                    id = base | i;
+                    id = insn | i;
                     if (id == *(u32 *)(voices + i * 0x458 + 0xF4) && id != 0xFFFFFFFF) {
                         p = voices + (u8)id * 0x458;
                         if (id == *(u32 *)(p + 0xF4)) {
@@ -1054,7 +1054,8 @@ void fn_80253F6C(void *arg0)
             center = (u8)(insn >> 16);
             scale = (u8)(insn >> 8);
             pan = (insn >> 8) & 0xFF0000;
-            value = pan + ((((note - center) << 16) * (s8)scale) >> 7);
+            value = (note - center) << 16;
+            value = pan + ((value * (s8)scale) >> 7);
             *(s32 *)(v + 0x174) = *(s32 *)(v + 0x184) = value < 0 ? 0 : value > 0x7F0000 ? 0x7F0000 : value;
             break;
         }
