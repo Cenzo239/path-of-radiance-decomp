@@ -11647,7 +11647,20 @@ if(arg1>0) fn_800C428C(self);
 return self;
 }
 
-void *fn_800DDE28(void *arg0, void *unused, void *arg2) {
+#pragma push
+#pragma optimization_level 4
+#pragma global_optimizer off
+#pragma opt_register_coloring off
+#pragma push
+#pragma always_inline on
+static inline s32 StrCmp_800DDE28(String *a, char *s) {
+    s32 fn_800C9400(String*, u32, u32, char*, u32);
+    u32 strlen(const char *);
+    u32 n = strlen(s);
+    return fn_800C9400(a, 0, a->size, s, n);
+}
+static inline void * Body_fn_800DDE28(void *arg0, void *unused, void *arg2)
+{
     void ConsolePrintf(char *, char *, ...);
     u16 fn_8005C144(char *name);
     s32 fn_8005C84C(char *name);
@@ -11660,7 +11673,7 @@ void *fn_800DDE28(void *arg0, void *unused, void *arg2) {
     char *fn_800C8DCC(char *, void *, String *);
     u8 fn_800C8EFC(void *);
     char *fn_800C93EC(String *);
-    s32 fn_800C9400(String *, s32, u32, char *, s32);
+    s32 fn_800C9400(String*, u32, u32, char*, u32);
     void fn_800C96F8(String *, char *, u32);
     void fn_800C9758(String *, String *, s32, s32);
     void fn_800C99A0(String *, String *, s32, s32);
@@ -11670,71 +11683,74 @@ void *fn_800DDE28(void *arg0, void *unused, void *arg2) {
     void fn_800CB8A4(String *, String *, String *);
     void fn_800CB90C(String *, String *, char *);
     void *fn_800D59CC(void *, String *);
-    void fn_800D5D04(String *, String *, s32, char *);
+    void fn_800D5D04(String *, String *, s32, u32);
     void fn_800D6878(void *, void *, void *);
     void *fn_800DE73C(void *, String *);
     void fn_800DEF4C(void *, void *, void *);
-    void fn_800DF7A0(void *);
+    void fn_800DF7A0(void *, void *, void *);
     void fn_800E788C(String *, void *);
     u32 strlen(const char *);
     extern char lbl_80271860[];
     extern char lbl_8028DFA8[];
 
-    char buf1DC[0x20];
-    char buf1BC[0x20];
-    char buf19C[0x20];
-    char buf17C[0x20];
-    char buf15C[0x20];
-    String str150;
-    String str144;
-    String str138;
-    String str12C;
-    String str120;
-    String str114;
-    String str108;
-    String strFC;
-    String strF0;
-    String strE4;
-    String strD8;
-    String strCC;
-    String strC0;
-    String strB4;
-    String strA8;
-    String str9C;
-    String str90;
-    String str84;
-    String str78;
-    String str6C;
-    String str60;
-    String str54;
-    String str48;
-    String str3C;
-    String str30;
-    String str24;
-    void *scratch20;
-    void *scratch1C;
-    void *scratch18;
-    void *scratch14;
-    void *scratch10;
-    void *scratchC;
-    void *scratch8;
-    void *entry;
-    char *name;
-    char *pBuf;
-    char *strBase;
-    s32 flag_word;
+    char *resourceName;
+    void *owner;
     u8 ok;
+    char *name;
+    void *entry;
     u8 match;
-    void *self;
+    s32 flag_word;
+    char *pBuf;
+    char *childBuf;
+    char *strBase;
+    char *compareBase;
     void *iter;
+    void *self;
+    void *scratch8;
+    void *scratchC;
+    void *scratch10;
+    void *scratch14;
+    void *scratch18;
+    void *scratch1C;
+    void *scratch20;
+    String str24;
+    String str30;
+    String str3C;
+    String str48;
+    String str54;
+    String str60;
+    String str6C;
+    String str78;
+    String str84;
+    String str90;
+    String str9C;
+    String strA8;
+    String strB4;
+    String strC0;
+    String strCC;
+    String strD8;
+    String strE4;
+    String strF0;
+    String strFC;
+    String str108;
+    String str114;
+    String str120;
+    String str12C;
+    String str138;
+    String str144;
+    String str150;
+    char buf15C[0x20];
+    char buf17C[0x20];
+    char buf19C[0x20];
+    char buf1BC[0x20];
+    char buf1DC[0x20];
 
     self = arg0;
     iter = arg2;
-    fn_800DF7A0(self);
+    fn_800DF7A0(self, unused, arg2);
     {
-        void *p58 = (u8 *)self + 0x58;
         *(void **)((u8 *)self + 0x40) = lbl_8028DFA8;
-        fn_800DEF4C(p58, &scratch10, &scratch14);
+        fn_800DEF4C((u8 *)self + 0x58, &scratch10, &scratch14);
     }
     fn_800D6878((u8 *)self + 0x68, &scratch8, &scratchC);
 
@@ -11744,8 +11760,8 @@ void *fn_800DDE28(void *arg0, void *unused, void *arg2) {
     str120.cap = 0;
     str114.cap = 0;
     str150.size = 0;
-    str150.data = 0;
     str150.cap = 0;
+    str150.data = 0;
     str144.size = 0;
     str144.data = 0;
     str144.cap = 0;
@@ -11767,10 +11783,11 @@ void *fn_800DDE28(void *arg0, void *unused, void *arg2) {
 
     fn_800C9ABC(&strFC, lbl_80271860 + 5, &scratch20);
     fn_800C8DCC(buf1DC, iter, &strFC);
-    fn_800C96F8(&str138, buf1DC, strlen(buf1DC));
+    pBuf = buf1DC;
+    fn_800C96F8(&str138, pBuf, strlen(pBuf));
     fn_800C9A60(&strFC, -1);
 
-    if (fn_800C9400(&str138, 0, str138.size, lbl_80271860, strlen(lbl_80271860)) != 0) {
+    if (StrCmp_800DDE28(&str138, lbl_80271860) != 0) {
         fn_800CB90C(&strF0, &str138, lbl_80271860 + 0xC);
         fn_800C99A0(&str144, &strF0, 0, -1);
         fn_800C9A60(&strF0, -1);
@@ -11778,7 +11795,8 @@ void *fn_800DDE28(void *arg0, void *unused, void *arg2) {
 
     fn_800C9ABC(&strE4, lbl_80271860 + 0xE, &scratch1C);
     fn_800C8DCC(buf1BC, iter, &strE4);
-    fn_800C96F8(&str12C, buf1BC, strlen(buf1BC));
+    pBuf = buf1BC;
+    fn_800C96F8(&str12C, pBuf, strlen(pBuf));
     fn_800C9A60(&strE4, -1);
 
     fn_800C9ABC(&strD8, lbl_80271860 + 0x14, &scratch18);
@@ -11827,7 +11845,8 @@ void *fn_800DDE28(void *arg0, void *unused, void *arg2) {
     str108.data = 0;
     str108.cap = 0;
     strBase = lbl_80271860;
-    pBuf = buf17C;
+    childBuf = buf17C;
+    compareBase = strBase;
 
     goto loop_check;
 loop_body:
@@ -11835,12 +11854,13 @@ loop_body:
     fn_800C9758(&str108, &str6C, 0, -1);
     fn_800C9A60(&str6C, -1);
     fn_800C8D58(buf17C, iter);
-    fn_800CB90C(&str60, &str144, buf17C);
+    fn_800CB90C(&str60, &str144, childBuf);
     fn_800CB90C(&str54, &str60, strBase + 1);
     fn_800C9758(&str120, &str54, 0, -1);
     fn_800C9A60(&str54, -1);
     fn_800C9A60(&str60, -1);
 
+    owner = *(void **)self;
     str24.cap = 0;
     str30.cap = 0;
     str24.size = 0;
@@ -11850,16 +11870,16 @@ loop_body:
     str30.data = 0;
     str30.cap = 0;
 
-    fn_800E788C(&str3C, *(void **)self);
+    fn_800E788C(&str3C, owner);
     fn_800C9758(&str24, &str3C, 0, -1);
     fn_800C9A60(&str3C, -1);
 
-    if (fn_800C9400(&str24, 0, str24.size, strBase, strlen(strBase)) == 0) {
+    if (fn_800C9400(&str24, 0, str24.size, compareBase, strlen(strBase)) == 0) {
         fn_800C9A60(&str30, -1);
         fn_800C9A60(&str24, -1);
         ok = 1;
     } else {
-        fn_800D5D04(&str48, &str108, 0, str24.data);
+        fn_800D5D04(&str48, &str108, 0, str24.size);
         fn_800C9758(&str30, &str48, 0, -1);
         fn_800C9A60(&str48, -1);
         match = 0;
@@ -11879,15 +11899,16 @@ loop_body:
 
     if (ok != 0) {
         if ((u16)fn_8005C144(fn_800C93EC(&str120)) != 0x8000) {
-            name = fn_800C93EC(&str120);
+            resourceName = fn_800C93EC(&str120);
             entry = fn_800DE73C((u8 *)self + 0x58, &str108);
-            *(s32 *)((u8 *)entry + 0xC) = fn_800639B4(name);
+            *(s32 *)((u8 *)entry + 0xC) = fn_800639B4(resourceName);
         } else {
             ConsolePrintf(lbl_80271860 + 0x2F, fn_800C93EC(&str120));
         }
         fn_800C8D58(buf15C, iter);
+        pBuf = buf15C;
         name = (char *)((u8 *)fn_800D59CC((u8 *)self + 0x68, &str108) + 0xC);
-        fn_800C96F8((String *)name, buf15C, strlen(buf15C));
+        fn_800C96F8((String *)name, pBuf, strlen(pBuf));
     }
 
 loop_check:
@@ -11904,6 +11925,13 @@ loop_check:
     fn_800CA6C8(&str150, 0);
     return self;
 }
+void *fn_800DDE28(void *arg0, void *unused, void *arg2) { return Body_fn_800DDE28(arg0, unused, arg2); }
+#pragma always_inline reset
+#pragma pop
+#pragma opt_register_coloring reset
+#pragma global_optimizer reset
+#pragma optimization_level reset
+#pragma pop
 
 void *fn_800DE4F0(void *arg0, void *arg1, String *arg2, String *arg3)
 {

@@ -872,7 +872,10 @@ void fn_80079634(u8 *obj) {
 }
 
 #pragma global_optimizer off
-void fn_8007982C(s32 arg0) {
+#pragma push
+#pragma always_inline on
+static inline void Body_fn_8007982C(s32 arg0)
+{
     void *fn_8007BD30(s8, s32, s32, s32, s32, s32, s32);
     void *fn_8000CAF0(void *, s32);
     extern void *lbl_80312040[];
@@ -907,6 +910,9 @@ found:
     *(s32 *)((u8 *)proc + 0x64) = 8;
     fn_80024398(lbl_803674B0, arg0, 0);
 }
+void fn_8007982C(s32 arg0) { Body_fn_8007982C(arg0); }
+#pragma always_inline reset
+#pragma pop
 #pragma global_optimizer reset
 s32 fn_80079974(void *unused,void *parent);
 
