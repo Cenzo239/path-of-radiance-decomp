@@ -161,15 +161,13 @@ s32 fn_800970C8(s32 arg0)
     s32 result;
     s16 *s;
     s16 saved;
-    s16 next;
 
     base = lbl_80330EAC;
     result = -1;
     s = (s16 *)(base + 0x8A0);
-    next = (s16)arg0 + 1;
     saved = *s;
     *(s16 *)(base + 0x8A0) = arg0;
-    *(s16 *)(base + 0x8A0) = next;
+    *(s16 *)(base + 0x8A0) += 1;
     /* Scan the script from arg0 + 1 for the next command: 0x20-0x22/0x24 end the scan,
        0 and 0x50-0x52 are returned; anything else is skipped. The position is restored in
        every case (the draft skipped on 0, returned on anything unknown and only restored
