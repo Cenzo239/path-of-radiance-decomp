@@ -6643,7 +6643,6 @@ void fn_802614CC(void) {
     u8 ad4;
     u32 zero;
     s32 j;
-    u32 off;
     u8 i;
 
     if (lbl_80368978 != 0) {
@@ -6664,12 +6663,11 @@ void fn_802614CC(void) {
         lbl_80368AD3 = (u8)(next % 3);
 
         while (i < lbl_80368AD2) {
-            off = i * 0xF8 + 0x24;
-            *(u32 *)((u8 *)lbl_80368AA0 + off) = zero;
-            *(u32 *)((u8 *)lbl_80368AA0 + off + 4) = zero;
-            *(u32 *)((u8 *)lbl_80368AA0 + off + 8) = zero;
-            *(u32 *)((u8 *)lbl_80368AA0 + off + 0xC) = zero;
-            *(u32 *)((u8 *)lbl_80368AA0 + off + 0x10) = zero;
+            ((u32 *)((u8 *)lbl_80368AA0 + i * 0xF8 + 0x24))[0] = zero;
+            ((u32 *)((u8 *)lbl_80368AA0 + i * 0xF8 + 0x24))[1] = zero;
+            ((u32 *)((u8 *)lbl_80368AA0 + i * 0xF8 + 0x24))[2] = zero;
+            ((u32 *)((u8 *)lbl_80368AA0 + i * 0xF8 + 0x24))[3] = zero;
+            ((u32 *)((u8 *)lbl_80368AA0 + i * 0xF8 + 0x24))[4] = zero;
             i += 1;
         }
 

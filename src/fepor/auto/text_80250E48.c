@@ -671,6 +671,7 @@ s32 fn_80250E48(u8 *voice, u32 *arg1)
     u8 *slot;
     u32 index;
     u32 count;
+    u32 val;
 
     src = arg1;
 
@@ -680,13 +681,15 @@ s32 fn_80250E48(u8 *voice, u32 *arg1)
         index = (voice[0x8D] + 1) & 3;
         voice[0x8D] = index;
 
+        val = *(u32 *)(voice + 0x34);
         index = voice[0x8D];
         slot = voice + (index << 3);
-        *(u32 *)(slot + 0x6C) = *(u32 *)(voice + 0x34);
+        *(u32 *)(slot + 0x6C) = val;
 
+        val = *(u32 *)(voice + 0x38);
         index = voice[0x8D];
         slot = voice + (index << 3);
-        *(u32 *)(slot + 0x70) = *(u32 *)(voice + 0x38);
+        *(u32 *)(slot + 0x70) = val;
 
         count = voice[0x8C] + 1;
         voice[0x8C] = count;
