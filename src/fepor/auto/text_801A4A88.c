@@ -151,20 +151,18 @@ void fn_801A49AC(void *arg0, u8 arg1);
 
 
 void fn_801A4A24(s32 arg0, u8 arg1);
-void fn_801A4A88(u8 *obj, s32 a1) {
+void fn_801A4A88(u8 *obj, s8 a1) {
     s32 fn_8003B2D0(void *);
     s32 fn_800AA76C(s32, s32, s32);
     void fn_800381EC(void *, s32);
     void fn_80034068(void *, s32, s32);
     u8 orig;
-    s32 delta;
 
     orig = obj[0x1A8];
-    delta = fn_800AA76C((s8)orig, (s8)fn_8003B2D0(obj), (s8)a1);
-    delta = (s8)delta;
-    fn_800381EC(obj, delta + (s8)obj[0x1A8]);
+    a1 = fn_800AA76C((s8)orig, (s8)fn_8003B2D0(obj), a1);
+    fn_800381EC(obj, a1 + (s8)obj[0x1A8]);
     fn_80034068(obj + 0x8A0, 0x20, 0);
-    fn_80034068(obj + 0x8A0, 0x9, delta);
+    fn_80034068(obj + 0x8A0, 0x9, a1);
     fn_80034068(obj + 0x8A0, 0x50, 0);
     if ((s8)obj[0x1A8] <= 0) {
         fn_80034068(obj + 0x8A0, 0xB, 0);

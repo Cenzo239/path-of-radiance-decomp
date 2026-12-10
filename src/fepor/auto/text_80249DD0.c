@@ -3088,7 +3088,8 @@ s32 fn_8024FF5C(u16 arg0) {
     }
 
     if (i != (s32)lbl_80368A08) {
-        struct Entry *entry = ((struct Entry *)lbl_803548B8) + i;
+        struct Entry *entry = (struct Entry *)lbl_803548B8;
+        entry += i;
         entry->refCount--;
         if (entry->refCount == 0) {
             struct Entry *moving;

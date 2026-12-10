@@ -433,14 +433,14 @@ u8 fn_8003CFF0(void *arg0, void *arg1) {
     s32 fn_8003AF28(void *);
     u8 fn_80038128(void *, void *);
     s32 t;
-    s32 u;
     s32 scaled;
+    s8 u;
     s32 v;
 
     t = (s8)fn_8003AFA0(arg0);
-    scaled = (t - (s8)fn_8003A778(arg1)) * 5;
-    u = (s8)fn_8003AF28(arg0);
-    v = (scaled + u + 0x1E) - ((u8)fn_80038128(arg0, arg1) << 1);
+    scaled = 5 * (t - (s8)fn_8003A778(arg1));
+    u = fn_8003AF28(arg0);
+    v = (0x1E + scaled + u) - ((u8)fn_80038128(arg0, arg1) << 1);
     if (v > 0x64) {
         v = 0x64;
     }

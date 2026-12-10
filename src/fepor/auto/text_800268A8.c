@@ -427,12 +427,12 @@ void fn_80026850(s32 arg0);
 s32 fn_800268A8(s32 arg0) {
     void fn_8003DDF8(void *, s8 *, s8 *);
     void fn_8003EA24(void *, u8, u8);
-    void fn_80183C6C(void *, s8, s8, s8, s8, s32);
+    void fn_80183C6C(void *, s32, s32, s32, s32, s32);
     void *fn_801A4624(void *);
     void *fn_801A46BC(void *);
     extern M2C_UNK lbl_80330EAC[];
-    u8 sp9;
-    u8 sp8;
+    s8 sp9;
+    s8 sp8;
     u8 temp_r7;
     void *temp_r30;
     void *temp_r3;
@@ -454,9 +454,9 @@ s32 fn_800268A8(s32 arg0) {
     idx2 = (s8) M2C_FIELD(temp_r3_2, u8 *, 0x19F);
     lbl_802CA518.unitMap[idx1 + (idx2 << 6)] = temp_r7;
     temp_r30 = M2C_FIELD(temp_r3, void **, 0x280);
-    fn_8003DDF8(temp_r30, (s8 *)&sp9, (s8 *)&sp8);
+    fn_8003DDF8(temp_r30, &sp9, &sp8);
     temp_r3_3 = M2C_FIELD(temp_r30, void **, 0x194);
-    fn_80183C6C(temp_r3_3, (s8) M2C_FIELD(temp_r3_3, u8 *, 0x19E), (s8) M2C_FIELD(temp_r3_3, u8 *, 0x19F), (s8) sp9, (s8) sp8, arg0);
+    fn_80183C6C(temp_r3_3, M2C_FIELD(temp_r3_3, s8 *, 0x19E), M2C_FIELD(temp_r3_3, s8 *, 0x19F), sp9, sp8, arg0);
     fn_8003EA24(temp_r30, sp9, sp8);
     return 1;
 }
