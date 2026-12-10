@@ -48,6 +48,8 @@ void fn_801AEB30(void *proc);
 void fn_801AEC14(void *proc);
 
 
+#pragma push
+#pragma optimization_level 1
 void fn_801AECF8(void *arg0) {
     M2C_UNK fn_8000C188(void *);
     M2C_UNK fn_8013FF00(void *, s32);
@@ -57,8 +59,8 @@ void fn_801AECF8(void *arg0) {
     extern u32 lbl_80367110;
     extern void *lbl_80367240;
     u8 var;
-    s32 a;
     void *ptr;
+    s32 a;
     s32 b;
     unsigned int mask;
     int flags;
@@ -79,6 +81,8 @@ void fn_801AECF8(void *arg0) {
         fn_8000C188(arg0);
     }
 }
+#pragma optimization_level reset
+#pragma pop
 
 void fn_801AEDA0(void *arg0);
 #pragma use_lmw_stmw on

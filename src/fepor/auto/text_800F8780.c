@@ -2760,6 +2760,8 @@ void fn_800F85C8(void *arg0);
 
 
 void fn_800F86D4(void *arg0);
+#pragma push
+#pragma optimization_level 2
 void fn_800F8780(void *arg0) {
     extern void *lbl_803678F8;
     extern s32 lbl_803678F4;
@@ -2772,7 +2774,6 @@ void fn_800F8780(void *arg0) {
     u8 *state;
     u8 *obj;
     void (*cb)(void *);
-    s32 index;
     s32 ret;
     s32 bool_arg;
     f32 float_arg;
@@ -2785,14 +2786,15 @@ void fn_800F8780(void *arg0) {
     float_arg = (f32)*(s32 *)(state + 8) / lbl_8036A0A0;
     bool_arg = *(s32 *)(state + 0xC) != 0;
     ret = fn_800FFC58(cb, obj, bool_arg, float_arg);
-    index = *(s32 *)(state + 4);
-    *(s32 *)&lbl_8032B3C0[(index << 2) + 8] = ret;
+    ((s32 *)(lbl_8032B3C0 + 8))[*(s32 *)(state + 4)] = ret;
     if (lbl_803678F4 == 0) {
         obj[0x250]++;
     } else {
         obj[0x251]++;
     }
 }
+#pragma optimization_level reset
+#pragma pop
 u8 fn_801021F0(void *name, s16 *outX, s16 *outY);
 #pragma cplusplus on
 extern "C" void fn_800F8868(u8 *self);

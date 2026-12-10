@@ -745,6 +745,8 @@ virtual s32 page()=0;
 
 #pragma push
 #pragma global_optimizer off
+#pragma optimization_level 3
+#pragma opt_loop_invariants off
 extern "C" void fn_801436AC(void *arg0, void *arg1) {
     void fn_80144E34(ListIter *, List *, ListIter *);
     struct Pair {
@@ -760,9 +762,8 @@ extern "C" void fn_801436AC(void *arg0, void *arg1) {
     u8 *fp = &unk.unk0;
     void *self = arg0;
     u8 *cursor = (u8 *)self;
-    u8 flag = *fp;
     for (s32 i = 0; i < 11; cursor += 12, i++) {
-        pairs[0].f = flag;
+        pairs[0].f = *fp;
         List *list = (List *)(cursor + 0x90);
         node = *(ListNode **)(cursor + 0x98);
         sentinel = (ListNode *)((u8 *)list + 4);
@@ -787,5 +788,7 @@ extern "C" void fn_801436AC(void *arg0, void *arg1) {
         }
     }
 }
+#pragma opt_loop_invariants reset
+#pragma optimization_level reset
 #pragma pop
 #pragma cplusplus on
