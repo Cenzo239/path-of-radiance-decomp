@@ -9010,6 +9010,7 @@ void fn_80194174(void) {
 
 #pragma cplusplus on
 #pragma scheduling off
+struct BF_80194178 { u8 b0 : 1; u8 rest : 7; };
 extern "C" void fn_80194178(void *arg0) {
     void fn_8000C070(void *, s32);
     void fn_8000CAA0(void *, void *, void *);
@@ -9054,8 +9055,6 @@ extern "C" void fn_80194178(void *arg0) {
     void *temp_r6;
     u32 result;
     u64 flags;
-    u8 t;
-    s32 zero;
 
     switch ((s32)lbl_802EF4C8[8]) {
     case 0x81:
@@ -9066,13 +9065,11 @@ extern "C" void fn_80194178(void *arg0) {
         temp_r5 = (s32)((fn_8001D2A4(temp_r31) >> 1) & 0x7FFFu);
         fn_8014D268(lbl_80330708, *(s32 *)(lbl_80330708 + 0x18) + temp_r5, temp_r5);
         ((Obj *)temp_r29)->v12(temp_r31);
-        if (__rlwinm(*(u8 *)((u8 *)temp_r31 + 5), 25, 31, 31)) {
+        if (((BF_80194178 *)((u8 *)temp_r31 + 5))->b0) {
             flags = *(u64 *)fn_8001CB64(temp_r31);
             if ((flags & 0x100000000ULL) != 0
                 && (*(s32 *)((u8 *)temp_r30 + 0x1A0) & 0x800000) != 0) {
-                t = *(u8 *)((u8 *)temp_r31 + 5);
-                zero = 0;
-                *(u8 *)((u8 *)temp_r31 + 5) = (u8)__rlwimi(t, zero, 7, 24, 24);
+                ((BF_80194178 *)((u8 *)temp_r31 + 5))->b0 = 0;
                 *(void **)(lbl_802EF4C8 + 4) = temp_r30;
                 fn_8000CAA0(lbl_802966B0, arg0, lbl_802EF4C8);
             }

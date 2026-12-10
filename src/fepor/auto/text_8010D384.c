@@ -1177,6 +1177,8 @@ u32 fn_8010E3F0(void *arg0, s32 arg1) {
     }
     return (u32)((-1 - bestScore) | (bestScore + 1)) >> 31;
 }
+#pragma push
+#pragma optimization_level 3
 s32 fn_8010E804(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 fn_80015610(s32, s32);
     void fn_8001F9C4(u8 *, s8, s8, s8, s32);
@@ -1185,76 +1187,65 @@ s32 fn_8010E804(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 fn_800FE84C(s8, s8);
     extern u8 lbl_802CA518[151280];
     extern u16 lbl_802B14E4[];
-    int var_r26;
-    int var_r28;
-    register u8 temp_r3;
-    int temp_r0;
-    s32 var_r27;
-    unsigned int temp_r30;
-    register s32 var_r25;
-    u8 *var_r21;
-    s32 var_r24;
-    s32 var_r23;
-    int var_r7;
-    u8 *temp_r21;
+    s32 count = 0;
+    s16 r, cx, cy;
+    s32 x0;
+    s32 y0;
+    s32 x1;
+    s32 y1;
+    s32 iy;
+    s32 ix;
+    u8 *cell;
+    u8 id;
+    u8 *unit;
 
-    var_r28 = 0;
     fn_80022FD8(lbl_802CA518, 6);
     fn_80022DAC(lbl_802CA518, 0xB, -1);
     fn_8001F9C4(lbl_802CA518, arg1, arg2, arg4, 1);
     fn_8001F9C4(lbl_802CA518, arg1, arg2, arg3 - 1, -1);
     fn_80022FD8(lbl_802CA518, 5);
 
-    var_r27 = (s16)arg1 - (s16)arg4;
-    if (var_r27 < (s8)lbl_802CA518[8]) {
-        var_r27 = (s8)lbl_802CA518[8];
+    r = arg4;
+    cx = arg1;
+    x0 = cx - r;
+    if (x0 < (s8)lbl_802CA518[8]) {
+        x0 = (s8)lbl_802CA518[8];
     }
-    var_r7 = (s16)arg2 - (s16)arg4;
-    if (var_r7 < (s8)lbl_802CA518[9]) {
-        var_r7 = (s8)lbl_802CA518[9];
+    cy = arg2;
+    y0 = cy - r;
+    if (y0 < (s8)lbl_802CA518[9]) {
+        y0 = (s8)lbl_802CA518[9];
     }
-    var_r26 = (s16)arg1 + (s16)arg4;
-    temp_r0 = (s8)lbl_802CA518[0xA] - 1;
-    if (var_r26 > temp_r0) {
-        var_r26 = temp_r0;
+    x1 = cx + r;
+    if (x1 > (s8)lbl_802CA518[0xA] - 1) {
+        x1 = (s8)lbl_802CA518[0xA] - 1;
     }
-    var_r25 = (s16)arg2 + (s16)arg4;
-    temp_r0 = (s8)lbl_802CA518[0xB] - 1;
-    if (var_r25 > temp_r0) {
-        var_r25 = temp_r0;
+    y1 = cy + r;
+    if (y1 > (s8)lbl_802CA518[0xB] - 1) {
+        y1 = (s8)lbl_802CA518[0xB] - 1;
     }
 
-    var_r24 = var_r7;
-    for (; var_r24 <= (int)var_r25; ++var_r24) {
-    var_r23 = var_r27;
-    temp_r30 = (s8)var_r24 << 6;
-    goto loop_inner_cmp;
-loop_inner:
-    if (*(s16 *)(lbl_802CA518 + (((s8)var_r23 + temp_r30) * 2) + 0x818E) >= 0) {
-        temp_r21 = lbl_802CA518 + temp_r30 + (s8)var_r23;
-        if (((s8)temp_r21[0xE18E] == 0) && (fn_800FE84C((s8)var_r23, (s8)var_r24) == 0)) {
-            temp_r3 = temp_r21[0xD];
-            if (temp_r3) {
-                if (temp_r3) {
-                    var_r21 = (u8 *)lbl_802B14E4 + (temp_r3 - 1) * 0x280;
-                } else {
-                    var_r21 = NULL;
-                }
-                if ((fn_80015610(*(s32 *)((u8 *)arg0 + 0x190), *(s32 *)(var_r21 + 0x190)) != 1)
-                    && (*(s32 *)(var_r21 + 0x254) & 1)) {
-                    ++var_r28;
+    for (iy = y0; iy <= y1; iy++) {
+        for (ix = x0; ix <= x1; ix++) {
+            if (*(s16 *)(lbl_802CA518 + (((s8)ix + ((s8)iy << 6)) * 2) + 0x818E) >= 0) {
+                cell = lbl_802CA518 + ((s8)iy << 6) + (s8)ix;
+                if ((s8)cell[0xE18E] == 0 && fn_800FE84C(ix, iy) == 0) {
+                    id = cell[0xD];
+                    if (id) {
+                        unit = id ? (u8 *)lbl_802B14E4 + (id - 1) * 0x280 : NULL;
+                        if (fn_80015610(*(s32 *)((u8 *)arg0 + 0x190), *(s32 *)(unit + 0x190)) != 1
+                            && (*(s32 *)(unit + 0x254) & 1)) {
+                            count++;
+                        }
+                    }
                 }
             }
         }
     }
-    var_r23 += 1;
-loop_inner_cmp:
-    if (var_r23 <= var_r26) {
-        goto loop_inner;
-    }
-    }
-    return var_r28;
+    return count;
 }
+#pragma optimization_level reset
+#pragma pop
 
 #pragma use_lmw_stmw on
 #pragma opt_strength_reduction off
