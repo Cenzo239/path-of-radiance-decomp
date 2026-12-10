@@ -867,13 +867,19 @@ void fn_801C65E0(void *arg0);
 #pragma global_optimizer off
 void fn_801C68D0(u32 arg0);
 #pragma global_optimizer on
+static inline f32 Ease_C6978(s16 max, s16 counter) {
+    extern f32 lbl_8036B424;
+    extern f32 lbl_8036B434;
+    f32 fn_8005A028(s32, f32, f32, f32, f32);
+    return fn_8005A028(2, lbl_8036B424, lbl_8036B434, (f32)max, (f32)counter);
+}
 void fn_801C6978(u32 arg0) {
     extern u8 lbl_802981D0[];
     extern u32 lbl_8027D540[];
     extern f32 lbl_8036B424;
     extern f32 lbl_8036B434;
     void *fn_8000C0C0(void *);
-    f64 fn_8005A028(s32, f32, f32, f32, f32);
+    f32 fn_8005A028(s32, f32, f32, f32, f32);
     f32 fn_80059F64(f32, f32, f32, f32);
     void fn_8005FA14(void *, s32);
     void PSMTXTrans(void *, f32, f32, f32);
@@ -924,7 +930,7 @@ void fn_801C6978(u32 arg0) {
                 *(u32 *)&sp8 = lbl_8027D540[0];
                 *(u32 *)&spC = lbl_8027D540[1];
                 *(u32 *)&sp10 = lbl_8027D540[2];
-                t = fn_8005A028(2, lbl_8036B424, lbl_8036B434, (f32)max, (f32)counter);
+                t = Ease_C6978(max, counter);
                 sp8 = -fn_80059F64(*(f32 *)(entry + 8), lbl_8036B424, lbl_8036B434, t);
                 sp10 = -fn_80059F64(*(f32 *)(entry + 0x10), lbl_8036B424, lbl_8036B434, t);
                 obj = *(void **)entry;
