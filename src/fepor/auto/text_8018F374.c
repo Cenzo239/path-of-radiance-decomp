@@ -22,7 +22,7 @@ typedef struct List {
 
 static inline s32 CountUnitItemReferences(u8 *unit,u8 *target) {
 void **fn_80037BBC(void *,s32);
-s32 i; u8 *entry; void *item; s32 count=0;
+s32 count=0; s32 i; u8 *entry; void *item;
 if((*(u64 *)(target+0x38)&5ULL)!=0) {
 for(i=count;i<4;i++) { entry=(u8 *)fn_80037BBC(unit,i);item=*(void **)entry; if(!item) break;
 if(!(entry[5]&63) && target==item) count++;
