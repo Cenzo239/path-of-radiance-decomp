@@ -2408,3 +2408,32 @@ Lessons:
   there are emitted as calls unless `#pragma dont_inline off` is added in the region.
 - Wrapper-sweep changes that lower the word diff can still lower objdiff's fuzzy %;
   four such draft edits were dropped so obj_baseline stays clean.
+
+## Round 24 (near-match equivalents)
+
+Exact 8,322 → 8,372 (+50), equivalent 449 → 399, draft 478.
+
+What worked, roughly by frequency:
+- Prototype argument order: in a local prototype, moving float arguments in front
+  of int arguments (or the other way) changes which argument registers are set
+  first. Int and float use separate register classes, so the ABI is unchanged.
+  The same applies to a function's own parameter list (prologue copy order).
+- Per-function optimizer settings: `optimization_level 1/2/3`, `opt_lifetimes off`,
+  `opt_propagation off`, `opt_common_subs off`, `opt_loop_invariants off`. Scope them
+  as `#pragma push` / `#pragma X` / function / `#pragma X reset` / `#pragma pop`.
+  A bare push/pop leaves X on the pragma's reset stack, and a later unmatched
+  `reset` then breaks other functions (seen in text_80101F0C.c).
+- Rewriting asm-shaped drafts as plain C: one temp per value, hand-built structs,
+  unrolled loops, `p += 8` loop pointers, `x & ~x` zeros, volatile tricks.
+- File-scope inlines: an inline returning a small struct by value; a switch in
+  `static inline u8 Conv(u8)`; a build-up sequence in `Init_X(...)`; a byte-key
+  inline that only matched with a `const char *` parameter.
+- `extern const f32 lbl_X;` lets the scheduler hoist the load.
+- A one-word struct parameter passed by value (the ABI passes a pointer).
+- Smaller fixes: declaration order and non-`register` locals; nested ifs in place
+  of `&&`; `u32 *` locals instead of `void *` plus a cast; a 1-bit bitfield in place
+  of `__rlwinm`/`__rlwimi`; s8 locals passed straight to calls.
+- Automatic one- and two-pragma sweeps found the leads; agents finished them.
+- Close misses (1–2 words) for the next round: fn_8003670C, fn_8019E8B0,
+  fn_800F51A0, fn_8004E178, fn_800F9950, fn_800F9A54, fn_8026386C,
+  fn_80076A88 (3 words).
