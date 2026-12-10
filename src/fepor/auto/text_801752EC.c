@@ -1019,10 +1019,10 @@ static inline void AddUnitItems1(void *dst, void *unit) {
 }
 static inline void AddUnitItems2(void *dst, void *unit) {
     long i;
-    void *slot;
+    u32 *slot;
     for (i = 0; i < 4; i++) {
-        slot = (u8 *)unit + 0x1EC + i * 8;
-        if (*(u32 *)slot == 0) break;
+        slot = (u32 *)((u8 *)unit + 0x1EC + i * 8);
+        if (*slot == 0) break;
         if (CanTransfer(unit, slot)) fn_801439F0(dst, slot, unit);
     }
 }
