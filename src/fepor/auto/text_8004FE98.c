@@ -893,6 +893,10 @@ void fn_8004FE58(void *arg0);
 
 void fn_8004FE90(void *arg0, s8 arg1);
 #pragma use_lmw_stmw on
+static inline char * W0_fn_8004AFD4(void * w0, s8 w1) {
+    char * fn_8004AFD4(void *, s8);
+    return fn_8004AFD4(w0, w1);
+}
 void fn_8004FE98(s32 arg0, s8 arg1) {
     char *fn_8004AFD4(void *, s8);
     void fn_8005FA14(void *, s32);
@@ -910,7 +914,7 @@ void fn_8004FE98(s32 arg0, s8 arg1) {
         dest = (u8 *)arg0 + 0x1C;
         item = get_4F128_id((void *)arg0);
         res = (u32)get_4F128_resource((void *)arg0, item);
-        result = (u32)fn_8004AFD4((void *)res, arg1);
+        result = (u32)W0_fn_8004AFD4((void *)res, arg1);
         if (result != 0) {
             fn_8005FA14(dest, 1);
             fn_8005F5B4(dest, (void *)result);

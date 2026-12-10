@@ -129,6 +129,12 @@ void fn_801EB08C(void *arg0);
 void fn_801EB23C(void *arg0);
 
 
+static inline u32 G12_801EB294(const void *p) {
+    return *(u32 *)((u8 *)p + 0x1A0);
+}
+static inline void * GA3_801EB294(const void *p) {
+    return *(void * *)((u8 *)p + 0x184);
+}
 void fn_801EB294(void *arg0)
 {
     void fn_8000C070(void *, s32);
@@ -189,7 +195,7 @@ void fn_801EB294(void *arg0)
         iter = *(void **)(lbl_802CA264 + 0xC);
         while (iter != NULL) {
             flags = *(u32 *)((u8 *)iter + 0x1A0);
-            iter = *(void **)((u8 *)iter + 0x184);
+            iter = GA3_801EB294(iter);
             if (flags & 0x800) {
                 flag = 1;
                 break;
@@ -283,8 +289,8 @@ void fn_801EB294(void *arg0)
                 flag = 0;
                 iter = *(void **)(lbl_802CA264 + 0xC);
                 while (iter != NULL) {
-                    flags = *(u32 *)((u8 *)iter + 0x1A0);
-                    next = *(void **)((u8 *)iter + 0x184);
+                    flags = G12_801EB294(iter);
+                    next = GA3_801EB294(iter);
                     if (flags & 0x800) {
                         flag = 1;
                         *(u32 *)((u8 *)iter + 0x1A0) = flags & ~0x800;

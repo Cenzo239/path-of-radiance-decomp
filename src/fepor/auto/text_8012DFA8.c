@@ -161,6 +161,13 @@ static inline void SetRect(u8 *r, void *p0, void *p1) {
     *(s16 *)(r + 4) = ((S16PairT *)p1)->a;
     *(s16 *)(r + 6) = ((S16PairT *)p1)->b;
 }
+static inline s32 W3_fn_8001DDBC(void * w0) {
+    s32 fn_8001DDBC(void *);
+    return fn_8001DDBC(w0);
+}
+static inline void * G10_8012DFA8(const void *p) {
+    return *(void * *)((u8 *)p + 0x184);
+}
 void fn_8012DFA8(u8 *self) {
     typedef struct { s16 a; s16 b; } S16Pair;
     void fn_8000C070(void*, u32);
@@ -317,7 +324,7 @@ void fn_8012DFA8(u8 *self) {
     case 2:
         node = *(void **)(lbl_802CA264 + 0x3C);
         while (node != NULL) {
-            next = *(void **)((u8 *)node + 0x184);
+            next = G10_8012DFA8(node);
             if (*(s32 *)((u8 *)node + 0x1A0) & 0x400000) {
                 SlotInit(slot, node);
                 slot += 0x24;
@@ -383,7 +390,7 @@ void fn_8012DFA8(u8 *self) {
             slot[0x21] = v21;
             item = *p28c;
             if (item != NULL) {
-                v22 = (u8)fn_8001DDBC(item);
+                v22 = (u8)W3_fn_8001DDBC(item);
             } else {
                 v22 = 0;
             }

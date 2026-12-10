@@ -1116,6 +1116,10 @@ void fn_801CAF58(void *arg0, void *arg1);
 
 s32 fn_801CAF8C(void *arg0);
 #pragma cplusplus on
+extern "C" s32 fn_800E8F00(void *);
+static inline s32 W2_fn_800E8F00(void * w0) {
+    return fn_800E8F00(w0);
+}
 extern "C" void fn_801CAF94(void *arg0, s32 arg1, s8 arg2, s8 arg3, s32 arg4) {
     u8 fn_800E903C(void *);
     void fn_800DF6DC(void *, s32);
@@ -1186,7 +1190,7 @@ extern "C" void fn_801CAF94(void *arg0, s32 arg1, s8 arg2, s8 arg3, s32 arg4) {
             sp38.size = 0;
             sp38.data = 0;
             sp38.cap = 0;
-            arg4 = fn_800E8F00(self->unk6C);
+            arg4 = W2_fn_800E8F00(self->unk6C);
             if (arg4 != 0) {
                 unk0 = self->unk54;
                 fn_800D5D04(&sp20, &self->unk54, unk0 - 2, 2);
