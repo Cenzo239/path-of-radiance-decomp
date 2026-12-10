@@ -198,6 +198,8 @@ case 42: *ptr |= 0x40000U; break;
 }
 
 #pragma opt_common_subs off
+#pragma push
+#pragma opt_loop_invariants off
 void fn_800975C4(s32 arg0) {
     extern u8 lbl_80330EAC[];
     extern u8 lbl_803120C0[];
@@ -206,7 +208,6 @@ void fn_800975C4(s32 arg0) {
     s16 saved;
     s16 *idx;
     u8 *slots;
-    s16 t;
     s32 c;
     s8 param;
     f32 sum;
@@ -216,19 +217,20 @@ void fn_800975C4(s32 arg0) {
     saved = *idx;
     if (arg0 >= 0) {
         *idx = arg0;
+    }
+    {
+        (*idx)++;
+        slots = lbl_803120C0;
         for (;;) {
-            t = *idx;
-            slots = lbl_803120C0;
-            *idx = t + 1;
             c = ((u8 *)idx)[*idx * 4 + 4];
             switch (c) {
             case 9: {
                 u8 *es = lbl_803120C0;
                 param = (s8)((s16 *)idx)[*idx * 2 + 3];
-                sum = *(f32 *)(es + 0x10) + (f32)param;
-                lim = *(f32 *)(es + 0x8);
-                *(f32 *)(es + 0x10) = sum;
                 *(f32 *)(es + 0xC) = (f32)param;
+                *(f32 *)(es + 0x10) += (f32)param;
+                sum = *(f32 *)(es + 0x10);
+                lim = *(f32 *)(es + 0x8);
                 if (sum > lim) {
                     *(f32 *)(es + 0x10) = lim;
                 }
@@ -239,10 +241,10 @@ void fn_800975C4(s32 arg0) {
             }
             case 0x15:
                 param = (s8)((s16 *)idx)[*idx * 2 + 3];
-                sum = *(f32 *)(slots + 0x24) + (f32)param;
-                lim = *(f32 *)(slots + 0x1C);
-                *(f32 *)(slots + 0x24) = sum;
                 *(f32 *)(slots + 0x20) = (f32)param;
+                *(f32 *)(slots + 0x24) += (f32)param;
+                sum = *(f32 *)(slots + 0x24);
+                lim = *(f32 *)(slots + 0x1C);
                 if (sum > lim) {
                     *(f32 *)(slots + 0x24) = lim;
                 }
@@ -262,6 +264,8 @@ void fn_800975C4(s32 arg0) {
 done:
     *idx = saved;
 }
+#pragma opt_loop_invariants reset
+#pragma pop
 #pragma opt_common_subs reset
 typedef struct {
     u8 pad[0x8A0];
