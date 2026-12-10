@@ -911,7 +911,7 @@ void *fn_8013BC10(void *arg0, void *arg1) {
     extern u8 lbl_8032FEFC[];
     extern u8 lbl_80367AD4;
     extern u8 lbl_80367AD5;
-    extern f32 lbl_8036A6B8;
+    extern const f32 lbl_8036A6B8;
     void *obj;
 
     if ((s8)lbl_80367AD4 == 0) {
@@ -966,11 +966,11 @@ void *fn_8013BC10(void *arg0, void *arg1) {
         *(s8 *)(p + 0x24) = 0;
         *(void **)(p + 4) = lbl_80291CF8;
         *(s16 *)(p + 0xE) = 0x1C;
-        *(s16 *)(p + 0xC) = 0xC8;
-        *(f32 *)(p + 0x18) = (50.0f);
-        *(s16 *)(p + 0x10) = 0;
-        *(s16 *)(p + 0x12) = 0;
     }
+    *(s16 *)((u8 *)obj + 0xC) = 0xC8;
+    *(f32 *)((u8 *)obj + 0x18) = (50.0f);
+    *(s16 *)((u8 *)obj + 0x10) = 0;
+    *(s16 *)((u8 *)obj + 0x12) = 0;
     return obj;
 }
 
