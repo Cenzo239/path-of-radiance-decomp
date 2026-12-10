@@ -209,7 +209,11 @@ void *fn_80183F30(void *unit, void *parent);
 #pragma use_lmw_stmw on
 /* Find or create a MoveAnim for unit and append the given path steps. */
 void *fn_80184264(void *unit, u8 *path, u16 flagsIn, void *parent);
-void fn_80184578(s32 arg0, u8 *arg1, u32 arg2) {
+#pragma push
+#pragma always_inline on
+#pragma global_optimizer off
+static inline void Body_fn_80184578(s32 arg0, u8 *arg1, u32 arg2)
+{
     void fn_8000A388(void *, void *, void *);
     void *fn_8000CAF0(void *, u32);
     void fn_80185078(void *, void *);
@@ -239,6 +243,10 @@ void fn_80184578(s32 arg0, u8 *arg1, u32 arg2) {
     ((u8 *)temp_r3)[0x36] = c;
     ((u8 *)temp_r3)[0x37] = d;
 }
+void fn_80184578(s32 arg0, u8 *arg1, u32 arg2) { Body_fn_80184578(arg0, arg1, arg2); }
+#pragma global_optimizer reset
+#pragma always_inline reset
+#pragma pop
 void fn_80184618(s32 arg0, u32 arg1);
 
 

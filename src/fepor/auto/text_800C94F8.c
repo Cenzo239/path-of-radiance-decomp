@@ -835,7 +835,10 @@ M2C_UNK *fn_800C93EC(void *arg0);
 s32 fn_800C9400(const String *arg0, u32 pos, u32 n, const char *s, u32 n2);
 #pragma push
 #pragma optimization_level 4
-String *fn_800C94F8(String *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4)
+#pragma push
+#pragma always_inline on
+#pragma inline_depth(4)
+static inline String * Body_fn_800C94F8(String *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4)
 {
     extern char __files[];
     extern char lbl_80270350[];
@@ -850,18 +853,17 @@ String *fn_800C94F8(String *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4)
     void *memset(void *, s32, u32);
     void *memmove(void *, const void *, u32);
 
-    u32 newCapacity;
-    u32 count;
+    u32 n;
     u32 newSize;
+    u32 count;
+    u32 newCapacity;
     u32 ch;
     u32 ins;
     u32 pos;
-    String *str;
+    char *newData;
     u32 rem;
-    u32 n;
 
     pos = arg1;
-    str = arg0;
     ins = arg3;
     ch = arg4;
     n = arg2;
@@ -871,51 +873,54 @@ String *fn_800C94F8(String *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4)
         fn_8022CF78();
     }
 
-    rem = str->size - pos;
+    rem = arg0->size - pos;
     count = *StrMin(&n, &rem);
 
-    if (ins > (u32)-2 || str->size - count > (u32)-2 - ins) {
-            fn_80232058(__files + 0xA0, lbl_80270350 + 0x60);
-            fn_8022CF78();
+    if (ins > (u32)-2 || arg0->size - count > (u32)-2 - ins) {
+        fn_80232058(__files + 0xA0, lbl_80270350 + 0x60);
+        fn_8022CF78();
     }
 
-    newSize = str->size - count + ins;
+    newSize = arg0->size - count + ins;
 
-    if (newSize > str->cap) {
-        char *newData;
+    if (newSize > arg0->cap) {
         newCapacity = (newSize + 3) - (newSize & 3);
         newData = (char *)fn_800C42D8(newCapacity + 1);
         if (newData == 0) {
             fn_80232058(__files + 0xA0, lbl_80270350 + 0x7C);
             fn_8022CF78();
         }
-        if (str->data != 0) {
-            memcpy(newData, str->data, pos);
+        if (arg0->data != 0) {
+            memcpy(newData, arg0->data, pos);
         }
         if (ins != 0) {
             memset(newData + pos, (u8)ch, ins);
         }
-        if (str->data != 0) {
-            memcpy(newData + pos + ins, str->data + pos + count, str->size - (pos + count));
+        if (arg0->data != 0) {
+            memcpy(newData + pos + ins, arg0->data + pos + count, arg0->size - (pos + count));
         }
         newData[newSize] = lbl_80366E40;
-        if (str->data != 0) {
-            fn_800C428C(str->data);
+        if (arg0->data != 0) {
+            fn_800C428C(arg0->data);
         }
-        str->data = newData;
-        str->cap = newCapacity;
-        str->size = newSize;
-    } else if (str->data != 0) {
-        memmove(str->data + pos + ins, str->data + pos + count, str->size - (pos + count));
+        arg0->data = newData;
+        arg0->cap = newCapacity;
+        arg0->size = newSize;
+    } else if (arg0->data != 0) {
+        memmove(arg0->data + pos + ins, arg0->data + pos + count, arg0->size - (pos + count));
         if (ins != 0) {
-            memset(str->data + pos, (u8)ch, ins);
+            memset(arg0->data + pos, (u8)ch, ins);
         }
-        str->data[newSize] = lbl_80366E41;
-        str->size = newSize;
+        arg0->data[newSize] = lbl_80366E41;
+        arg0->size = newSize;
     }
 
-    return str;
+    return arg0;
 }
+String *fn_800C94F8(String *arg0, u32 arg1, u32 arg2, u32 arg3, u32 arg4) { return Body_fn_800C94F8(arg0, arg1, arg2, arg3, arg4); }
+#pragma always_inline reset
+#pragma pop
+
 #pragma pop
 #pragma auto_inline off
 String *fn_800C96F8(String *arg0, const char *arg1, u32 arg2);
