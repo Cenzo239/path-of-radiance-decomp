@@ -26616,7 +26616,7 @@ void fn_800F9E90(void *arg0) {
     extern u8 lbl_802EF4C8[];
     u8 fn_801021F0(void *, s16 *, s16 *);
     void fn_801014BC(void *, s16, s16, s32, u16, s32, s32, s32);
-    u8 fn_80100BA4(s16, s16, s8, s8);
+    u8 fn_80100BA4(s16, s16, s32, s32);
     void *fn_80016BDC(void *);
     void *cmd;
     s16 x;
@@ -26625,8 +26625,8 @@ void fn_800F9E90(void *arg0) {
     cmd = lbl_803678F8;
     if (!(lbl_8032B3C0[1] & 2) && !(M2C_FIELD(arg0, u32 *, 0x254) & 0x03000000) &&
         fn_801021F0(*(void **)((u8 *)cmd + 0x14), &x, &y)) {
-        fn_801014BC(arg0, x, y, 1, *(u16 *)(lbl_8032B3C0 + 4), 1, 0, -1);
-        if (fn_80100BA4(x, y, (s8)lbl_802EF4C8[0xd], (s8)lbl_802EF4C8[0xe]) &&
+        fn_801014BC(arg0, x, y, 1, (s16)*(u16 *)(lbl_8032B3C0 + 4), 1, 0, -1);
+        if (fn_80100BA4(x, y, ((s8 *)lbl_802EF4C8)[0xd], ((s8 *)lbl_802EF4C8)[0xe]) &&
             *(s32 *)(lbl_8032B3C0 + 8) != 4) {
             *(void **)(lbl_802EF4C8 + 4) = fn_80016BDC(*(void **)((u8 *)cmd + 0x14));
             *(s32 *)(lbl_8032B3C0 + 8) = 2;

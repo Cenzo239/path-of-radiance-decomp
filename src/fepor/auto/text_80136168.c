@@ -488,7 +488,7 @@ s32 sp8; s32 y,tx,x,name; s32 flag;
 flag=!!arg5;
 fn_8000A258(); fn_8000A174(0,(u16)(*(u32 *)((u8 *)arg0+0x34)|0x13)); fn_8000A248();
 name=fn_8010586C(arg4);
-y=arg2; x=arg1; tx=x+0x20;
+x=arg1; y=arg2; tx=x+0x20;
 fn_8001019C(tx,y+4,flag,lbl_80276720+0x1d,name);
 fn_80007898(6); sp8=*fn_8018D900(flag); fn_80007668(&sp8);
 fn_80007220(1,lbl_8036A5E0);
