@@ -711,6 +711,9 @@ void fn_80167190(void *arg0, void *arg1, f32 farg0, f32 farg1)
   }
 }
 
+static inline f32 G3_801673D0(const void *p) {
+    return *(f32 *)((u8 *)p + 0xE0);
+}
 void fn_801673D0(void *arg0) {
  void fn_801475FC(void *,s32);
  extern u8 lbl_80277A20[]; extern s32 lbl_8036A938;
@@ -723,8 +726,8 @@ void fn_801673D0(void *arg0) {
  base=lbl_80277A20;
  t=*(f32 *)((u8 *)arg0+0xF4); *(f32 *)((u8 *)arg0+0xFC)=t;
  t=*(f32 *)((u8 *)arg0+0xF8); *(f32 *)((u8 *)arg0+0x100)=t;
- t=*(f32 *)((u8 *)arg0+0xDC); *(f32 *)((u8 *)arg0+0x104)=dx+t;
- t=*(f32 *)((u8 *)arg0+0xE0); *(f32 *)((u8 *)arg0+0x108)=dy+t;
+ *(f32 *)((u8 *)arg0+0x104)=dx+*(f32 *)((u8 *)arg0+0xDC);
+ *(f32 *)((u8 *)arg0+0x108)=dy+G3_801673D0(arg0);
  t=*(f32 *)((u8 *)arg0+0x10C); *(f32 *)((u8 *)arg0+0x114)=t;
  t=*(f32 *)((u8 *)arg0+0x110); *(f32 *)((u8 *)arg0+0x118)=t;
  *(f32 *)((u8 *)arg0+0x11C)=zero; *(f32 *)((u8 *)arg0+0x120)=zero;
