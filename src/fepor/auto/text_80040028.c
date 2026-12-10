@@ -455,7 +455,7 @@ void fn_8004022C(void) {
     u8 *obj;
     u8 *p0;
     u8 flags;
-    f32 f29v, f31v, f30v;
+    f32 f31v, f30v, f29v;
     f32 t30;
     s16 t6;
     s32 a, b;
