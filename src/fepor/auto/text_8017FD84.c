@@ -1787,6 +1787,24 @@ void fn_8017FC38(void *arg0);
 
 
 void fn_8017FC70(void *arg0);
+static inline void *Adv_17FD84(void *node, s32 n) {
+    s16 index = n;
+    if (index >= 0) {
+        while (index > 0) {
+            node = *(void **)((u8 *)node + 4);
+            index--;
+        }
+    } else {
+        while (index < 0) {
+            node = *(void **)node;
+            index++;
+        }
+    }
+    return node;
+}
+static inline void * G5_8017FD84(const void *p) {
+    return *(void * *)((u8 *)p + 0x188);
+}
 void fn_8017FD84(void *arg0) {
     void fn_8013FEF0(void);
     void fn_8016A5AC(void *);
@@ -1814,21 +1832,10 @@ void fn_8017FD84(void *arg0) {
     obj82 = fn_8013FF94(self, 0x82, 0);
     unit = fn_8013AC54(obj81);
     index = *(s16 *)((u8 *)obj82 + 0x4E);
-    node = *(void **)((u8 *)obj82 + 0x64);
-    if ((s16)index >= 0) {
-        while ((s16)index > 0) {
-            node = *(void **)((u8 *)node + 4);
-            index--;
-        }
-    } else {
-        while ((s16)index < 0) {
-            node = *(void **)node;
-            index++;
-        }
-    }
+    node = Adv_17FD84(*(void **)((u8 *)obj82 + 0x64), index);
     other = fn_80016B7C(*(void **)((u8 *)node + 8));
     fn_8014876C(lbl_8032FF08, 0x46, 0xFA);
-    obj82 = *(void **)((u8 *)other + 0x188);
+    obj82 = G5_8017FD84(other);
     obj81 = *(void **)((u8 *)unit + 0x188);
     fn_800BE3CC(obj81, obj82, fn_80036EAC(unit, (s8)fn_80036DE0(unit, other)), self);
 }
