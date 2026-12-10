@@ -611,14 +611,14 @@ fn_80037CCC(*(void**)(self+0x34));
 lbl_8036723A=5;
 }
 self[0x42]=2;
-base=lbl_80312ACC;
+entry=lbl_80312ACC;
 rowIndex=0;
 *(u16*)(self+0x28)=4;
 zero=0;
-for(;rowIndex<2;++rowIndex,base+=0x80) {
-for(col=0,entry=base;col<8;++col,entry+=0x10) {
-fn_8001D580(entry+4);
-entry[0xC]=zero;
+for(;rowIndex<2;++rowIndex,entry+=0x80) {
+for(slot=0,other=entry;slot<8;++slot,other+=0x10) {
+fn_8001D580(other+4);
+other[0xC]=zero;
 }
 }
 }

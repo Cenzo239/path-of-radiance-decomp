@@ -17641,11 +17641,11 @@ extern "C" s32 fn_800E7B80(void *arg0, void *arg1) {
     void fn_800C9A60(void *, s32);
     void fn_800E9044(void *);
     void fn_800E9050(void *);
-    register s32 count;
+    u8 match;
+    s32 count;
     u32 key;
     void *item;
     s32 i;
-    register u8 match;
     u8 str[0xC];
     u8 list[0x14];
 
@@ -17656,8 +17656,10 @@ extern "C" s32 fn_800E7B80(void *arg0, void *arg1) {
         item = (void *)fn_800DFFF4(list, i);
         fn_800DF6DC(str, item);
         match = 0;
-        if (*(u32 *)str == key && fn_800C9400(str, 0, *(u32 *)str, *(char **)((u8 *)arg1 + 8), key) == 0) {
-            match = 1;
+        if (*(u32 *)str == key) {
+            if (fn_800C9400(str, 0, *(u32 *)str, *(char **)((u8 *)arg1 + 8), key) == 0) {
+                match = 1;
+            }
         }
         fn_800C9A60(str, -1);
         if (match != 0) {
