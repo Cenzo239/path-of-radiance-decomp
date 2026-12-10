@@ -985,7 +985,6 @@ void *fn_800D38BC(void *arg0);
 extern "C" void fn_800D52F8(void);
 
 #pragma push
-#pragma scheduling off
 extern "C" void fn_800D540C(void *arg0) {
 s64 OSGetTime(void);
 s64 __div2i(s64, s64);
@@ -1035,8 +1034,6 @@ void *obj;
 s64 t0;
 s64 t1;
 void *p;
-VObj *found;
-f32 *cam;
 f32 z;
 f32 f1;
 f32 f3;
@@ -1093,16 +1090,16 @@ fn_800D06BC(obj);
 if (lbl_80367878 != 0) {
 fn_800CFDDC(obj);
 }
-cam = (f32 *)fn_800E7EA0(*(void **)((u8 *)obj + 4));
+tickRate = (u32)fn_800E7EA0(*(void **)((u8 *)obj + 4));
 fn_800C9ABC(&sp4C, lbl_802704F8 + 0x315, &sp18);
-found = (VObj *)fn_800E7DA4(*(void **)((u8 *)obj + 4), &sp4C);
+p = fn_800E7DA4(*(void **)((u8 *)obj + 4), &sp4C);
 fn_800C9A60(&sp4C, -1);
-fn_800DBBC8(sp58, cam);
+fn_800DBBC8(sp58, (f32 *)tickRate);
 f1 = sp58[0];
 f3 = sp58[2];
-if (found != NULL) {
-found->v7(f1, lbl_80369DC8, f3);
-found->v11(*(f32 *)((u8 *)lbl_80368278 + 0x24), *(f32 *)((u8 *)lbl_80368278 + 0x28), *(f32 *)((u8 *)lbl_80368278 + 0x2C));
+if (p != NULL) {
+((VObj *)p)->v7(f1, lbl_80369DC8, f3);
+((VObj *)p)->v11(*(f32 *)((u8 *)lbl_80368278 + 0x24), *(f32 *)((u8 *)lbl_80368278 + 0x28), *(f32 *)((u8 *)lbl_80368278 + 0x2C));
 }
 if (*(u8 *)((u8 *)obj + 0x187) != 0) {
 if (lbl_8036787C != NULL && *(s32 *)((u8 *)lbl_8036787C + 0x444) != 2) {
