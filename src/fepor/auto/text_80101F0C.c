@@ -14775,6 +14775,8 @@ void fn_800E3040(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     }
 }
 #pragma global_optimizer on
+#pragma push
+#pragma optimization_level 2
 void fn_800E320C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, f32 scale) {
     M2C_UNK fn_800076AC(u8, u8, u8, u8);
     M2C_UNK fn_80007770(f32, f32, f32, f32);
@@ -14787,15 +14789,15 @@ void fn_800E320C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     M2C_UNK fn_8000A258();
     extern f32 lbl_80369F20;
     extern f32 lbl_80369F24;
-    s32 w;
-    s32 h;
     s32 v1;
     s32 u1;
     s32 v0;
-    s32 y2;
-    s32 x2;
-    s32 cols;
     s32 u0;
+    s32 x2;
+    s32 y2;
+    s32 w;
+    s32 h;
+    s32 cols;
 
     w = M2C_FIELD(arg0, s32 *, 0x54);
     h = M2C_FIELD(arg0, s32 *, 0x58);
@@ -14821,6 +14823,8 @@ void fn_800E320C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         fn_80007884();
     }
 }
+#pragma optimization_level reset
+#pragma pop
 
 #pragma use_lmw_stmw on
 /* Draw one frame cell from a sprite sheet at (x,y) with color and z-angle. */
@@ -30537,6 +30541,8 @@ return count;
 
 #pragma opt_loop_invariants off
 #pragma use_lmw_stmw on
+#pragma push
+#pragma opt_lifetimes off
 void fn_801007A0(void *arg0) {
     struct UnitBits {
         u16 f0 : 3;
@@ -30550,6 +30556,8 @@ void fn_801007A0(void *arg0) {
     u64 *fn_8001CB64(void **);
     s32 i;
     void **item;
+    s32 i2;
+    void **item2;
     void *unit = arg0;
 
     M2C_FIELD(unit, u32 *, 0x254) &= 0xFEFF80EB;
@@ -30616,16 +30624,16 @@ void fn_801007A0(void *arg0) {
         }
     }
 
-    for (i = 0; i < 4; i++) {
-        item = fn_80037BBC(unit, i);
-        if (*item == NULL) {
+    for (i2 = 0; i2 < 4; i2++) {
+        item2 = fn_80037BBC(unit, i2);
+        if (*item2 == NULL) {
             break;
         }
-        if (fn_8009339C(unit, *item)) {
-            if (GetItemUnk1D(*item) == 1) {
+        if (fn_8009339C(unit, *item2)) {
+            if (GetItemUnk1D(*item2) == 1) {
                 M2C_FIELD(unit, u32 *, 0x254) |= 0x4000;
             }
-            if (GetItemDD54(*item, unit) > 1) {
+            if (GetItemDD54(*item2, unit) > 1) {
                 M2C_FIELD(unit, u32 *, 0x254) |= 0x2000;
             }
         }
@@ -30636,6 +30644,8 @@ void fn_801007A0(void *arg0) {
         M2C_FIELD(unit, u32 *, 0x254) |= 0x01000000;
     }
 }
+#pragma opt_lifetimes reset
+#pragma pop
 
 void fn_80100B08(void)
 {

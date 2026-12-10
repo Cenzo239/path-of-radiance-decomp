@@ -1062,6 +1062,8 @@ extern "C" void fn_801943FC(void *arg0) {
 #pragma cplusplus reset
 
 #pragma cplusplus on
+#pragma push
+#pragma optimization_level 2
 extern "C" void fn_8019477C(void *arg0) {
     void *fn_8013FF94(void *, s32, s32);
     void fn_801400F4(void *, void *);
@@ -1110,8 +1112,8 @@ extern "C" void fn_8019477C(void *arg0) {
             s32 zero;
             zero = 0;
             M2C_FIELD(p, void **, 0) = lbl_8028FDB0;
-            M2C_FIELD(p, void **, 0) = lbl_80292230;
             M2C_FIELD(p, u32 *, 4) = zero;
+            M2C_FIELD(p, void **, 0) = lbl_80292230;
             M2C_FIELD(p, s16 *, 8) = -1;
             M2C_FIELD(p, s16 *, 0xA) = 0x260;
             M2C_FIELD(p, s16 *, 0xC) = 0x14C;
@@ -1156,6 +1158,8 @@ extern "C" void fn_8019477C(void *arg0) {
         fn_801658DC(p, msg);
     }
 }
+#pragma optimization_level reset
+#pragma pop
 extern "C" void fn_80194988(void *arg0) {
     void *fn_800C42D8(s32);
     void *fn_80194DA0(void *, s32, s32, s32, s32, s32);
