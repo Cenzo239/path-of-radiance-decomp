@@ -86,29 +86,12 @@ s32 fn_801039A0(void *, void *, void *arg2) {
     struct BattleState { u8 pad[0x534]; f32 x; f32 y; };
     extern struct BattleState lbl_80330708;
     s32 proc;
-    struct BattleState *base;
-    u8 *map;
-    u8 *ui;
-    u8 *str;
-    f32 f1;
-    f32 f0;
-    s8 a;
-    s8 b;
 
     if (*(u8 *)((u8 *)arg2 + 0x39) == 2) {
         return 0x10;
     }
-    base = &lbl_80330708;
-    map = lbl_802CA518;
-    ui = lbl_802EF4C8;
-    f1 = base->x;
-    str = lbl_802734D0;
-    f0 = base->y;
-    a = (s8)(s32)f1;
-    b = (s8)(s32)f0;
-    map = map + a + (b << 6);
-    ui[0x14] = map[0xD];
-    proc = fn_8000BCA4(str + 0xC4);
+    lbl_802EF4C8[0x14] = lbl_802CA518[(s8)lbl_80330708.x + ((s8)lbl_80330708.y << 6) + 0xD];
+    proc = fn_8000BCA4(lbl_802734D0 + 0xC4);
     fn_800A8400();
     fn_8000C070(proc, 0);
     fn_80168E90(proc);
