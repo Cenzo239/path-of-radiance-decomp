@@ -1,7 +1,27 @@
 #include "m2c_prelude.h"
+#ifdef TARGET_PC
+#include "r8005F84C/skin_pc.h"
+#endif
 
 
 
+/* Skinning: transform arg3 (position, normal) pairs of 16-bit quantized vec3s (GQR6
+   format) from arg1 to arg2 by the matrix fn_8006D828 blended. Positions get the
+   translation, normals don't. In-place use (arg1 == arg2) is fine. arg0 is unused. */
+#ifdef TARGET_PC
+void fn_8006D54C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    const u8 *in = (const u8 *)arg1;
+    u8 *out = (u8 *)arg2;
+    s32 i;
+
+    for (i = 0; i < arg3; i++) {
+        SkinPc_Xform(in, out, 1);
+        SkinPc_Xform(in + 6, out + 6, 0);
+        in += 12;
+        out += 12;
+    }
+}
+#else
 asm void fn_8006D54C(register s32 arg0, register s32 arg1, register s32 arg2, register s32 arg3) {
     nofralloc
     stwu r1, -0x40(r1)
@@ -81,7 +101,36 @@ L_63:
     ps_madds1 f11, f5, f14, f18
     b L_52
 }
+#endif
 
+/* Like fn_8006D54C for vertices with a tangent frame: arg3 / 2 groups of (position,
+   normal, tangent, binormal), only the position translated. */
+#ifdef TARGET_PC
+void fn_8006D66C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    const u8 *in = (const u8 *)arg1;
+    u8 *out = (u8 *)arg2;
+    s32 n = (u32)arg3 >> 1;
+    s32 i;
+
+    if (n == 0) {
+        return;
+    }
+    if (n == 1) {
+        /* The asm stops after the first pair here and leaves tangent/binormal alone. */
+        SkinPc_Xform(in, out, 1);
+        SkinPc_Xform(in + 6, out + 6, 0);
+        return;
+    }
+    for (i = 0; i < n; i++) {
+        SkinPc_Xform(in, out, 1);
+        SkinPc_Xform(in + 6, out + 6, 0);
+        SkinPc_Xform(in + 12, out + 12, 0);
+        SkinPc_Xform(in + 18, out + 18, 0);
+        in += 24;
+        out += 24;
+    }
+}
+#else
 asm void fn_8006D66C(register s32 arg1, register s32 arg2, register s32 arg3) {
     nofralloc
     stwu r1, -0x40(r1)
@@ -200,3 +249,4 @@ L_102:
     ps_madds1 f11, f5, f14, f18
     b L_91
 }
+#endif

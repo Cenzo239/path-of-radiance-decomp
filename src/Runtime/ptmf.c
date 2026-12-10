@@ -102,6 +102,20 @@ ASM void __ptmf_scall(...)
  * Like __ptmf_scall, for a member function that returns a struct:
  * r3 holds the hidden return slot, so `this` is in r4.
  */
+/* TARGET_PC: behavioural model only. A native compiler makes pointer-to-member calls
+   itself and never calls this helper. C cannot tail-jump, so the model returns the target
+   function and stores the adjusted object back through self. */
+#ifdef TARGET_PC
+void *__ptmf_scall4(const PTMF *ptmf, char **self) {
+    char *obj = *self + ptmf->this_delta;
+    *self = obj;
+    if (ptmf->v_offset >= 0) {
+        char *vtbl = *(char **)(obj + ptmf->f_data.ve_offset);
+        return *(void **)(vtbl + ptmf->v_offset);
+    }
+    return ptmf->f_data.f_addr;
+}
+#else
 ASM void __ptmf_scall4(...)
 {
 #ifdef __MWERKS__ // clang-format off
@@ -119,3 +133,4 @@ ASM void __ptmf_scall4(...)
 		bctr
 #endif // clang-format on
 }
+#endif
