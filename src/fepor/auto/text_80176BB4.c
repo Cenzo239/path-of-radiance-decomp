@@ -1127,17 +1127,8 @@ extern "C" void fn_80176BB4(s32 arg0, void *arg1) {
         *(s16 *)((u8 *)arg1 + 0x38) = temp_r29;
         *(s16 *)((u8 *)arg1 + 0x3A) = var_r28;
     } else {
-        s32 x;
-        s32 t;
-        s32 r;
-        x = *(s16 *)((u8 *)arg1 + 0x38);
-        t = temp_r29 + 1;
-        r = (s16)var_r28;
-        x = x + t;
-        *(s16 *)((u8 *)arg1 + 0x38) = x / 2;
-        t = r + 1;
-        x = *(s16 *)((u8 *)arg1 + 0x3A);
-        *(s16 *)((u8 *)arg1 + 0x3A) = (x + t) / 2;
+        *(s16 *)((u8 *)arg1 + 0x38) = (*(s16 *)((u8 *)arg1 + 0x38) + temp_r29 + 1) / 2;
+        *(s16 *)((u8 *)arg1 + 0x3A) = (*(s16 *)((u8 *)arg1 + 0x3A) + var_r28 + 1) / 2;
     }
     fn_8000A258();
     fn_80009C0C(lbl_8036AB80);
