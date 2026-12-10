@@ -443,7 +443,7 @@ void fn_801F99C4(void *arg0) {
     void *temp_r28;
     void *temp_r31;
     void *temp_r29;
-    s32 var_r30;
+    s8 var_r30;
     s32 var_r3;
     void *temp_r3;
     void *temp_r3_2;
@@ -452,7 +452,7 @@ void fn_801F99C4(void *arg0) {
 
     temp_r29 = arg0;
     var_r4 = (void **)((u8 *)temp_r29 + 0x34);
-    var_r30 = *(s8 *)((u8 *)temp_r29 + 0x54);
+    var_r30 = (s8)*(u8 *)((u8 *)temp_r29 + 0x54);
     var_r3 = -var_r30;
     temp_r31 = (u8 *)temp_r29 + ((var_r30 & 1) << 3);
     if (var_r3 >= 0) {

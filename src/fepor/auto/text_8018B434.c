@@ -430,6 +430,8 @@ void fn_8018B3AC(void *arg0);
 void fn_8018B3DC(void *arg0);
 
 
+f32 fn_80059F64(f32, f32, f32, f32);
+static inline u8 LerpB(u8 a, u8 b, s32 d, s32 t){ return (u8)(s32)fn_80059F64(a,b,d,t); }
 void fn_8018B434(void *arg0) {
     f32 fn_80059F64(f32, f32, f32, f32);
     void fn_8005F7E0(void *, u8, u8, u8);
@@ -437,23 +439,15 @@ void fn_8018B434(void *arg0) {
     void fn_8000C188(void *);
 
     u8 sp8[4];
-    void *obj;
-    f32 f_from;
-    f32 f_to;
-    u8 fromByte;
     void *base;
 
     *(s32 *)((u8 *)arg0 + 0x40) += 1;
-    fromByte = *(u8 *)((u8 *)arg0 + 0x34);
-    f_from = (f32)fromByte;
-    f_to = (f32)*(u8 *)((u8 *)arg0 + 0x38);
-    obj = *(void **)((u8 *)arg0 + 0x30);
-    *(s32 *)sp8 = *(s32 *)((u8 *)obj + 0x24);
-    base = (u8 *)obj + 0x1C;
-    sp8[0] = (u8)(s32)fn_80059F64(f_from, f_to, (f32)*(s32 *)((u8 *)arg0 + 0x3C), (f32)*(s32 *)((u8 *)arg0 + 0x40));
-    sp8[1] = (u8)(s32)fn_80059F64((f32)*(u8 *)((u8 *)arg0 + 0x35), (f32)*(u8 *)((u8 *)arg0 + 0x39), (f32)*(s32 *)((u8 *)arg0 + 0x3C), (f32)*(s32 *)((u8 *)arg0 + 0x40));
-    sp8[2] = (u8)(s32)fn_80059F64((f32)*(u8 *)((u8 *)arg0 + 0x36), (f32)*(u8 *)((u8 *)arg0 + 0x3A), (f32)*(s32 *)((u8 *)arg0 + 0x3C), (f32)*(s32 *)((u8 *)arg0 + 0x40));
-    sp8[3] = (u8)(s32)fn_80059F64((f32)*(u8 *)((u8 *)arg0 + 0x37), (f32)*(u8 *)((u8 *)arg0 + 0x3B), (f32)*(s32 *)((u8 *)arg0 + 0x3C), (f32)*(s32 *)((u8 *)arg0 + 0x40));
+    base = (u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x1C;
+    *(s32 *)sp8 = *(s32 *)((u8 *)base + 0x8);
+    sp8[0] = LerpB(*(u8 *)((u8 *)arg0 + 0x34), *(u8 *)((u8 *)arg0 + 0x38), *(s32 *)((u8 *)arg0 + 0x3C), *(s32 *)((u8 *)arg0 + 0x40));
+    sp8[1] = LerpB(*(u8 *)((u8 *)arg0 + 0x35), *(u8 *)((u8 *)arg0 + 0x39), *(s32 *)((u8 *)arg0 + 0x3C), *(s32 *)((u8 *)arg0 + 0x40));
+    sp8[2] = LerpB(*(u8 *)((u8 *)arg0 + 0x36), *(u8 *)((u8 *)arg0 + 0x3A), *(s32 *)((u8 *)arg0 + 0x3C), *(s32 *)((u8 *)arg0 + 0x40));
+    sp8[3] = LerpB(*(u8 *)((u8 *)arg0 + 0x37), *(u8 *)((u8 *)arg0 + 0x3B), *(s32 *)((u8 *)arg0 + 0x3C), *(s32 *)((u8 *)arg0 + 0x40));
     fn_8005F7E0(base, sp8[0], sp8[1], sp8[2]);
     fn_8005F7B0(base, sp8[3]);
     if (*(s32 *)((u8 *)arg0 + 0x40) >= *(s32 *)((u8 *)arg0 + 0x3C)) {
