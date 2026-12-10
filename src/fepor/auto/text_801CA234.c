@@ -1092,19 +1092,39 @@ extern "C" void fn_800C9A60(void *, s32);
 extern "C" s32 sprintf(char *, const char *, ...);
 extern "C" u32 strlen(const char *);
 extern "C" char lbl_8027D8B0[];
+struct String_CA234 {
+    u32 size;
+    u32 cap;
+    char *data;
+};
+
+/* char_traits<char>::length: an inline around strlen; calling strlen directly swaps
+   the saved registers of arg0 and index. */
+static inline u32 CharTraits_Length_CA234(const char *s) {
+    return strlen(s);
+}
+
+/* Writes value into the table and its text into the list (both arrow directions). */
+static inline void SetValueText_CA234(void *arg0, s32 index, s32 value) {
+    char buf[0x24];
+    struct String_CA234 str;
+
+    str.cap = 0;
+    str.size = 0;
+    str.data = 0;
+    str.cap = 0;
+
+    (*(s32 **)((u8 *)arg0 + 0x42C))[index] = value;
+
+    sprintf(buf, lbl_8027D8B0 + 0x16, index, value);
+    fn_800C96F8(&str, buf, CharTraits_Length_CA234(buf));
+    fn_800DC408(*(void **)((u8 *)arg0 + 0x438), index, &str);
+    fn_800C9A60(&str, -1);
+}
+
 extern "C" void fn_801CA234(void *arg0, s32 arg1, u32 arg2, u32 arg3)
 {
-    struct String {
-        u32 size;
-        u32 cap;
-        char *data;
-    };
     s32 index;
-
-    char buf_dec[0x24];
-    char buf_inc[0x24];
-    struct String str_dec;
-    struct String str_inc;
     s32 value;
 
     if (*(u8 *)((u8 *)arg0 + 0x420) != 0 || (arg2 & 0x1000) != 0) {
@@ -1121,35 +1141,13 @@ extern "C" void fn_801CA234(void *arg0, s32 arg1, u32 arg2, u32 arg3)
                 if (value < 0) {
                     value = 0;
                 }
-
-                str_dec.cap = 0;
-                str_dec.size = 0;
-                str_dec.data = 0;
-                str_dec.cap = 0;
-
-                (*(s32 **)((u8 *)arg0 + 0x42C))[index] = value;
-
-                sprintf(buf_dec, lbl_8027D8B0 + 0x16, index, value);
-                fn_800C96F8(&str_dec, buf_dec, strlen(buf_dec));
-                fn_800DC408(*(void **)((u8 *)arg0 + 0x438), index, &str_dec);
-                fn_800C9A60(&str_dec, -1);
+                SetValueText_CA234(arg0, index, value);
             } else if (arg3 & 2) {
                 value++;
                 if (value > 0x3E7) {
                     value = 0x3E7;
                 }
-
-                str_inc.cap = 0;
-                str_inc.size = 0;
-                str_inc.data = 0;
-                str_inc.cap = 0;
-
-                (*(s32 **)((u8 *)arg0 + 0x42C))[index] = value;
-
-                sprintf(buf_inc, lbl_8027D8B0 + 0x16, index, value);
-                fn_800C96F8(&str_inc, buf_inc, strlen(buf_inc));
-                fn_800DC408(*(void **)((u8 *)arg0 + 0x438), index, &str_inc);
-                fn_800C9A60(&str_inc, -1);
+                SetValueText_CA234(arg0, index, value);
             }
         }
     }
