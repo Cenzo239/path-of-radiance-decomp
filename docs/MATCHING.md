@@ -2340,3 +2340,45 @@ returned NULL. Accepted score drop: fn_800E8504 98.02 -> 97.98 (now sched).
   sched 2. The merged copy was not synced (it would go regs 14 -> sched 2). (2)
   fn_80039408 is now defined `s8`; six file-scope prototypes in other units still say
   s32 (no code change, the callers declare s8 locally).
+
+## Round 22 (near-match drafts)
+
+Numbers (this branch, from bf99015): exact 8,288 -> 8,308, equiv 468 -> 463, draft 493 -> 478.
+Exact (20): fn_801FAA9C, fn_801C6978, fn_801CA234, fn_801C2AD0, fn_801F7A60, fn_80038A48,
+fn_80038F28, fn_80039408, fn_800398B0, fn_8017FD84, fn_80106BCC, fn_801EBE88, fn_801673D0,
+fn_8001A5E4, fn_800CAF74, fn_800CB070, fn_801F8A98, fn_800F9FC4, fn_801A31C8, fn_80048E08.
+New equivalents: fn_80180928 (regs 2), fn_8010EF74 / fn_8010DFC0 (regs 11), fn_8010CACC
+(renamed 12), fn_800AC400 (sched 2), fn_80050F64 (regs 27), fn_800CE690 (regs 48),
+fn_8015BAA8 (regs 40). fn_800AC810 left the TSV: check_regs says `other` at bf99015 too (a
+stale row). obj_baseline check against bf99015: 0 violations, one accepted drop
+(fn_800AC400, now sched). Still drafts: fn_8002DA30 (6), fn_801B8B94 (7), fn_801E80B4 (11),
+fn_8018EC8C (37), fn_80253F6C (88).
+
+- **Trivial inline wrappers fix colouring.** Wrapping one call or one field load in a
+  `static inline` adds temporaries and changes the allocation order: fn_801C6978 (the f32
+  ease call), fn_801CA234 (strlen as `char_traits::length` plus a SetValueText inline),
+  fn_800CAF74/fn_800CB070 and their merged copies (strlen inline), fn_80106BCC,
+  fn_801EBE88, fn_801F8A98 (a getter for one field). Scratchpad tools generated one variant
+  per call site / load and greedily stacked improvements; worth keeping as a sweep tool.
+- **C++ regions:** a prototype declared inside a new inline in a `cplusplus on` region gets
+  mangled (`fn_800E8F00__FPv`); declare it `extern "C"` at file scope.
+- **Narrowing inside an inline:** the list-advance loop in fn_8017FD84 only matches as
+  `static inline void *Adv(void *node, s32 n) { s16 index = n; ... }` called with an s32
+  local (original: `lha r0` then `extsh. r3, r0`).
+- **Inline-call operands are evaluated first:** `if (Unit_CurHP_In(self) <=
+  Unit_MaxHP_In(self) / 2 && ...)` puts the HP load before the clamp (fn_80038A48 and
+  siblings, also the text_8003833C.c copies, which needed that file's own copy of the
+  capped-stat inline). fn_800398B0's skill case only matches as an inline that builds the
+  sum step by step.
+- **Small shape rules:** `src = p->data; end = src + p->size;` (fn_801FAA9C);
+  `(*(s16 *)(slot + 0xC))--;` and passing s16 fields straight to f32 parameters
+  (fn_801F7A60, fn_801C2AD0); a big-endian u32 read as an inline (fn_8001A5E4); mixing a
+  `(s8)` cast load with an s8-pointer load (fn_800F9FC4).
+- **Merged copies count:** fn_801F8A98 is reported from text_801F8A98.c, not the merged
+  text_801F196C.c; fix the unit the report uses (classify_equiv shows `unplaced`).
+- Tried without success: fn_8010EF74/CACC/DFC0 (the helper's `direction` pointer and the
+  caller's `unit` swap r21/r22; ~100 variants incl. the standalone fn_8010F3F4's shape, all
+  pragmas), fn_80180928 (the help-text temp lands in r29, any named local adds a copy under
+  `global_optimizer off`), fn_8002DA30 (`&lbl_8032FF08` built in r3 then copied),
+  fn_801B8B94 (`y = i * 0x20` gives 2 words: y's start must be a non-folding copy of i),
+  fn_801E80B4 (an s8 parameter removes the clrlwi but changes the idx compare).
