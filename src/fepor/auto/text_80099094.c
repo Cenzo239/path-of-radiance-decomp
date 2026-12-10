@@ -75,6 +75,8 @@ void fn_80098E1C(s32 arg0);
 void fn_80098E9C(void *arg0);
 
 
+#pragma push
+#pragma opt_propagation off
 void fn_80099094(void *arg0)
 {
   void fn_800975C4(s16);
@@ -160,6 +162,8 @@ void fn_80099094(void *arg0)
     fn_80025624(lbl_80367240, 8);
   }
 }
+#pragma opt_propagation reset
+#pragma pop
 
 #pragma use_lmw_stmw on
 void fn_8009933C(void *arg0) {
