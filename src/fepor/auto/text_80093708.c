@@ -475,8 +475,7 @@ clamp79:
     }
 done:
     lim = *((u8 *)other + 0x16);
-    lim = (u8)(lim + (u8)(lim == 0));
-    return (u8)((u32)result >= (u32)lim);
+    return (u8)((u32)result >= (u32)(u8)(lim + (u8)(lim == 0)));
 }
 
 /* True if unit may equip itemData: flag 0x200 needs status 9; else allow when +0x1A5 high nibble is 0, deny on flags 2/4, else allow. */

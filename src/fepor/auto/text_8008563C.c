@@ -1293,9 +1293,9 @@ void fn_800888A4(void *arg0) {
         sp8[0] = initial[0];
         sp8[1] = initial[1];
         sp8[2] = initial[2];
-        base = lbl_80288FE8;
         M2C_FIELD(self, s16 *, 4) = 1;
         M2C_FIELD(self, s32 *, 0x1C) = select[M2C_FIELD(self, s8 *, 9)];
+        base = lbl_80288FE8;
         goto check;
     next:
         row = (Menu888Entry *)((s32)base + M2C_FIELD(self, s8 *, 9) * 0x2E4);
