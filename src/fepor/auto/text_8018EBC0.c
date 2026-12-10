@@ -692,7 +692,7 @@ static inline s32 CountItems(void *target) {
 void fn_8018EC8C(void *arg0, s16 arg1, u8 arg2) {
     s32 fn_800102BC(s32, f32);
     void *fn_8000E0E4(void *);
-    void fn_8001019C(s16, s16, s32, ...);
+    void fn_8001019C(s32, s16, s32, ...);
     void fn_80007898(s32);
     s32 * fn_8018D900(u8);
     void fn_80007668(s32 *);
@@ -704,10 +704,10 @@ void fn_8018EC8C(void *arg0, s16 arg1, u8 arg2) {
     s32 sp8;
     s32 count;
     void *str;
-    s16 y;
+    s32 y;
     s32 x;
 
-    y = M2C_FIELD(arg0, s16 *, 0x44);
+    y = (s16)M2C_FIELD(arg0, s16 *, 0x44);
     x = (s16)((0x1C - fn_800102BC(-1, lbl_8036ADF0)) >> 1);
     str = fn_8000E0E4(lbl_80279C40 + 0x53);
     x = arg1 + x;
@@ -717,13 +717,13 @@ void fn_8018EC8C(void *arg0, s16 arg1, u8 arg2) {
         spC = *fn_8018D900(2);
         fn_80007668(&spC);
         count = CountItems(M2C_FIELD(arg0, void **, 0x40));
-        fn_80006B18(y + 0xA4, x, 0, 0, count);
+        fn_80006B18((s16)y + 0xA4, x, 0, 0, count);
         fn_80007884();
     } else {
         fn_80007898(6);
         sp8 = *fn_8018D900(2);
         fn_80007668(&sp8);
-        fn_80006B18(y + 0xA4, x, 0, 0, 0);
+        fn_80006B18((s16)y + 0xA4, x, 0, 0, 0);
         fn_80007884();
     }
     str = fn_8000E0E4(lbl_80279C40 + 0x66);
