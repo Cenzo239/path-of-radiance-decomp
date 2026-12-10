@@ -184,16 +184,20 @@ extern "C" void fn_8002BAFC(void *arg0, s32 arg1) {
         s32 val;
     } obj;
     s8 y;
-    s32 x;
+    s8 x;
 
     obj.vtbl = lbl_80284E20;
     obj.vtbl = lbl_80284CF0;
     obj.arg = arg0;
     obj.val = arg1;
     fn_8002F728(lbl_802EF4E0);
-    y = (s8)*((u8 *)arg0 + 0x19F);
-    x = *(s8 *)((u8 *)arg0 + 0x19E);
-    if ((lbl_802CA518 + x)[((unsigned)y << 6) + 0x100D] != 0x16) {
+    {
+        u8 yb = *((u8 *)arg0 + 0x19F);
+        u8 xb = *((u8 *)arg0 + 0x19E);
+        y = (s8)yb;
+        x = (s8)xb;
+    }
+    if (((lbl_802CA518 + x) + ((unsigned)y << 6))[0x100D] != 0x16) {
         u16 *flags;
         s32 yOff;
         void *unit;

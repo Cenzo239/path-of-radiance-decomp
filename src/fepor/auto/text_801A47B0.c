@@ -112,7 +112,7 @@ void *fn_801A46BC(u8 *arg0);
 void fn_801A4714(void *arg0, u8 arg1);
 
 
-void fn_801A47B0(u8 *obj, s32 arg1, s32 arg2) {
+void fn_801A47B0(u8 *obj, s32 arg1, s8 arg2) {
     void fn_801A96FC(void *, s32);
     void fn_801A601C(void *, void *, void *, s32);
     void fn_80034068(void *, s32, s32);
@@ -121,21 +121,18 @@ void fn_801A47B0(u8 *obj, s32 arg1, s32 arg2) {
     s32 fn_800AA76C(s32, s32, s32);
     void fn_800381EC(void *, s32);
     void fn_801A8010(void *);
-    s8 tmp;
-    s32 a2;
     u8 saved;
 
-    a2 = arg2;
     *(u32 *)(obj + 0xCAC) |= 8;
     fn_801A96FC(obj, arg1);
     fn_801A601C(obj, obj, obj + 0x2E0, 0);
     fn_80034068(obj + 0x8A0, 0x54, 0);
     fn_801A8268(obj);
     saved = obj[0x1A8];
-    tmp = fn_800AA76C((s8)saved, (s8)fn_8003B2D0(obj), (s8)a2);
-    fn_800381EC(obj, tmp + (s8)obj[0x1A8]);
+    arg2 = fn_800AA76C((s8)saved, (s8)fn_8003B2D0(obj), arg2);
+    fn_800381EC(obj, arg2 + (s8)obj[0x1A8]);
     fn_80034068(obj + 0x8A0, 0x20, 0);
-    fn_80034068(obj + 0x8A0, 9, tmp);
+    fn_80034068(obj + 0x8A0, 9, arg2);
     fn_80034068(obj + 0x8A0, 0x50, 0);
     fn_80034068(obj + 0x8A0, 0x25, 0);
     fn_801A8010(obj);
