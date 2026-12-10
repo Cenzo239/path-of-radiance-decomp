@@ -288,6 +288,9 @@ void fn_801069A0(u8 *arg0) {
     fn_8014CBD8(lbl_80330708, (f32)outX, (f32)outY);
 }
 
+static inline void * G0_80106BCC(const void *p) {
+    return *(void * *)((u8 *)p + 0x184);
+}
 u8 fn_80106BCC(void *name) {
     void *fn_8000D2BC(void *);
     u8 fn_8001B940(u32 *);
@@ -346,7 +349,7 @@ u8 fn_80106BCC(void *name) {
 
     unit = lbl_802CA264.unk3C;
     while (unit != NULL) {
-        next = *(void **)((u8 *)unit + 0x184);
+        next = G0_80106BCC(unit);
         if (*(u32 *)((u8 *)unit + 0x1A0) & 0x400000) {
             entry = (u8 *)cursor;
             fn_80107B54(&cursor, (u32 *)parsed, d.v);

@@ -153,6 +153,9 @@ void fn_801EBE00(void *arg0);
 
 
 void fn_801EBE60(void);
+static inline void * G6_801EBE88(const void *p) {
+    return *(void * *)((u8 *)p + 0x184);
+}
 void fn_801EBE88(void)
 {
     extern u8 lbl_802CA264[];
@@ -186,7 +189,7 @@ void fn_801EBE88(void)
     }
     node = sp8[0];
     while (node != NULL) {
-        next = *(void **)((u8 *)node + 0x184);
+        next = G6_801EBE88(node);
         fn_800156A0(*(void **)((u8 *)node + 0x190), node);
         fn_80015718(lbl_802CA264 + 0x3c, node);
         node = next;
