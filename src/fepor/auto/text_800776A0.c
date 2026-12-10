@@ -575,6 +575,8 @@ extern "C" s32 fn_800776A0(void *arg0, void *arg1, void *arg2) {
     s32 fn_8009226C(void *, u8 *);
     void fn_80166AE8(s32, s32, s32, void *);
     extern u8 lbl_802EF4C8[];
+    s16 b;
+    s16 a;
     s16 y;
     s16 x;
     s32 idx;
@@ -591,7 +593,7 @@ extern "C" s32 fn_800776A0(void *arg0, void *arg1, void *arg2) {
         self = *(void **)((u8 *)proc + 0x3C);
         y = *(s16 *)((u8 *)arg2 + 0x32);
         x = *(s16 *)((u8 *)arg2 + 0x30);
-        fn_80166AE8(x + ((Obj *)self)->v21(), y + ((Obj *)self)->v22(), ((Menu *)arg0)->getStr(), proc);
+        fn_80166AE8((a = ((Obj *)self)->v21(), a + x), (b = ((Obj *)self)->v22(), b + y), ((Menu *)arg0)->getStr(), proc);
         return 0;
     }
     lbl_802EF4C8[8] = ((Menu *)self)->getCmd();
