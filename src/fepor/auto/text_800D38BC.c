@@ -977,9 +977,584 @@ s32 fn_800D3590(void *arg0);
 extern "C" void *fn_800D35A4(u8 *self, s16 doFree);
 
 
+#pragma cplusplus on
+/* Layout-file object: vtable pointer at +0x10, slot 4 finds a pane by group/name. */
+class BattleLayout {
+public:
+    u8 pad[0x10];
+    virtual void v08();
+    virtual void v0C();
+    virtual void *Find(char *group, char *name);
+};
+/* Battle-scene (GameScene) constructor: initialise members, load the zdbx archive and
+   all battle dbx/animation data, the combatants (weapons, arrows, characters), gauges,
+   caption windows and terrain effects. Prints load timings. */
 extern "C" void *fn_800D38BC(void *arg0) {
-    return arg0;
+#define STR(o) (lbl_802704F8 + (o))
+#define F(T, o) (*(T *)(self + (o)))
+#define base ((u8 *)lbl_80330EAC)
+#define STR_CTOR(s) ((s)->size = 0, (s)->cap = 0, (s)->data = 0, (s)->cap = 0)
+#define ASSIGN_CSTR(s, c) fn_800C96F8((String *)(s), (c), strlen(c))
+#define ELAPSED_MS(t) __div2i(OSGetTime() - (t), (s64)(((*(volatile u32 *)0x800000F8) >> 2) / 1000))
+#define VFIND(obj, a, b) ((BattleLayout *)(obj))->Find((a), (b))
+    s64 OSGetTime(void);
+    s64 __div2i(s64, s64);
+    void ConsolePrintf(const char *, ...);
+    void *fn_8005C82C(char *, s32);
+    void *fn_80040844(void);
+    void fn_800408A8(s32);
+    void fn_8004084C(void);
+    void fn_801515AC(void);
+    void *fn_801CA3C8(void *, void *, s32, s32);
+    void *fn_801BEF90(void *);
+    void fn_801CA1B8(void *);
+    void fn_801C77A4(void);
+    s32 fn_80199310(void *);
+    void fn_80113030(void *, void *, void *, void *);
+    void fn_8011662C(void *, void *);
+    void fn_801168F4(void *, char *);
+    f32 fn_80113650(void *);
+    void fn_80113648(void *, f32);
+    char *fn_800A8A88(u32);
+    void fn_80033418(void *);
+    void fn_800555EC(char *, s32);
+    void fn_800558D8(char *);
+    s32 fn_80165B0C(void *);
+    u32 strlen(const char *);
+    void fn_800D6878(void *, u8 *);
+    void fn_800D7564(void *);
+    void fn_800D758C(void *);
+    void fn_800DB1FC(void *, void *);
+    void fn_800DF50C(f32 *);
+    void fn_800E76D8(void *, s8);
+    void fn_800E7D10(void *, String *);
+    void fn_800E8154(void *);
+    void *fn_800E8504(void *, s32, String *);
+    extern char lbl_802704F8[];
+    extern u8 lbl_80367878;
+    extern u8 *lbl_8036787C;
+    extern void *lbl_803682B8;
+    extern void *lbl_80368278;
+    String sp320, sp314, sp308, sp2FC, sp2F0, sp2E4, sp2D8, sp2CC, sp2C0, sp2B4, sp2A8, sp29C, sp290, sp284, sp278, sp26C, sp260, sp254, sp248, sp23C, sp230, sp224, sp218, sp20C, sp200, sp1F4, sp1E8, sp1DC, sp1D0, sp1C4, sp1B8, sp1AC, sp1A0, sp194, sp188, sp17C, sp170, sp164, sp158, sp14C, sp140, sp134, sp128, sp11C, sp110, sp104, spF8, spEC, spE0, spD4, spC8, spBC, spB0, spA4, sp98;
+    u32 sp94, sp90, sp8C, sp88, sp84, sp80, sp7C, sp78, sp74, sp70, sp6C, sp68, sp64, sp60, sp5C, sp58, sp54, sp50, sp4C, sp48, sp44, sp40, sp3C, sp38, sp34, sp30, sp2C, sp28, sp24, sp20, sp1C, sp18, sp14, sp10, spC, sp8;
+    u8 *self;
+    s64 t0;
+    void *p;
+    s8 made;
+    void *p2;
+    s8 made2;
+    void *w0, *w2, *w1;
+    void *a0, *a2, *a1;
+    void *cap0, *cap1, *cap2, *cap3;
+    char *s;
+    f32 hp;
+    f32 hp2;
+    String *str;
+
+    self = (u8 *)arg0;
+    /* member containers */
+    STR_CTOR((String *)(self + 0x20));
+    STR_CTOR((String *)(self + 0x2C));
+    STR_CTOR((String *)(self + 0x38));
+    STR_CTOR((String *)(self + 0x44));
+    STR_CTOR((String *)(self + 0x50));
+    STR_CTOR((String *)(self + 0x5C));
+    STR_CTOR((String *)(self + 0xB8));
+    STR_CTOR((String *)(self + 0xC4));
+    STR_CTOR((String *)(self + 0xD0));
+    STR_CTOR((String *)(self + 0xDC));
+    STR_CTOR((String *)(self + 0xE8));
+    STR_CTOR((String *)(self + 0xF4));
+    STR_CTOR((String *)(self + 0x100));
+    STR_CTOR((String *)(self + 0x10C));
+    STR_CTOR((String *)(self + 0x118));
+    STR_CTOR((String *)(self + 0x124));
+    STR_CTOR((String *)(self + 0x130));
+    STR_CTOR((String *)(self + 0x13C));
+    STR_CTOR((String *)(self + 0x148));
+    STR_CTOR((String *)(self + 0x154));
+    STR_CTOR((String *)(self + 0x160));
+    STR_CTOR((String *)(self + 0x198));
+    F(u32, 0x1BC) = 0;
+    F(u32, 0x1C0) = 0;
+    F(u32, 0x1C4) = 0;
+    F(u32, 0x1C8) = 0;
+    F(u32, 0x1CC) = 0;
+    F(u32, 0x1D0) = 0;
+    F(u32, 0x1D4) = 0;
+    F(u32, 0x1D8) = 0;
+    F(u32, 0x1DC) = 0;
+    ((void (*)(void *, u32 *, u32 *))fn_800D6878)(self + 0x1E0, &spC, &sp10);
+    F(u32, 0x1F0) = 0;
+    F(u32, 0x1F4) = 0;
+    F(u32, 0x1F8) = 0;
+    F(u32, 0x200) = 0;
+    F(u32, 0x204) = 0;
+    F(u32, 0x208) = 0;
+    fn_800DF50C((f32 *)(self + 0x280));
+    fn_800DF50C((f32 *)(self + 0x2E0));
+
+    STR_CTOR(&sp320);
+    fn_800C9ABC(&sp314, STR(0x665), &sp94); /* "zdbx/" */
+    fn_801515AC();
+    t0 = OSGetTime();
+    fn_800C9ABC(&sp98, STR(0x1B0), &sp8);
+    fn_800C992C(&sp98, STR(0x66B), strlen(STR(0x66B))); /* += "zdbx.cmp" */
+    F(void *, 0x0) = fn_8005C82C((char *)fn_800C93EC(&sp98), 8);
+    fn_800C9A60(&sp98, -1);
+    if (lbl_80367878 == 0) {
+        F(void *, 0x27C) = fn_80040844();
+        fn_800408A8(1);
+        fn_8004084C();
+    }
+
+    made = 0;
+    p = (void *)fn_800C42D8(0x48);
+    if (p != NULL) {
+        ((void (*)(String *, String *, char *))fn_800CB90C)(&sp2FC, &sp314, STR(0x674)); /* "battle.dbx" */
+        made = 1;
+        p = fn_800E8504(p, 0, &sp2FC);
+    }
+    F(void *, 0x4) = p;
+    if (made) {
+        fn_800C9A60(&sp2FC, -1);
+    }
+    ((void (*)(String *, String *, char *))fn_800CB90C)(&sp2F0, &sp314, STR(0x67F)); /* "camera.dbx" */
+    ((void (*)(void *, String *))fn_800E8154)(F(void *, 0x4), &sp2F0);
+    fn_800C9A60(&sp2F0, -1);
+    ((void (*)(String *, String *, char *))fn_800CB90C)(&sp2E4, &sp314, STR(0x68A)); /* "lensflare.dbx" */
+    ((void (*)(void *, String *))fn_800E8154)(F(void *, 0x4), &sp2E4);
+    fn_800C9A60(&sp2E4, -1);
+    fn_800C9ABC(&sp2D8, STR(0x698), &sp90); /* "Exp" */
+    fn_800E7D10(F(void *, 0x4), &sp2D8);
+    fn_800C9A60(&sp2D8, -1);
+
+    made2 = 0;
+    p2 = (void *)fn_800C42D8(0x48);
+    if (p2 != NULL) {
+        ((void (*)(String *, String *, char *))fn_800CB90C)(&sp2CC, &sp314, STR(0x69C)); /* "system.dbx" */
+        made2 = 1;
+        p2 = fn_800E8504(p2, 0, &sp2CC);
+    }
+    F(void *, 0x8) = p2;
+    if (made2) {
+        fn_800C9A60(&sp2CC, -1);
+    }
+
+    p = (void *)fn_800C42D8(0x454);
+    if (p != NULL) {
+        p = fn_801CA3C8(p, F(void *, 0x8), 400, 150);
+    }
+    lbl_803682B8 = p;
+    fn_800D758C(p);
+    fn_800D7564(lbl_803682B8);
+    if (lbl_80367878 == 0) {
+        p = (void *)fn_800C42D8(0x1C8);
+        if (p != NULL) {
+            p = fn_801BEF90(p);
+        }
+        lbl_80368278 = p;
+    }
+
+    F(u32, 0x10) = 0;
+    F(u32, 0xC) = 0;
+    F(u8, 0x1C) = 0;
+    ASSIGN_CSTR(self + 0xB8, STR(0x1B0));
+    F(u32, 0x180) = 0;
+    F(u32, 0x17C) = 0;
+    F(u8, 0x185) = 0;
+    F(u8, 0x187) = 0;
+    F(u8, 0x72) = 0;
+    F(u8, 0x71) = 0;
+    F(u8, 0x70) = 0;
+    F(u32, 0x9C) = 0;
+    F(u32, 0xA0) = 0;
+    F(u32, 0x22C) = 0;
+    F(u32, 0x214) = 0;
+    F(u32, 0x218) = 0;
+    F(u32, 0x230) = 0;
+    F(u32, 0x240) = 0;
+    F(u32, 0x23C) = 0;
+    F(u32, 0x238) = 0;
+    F(u32, 0x234) = 0;
+    F(u32, 0x250) = 0;
+    F(u32, 0x24C) = 0;
+    F(u32, 0x248) = 0;
+    F(u32, 0x244) = 0;
+    F(u32, 0x258) = 0;
+    F(u32, 0x254) = 0;
+    F(f32, 0x188) = 50.0f;
+    F(f32, 0x18C) = 9.0f;
+    F(f32, 0x190) = -2.0f;
+    F(u8, 0x194) = 0;
+    F(u8, 0x195) = 0;
+    F(u8, 0x196) = 1;
+    ASSIGN_CSTR(self + 0x198, STR(0x1B0));
+    F(u32, 0x7C) = 0;
+    F(u32, 0x78) = 0;
+    F(u32, 0x74) = 0;
+    F(u32, 0x348) = 0;
+    F(u32, 0x344) = 0;
+    F(u32, 0x340) = 0;
+    F(u32, 0x34C) = 0;
+    F(u32, 0x274) = 0;
+    F(u32, 0x174) = 0;
+    F(u8, 0x178) = 0;
+    F(u8, 0x1A4) = 0;
+    F(u8, 0x1A5) = 0;
+    F(u32, 0x1A8) = 1200;
+    F(u32, 0x1AC) = 0;
+    F(f32, 0x1B0) = F(f32, 0x1B4) = F(f32, 0x1B8) = 0.0f;
+
+    STR_CTOR(&sp308);
+    ((void (*)(String *, String *, char *))fn_800CB90C)(&sp2C0, &sp314, STR(0x6A7)); /* "bgList.dbx" */
+    fn_800C9758(&sp308, &sp2C0, 0, -1);
+    fn_800C9A60(&sp2C0, -1);
+    fn_800CCB9C(self, (char *)fn_800C93EC(&sp308));
+    ((void (*)(String *, String *, char *))fn_800CB90C)(&sp2B4, &sp314, STR(0x6B2)); /* "skill.dbx" */
+    fn_800C9758(&sp308, &sp2B4, 0, -1);
+    fn_800C9A60(&sp2B4, -1);
+    fn_800CC9D8(self, (char *)fn_800C93EC(&sp308));
+    ((void (*)(String *, String *, char *))fn_800CB90C)(&sp2A8, &sp314, STR(0x6BC)); /* "jobList.dbx" */
+    fn_800C9758(&sp308, &sp2A8, 0, -1);
+    fn_800C9A60(&sp2A8, -1);
+    ((void (*)(void *, char *))fn_800CC10C)(self, (char *)fn_800C93EC(&sp308));
+
+    /* battle animations */
+    /* "standby" */
+    fn_800C9ABC(&sp29C, STR(0x5C3), &sp8C);
+    fn_800C9ABC(&sp290, STR(0x1B0), &sp88);
+    fn_800CBF90(self, &sp29C, &sp290);
+    fn_800C9A60(&sp290, -1);
+    fn_800C9A60(&sp29C, -1);
+    /* "standby2" */
+    fn_800C9ABC(&sp284, STR(0x5CB), &sp84);
+    fn_800C9ABC(&sp278, STR(0x1B0), &sp80);
+    fn_800CBF90(self, &sp284, &sp278);
+    fn_800C9A60(&sp278, -1);
+    fn_800C9A60(&sp284, -1);
+    /* "run_l" */
+    fn_800C9ABC(&sp26C, STR(0x6C8), &sp7C);
+    fn_800C9ABC(&sp260, STR(0x1B0), &sp78);
+    fn_800CBF90(self, &sp26C, &sp260);
+    fn_800C9A60(&sp260, -1);
+    fn_800C9A60(&sp26C, -1);
+    /* "atk_l" */
+    fn_800C9ABC(&sp254, STR(0x6CE), &sp74);
+    fn_800C9ABC(&sp248, STR(0x1B0), &sp70);
+    fn_800CBF90(self, &sp254, &sp248);
+    fn_800C9A60(&sp248, -1);
+    fn_800C9A60(&sp254, -1);
+    /* "crit_l" */
+    fn_800C9ABC(&sp23C, STR(0x6D4), &sp6C);
+    fn_800C9ABC(&sp230, STR(0x1B0), &sp68);
+    fn_800CBF90(self, &sp23C, &sp230);
+    fn_800C9A60(&sp230, -1);
+    fn_800C9A60(&sp23C, -1);
+    /* "crit2_l" */
+    fn_800C9ABC(&sp224, STR(0x6DB), &sp64);
+    fn_800C9ABC(&sp218, STR(0x1B0), &sp60);
+    fn_800CBF90(self, &sp224, &sp218);
+    fn_800C9A60(&sp218, -1);
+    fn_800C9A60(&sp224, -1);
+    /* "ded_l" */
+    fn_800C9ABC(&sp20C, STR(0x6E3), &sp5C);
+    fn_800C9ABC(&sp200, STR(0x1B0), &sp58);
+    fn_800CBF90(self, &sp20C, &sp200);
+    fn_800C9A60(&sp200, -1);
+    fn_800C9A60(&sp20C, -1);
+    /* "mag_at_l" */
+    fn_800C9ABC(&sp1F4, STR(0x6E9), &sp54);
+    fn_800C9ABC(&sp1E8, STR(0x1B0), &sp50);
+    fn_800CBF90(self, &sp1F4, &sp1E8);
+    fn_800C9A60(&sp1E8, -1);
+    fn_800C9A60(&sp1F4, -1);
+    /* "mag_impact_l" */
+    fn_800C9ABC(&sp1DC, STR(0x6F2), &sp4C);
+    fn_800C9ABC(&sp1D0, STR(0x1B0), &sp48);
+    fn_800CBF90(self, &sp1DC, &sp1D0);
+    fn_800C9A60(&sp1D0, -1);
+    fn_800C9A60(&sp1DC, -1);
+    /* "atk_hand_sp_l" */
+    fn_800C9ABC(&sp1C4, STR(0x6FF), &sp44);
+    fn_800C9ABC(&sp1B8, STR(0x1B0), &sp40);
+    fn_800CBF90(self, &sp1C4, &sp1B8);
+    fn_800C9A60(&sp1B8, -1);
+    fn_800C9A60(&sp1C4, -1);
+    /* "atk_hand_ax_l" */
+    fn_800C9ABC(&sp1AC, STR(0x70D), &sp3C);
+    fn_800C9ABC(&sp1A0, STR(0x1B0), &sp38);
+    fn_800CBF90(self, &sp1AC, &sp1A0);
+    fn_800C9A60(&sp1A0, -1);
+    fn_800C9A60(&sp1AC, -1);
+    /* "bow_impact_l" */
+    fn_800C9ABC(&sp194, STR(0x71B), &sp34);
+    fn_800C9ABC(&sp188, STR(0x1B0), &sp30);
+    fn_800CBF90(self, &sp194, &sp188);
+    fn_800C9A60(&sp188, -1);
+    fn_800C9A60(&sp194, -1);
+    /* "level_up" */
+    fn_800C9ABC(&sp17C, STR(0x62A), &sp2C);
+    fn_800C9ABC(&sp170, STR(0x1B0), &sp28);
+    fn_800CBF90(self, &sp17C, &sp170);
+    fn_800C9A60(&sp170, -1);
+    fn_800C9A60(&sp17C, -1);
+    /* "class_chg" */
+    fn_800C9ABC(&sp164, STR(0x64B), &sp24);
+    fn_800C9ABC(&sp158, STR(0x1B0), &sp20);
+    fn_800CBF90(self, &sp164, &sp158);
+    fn_800C9A60(&sp158, -1);
+    fn_800C9A60(&sp164, -1);
+    fn_801CA1B8(lbl_803682B8);
+    ASSIGN_CSTR(self + 0xC4, STR(0x1B0));
+    ASSIGN_CSTR(self + 0xD0, STR(0x6CE));  /* "atk_l" */
+    ASSIGN_CSTR(self + 0xE8, STR(0x6D4));  /* "crit_l" */
+    ASSIGN_CSTR(self + 0xF4, STR(0x6DB));  /* "crit2_l" */
+    ASSIGN_CSTR(self + 0xDC, STR(0x6E3));  /* "ded_l" */
+    ASSIGN_CSTR(self + 0x100, STR(0x6E9)); /* "mag_at_l" */
+    ASSIGN_CSTR(self + 0x10C, STR(0x6F2)); /* "mag_impact_l" */
+    ASSIGN_CSTR(self + 0x148, STR(0x6FF)); /* "atk_hand_sp_l" */
+    ASSIGN_CSTR(self + 0x154, STR(0x70D)); /* "atk_hand_ax_l" */
+    ASSIGN_CSTR(self + 0x160, STR(0x71B)); /* "bow_impact_l" */
+    fn_800CB978(self);
+    fn_800CAE9C(self);
+    if (lbl_80367878 != 0) {
+        ((void (*)(void *, u8))fn_800E76D8)(F(void *, 0x4), lbl_8036787C[0x449]);
+    }
+    if (lbl_80367878 != 0) {
+        F(u8, 0x278) = lbl_8036787C[0x450];
+    } else {
+        F(u8, 0x278) = (*(u32 *)(base + 0xCAC) >> 30) & 1;
+    }
+    if (lbl_80367878 != 0) {
+        F(u32, 0x228) = *(u32 *)(lbl_8036787C + 0x44C);
+    } else {
+        F(u32, 0x228) = *(u32 *)(base + 0xCA8);
+    }
+    ConsolePrintf(STR(0x728), ELAPSED_MS(t0)); /* map data load time */
+
+    t0 = OSGetTime();
+    if (lbl_80367878 != 0) {
+        s = (char *)fn_800C93EC(F(String *, 0x1D0) + *(s32 *)(lbl_8036787C + 0x438));
+    } else {
+        s = *(char **)(base + 0xCB0);
+    }
+    fn_800C9ABC(&sp14C, s, &sp1C);
+    ((void (*)(void *, String *))fn_800CC7E4)(self, &sp14C);
+    fn_800C9A60(&sp14C, -1);
+    if (lbl_80367878 != 0) {
+        F(u8, 0x186) = lbl_8036787C[0x448];
+        fn_800CC3D8(self, *(s32 *)(lbl_8036787C + 0x43C));
+    } else {
+        F(u8, 0x186) = 1;
+        fn_800CC3D8(self, 1);
+    }
+    ConsolePrintf(STR(0x751), ELAPSED_MS(t0)); /* terrain load time */
+
+    t0 = OSGetTime();
+    fn_801C77A4();
+    ConsolePrintf(STR(0x774), ELAPSED_MS(t0)); /* battle helper init time */
+
+    /* weapons */
+    t0 = OSGetTime();
+    w0 = fn_800CCEBC(self, ((char *(*)(void *))fn_800CB37C)(self), STR(0x633), /* "weapon0" */
+                     lbl_80367878 != 0 ? NULL : base + 0x28C);
+    w1 = fn_800CCEBC(self, ((char *(*)(void *))fn_800CB27C)(self), STR(0x63B), /* "weapon1" */
+                     lbl_80367878 != 0 ? NULL : base + 0x56C);
+    w2 = fn_800CCEBC(self, ((char *(*)(void *))fn_800CB16C)(self), STR(0x797), /* "weapon2" */
+                     lbl_80367878 != 0 ? NULL : base + 0x84C);
+    if (w0 != NULL && fn_80199310(w0) == 3) {
+        a0 = fn_800CCEBC(self, STR(0x79F), STR(0x7A5), NULL); /* "ARROW", "arrow0" */
+    } else {
+        a0 = NULL;
+    }
+    if (w1 != NULL && fn_80199310(w1) == 3) {
+        a1 = fn_800CCEBC(self, STR(0x79F), STR(0x7AC), NULL); /* "arrow1" */
+    } else {
+        a1 = NULL;
+    }
+    if (w2 != NULL && fn_80199310(w2) == 3) {
+        a2 = fn_800CCEBC(self, STR(0x79F), STR(0x7B3), NULL); /* "arrow2" */
+    } else {
+        a2 = NULL;
+    }
+    ConsolePrintf(STR(0x7BA), ELAPSED_MS(t0)); /* weapon load time */
+
+    /* clothing / palettes */
+    t0 = OSGetTime();
+    fn_800CB5CC(&sp140, self);
+    F(s32, 0x74) = ((s32 (*)(void *, String *, void *))fn_800CDBA4)(self, &sp140, w0);
+    fn_800C9A60(&sp140, -1);
+    fn_800CB538(&sp134, self);
+    F(s32, 0x78) = ((s32 (*)(void *, String *, void *))fn_800CDBA4)(self, &sp134, w1);
+    fn_800C9A60(&sp134, -1);
+    fn_800CB5CC(&sp128, self);
+    F(void *, 0x340) = fn_800CDAA0(self, &sp128);
+    fn_800C9A60(&sp128, -1);
+    fn_800CB538(&sp11C, self);
+    F(void *, 0x344) = fn_800CDAA0(self, &sp11C);
+    fn_800C9A60(&sp11C, -1);
+    ConsolePrintf(STR(0x7DD), ELAPSED_MS(t0)); /* costume load time */
+
+    /* characters */
+    t0 = OSGetTime();
+    fn_800CB5CC(&sp110, self);
+    F(void *, 0x84) = ((void *(*)(void *, char *, String *, void *, void *, s32, s32))fn_800CD79C)(
+        self, STR(0x800), &sp110, w0, a0, 0, 0); /* "charaAtk" */
+    fn_800C9A60(&sp110, -1);
+    fn_80113030(F(void *, 0x84), F(void *, 0x68), self + 0x20, self + 0x44);
+    fn_8011662C(F(void *, 0x84), F(void *, 0x80));
+    fn_800CB538(&sp104, self);
+    F(void *, 0x88) = ((void *(*)(void *, char *, String *, void *, void *, s32, s32))fn_800CD79C)(
+        self, STR(0x809), &sp104, w1, a1, 1, 1); /* "charaDef" */
+    fn_800C9A60(&sp104, -1);
+    fn_80113030(F(void *, 0x88), F(void *, 0x6C), self + 0x2C, self + 0x50);
+    fn_8011662C(F(void *, 0x88), F(void *, 0x80));
+    fn_800CB484(&spF8, self);
+    fn_800C9758(&sp320, &spF8, 0, -1);
+    fn_800C9A60(&spF8, -1);
+    if (fn_800C9400(&sp320, 0, sp320.size, STR(0x1B0), strlen(STR(0x1B0))) != 0) {
+        F(s32, 0x7C) = ((s32 (*)(void *, String *, void *))fn_800CDBA4)(self, &sp320, w2);
+        F(void *, 0x348) = fn_800CDAA0(self, &sp320);
+        F(void *, 0x8C) = ((void *(*)(void *, char *, String *, void *, void *, s32, s32))fn_800CD79C)(
+            self, STR(0x812), &sp320, w2, a2, 2, 0); /* "charaSup" */
+        fn_80113030(F(void *, 0x8C), F(void *, 0x68), self + 0x38, self + 0x5C);
+        fn_8011662C(F(void *, 0x8C), F(void *, 0x80));
+        fn_801168F4(F(void *, 0x8C), STR(0x809)); /* "charaDef" */
+    } else {
+        F(void *, 0x8C) = NULL;
+    }
+    fn_800CB5CC(&spEC, self);
+    ((void (*)(void *, String *, void *))fn_800CBAF8)(self, &spEC, w0);
+    fn_800C9A60(&spEC, -1);
+    fn_800CB538(&spE0, self);
+    ((void (*)(void *, String *, void *))fn_800CBAF8)(self, &spE0, w1);
+    fn_800C9A60(&spE0, -1);
+    if (F(void *, 0x8C) != NULL) {
+        fn_800CB484(&spD4, self);
+        ((void (*)(void *, String *, void *))fn_800CBAF8)(self, &spD4, w2);
+        fn_800C9A60(&spD4, -1);
+    }
+    ConsolePrintf(STR(0x81B), ELAPSED_MS(t0)); /* character load time */
+
+    fn_801168F4(F(void *, 0x84), STR(0x809)); /* "charaDef" */
+    fn_801168F4(F(void *, 0x88), STR(0x800)); /* "charaAtk" */
+    if (F(s32, 0x274) == 0) {
+        F(void *, 0x90) = F(void *, 0x84);
+        F(void *, 0x94) = F(void *, 0x88);
+        F(void *, 0x98) = F(void *, 0x8C);
+    } else {
+        F(void *, 0x90) = F(void *, 0x88);
+        F(void *, 0x94) = F(void *, 0x84);
+        F(void *, 0x98) = F(void *, 0x8C);
+    }
+    /* both combatants use the larger of the two values */
+    hp = fn_80113650(F(void *, 0x84));
+    hp2 = fn_80113650(F(void *, 0x88));
+    if (hp > hp2) {
+        fn_80113648(F(void *, 0x88), hp);
+    } else if (hp < hp2) {
+        fn_80113648(F(void *, 0x84), hp2);
+    }
+
+    /* gauges */
+    if (F(s32, 0x274) == 0) {
+        F(void *, 0xA4) = VFIND(F(void *, 0x4), STR(0x844), STR(0x84A)); /* "Gauge", "GaugeL" */
+        F(void *, 0xA8) = VFIND(F(void *, 0x4), STR(0x844), STR(0x851)); /* "GaugeR" */
+    } else {
+        F(void *, 0xA4) = VFIND(F(void *, 0x4), STR(0x844), STR(0x851));
+        F(void *, 0xA8) = VFIND(F(void *, 0x4), STR(0x844), STR(0x84A));
+    }
+    F(u32, 0xB0) = 0;
+    F(u32, 0xAC) = 0;
+    F(void *, 0xB4) = VFIND(F(void *, 0x4), STR(0x844), STR(0x858)); /* "GaugeExp" */
+
+    /* caption windows */
+    if (F(s32, 0x274) == 0) {
+        cap0 = VFIND(F(void *, 0x4), STR(0x56A), STR(0x861)); /* "Caption", "CapNameL" */
+        cap1 = VFIND(F(void *, 0x4), STR(0x56A), STR(0x86A)); /* "CapWeaponNameL" */
+        cap2 = VFIND(F(void *, 0x4), STR(0x56A), STR(0x879)); /* "CapNameR" */
+        cap3 = VFIND(F(void *, 0x4), STR(0x56A), STR(0x882)); /* "CapWeaponNameR" */
+    } else {
+        cap0 = VFIND(F(void *, 0x4), STR(0x56A), STR(0x879));
+        cap1 = VFIND(F(void *, 0x4), STR(0x56A), STR(0x882));
+        cap2 = VFIND(F(void *, 0x4), STR(0x56A), STR(0x861));
+        cap3 = VFIND(F(void *, 0x4), STR(0x56A), STR(0x86A));
+    }
+    if (lbl_80367878 != 0) {
+        s = STR(0x1BC); /* placeholder unit name */
+    } else {
+        s = fn_800A8A88(*(u32 *)(base + 0x188));
+    }
+    fn_800C9ABC(&spC8, s, &sp18);
+    fn_800DB1FC(cap0, &spC8);
+    fn_800C9A60(&spC8, -1);
+    ((void (*)(String *, void *))fn_800CB070)(&spBC, self);
+    fn_800DB1FC(cap1, &spBC);
+    fn_800C9A60(&spBC, -1);
+    if (lbl_80367878 != 0) {
+        s = STR(0x1BC);
+    } else {
+        s = fn_800A8A88(*(u32 *)(base + 0x468));
+    }
+    fn_800C9ABC(&spB0, s, &sp14);
+    fn_800DB1FC(cap2, &spB0);
+    fn_800C9A60(&spB0, -1);
+    ((void (*)(String *, void *))fn_800CAF74)(&spA4, self);
+    fn_800DB1FC(cap3, &spA4);
+    fn_800C9A60(&spA4, -1);
+
+    if (lbl_80367878 != 0) {
+        F(void *, 0x1FC) = lbl_8036787C + 0x454;
+    } else {
+        F(void *, 0x1FC) = base + 0x8A0;
+    }
+    fn_80033418(F(void *, 0x1FC));
+    *F(u16 *, 0x1FC) = 0;
+    fn_800555EC(STR(0x1FB), 8); /* "EID_K_ATTACK" */
+    fn_800555EC(STR(0x208), 8); /* "EID_GAUGE" */
+
+    /* terrain effects */
+    if (F(void *, 0x80) != NULL) {
+        switch (fn_80165B0C(F(void *, 0x80))) {
+        case 1:
+            fn_800558D8(STR(0x212)); /* "EID_CLOUDOFDUST" */
+            fn_800558D8(STR(0x222));
+            fn_800558D8(STR(0x233));
+            fn_800558D8(STR(0x244));
+            fn_800558D8(STR(0x255));
+            break;
+        case 2:
+            fn_800558D8(STR(0x266)); /* "EID_WATERSPLASH2" */
+            fn_800558D8(STR(0x277));
+            fn_800558D8(STR(0x288));
+            fn_800558D8(STR(0x299));
+            fn_800558D8(STR(0x2AA));
+            break;
+        case 3:
+            fn_800558D8(STR(0x2BB)); /* "EID_CLOUDOFSNOW" */
+            fn_800558D8(STR(0x2CB));
+            fn_800558D8(STR(0x2DC));
+            fn_800558D8(STR(0x2ED));
+            fn_800558D8(STR(0x2FE));
+            break;
+        }
+    }
+    fn_800CF5B8(self);
+    fn_800CF000(self);
+    fn_800C9A60(&sp308, -1);
+    fn_800C9A60(&sp314, -1);
+    fn_800C9A60(&sp320, -1);
+    return self;
+#undef STR
+#undef F
+#undef base
+#undef STR_CTOR
+#undef ASSIGN_CSTR
+#undef ELAPSED_MS
+#undef VFIND
 }
+#pragma cplusplus reset
 
 #pragma inline_depth(8)
 #pragma cplusplus reset
