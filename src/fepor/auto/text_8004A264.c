@@ -836,7 +836,29 @@ extern u8 lbl_80285828[];
 #pragma global_optimizer on
 
 #pragma global_optimizer on
-void fn_8004A864(s32 x, s32 y, const u8 *color) {
+typedef union {
+    u8 u8;
+    u16 u16;
+    u32 u32;
+    s8 s8;
+    s16 s16;
+    s32 s32;
+    f32 f32;
+} PPCWGPipe;
+volatile PPCWGPipe GXWGFifo : 0xCC008000;
+static inline void GXPosition3f32(const f32 x, const f32 y, const f32 z) {
+    GXWGFifo.f32 = x;
+    GXWGFifo.f32 = y;
+    GXWGFifo.f32 = z;
+}
+static inline void GXColor4u8(const u8 r, const u8 g, const u8 b, const u8 a) {
+    GXWGFifo.u8 = r;
+    GXWGFifo.u8 = g;
+    GXWGFifo.u8 = b;
+    GXWGFifo.u8 = a;
+}
+typedef struct { u8 r, g, b, a; } GXColorP;
+void fn_8004A864(s32 x, s32 y, GXColorP color) {
     void GXBegin(s32, s32, s32);
     f32 fn_800233D0(void *, s8, s8, s32);
     extern u8 lbl_802CA518[];
@@ -844,37 +866,17 @@ void fn_8004A864(s32 x, s32 y, const u8 *color) {
 
     GXBegin(0x98, 0, 4);
     z = fn_800233D0(lbl_802CA518, x, y, 0);
-    *(volatile f32 *)0xCC008000 = x;
-    *(volatile f32 *)0xCC008000 = y;
-    *(volatile f32 *)0xCC008000 = z;
-    *(volatile u8 *)0xCC008000 = color[0];
-    *(volatile u8 *)0xCC008000 = color[1];
-    *(volatile u8 *)0xCC008000 = color[2];
-    *(volatile u8 *)0xCC008000 = color[3];
+    GXPosition3f32(x, y, z);
+    GXColor4u8(color.r, color.g, color.b, color.a);
     z = fn_800233D0(lbl_802CA518, x, y, 1);
-    *(volatile f32 *)0xCC008000 = x + 1;
-    *(volatile f32 *)0xCC008000 = y;
-    *(volatile f32 *)0xCC008000 = z;
-    *(volatile u8 *)0xCC008000 = color[0];
-    *(volatile u8 *)0xCC008000 = color[1];
-    *(volatile u8 *)0xCC008000 = color[2];
-    *(volatile u8 *)0xCC008000 = color[3];
+    GXPosition3f32(x + 1, y, z);
+    GXColor4u8(color.r, color.g, color.b, color.a);
     z = fn_800233D0(lbl_802CA518, x, y, 2);
-    *(volatile f32 *)0xCC008000 = x;
-    *(volatile f32 *)0xCC008000 = y + 1;
-    *(volatile f32 *)0xCC008000 = z;
-    *(volatile u8 *)0xCC008000 = color[0];
-    *(volatile u8 *)0xCC008000 = color[1];
-    *(volatile u8 *)0xCC008000 = color[2];
-    *(volatile u8 *)0xCC008000 = color[3];
+    GXPosition3f32(x, y + 1, z);
+    GXColor4u8(color.r, color.g, color.b, color.a);
     z = fn_800233D0(lbl_802CA518, x, y, 3);
-    *(volatile f32 *)0xCC008000 = x + 1;
-    *(volatile f32 *)0xCC008000 = y + 1;
-    *(volatile f32 *)0xCC008000 = z;
-    *(volatile u8 *)0xCC008000 = color[0];
-    *(volatile u8 *)0xCC008000 = color[1];
-    *(volatile u8 *)0xCC008000 = color[2];
-    *(volatile u8 *)0xCC008000 = color[3];
+    GXPosition3f32(x + 1, y + 1, z);
+    GXColor4u8(color.r, color.g, color.b, color.a);
 }
 /* Set up GX for untextured POS+CLR0 map color overlays and load the camera view with a small Z bias. */
 void fn_8004AAA4(void);

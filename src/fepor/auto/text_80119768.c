@@ -491,20 +491,19 @@ void fn_801196A8(void *arg0);
 
 
 void fn_80119738(void *arg0);
+typedef struct { u8 r, g, b, a; } GXColorP;
 #pragma use_lmw_stmw on
 void fn_80119768(void) {
     void *fn_8002F658(void *, s32);
-    void fn_8004A864(s32, s32, u8 *);
+    void fn_8004A864(s32, s32, GXColorP);
     void fn_8004AAA4(void);
     void GXSetBlendMode(s32, s32, s32, s32);
     extern u8 lbl_802EF4C8[];
     extern s32 lbl_802EF4E0[];
     extern u8 lbl_802CA518[];
     extern u8 lbl_802B14E4[];
-    extern s32 lbl_8036A1E0;
-    extern s32 lbl_8036A1E4;
-    s32 spC;
-    s32 sp8;
+    extern GXColorP lbl_8036A1E0;
+    extern GXColorP lbl_8036A1E4;
     s8 t29;
     s8 t28;
     s32 i;
@@ -534,11 +533,9 @@ void fn_80119768(void) {
         }
 sound:
         if (((s8)b0 != t28) || (y != t29)) {
-            spC = lbl_8036A1E0;
-            fn_8004A864((s8)b0, y, (u8 *)&spC);
+            fn_8004A864((s8)b0, y, lbl_8036A1E0);
         } else {
-            sp8 = lbl_8036A1E4;
-            fn_8004A864((s8)b0, y, (u8 *)&sp8);
+            fn_8004A864((s8)b0, y, lbl_8036A1E4);
         }
     }
     GXSetBlendMode(1, 4, 5, 0);
