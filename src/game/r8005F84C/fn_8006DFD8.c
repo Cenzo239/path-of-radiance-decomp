@@ -1,58 +1,78 @@
 #include "m2c_prelude.h"
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c; GX FIFO register writes fixed by hand to the original widths u8/u32/u16, volatile): fn_8006DFD8. Not built; does not match. */
+/* DEMOInit.c DEMODoneRender (round 33: rewritten with real GX types; DEMOReInit and its helpers as static inlines,
+   sample_pattern copied as a struct, vfilter through __copy, the TU's string pool in layout order, buffer swap as
+   a conditional expression): fn_8006DFD8. Exact with cflags_game. */
 
-M2C_UNK GXAbortFrame();
-M2C_UNK GXAdjustForOverscan();
-M2C_UNK GXCopyDisp();
-s32 GXGetCPUFifo();
-s32 GXGetFifoBase();
-s32 GXGetFifoSize();
+typedef struct { u8 v[12][2]; } GXSamplePattern;
+typedef struct { u8 v[7]; } GXVFilter;
+typedef struct GXRenderModeObj {
+    u32 viTVmode;
+    u16 fbWidth;
+    u16 efbHeight;
+    u16 xfbHeight;
+    u16 viXOrigin;
+    u16 viYOrigin;
+    u16 viWidth;
+    u16 viHeight;
+    u32 xFBmode;
+    u8 field_rendering;
+    u8 aa;
+    GXSamplePattern sample_pattern;
+    GXVFilter vfilter;
+} GXRenderModeObj;
+typedef struct GXFifoObj { u8 pad[0x80]; } GXFifoObj;
+
+void GXAbortFrame(void);
+void GXAdjustForOverscan(GXRenderModeObj *, GXRenderModeObj *, u16, u16);
+void GXCopyDisp(void *, u8);
+GXFifoObj *GXGetCPUFifo(void);
+void *GXGetFifoBase(GXFifoObj *);
+u32 GXGetFifoSize(GXFifoObj *);
 f32 GXGetYScaleFactor(u16, u16);
-s32 GXInit();
-M2C_UNK GXInitFifoBase();
-u16 GXReadDrawSync();
-M2C_UNK GXSetCPUFifo();
-M2C_UNK GXSetColorUpdate();
-M2C_UNK GXSetCopyFilter();
-M2C_UNK GXSetDispCopyDst();
-M2C_UNK GXSetDispCopyGamma();
-M2C_UNK GXSetDispCopySrc();
+s32 GXInit(void *, u32);
+void GXInitFifoBase(GXFifoObj *, void *, u32);
+u16 GXReadDrawSync(void);
+void GXSetCPUFifo(GXFifoObj *);
+void GXSetColorUpdate(u8);
+void GXSetCopyFilter(u8, u8 (*)[2], u8, u8 *);
+void GXSetDispCopyDst(u16, u16);
+void GXSetDispCopyGamma(s32);
+void GXSetDispCopySrc(u16, u16, u16, u16);
 u32 GXSetDispCopyYScale(f32);
-M2C_UNK GXSetDrawSync();
-M2C_UNK GXSetGPFifo();
-M2C_UNK GXSetGPMetric();
-M2C_UNK GXSetPixelFmt();
-M2C_UNK GXSetScissor();
+void GXSetDrawSync(u16);
+void GXSetGPFifo(GXFifoObj *);
+void GXSetGPMetric(s32, s32);
+void GXSetPixelFmt(s32, s32);
+void GXSetScissor(u32, u32, u32, u32);
 void GXSetViewport(f32, f32, f32, f32, f32, f32);
-M2C_UNK GXSetZMode();
-s32 MemAlloc();
-void OSPanic(void *file, s32 line, void *msg, ...);
-void OSReport(void *fmt, ...);
-M2C_UNK VIConfigure();
-M2C_UNK VIFlush();
-u32 VIGetRetraceCount();
-s32 VIGetTvFormat();
-M2C_UNK VISetBlack();
-M2C_UNK VISetNextFrameBuffer();
-M2C_UNK VIWaitForRetrace();
-M2C_UNK __copy();
-M2C_UNK fn_8006DDDC();
-M2C_UNK fn_8009E870();
-M2C_UNK fn_800C4588();
-extern u8 GXEurgb60Hz480IntDf[0x3c];
-extern u8 GXMpal480IntDf[0x3c];
-extern u8 GXNtsc480IntDf[0x3c];
-extern u8 GXPal528IntDf[0x3c];
-extern u8 lbl_8026B990[0x178];
-extern u8 lbl_80311C68[0x40];
+void GXSetZMode(u8, s32, u8);
+void *MemAlloc(s32, char *, s32);
+void OSPanic(const char *file, s32 line, const char *msg, ...);
+void OSReport(const char *fmt, ...);
+void VIConfigure(GXRenderModeObj *);
+void VIFlush(void);
+u32 VIGetRetraceCount(void);
+s32 VIGetTvFormat(void);
+void VISetBlack(s32);
+void VISetNextFrameBuffer(void *);
+void VIWaitForRetrace(void);
+void fn_8006DDDC(void);
+void fn_8009E870(void);
+void fn_800C4588(void *);
+extern GXRenderModeObj GXEurgb60Hz480IntDf;
+extern GXRenderModeObj GXMpal480IntDf;
+extern GXRenderModeObj GXNtsc480IntDf;
+extern GXRenderModeObj GXPal528IntDf;
+extern GXRenderModeObj lbl_80311C68;
+void __copy(void *, void *, s32);
 extern u8 lbl_80366DE0;
-extern u32 lbl_80367310;
-extern u32 lbl_80367314;
-extern u32 lbl_80367318;
+extern void *lbl_80367310;
+extern void *lbl_80367314;
+extern void *lbl_80367318;
 extern s32 lbl_80367320;
-extern s8 *lbl_80367324;
+extern GXRenderModeObj *lbl_80367324;
 extern u32 lbl_80367330;
 extern u32 lbl_80367334;
 extern u32 lbl_803682A0;
@@ -60,100 +80,129 @@ extern s32 lbl_803682A4;
 extern f32 lbl_803692C8;
 extern f32 lbl_803692CC;
 
-void fn_8006DFD8(void) {
-    M2C_UNK sp8;
-    s8 *temp_r27;
-    s32 temp_r28;
-    s32 temp_r29;
-    s32 temp_r30;
-    s32 temp_r30_2;
-    s32 temp_r3;
-    s32 var_r25;
-    u16 temp_r27_2;
-    u16 temp_r4;
-    u32 var_r3;
+/* string pool of this translation unit (DEMOInit.c, lbl_8026B990), in layout order */
+static void StringPool_8026B990(const char **p) {
+    *p = "";
+    *p = "DEMOInit.c";
+    *p = "DEMOInit: invalid TV format\n";
+    *p = "GP status %d%d%d%d%d%d --> ";
+    *p = "GP hang due to XF stall bug.\n";
+    *p = "GP hang due to unterminated primitive.\n";
+    *p = "GP hang due to illegal instruction.\n";
+    *p = "GP appears to be not hung (waiting for input).\n";
+    *p = "GP is in unknown state.\n";
+    *p = "---------WARNING : ABORTING FRAME----------\n";
+    *p = "---------WARNING : HANG AT HIGH WATERMARK----------\n";
+    *p = "Halting program";
+    *p = "Base";
+    *p = "FIFO";
+}
 
-    var_r25 = 0;
+static inline void InitRenderMode(GXRenderModeObj *mode) {
+    if (mode != NULL) {
+        lbl_80311C68.viTVmode = mode->viTVmode;
+        lbl_80311C68.fbWidth = mode->fbWidth;
+        lbl_80311C68.efbHeight = mode->efbHeight;
+        lbl_80311C68.xfbHeight = mode->xfbHeight;
+        lbl_80311C68.viXOrigin = mode->viXOrigin;
+        lbl_80311C68.viYOrigin = mode->viYOrigin;
+        lbl_80311C68.viWidth = mode->viWidth;
+        lbl_80311C68.viHeight = mode->viHeight;
+        lbl_80311C68.xFBmode = mode->xFBmode;
+        lbl_80311C68.field_rendering = mode->field_rendering;
+        lbl_80311C68.aa = mode->aa;
+        lbl_80311C68.sample_pattern = mode->sample_pattern;
+        __copy(&lbl_80311C68.vfilter, &mode->vfilter, sizeof(GXVFilter));
+        lbl_80367324 = &lbl_80311C68;
+    } else {
+        switch (VIGetTvFormat()) {
+        case 0:
+            lbl_80367324 = &GXNtsc480IntDf;
+            break;
+        case 1:
+            lbl_80367324 = &GXPal528IntDf;
+            break;
+        case 5:
+            lbl_80367324 = &GXEurgb60Hz480IntDf;
+            break;
+        case 2:
+            lbl_80367324 = &GXMpal480IntDf;
+            break;
+        default:
+            OSPanic("DEMOInit.c", 0xDF, "DEMOInit: invalid TV format\n");
+            break;
+        }
+        GXAdjustForOverscan(lbl_80367324, &lbl_80311C68, 0, 0x10);
+        lbl_80367324 = &lbl_80311C68;
+    }
+}
+
+static inline void InitGX(void) {
+    u16 yscale;
+
+    GXSetViewport(lbl_803692C8, lbl_803692C8, lbl_80367324->fbWidth, lbl_80367324->efbHeight, lbl_803692C8, lbl_803692CC);
+    GXSetScissor(0, 0, lbl_80367324->fbWidth, lbl_80367324->efbHeight);
+    yscale = GXSetDispCopyYScale(GXGetYScaleFactor(lbl_80367324->efbHeight, lbl_80367324->xfbHeight));
+    GXSetDispCopySrc(0, 0, lbl_80367324->fbWidth, lbl_80367324->efbHeight);
+    GXSetDispCopyDst(lbl_80367324->fbWidth, yscale);
+    GXSetCopyFilter(lbl_80367324->aa, lbl_80367324->sample_pattern.v, 1, lbl_80367324->vfilter.v);
+    if (lbl_80367324->aa) {
+        GXSetPixelFmt(2, 0);
+    } else {
+        GXSetPixelFmt(1, 0);
+    }
+    GXCopyDisp(lbl_80367318, 1);
+    GXSetDispCopyGamma(0);
+}
+
+static inline void InitVI(void) {
+    VISetNextFrameBuffer(lbl_80367310);
+    lbl_80367318 = lbl_80367314;
+    VIFlush();
+    VIWaitForRetrace();
+    if (lbl_80367324->viTVmode & 1) {
+        VIWaitForRetrace();
+    }
+}
+
+static inline void ReInit(GXRenderModeObj *mode) {
+    GXFifoObj tmpobj;
+    void *tmpFifo;
+    GXFifoObj *realFifoObj;
+    void *realFifoBase;
+    u32 realFifoSize;
+
+    tmpFifo = MemAlloc(0x10000, "", 0);
+    realFifoObj = GXGetCPUFifo();
+    realFifoBase = GXGetFifoBase(realFifoObj);
+    realFifoSize = GXGetFifoSize(realFifoObj);
+    GXAbortFrame();
+    GXInitFifoBase(&tmpobj, tmpFifo, 0x10000);
+    GXSetCPUFifo(&tmpobj);
+    GXSetGPFifo(&tmpobj);
+    InitRenderMode(mode);
+    lbl_80367320 = GXInit(realFifoBase, realFifoSize);
+    InitGX();
+    VIConfigure(lbl_80367324);
+    InitVI();
+    fn_800C4588(tmpFifo);
+}
+
+void fn_8006DFD8(void) {
+    s32 abort;
+
+    abort = 0;
     GXSetZMode(1, 3, 1);
     GXSetColorUpdate(1);
     GXCopyDisp(lbl_80367318, 1);
     GXSetDrawSync(0xB00B);
-    lbl_80367330 = 0U;
-    while ((GXReadDrawSync() != -0x4FF5U) && (var_r25 == 0)) {
-        if ((u32) lbl_80367330 >= (u32) lbl_80367334) {
-            OSReport(lbl_8026B990 + 0xF9);
-            var_r25 = 1;
+    lbl_80367330 = 0;
+    while (GXReadDrawSync() != 0xB00B && !abort) {
+        if (lbl_80367330 >= lbl_80367334) {
+            OSReport("---------WARNING : ABORTING FRAME----------\n");
+            abort = 1;
             fn_8006DDDC();
-            temp_r27 = lbl_80367324;
-            temp_r28 = MemAlloc(0x10000, lbl_8026B990, 0);
-            temp_r30 = GXGetCPUFifo();
-            temp_r29 = GXGetFifoBase(temp_r30);
-            temp_r30_2 = GXGetFifoSize(temp_r30);
-            GXAbortFrame();
-            GXInitFifoBase(&sp8, temp_r28, 0x10000);
-            GXSetCPUFifo(&sp8);
-            GXSetGPFifo(&sp8);
-            if (temp_r27 != NULL) {
-                M2C_FIELD(lbl_80311C68, s32 *, 0) = (s32) M2C_FIELD(temp_r27, s32 *, 0);
-                M2C_FIELD(lbl_80311C68, u16 *, 4) = (u16) M2C_FIELD(temp_r27, u16 *, 4);
-                M2C_FIELD(lbl_80311C68, u16 *, 6) = (u16) M2C_FIELD(temp_r27, u16 *, 6);
-                M2C_FIELD(lbl_80311C68, u16 *, 8) = (u16) M2C_FIELD(temp_r27, u16 *, 8);
-                M2C_FIELD(lbl_80311C68, u16 *, 0xA) = (u16) M2C_FIELD(temp_r27, u16 *, 0xA);
-                M2C_FIELD(lbl_80311C68, u16 *, 0xC) = (u16) M2C_FIELD(temp_r27, u16 *, 0xC);
-                M2C_FIELD(lbl_80311C68, u16 *, 0xE) = (u16) M2C_FIELD(temp_r27, u16 *, 0xE);
-                M2C_FIELD(lbl_80311C68, u16 *, 0x10) = (u16) M2C_FIELD(temp_r27, u16 *, 0x10);
-                M2C_FIELD(lbl_80311C68, s32 *, 0x14) = (s32) M2C_FIELD(temp_r27, s32 *, 0x14);
-                M2C_FIELD(lbl_80311C68, u8 *, 0x18) = (u8) M2C_FIELD(temp_r27, u8 *, 0x18);
-                M2C_FIELD(lbl_80311C68, u8 *, 0x19) = (u8) M2C_FIELD(temp_r27, u8 *, 0x19);
-                { s32 i; for (i = 0; i < 0x18; i += 4) { M2C_FIELD(lbl_80311C68, s32 *, 0x1A + i) = M2C_FIELD(temp_r27, s32 *, 0x1A + i); } }
-                __copy(lbl_80311C68 + 0x32, temp_r27 + 0x32, 7);
-                lbl_80367324 = lbl_80311C68;
-            } else {
-                temp_r3 = VIGetTvFormat();
-                switch (temp_r3) {                  /* irregular */
-                case 0:
-                    lbl_80367324 = GXNtsc480IntDf;
-                    break;
-                case 1:
-                    lbl_80367324 = GXPal528IntDf;
-                    break;
-                case 5:
-                    lbl_80367324 = GXEurgb60Hz480IntDf;
-                    break;
-                case 2:
-                    lbl_80367324 = GXMpal480IntDf;
-                    break;
-                default:
-                    OSPanic(lbl_8026B990 + 1, 0xDF, lbl_8026B990 + 0xC);
-                    break;
-                }
-                GXAdjustForOverscan(lbl_80367324, lbl_80311C68, 0, 0x10);
-                lbl_80367324 = lbl_80311C68;
-            }
-            lbl_80367320 = GXInit(temp_r29, temp_r30_2);
-            temp_r4 = M2C_FIELD(lbl_80367324, u16 *, 4);
-            GXSetViewport(lbl_803692C8, lbl_803692C8, (f32) temp_r4, (f32) M2C_FIELD(lbl_80367324, u16 *, 6), lbl_803692C8, lbl_803692CC);
-            GXSetScissor(0, 0, M2C_FIELD(lbl_80367324, u16 *, 4), M2C_FIELD(lbl_80367324, u16 *, 6));
-            temp_r27_2 = GXSetDispCopyYScale(GXGetYScaleFactor(M2C_FIELD(lbl_80367324, u16 *, 6), M2C_FIELD(lbl_80367324, u16 *, 8)));
-            GXSetDispCopySrc(0, 0, M2C_FIELD(lbl_80367324, u16 *, 4), M2C_FIELD(lbl_80367324, u16 *, 6));
-            GXSetDispCopyDst(M2C_FIELD(lbl_80367324, u16 *, 4), temp_r27_2);
-            GXSetCopyFilter(M2C_FIELD(lbl_80367324, u8 *, 0x19), lbl_80367324 + 0x1A, 1, lbl_80367324 + 0x32);
-            if ((u8) M2C_FIELD(lbl_80367324, u8 *, 0x19) != 0) {
-                GXSetPixelFmt(2, 0);
-            } else {
-                GXSetPixelFmt(1, 0);
-            }
-            GXCopyDisp(lbl_80367318, 1);
-            GXSetDispCopyGamma(0);
-            VIConfigure(lbl_80367324);
-            VISetNextFrameBuffer(lbl_80367310);
-            lbl_80367318 = lbl_80367314;
-            VIFlush();
-            VIWaitForRetrace();
-            if (M2C_FIELD(lbl_80367324, s32 *, 0) & 1) {
-                VIWaitForRetrace();
-            }
-            fn_800C4588(temp_r28);
+            ReInit(lbl_80367324);
             GXSetGPMetric(0x23, 0x16);
             *(volatile u8 *)0xCC008000 = 0x61;
             *(volatile u32 *)0xCC008000 = 0x2402C004;
@@ -166,11 +215,11 @@ void fn_8006DFD8(void) {
         }
     }
     fn_8009E870();
-    if (((u32) lbl_803682A0 != VIGetRetraceCount()) && !(lbl_803682A4 & 8)) {
+    if (lbl_803682A0 != VIGetRetraceCount() && !(lbl_803682A4 & 8)) {
         lbl_803682A4 |= 4;
     }
     VISetNextFrameBuffer(lbl_80367318);
-    if ((u8) lbl_80366DE0 != 0) {
+    if (lbl_80366DE0) {
         VISetBlack(0);
         lbl_80366DE0 = 0;
     }
@@ -179,13 +228,9 @@ void fn_8006DFD8(void) {
         if (!(lbl_803682A4 & 4)) {
             VIWaitForRetrace();
         }
-        lbl_803682A4 &= 0xFFFFFFFB;
+        lbl_803682A4 &= ~4;
     }
     VIWaitForRetrace();
-    var_r3 = lbl_80367310;
-    if ((u32) lbl_80367318 == var_r3) {
-        var_r3 = lbl_80367314;
-    }
-    lbl_80367318 = var_r3;
+    lbl_80367318 = (lbl_80367318 == lbl_80367310) ? lbl_80367314 : lbl_80367310;
 }
 #pragma use_lmw_stmw reset

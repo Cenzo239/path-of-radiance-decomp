@@ -2,9 +2,11 @@
 
 #pragma use_lmw_stmw on
 /* wip draft (m2c, fixed by hand: float prototypes, cos args, tick math, texture stack structs; round 32: C++ via
-   #pragma cplusplus for the virtual calls (label width, window offset/height/bar width), Info struct view, u8 alpha
-   (fn_80007698 takes a u8), colour locals in frame order, 0.5*dy kept as its own product (no fmadds)): fn_801FF6B8.
-   Right size, 118/402 words differ (scheduling/colouring; declaration order hill-climbed in round 33). Not built; compiles with cflags_game. */
+   #pragma cplusplus for the virtual calls (label width, window offset/height/bar width), Info struct view, colour
+   locals in frame order, 0.5*dy kept as its own product (no fmadds); round 33: float-to-int conversions straight into
+   the u8/s16 locals (no clrlwi/extsh), the arrow and the bar as static inlines (the bar-width param copy is the
+   original's extra mr), cos phase reusing one float local, baseX -= width / 2): fn_801FF6B8.
+   Right size, 24/402 words differ (register colouring in the bar inline). Not built; compiles with cflags_game. */
 #pragma cplusplus on
 
 typedef struct {
@@ -56,26 +58,107 @@ extern s32 lbl_80368438;
 #define BUS_CLOCK (*(u32 *)0x800000F8)
 #define TICKS_PER_MS ((BUS_CLOCK / 4) / 1000)
 
-extern "C" void fn_801FF6B8(Win *arg0, s8 *arg1) {
-    s16 cx;
-    s16 h27;
+static inline void DrawBar(s16 cx, s16 cy, s16 barW, u8 pulse) {
     s32 y0;
-    s16 arrowY;
-    s16 barW;
-    TexInfo arrow;
-    Info *info;
-    u32 ms;
     s32 x0;
+    s32 col0;
+    f32 t;
+    u32 ms;
+    u8 alpha;
+    TexInfo bar;
+    s32 col1;
+    s16 edgeW;
+    s32 col2;
+    s32 mid;
+    s16 half;
+
+    alpha = 0x19;
+    if (pulse) {
+        ms = (OSGetTick() / TICKS_PER_MS) % 1500;
+        t = (f32)ms / 1500.0f;
+        t = cos(6.2831855f * t);
+        alpha = 51.0f * (0.5f * t + 0.5f) + 25.0f;
+    }
+    if (barW < 0x50) {
+        barW = 0x50;
+    }
+    half = barW >> 1;
+
+    /* left cap */
+    fn_8006ECCC(lbl_80368438, &bar.obj, 1);
+    bar.w = GXGetTexObjWidth(&bar.obj);
+    bar.h = GXGetTexObjHeight(&bar.obj);
+    fn_8000A258();
+    fn_8000A174(&bar.obj, 0x10);
+    fn_8000A248();
+    fn_80007898(1);
+    x0 = cx - half;
+    y0 = cy - 0xA;
+    fn_800077D8(x0, y0, bar.w, bar.h);
+    col0 = *fn_8018D900(0x18);
+    fn_80007668(&col0);
+    fn_80007698(alpha);
+    fn_80007884();
+
+    /* right cap (mirrored) */
+    fn_80007898(1);
+    fn_800077D8((cx + half) - bar.w, y0, bar.w, bar.h);
+    fn_800076EC();
+    col1 = *fn_8018D900(0x18);
+    fn_80007668(&col1);
+    fn_80007698(alpha);
+    fn_80007884();
+
+    /* middle */
+    edgeW = bar.w;
+    mid = barW - edgeW * 2;
+    if (mid > 0) {
+        fn_8006ECCC(lbl_80368438, &bar.obj, 2);
+        bar.w = GXGetTexObjWidth(&bar.obj);
+        bar.h = GXGetTexObjHeight(&bar.obj);
+        fn_8000A258();
+        fn_8000A174(&bar.obj, 0x10);
+        fn_8000A248();
+        fn_80007898(1);
+        fn_800077D8(edgeW + x0, y0, mid, bar.h);
+        col2 = *fn_8018D900(0x18);
+        fn_80007668(&col2);
+        fn_80007698(alpha);
+        fn_80007884();
+    }
+}
+
+static inline void DrawArrow(s8 *arg1, f32 dy) {
+    s32 x0;
+    s16 arrowY;
+    TexInfo arrow;
+    u32 ms;
+    f32 bob;
+
+    x0 = M2C_FIELD(arg1, s16 *, 0x38);
+    arrowY = ((f32)M2C_FIELD(arg1, s16 *, 0x3A) + dy);
+    fn_8006ECCC(lbl_80368438, &arrow.obj, 0);
+    arrow.w = GXGetTexObjWidth(&arrow.obj);
+    arrow.h = GXGetTexObjHeight(&arrow.obj);
+    fn_8000A258();
+    fn_8000A174(&arrow.obj, 0x10);
+    fn_8000A248();
+    ms = (OSGetTick() / TICKS_PER_MS) % 500;
+    bob = (f32)ms / 500.0f;
+    bob = cos(6.2831855f * bob);
+    bob = 4.0f * (1.0f + bob);
+    fn_80007898(1);
+    fn_800077D8((f32)(x0 - 0x20) - bob, (0.5f) * bob + (f32)(arrowY + 0xC), arrow.w, arrow.h);
+    fn_80007884();
+}
+
+extern "C" void fn_801FF6B8(Win *arg0, s8 *arg1) {
+    s16 h27;
+    s16 barW;
+    Info *info;
     s16 baseX;
     f32 dy;
-    u8 alpha;
     s16 width;
-    s32 col2, col1, col0;
-    s16 half;
-    s16 edgeW;
-    f32 bob;
-    TexInfo bar;
-    s32 mid;
     s16 cy;
     s16 baseY;
     u8 pulse;
@@ -86,7 +169,7 @@ extern "C" void fn_801FF6B8(Win *arg0, s8 *arg1) {
     baseY = info->y;
     ref = fn_800102BC(-1, (1.0f));
     width = fn_80010B78(info->label->GetWidth(), -1, (1.0f));
-    baseX = baseX - width / 2;
+    baseX -= width / 2;
     if (M2C_FIELD(arg1, s16 *, 0x38) < 0 || M2C_FIELD(arg1, s16 *, 0x3A) < 0) {
         M2C_FIELD(arg1, s16 *, 0x38) = baseX;
         M2C_FIELD(arg1, s16 *, 0x3A) = baseY;
@@ -100,19 +183,7 @@ extern "C" void fn_801FF6B8(Win *arg0, s8 *arg1) {
 
     /* bouncing arrow */
     dy = (0.5f) * (f32)(arg0->GetOffset() - ref);
-    x0 = M2C_FIELD(arg1, s16 *, 0x38);
-    arrowY = (s32)((f32)M2C_FIELD(arg1, s16 *, 0x3A) + dy);
-    fn_8006ECCC(lbl_80368438, &arrow.obj, 0);
-    arrow.w = GXGetTexObjWidth(&arrow.obj);
-    arrow.h = GXGetTexObjHeight(&arrow.obj);
-    fn_8000A258();
-    fn_8000A174(&arrow.obj, 0x10);
-    fn_8000A248();
-    ms = (OSGetTick() / TICKS_PER_MS) % 500;
-    bob = (4.0f) * ((1.0f) + (f32)cos((6.2831855f) * ((f32)ms / (500.0f))));
-    fn_80007898(1);
-    fn_800077D8((f32)(x0 - 0x20) - bob, (0.5f) * bob + (f32)(arrowY + 0xC), arrow.w, arrow.h);
-    fn_80007884();
+    DrawArrow(arg1, dy);
 
     if (((u8 *)arg0)[0x24] != 0) {
         barW = arg0->GetBarWidth();
@@ -125,61 +196,7 @@ extern "C" void fn_801FF6B8(Win *arg0, s8 *arg1) {
             pulse = 1;
         }
         cy = M2C_FIELD(arg1, s16 *, 0x3A) + (h27 >> 1);
-        cx = M2C_FIELD(arg1, s16 *, 0x38) + (width >> 1);
-        alpha = 0x19;
-        if (pulse) {
-            ms = (OSGetTick() / TICKS_PER_MS) % 1500;
-            alpha = (s32)((51.0f) *
-                              ((0.5f) * (f32)cos((6.2831855f) * ((f32)ms / (1500.0f))) + (0.5f)) +
-                          (25.0f));
-        }
-        if (barW < 0x50) {
-            barW = 0x50;
-        }
-        half = barW >> 1;
-
-        /* left cap */
-        fn_8006ECCC(lbl_80368438, &bar.obj, 1);
-        bar.w = GXGetTexObjWidth(&bar.obj);
-        bar.h = GXGetTexObjHeight(&bar.obj);
-        fn_8000A258();
-        fn_8000A174(&bar.obj, 0x10);
-        fn_8000A248();
-        fn_80007898(1);
-        x0 = cx - half;
-        y0 = cy - 0xA;
-        fn_800077D8(x0, y0, bar.w, bar.h);
-        col0 = *fn_8018D900(0x18);
-        fn_80007668(&col0);
-        fn_80007698(alpha);
-        fn_80007884();
-
-        /* right cap (mirrored) */
-        fn_80007898(1);
-        fn_800077D8((cx + half) - bar.w, y0, bar.w, bar.h);
-        fn_800076EC();
-        col1 = *fn_8018D900(0x18);
-        fn_80007668(&col1);
-        fn_80007698(alpha);
-        fn_80007884();
-
-        /* middle */
-        edgeW = bar.w;
-        mid = barW - edgeW * 2;
-        if (mid > 0) {
-            fn_8006ECCC(lbl_80368438, &bar.obj, 2);
-            bar.w = GXGetTexObjWidth(&bar.obj);
-            bar.h = GXGetTexObjHeight(&bar.obj);
-            fn_8000A258();
-            fn_8000A174(&bar.obj, 0x10);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(edgeW + x0, y0, mid, bar.h);
-            col2 = *fn_8018D900(0x18);
-            fn_80007668(&col2);
-            fn_80007698(alpha);
-            fn_80007884();
-        }
+        DrawBar(M2C_FIELD(arg1, s16 *, 0x38) + (width >> 1), cy, barW, pulse);
         fn_8000A258();
         fn_80009C0C((-1.5f));
         fn_8000A248();

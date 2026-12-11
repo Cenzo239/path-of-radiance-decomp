@@ -1,7 +1,7 @@
 #include "m2c_prelude.h"
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c, rewritten in round 32 as C++ via #pragma cplusplus: virtual calls, real prototypes, window struct view, inline row-visibility helper, string literals; the line-wrap blocks are gotos because the original places them after the loop body): fn_801DE474. Not built; compiles with cflags_game but does not match (722/1021 words differ, 8 bytes long; diff ~225 ops, mostly register colouring and string-pool offsets). */
+/* wip draft (m2c, rewritten in round 32 as C++ via #pragma cplusplus: virtual calls, real prototypes, window struct view, inline row-visibility helper, string literals; the line-wrap blocks are gotos because the original places them after the loop body): fn_801DE474. Not built; compiles with cflags_game but does not match (722/1021 words differ, 8 bytes long; diff ~225 ops, mostly register colouring and string-pool offsets). Round 33: the TU's string pool in layout order, RowClipped computes y + 0x1C first, DrawLine args as lineH + (y + pad) / (s16)ty + lineH (693/1021, still 8 bytes long). */
 #pragma cplusplus on
 
 typedef struct Vec2s { s16 x; s16 y; } Vec2s;
@@ -92,6 +92,29 @@ struct Report {
     Button down;
 };
 
+/* string pool of this translation unit (lbl_8027E8D0), in layout order */
+static void StringPool_8027E8D0(const char **p) {
+    *p = "\x82\xc8\x82\xb5";
+    *p = "\x83v\x83\x8c\x83""C\x83\x84\x81[";
+    *p = "\x82""b\x82o";
+    *p = "-";
+    *p = "C";
+    *p = "B";
+    *p = "A";
+    *p = ", ";
+    *p = " \x82""f";
+    *p = "MESS_REPO_PROFIT";
+    *p = "MESS_REPO_LOSS";
+    *p = "MESS_REPO_MONEY";
+    *p = "MESS_REPO_EXP";
+    *p = " \x82o";
+    *p = "MESS_REPO_SCORE";
+    *p = "MESS_REPO_MVP";
+    *p = "\x81|\x81|\x81|\x81|";
+    *p = "MESS_REPO_JOIN";
+    *p = "MESS_REPO_DEAD";
+}
+
 static inline u8 RowVisible(Report *w, s16 y) {
     u8 r = 0;
     if ((s16)(y + 0x1C) > 0 && y < (s16)(w->bottom - w->top)) {
@@ -102,7 +125,8 @@ static inline u8 RowVisible(Report *w, s16 y) {
 
 static inline u8 RowClipped(Report *w, s16 y) {
     u8 r = 0;
-    if (y < 0 || (s16)(y + 0x1C) >= (s16)(w->bottom - w->top)) {
+    s16 b = y + 0x1C;
+    if (y < 0 || b >= (s16)(w->bottom - w->top)) {
         r = 1;
     }
     return r;
@@ -138,11 +162,11 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
     s16 rowY;
     s16 nameW;
     s16 col;
-    s16 prevX;
+    Unit *u;
     s16 prevY;
     u8 found;
     s32 i;
-    Unit *u;
+    s16 prevX;
     Unit *next;
 
     w->v10();
@@ -301,7 +325,7 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
         continue;
     wrap:
         if (RowVisible(w, y)) {
-            w->DrawLine(lineH + ty);
+            w->DrawLine((s16)ty + lineH);
         }
         EndLine(w);
         col = 0x80;
@@ -313,7 +337,7 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
         fn_8001019C(left + 0x80, y + pad, 0xF, "\x81\x7C\x81\x7C\x81\x7C\x81\x7C");
     }
     if (RowVisible(w, y)) {
-        w->DrawLine(y + (pad + lineH));
+        w->DrawLine(lineH + (y + pad));
     }
     y += 0x1C;
     EndLine(w);
@@ -352,7 +376,7 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
         continue;
     wrap2:
         if (RowVisible(w, y)) {
-            w->DrawLine(lineH + ty);
+            w->DrawLine((s16)ty + lineH);
         }
         EndLine(w);
         col = 0x80;
@@ -364,7 +388,7 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
         fn_8001019C(left + 0x80, y + pad, 0xF, "\x81\x7C\x81\x7C\x81\x7C\x81\x7C");
     }
     if (RowVisible(w, y)) {
-        w->DrawLine(y + (pad + lineH));
+        w->DrawLine(lineH + (y + pad));
     }
     EndLine(w);
 
