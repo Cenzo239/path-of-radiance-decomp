@@ -1,143 +1,83 @@
 #include "m2c_prelude.h"
 
-/* wip draft (m2c, compile errors fixed by repair_draft.py): fn_801DFE60. Not built; compiles with cflags_game but does not match (132/137). */
+/* Save backup: picks the save slot to overwrite (among the six 0x4000 slots
+ * at +0x2000 whose header does not check out, the one with the smallest
+ * clamped counter), copies the first valid slot into it (else slot 0, or
+ * slot 1 when slot 0 is the target), fixes its checksum and starts the card
+ * write of it (fn_800E9B80) with callback argument `cb`. */
 
-M2C_UNK fn_800062CC();
-M2C_UNK fn_800E9B80();
-M2C_UNK fn_801E3CA8();
-extern s32 lbl_803682F0;
+typedef struct SaveSlot {
+    u8 pad0[0x40];
+    u32 magic;      /* 0x40: 'FE8J' */
+    u32 version;    /* 0x44: 0x20050201 */
+    u32 count;      /* 0x48 */
+    u32 size;       /* 0x4C */
+} SaveSlot;
 
-void fn_801DFE60(s32 *arg0, s32 arg1) {
-    s32 temp_r0;
-    s32 temp_r0_2;
-    s32 temp_r0_3;
-    s32 temp_r0_4;
-    s32 temp_r3;
-    s32 temp_r5;
-    s32 temp_r7_3;
-    s32 temp_r7_4;
-    s32 temp_r8;
-    s32 temp_r9;
-    s32 temp_r9_2;
-    s32 var_ctr;
-    s32 var_ctr_2;
-    s32 var_r7;
-    s32 var_r8;
-    u32 var_r6;
-    u8 var_r0;
-    u8 var_r0_2;
-    u8 var_r0_3;
-    u8 var_r0_4;
-    u8 var_r0_5;
-    s8 *temp_r0_5;
-    s8 *temp_r7;
-    s8 *temp_r7_2;
-    s8 *var_r31;
-    s8 *var_r4;
-    s8 *var_r6_2;
+typedef struct SaveMgr {
+    u8 *buf;        /* 0x0: card image */
+    u8 pad4[4];
+} SaveMgr;
 
-    var_r6 = -1U;
-    var_r8 = 0x2000;
-    var_r31 = NULL;
-    var_ctr = 3;
-    do {
-        temp_r7 = (signed char *)(*arg0 + var_r8);
-        if ((u32) (M2C_FIELD(temp_r7, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-            var_r0 = 0;
-        } else if ((u32) (M2C_FIELD(temp_r7, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-            var_r0 = 0;
-        } else {
-            var_r0 = 1;
-        }
-        if (var_r0 == 0) {
-            temp_r9 = M2C_FIELD(temp_r7, s32 *, 0x48);
-            temp_r0 = 0x100000 - temp_r9;
-            if (var_r6 > (u32) ((((u32) (temp_r9) <= (u32) (0x100000)) ? (temp_r9) : 0))) {
-                temp_r0_2 = 0x100000 - temp_r9;
-                var_r31 = temp_r7;
-                var_r6 = (((u32) (temp_r9) <= (u32) (0x100000)) ? (temp_r9) : 0);
-            }
-        }
-        temp_r8 = var_r8 + 0x4000;
-        temp_r7_2 = (signed char *)(*arg0 + temp_r8);
-        if ((u32) (M2C_FIELD(temp_r7_2, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-            var_r0_2 = 0;
-        } else if ((u32) (M2C_FIELD(temp_r7_2, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-            var_r0_2 = 0;
-        } else {
-            var_r0_2 = 1;
-        }
-        if (var_r0_2 == 0) {
-            temp_r9_2 = M2C_FIELD(temp_r7_2, s32 *, 0x48);
-            temp_r0_3 = 0x100000 - temp_r9_2;
-            if (var_r6 > (u32) ((((u32) (temp_r9_2) <= (u32) (0x100000)) ? (temp_r9_2) : 0))) {
-                temp_r0_4 = 0x100000 - temp_r9_2;
-                var_r31 = temp_r7_2;
-                var_r6 = (((u32) (temp_r9_2) <= (u32) (0x100000)) ? (temp_r9_2) : 0);
-            }
-        }
-        var_r8 = temp_r8 + 0x4000;
-        var_ctr -= 1;
-    } while (var_ctr != 0);
-    var_r7 = 0x2000;
-    var_ctr_2 = 2;
-loop_19:
-    var_r6_2 = (signed char *)(*arg0 + var_r7);
-    if ((u32) (M2C_FIELD(var_r6_2, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-        var_r0_3 = 0;
-    } else if ((u32) (M2C_FIELD(var_r6_2, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-        var_r0_3 = 0;
-    } else {
-        var_r0_3 = 1;
-    }
-    if (var_r0_3 != 0) {
+extern SaveMgr lbl_803682F0;
 
-    } else {
-        temp_r7_3 = var_r7 + 0x4000;
-        var_r6_2 = (signed char *)(*arg0 + temp_r7_3);
-        if ((u32) (M2C_FIELD(var_r6_2, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-            var_r0_4 = 0;
-        } else if ((u32) (M2C_FIELD(var_r6_2, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-            var_r0_4 = 0;
-        } else {
-            var_r0_4 = 1;
-        }
-        if (var_r0_4 != 0) {
+void fn_800062CC(void *dst, void *src, u32 n);
+void fn_801E3CA8(SaveSlot *s);
+void fn_800E9B80(void *data, u32 size, s32 offset, s32 offset2, s32 cb);
 
-        } else {
-            temp_r7_4 = temp_r7_3 + 0x4000;
-            var_r6_2 = (signed char *)(*arg0 + temp_r7_4);
-            if ((u32) (M2C_FIELD(var_r6_2, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-                var_r0_5 = 0;
-            } else if ((u32) (M2C_FIELD(var_r6_2, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-                var_r0_5 = 0;
-            } else {
-                var_r0_5 = 1;
-            }
-            if (var_r0_5 != 0) {
+static inline u8 IsSlotOk(SaveSlot *s) {
+    if (s->magic != 0x4645384A) return 0;
+    if (s->version != 0x20050201) return 0;
+    return 1;
+}
 
-            } else {
-                var_r7 = temp_r7_4 + 0x4000;
-                var_ctr_2 -= 1;
-                if (var_ctr_2 == 0) {
-                    var_r6_2 = NULL;
-                } else {
-                    goto loop_19;
-                }
+static inline u32 SlotCount(SaveSlot *s) {
+    return s->count > 0x100000 ? 0 : s->count;
+}
+
+static inline SaveSlot *Slot(SaveMgr *mgr, s32 i) {
+    return (SaveSlot *)(mgr->buf + (i * 0x4000 + 0x2000));
+}
+
+static inline SaveSlot *FindOldest(SaveMgr *mgr) {
+    u32 best = -1;
+    SaveSlot *dst = NULL;
+    s32 i;
+    for (i = 0; i < 6; i++) {
+        SaveSlot *s = Slot(mgr, i);
+        if (!IsSlotOk(s)) {
+            if (best > SlotCount(s)) {
+                dst = s;
+                best = SlotCount(s);
             }
         }
     }
-    var_r4 = var_r6_2;
-    if (var_r6_2 == NULL) {
-        temp_r3 = *arg0;
-        temp_r0_5 = (signed char *)(temp_r3 + 0x2000);
-        var_r4 = temp_r0_5;
-        if (temp_r0_5 == var_r31) {
-            var_r4 = (signed char *)(temp_r3 + 0x6000);
-        }
+    return dst;
+}
+
+static inline SaveSlot *FindOk(SaveMgr *mgr) {
+    s32 i;
+    for (i = 0; i < 6; i++) {
+        SaveSlot *s = Slot(mgr, i);
+        if (IsSlotOk(s)) return s;
     }
-    fn_800062CC(var_r31, var_r4, M2C_FIELD(var_r4, s32 *, 0x4C));
-    fn_801E3CA8(var_r31);
-    temp_r5 = (int)(var_r31 - lbl_803682F0);
-    fn_800E9B80(var_r31, M2C_FIELD(var_r31, s32 *, 0x4C), temp_r5, temp_r5, arg1);
+    return NULL;
+}
+
+void fn_801DFE60(SaveMgr *mgr, s32 cb) {
+    SaveSlot *dst = FindOldest(mgr);
+    SaveSlot *src;
+
+    src = FindOk(mgr);
+    if (src == NULL) {
+        SaveSlot *s0 = (SaveSlot *)(mgr->buf + 0x2000);
+        src = s0;
+        if (s0 == dst) src = (SaveSlot *)(mgr->buf + 0x6000);
+    }
+    fn_800062CC(dst, src, src->size);
+    fn_801E3CA8(dst);
+    {
+        s32 off = (u8 *)dst - lbl_803682F0.buf;
+        fn_800E9B80(dst, dst->size, off, off, cb);
+    }
 }

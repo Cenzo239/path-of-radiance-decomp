@@ -1,52 +1,83 @@
 #include "m2c_prelude.h"
 
-/* wip draft (m2c, fixed by hand: s16 point locals, fn_800067BC prototype, bogus saved_reg static, point locals in stack order): fn_8014127C. Not built; check_regs class regs. */
-
-typedef struct Pt { s16 x, y; } Pt;
+/* Window move tween: slides the target's rect from `from` to `to` with an
+ * eased factor and sets its alpha by mode (0 opaque, 1 fade out, 2 fade in). */
 
 f32 fn_800067BC(s32 type, f32 from, f32 to, f32 t, f32 dur); /* easing */
 
-#define TARGET(o) ((M2C_FIELD(o, u32 *, 0x34) != 0U) ? M2C_FIELD(M2C_FIELD(o, s8 **, 0x38), s8 **, 8) : NULL)
+typedef struct Pt {
+    s16 x, y;
+} Pt;
 
-/* Move target's rect (0xA..0x10, size kept) to from + (to - from) * ease(step) and set its 0x2C (alpha) by mode 0x48. */
-void fn_8014127C(s8 *arg0) {
+typedef struct Win {
+    u8 pad0[0xA];
+    s16 x0, y0, x1, y1; /* 0xA */
+    u8 pad12[0x24 - 0x12];
+    s16 count;          /* 0x24 */
+    u8 pad26[0x2C - 0x26];
+    f32 alpha;          /* 0x2C */
+} Win;
+
+typedef struct Node {
+    u8 pad0[8];
+    Win *win; /* 0x8 */
+} Node;
+
+typedef struct Tween {
+    u8 pad0[0x28];
+    s16 step;   /* 0x28 */
+    u8 pad2A[0x34 - 0x2A];
+    u32 used;   /* 0x34 */
+    Node *node; /* 0x38 */
+    u8 pad3C[0x40 - 0x3C];
+    Pt from;    /* 0x40 */
+    Pt to;      /* 0x44 */
+    s32 mode;   /* 0x48 */
+} Tween;
+
+static inline void SetPos(Win *t, s16 x, s16 y) {
+    t->x1 = x + (s16)(t->x1 - t->x0);
+    t->x0 = x;
+    t->y1 = y + (s16)(t->y1 - t->y0);
+    t->y0 = y;
+}
+#define TARGET(tw) ((tw)->used != 0 ? (tw)->node->win : NULL)
+
+void fn_8014127C(Tween *tw) {
     f32 n;
     f32 i;
     f32 n2;
-    f32 alpha;  /* f31: left as is for a mode outside 0..2, as in the original */
+    f32 alpha;
     f32 f;
-    Pt p;       /* spC */
-    Pt d;       /* sp8 */
-    s8 *t;
+    Pt p;
+    Pt d;
+    Win *t;
 
-    n = (f32) (M2C_FIELD(TARGET(arg0), s16 *, 0x24) + 1);
-    f = ((1.0f) / n) * (n - (f32) (M2C_FIELD(arg0, s16 *, 0x28) + 1));
-    n2 = (f32) (M2C_FIELD(TARGET(arg0), s16 *, 0x24) + 1);
-    i = (f32) (M2C_FIELD(arg0, s16 *, 0x28) + 1);
-    switch (M2C_FIELD(arg0, s32 *, 0x48)) {
+    n = (f32)(TARGET(tw)->count + 1);
+    f = (1.0f / n) * (n - (f32)(tw->step + 1));
+    n2 = (f32)(TARGET(tw)->count + 1);
+    i = (f32)(tw->step + 1);
+    switch (tw->mode) {
     case 0:
-        alpha = (1.0f);
+        alpha = 1.0f;
         break;
     case 1:
-        alpha = ((1.0f) / n2) * (n2 - i);
+        alpha = (1.0f / n2) * (n2 - i);
         break;
     case 2:
-        alpha = ((1.0f) / n2) * i;
+        alpha = (1.0f / n2) * i;
         break;
     }
-    f = fn_800067BC(5, (0.0f), (1.0f), f, (1.0f));
-    d = *(Pt *)(arg0 + 0x44);
-    d.x -= M2C_FIELD(arg0, s16 *, 0x40);
-    d.y -= M2C_FIELD(arg0, s16 *, 0x42);
+    f = fn_800067BC(5, 0.0f, 1.0f, f, 1.0f);
+    d = tw->to;
+    d.x -= tw->from.x;
+    d.y -= tw->from.y;
     p = d;
-    p.x = (s16) ((f32) p.x * f);
-    p.y = (s16) ((f32) p.y * f);
-    p.x += M2C_FIELD(arg0, s16 *, 0x40);
-    p.y += M2C_FIELD(arg0, s16 *, 0x42);
-    t = TARGET(arg0);
-    M2C_FIELD(t, s16 *, 0xE) = p.x + (s16) (M2C_FIELD(t, s16 *, 0xE) - M2C_FIELD(t, s16 *, 0xA));
-    M2C_FIELD(t, s16 *, 0xA) = p.x;
-    M2C_FIELD(t, s16 *, 0x10) = p.y + (s16) (M2C_FIELD(t, s16 *, 0x10) - M2C_FIELD(t, s16 *, 0xC));
-    M2C_FIELD(t, s16 *, 0xC) = p.y;
-    M2C_FIELD(TARGET(arg0), f32 *, 0x2C) = alpha;
+    p.x = (s16)((f32)p.x * f);
+    p.y = (s16)((f32)p.y * f);
+    p.x += tw->from.x;
+    p.y += tw->from.y;
+    t = TARGET(tw);
+    SetPos(t, p.x, p.y);
+    TARGET(tw)->alpha = alpha;
 }
