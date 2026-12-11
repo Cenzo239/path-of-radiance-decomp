@@ -2,17 +2,18 @@
 
 #pragma use_lmw_stmw on
 /* wip draft (m2c with jump tables, hand-fixed in rounds 32/33): fn_801D3D3C. Not built.
-   Round 33 C3: 48/4801 words (was 1655), right size, all 151 string references verified by value.
+   Round 33: exact (was 1655 words at the start of round 32), all 151 string references
+   verified by value.
    - The TU's string pool (lbl_8027E258) is reproduced in order by StringPool_8027E258 so every
      string is a literal at its original offset.
    - Logic fix: the cursor-skip loops tested `*(u8 *)&e4c[i] & 4` (flag 0x400); the original tests
      `e4c[i].flags & 4` (lhax).
    - fn_801D8C0C takes s32 (see fn_801D8C0C.c); case 0xC8's slot loop is the C8Loop inline;
      case 0x2BC uses `x15 = i = 0`; all saved cursor values share one function-level `old`.
-   Left: (1) at the x11/x12/x13 cursor sites the original loads into r0 and sign-extends into
-   r27 (`lbz r0; extsb r27, r0`), ours loads straight into r27 (18 sites x 2 words); an explicit
-   (s8) cast moves `old` to r30 instead. (2) case 3 else-branch: original `li r28,0; ...; mr r25,r28`
-   (n in r28, i copied from it); ours has n in r27 (shared with `old`) and `li r25, 0`. */
+   - Cursor moves: `old = o->x12; o->e4c[o->x12].flags &= ~2` (index through the field again, not
+     through `old`) gives the original `lbz r0; extsb r27, r0`; indexing with `old` loaded
+     straight into r27.
+   - Case 3's x10 == 1 list is the ElseFill inline called with n = 0 (`li r28, 0; mr r25, r28`). */
 
 void fn_80006160(s32 arg0);
 void fn_80006220(s32 arg0);
@@ -225,6 +226,37 @@ static inline void C8Loop(State801D3D3C *s) {
     } while (i < 5);
 }
 
+/* case 3, x10 == 1: the slot list with the extra chapter entries. `n` is a parameter called
+   with 0 so the counter is a copy of the zero (`li r28, 0; mr r25, r28`). */
+static inline void ElseFill(s32 *sp8, s8 *arg0, s32 n) {
+    s32 i;
+    s32 *p;
+    p = sp8;
+    for (i = 0; i < 5; i++) {
+        if (fn_801DC10C(i) != 0U) {
+            *p = fn_801DE368(fn_801DC10C(i));
+            n++;
+            p++;
+        }
+    }
+    if ((s32) (fn_801DE3D0(lbl_80330708) - 2) >= 1) {
+        sp8[n] = fn_801DE3D0(lbl_80330708) - 2;
+        n++;
+    }
+    if ((s32) (fn_801DE3D0(lbl_80330708) - 1) >= 1) {
+        sp8[n] = fn_801DE3D0(lbl_80330708) - 1;
+        n++;
+    }
+    sp8[n] = fn_801DE3D0(lbl_80330708);
+    n++;
+    sp8[n] = 0x20;
+    n++;
+    sp8[n] = 0x63;
+    n++;
+    sp8[n] = -1;
+    fn_801DE0EC(sp8, arg0);
+}
+
 void fn_801D3D3C(s8 *arg0) {
     s32 sp30[12];
     s32 sp8[10];
@@ -282,7 +314,6 @@ void fn_801D3D3C(s8 *arg0) {
     s32 var_r25_8;
     s32 var_r26;
     s32 var_r26_5;
-    s32 var_r28;
     s32 var_r5;
     s32 var_r5_2;
     s32 var_r5_3;
@@ -434,33 +465,7 @@ void fn_801D3D3C(s8 *arg0) {
                 sp30[n] = -1;
                 fn_801DE0EC(sp30, arg0);
             } else {
-                s32 *p;
-                s32 i;
-                var_r28 = 0;
-                p = sp8;
-                for (i = var_r28; i < 5; i++) {
-                    if (fn_801DC10C(i) != 0U) {
-                        *p = fn_801DE368(fn_801DC10C(i));
-                        var_r28++;
-                        p++;
-                    }
-                }
-                if ((s32) (fn_801DE3D0(lbl_80330708) - 2) >= 1) {
-                    sp8[var_r28] = fn_801DE3D0(lbl_80330708) - 2;
-                    var_r28++;
-                }
-                if ((s32) (fn_801DE3D0(lbl_80330708) - 1) >= 1) {
-                    sp8[var_r28] = fn_801DE3D0(lbl_80330708) - 1;
-                    var_r28++;
-                }
-                sp8[var_r28] = fn_801DE3D0(lbl_80330708);
-                var_r28++;
-                sp8[var_r28] = 0x20;
-                var_r28++;
-                sp8[var_r28] = 0x63;
-                var_r28++;
-                sp8[var_r28] = -1;
-                fn_801DE0EC(sp8, arg0);
+                ElseFill(sp8, arg0, 0);
             }
             temp_r0_2 = temp_r31->x10;
             switch ((s32) temp_r0_2) {              /* switch 3; irregular */
@@ -857,7 +862,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x08000008) {
             old = temp_r31->x11;
-            temp_r31->e34[old].flags = (s16) (temp_r31->e34[old].flags & 0xFFFFFFFD);
+            temp_r31->e34[temp_r31->x11].flags = (s16) (temp_r31->e34[temp_r31->x11].flags & 0xFFFFFFFD);
             temp_r31->x11 = (u8) (temp_r31->x11 - 1);
             if (temp_r31->x11 < 0) {
                 temp_r31->x11 = (u8) (temp_r31->x15 - 1);
@@ -870,7 +875,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x04000004) {
             old = temp_r31->x11;
-            temp_r31->e34[old].flags = (s16) (temp_r31->e34[old].flags & 0xFFFFFFFD);
+            temp_r31->e34[temp_r31->x11].flags = (s16) (temp_r31->e34[temp_r31->x11].flags & 0xFFFFFFFD);
             temp_r31->x11 = (u8) (temp_r31->x11 + 1);
             if (temp_r31->x11 > (s32) (temp_r31->x15 - 1)) {
                 temp_r31->x11 = 0U;
@@ -924,7 +929,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x08000008) {
             old = temp_r31->x12;
-            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
+            temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 - 1);
                 if (temp_r31->x12 < 0) {
@@ -939,7 +944,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x04000004) {
             old = temp_r31->x12;
-            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
+            temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 + 1);
                 if (temp_r31->x12 > 4) {
@@ -1218,7 +1223,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x08000008) {
             old = temp_r31->x12;
-            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
+            temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 - 1);
                 if (temp_r31->x12 < 0) {
@@ -1233,7 +1238,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x04000004) {
             old = temp_r31->x12;
-            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
+            temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 + 1);
                 if (temp_r31->x12 > 4) {
@@ -1394,7 +1399,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x08000008) {
             old = temp_r31->x12;
-            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
+            temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 - 1);
                 if (temp_r31->x12 < 0) {
@@ -1409,7 +1414,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x04000004) {
             old = temp_r31->x12;
-            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
+            temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 + 1);
                 if (temp_r31->x12 > 4) {
@@ -1438,7 +1443,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x08000008) {
             old = temp_r31->x13;
-            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
+            temp_r31->e4c[temp_r31->x13].flags = (s16) (temp_r31->e4c[temp_r31->x13].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x13 = (u8) (temp_r31->x13 - 1);
                 if (temp_r31->x13 < 0) {
@@ -1453,7 +1458,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x04000004) {
             old = temp_r31->x13;
-            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
+            temp_r31->e4c[temp_r31->x13].flags = (s16) (temp_r31->e4c[temp_r31->x13].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x13 = (u8) (temp_r31->x13 + 1);
                 if (temp_r31->x13 > 4) {
@@ -1535,7 +1540,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x08000008) {
             old = temp_r31->x12;
-            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
+            temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 - 1);
                 if (temp_r31->x12 < 0) {
@@ -1550,7 +1555,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x04000004) {
             old = temp_r31->x12;
-            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
+            temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 + 1);
                 if (temp_r31->x12 > 4) {
@@ -1674,7 +1679,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x08000008) {
             old = temp_r31->x12;
-            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
+            temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags & 0xFFFFFFFD);
             temp_r31->x12 = (u8) (temp_r31->x12 - 1);
             if (temp_r31->x12 < 0) {
                 temp_r31->x12 = 4U;
@@ -1687,7 +1692,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x04000004) {
             old = temp_r31->x12;
-            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
+            temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags & 0xFFFFFFFD);
             temp_r31->x12 = (u8) (temp_r31->x12 + 1);
             if (temp_r31->x12 > 4) {
                 temp_r31->x12 = 0U;
@@ -1824,7 +1829,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x08000008) {
             old = temp_r31->x12;
-            temp_r31->e34[old].flags = (s16) (temp_r31->e34[old].flags & 0xFFFFFFFD);
+            temp_r31->e34[temp_r31->x12].flags = (s16) (temp_r31->e34[temp_r31->x12].flags & 0xFFFFFFFD);
             temp_r31->x12 = (u8) (temp_r31->x12 - 1);
             if (temp_r31->x12 < 0) {
                 temp_r31->x12 = (u8) (temp_r31->x15 - 1);
@@ -1838,7 +1843,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x04000004) {
             old = temp_r31->x12;
-            temp_r31->e34[old].flags = (s16) (temp_r31->e34[old].flags & 0xFFFFFFFD);
+            temp_r31->e34[temp_r31->x12].flags = (s16) (temp_r31->e34[temp_r31->x12].flags & 0xFFFFFFFD);
             temp_r31->x12 = (u8) (temp_r31->x12 + 1);
             if (temp_r31->x12 > (s32) (temp_r31->x15 - 1)) {
                 temp_r31->x12 = 0U;
@@ -1938,7 +1943,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x08000008) {
             old = temp_r31->x13;
-            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
+            temp_r31->e4c[temp_r31->x13].flags = (s16) (temp_r31->e4c[temp_r31->x13].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x13 = (u8) (temp_r31->x13 - 1);
                 if (temp_r31->x13 < 0) {
@@ -1953,7 +1958,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r29 & 0x04000004) {
             old = temp_r31->x13;
-            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
+            temp_r31->e4c[temp_r31->x13].flags = (s16) (temp_r31->e4c[temp_r31->x13].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x13 = (u8) (temp_r31->x13 + 1);
                 if (temp_r31->x13 > 4) {
