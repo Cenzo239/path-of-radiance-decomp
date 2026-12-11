@@ -1,138 +1,151 @@
-#include "m2c_prelude.h"
+#include <dolphin/mtx.h>
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c with jump tables; compile errors fixed by repair_draft.py where needed): fn_80060BA4. Not built; compiles with cflags_game but does not match (186/239). */
+/* fn_80060BA4 (GActor.c): returns the X-axis scale of bone `bone` of an actor:
+ * builds the actor's local matrix from its scale, rotation (in the order given
+ * by rotOrder, 1..6 = XYZ, YZX, ZXY, XZY, YXZ, ZYX; 7: the stored matrix;
+ * 8: quaternion) and translation, concatenates the inherited bone matrix
+ * (first `mtx` found up the parent chain), drops the translation and returns
+ * the length of the transformed X unit vector. Rewritten from the asm in
+ * round 34.
+ *
+ * Original bugs kept: case 8 calls C_QUATMtx(&actor->trans, rotM), which
+ * converts the (uninitialised) matrix into a quaternion written over the
+ * actor's translation, instead of building rotM from the quaternion
+ * (QUATMtx's arguments are quaternion-out, matrix-in); the default case
+ * panics and then concatenates uninitialised rotation matrices. The second
+ * parent walk (first non-null 0x40 field) has an unused result. */
 
-M2C_UNK C_QUATMtx();
-M2C_UNK PSMTXConcat();
-M2C_UNK PSMTXCopy();
-M2C_UNK PSMTXMultVec();
-void PSMTXRotRad(void *, s32, f32);
-void PSMTXScale(void *, f32, f32, f32);
-void PSMTXTrans(void *, f32, f32, f32);
-f32 PSVECMag(void *);
-M2C_UNK fn_8006DA64();
-extern u8 lbl_8026B590[0xc8];
-extern f32 lbl_803691C4;
-extern f32 lbl_803691C8;
-extern f32 lbl_803691D8;
+typedef struct GActor GActor;
+struct GActor {
+    u8 pad0[4];
+    GActor *parent;     /* 0x04 */
+    u8 pad8[4];
+    u32 rotOrder;       /* 0x0C */
+    Vec trans;          /* 0x10 (quaternion / matrix for orders 8 / 7) */
+    Vec rot;            /* 0x1C */
+    Vec scale;          /* 0x28 */
+    u8 pad34[0xc];
+    void *model;        /* 0x40 */
+    u8 pad44[0x1c];
+    Mtx *mtx;           /* 0x60 */
+};
 
-#define sp8 (*(f32 *)&m2c_stk.b[0x0])
-#define spC (*(f32 *)&m2c_stk.b[0x4])
-#define sp10 (*(f32 *)&m2c_stk.b[0x8])
-#define sp14 (*(M2C_UNK *)&m2c_stk.b[0xC])
-#define sp44 (*(M2C_UNK *)&m2c_stk.b[0x3C])
-#define sp74 (*(M2C_UNK *)&m2c_stk.b[0x6C])
-#define spA4 (*(M2C_UNK *)&m2c_stk.b[0x9C])
-#define spD4 (*(M2C_UNK *)&m2c_stk.b[0xCC])
-#define sp104 (*(M2C_UNK *)&m2c_stk.b[0xFC])
-#define sp110 (*(f32 *)&m2c_stk.b[0x108])
-#define sp120 (*(f32 *)&m2c_stk.b[0x118])
-#define sp130 (*(f32 *)&m2c_stk.b[0x128])
-f32 fn_80060BA4(s8 *arg0, s32 arg1) {
-    union { s32 align; u8 b[0x13C]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py; round 32: only the locals area 0x8-0x144, not the whole frame) */
-    u32 temp_r0;
-    u32 var_r31;
-    s8 *var_r3;
-    s8 *var_r3_2;
+void fn_8006DA64(const char *file, s32 line, const char *msg); /* OSPanic */
+extern const f32 lbl_803691C4; /* degrees to radians */
+extern const f32 lbl_803691C8; /* 0.0f */
+extern const f32 lbl_803691D8; /* 1.0f */
 
-    if (arg0 == NULL) {
-        fn_8006DA64(lbl_8026B590 + 0x28, 0x102, lbl_8026B590 + 0xAB);
-    }
-    var_r3 = arg0;
-loop_6:
-    if (var_r3 == NULL) {
-        var_r31 = 0U;
-    } else {
-        var_r31 = M2C_FIELD(var_r3, u32 *, 0x60);
-        if (var_r31 != 0U) {
+/* string pool of this translation unit (other functions' strings as padding, see docs/MATCHING.md) */
+#define S_0 "GUtil.h"
+#define S_8 "GPoseGetMtx():\210\331\217\355\202\310\203^\203C\203v\202\305\202\267"
+#define S_28 "GActor.c"
+#define S_AB "\210\370\220\224\202\311NULL\202\360\216\363\202\257\216\346\202\350\202\334\202\265\202\275"
+static void StringPool_8026B590(const char **p) {
+    *p = S_0;
+    *p = S_8;
+    *p = "";
+    *p = S_28;
+    *p = "GActorCreate():\203\201\203\202\203\212\202\252\212m\225\333\202\305\202\253\202\334\202\271\202\361\202\305\202\265\202\275\000GActorBlendDelete():NULL\202\360\223n\202\263\202\352\202\334\202\265\202\275\000GActorBlendCreate():NULL\202\360\223n\202\263\202\352\202\334\202\265\202\275";
+    *p = S_AB;
+}
 
-        } else {
-            var_r3 = M2C_FIELD(var_r3, s8 **, 4);
-            goto loop_6;
+static inline Mtx *InheritedMtx(GActor *a) {
+    while (a != NULL) {
+        if (a->mtx != NULL) {
+            return a->mtx;
         }
+        a = a->parent;
     }
-    var_r3_2 = arg0;
-loop_11:
-    if (var_r3_2 != NULL) {
-        if ((u32) M2C_FIELD(var_r3_2, u32 *, 0x40) == 0U) {
-            var_r3_2 = M2C_FIELD(var_r3_2, s8 **, 4);
-            goto loop_11;
+    return NULL;
+}
+
+static inline void *InheritedModel(GActor *a) {
+    while (a != NULL) {
+        if (a->model != NULL) {
+            return a->model;
         }
+        a = a->parent;
     }
-    temp_r0 = M2C_FIELD(arg0, u32 *, 0xC);
-    switch (temp_r0) {
+    return NULL;
+}
+
+f32 fn_80060BA4(GActor *actor, s32 bone) {
+    Mtx m;
+    Mtx rot2;
+    Mtx rot1;
+    Mtx rot0;
+    Mtx transM;
+    Mtx scaleM;
+    Vec v;
+    Mtx *bones;
+
+    if (actor == NULL) {
+        fn_8006DA64(S_28, 0x102, S_AB);
+    }
+    bones = InheritedMtx(actor);
+    InheritedModel(actor);
+    switch (actor->rotOrder) {
     case 1:
-        PSMTXRotRad(&sp74, 0x58, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x1C));
-        PSMTXRotRad(&spA4, 0x59, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x20));
-        PSMTXRotRad(&spD4, 0x5A, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x24));
-block_23:
-        PSMTXScale(&sp14, M2C_FIELD(arg0, f32 *, 0x28), M2C_FIELD(arg0, f32 *, 0x2C), M2C_FIELD(arg0, f32 *, 0x30));
-        PSMTXTrans(&sp44, M2C_FIELD(arg0, f32 *, 0x10), M2C_FIELD(arg0, f32 *, 0x14), M2C_FIELD(arg0, f32 *, 0x18));
-        PSMTXConcat(&sp74, &sp14, &sp104);
-        PSMTXConcat(&spA4, &sp104, &sp104);
-        PSMTXConcat(&spD4, &sp104, &sp104);
-        PSMTXConcat(&sp44, &sp104, &sp104);
-        break;
+        PSMTXRotRad(rot0, 'X', lbl_803691C4 * actor->rot.x);
+        PSMTXRotRad(rot1, 'Y', lbl_803691C4 * actor->rot.y);
+        PSMTXRotRad(rot2, 'Z', lbl_803691C4 * actor->rot.z);
+        goto compose;
     case 2:
-        PSMTXRotRad(&sp74, 0x59, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x20));
-        PSMTXRotRad(&spA4, 0x5A, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x24));
-        PSMTXRotRad(&spD4, 0x58, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x1C));
-        goto block_23;
+        PSMTXRotRad(rot0, 'Y', lbl_803691C4 * actor->rot.y);
+        PSMTXRotRad(rot1, 'Z', lbl_803691C4 * actor->rot.z);
+        PSMTXRotRad(rot2, 'X', lbl_803691C4 * actor->rot.x);
+        goto compose;
     case 3:
-        PSMTXRotRad(&sp74, 0x5A, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x24));
-        PSMTXRotRad(&spA4, 0x58, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x1C));
-        PSMTXRotRad(&spD4, 0x59, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x20));
-        goto block_23;
+        PSMTXRotRad(rot0, 'Z', lbl_803691C4 * actor->rot.z);
+        PSMTXRotRad(rot1, 'X', lbl_803691C4 * actor->rot.x);
+        PSMTXRotRad(rot2, 'Y', lbl_803691C4 * actor->rot.y);
+        goto compose;
     case 4:
-        PSMTXRotRad(&sp74, 0x58, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x1C));
-        PSMTXRotRad(&spA4, 0x5A, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x24));
-        PSMTXRotRad(&spD4, 0x59, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x20));
-        goto block_23;
+        PSMTXRotRad(rot0, 'X', lbl_803691C4 * actor->rot.x);
+        PSMTXRotRad(rot1, 'Z', lbl_803691C4 * actor->rot.z);
+        PSMTXRotRad(rot2, 'Y', lbl_803691C4 * actor->rot.y);
+        goto compose;
     case 5:
-        PSMTXRotRad(&sp74, 0x59, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x20));
-        PSMTXRotRad(&spA4, 0x58, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x1C));
-        PSMTXRotRad(&spD4, 0x5A, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x24));
-        goto block_23;
+        PSMTXRotRad(rot0, 'Y', lbl_803691C4 * actor->rot.y);
+        PSMTXRotRad(rot1, 'X', lbl_803691C4 * actor->rot.x);
+        PSMTXRotRad(rot2, 'Z', lbl_803691C4 * actor->rot.z);
+        goto compose;
     case 6:
-        PSMTXRotRad(&sp74, 0x5A, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x24));
-        PSMTXRotRad(&spA4, 0x59, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x20));
-        PSMTXRotRad(&spD4, 0x58, lbl_803691C4 * M2C_FIELD(arg0, f32 *, 0x1C));
-        goto block_23;
+        PSMTXRotRad(rot0, 'Z', lbl_803691C4 * actor->rot.z);
+        PSMTXRotRad(rot1, 'Y', lbl_803691C4 * actor->rot.y);
+        PSMTXRotRad(rot2, 'X', lbl_803691C4 * actor->rot.x);
+        goto compose;
     case 8:
-        PSMTXScale(&sp14, M2C_FIELD(arg0, f32 *, 0x28), M2C_FIELD(arg0, f32 *, 0x2C), M2C_FIELD(arg0, f32 *, 0x30));
-        PSMTXTrans(&sp44, M2C_FIELD(arg0, f32 *, 0x10), M2C_FIELD(arg0, f32 *, 0x14), M2C_FIELD(arg0, f32 *, 0x18));
-        C_QUATMtx(arg0 + 0x10, &sp74);
-        PSMTXConcat(&sp74, &sp14, &sp104);
-        PSMTXConcat(&sp74, &sp104, &sp104);
-        PSMTXConcat(&sp44, &sp104, &sp104);
+        PSMTXScale(scaleM, actor->scale.x, actor->scale.y, actor->scale.z);
+        PSMTXTrans(transM, actor->trans.x, actor->trans.y, actor->trans.z);
+        C_QUATMtx((Quaternion *)&actor->trans, rot0);
+        PSMTXConcat(rot0, scaleM, m);
+        PSMTXConcat(rot0, m, m);
+        PSMTXConcat(transM, m, m);
         break;
     case 7:
-        PSMTXCopy(arg0 + 0x10, &sp104);
+        PSMTXCopy(*(Mtx *)&actor->trans, m);
         break;
     default:
-        fn_8006DA64(lbl_8026B590, 0xB8, lbl_8026B590 + 8);
-        goto block_23;
+        fn_8006DA64(S_0, 0xB8, S_8);
+    compose:
+        PSMTXScale(scaleM, actor->scale.x, actor->scale.y, actor->scale.z);
+        PSMTXTrans(transM, actor->trans.x, actor->trans.y, actor->trans.z);
+        PSMTXConcat(rot0, scaleM, m);
+        PSMTXConcat(rot1, m, m);
+        PSMTXConcat(rot2, m, m);
+        PSMTXConcat(transM, m, m);
+        break;
     }
-    PSMTXConcat(&sp104, var_r31 + (arg1 * 0x30), &sp104);
-    sp110 = lbl_803691C8;
-    sp120 = lbl_803691C8;
-    sp130 = lbl_803691C8;
-    sp8 = lbl_803691D8;
-    spC = lbl_803691C8;
-    sp10 = lbl_803691C8;
-    PSMTXMultVec(&sp104, &sp8, &sp8, lbl_803691C8);
-    return PSVECMag(&sp8);}
-#undef sp8
-#undef spC
-#undef sp10
-#undef sp14
-#undef sp44
-#undef sp74
-#undef spA4
-#undef spD4
-#undef sp104
-#undef sp110
-#undef sp120
-#undef sp130
+    PSMTXConcat(m, bones[bone], m);
+    m[0][3] = lbl_803691C8;
+    m[1][3] = lbl_803691C8;
+    m[2][3] = lbl_803691C8;
+    v.x = lbl_803691D8;
+    v.y = lbl_803691C8;
+    v.z = lbl_803691C8;
+    PSMTXMultVec(m, &v, &v);
+    return PSVECMag(&v);
+}
 #pragma use_lmw_stmw reset

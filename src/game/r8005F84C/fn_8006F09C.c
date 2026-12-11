@@ -3,7 +3,10 @@
 /* fn_8006F09C: fills a three-entry argument list (values in lbl_80311CF4,
  * null-terminated pointer list in lbl_80311D14) and passes it to
  * fn_80024398. The .bss objects of this unit are defined here so that MWCC
- * addresses them from one base (lbl_80311CA8), as the original does. */
+ * addresses them from one base (lbl_80311CA8), as the original does.
+ * The list is filled through a post-incremented pointer and both arrays are
+ * volatile: the original keeps every store in source order (list[0] before
+ * args[0].v) and stores list[0] through the list pointer. */
 
 typedef struct Arg_8006F09C {
     s32 type;
@@ -16,8 +19,8 @@ void *fn_800C0658(void);
 static u8 lbl_80311CA8[0x10];
 static u8 lbl_80311CB8[0x28];
 static u8 lbl_80311CE0[0x14];
-static Arg_8006F09C lbl_80311CF4[4];
-static Arg_8006F09C *lbl_80311D14[5];
+static volatile Arg_8006F09C lbl_80311CF4[4];
+static volatile Arg_8006F09C *volatile lbl_80311D14[5];
 static u8 lbl_80311D28[0x14];
 static u8 lbl_80311D3C[0x14];
 
@@ -26,20 +29,20 @@ static void BssOrder_8006F09C(void **p) {
     p[0] = lbl_80311CA8;
     p[1] = lbl_80311CB8;
     p[2] = lbl_80311CE0;
-    p[3] = lbl_80311CF4;
-    p[4] = lbl_80311D14;
+    p[3] = (void *)lbl_80311CF4;
+    p[4] = (void *)lbl_80311D14;
     p[5] = lbl_80311D28;
     p[6] = lbl_80311D3C;
 }
 
-static inline void SetArgs_8006F09C(Arg_8006F09C *args, Arg_8006F09C **list, s32 a, s32 b, s32 c) {
+static inline void SetArgs_8006F09C(volatile Arg_8006F09C *args, volatile Arg_8006F09C *volatile *list, s32 a, s32 b, s32 c) {
+    *list++ = &args[0];
     args[0].v = a;
-    list[0] = &args[0];
-    list[1] = &args[1];
+    *list++ = &args[1];
     args[1].v = b;
-    list[2] = &args[2];
+    *list++ = &args[2];
     args[2].v = c;
-    list[3] = 0;
+    *list = 0;
 }
 
 void fn_8006F09C(s32 a, s32 b, s32 c) {
