@@ -1,13 +1,11 @@
 #include "m2c_prelude.h"
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c, rewritten in round 32: real prototypes without the fake trailing arguments, TalkUi struct view,
-   inline helpers for the slot search / slot switch / token copy / slot colour, case bodies in the original's
-   order): fn_8011E4B8. Talk-window script interpreter: handles one control code at *text ('\0', '\n', '#<n>' text
-   run, '$<c>...' command) and returns 0 = end, 1 = continue, 2 = wait, 3 = not a control code.
-   Not built; compiles with cflags_game, right size, 18 diff ops (the first byte is re-sign-extended per test in the
-   original, register choice of two loop counters and the shared constant 1 in $w); 510/819 words differ because the
-   original has one more extsb at the top, which shifts everything up to $w by one word. */
+/* fn_8011E4B8 (m2c, rewritten in round 32, matched in round 33). Talk-window script interpreter: handles one
+   control code at *text ('\0', '\n', '#<n>' text run, '$<c>...' command) and returns 0 = end, 1 = continue,
+   2 = wait, 3 = not a control code. Matching needed: the real 3-argument prototype of fn_80122170 (the old fake
+   4th argument split the constant 1), the first byte re-read for the '\0' test, the slot-colour loop and the
+   '$d' argument fetch as inlines, and one counter per window/slot loop in '$W'. */
 
 typedef struct TalkWin { u8 pad0[0x68]; u8 x68; } TalkWin;
 typedef struct TalkSlot {
@@ -63,7 +61,7 @@ void fn_80120FE8(void *, s32, s32, void *);
 void fn_80121D60(void *, const char *);
 void fn_801220B8(void *);
 void fn_80122114(void *, u8);
-void fn_80122170(void *, void *, s32, s32);
+void fn_80122170(void *, void *, s32);
 void fn_80122238(void *, void *);
 void fn_801222A4(void *, void *);
 void fn_80122450(void *, void *, u8);
@@ -114,13 +112,32 @@ static inline u8 SlotColor(TalkUi *o) {
     return 0xFF;
 }
 
-s32 fn_8011E4B8(TalkUi *o, u8 **text) {
-    u8 c = **text;
+static inline void ColorSlots(TalkUi *o) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (o->slots[i]) {
+            if (o->slots[i]->x43 == o->curSlot) fn_80120DD4(o->slots[i], SlotColor(o));
+            else fn_80120DD4(o->slots[i], SlotColor(o) - 0x4d);
+        }
+    }
+}
 
-    if ((s8)c == 0) {
+static inline u8 SlotArg(TalkUi *o, u8 **text) {
+    u8 k = *(*text)++ - '0';
+    *text -= 3;
+    fn_8011FFE0(o, k);
+    *text += 3;
+    return k;
+}
+
+s32 fn_8011E4B8(TalkUi *o, u8 **text) {
+    u8 c;
+
+    if ((s8)**text == 0) {
         lbl_80367A58 |= 0x20;
         return 0;
     }
+    c = **text;
     if ((s8)c == '\n') {
         fn_801220B8(lbl_8032BDE8);
         fn_801229F8(o->talk);
@@ -137,12 +154,7 @@ s32 fn_8011E4B8(TalkUi *o, u8 **text) {
                 fn_80120FE8(*child->x34, child->x38, child->x3c, o);
                 if (o->prevSlot != o->curSlot) {
                     o->prevSlot = o->curSlot;
-                    for (i = 0; i < 4; i++) {
-                        if (o->slots[i]) {
-                            if (o->slots[i]->x43 == o->curSlot) fn_80120DD4(o->slots[i], SlotColor(o));
-                            else fn_80120DD4(o->slots[i], SlotColor(o) - 0x4d);
-                        }
-                    }
+                    ColorSlots(o);
                 }
             }
         }
@@ -177,11 +189,8 @@ s32 fn_8011E4B8(TalkUi *o, u8 **text) {
         return 2;
     }
     case 'd': {
-        u8 k = *(*text)++ - '0';
         s8 slot;
-        *text -= 3;
-        fn_8011FFE0(o, k);
-        *text += 3;
+        u8 k = SlotArg(o, text);
         if (!SetSlot(o, k)) fn_80120F94();
         if (!(lbl_80367110 & 3)) fn_80122238(o->talk, o);
         slot = FindSlot(o);
@@ -203,7 +212,7 @@ s32 fn_8011E4B8(TalkUi *o, u8 **text) {
         return 1;
     }
     case 'W': {
-        s32 i;
+        s32 i0, i1, i2, i3; /* one counter per loop (register colouring) */
         switch ((s8)**text) {
         case 'D':
             (*text)++;
@@ -216,16 +225,16 @@ s32 fn_8011E4B8(TalkUi *o, u8 **text) {
             (*text)++;
             if (!(lbl_80367110 & 3)) {
                 if (lbl_80367A5C) fn_80109C1C(fn_801090C0(lbl_80367A5C), 8);
-                for (i = 0; i < 4; i++) if (o->wins[i]) fn_80122238(o->wins[i], o);
-                for (i = 0; i < 4; i++) if (o->slots[i]) fn_80079198(o->slots[i], o);
+                for (i0 = 0; i0 < 4; i0++) if (o->wins[i0]) fn_80122238(o->wins[i0], o);
+                for (i1 = 0; i1 < 4; i1++) if (o->slots[i1]) fn_80079198(o->slots[i1], o);
             }
             return 2;
         case '+':
             (*text)++;
             if (!(lbl_80367110 & 3)) {
                 if (lbl_80367A5C) fn_80109C80(fn_801090C0(lbl_80367A5C), 8);
-                for (i = 0; i < 4; i++) if (o->wins[i]) fn_801222A4(o->wins[i], o);
-                for (i = 0; i < 4; i++) if (o->slots[i]) fn_800791F0(o->slots[i], o);
+                for (i2 = 0; i2 < 4; i2++) if (o->wins[i2]) fn_801222A4(o->wins[i2], o);
+                for (i3 = 0; i3 < 4; i3++) if (o->slots[i3]) fn_800791F0(o->slots[i3], o);
             }
             return 2;
         default:
@@ -234,7 +243,7 @@ s32 fn_8011E4B8(TalkUi *o, u8 **text) {
     }
     case 'w':
         o->x60 = 0;
-        fn_80122170(o->talk, o, 1 << ((s8)*(*text)++ - '0'), 1);
+        fn_80122170(o->talk, o, 1 << ((s8)*(*text)++ - '0'));
         {
         s32 t = lbl_80367A58 & 0x200;
         return ((s32)(-t | t) >> 31) + 2; /* (flags & 0x200) ? 1 : 2 */
