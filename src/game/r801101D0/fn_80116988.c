@@ -6,7 +6,10 @@
    rotation about the target (flag), then caches the abs offset of the S_535 motion. Not built; compiles with cflags_game,
    right size, 10/383 words differ (float colouring of the saved x/y/z in the Offset expansions only: the original
    uses f27-f29 in the first and f28/f27/f26 in the others). Round 33: the last probe written out at the call site
-   with function-level save locals sz/sy/sx fixes its colouring (16 -> 10); first and second probe left. */
+   with function-level save locals sz/sy/sx fixes its colouring (16 -> 10); first and second probe left.
+   Round 34 (10 -> 2): the first probe through OffsetA (x/y/z declared in order), the third through OffsetC with
+   function-level save locals pz/py/px declared after `off`. Left: the second probe's z (f29, original f26); not
+   moved by its decl/assign/restore order, its own function-level triple, or the result variable. */
 
 #pragma cplusplus on
 #include "fe_string.h"
@@ -106,13 +109,67 @@ static inline void Offset(Obj *o, const String &name, f32 &r) {
     o->x50 = z;
 }
 
-/* pass-through: the first three probes expand one level deeper than the last, which gives the original's
+/* the same probe with x/y/z declared in order (colours the first probe's saved x/y/z f27-f29) */
+static inline void OffsetA(Obj *o, const String &name, f32 &r) {
+    f32 x;
+    f32 y;
+    f32 z;
+    x = o->x48;
+    y = o->x4c;
+    z = o->x50;
+    u32 m = fn_800DDC04(o->xdc, name);
+    if (m != 0) {
+        o->x48 = o->x4c = o->x50 = 0.0f;
+        o->xe0->x44 = m;
+        Motion *mo = o->xe0;
+        mo->x74 = 0;
+        o->SetMotion(mo);
+        fn_8005FEE8(o->xe0, -1.0f);
+        fn_800608AC(o->xe0);
+        r = o->GetPosN(0).x;
+    } else {
+        r = 0.0f;
+    }
+    o->x48 = x;
+    o->x4c = y;
+    o->x50 = z;
+}
+
+/* the same probe saving the position into caller locals */
+static inline void OffsetC(Obj *o, const String &name, f32 &r, f32 &x, f32 &y, f32 &z) {
+    x = o->x48;
+    y = o->x4c;
+    z = o->x50;
+    u32 m = fn_800DDC04(o->xdc, name);
+    if (m != 0) {
+        o->x48 = o->x4c = o->x50 = 0.0f;
+        o->xe0->x44 = m;
+        Motion *mo = o->xe0;
+        mo->x74 = 0;
+        o->SetMotion(mo);
+        fn_8005FEE8(o->xe0, -1.0f);
+        fn_800608AC(o->xe0);
+        r = o->GetPosN(0).x;
+    } else {
+        r = 0.0f;
+    }
+    o->x48 = x;
+    o->x4c = y;
+    o->x50 = z;
+}
+
+/* pass-throughs: the first three probes expand one level deeper than the last, which gives the original's
    frame order of their GetPosN temps (last probe highest) */
 static inline void OffsetW(Obj *o, const String &name, f32 &r) { Offset(o, name, r); }
+static inline void OffsetWA(Obj *o, const String &name, f32 &r) { OffsetA(o, name, r); }
+static inline void OffsetWC(Obj *o, const String &name, f32 &r, f32 &x, f32 &y, f32 &z) { OffsetC(o, name, r, x, y, z); }
 
 extern "C" void fn_80116988(Obj *o, u8 rotate, f32 t) {
     String name;
     f32 off;
+    f32 pz;
+    f32 py;
+    f32 px;
     f32 base;
     f32 d;
     f32 a;
@@ -126,7 +183,7 @@ extern "C" void fn_80116988(Obj *o, u8 rotate, f32 t) {
     if (o->x19c == 0) {
         name = fn_800CB90C(o->x154, S_53F);
         if (fn_800DDC04(o->xdc, name) != 0) {
-            OffsetW(o, name, off);
+            OffsetWA(o, name, off);
         } else {
             off = 0.0f;
         }
@@ -157,7 +214,7 @@ extern "C" void fn_80116988(Obj *o, u8 rotate, f32 t) {
         o->x58 = lbl_80368278->x164 * t + o->x58;
     }
     name = fn_800CB90C(o->x154, S_535);
-    OffsetW(o, name, a);
+    OffsetWC(o, name, a, px, py, pz);
     o->x1b0 = __fabs(a);
     o->x1a4 = 0;
     name = fn_800CB90C(o->x154, S_53A);
