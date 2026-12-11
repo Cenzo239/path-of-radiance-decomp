@@ -1,92 +1,159 @@
 #include "m2c_prelude.h"
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c, fixed by hand: s16 point locals, PTMF calls (getter returns a Pt through r3), prototypes): fn_80140830. Not built; compiles with cflags_game but does not match. */
+#pragma cplusplus on
 
-typedef struct Pt { s16 x, y; } Pt;
-typedef struct {
-    s32 this_delta;
-    s32 v_offset;
-    void *f_data;
-} PTMF;
-/* (obj->*m): what __ptmf_scall jumps to, and the adjusted this */
-#define PTMF_THIS(m, obj) ((u8 *)(obj) + (m)->this_delta)
-#define PTMF_FN(m, obj) ((m)->v_offset < 0 ? (m)->f_data \
-    : *(void **)(*(u8 **)(PTMF_THIS(m, obj) + (s32)(m)->f_data) + (m)->v_offset))
-#define PTMF_CALL(m, obj, arg) ((void (*)(void *, void *))PTMF_FN(m, obj))(PTMF_THIS(m, obj), (void *)(arg))
-/* fn_8022C540: like __ptmf_scall for a member returning a struct: r3 = result, r4 = this */
-#define PTMF_CALL_RET(m, ret, obj) ((void (*)(void *, void *))PTMF_FN(m, obj))((void *)(ret), PTMF_THIS(m, obj))
+struct Pt {
+    s16 x;
+    s16 y;
+    Pt &operator=(const Pt &p) {
+        x = p.x;
+        y = p.y;
+        return *this;
+    }
+    Pt &operator-=(const Pt &p) {
+        x -= p.x;
+        y -= p.y;
+        return *this;
+    }
+    Pt &operator+=(const Pt &p) {
+        x += p.x;
+        y += p.y;
+        return *this;
+    }
+    Pt &operator*=(f32 f) {
+        x = x * f;
+        y = y * f;
+        return *this;
+    }
+};
 
-f32 fn_800067BC(s32 type, f32 from, f32 to, f32 t, f32 dur); /* easing */
-s8 *fn_8000CAA0(void *pool, s32 arg);
-s8 *fn_8000CAF0(void *pool, s32 arg);
-void fn_8013FCE0(s8 **out, s8 *list, s8 **pos, s8 **val);   /* list insert(pos, val) */
-s8 *fn_80140B04(s8 *list);                                   /* &list->sentinel (list + 4) */
-void fn_80142060(s8 *list);                                  /* list init */
-extern u8 lbl_80282AC0[0xc]; /* default PTMF */
-extern u8 lbl_802922B8[0x20];
+static inline Pt operator-(const Pt &a, const Pt &b) {
+    Pt r = a;
+    r -= b;
+    return r;
+}
+
+/* tweened object (reference counted) */
+struct Target {
+    u32 x0;
+    s32 refs;
+    u8 pad8[0x1C];
+    s16 frames; /* 0x24 */
+};
+
+/* the getters return a constructed point (returned through a hidden pointer) */
+struct PtRet : Pt {
+    PtRet() {}
+};
+
+typedef PtRet (Target::*GetFn)();
+typedef void (Target::*SetFn)(const Pt &);
+
+struct Node {
+    Node *prev;
+    Node *next;
+    Target *data;
+};
+
+struct I0 { Node *n; };
+struct Iter : I0 {
+    Iter() {}
+    Iter(Node *x) { n = x; }
+};
+
+struct NodeEnd {
+    Node *prev;
+    Node *next;
+};
+
+/* position tween */
+struct Tween {
+    u8 pad0[0x28];
+    s16 step;       /* 0x28 */
+    u8 pad2A[6];
+    u8 x30;
+    u8 pad31[3];
+    u32 count;      /* 0x34: target list */
+    NodeEnd end;    /* 0x38 */
+    Pt from;        /* 0x40 */
+    Pt to;          /* 0x44 */
+    SetFn set;      /* 0x48 */
+
+    Target *Last() { return count != 0 ? end.prev->data : NULL; }
+    void Apply();
+};
+
+extern "C" {
+f32 fn_800067BC(s32 type, f32 from, f32 to, f32 t, f32 dur);
 extern f32 lbl_8036A730;
 extern f32 lbl_8036A740;
+}
 
-#define TARGET(o) ((M2C_FIELD(o, u32 *, 0x34) != 0U) ? M2C_FIELD(M2C_FIELD(o, s8 **, 0x38), s8 **, 8) : NULL)
+/* eased position for the current step: from + (to - from) * ease(t) */
+inline void Tween::Apply() {
+    f32 n = Last()->frames + 1;
+    f32 f = fn_800067BC(5, lbl_8036A740, lbl_8036A730, lbl_8036A730 / n * (n - (step + 1)), lbl_8036A730);
+    Pt p = to - from;
+    p *= f;
+    p += from;
+    (Last()->*set)(p);
+}
 
-/* Create a position tween on target: from = (target->*getter)(), to = *end, setter stored at 0x48; applies step 0. */
-s8 *fn_80140830(s32 arg0, s8 *target, Pt *end, PTMF *setter, PTMF *getter, u8 arg5) {
-    Pt from;    /* sp1C */
-    s8 *val;    /* sp18 */
-    Pt p;       /* sp14 */
-    s8 *pos;    /* sp10 */
-    s8 *it;     /* spC */
-    Pt d;       /* sp8 */
-    s8 *obj;
-    s8 *sent;
-    s8 *node;
-    f32 n;
-    f32 f;
+extern "C" {
+void *fn_8000CAA0(void *pool, s32 id);
+void *fn_8000CAF0(void *pool, s32 id);
+void fn_80142060(void *list);
+Node *fn_80140B04(void *list);
+Iter fn_8013FCE0(u32 *, const Iter &, Target *const &);
+extern u8 lbl_802922B8[];
+extern const SetFn lbl_80282AC0;
+}
 
-    if (arg5 != 0) {
-        obj = fn_8000CAA0(lbl_802922B8, arg0);
-    } else {
-        obj = fn_8000CAF0(lbl_802922B8, arg0);
-    }
-    if (obj != NULL) {
-        M2C_FIELD(obj, u8 *, 0x30) = 0;
-        fn_80142060(obj + 0x34);
-        *(PTMF *)(obj + 0x48) = *(PTMF *)lbl_80282AC0;
-    }
-    val = target;
-    if (target != NULL) {
-        sent = fn_80140B04(obj + 0x34);
-        node = M2C_FIELD(fn_80140B04(obj + 0x34), s8 **, 4);
-        while (node != sent && M2C_FIELD(node, s8 **, 8) != val) {
-            node = M2C_FIELD(node, s8 **, 4);
+static inline void Ins(Tween *o, const Iter &it, Target *const &t) {
+    fn_8013FCE0(&o->count, it, t);
+}
+
+static inline void AddTarget(Tween *o, Target *t) {
+    if (t) {
+        Node *e = fn_80140B04(&o->count);
+        Node *n = fn_80140B04(&o->count)->next;
+        while (n != e && n->data != t) {
+            n = n->next;
         }
-        if (node == obj + 0x38) {
-            pos = obj + 0x38;
-            fn_8013FCE0(&it, obj + 0x34, &pos, &val);
-            if (val != NULL) {
-                M2C_FIELD(val, s32 *, 4) += 1;
+        if (n == (Node *)&o->end) {
+            Ins(o, Iter((Node *)&o->end), t);
+            if (t) {
+                t->refs++;
             }
         }
     }
-    M2C_FIELD(obj, s16 *, 0x28) = M2C_FIELD(target, s16 *, 0x24);
-    PTMF_CALL_RET(getter, &from, target);
-    *(Pt *)(obj + 0x40) = from;
-    *(Pt *)(obj + 0x44) = *end;
-    *(PTMF *)(obj + 0x48) = *setter;
-
-    n = (f32) (M2C_FIELD(TARGET(obj), s16 *, 0x24) + 1);
-    f = fn_800067BC(5, lbl_8036A740, lbl_8036A730,
-                    (lbl_8036A730 / n) * (n - (f32) (M2C_FIELD(obj, s16 *, 0x28) + 1)), lbl_8036A730);
-    d = *(Pt *)(obj + 0x44);
-    d.x -= M2C_FIELD(obj, s16 *, 0x40);
-    d.y -= M2C_FIELD(obj, s16 *, 0x42);
-    p = d;
-    p.x = (s16) ((f32) p.x * f);
-    p.y = (s16) ((f32) p.y * f);
-    p.x += M2C_FIELD(obj, s16 *, 0x40);
-    p.y += M2C_FIELD(obj, s16 *, 0x42);
-    PTMF_CALL((PTMF *)(obj + 0x48), TARGET(obj), &p);
-    return obj;
 }
+
+/* fn_80140830: create a position tween of target from (target->*get)() to
+ * *to, applied through (target->*set) */
+extern "C" Tween *fn_80140830(s32 id, Target *t, const Pt *to, const SetFn *set, const GetFn *get, u8 head) {
+    Tween *o;
+    Tween *mem;
+
+    if (head) {
+        mem = (Tween *)fn_8000CAA0(lbl_802922B8, id);
+    } else {
+        mem = (Tween *)fn_8000CAF0(lbl_802922B8, id);
+    }
+    o = mem;
+    if (mem) {
+        mem->x30 = 0;
+        fn_80142060(&mem->count);
+        mem->set = lbl_80282AC0;
+    }
+    AddTarget(o, t);
+    o->step = t->frames;
+    o->from = (t->*(*get))();
+    o->to = *to;
+    o->set = *set;
+    o->Apply();
+    return o;
+}
+#pragma cplusplus reset
 #pragma use_lmw_stmw reset

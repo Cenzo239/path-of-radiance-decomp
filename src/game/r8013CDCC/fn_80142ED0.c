@@ -1,239 +1,330 @@
 #include "m2c_prelude.h"
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c, compile errors fixed by repair_draft.py): fn_80142ED0. Not built; compiles with cflags_game but does not match (308/325). */
+#pragma cplusplus on
 
-M2C_UNK fn_80009B98();
-M2C_UNK fn_80009BC0();
-M2C_UNK fn_80009C0C(f32);
-M2C_UNK fn_8000A174();
-M2C_UNK fn_8000A248();
-M2C_UNK fn_8000A258();
-s32 fn_8000E0E4(u8 *);
-M2C_UNK fn_8001019C();
-s32 fn_80010B78(s32 str, s32 n, f32 scale);
-s32 fn_8003A064(u32 x);
-s32 fn_8003A114(u32 x);
-M2C_UNK fn_8007B4D8();
-M2C_UNK fn_8007B990();
-s8 *fn_8007BA4C(s32 name, s32 flags);
-M2C_UNK fn_8013F748();
-extern u8 fn_8013F920[0xf0];
-extern u8 lbl_80276B3C[0x8];
-extern u8 lbl_802922FC[0xc]; /* PTMF constant */
-typedef struct {
-    s32 this_delta;
-    s32 v_offset;
-    void *f_data;
-} PTMF;
-/* (obj->*m): what __ptmf_scall jumps to, and the adjusted this */
-#define PTMF_THIS(m, obj) ((u8 *)(obj) + (m)->this_delta)
-#define PTMF_FN(m, obj) ((m)->v_offset < 0 ? (m)->f_data \
-    : *(void **)(*(u8 **)(PTMF_THIS(m, obj) + (s32)(m)->f_data) + (m)->v_offset))
+/* fn_80142ED0: draw of a scrolling item list: clipped rows (smooth scroll of
+ * 8 px per frame), a "no items" text when the current column is empty, the
+ * selected item's picture, the scroll bar, then every child widget. */
 
-extern f32 lbl_80367098;
+struct Ctx;
 
-void fn_80142ED0(s8 *arg0, s32 arg1) {
-    s32 sp24;
-    s32 sp20;
-    s32 sp1C;
-    s32 sp18;
-    s32 sp14;
-    s32 sp10;
-    s32 spC;
-    s32 sp8;
-    M2C_UNK *var_r27;
-    M2C_UNK *var_r4_2;
-    f32 temp_f1;
-    f32 temp_f1_2;
-    f32 temp_f1_3;
-    s16 temp_r0;
-    s16 temp_r20;
-    s16 temp_r21;
-    s16 temp_r21_2;
-    s16 temp_r24;
-    s16 temp_r28;
-    s16 temp_r31;
-    s16 temp_r4_4;
-    s16 temp_r5;
-    s16 temp_r6;
-    s16 temp_r6_2;
-    s16 temp_r7;
-    s16 temp_r8;
-    s16 var_r22;
-    s16 var_r22_2;
-    s16 var_r25;
-    s16 var_r3;
-    s16 var_r3_2;
-    s16 var_r4;
-    s16 var_r5;
-    s32 temp_r19;
-    s32 temp_r3;
-    s32 temp_r3_2;
-    s32 temp_r7_2;
-    s32 var_r20;
-    u16 temp_r3_4;
-    u16 temp_r4_3;
-    s8 *temp_r26;
-    s8 *temp_r27;
-    s8 *temp_r3_3;
-    s8 *temp_r4;
-    s8 *temp_r4_2;
-    s8 *temp_r6_3;
-    s8 *var_r21;
-    s8 *var_r23;
-    s8 *var_r27_2;
+struct Child {
+    virtual void v00();
+    virtual void v01();
+    virtual void v02();
+    virtual void v03();
+    virtual void Draw(Ctx *ctx); /* 0x18 */
+};
 
-    M2C_FIELD(M2C_FIELD(arg0, s8 **, 0), M2C_UNK (**)(void *), 0x4C)(arg0);
-    M2C_FIELD(M2C_FIELD(arg0, s8 **, 0), M2C_UNK (**)(s8 *, s32), 0x14)(arg0, arg1);
-    temp_r4 = arg0 + 0x114;
-    temp_r7 = M2C_FIELD(arg0, s16 *, 0x12);
-    temp_r8 = M2C_FIELD(arg0, s16 *, 0x18) - M2C_FIELD(arg0, s16 *, 0x14);
-    M2C_FIELD(arg0, s16 *, 0x114) = 0;
-    temp_r6 = M2C_FIELD(arg0, s16 *, 0x16) - temp_r7;
-    M2C_FIELD(arg0, s16 *, 0x116) = 0;
-    M2C_FIELD(arg0, s16 *, 0x118) = temp_r6;
-    M2C_FIELD(arg0, s16 *, 0x11A) = temp_r8;
-    fn_8013F748(arg0, temp_r4, temp_r4, temp_r6, temp_r7, temp_r8);
-    temp_r4_2 = arg0 + 0x118;
-    fn_8013F748(arg0, temp_r4_2, temp_r4_2);
-    temp_r3 = M2C_FIELD(M2C_FIELD(arg0, s8 **, 0), s32 (**)(s8 *), 0x30)(arg0);
-    temp_r4_3 = temp_r3 * 0xC;
-    temp_r28 = M2C_FIELD(arg0, s16 *, 0x80);
-    temp_r26 = arg0 + (temp_r3 * 2);
-    var_r25 = M2C_FIELD(temp_r26, s16 *, 0x4E);
-    temp_r27 = arg0 + (temp_r4_3 + 0x90);
-    temp_r31 = (s16) M2C_FIELD(temp_r27, s32 *, 0);
-    fn_8000A258(temp_r4_3);
-    fn_80009BC0(fn_8013F920, arg0 + 0x114);
-    fn_80009C0C((-1.0f));
+struct ChildNode {
+    ChildNode *prev;
+    ChildNode *next;
+    Child *obj;
+};
+
+struct ChildList {
+    ChildNode *prev;
+    ChildNode *next;
+};
+
+typedef void (Child::*ChildFn)(Ctx *);
+
+struct MemFun {
+    ChildFn fn;
+    MemFun(ChildFn f) : fn(f) {}
+    void Call(Child *c, Ctx *a) const { (c->*fn)(a); }
+};
+
+struct Bind2nd {
+    MemFun op;
+    Ctx *arg;
+    Bind2nd(const MemFun &o, Ctx *a) : op(o), arg(a) {}
+    void Call(Child *c) const { op.Call(c, arg); }
+};
+
+template <class F>
+static inline F ForEach(ChildNode *it, ChildNode *end, F f) {
+    for (; it != end; it = it->next) {
+        f.Call(it->obj);
+    }
+    return f;
+}
+
+struct Item {
+    u32 x0;
+    u32 pic; /* picture id, 0 = none */
+};
+
+struct ItemNode {
+    ItemNode *prev;
+    ItemNode *next;
+    Item data;
+};
+
+struct ItemList {
+    u32 count;
+    ItemNode *x4;
+    ItemNode *first;
+};
+
+struct ScrollBar {
+    u8 pad0[0x3C];
+    s16 total;
+    s16 visible;
+    s16 pos;
+    void Set(s16 t, s16 v, s16 p) {
+        total = t;
+        visible = v;
+        pos = p;
+    }
+};
+
+struct PicInfo {
+    u8 pad0[0x1E];
+    s16 h;
+};
+
+struct Pic {
+    u8 pad0[0x34];
+    PicInfo *info;
+    u8 pad38[0xE];
+    u16 flags;
+};
+
+/* per-column view: column i's fields are 2 bytes apart */
+struct ColView {
+    u8 pad0[0x4E];
+    s16 top;
+    u8 pad50[0x14];
+    s16 cur;
+};
+
+struct ItemWin {
+    virtual void v00();
+    virtual void v01();
+    virtual void v02();
+    virtual void DrawBase(Ctx *ctx);  /* 0x14 */
+    virtual void v04();
+    virtual void v05();
+    virtual void v06();
+    virtual void v07();
+    virtual void v08();
+    virtual void v09();
+    virtual s32 Column();             /* 0x30 */
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual s32 ItemColor(Item *it);  /* 0x40 */
+    virtual void DrawItem(s16 x, s16 y, s32 w, Item *it, s32 color); /* 0x44 */
+    virtual void v16();
+    virtual void Update();            /* 0x4C */
+    u8 pad4[6];
+    s16 xa;
+    u8 padC[2];
+    s16 xe;
+    u8 pad10[2];
+    s16 x12;
+    s16 x14;
+    s16 x16;
+    s16 x18;
+    u8 pad1A[0x26];
+    ChildList children; /* 0x40 */
+    ScrollBar *bar;     /* 0x48 */
+    u8 x4c;
+    u8 x4d;
+    s16 top[11];        /* 0x4E */
+    s16 cur[11];        /* 0x64 */
+    s16 x7a;
+    s16 curX;
+    s16 curY;
+    s16 rows;           /* 0x80 */
+    u8 pad82[2];
+    f32 scroll;         /* 0x84 */
+    s16 x88;
+    s16 x8a;
+    s16 x8c;
+    s16 x8e;
+    ItemList cols[11];  /* 0x90 */
+    s16 clip[4];        /* 0x114 */
+    s32 picMode;        /* 0x11C */
+    s32 Rows() { return rows; }
+};
+
+extern "C" {
+s16 *fn_8013F748(void *, s16 *, s16 *);
+void fn_8013F920(void *, void *);
+void fn_80009BC0(void (*)(void *, void *), void *);
+void fn_80009C0C(f32);
+void fn_80009B98(void);
+void fn_8000A174(s32, u16);
+void fn_8000A248(void);
+void fn_8000A258(void);
+void *fn_8000E0E4(void *);
+s32 fn_80010B78(void *, s32, f32);
+void fn_8001019C(s16, s16, u8, void *, ...);
+void *fn_8003A064(u32);
+void *fn_8003A114(u32);
+Pic *fn_8007BA4C(void *, s32);
+void fn_8007B4D8(s32, s32, u32, Pic *);
+void fn_8007B990(Pic *);
+
+extern char lbl_80276B3C[];
+extern f32 lbl_80367098[];
+extern f32 lbl_8036A748;
+extern f32 lbl_8036A758;
+extern const f32 lbl_8036A75C;
+extern f32 lbl_8036A760;
+extern f32 lbl_8036A770;
+}
+
+static inline void Settle(f32 *v, f32 sc) {
+    if (sc < lbl_8036A75C) {
+        if ((*v += lbl_8036A760) >= -lbl_80367098[0]) {
+            *v = lbl_8036A75C;
+        }
+    } else if (sc > lbl_8036A75C) {
+        *v -= lbl_8036A760;
+        if (*v <= lbl_80367098[0]) {
+            *v = lbl_8036A75C;
+        }
+    }
+}
+
+static inline s32 Sign(s16 v) {
+    if (v < 0) {
+        return -1;
+    }
+    return v > 0;
+}
+
+static inline void Advance(ItemNode *&n, s16 k) {
+    if (k >= 0) {
+        while (k > 0) {
+            n = n->next;
+            k--;
+        }
+    } else {
+        while (k < 0) {
+            n = n->prev;
+            k++;
+        }
+    }
+}
+
+static inline Item *Selected(ItemWin *w) {
+    s32 col = w->Column();
+    ItemList *l = &w->cols[col];
+    s16 *pk = &w->cur[col];
+    if (l->count == 0) {
+        return NULL;
+    }
+    ItemNode *n = l->first;
+    Advance(n, *pk);
+    return &n->data;
+}
+
+extern "C" void fn_80142ED0(ItemWin *w, Ctx *ctx) {
+    s32 col;
+    Item *sel;
+    s16 dir;
+    ItemList *l;
+    ColView *c;
+    s16 first;
+    s16 rows;
+    s16 off;
+    s16 x;
+    s16 y;
+    ItemNode *n;
+    s16 i;
+    s16 end;
+    s16 count;
+
+    w->Update();
+    w->DrawBase(ctx);
+    {
+        s16 h = w->x18 - w->x14;
+        s16 wd = w->x16 - w->x12;
+        w->clip[0] = 0;
+        w->clip[1] = 0;
+        w->clip[2] = wd;
+        w->clip[3] = h;
+    }
+    fn_8013F748(w, &w->clip[0], &w->clip[0]);
+    fn_8013F748(w, &w->clip[2], &w->clip[2]);
+    col = w->Column();
+    rows = w->Rows();
+    c = (ColView *)((s16 *)w + col);
+    first = c->top;
+    l = &w->cols[col];
+    count = l->count;
+    fn_8000A258();
+    fn_80009BC0(fn_8013F920, w->clip);
+    fn_80009C0C(lbl_8036A770);
     fn_8000A248();
-    temp_f1 = M2C_FIELD(arg0, f32 *, 0x84);
-    temp_r0 = (s16) temp_f1;
-    if (temp_f1 < (0.0f)) {
-        temp_f1_2 = M2C_FIELD(arg0, f32 *, 0x84) + (8.0f);
-        M2C_FIELD(arg0, f32 *, 0x84) = temp_f1_2;
-        if (temp_f1_2 >= -lbl_80367098) {
-            M2C_FIELD(arg0, f32 *, 0x84) = (f32) (0.0f);
+    off = w->scroll;
+    Settle(&w->scroll, w->scroll);
+    dir = Sign(off);
+    if (dir > 0 && first > 0) {
+        first--;
+    }
+    n = l->first;
+    Advance(n, first);
+    y = w->x8e + (w->x8a + 4);
+    x = w->x8c + w->x88;
+    i = -(dir > 0);
+    end = rows;
+    if (dir < 0) {
+        end++;
+    }
+    for (; i < end; i++) {
+        if (i >= count - first) {
+            break;
         }
-    } else if (temp_f1 > (0.0f)) {
-        temp_f1_3 = M2C_FIELD(arg0, f32 *, 0x84) - (8.0f);
-        M2C_FIELD(arg0, f32 *, 0x84) = temp_f1_3;
-        if (temp_f1_3 <= lbl_80367098) {
-            M2C_FIELD(arg0, f32 *, 0x84) = (f32) (0.0f);
-        }
+        w->DrawItem(x, y + (i << 5) + off, -1, &n->data, w->ItemColor(&n->data));
+        n = n->next;
     }
-    if (temp_r0 < 0) {
-        var_r3 = -1;
-    } else {
-        var_r3 = temp_r0 > 0;
-    }
-    if ((var_r3 > 0) && (var_r25 > 0)) {
-        var_r25 -= 1;
-    }
-    var_r27 = M2C_FIELD(temp_r27, M2C_UNK **, 8);
-    var_r4 = var_r25;
-    if (var_r25 >= 0) {
-        while (var_r4 > 0) {
-            var_r27 = M2C_FIELD(var_r27, M2C_UNK **, 4);
-            var_r4 -= 1;
-        }
-    } else {
-        while (var_r4 < 0) {
-            var_r27 = (int *)(*var_r27);
-            var_r4 += 1;
-        }
-    }
-    temp_r6_2 = M2C_FIELD(arg0, s16 *, 0x8E) + M2C_FIELD(arg0, s16 *, 0x8A) + 4;
-    var_r5 = temp_r28;
-    temp_r24 = M2C_FIELD(arg0, s16 *, 0x8C) + M2C_FIELD(arg0, s16 *, 0x88);
-    var_r22 = (s16) ((s32) (-var_r3 & ~var_r3) >> 0x1F);
-    if (var_r3 < 0) {
-        var_r5 += 1;
-    }
-    var_r20 = temp_r6_2 + (var_r22 << 5);
-loop_25:
-    if (var_r22 < var_r5) {
-        if (var_r22 < (s32) (temp_r31 - var_r25)) {
-            M2C_FIELD(M2C_FIELD(arg0, s8 **, 0), M2C_UNK (**)(s8 *, s16, s16, M2C_UNK, s8 *, s32), 0x44)(arg0, temp_r24, (s16) (temp_r0 + var_r20), -1, (s8 *)var_r27 + 8, M2C_FIELD(M2C_FIELD(arg0, s8 **, 0), s32 (**)(s8 *, s8 *), 0x40)(arg0, (s8 *)var_r27 + 8));
-            var_r27 = M2C_FIELD(var_r27, M2C_UNK **, 4);
-            var_r20 += 0x20;
-            var_r22 += 1;
-            goto loop_25;
-        }
-    }
-    temp_r3_2 = M2C_FIELD(M2C_FIELD(arg0, s8 **, 0), s32 (**)(s8 *), 0x30)(arg0);
-    temp_r3_3 = arg0 + ((temp_r3_2 * 0xC) + 0x90);
-    if ((u32) M2C_FIELD(temp_r3_3, u32 *, 0) == 0U) {
-        var_r27_2 = NULL;
-    } else {
-        var_r4_2 = M2C_FIELD(temp_r3_3, M2C_UNK **, 8);
-        var_r3_2 = *(arg0 + ((temp_r3_2 * 2) + 0x64));
-        if (var_r3_2 >= 0) {
-            while (var_r3_2 > 0) {
-                var_r4_2 = M2C_FIELD(var_r4_2, M2C_UNK **, 4);
-                var_r3_2 -= 1;
-            }
-        } else {
-            while (var_r3_2 < 0) {
-                var_r4_2 = (int *)(*var_r4_2);
-                var_r3_2 += 1;
-            }
-        }
-        var_r27_2 = (s8 *)var_r4_2 + 8;
-    }
-    if (var_r27_2 == NULL) {
-        temp_r5 = M2C_FIELD(arg0, s16 *, 0x12);
-        temp_r19 = fn_8000E0E4(lbl_80276B3C + 0x39);
-        temp_r21 = M2C_FIELD(arg0, s16 *, 0x16) - temp_r5;
-        temp_r20 = (s16) ((s32) (temp_r21 - fn_80010B78(temp_r19, -1, (1.0f))) >> 1);
+    sel = Selected(w);
+    if (sel == NULL) {
+        void *str = fn_8000E0E4(lbl_80276B3C + 0x39);
+        s16 wd = w->x16 - w->x12;
+        s16 tx = (wd - fn_80010B78(str, -1, lbl_8036A758)) >> 1;
         fn_8000A258();
         fn_8000A174(0, 0x13);
         fn_8000A248();
-        fn_8001019C((s16) (temp_r20 + M2C_FIELD(arg0, s16 *, 0x8C)), temp_r6_2, 0, temp_r19);
+        fn_8001019C(tx + w->x8c, y, 0, str);
     }
-    if (var_r27_2 != NULL) {
-        temp_r7_2 = M2C_FIELD(arg0, s32 *, 0x11C);
-        if ((temp_r7_2 != 0) && ((u32) M2C_FIELD(var_r27_2, u32 *, 4) != 0U)) {
-            temp_r21_2 = (s16) ((s32) (M2C_FIELD(arg0, s16 *, 0x8C) + (s16) (M2C_FIELD(arg0, s16 *, 0x16) - M2C_FIELD(arg0, s16 *, 0x12))) >> 1);
-            var_r22_2 = M2C_FIELD(arg0, s16 *, 0x8E) + (s16) (M2C_FIELD(arg0, s16 *, 0x18) - M2C_FIELD(arg0, s16 *, 0x14));
-            if ((temp_r7_2 == 1) || (temp_r7_2 == 2)) {
-                var_r23 = fn_8007BA4C(fn_8003A064(M2C_FIELD(var_r27_2, u32 *, 4)), 0x100);
-            } else {
-                var_r23 = fn_8007BA4C(fn_8003A114(M2C_FIELD(var_r27_2, u32 *, 4)), 0x100);
-            }
-            temp_r4_4 = M2C_FIELD(arg0, s16 *, 0xA);
-            M2C_FIELD(var_r23, u16 *, 0x46) = (u16) (M2C_FIELD(var_r23, u16 *, 0x46) & 0xFFFE);
-            temp_r3_4 = M2C_FIELD(var_r23, u16 *, 0x46);
-            M2C_FIELD(var_r23, u16 *, 0x46) = (u16) (temp_r3_4 | ((s16) (temp_r4_4 + ((s16) (M2C_FIELD(arg0, s16 *, 0xE) - temp_r4_4) >> 1)) < 0x130));
-            fn_8000A258(temp_r3_4, 0x130);
-            fn_80009C0C((1.5f));
-            fn_8000A248();
-            if ((s32) M2C_FIELD(arg0, s32 *, 0x11C) == 2) {
-                var_r22_2 += M2C_FIELD(M2C_FIELD(var_r23, s8 **, 0x34), s16 *, 0x1E);
-            }
-            fn_8007B4D8(temp_r21_2, var_r22_2, 0x7F, var_r23);
-            fn_8007B990(var_r23);
+    if (sel != NULL && w->picMode != 0 && sel->pic != 0) {
+        s16 px = (w->x8c + (s16)(w->x16 - w->x12)) >> 1;
+        s16 py = w->x8e + (s16)(w->x18 - w->x14);
+        Pic *p;
+        if (w->picMode == 1 || w->picMode == 2) {
+            p = fn_8007BA4C(fn_8003A064(sel->pic), 0x100);
+        } else {
+            p = fn_8007BA4C(fn_8003A114(sel->pic), 0x100);
         }
+        {
+            s16 cx = w->xa + ((s16)(w->xe - w->xa) >> 1);
+            p->flags &= ~1;
+            p->flags |= cx < 0x130;
+        }
+        fn_8000A258();
+        fn_80009C0C(lbl_8036A748);
+        fn_8000A248();
+        if (w->picMode == 2) {
+            py += p->info->h;
+        }
+        fn_8007B4D8(px, py, 0x7F, p);
+        fn_8007B990(p);
     }
     fn_8000A258();
     fn_80009B98();
     fn_8000A248();
-    temp_r6_3 = M2C_FIELD(arg0, s8 **, 0x48);
-    M2C_FIELD(temp_r6_3, s16 *, 0x3C) = (s16) (temp_r31 << 5);
-    M2C_FIELD(temp_r6_3, s16 *, 0x3E) = (s16) (temp_r28 << 5);
-    M2C_FIELD(temp_r6_3, s16 *, 0x40) = (s16) ((M2C_FIELD(temp_r26, s16 *, 0x4E) << 5) - temp_r0);
-    sp14 = arg1;
-    var_r21 = M2C_FIELD(arg0, s8 **, 0x44);
-    sp24 = arg1;
+    w->bar->Set(count << 5, rows << 5, (c->top << 5) - off);
     {
-        PTMF pm = *(PTMF *)lbl_802922FC;
-        void *obj;
-        while (var_r21 != (s8 *) (arg0 + 0x40)) {
-            obj = M2C_FIELD(var_r21, void **, 8);
-            ((void (*)(void *, void *))PTMF_FN(&pm, obj))(PTMF_THIS(&pm, obj), (void *)arg1);
-        var_r21 = M2C_FIELD(var_r21, s8 **, 4);
-        }
+        Bind2nd b(MemFun(&Child::Draw), ctx);
+        ForEach(w->children.next, (ChildNode *)&w->children, b);
     }
 }
+#pragma cplusplus reset
 #pragma use_lmw_stmw reset

@@ -1,50 +1,107 @@
 #include "m2c_prelude.h"
 
-/* wip draft (m2c, fixed by hand: s16 point locals, PTMF calls, fn_800067BC prototype): fn_8014042C. Not built; compiles with cflags_game but does not match. */
+#pragma cplusplus on
 
-typedef struct Pt { s16 x, y; } Pt;
-typedef struct {
-    s32 this_delta;
-    s32 v_offset;
-    void *f_data;
-} PTMF;
-/* (obj->*m): what __ptmf_scall jumps to, and the adjusted this */
-#define PTMF_THIS(m, obj) ((u8 *)(obj) + (m)->this_delta)
-#define PTMF_FN(m, obj) ((m)->v_offset < 0 ? (m)->f_data \
-    : *(void **)(*(u8 **)(PTMF_THIS(m, obj) + (s32)(m)->f_data) + (m)->v_offset))
-#define PTMF_CALL(m, obj, arg) ((void (*)(void *, void *))PTMF_FN(m, obj))(PTMF_THIS(m, obj), (void *)(arg))
+struct Pt {
+    s16 x;
+    s16 y;
+    Pt &operator=(const Pt &p) {
+        x = p.x;
+        y = p.y;
+        return *this;
+    }
+    Pt &operator-=(const Pt &p) {
+        x -= p.x;
+        y -= p.y;
+        return *this;
+    }
+    Pt &operator+=(const Pt &p) {
+        x += p.x;
+        y += p.y;
+        return *this;
+    }
+    Pt &operator*=(f32 f) {
+        x = x * f;
+        y = y * f;
+        return *this;
+    }
+};
 
-f32 fn_800067BC(s32 type, f32 from, f32 to, f32 t, f32 dur); /* easing */
-void fn_801405E0(s8 *arg0);
+static inline Pt operator-(const Pt &a, const Pt &b) {
+    Pt r = a;
+    r -= b;
+    return r;
+}
+
+/* tweened object (reference counted) */
+struct Target {
+    u32 x0;
+    s32 refs;
+    u8 pad8[0x1C];
+    s16 frames; /* 0x24 */
+};
+
+
+typedef void (Target::*SetFn)(const Pt &);
+
+struct Node {
+    Node *prev;
+    Node *next;
+    Target *data;
+};
+
+struct I0 { Node *n; };
+struct Iter : I0 {
+    Iter() {}
+    Iter(Node *x) { n = x; }
+};
+
+struct NodeEnd {
+    Node *prev;
+    Node *next;
+};
+
+/* position tween */
+struct Tween {
+    u8 pad0[0x28];
+    s16 step;       /* 0x28 */
+    u8 pad2A[6];
+    u8 x30;
+    u8 pad31[3];
+    u32 count;      /* 0x34: target list */
+    NodeEnd end;    /* 0x38 */
+    Pt from;        /* 0x40 */
+    Pt to;          /* 0x44 */
+    SetFn set;      /* 0x48 */
+
+    Target *Last() { return count != 0 ? end.prev->data : NULL; }
+    void Apply();
+};
+
+extern "C" {
+f32 fn_800067BC(s32 type, f32 from, f32 to, f32 t, f32 dur);
 extern f32 lbl_8036A730;
 extern f32 lbl_8036A740;
-
-/* Fields: 0x28 s16 step, 0x34 list (count; node at 0x38, node->8 = target), 0x40 Pt from, 0x44 Pt to, 0x48 PTMF setter. */
-#define TARGET(o) ((M2C_FIELD(o, u32 *, 0x34) != 0U) ? M2C_FIELD(M2C_FIELD(o, s8 **, 0x38), s8 **, 8) : NULL)
-
-void fn_8014042C(s8 *arg0) {
-    PTMF *pm = (PTMF *)(arg0 + 0x48);
-    s8 *target;
-    f32 n;
-    f32 f;
-    Pt d;   /* sp8 */
-    Pt p;   /* spC */
-
-    target = TARGET(arg0);
-    PTMF_CALL(pm, target, arg0 + 0x44);
-    target = TARGET(arg0);
-    n = (f32) (M2C_FIELD(target, s16 *, 0x24) + 1);
-    f = fn_800067BC(5, lbl_8036A740, lbl_8036A730,
-                    (lbl_8036A730 / n) * (n - (f32) (M2C_FIELD(arg0, s16 *, 0x28) + 1)), lbl_8036A730);
-    d = *(Pt *)(arg0 + 0x44);
-    d.x -= M2C_FIELD(arg0, s16 *, 0x40);
-    d.y -= M2C_FIELD(arg0, s16 *, 0x42);
-    p = d;
-    p.x = (s16) ((f32) p.x * f);
-    p.y = (s16) ((f32) p.y * f);
-    p.x += M2C_FIELD(arg0, s16 *, 0x40);
-    p.y += M2C_FIELD(arg0, s16 *, 0x42);
-    target = TARGET(arg0);
-    PTMF_CALL(pm, target, &p);
-    fn_801405E0(arg0);
 }
+
+/* eased position for the current step: from + (to - from) * ease(t) */
+inline void Tween::Apply() {
+    f32 n = Last()->frames + 1;
+    f32 f = fn_800067BC(5, lbl_8036A740, lbl_8036A730, lbl_8036A730 / n * (n - (step + 1)), lbl_8036A730);
+    Pt p = to - from;
+    p *= f;
+    p += from;
+    (Last()->*set)(p);
+}
+
+extern "C" void fn_801405E0(Tween *o);
+
+/* fn_8014042C: tween step: sets the target to the end point, then to the
+ * eased point of the current step, and advances */
+extern "C" void fn_8014042C(Tween *o) {
+    const Pt &to = o->to;
+    (o->Last()->*o->set)(to);
+    o->Apply();
+    fn_801405E0(o);
+}
+#pragma cplusplus reset
