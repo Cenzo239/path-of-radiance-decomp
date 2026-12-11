@@ -818,3 +818,5 @@ NonMatching game/r801CCED4/fn_801DB5B4.c
 Matching game/r80143784/fn_801446C4.c
 NonMatching game/r801101D0/fn_80110228.c
 NonMatching game/r801CCED4/fn_801D8E80.c
+NonMatching game/r801101D0/fn_80114AF0.c
+NonMatching game/r801101D0/fn_80119884.c
