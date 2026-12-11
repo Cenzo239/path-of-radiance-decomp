@@ -126,7 +126,7 @@ void fn_801E9D68(void);
 #pragma global_optimizer on
 #pragma use_lmw_stmw reset
 
-void fn_801E9E30(s32 *arg0, u8 *arg1) {
+void fn_801E9E30(s32 *arg0, const u8 *arg1) {
     void fn_800C428C(void *);
     void fn_801EA7BC(s32 *, s32 *, u8 *);
     struct {s32 count; void *prev,*next;} list;
@@ -168,28 +168,31 @@ void fn_801E9E30(s32 *arg0, u8 *arg1) {
         break;
     }
     default: {
-        half = (u32)temp_r0 >> 1;
-        var_r7 = (void *)arg0[2];
-        for (n=half;n!=0;--n) var_r7=*(void **)((u8 *)var_r7+4);
+        typedef struct N9 { struct N9 *prev; struct N9 *next; } N9;
+        typedef struct L9 { s32 count; N9 s; } L9;
+        N9 *node;
+        u32 h;
+        N9 *last;
+        h = (u32)temp_r0 >> 1;
+        node = ((L9 *)arg0)->s.next;
+        for (n=h;n!=0;--n) node=node->next;
         list.count = 0;
         list.next = &list.prev;
         list.prev = &list.prev;
-        temp_r9 = (void *)arg0[1];
-        tmp = *(void **)var_r7;
-        *(void **)((u8 *)tmp + 4) = *(void **)((u8 *)temp_r9 + 4);
-        tmp = *(void **)var_r7;
-        **(void ***)((u8 *)temp_r9 + 4) = tmp;
-        *(void **)((u8 *)list.prev + 4) = var_r7;
-        *(void **)var_r7 = list.prev;
-        list.prev = temp_r9;
-        *(void **)((u8 *)temp_r9 + 4) = &list.prev;
-        list.count = arg0[0] - (s32)half;
-        arg0[0] = half;
-        sp10 = *(struct Key *)arg1;
+        last = ((L9 *)arg0)->s.prev;
+        node->prev->next = last->next;
+        last->next->prev = node->prev;
+        ((N9 *)list.prev)->next = node;
+        node->prev = (N9 *)list.prev;
+        list.prev = last;
+        last->next = (N9 *)&list.prev;
+        list.count = ((L9 *)arg0)->count - h;
+        ((L9 *)arg0)->count = h;
+        sp10.value = *arg1;
         fn_801E9E30(arg0, &sp10.value);
-        spC = *(struct Key *)arg1;
+        spC.value = *arg1;
         fn_801E9E30(&list.count, &spC.value);
-        sp8 = *(struct Key *)arg1;
+        sp8.value = *arg1;
         fn_801EA7BC(arg0, &list.count, &sp8.value);
         var_r29 = list.next;
         if (var_r29 != &list.prev) {
@@ -311,7 +314,7 @@ void fn_801EA018(void *arg0, const u8 *arg1) {
     }
 }
 
-void fn_801EA248(s32 *arg0, u8 *arg1) {
+void fn_801EA248(s32 *arg0, const u8 *arg1) {
     void fn_800C428C(void *);
     void fn_801EA514(s32 *, s32 *, u8 *);
     struct {s32 count; void *prev,*next;} list;
@@ -335,43 +338,45 @@ void fn_801EA248(s32 *arg0, u8 *arg1) {
     case 1:
         break;
     case 2: {
-        temp_r6 = (void *)arg0[2];
-        temp_r8 = *(void **)((u8 *)temp_r6 + 4);
-        temp_r5 = *(void **)((u8 *)temp_r6 + 8);
-        node8 = *(void **)((u8 *)temp_r8 + 8);
-        if ((s8)*(u8 *)node8 < (s8)*(u8 *)temp_r5) {
-            tmp = *(void **)temp_r6;
-            *(void **)temp_r6 = *(void **)((u8 *)temp_r6 + 4);
-            *(void **)((u8 *)temp_r6 + 4) = tmp;
-            tmp = *(void **)temp_r8;
-            *(void **)temp_r8 = *(void **)((u8 *)temp_r8 + 4);
-            *(void **)((u8 *)temp_r8 + 4) = tmp;
-            tmp = (void *)arg0[1];
-            arg0[1] = arg0[2];
-            arg0[2] = (s32)tmp;
+        typedef struct N8 { struct N8 *prev; struct N8 *next; u8 *data; } N8;
+        u8 *a;
+        N8 *f;
+        u8 *b;
+        N8 *s;
+        f = (N8 *)arg0[2];
+        s = f->next;
+        a = f->data;
+        b = s->data;
+        if ((s8)*b < (s8)*a) {
+            SwapPtr((void **)&f->prev, (void **)&f->next);
+            SwapPtr((void **)&s->prev, (void **)&s->next);
+            SwapPtr((void **)&arg0[1], (void **)&arg0[2]);
         }
         break;
     }
     default: {
-        half = (u32)temp_r0 >> 1;
-        var_r7 = (void *)arg0[2];
-        for (n = half; n != 0; --n) {
-            var_r7 = *(void **)((u8 *)var_r7 + 4);
+        typedef struct N9 { struct N9 *prev; struct N9 *next; } N9;
+        typedef struct L9 { s32 count; N9 s; } L9;
+        N9 *node;
+        u32 h;
+        N9 *last;
+        h = (u32)temp_r0 >> 1;
+        node = ((L9 *)arg0)->s.next;
+        for (n = h; n != 0; --n) {
+            node = node->next;
         }
         list.count = 0;
         list.next = &list.prev;
         list.prev = &list.prev;
-        temp_r9 = (void *)arg0[1];
-        tmp = *(void **)var_r7;
-        *(void **)((u8 *)tmp + 4) = *(void **)((u8 *)temp_r9 + 4);
-        tmp = *(void **)var_r7;
-        **(void ***)((u8 *)temp_r9 + 4) = tmp;
-        *(void **)((u8 *)list.prev + 4) = var_r7;
-        *(void **)var_r7 = list.prev;
-        list.prev = temp_r9;
-        *(void **)((u8 *)temp_r9 + 4) = &list.prev;
-        list.count = arg0[0] - half;
-        arg0[0] = (s32)half;
+        last = ((L9 *)arg0)->s.prev;
+        node->prev->next = last->next;
+        last->next->prev = node->prev;
+        ((N9 *)list.prev)->next = node;
+        node->prev = (N9 *)list.prev;
+        list.prev = last;
+        last->next = (N9 *)&list.prev;
+        list.count = ((L9 *)arg0)->count - h;
+        ((L9 *)arg0)->count = h;
         sp10.value = *arg1;
         fn_801EA248(arg0, &sp10.value);
         spC.value = *arg1;
