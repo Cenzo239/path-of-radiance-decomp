@@ -7,7 +7,9 @@
    indexing `s = &src[i]`, block-scoped i/bone/flags in the single path, MTXRotDegOrder/QUATRotDegOrder taking the order
    before the angles (the original loads the angles first), and a declaration order from a permuter.
    Round 32 B22 (17 -> 8): the descending blend loop has its own index `k` (srcs then gets r19, k r23) and a new
-   permuted declaration order. Left: the single path key/i pair (orig key r17, i r22). */
+   permuted declaration order. Left: the single path key/i pair (orig key r17, i r22). B25 tried without effect:
+   key block-scoped (any position, worse), key set through an inline pointer out-param, key++ in the body / in the
+   call args, while/do loops, the loop on j/k/n, if/else instead of the early return, 200-step decl hill-climb. */
 #include "m2c_prelude.h"
 
 typedef f32 Mtx[3][4];

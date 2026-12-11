@@ -1,10 +1,11 @@
+#include "m2c_prelude.h"
+
+#pragma use_lmw_stmw on
 /* wip draft: fn_800AFF28 -- stream header-loaded callback: sets up the channel whose request matches,
  * starts the first chunk reads, creates the voice(s), applies pan, starts the fade in.
- * Not built: 4/569 words differ, size exact -- only register colouring. Round 32 B22 (35 -> 4): ReadChunk writes
+ * EXACT (round 32 B25). Round 32 B22 (35 -> 4): ReadChunk writes
  * chunk/len through pointers into function-scope caller locals (the Side* then gets r28 as in the original).
- * Left: the final read's chunk gets r25 instead of r26 (tried: own local / reusing chunk or len / an inline with a
- * pointer out-param / every declaration position of chunk, len, total, pos). */
-#include "m2c_prelude.h"
+ * B25 (4 -> 0): the final read's chunk as an if/else (r26 as in the original). */
 
 typedef struct {
     void *handle;       /* 0x00 */
@@ -114,7 +115,6 @@ static inline void Clear(u8 *p, u32 n) {
     while (n--) *p++ = 0;
 }
 
-#pragma use_lmw_stmw on
 void fn_800AFF28(s32 result, u32 req) {
     Ch *ch;
     s32 i;
@@ -199,9 +199,10 @@ void fn_800AFF28(s32 result, u32 req) {
     if (ch->flags & 0x400) {
         u32 total = fn_800B49C8(ch->side[0].handle);
         u32 pos = ch->side[0].pos;
-        chunk = 0x8000;
         if (pos + 0x8000 >= total) chunk = total - pos;
+        else chunk = 0x8000;
         fn_800B49E0(ch->side[0].handle, ch->side[0].bufs[0], (chunk + 0x1f) & ~0x1f, pos, fn_800B125C);
         ch->side[0].chunk = chunk;
     }
 }
+#pragma use_lmw_stmw reset
