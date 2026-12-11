@@ -1,295 +1,320 @@
 #include "m2c_prelude.h"
 
-#pragma use_lmw_stmw on
-/* wip draft (m2c with jump tables, compile errors fixed by repair_draft.py and by hand): fn_800C2048. Not built; compiles with cflags_game but does not match (112/116). */
+typedef struct EvScript { u8 pad[4]; char name[0x20]; char *strings; } EvScript;
+typedef struct Ev {
+    const char *x0; /* C function name, or 0 */
+    s8 *code;
+    EvScript *script;
+    s8 type;
+    s8 nargs;
+    u8 pad[6];
+    s16 x14, x16, x18, x1a, x1c, x1e;
+} Ev;
 
-s8 * fn_80013B60(void *);
-u8 fn_800BDD08();
-s32 strcmp();
-extern u8 lbl_8026FE18[0x1e8];
+Ev *fn_80013B60(Ev *);
+u8 fn_800BDD08(void *, char *);
+int strcmp(const char *, const char *);
+extern char lbl_8026FE18[0x1e8];
 extern u8 lbl_80330708[0x578];
 
-s32 fn_800C2048(s8 arg0, s8 arg1) {
-    s16 temp_r0_4;
-    s16 temp_r5;
-    s32 temp_r29;
-    s32 temp_r3_2;
-    u8 *var_r30;
-    u8 temp_r0;
-    u8 temp_r0_2;
-    u8 temp_r0_3;
-    u8 temp_r3;
-    u8 var_r29;
-    u8 var_r31;
-    s8 *var_r28;
-
-    var_r28 = fn_80013B60(NULL);
-loop_20:
-    if (var_r28 == NULL) {
-        return 0;
-    }
-    if (((s32) M2C_FIELD(var_r28, u8 *, 0xC) == 5) && (arg0 == (s16) M2C_FIELD(var_r28, s16 *, 0x14)) && (arg1 == (s16) M2C_FIELD(var_r28, s16 *, 0x16)) && (fn_800BDD08(lbl_80330708 + 0xB4, M2C_FIELD(M2C_FIELD(var_r28, s8 **, 8), s32 *, 0x24) + (u16) M2C_FIELD(var_r28, s16 *, 0x1A)) == 0)) {
-        var_r30 = M2C_FIELD(var_r28, u8 **, 4);
-        var_r29 = 0;
-        var_r31 = 1;
-loop_17:
-        if (var_r31 == 0) {
-            return 0;
-        }
-        temp_r0 = *var_r30;
-        var_r30 += 1;
-        switch (temp_r0) {
-        default: goto loop_17;
-        case 0x0:
-            var_r31 = 0;
-            goto loop_17;
-        case 0x1:
-        case 0x3:
-        case 0x5:
-        case 0x7:
-        case 0x9:
-        case 0xB:
-        case 0xD:
-        case 0xF:
-        case 0x11:
-        case 0x13:
-        case 0x15:
-        case 0x17:
-        case 0x19:
-        case 0x37:
-        case 0x41:
-            var_r30 += 1;
-            goto loop_17;
-        case 0x2:
-        case 0x4:
-        case 0x6:
-        case 0x8:
-        case 0xA:
-        case 0xC:
-        case 0xE:
-        case 0x10:
-        case 0x12:
-        case 0x14:
-        case 0x16:
-        case 0x18:
-        case 0x1A:
-        case 0x3A:
-        case 0x3B:
-        case 0x3C:
-        case 0x3D:
-        case 0x3E:
-            var_r30 += 2;
-            goto loop_17;
-        case 0x1B:
-        case 0x40:
-            var_r30 += 4;
-            goto loop_17;
-        case 0x1C:
-            var_r29 = M2C_FIELD(var_r30, u8 *, 0);
-            var_r30 += 1;
-            goto loop_17;
-        case 0x1D:
-            temp_r3 = M2C_FIELD(var_r30, u8 *, 0);
-            temp_r0_2 = M2C_FIELD(var_r30, u8 *, 1);
-            var_r30 += 2;
-            var_r29 = (u8) (s16) (((temp_r3 << 8) & 0xFF00) + temp_r0_2);
-            goto loop_17;
-        case 0x1E:
-            temp_r3_2 = (M2C_FIELD(var_r30, u8 *, 2) << 8) & 0xFF00;
-            temp_r0_3 = M2C_FIELD(var_r30, u8 *, 3);
-            temp_r29 = (M2C_FIELD(var_r30, u8 *, 0) << 0x18) + ((M2C_FIELD(var_r30, u8 *, 1) << 0x10) & 0xFF0000);
-            var_r30 += 4;
-            var_r29 = temp_r29 + temp_r3_2 + temp_r0_3;
-            goto loop_17;
-        case 0x38:
-            temp_r5 = ((M2C_FIELD(var_r30, u8 *, 0) << 8) & 0xFF00) + M2C_FIELD(var_r30, u8 *, 1);
-            temp_r0_4 = temp_r5;
-            var_r30 += 3;
-            if (strcmp(lbl_8026FE18 + 0x1D, M2C_FIELD(M2C_FIELD(var_r28, s8 **, 8), s32 *, 0x24) + temp_r0_4, temp_r5) == 0) {
-                return M2C_FIELD(M2C_FIELD(var_r28, s8 **, 8), s32 *, 0x24) + var_r29;
-            }
-            goto loop_17;
-        }
-    } else {
-        var_r28 = fn_80013B60(var_r28);
-        goto loop_20;
-    }
+/* string pool of this translation unit (other functions' strings as padding, see docs/MATCHING.md) */
+#define S_1D "MindGetItem"
+#define S_29 "\012\012@7< C-minor\223o\230^\212\326\220\224\210\352\227\227 >\012\012"
+#define S_47 "\202b\212\326\220\224/%s("
+#define S_52 "arg"
+#define S_56 ","
+#define S_58 ")\012"
+#define S_5B "@7%3d:"
+#define S_62 "%s/"
+#define S_66 "C-Func/"
+#define S_6E "%s"
+#define S_71 "Function"
+#define S_7A "Complete"
+#define S_83 "Gameover"
+#define S_8C "Turn"
+#define S_91 "TurnAfter"
+#define S_9B "Area"
+#define S_A0 "Poke"
+#define S_A5 "Taiki"
+#define S_AB "Talk"
+#define S_B0 "BossTalk"
+#define S_B9 "Die"
+#define S_BD "LocalDie"
+#define S_C6 "Achieve"
+#define S_CE "BaseTalk"
+#define S_D7 "Yell"
+#define S_DC "Pickup"
+#define S_E3 "[unknown]"
+#define S_ED "local"
+#define S_F3 "("
+#define S_F5 "\"%s\""
+#define S_FA "%d,%d,%s"
+#define S_103 "%d,%d,%d,%d,%s,\"%s\""
+#define S_117 "%d,%d,%d,\"%s\""
+#define S_125 "true"
+#define S_12A "false"
+#define S_130 "\"%s\",\"%s\",%s,\"%s\""
+#define S_142 "\"%s\",\"%s\",YL_%c"
+#define S_152 "NCBA"
+#define S_157 "\"%s\",\"%s\",%d"
+#define S_164 "\012\012"
+static void StringPool_8026FE18(const char **p) {
+    *p = "-\000C\000B\000A\000\202\310\202\265\000\203v\203\214\203C\203\204\201[\000\202b\202o";
+    *p = S_1D;
+    *p = S_29;
+    *p = S_47;
+    *p = S_52;
+    *p = S_56;
+    *p = S_58;
+    *p = S_5B;
+    *p = S_62;
+    *p = S_66;
+    *p = S_6E;
+    *p = S_71;
+    *p = S_7A;
+    *p = S_83;
+    *p = S_8C;
+    *p = S_91;
+    *p = S_9B;
+    *p = S_A0;
+    *p = S_A5;
+    *p = S_AB;
+    *p = S_B0;
+    *p = S_B9;
+    *p = S_BD;
+    *p = S_C6;
+    *p = S_CE;
+    *p = S_D7;
+    *p = S_DC;
+    *p = S_E3;
+    *p = S_ED;
+    *p = S_F3;
+    *p = S_F5;
+    *p = S_FA;
+    *p = S_103;
+    *p = S_117;
+    *p = S_125;
+    *p = S_12A;
+    *p = S_130;
+    *p = S_142;
+    *p = S_152;
+    *p = S_157;
+    *p = S_164;
 }
-#pragma use_lmw_stmw reset
+
+
+static inline char *EvString(Ev *e, u16 off) { return e->script->strings + off; }
+
+
+/* Walks the event's bytecode up to its end (op 0) and, at the first call of
+   "MindGetItem" (op 0x38, name offset in the next 2 bytes), returns the
+   script string addressed by the last pushed constant (ops 0x1C-0x1E push an
+   8-, 16- or 32-bit big-endian value). Other ops are skipped by their operand
+   size. */
+static inline char *FindMindGetItem(Ev *e) {
+    s32 value = 0;
+    s8 *p = e->code;
+    u8 run = 1;
+    while (run) {
+        switch ((u8)*p++) {
+        case 0x00:
+            run = 0;
+            break;
+        case 0x01: case 0x03: case 0x05: case 0x07: case 0x09:
+        case 0x0B: case 0x0D: case 0x0F: case 0x11: case 0x13:
+        case 0x15: case 0x17: case 0x19: case 0x37: case 0x41:
+            p += 1;
+            break;
+        case 0x02: case 0x04: case 0x06: case 0x08: case 0x0A:
+        case 0x0C: case 0x0E: case 0x10: case 0x12: case 0x14:
+        case 0x16: case 0x18: case 0x1A: case 0x3A: case 0x3B:
+        case 0x3C: case 0x3D: case 0x3E:
+            p += 2;
+            break;
+        case 0x1B: case 0x40:
+            p += 4;
+            break;
+        case 0x1C:
+            value = (u8)*p;
+            p += 1;
+            break;
+        case 0x1D:
+            value = (u8)p[0] << 8;
+            value += (u8)p[1];
+            value = (s16)value;
+            p += 2;
+            break;
+        case 0x1E:
+            value = (u8)p[0] << 24;
+            value += (u8)p[1] << 16;
+            value += (u8)p[2] << 8;
+            value += (u8)p[3];
+            p += 4;
+            break;
+        case 0x38: {
+            s32 off = (u8)p[0] << 8;
+            char *name;
+            off += (u8)p[1];
+            name = e->script->strings + (s16)off;
+            p += 3;
+            if (strcmp(S_1D, name) == 0) {
+                return e->script->strings + value;
+            }
+            break;
+        }
+        }
+    }
+    return 0;
+}
+
+/* fn_800C2048: the item name given to MindGetItem by the type-5 event at
+   (x, y) for which fn_800BDD08 on its x1A string returns 0, or 0. */
+char *fn_800C2048(s8 x, s8 y) {
+    Ev *e;
+    for (e = fn_80013B60(0); e != 0; e = fn_80013B60(e)) {
+        if (e->type == 5 && x == e->x14 && y == e->x16 &&
+            !fn_800BDD08(lbl_80330708 + 0xb4, EvString(e, e->x1a))) {
+            return FindMindGetItem(e);
+        }
+    }
+    return 0;
+}
+
+
+/* C functions callable from event scripts (fn_800142C0 hands out the table). */
+typedef struct EvFunc {
+    const char *name;
+    u8 pad[9];
+    s8 nargs;
+    u8 pad2[2];
+} EvFunc;
+
+void ConsolePrintf(const char *fmt, ...);
+void fn_800142C0(EvFunc **funcs, s16 *count);
+const char *fn_80015574(u32 id);
+
+static inline const char *EvTypeName(s8 type) {
+    switch (type) {
+    case 0: return S_71;
+    case 1: return S_7A;
+    case 2: return S_83;
+    case 3: return S_8C;
+    case 6: return S_91;
+    case 4: return S_9B;
+    case 5: return S_A0;
+    case 7: return S_A5;
+    case 8: return S_AB;
+    case 9: return S_B0;
+    case 10: return S_B9;
+    case 11: return S_BD;
+    case 12: return S_C6;
+    case 14: return S_CE;
+    case 13: return S_D7;
+    case 15: return S_DC;
+    }
+    return S_E3;
+}
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c with jump tables; compile errors fixed by repair_draft.py where needed): fn_800C221C. Not built; compiles with cflags_game but does not match (306/322). */
+/* fn_800C221C: dumps the script C functions and every loaded event as a
+   C-minor listing to the console. */
+static inline void DumpFuncs(void) {
+    s16 count;
+    EvFunc *funcs;
+    s32 i;
+    s32 j;
 
-void ConsolePrintf(void *fmt, ...);
-M2C_UNK fn_800142C0();
-s16 fn_80015574();
-
-#define sp8 (*(s16 *)&m2c_stk.b[0x0])
-#define spC (*(s8 * *)&m2c_stk.b[0x4])
-void fn_800C221C(void) {
-    union { s32 align; u8 b[0x14]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py; round 32: only the locals area 0x8-0x1C, not the whole frame) */
-    char *temp_r5;
-    char *temp_r7;
-    char *temp_r7_2;
-    s32 var_r27;
-    s32 var_r29;
-    s32 var_r30;
-    u8 temp_r3;
-    u8 temp_r3_2;
-    s8 *temp_r4;
-    s8 *var_r29_2;
-    s8 *var_r30_2;
-    s8 *var_r3;
-    s8 *var_r6;
-
-    ConsolePrintf(lbl_8026FE18 + 0x29);
-    fn_800142C0(&spC, &sp8);
-    var_r30 = 0;
-    while (var_r30 < sp8) {
-        ConsolePrintf(lbl_8026FE18 + 0x47, M2C_FIELD(spC, s8 **, 0));
-        var_r29 = 0;
-        while (var_r29 < (s8) M2C_FIELD(spC, u8 *, 0xD)) {
-            ConsolePrintf(lbl_8026FE18 + 0x52);
-            if (var_r29 < (s32) ((s8) M2C_FIELD(spC, u8 *, 0xD) - 1)) {
-                ConsolePrintf(lbl_8026FE18 + 0x56);
+    fn_800142C0(&funcs, &count);
+    for (i = 0; i < count; i++) {
+        ConsolePrintf(S_47, funcs->name);
+        for (j = 0; j < funcs->nargs; j++) {
+            ConsolePrintf(S_52);
+            if (j < funcs->nargs - 1) {
+                ConsolePrintf(S_56);
             }
-            var_r29 += 1;
         }
-        ConsolePrintf(lbl_8026FE18 + 0x58);
-        var_r30 += 1;
-        spC += 0x10;
+        ConsolePrintf(S_58);
+        funcs++;
     }
-    var_r30_2 = NULL;
-    var_r29_2 = fn_80013B60(NULL);
-    while (var_r29_2 != NULL) {
-        ConsolePrintf(lbl_8026FE18 + 0x5B, var_r30_2);
-        temp_r4 = M2C_FIELD(var_r29_2, s8 **, 8);
-        if (temp_r4 != NULL) {
-            ConsolePrintf(lbl_8026FE18 + 0x62, temp_r4 + 4);
-        } else {
-            ConsolePrintf(lbl_8026FE18 + 0x66);
-        }
-        if ((u32) M2C_FIELD(var_r29_2, u32 *, 0) != 0U) {
-            ConsolePrintf(lbl_8026FE18 + 0x6E);
-        } else {
-            temp_r3 = M2C_FIELD(var_r29_2, u8 *, 0xC);
-            if ((s8) temp_r3 != 0) {
-                if ((u32) (s8) temp_r3 <= 0xFU) {
-                    switch ((s8) temp_r3) {         /* switch 1 */
-                    case 0:                         /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0x71;
-                        break;
-                    case 1:                         /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0x7A;
-                        break;
-                    case 2:                         /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0x83;
-                        break;
-                    case 3:                         /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0x8C;
-                        break;
-                    case 6:                         /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0x91;
-                        break;
-                    case 4:                         /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0x9B;
-                        break;
-                    case 5:                         /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0xA0;
-                        break;
-                    case 7:                         /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0xA5;
-                        break;
-                    case 8:                         /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0xAB;
-                        break;
-                    case 9:                         /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0xB0;
-                        break;
-                    case 10:                        /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0xB9;
-                        break;
-                    case 11:                        /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0xBD;
-                        break;
-                    case 12:                        /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0xC6;
-                        break;
-                    case 14:                        /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0xCE;
-                        break;
-                    case 13:                        /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0xD7;
-                        break;
-                    case 15:                        /* switch 1 */
-                        var_r3 = lbl_8026FE18 + 0xDC;
-                        break;
-                    }
-                } else {
-                    var_r3 = lbl_8026FE18 + 0xE3;
-                }
-                ConsolePrintf(var_r3);
-            } else {
-                ConsolePrintf(lbl_8026FE18 + 0xED);
-            }
-        }
-        ConsolePrintf(lbl_8026FE18 + 0xF3);
-        temp_r3_2 = M2C_FIELD(var_r29_2, u8 *, 0xC);
-        if ((s8) temp_r3_2 != 0) {
-            if ((u32) (s8) temp_r3_2 <= 0xEU) {
-                switch ((s8) temp_r3_2) {           /* switch 2 */
-                case 1:                             /* switch 2 */
-                case 2:                             /* switch 2 */
-                case 10:                            /* switch 2 */
-                case 11:                            /* switch 2 */
-                case 12:                            /* switch 2 */
-                    ConsolePrintf(lbl_8026FE18 + 0xF5, M2C_FIELD(M2C_FIELD(var_r29_2, s8 **, 8), s8 **, 0x24) + M2C_FIELD(var_r29_2, s16 *, 0x14), lbl_8026FE18);
-                    break;
-                case 3:                             /* switch 2 */
-                case 6:                             /* switch 2 */
-                    ConsolePrintf(lbl_8026FE18 + 0xFA, (s8 *) M2C_FIELD(var_r29_2, s16 *, 0x14), (M2C_UNK *) M2C_FIELD(var_r29_2, s16 *, 0x16), fn_80015574(M2C_FIELD(var_r29_2, s16 *, 0x18)), lbl_8026FE18);
-                    break;
-                case 4:                             /* switch 2 */
-                    ConsolePrintf(lbl_8026FE18 + 0x103, (s8 *) M2C_FIELD(var_r29_2, s16 *, 0x14), (M2C_UNK *) M2C_FIELD(var_r29_2, s16 *, 0x16), M2C_FIELD(var_r29_2, s16 *, 0x18), (M2C_UNK *) M2C_FIELD(var_r29_2, s16 *, 0x1A), fn_80015574(M2C_FIELD(var_r29_2, s16 *, 0x1C)), M2C_FIELD(M2C_FIELD(var_r29_2, s8 **, 8), s8 **, 0x24) + M2C_FIELD(var_r29_2, s16 *, 0x1E));
-                    break;
-                case 5:                             /* switch 2 */
-                    ConsolePrintf(lbl_8026FE18 + 0x117, (s8 *) M2C_FIELD(var_r29_2, s16 *, 0x14), (M2C_UNK *) M2C_FIELD(var_r29_2, s16 *, 0x16), M2C_FIELD(var_r29_2, s16 *, 0x18), M2C_FIELD(M2C_FIELD(var_r29_2, s8 **, 8), s8 **, 0x24) + M2C_FIELD(var_r29_2, s16 *, 0x1A));
-                    break;
-                case 8:                             /* switch 2 */
-                case 9:                             /* switch 2 */
-                    var_r6 = lbl_8026FE18 + 0x12A;
-                    if ((s16) M2C_FIELD(var_r29_2, s16 *, 0x18) != 0) {
-                        var_r6 = lbl_8026FE18 + 0x125;
-                    }
-                    temp_r7 = M2C_FIELD(M2C_FIELD(var_r29_2, s8 **, 8), char **, 0x24);
-                    ConsolePrintf(lbl_8026FE18 + 0x130, temp_r7 + M2C_FIELD(var_r29_2, s16 *, 0x14), temp_r7 + M2C_FIELD(var_r29_2, s16 *, 0x16), (s16) var_r6, temp_r7 + M2C_FIELD(var_r29_2, s16 *, 0x1A));
-                    break;
-                case 13:                            /* switch 2 */
-                    temp_r7_2 = M2C_FIELD(M2C_FIELD(var_r29_2, s8 **, 8), char **, 0x24);
-                    ConsolePrintf(lbl_8026FE18 + 0x142, temp_r7_2 + M2C_FIELD(var_r29_2, s16 *, 0x14), temp_r7_2 + M2C_FIELD(var_r29_2, s16 *, 0x16), (s16) (s8) M2C_FIELD((lbl_8026FE18 + M2C_FIELD(var_r29_2, s16 *, 0x18)), u8 *, 0x152), temp_r7_2);
-                    break;
-                case 14:                            /* switch 2 */
-                    temp_r5 = M2C_FIELD(M2C_FIELD(var_r29_2, s8 **, 8), char **, 0x24);
-                    ConsolePrintf(lbl_8026FE18 + 0x157, temp_r5 + M2C_FIELD(var_r29_2, s16 *, 0x14), temp_r5 + M2C_FIELD(var_r29_2, s16 *, 0x16), M2C_FIELD(var_r29_2, s16 *, 0x18));
-                    break;
-                }
-            }
-        } else {
-            var_r27 = 0;
-            while (var_r27 < (s8) M2C_FIELD(var_r29_2, u8 *, 0xD)) {
-                ConsolePrintf(lbl_8026FE18 + 0x52);
-                if (var_r27 < (s32) ((s8) M2C_FIELD(var_r29_2, u8 *, 0xD) - 1)) {
-                    ConsolePrintf(lbl_8026FE18 + 0x56);
-                }
-                var_r27 += 1;
-            }
-        }
-        ConsolePrintf(lbl_8026FE18 + 0x58);
-        var_r30_2 += 1;
-        var_r29_2 = fn_80013B60(var_r29_2);
-    }
-    ConsolePrintf(lbl_8026FE18 + 0x164);
 }
-#undef sp8
-#undef spC
+
+void fn_800C221C(void) {
+    s32 j;
+    s32 n;
+    Ev *e;
+
+    ConsolePrintf(S_29);
+    DumpFuncs();
+
+    n = 0;
+    for (e = fn_80013B60(0); e != 0; e = fn_80013B60(e)) {
+        ConsolePrintf(S_5B, n);
+        if (e->script != 0) {
+            ConsolePrintf(S_62, e->script->name);
+        } else {
+            ConsolePrintf(S_66);
+        }
+        if (e->x0 != 0) {
+            ConsolePrintf(S_6E, e->x0);
+        } else if (e->type != 0) {
+            ConsolePrintf(EvTypeName(e->type));
+        } else {
+            ConsolePrintf(S_ED);
+        }
+        ConsolePrintf(S_F3);
+        if (e->type != 0) {
+            switch (e->type) {
+            case 1:
+            case 2:
+            case 10:
+            case 11:
+            case 12:
+                ConsolePrintf(S_F5, e->script->strings + e->x14);
+                break;
+            case 3:
+            case 6:
+                ConsolePrintf(S_FA, e->x14, e->x16, fn_80015574(e->x18));
+                break;
+            case 4:
+                ConsolePrintf(S_103, e->x14, e->x16, e->x18, e->x1a, fn_80015574(e->x1c),
+                              e->script->strings + e->x1e);
+                break;
+            case 5:
+                ConsolePrintf(S_117, e->x14, e->x16, e->x18, e->script->strings + e->x1a);
+                break;
+            case 8:
+            case 9: {
+                const char *flag = S_12A;
+                char *strings;
+                if (e->x18 != 0) {
+                    flag = S_125;
+                }
+                strings = e->script->strings;
+                ConsolePrintf(S_130, strings + e->x14, strings + e->x16, flag, strings + e->x1a);
+                break;
+            }
+            case 13: {
+                char *strings = e->script->strings;
+                ConsolePrintf(S_142, strings + e->x14, strings + e->x16, S_152[e->x18]);
+                break;
+            }
+            case 14: {
+                char *strings = e->script->strings;
+                ConsolePrintf(S_157, strings + e->x14, strings + e->x16, e->x18);
+                break;
+            }
+            }
+        } else {
+            for (j = 0; j < e->nargs; j++) {
+                ConsolePrintf(S_52);
+                if (j < e->nargs - 1) {
+                    ConsolePrintf(S_56);
+                }
+            }
+        }
+        ConsolePrintf(S_58);
+        n++;
+    }
+    ConsolePrintf(S_164);
+}
 #pragma use_lmw_stmw reset

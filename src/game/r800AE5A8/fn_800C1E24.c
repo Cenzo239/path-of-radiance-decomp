@@ -1,41 +1,37 @@
-#include "m2c_prelude.h"
+#include <dolphin/gx.h>
+#include <dolphin/os.h>
 
-/* wip draft (m2c): fn_800C1E24. Not built; compiles with cflags_game but does not match (57/62). */
+/* fn_800C1E24: allocates the three 128x128 frame textures (0x2000 bytes each, see
+   fn_800C1360 / fn_800C14D0) with their texture objects, then calls fn_800C1BDC. */
 
-M2C_UNK DCFlushRange();
-M2C_UNK GXInitTexObj();
-void GXInitTexObjLOD(void *, s32, s32, f32, f32, f32, s32, s32, s32);
-s32 MemAlloc();
-M2C_UNK fn_800C1BDC();
-extern u8 lbl_8026FDC0[0x1d];
-extern u8 lbl_8031FFD0[0x60];
-extern s32 lbl_80320030;
+void *MemAlloc(u32 size, const char *name, s32 flags);
+void fn_800C1BDC(void);
+extern GXTexObj lbl_8031FFD0[3];
+extern void *lbl_80320030[3];
 extern s32 lbl_80367850;
 extern s32 lbl_80367854;
 extern s32 lbl_80367858;
 extern s32 lbl_8036785C;
-extern f32 lbl_80369D28;
+
+/* string pool of this translation unit (other functions' strings as padding, see docs/MATCHING.md) */
+#define S_53 ""
+static void StringPool_8026FDC0(const char **p) {
+    *p = "-\000C\000B\000A\000\202\310\202\265\000\203v\203\214\203C\203\204\201[\000\202b\202o\000E_MapSightChanged\000E_UnitSightChanged\000E_VerticalVision";
+    *p = S_53;
+}
 
 void fn_800C1E24(void) {
-    M2C_UNK *var_r29;
-    s32 *var_r30;
-    s32 var_r28;
+    s32 i;
 
-    var_r30 = &lbl_80320030;
-    var_r29 = lbl_8031FFD0;
-    var_r28 = 0;
     lbl_80367850 = 0x4000;
     lbl_80367854 = 0x80;
     lbl_80367858 = 0x80;
     lbl_8036785C = 0;
-    do {
-        *var_r30 = MemAlloc(0x2000, lbl_8026FDC0 + 0x53, 0);
-        GXInitTexObj(var_r29, *var_r30, 0x80, 0x80, 0, 0, 0, 0);
-        GXInitTexObjLOD(var_r29, 1, 1, 0, 0, 0, lbl_80369D28, lbl_80369D28, lbl_80369D28);
-        DCFlushRange(*var_r30, 0x2000);
-        var_r28 += 1;
-        var_r29 += 0x8;
-        var_r30 += 1;
-    } while (var_r28 < 3);
+    for (i = 0; i < 3; i++) {
+        lbl_80320030[i] = MemAlloc(0x2000, S_53, 0);
+        GXInitTexObj(&lbl_8031FFD0[i], lbl_80320030[i], 0x80, 0x80, GX_TF_I4, GX_CLAMP, GX_CLAMP, GX_FALSE);
+        GXInitTexObjLOD(&lbl_8031FFD0[i], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+        DCFlushRange(lbl_80320030[i], 0x2000);
+    }
     fn_800C1BDC();
 }
