@@ -7,7 +7,7 @@ s8 * fn_8000CAA0();
 s8 * fn_8000CAF0();
 M2C_UNK fn_8013FCE0();
 s8 * fn_80140B04();
-M2C_UNK fn_8014127C();
+void fn_8014127C(void *);
 M2C_UNK fn_80142060();
 extern u8 lbl_80292278[0x20];
 
@@ -55,7 +55,7 @@ s8 *fn_801414F8(s32 arg0, s8 *arg1, s8 *arg2, u8 arg3, s32 arg4) {
     M2C_FIELD(var_r4, s16 *, 0x44) = temp_r4;
     M2C_FIELD(var_r4, s16 *, 0x46) = (s16) M2C_FIELD(arg2, s16 *, 2);
     M2C_FIELD(var_r4, s32 *, 0x48) = arg4;
-    fn_8014127C(var_r4, temp_r4, temp_r5);
+    fn_8014127C(var_r4);
     return var_r4;
 }
 #pragma use_lmw_stmw reset
