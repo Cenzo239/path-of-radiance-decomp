@@ -2996,10 +2996,12 @@ u8 fn_800F30E0(s32 arg0, u8 arg1) {
     void *entry;
     s32 score;
     u8 ux, uy;
+    s8 nx, ny;
+    s8 dx, dy;
 
     ctx = lbl_802EF4C8;
-    map = lbl_802CA518;
     i = arg0;
+    map = lbl_802CA518;
     best = 0;
     ctx[8] = arg1;
     bestScore = 0x7FFFFFFF;
@@ -3023,7 +3025,8 @@ u8 fn_800F30E0(s32 arg0, u8 arg1) {
             unit = fn_8002F740(entry);
             uy = unit[0x19F];
             ux = unit[0x19E];
-            if (map[(s8)(ux + (s8)(ux - tx)) + (((s8)(uy + (s8)(uy - ty))) << 6) + 0x300D] & 2) {
+            dx = ux - tx; dy = uy - ty; nx = dx + ux; ny = dy + uy;
+            if (map[0x300D + nx + (ny << 6)] & 2) {
                 score = (u8)fn_8003863C(unit);
                 if (score < bestScore) {
                     bx = tx;

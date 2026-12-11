@@ -23388,8 +23388,8 @@ u8 fn_800F30E0(s32 arg0, u8 arg1) {
     u8 fn_8003863C(void *);
     void fn_800FB96C(u8, s8, s8, void *, u8, u8, s8, s32, s32);
 
-    u8 *self;
     u8 *ctx;
+    u8 *self;
     s32 bestScore;
     u8 *best;
     u8 tx;
@@ -23402,10 +23402,12 @@ u8 fn_800F30E0(s32 arg0, u8 arg1) {
     void *entry;
     s32 score;
     u8 ux, uy;
+    s8 nx, ny;
+    s8 dx, dy;
 
     ctx = lbl_802EF4C8;
-    map = lbl_802CA518;
     i = arg0;
+    map = lbl_802CA518;
     best = 0;
     ctx[8] = arg1;
     bestScore = 0x7FFFFFFF;
@@ -23429,7 +23431,8 @@ u8 fn_800F30E0(s32 arg0, u8 arg1) {
             unit = fn_8002F740(entry);
             uy = unit[0x19F];
             ux = unit[0x19E];
-            if (map[(s8)((s8)(ux - tx) + ux) + (((s8)((s8)(uy - ty) + uy)) << 6) + 0x300D] & 2) {
+            dx = ux - tx; dy = uy - ty; nx = dx + ux; ny = dy + uy;
+            if (map[0x300D + nx + (ny << 6)] & 2) {
                 score = (u8)fn_8003863C(unit);
                 if (score < bestScore) {
                     bx = tx;
@@ -25842,12 +25845,12 @@ void fn_800F8994(void *arg0) {
  if(!(lbl_8032B3C0[1]&2) && !(flags&0x03000000)) {
  filter=*(u32 *)(cmd+0x14)==0?fn_800FB5C8:(*(s32 *)(cmd+0x10)!=0?fn_800FB494:fn_800FB548);
  if(fn_80101F0C(filter,unit,&x1,&y1)==1) {
- fn_801014BC(unit,x1,y1,1,*(u16 *)(lbl_8032B3C0+4),1,*(s32 *)(cmd+12)!=0,-1);
+ fn_801014BC(unit,x1,y1,1,(u16)(s16)*(u16 *)(lbl_8032B3C0+4),1,*(s32 *)(cmd+12)!=0,-1);
  }
  }
  if(!lbl_803678F4) unit[0x250]++; else unit[0x251]++;
  } else {
- s16 min; void **slot; u8 *cmd=lbl_803678F8;
+ void **slot; u8 *cmd=lbl_803678F8; s16 min;
  if(!(lbl_8032B3C0[1]&2) && !(flags&0x03000000)) {
  filter=*(u32 *)(cmd+0x14)==0?fn_800FB5C8:(*(s32 *)(cmd+0x10)!=0?fn_800FB494:fn_800FB548);
  if(fn_80101F0C(filter,unit,&x2,&y2)==1) {
@@ -25864,7 +25867,7 @@ void fn_800F8994(void *arg0) {
  }
  fn_800FE2A0(unit,5,-1);
  fn_8001F9C4(lbl_802CA518,(s8)x2,(s8)y2,(s8)(min-1),(s16)-(fn_8003A398(unit)+1));
- fn_80101960(unit,x2,y2,1,*(u16 *)(lbl_8032B3C0+4),1,*(s32 *)(cmd+12)!=0,-1);
+ fn_80101960(unit,x2,y2,1,(u16)(s16)*(u16 *)(lbl_8032B3C0+4),1,*(s32 *)(cmd+12)!=0,-1);
  }
  }
  if(!lbl_803678F4) unit[0x250]++; else unit[0x251]++;
