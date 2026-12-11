@@ -706,6 +706,7 @@ void fn_80044BE4(void *arg0) {
     ConsolePrintf(lbl_8026A660 + 0x2BF, M2C_FIELD(arg0, s32 *, 0xA8));
 }
 
+#pragma opt_common_subs off
 void fn_80045604(s32 unused) {
     void *fn_8000D2BC(void *);
     u32 fn_8000D354(void *);
@@ -722,85 +723,51 @@ void fn_80045604(s32 unused) {
     s32 x;
     s32 y;
     u8 v;
-    FlagTile *fp;
-    u32 pairs;
-    u8 *base;
+    u16 *fp;
 
     if (fn_8000D354(lbl_8026A660 + 0x2D3) != 0) {
         data = fn_8000D2BC(lbl_8026A660 + 0x2D3);
-        count = *data;
-        p = (u8 *)data + 2;
-        i = 0;
-        n = count;
-        if (n > 0) {
-            for (i = 0; i < n; i++) {
-                x = (s8)p[0];
-                y = (s8)p[1];
-                v = p[2];
-                p += 3;
-                ((FlagTile *)(lbl_802CA518 + ((x + (y << 6)) * 2)))->flags = v;
-            }
+        count = *data++;
+        p = (u8 *)data;
+        for (i = 0; i < count; i++) {
+            x = (s8)p[0];
+            y = (s8)p[1];
+            v = p[2];
+            p += 3;
+            ((FlagTile *)(lbl_802CA518 + ((x + (y << 6)) * 2)))->flags = v;
         }
     }
 
     if (fn_8000D354(lbl_8026A660 + 0x2DB) != 0) {
         data = fn_8000D2BC(lbl_8026A660 + 0x2DB);
-        count = *data;
-        p = (u8 *)data + 2;
-        base = lbl_802CA518;
-        n = count;
-        if (n > 0) {
-            pairs = (u32)n >> 1;
-            if (pairs != 0) {
-                do {
-                    x = (s8)p[0];
-                    y = (s8)p[1];
-                    v = p[2];
-                    fp = (FlagTile *)(base + ((x + (y << 6)) * 2));
-                    fp->flags = (fp->flags & ~0x0F00) | (v << 8);
-                    x = (s8)p[3];
-                    y = (s8)p[4];
-                    v = p[5];
-                    p += 6;
-                    fp = (FlagTile *)(base + ((x + (y << 6)) * 2));
-                    fp->flags = (fp->flags & ~0x0F00) | (v << 8);
-                    pairs -= 1;
-                } while (pairs != 0);
-                n &= 1;
-            }
-            if (n != 0) {
-                do {
-                    x = (s8)p[0];
-                    y = (s8)p[1];
-                    v = p[2];
-                    p += 3;
-                    fp = (FlagTile *)(base + ((x + (y << 6)) * 2));
-                    fp->flags = (fp->flags & ~0x0F00) | (v << 8);
-                    n -= 1;
-                } while (n != 0);
-            }
+        n = *data++;
+        p = (u8 *)data;
+        for (; n > 0; n--) {
+            x = (s8)p[0];
+            y = (s8)p[1];
+            v = p[2];
+            p += 3;
+            fp = &((FlagTile *)(lbl_802CA518 + ((x + (y << 6)) * 2)))->flags;
+            *fp = (*fp & ~0x0F00) | (v << 8);
         }
     }
 
     if (fn_8000D354(lbl_8026A660 + 0x2E5) != 0) {
         data = fn_8000D2BC(lbl_8026A660 + 0x2E5);
-        count = *data;
-        p = (u8 *)data + 2;
-        i = 0;
-        n = count;
-        if (n > 0) {
-            for (i = 0; i < n; i++) {
-                x = *(s8 *)(p + 0);
-                y = (s8)p[1];
-                v = p[2];
-                p += 3;
-                ((FlagTile *)(lbl_802CA518 + ((x + (y << 6)) * 2)))->flags =
-                    (u16)(v + (((~v) << 4) & 0xF0));
-            }
+        count = *data++;
+        p = (u8 *)data;
+        for (i = 0; i < count; i++) {
+            x = (s8)p[0];
+            y = (s8)p[1];
+            v = p[2];
+            p += 3;
+            ((FlagTile *)(lbl_802CA518 + ((x + (y << 6)) * 2)))->flags =
+                (u16)(v + (((~v) << 4) & 0xF0));
         }
     }
 }
 
+#pragma opt_common_subs reset
 void fn_80045B9C(void *arg0) {
     M2C_UNK fn_80067480();
     M2C_UNK fn_800675C8(M2C_UNK);
