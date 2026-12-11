@@ -317,23 +317,39 @@ void fn_8007FF58(void *arg0) {
     extern const f32 lbl_80369578;
     extern const f32 lbl_8036957C;
 
-    Color color2;
-    Color color;
-    void *obj58;
-    f32 w, h, sw, sh, by, bx, tx, fy, fx, ty;
-    f32 sw2, sh2, w2, h2;
+    f32 h2;
+    s32 a;
+    f32 w2;
     u16 *tex;
-    u16 *dim;
     void *str;
-    s32 id;
-    s32 i, off;
-    void *slot;
-    void *item;
-    void *unit;
-    s32 a, b;
-    s32 ypos;
-    f32 baseX, baseY, labelX;
+    f32 w;
+    f32 h;
+    f32 sw;
+    f32 sh;
+    f32 tx;
+    f32 fy;
+    f32 by;
+    Color color2;
+    f32 bx;
     s32 iconX;
+    void *obj58;
+    u16 *dim;
+    f32 baseY;
+    s32 id;
+    f32 fx;
+    f32 sw2;
+    f32 sh2;
+    void *unit;
+    f32 baseX;
+    void *slot;
+    s32 off;
+    void *item;
+    s32 ypos;
+    Color color;
+    s32 i;
+    f32 ty;
+    s32 b;
+    f32 labelX;
     f32 x;
     f32 y;
 
@@ -730,7 +746,8 @@ void fn_80080698(void *arg0) {
 #pragma push
 #pragma optimization_level 3
 #pragma opt_common_subs off
-void fn_800810BC(void *arg0) {
+#pragma inline_max_size(2000)
+static inline void Body_810BC(void *arg0, f32 x, f32 y) {
     typedef struct { u8 r, g, b, a; } Color;
     void fn_800875B4(s32, s32, f32, f32, f32, f32);
     void fn_8000A258(void);
@@ -766,21 +783,21 @@ void fn_800810BC(void *arg0) {
     extern f32 lbl_80369560;
     extern f32 lbl_803695A0;
 
-    Color color;
-    f32 by;
     f32 bx;
-    void *unit;
-    f32 h, w, sw, sh, tx;
-    f32 y;
-    f32 x;
-    u16 *tex;
-    void *str;
     s32 id;
     s32 count;
+    void *unit;
+    f32 tx;
+    f32 by;
+    Color color;
+    f32 sh;
+    f32 sw;
+    void *str;
+    u16 *tex;
+    f32 w;
+    f32 h;
 
     count = 0;
-    y = *(f32 *)((u8 *)arg0 + 0x18);
-    x = lbl_803695A0 + *(f32 *)((u8 *)arg0 + 0x14);
     unit = *(void **)(*(u8 **)((u8 *)arg0 + 0x58) + 0x18C);
 
     fn_800875B4(0xB3, 0, x, y, lbl_8036953C, lbl_80369458);
@@ -867,6 +884,15 @@ void fn_800810BC(void *arg0) {
     fn_80009C0C(lbl_80369430);
     fn_8000A248();
 }
+void fn_800810BC(void *arg0) {
+    extern f32 lbl_803695A0;
+    f32 x;
+    f32 y;
+    y = *(f32 *)((u8 *)arg0 + 0x18);
+    x = lbl_803695A0 + *(f32 *)((u8 *)arg0 + 0x14);
+    Body_810BC(arg0, x, y);
+}
+#pragma inline_max_size reset
 #pragma pop
 void fn_80081830(void *arg0)
 {
