@@ -15,21 +15,21 @@ extern f32 lbl_803691C4;
 extern f32 lbl_803691C8;
 extern f32 lbl_803691D8;
 
-#define sp8 (*(f32 *)&m2c_stk.b[0x8])
-#define spC (*(f32 *)&m2c_stk.b[0xC])
-#define sp10 (*(f32 *)&m2c_stk.b[0x10])
-#define sp14 (*(M2C_UNK *)&m2c_stk.b[0x14])
-#define sp44 (*(M2C_UNK *)&m2c_stk.b[0x44])
-#define sp74 (*(M2C_UNK *)&m2c_stk.b[0x74])
-#define spA4 (*(M2C_UNK *)&m2c_stk.b[0xA4])
-#define spD4 (*(M2C_UNK *)&m2c_stk.b[0xD4])
-#define sp104 (*(M2C_UNK *)&m2c_stk.b[0x104])
-#define sp110 (*(f32 *)&m2c_stk.b[0x110])
-#define sp120 (*(f32 *)&m2c_stk.b[0x120])
-#define sp130 (*(f32 *)&m2c_stk.b[0x130])
+#define sp8 (*(f32 *)&m2c_stk.b[0x0])
+#define spC (*(f32 *)&m2c_stk.b[0x4])
+#define sp10 (*(f32 *)&m2c_stk.b[0x8])
+#define sp14 (*(M2C_UNK *)&m2c_stk.b[0xC])
+#define sp44 (*(M2C_UNK *)&m2c_stk.b[0x3C])
+#define sp74 (*(M2C_UNK *)&m2c_stk.b[0x6C])
+#define spA4 (*(M2C_UNK *)&m2c_stk.b[0x9C])
+#define spD4 (*(M2C_UNK *)&m2c_stk.b[0xCC])
+#define sp104 (*(M2C_UNK *)&m2c_stk.b[0xFC])
+#define sp110 (*(f32 *)&m2c_stk.b[0x108])
+#define sp120 (*(f32 *)&m2c_stk.b[0x118])
+#define sp130 (*(f32 *)&m2c_stk.b[0x128])
 #pragma use_lmw_stmw on
 f32 fn_80060BA4(s8 *arg0, s32 arg1) {
-    union { f64 align; u8 b[0x170]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py) */
+    union { s32 align; u8 b[0x13C]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py; round 32: only the locals area 0x8-0x144, not the whole frame) */
     u32 temp_r0;
     u32 var_r31;
     s8 *var_r3;

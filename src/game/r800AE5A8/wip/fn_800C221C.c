@@ -7,11 +7,11 @@ M2C_UNK fn_800142C0();
 s16 fn_80015574();
 extern u8 lbl_8026FE18[0x1e8];
 
-#define sp8 (*(s16 *)&m2c_stk.b[0x8])
-#define spC (*(s8 * *)&m2c_stk.b[0xC])
+#define sp8 (*(s16 *)&m2c_stk.b[0x0])
+#define spC (*(s8 * *)&m2c_stk.b[0x4])
 #pragma use_lmw_stmw on
 void fn_800C221C(void) {
-    union { f64 align; u8 b[0x4C]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py) */
+    union { s32 align; u8 b[0x14]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py; round 32: only the locals area 0x8-0x1C, not the whole frame) */
     char *temp_r5;
     char *temp_r7;
     char *temp_r7_2;
