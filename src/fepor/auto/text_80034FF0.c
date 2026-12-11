@@ -320,19 +320,189 @@ void fn_80034FF0(void *unit, void *deltas) {
 }
 
 #pragma push
-#pragma use_lmw_stmw on
-void fn_800351FC(void *arg0,u8 arg1,void *arg2,void *arg3){
-void ConsolePrintf(void*,...);void fn_80034068(void*,s32,s8);void fn_80034130(void*,void*);void fn_80034BA8(void*,void*);void fn_80034FF0(void*,void*);void **fn_80037C20(void*);s8 fn_80037CCC(void*);u8 fn_800386B0(void*);u8 fn_8003D13C(void*);u8 fn_8014DA68(void);extern u8 lbl_8026A120[];extern u8 lbl_80330EAC[];extern f32 lbl_80368E8C;extern f32 lbl_80368EA0;
-f32 vals[8];u8 zeros[8];u8 zeros2[8];u8 *p;void *tmp;void **pp;u8 exp;u32 i;
-if(fn_8014DA68()==0){if(arg1!=0){*(u32*)(lbl_80330EAC+0xCAC)|=0x400;}exp=(u8)(arg1+fn_800386B0(arg0));if(exp>=0x64){exp-=0x64;((u8*)arg0)[0x19A]++;*(u32*)(lbl_80330EAC+0xCAC)|=0x800;if((s8)((u8*)arg0)[0x19A]>0x14){*(u32*)((u8*)arg0+0x1A0)|=0x40000;*(u32*)(lbl_80330EAC+0xCAC)|=0x10;}else{fn_80034068(arg3,0x29,((u8*)arg0)[0x19A]);fn_80034130(arg0,arg3);}}((u8*)arg0)[0x19B]=exp;if(fn_8003D13C(arg0)==0){((u8*)arg0)[0x19B]=0xFF;}return;}
-for(i=0;i<8;i++){vals[i]=(0.0f);}tmp=*(void**)((u8*)arg0+0x188);if(tmp!=NULL){vals[0]=(0.0f)+(f32)((u8*)tmp)[0x25];vals[1]=(0.0f)+(f32)((u8*)tmp)[0x26];vals[2]=(0.0f)+(f32)((u8*)tmp)[0x27];vals[3]=(0.0f)+(f32)((u8*)tmp)[0x28];vals[4]=(0.0f)+(f32)((u8*)tmp)[0x29];vals[5]=(0.0f)+(f32)((u8*)tmp)[0x2A];vals[6]=(0.0f)+(f32)((u8*)tmp)[0x2B];vals[7]=(0.0f)+(f32)((u8*)tmp)[0x2C];}
-ConsolePrintf(lbl_8026A120+0xCE);for(i=0;i<8;i++){zeros[i]=0;}ConsolePrintf(lbl_8026A120+0xE6,0,vals[0]);ConsolePrintf(lbl_8026A120+0xFA,*(s8 *)(zeros + 1),vals[1]);ConsolePrintf(lbl_8026A120+0x10E,*(s8 *)(zeros + 2),vals[2]);ConsolePrintf(lbl_8026A120+0x122,*(s8 *)(zeros + 3),vals[3]);ConsolePrintf(lbl_8026A120+0x136,*(s8 *)(zeros + 4),vals[4]);ConsolePrintf(lbl_8026A120+0x14A,*(s8 *)(zeros + 5),vals[5]);ConsolePrintf(lbl_8026A120+0x15E,*(s8 *)(zeros + 6),vals[6]);ConsolePrintf(lbl_8026A120+0x172,*(s8 *)(zeros + 7),vals[7]);
-if(arg2!=NULL){tmp=*(void**)((u8*)arg2+0x18C);if(tmp!=NULL){vals[0]+=(f32)(s8)((u8*)tmp)[0x5C];vals[1]+=(f32)(s8)((u8*)tmp)[0x5D];vals[2]+=(f32)(s8)((u8*)tmp)[0x5E];vals[3]+=(f32)(s8)((u8*)tmp)[0x5F];vals[4]+=(f32)(s8)((u8*)tmp)[0x60];vals[5]+=(f32)(s8)((u8*)tmp)[0x61];vals[6]+=(f32)(s8)((u8*)tmp)[0x62];vals[7]+=(f32)(s8)((u8*)tmp)[0x63];}ConsolePrintf(lbl_8026A120+0x186);tmp=*(void**)((u8*)arg2+0x18C);if(tmp!=NULL){p=(u8*)tmp+0x5C;}else{for(i=0;i<8;i++){zeros2[i]=0;}p=zeros2;}ConsolePrintf(lbl_8026A120+0xE6,*(s8 *)(p + 0),vals[0]);ConsolePrintf(lbl_8026A120+0xFA,*(s8 *)(p + 1),vals[1]);ConsolePrintf(lbl_8026A120+0x10E,*(s8 *)(p + 2),vals[2]);ConsolePrintf(lbl_8026A120+0x122,*(s8 *)(p + 3),vals[3]);ConsolePrintf(lbl_8026A120+0x136,*(s8 *)(p + 4),vals[4]);ConsolePrintf(lbl_8026A120+0x14A,*(s8 *)(p + 5),vals[5]);ConsolePrintf(lbl_8026A120+0x15E,*(s8 *)(p + 6),vals[6]);ConsolePrintf(lbl_8026A120+0x172,*(s8 *)(p + 7),vals[7]);}
-tmp=*(void**)((u8*)arg0+0x28C);if(tmp!=NULL){vals[0]+=(f32)(s8)((u8*)tmp)[0x2A];vals[1]+=(f32)(s8)((u8*)tmp)[0x2B];vals[2]+=(f32)(s8)((u8*)tmp)[0x2C];vals[3]+=(f32)(s8)((u8*)tmp)[0x2D];vals[4]+=(f32)(s8)((u8*)tmp)[0x2E];vals[5]+=(f32)(s8)((u8*)tmp)[0x2F];vals[6]+=(f32)(s8)((u8*)tmp)[0x30];vals[7]+=(f32)(s8)((u8*)tmp)[0x31];}ConsolePrintf(lbl_8026A120+0x194);tmp=*(void**)((u8*)arg0+0x28C);if(tmp!=NULL){p=(u8*)tmp+0x2A;}else{p=NULL;}if(p==NULL){for(i=0;i<8;i++){zeros2[i]=0;}p=zeros2;}ConsolePrintf(lbl_8026A120+0xE6,*(s8 *)(p + 0),vals[0]);ConsolePrintf(lbl_8026A120+0xFA,*(s8 *)(p + 1),vals[1]);ConsolePrintf(lbl_8026A120+0x10E,*(s8 *)(p + 2),vals[2]);ConsolePrintf(lbl_8026A120+0x122,*(s8 *)(p + 3),vals[3]);ConsolePrintf(lbl_8026A120+0x136,*(s8 *)(p + 4),vals[4]);ConsolePrintf(lbl_8026A120+0x14A,*(s8 *)(p + 5),vals[5]);ConsolePrintf(lbl_8026A120+0x15E,*(s8 *)(p + 6),vals[6]);ConsolePrintf(lbl_8026A120+0x172,*(s8 *)(p + 7),vals[7]);
-pp=fn_80037C20(arg0);if(pp!=NULL){tmp=*pp;if(tmp!=NULL){vals[0]+=(f32)(s8)((u8*)tmp)[0x2A];vals[1]+=(f32)(s8)((u8*)tmp)[0x2B];vals[2]+=(f32)(s8)((u8*)tmp)[0x2C];vals[3]+=(f32)(s8)((u8*)tmp)[0x2D];vals[4]+=(f32)(s8)((u8*)tmp)[0x2E];vals[5]+=(f32)(s8)((u8*)tmp)[0x2F];vals[6]+=(f32)(s8)((u8*)tmp)[0x30];vals[7]+=(f32)(s8)((u8*)tmp)[0x31];}}ConsolePrintf(lbl_8026A120+0x1A0);if(fn_80037CCC(arg0)>=0){p=(u8*)(*fn_80037C20(arg0))+0x2A;}else{p=NULL;}if(p==NULL){for(i=0;i<8;i++){zeros2[i]=0;}p=zeros2;}ConsolePrintf(lbl_8026A120+0xE6,*(s8 *)(p + 0),vals[0]);ConsolePrintf(lbl_8026A120+0xFA,*(s8 *)(p + 1),vals[1]);ConsolePrintf(lbl_8026A120+0x10E,*(s8 *)(p + 2),vals[2]);ConsolePrintf(lbl_8026A120+0x122,*(s8 *)(p + 3),vals[3]);ConsolePrintf(lbl_8026A120+0x136,*(s8 *)(p + 4),vals[4]);ConsolePrintf(lbl_8026A120+0x14A,*(s8 *)(p + 5),vals[5]);ConsolePrintf(lbl_8026A120+0x15E,*(s8 *)(p + 6),vals[6]);ConsolePrintf(lbl_8026A120+0x172,*(s8 *)(p + 7),vals[7]);
-vals[0]=(vals[0]*(f32)arg1)/(100.0f);vals[1]=(vals[1]*(f32)arg1)/(100.0f);vals[2]=(vals[2]*(f32)arg1)/(100.0f);vals[3]=(vals[3]*(f32)arg1)/(100.0f);vals[4]=(vals[4]*(f32)arg1)/(100.0f);vals[5]=(vals[5]*(f32)arg1)/(100.0f);vals[6]=(vals[6]*(f32)arg1)/(100.0f);vals[7]=(vals[7]*(f32)arg1)/(100.0f);ConsolePrintf(lbl_8026A120+0x1B2,(s8)arg1);for(i=0;i<8;i++){zeros[i]=0;}ConsolePrintf(lbl_8026A120+0xE6,0,vals[0]);ConsolePrintf(lbl_8026A120+0xFA,*(s8 *)(zeros + 1),vals[1]);ConsolePrintf(lbl_8026A120+0x10E,*(s8 *)(zeros + 2),vals[2]);ConsolePrintf(lbl_8026A120+0x122,*(s8 *)(zeros + 3),vals[3]);ConsolePrintf(lbl_8026A120+0x136,*(s8 *)(zeros + 4),vals[4]);ConsolePrintf(lbl_8026A120+0x14A,*(s8 *)(zeros + 5),vals[5]);ConsolePrintf(lbl_8026A120+0x15E,*(s8 *)(zeros + 6),vals[6]);ConsolePrintf(lbl_8026A120+0x172,*(s8 *)(zeros + 7),vals[7]);ConsolePrintf(lbl_8026A120+0x1D0);ConsolePrintf(lbl_8026A120+0x1EA);ConsolePrintf(lbl_8026A120+0x213,(s8)((u8*)arg0)[0x1B4],(s8)((u8*)arg0)[0x1B5],(s8)((u8*)arg0)[0x1B6],(s8)((u8*)arg0)[0x1B7],(s8)((u8*)arg0)[0x1B8],(s8)((u8*)arg0)[0x1B9],(s8)((u8*)arg0)[0x1BA],(s8)((u8*)arg0)[0x1BB]);fn_80034FF0(arg0,vals);ConsolePrintf(lbl_8026A120+0x23C);ConsolePrintf(lbl_8026A120+0x1EA);ConsolePrintf(lbl_8026A120+0x213,(s8)((u8*)arg0)[0x1B4],(s8)((u8*)arg0)[0x1B5],(s8)((u8*)arg0)[0x1B6],(s8)((u8*)arg0)[0x1B7],(s8)((u8*)arg0)[0x1B8],(s8)((u8*)arg0)[0x1B9],(s8)((u8*)arg0)[0x1BA],(s8)((u8*)arg0)[0x1BB]);
-if(arg1!=0){*(u32*)(lbl_80330EAC+0xCAC)|=0x400;}exp=(u8)(arg1+fn_800386B0(arg0));if(exp>=0x64){exp-=0x64;((u8*)arg0)[0x19A]++;*(u32*)(lbl_80330EAC+0xCAC)|=0x800;if((s8)((u8*)arg0)[0x19A]>0x14){*(u32*)((u8*)arg0+0x1A0)|=0x40000;*(u32*)(lbl_80330EAC+0xCAC)|=0x10;}else{fn_80034068(arg3,0x29,((u8*)arg0)[0x19A]);fn_80034BA8(arg0,arg3);}}((u8*)arg0)[0x19B]=exp;if(fn_8003D13C(arg0)==0){((u8*)arg0)[0x19B]=0xFF;}
+#pragma readonly_strings on
+#pragma pool_strings on
+/* string pool of this translation unit (other functions' strings as padding, see docs/MATCHING.md) */
+static const char *StringPoolPad_8026A120(void) { return "-\000C\000B\000A\000\202\310\202\265\000\203v\203\214\203C\203\204\201[\000\202b\202o\000Terminate\000Skip\000Opened\000Mine\000Fragile\000Unused\000Torch\000Shooter\000Unused2\000Pit\000Rock\000Tmp\000DoorOpened\000RoofOpened\000TBoxOpened\000VillageVisited\000VillageDestroyed\000FalledPit\000FalledRock\000Animated\000Hide"; }
+
+typedef struct { u8 pad[0x25]; u8 growth[8]; } GrowthBaseData;   /* unit data +0x188: base growth rates (%) */
+typedef struct { u8 pad[0x5C]; s8 growth[8]; } GrowthClassData;  /* class data +0x18C: growth modifiers */
+typedef struct { u8 pad[0x2A]; s8 growth[8]; } GrowthItemData;   /* equipped item / skill: growth modifiers */
+
+extern u8 lbl_80330EAC[];
+extern f32 lbl_80368E8C; /* 100.0f */
+extern f32 lbl_80368EA0; /* 0.0f */
+void ConsolePrintf(const char *, ...);
+
+/* Debug dump of eight growth rates next to the modifiers that contributed to them. */
+static inline void PrintGrowths(f32 *vals, s8 *mods) {
+    s8 zero[8];
+    u32 i;
+    if (mods == NULL) {
+        for (i = 0; i < 8; i++) {
+            zero[7 - i] = 0;
+        }
+        mods = zero;
+    }
+    ConsolePrintf("HP    %5.2f (%+3d)\n", vals[0], mods[0]);
+    ConsolePrintf("\227\315    %5.2f (%+3d)\n", vals[1], mods[1]);
+    ConsolePrintf("\226\202\227\315  %5.2f (%+3d)\n", vals[2], mods[2]);
+    ConsolePrintf("\213Z    %5.2f (%+3d)\n", vals[3], mods[3]);
+    ConsolePrintf("\221\254\202\263  %5.2f (%+3d)\n", vals[4], mods[4]);
+    ConsolePrintf("\215K\211^  %5.2f (%+3d)\n", vals[5], mods[5]);
+    ConsolePrintf("\216\347\224\365  %5.2f (%+3d)\n", vals[6], mods[6]);
+    ConsolePrintf("\226\202\226h  %5.2f (%+3d)\n", vals[7], mods[7]);
 }
+
+static inline void AddItemGrowths(f32 *vals, GrowthItemData **slot) {
+    GrowthItemData *item;
+    if (slot != NULL && (item = *slot) != NULL) {
+        vals[0] += (f32)item->growth[0];
+        vals[1] += (f32)item->growth[1];
+        vals[2] += (f32)item->growth[2];
+        vals[3] += (f32)item->growth[3];
+        vals[4] += (f32)item->growth[4];
+        vals[5] += (f32)item->growth[5];
+        vals[6] += (f32)item->growth[6];
+        vals[7] += (f32)item->growth[7];
+    }
+}
+
+static inline void PrintGrowthProgress(u8 *unit) {
+    ConsolePrintf("  HP  str mpow tech quic luck  def mdef\n");
+    ConsolePrintf(" %3d  %3d  %3d  %3d  %3d  %3d  %3d  %3d\n", unit[0x1B4], unit[0x1B5], unit[0x1B6],
+                  unit[0x1B7], unit[0x1B8], unit[0x1B9], unit[0x1BA], unit[0x1BB]);
+}
+
+u8 fn_8003D13C(void *);
+
+/* Add battle experience; at 100 the unit levels up (cap 20) and rolls stat gains
+   (fn_80034BA8 when growth-progress mode is on, fn_80034130 otherwise). */
+/* Scale the summed growth rates by the experience gained (percent). */
+static inline void ScaleGrowths(f32 *vals, u32 rate) {
+    vals[0] = vals[0] * (f32)rate / lbl_80368E8C;
+    vals[1] = vals[1] * (f32)rate / lbl_80368E8C;
+    vals[2] = vals[2] * (f32)rate / lbl_80368E8C;
+    vals[3] = vals[3] * (f32)rate / lbl_80368E8C;
+    vals[4] = vals[4] * (f32)rate / lbl_80368E8C;
+    vals[5] = vals[5] * (f32)rate / lbl_80368E8C;
+    vals[6] = vals[6] * (f32)rate / lbl_80368E8C;
+    vals[7] = vals[7] * (f32)rate / lbl_80368E8C;
+    ConsolePrintf("\217\343\213L\222l\202\360\203p\201[\203Z\203\223\203g\225\317\212\267(%d%%)\n", rate);
+}
+
+/* Award battle experience; with growth-progress mode on (fn_8014DA68), also accumulate
+   per-stat growth progress from base/class/item/skill rates scaled by the experience gained. */
+#pragma push
+#pragma use_lmw_stmw on
+void fn_800351FC(void *arg0, u8 arg1, void *arg2, void *arg3) {
+    void fn_80034FF0(void *, void *);
+    GrowthItemData **fn_80037C20(void *);
+    s8 fn_80037CCC(void *);
+    u8 fn_8014DA68(void);
+    f32 vals[8];
+    GrowthBaseData *base;
+    GrowthClassData *cls;
+    u8 *unit = (u8 *)arg0;
+    u32 i;
+
+    if (fn_8014DA68() == 0) {
+        if (arg1 != 0) {
+            *(u32 *)(lbl_80330EAC + 0xCAC) |= 0x400;
+        }
+        arg1 += fn_800386B0(arg0);
+        if (arg1 >= 100) {
+            arg1 -= 100;
+            unit[0x19A]++;
+            *(u32 *)(lbl_80330EAC + 0xCAC) |= 0x800;
+            if (((s8 *)unit)[0x19A] > 20) {
+                *(u32 *)(unit + 0x1A0) |= 0x40000;
+                *(u32 *)(lbl_80330EAC + 0xCAC) |= 0x10;
+            } else {
+                fn_80034068((s16 *)arg3, 0x29, ((s8 *)unit)[0x19A]);
+                fn_80034130(arg0, arg3);
+            }
+        }
+        unit[0x19B] = arg1;
+        if (fn_8003D13C(arg0) == 0) {
+            unit[0x19B] = 0xFF;
+        }
+        return;
+    }
+
+    for (i = 0; i < 8; i++) {
+        vals[7 - i] = lbl_80368EA0;
+    }
+    base = *(GrowthBaseData **)(unit + 0x188);
+    if (base != NULL) {
+        vals[0] += (f32)base->growth[0];
+        vals[1] += (f32)base->growth[1];
+        vals[2] += (f32)base->growth[2];
+        vals[3] += (f32)base->growth[3];
+        vals[4] += (f32)base->growth[4];
+        vals[5] += (f32)base->growth[5];
+        vals[6] += (f32)base->growth[6];
+        vals[7] += (f32)base->growth[7];
+    }
+    ConsolePrintf("\216\251\225\252\203L\203\203\203\211\203N\203^\220\254\222\267\222[\220\224\n");
+    PrintGrowths(vals, NULL);
+
+    if (arg2 != NULL) {
+        cls = *(GrowthClassData **)((u8 *)arg2 + 0x18C);
+        if (cls != NULL) {
+            vals[0] += (f32)cls->growth[0];
+            vals[1] += (f32)cls->growth[1];
+            vals[2] += (f32)cls->growth[2];
+            vals[3] += (f32)cls->growth[3];
+            vals[4] += (f32)cls->growth[4];
+            vals[5] += (f32)cls->growth[5];
+            vals[6] += (f32)cls->growth[6];
+            vals[7] += (f32)cls->growth[7];
+        }
+        ConsolePrintf("\201{\223G\220E\213\306\222[\220\224\n");
+        /* no NULL check on the class pointer here (as in the original) */
+        PrintGrowths(vals, (*(GrowthClassData **)((u8 *)arg2 + 0x18C))->growth);
+    }
+
+    AddItemGrowths(vals, (GrowthItemData **)(unit + 0x28C));
+    ConsolePrintf("\201{\216g\227p\225\220\212\355\n");
+    PrintGrowths(vals, *(GrowthItemData **)(unit + 0x28C) != NULL ? (*(GrowthItemData **)(unit + 0x28C))->growth : NULL);
+
+    AddItemGrowths(vals, fn_80037C20(arg0));
+    ConsolePrintf("\201{\221\225\224\365\203A\203N\203Z\203T\203\212\n");
+    PrintGrowths(vals, fn_80037CCC(arg0) >= 0 ? (*fn_80037C20(arg0))->growth : NULL);
+
+    ScaleGrowths(vals, arg1);
+    PrintGrowths(vals, NULL);
+
+    ConsolePrintf("\211\301\216Z\221O\201A\203\206\203j\203b\203g\220\254\222\267\222[\220\224\n");
+    PrintGrowthProgress(unit);
+    fn_80034FF0(arg0, vals);
+    ConsolePrintf("\211\301\216Z\214\343\201A\203\206\203j\203b\203g\220\254\222\267\222[\220\224\n");
+    PrintGrowthProgress(unit);
+
+    if (arg1 != 0) {
+        *(u32 *)(lbl_80330EAC + 0xCAC) |= 0x400;
+    }
+    arg1 += fn_800386B0(arg0);
+    if (arg1 >= 100) {
+        arg1 -= 100;
+        unit[0x19A]++;
+        *(u32 *)(lbl_80330EAC + 0xCAC) |= 0x800;
+        if (((s8 *)unit)[0x19A] > 20) {
+            *(u32 *)(unit + 0x1A0) |= 0x40000;
+            *(u32 *)(lbl_80330EAC + 0xCAC) |= 0x10;
+        } else {
+            fn_80034068((s16 *)arg3, 0x29, ((s8 *)unit)[0x19A]);
+            fn_80034BA8(arg0, arg3);
+        }
+    }
+    unit[0x19B] = arg1;
+    if (fn_8003D13C(arg0) == 0) {
+        unit[0x19B] = 0xFF;
+    }
+}
+#pragma pop
 #pragma pop
 
 

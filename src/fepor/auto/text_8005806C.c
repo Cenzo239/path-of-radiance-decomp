@@ -174,181 +174,177 @@ void fn_8005806C(void *arg0) {
     *(s16 *)((u8 *)arg0 + 0x4a) = (s16)(from + (diff - (diff * (step * step)) / y));
 }
 
-#pragma use_lmw_stmw on
-void fn_800581A4(void *arg0)
-{
-  int new_var8;
-  u16 new_var9;
-  void **new_var6;
-  f32 new_var5;
-  u8 new_var7;
-  double new_var;
-  float new_var3;
-  f32 new_var2;
-  u16 *new_var4;
-  typedef struct 
-  {
-    f32 v[9];
-    u8 b[4];
-  } Node40;
-  void fn_8005EB5C(void *, void *);
-  void fn_8005E644(void *);
-  extern f32 lbl_80369104;
-  extern f32 lbl_80369108;
-  extern f64 lbl_80369118;
-  extern f32 lbl_8036915C;
-  extern f64 lbl_80369160;
-  extern f32 lbl_80369168;
-  extern u32 lbl_803690D4;
-  Node40 nodes[4];
-  Node40 *base;
-  f32 *src;
-  f32 *dst;
-  u8 *context;
-  u8 *outBase;
-  u32 color;
-  u32 colorCopy;
-  s32 i;
-  s32 k;
-  s32 index;
-  s32 count;
-  u16 start;
-  u16 length;
-  u16 capacity;
-  u16 tailCount;
-  u8 steps;
-  u8 alpha;
-  volatile u8 t;
-  f32 one;
-  f32 twice;
-  f32 cubic;
-  f32 scale;
-  f32 u;
-  f32 v;
-  f32 w;
-  f32 x;
-  f32 y;
-  f32 z;
-  f32 a;
-  f32 b;
-  f32 c;
-  f32 d;
-  f32 h0;
-  f32 h1;
-  f32 h2;
-  f32 h3;
-  f64 slopeFactor;
-  ;
-  context = (u8 *) arg0;
-  slopeFactor = lbl_80369160;
-  one = (1.0f);
-  twice = lbl_8036915C;
-  cubic = lbl_80369104;
-  i = 0;
-  while (i < ((s32) (*((u16 *) (((u8 *) arg0) + 0x4c)))))
-  {
-    base = *((Node40 **) (context + 0x40));
-    start = *((u16 *) (context + 0x48));
-    capacity = *((u16 *) (context + 0x4e));
-    if (i > 0)
-    {
-      nodes[0] = base[((start + i) - 1) % capacity];
-      new_var4 = (u16 *) (context + 0x4c);
-    }
-    else
-    {
-      nodes[0] = (*((Node40 **) (((u8 *) arg0) + (new_var8 = 0x40))))[(start + i) % capacity];
-    }
-    length = *new_var4;
-    nodes[1] = (*((Node40 **) (((u8 *) arg0) + new_var8)))[(start + i) % capacity];
-    new_var9 = *new_var4;
-    if (i < (((s32) length) - 1))
-    {
-      nodes[2] = (*((Node40 **) (((u8 *) arg0) + new_var8)))[((start + i) + 1) % capacity];
-    }
-    else
-    {
-      nodes[2] = nodes[1];
-    }
-    if (i < (((s32) new_var9) - 2))
-    {
-      nodes[3] = (*((Node40 **) (((u8 *) arg0) + new_var8)))[(((*((u16 *) (context + 0x48))) + i) + 2) % capacity];
-    }
-    else
-    {
-      nodes[3] = nodes[2];
-    }
-    for (t = 0; t < ((u8 *) arg0)[0x51]; t++)
-    {
-      u = (one + ((f32) t)) / ((f32) context[0x51]);
-      v = cubic * u;
-      w = u - one;
-      x = (x = one - u);
-      y = twice - v;
-      z = u * u;
-      h0 = w * w;
-      h1 = y * z;
-      h2 = u * x;
-      new_var3 = u * (w * u);
-      h3 = (one + v) * h0;
-      h0 = new_var3;
-      index = (((s32) t) + (i * context[0x51])) * 0x28;
-      dst = (f32 *) ((*((u8 **) (context + 0x44))) + index);
-      src = (f32 *) nodes;
-      for (k = 0; k < 2; k++)
-      {
-        a = h1 * src[20];
-        a = (h3 * src[10]) + a;
-        b = src[21];
-        b = h1 * b;
-        new_var5 = h2;
-        b = (h3 * src[11]) + b;
-        scale = a;
-        c = h1 * src[22];
-        c = (h3 * src[12]) + c;
-        dst[0] = (f32) ((((f64) h0) * (slopeFactor * ((f64) (src[30] - src[10])))) + (new_var = (((f64) new_var5) * (slopeFactor * ((f64) (src[20] - src[0])))) + scale));
-        dst[1] = (f32) ((((f64) h0) * (slopeFactor * ((f64) (src[31] - src[11])))) + ((((f64) new_var5) * (slopeFactor * ((f64) (src[21] - src[1])))) + b));
-        dst[2] = (f32) (((float) (((f64) h0) * (slopeFactor * ((f64) (src[32] - src[12]))))) + ((((f64) new_var5) * (slopeFactor * ((f64) (src[22] - src[2])))) + c));
-        src += 3;
-        dst += 3;
-      }
+#pragma cplusplus on
+/* Ribbon trail: a ring of control nodes, each holding two edge points and a mid point. */
+typedef struct {
+    f32 v[9];   /* edge point 0 (0x00), edge point 1 (0x0C), mid point (0x18) */
+    u8 alpha, unk25, unk26, unk27;
+} TrailNode;
 
+typedef struct {
+    u8 pad00[0x34];
+    void *gfx;          /* 0x34 */
+    u8 pad38[3];
+    u8 alpha;           /* 0x3B */
+    u8 pad3C[4];
+    TrailNode *ring;    /* 0x40: control nodes (ring buffer) */
+    TrailNode *out;     /* 0x44: interpolated nodes, count * steps */
+    u16 head;           /* 0x48 */
+    u16 fadeCount;      /* 0x4A: trailing nodes that fade out */
+    u16 count;          /* 0x4C */
+    u16 capacity;       /* 0x4E */
+    u8 pad50;
+    u8 steps;           /* 0x51: interpolated nodes per control node */
+    u8 pad52[2];
+    u16 flags;          /* 0x54 */
+} Trail;
+
+/* OSInitFastCast (OSFastCast.h): GQR2-5 = u8/u16/s8/s16, scale 0 */
+static inline void fn_800581A4_InitFastCast(void) {
+    asm {
+        li r3, 4
+        oris r3, r3, 4
+        mtspr 0x392, r3
+        li r3, 5
+        oris r3, r3, 5
+        mtspr 0x393, r3
+        li r3, 6
+        oris r3, r3, 6
+        mtspr 0x394, r3
+        li r3, 7
+        oris r3, r3, 7
+        mtspr 0x395, r3
     }
-
-    i++;
-  }
-
-  steps = context[0x51];
-  length = new_var9;
-  new_var2 = lbl_80369168;
-  tailCount = *((u16 *) (context + 0x4a));
-  new_var6 = (void **) (((u8 *) arg0) + (0x34 & 0xFFFFFFFF));
-  scale = ((f32) ((context[0x3b] * 0x60) / 255)) - lbl_80369108;
-  count = (length * steps) - tailCount;
-  for (i = 0; i < ((s32) (*((u16 *) (((u8 *) arg0) + 0x4a)))); i++)
-  {
-    index = (((unsigned short) i) + count) * 0x28;
-    alpha = (outBase[0x24] = (u8) (lbl_80369108 + ((((f32) i) * scale) / ((f32) (steps - 1)))));
-    outBase = (*((u8 **) (context + 0x44))) + index;
-    dst = (f32 *) outBase;
-    ((f32 *) outBase)[6] = ((f32 *) outBase)[0] + ((new_var2 * (((f32 *) outBase)[3] - ((f32 *) outBase)[0])) / (1.0f));
-    ((f32 *) outBase)[7] = ((f32 *) outBase)[1] + ((new_var2 * (((f32 *) outBase)[4] - dst[1])) / (1.0f));
-    if (1)
-    {
-    }
-    ((f32 *) outBase)[8] = ((f32 *) outBase)[2] + ((new_var2 * (((f32 *) outBase)[5] - ((f32 *) outBase)[2])) / (1.0f));
-  }
-
-  if (((*((u16 *) (((u8 *) arg0) + 0x54))) & 4) != 0)
-  {
-    new_var7 = ((u8 *) arg0)[0x3b];
-    color = lbl_803690D4;
-    ((u8 *) (&color))[3] = (u8) (new_var7 >> 1);
-    colorCopy = color;
-    fn_8005EB5C(*((void **) (((u8 *) arg0) + 0x34)), &colorCopy);
-    fn_8005E644(*new_var6);
-  }
 }
+
+/* __OSu8tof32 (OSFastCast.h) */
+static inline f32 fn_800581A4_U8ToF32(register const u8 *in) {
+    register f32 r;
+    asm { psq_l r, 0(in), 1, 2 }
+    return r;
+}
+
+/* __OSf32tou8 (OSFastCast.h) */
+static inline u8 fn_800581A4_F32ToU8(register f32 in) {
+    register u8 out;
+    u32 tmp;
+    register u32 *tmpPtr = &tmp;
+    asm {
+        psq_st in, 0(tmpPtr), 1, 2
+        lbz out, 0(tmpPtr)
+    }
+    return out;
+}
+
+/* Rebuild the interpolated trail: Catmull-Rom (Hermite, tangent 0.5 * (p[i+1] - p[i-1]))
+   between consecutive control nodes, then fade the oldest nodes and pull their mid points
+   towards edge point 0. */
+extern "C" void fn_8005EB5C(void *, void *);
+extern "C" void fn_8005E644(void *);
+#pragma use_lmw_stmw on
+extern "C" void fn_800581A4(void *arg0)
+{
+    extern f32 lbl_80369104; /* 2.0f */
+    extern f32 lbl_80369108; /* 0.0f */
+    extern f32 lbl_8036912C; /* 1.0f */
+    extern f32 lbl_8036915C; /* 3.0f */
+    extern f64 lbl_80369160; /* 0.5 */
+    extern f32 lbl_80369168; /* 0.25f */
+    extern u32 lbl_803690D4;
+    Trail *trail = (Trail *)arg0;
+    TrailNode n[4];
+    u32 colorCopy;
+    u32 color;
+    f32 *src;
+    f64 tension;
+    f32 one, three, two;
+    f32 u, h00, h01, h10, h11;
+    f32 twoU, uMinus1, oneMinusU;
+    f32 alphaScale;
+    f32 zero, quarter;
+    s32 base;
+    s32 i;
+    s32 k;
+    s32 index;
+    u8 t;
+    u8 steps;
+
+    fn_800581A4_InitFastCast();
+    tension = lbl_80369160;
+    one = lbl_8036912C;
+    three = lbl_8036915C;
+    two = lbl_80369104;
+    for (i = 0; i < trail->count; i++) {
+        if (i > 0) {
+            n[0] = trail->ring[(trail->head + i - 1 + trail->capacity) % trail->capacity];
+        } else {
+            n[0] = trail->ring[(trail->head + i) % trail->capacity];
+        }
+        n[1] = trail->ring[(trail->head + i) % trail->capacity];
+        if (i < trail->count - 1) {
+            n[2] = trail->ring[(trail->head + i + 1) % trail->capacity];
+        } else {
+            n[2] = n[1];
+        }
+        if (i < trail->count - 2) {
+            n[3] = trail->ring[(trail->head + i + 2) % trail->capacity];
+        } else {
+            n[3] = n[2];
+        }
+        for (t = 0; t < trail->steps; t++) {
+            u = (one + fn_800581A4_U8ToF32(&t)) / fn_800581A4_U8ToF32(&trail->steps);
+            twoU = two * u;
+            uMinus1 = u - one;
+            oneMinusU = one - u;
+            h01 = (three - twoU) * (u * u);
+            h10 = u * (oneMinusU * oneMinusU);
+            h00 = (one + twoU) * (uMinus1 * uMinus1);
+            h11 = u * (uMinus1 * u);
+            index = t + i * trail->steps;
+            for (k = 0; k < 2; k++) {
+                trail->out[index].v[k * 3 + 0] =
+                    h11 * (tension * (n[3].v[k * 3 + 0] - n[1].v[k * 3 + 0])) +
+                    (h10 * (tension * (n[2].v[k * 3 + 0] - n[0].v[k * 3 + 0])) +
+                     (h00 * n[1].v[k * 3 + 0] + h01 * n[2].v[k * 3 + 0]));
+                trail->out[index].v[k * 3 + 1] =
+                    h11 * (tension * (n[3].v[k * 3 + 1] - n[1].v[k * 3 + 1])) +
+                    (h10 * (tension * (n[2].v[k * 3 + 1] - n[0].v[k * 3 + 1])) +
+                     (h00 * n[1].v[k * 3 + 1] + h01 * n[2].v[k * 3 + 1]));
+                trail->out[index].v[k * 3 + 2] =
+                    h11 * (tension * (n[3].v[k * 3 + 2] - n[1].v[k * 3 + 2])) +
+                    (h10 * (tension * (n[2].v[k * 3 + 2] - n[0].v[k * 3 + 2])) +
+                     (h00 * n[1].v[k * 3 + 2] + h01 * n[2].v[k * 3 + 2]));
+            }
+        }
+    }
+
+    steps = trail->steps;
+    zero = lbl_80369108;
+    quarter = lbl_80369168;
+    one = lbl_8036912C;
+    alphaScale = (f32)(trail->alpha * 0x60 / 255) - zero;
+    base = trail->count * steps - trail->fadeCount;
+    for (i = 0; i < trail->fadeCount; i++) {
+        index = (i + base) * 0x28;
+        ((u8 *)trail->out)[index + 0x24] =
+            fn_800581A4_F32ToU8(zero + ((f32)i * alphaScale) / (f32)(trail->fadeCount - 1));
+        src = (f32 *)((u8 *)trail->out + index);
+        src[6] = src[0] + (quarter * (src[3] - src[0])) / one;
+        src = (f32 *)((u8 *)trail->out + index);
+        src[7] = src[1] + (quarter * (src[4] - src[1])) / one;
+        src = (f32 *)((u8 *)trail->out + index);
+        src[8] = src[2] + (quarter * (src[5] - src[2])) / one;
+    }
+
+    if (trail->flags & 4) {
+        color = lbl_803690D4;
+        ((u8 *)&color)[3] = (u32)trail->alpha >> 1;
+        colorCopy = color;
+        fn_8005EB5C(trail->gfx, &colorCopy);
+        fn_8005E644(trail->gfx);
+    }
+}
+#pragma cplusplus reset
 #pragma use_lmw_stmw reset
 
 void fn_800588EC(s32 arg0);

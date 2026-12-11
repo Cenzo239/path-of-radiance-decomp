@@ -180,13 +180,18 @@ void fn_800333DC(u8 *arg0, s32 arg1);
 
 
 #pragma push
+#pragma readonly_strings on
+#pragma pool_strings on
+/* strings of other functions in this translation unit (pool padding, see docs/MATCHING.md) */
+static const char *StringPoolPad_80269750(void) { return "-\000C\000B\000A\000\202\310\202\265\000\203v\203\214\203C\203\204\201[\000\202b\202o"; }
+
+#pragma push
 #pragma use_lmw_stmw on
 void fn_80033418(s16 *script)
 {
   /* Debug dump of an event script: prints one line per command, then the count. */
   void ConsolePrintf(void *, ...);
   void *fn_800A8A88(u32);
-  extern u8 lbl_80269750[];
   extern u8 lbl_802B14E4[];
   typedef struct { u8 hdr[4]; u8 op; u8 pad; s16 arg; } Cmd; /* commands are 4 bytes from script + 4 */
 #define CUR(s) ((Cmd *)((u8 *)(s) + (s)[0] * 4))
@@ -195,277 +200,281 @@ void fn_80033418(s16 *script)
   s32 count;
 
   *script = 0;
-  ConsolePrintf(lbl_80269750 + 0x1d);
+  ConsolePrintf("\203\214\203R\201[\203h\212J\216n\012");
   count = 0;
-  while (CUR(script)->op != 0)
+  for (;;)
   {
+    if (CUR(script)->op == 0) {
+      break;
+    }
     cmd = CUR(script);
     switch (cmd->op)
     {
         case 0x3:
-            ConsolePrintf(lbl_80269750 + 0x2b, (s8)cmd->arg);
+            ConsolePrintf("\215U\214\202\221\244\202\314\215\305\221\345\202g\202o\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
             break;
         case 0x4:
-            ConsolePrintf(lbl_80269750 + 0x51, (s8)cmd->arg);
+            ConsolePrintf("\215U\214\202\221\244\202\314\202g\202o\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
             break;
         case 0x5:
-            ConsolePrintf(lbl_80269750 + 0x73, (s8)cmd->arg);
+            ConsolePrintf("\215U\214\202\221\244\202\314\215U\214\202\227\315\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
             break;
         case 0x6:
-            ConsolePrintf(lbl_80269750 + 0x97, (s8)cmd->arg);
+            ConsolePrintf("\215U\214\202\221\244\202\314\226h\214\344\227\315\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
             break;
         case 0x7:
-            ConsolePrintf(lbl_80269750 + 0xbb, (s8)cmd->arg);
+            ConsolePrintf("\215U\214\202\221\244\202\314\226\275\222\206\227\246\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
             break;
         case 0x8:
-            ConsolePrintf(lbl_80269750 + 0xdf, (s8)cmd->arg);
+            ConsolePrintf("\215U\214\202\221\244\202\314\225K\216E\227\246\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
             break;
         case 0x9:
             if ((s8)cmd->arg == 0) {
-                ConsolePrintf(lbl_80269750 + 0x103);
+                ConsolePrintf("@3\215U\214\202\221\244\202\314\202g\202o\202\315\225\317\211\273\202\265\202\334\202\271\202\361\202\305\202\265\202\275@1\012");
             }
             if ((s8)CUR(script)->arg > 0) {
-                ConsolePrintf(lbl_80269750 + 0x129, (s8)CUR(script)->arg);
+                ConsolePrintf("@4\215U\214\202\221\244\202\314\202g\202o\202\315%d\211\361\225\234\202\265\202\275@1\012", (s8)CUR(script)->arg);
             }
             if ((s8)CUR(script)->arg < 0) {
-                ConsolePrintf(lbl_80269750 + 0x147, -(s8)CUR(script)->arg);
+                ConsolePrintf("@2\215U\214\202\221\244\202\315%d\202\314\203_\203\201\201[\203W\202\360\216\363\202\257\202\275@1\012", -(s8)CUR(script)->arg);
             }
             break;
         case 0xA:
-            ConsolePrintf(lbl_80269750 + 0x169);
+            ConsolePrintf("@2\215U\214\202\221\244\202\314\203X\203L\203\213\202\315\214\251\220\330\202\347\202\352\202\334\202\265\202\275@1\012");
             break;
         case 0xB:
-            ConsolePrintf(lbl_80269750 + 0x18d);
+            ConsolePrintf("@2\215U\214\202\221\244\202\315\216\200\226S\202\265\202\334\202\265\202\275@1\012");
             break;
-        case 0xC:
-            ConsolePrintf(lbl_80269750 + 0x431);
+        case 0x36:
+            ConsolePrintf("@2\226h\214\344\221\244\202\314\221\322\202\277\225\232\202\271\202\252\224\255\223\256@1\012");
+            break;
+        case 0x34:
+            ConsolePrintf("@2\215U\214\202\221\244\202\311\203g\203\211\203C\203A\203\223\203O\203\213\224\255\223\256@1\012");
             break;
         case 0xF:
-            ConsolePrintf(lbl_80269750 + 0x1e3, (s8)cmd->arg);
+            ConsolePrintf("\226h\214\344\221\244\202\314\215\305\221\345\202g\202o\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
             break;
         case 0x10:
-            ConsolePrintf(lbl_80269750 + 0x209, (s8)cmd->arg);
+            ConsolePrintf("\226h\214\344\221\244\202\314\202g\202o\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
             break;
         case 0x11:
-            ConsolePrintf(lbl_80269750 + 0x22b, (s8)cmd->arg);
+            ConsolePrintf("\226h\214\344\221\244\202\314\215U\214\202\227\315\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
             break;
         case 0x12:
-            ConsolePrintf(lbl_80269750 + 0x24f, (s8)cmd->arg);
+            ConsolePrintf("\226h\214\344\221\244\202\314\226h\214\344\227\315\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
             break;
         case 0x13:
-            ConsolePrintf(lbl_80269750 + 0x273, (s8)cmd->arg);
+            ConsolePrintf("\226h\214\344\221\244\202\314\226\275\222\206\227\246\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
             break;
         case 0x14:
-            ConsolePrintf(lbl_80269750 + 0x297, (s8)cmd->arg);
+            ConsolePrintf("\226h\214\344\221\244\202\314\225K\216E\227\246\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
             break;
         case 0x15:
             if ((s8)cmd->arg == 0) {
-                ConsolePrintf(lbl_80269750 + 0x2bb);
+                ConsolePrintf("@3\226h\214\344\221\244\202\314\202g\202o\202\315\225\317\211\273\202\265\202\334\202\271\202\361\202\305\202\265\202\275@1\012");
             }
             if ((s8)CUR(script)->arg > 0) {
-                ConsolePrintf(lbl_80269750 + 0x2e1, (s8)CUR(script)->arg);
+                ConsolePrintf("@4\226h\214\344\221\244\202\314\202g\202o\202\315%d\211\361\225\234\202\265\202\275@1\012", (s8)CUR(script)->arg);
             }
             if ((s8)CUR(script)->arg < 0) {
-                ConsolePrintf(lbl_80269750 + 0x2ff, -(s8)CUR(script)->arg);
+                ConsolePrintf("@2\226h\214\344\221\244\202\315%d\202\314\203_\203\201\201[\203W\202\360\216\363\202\257\202\275@1\012", -(s8)CUR(script)->arg);
             }
             break;
         case 0x16:
-            ConsolePrintf(lbl_80269750 + 0x321);
+            ConsolePrintf("@2\226h\214\344\221\244\202\314\203X\203L\203\213\202\315\214\251\220\330\202\347\202\352\202\334\202\265\202\275@1\012");
             break;
         case 0x17:
-            ConsolePrintf(lbl_80269750 + 0x345);
-            break;
-        case 0x18:
-            ConsolePrintf(lbl_80269750 + 0x44b);
-            break;
-        case 0x19:
-            ConsolePrintf(lbl_80269750 + 0x877, fn_800A8A88(*(u32 *)(GetUnit((u8)cmd->arg) + 0x188)));
-            break;
-        case 0x1A:
-            ConsolePrintf(lbl_80269750 + 0x89d, (s8)cmd->arg);
-            break;
-        case 0x1B:
-            ConsolePrintf(lbl_80269750 + 0x8cd, (s8)cmd->arg);
-            break;
-        case 0x1C:
-            ConsolePrintf(lbl_80269750 + 0x8f9, (s8)cmd->arg);
-            break;
-        case 0x1D:
-            ConsolePrintf(lbl_80269750 + 0x927, (s8)cmd->arg);
-            break;
-        case 0x1E:
-            ConsolePrintf(lbl_80269750 + 0x955, (s8)cmd->arg);
-            break;
-        case 0x1F:
-            ConsolePrintf(lbl_80269750 + 0x983, (s8)cmd->arg);
+            ConsolePrintf("@2\226h\214\344\221\244\202\315\216\200\226S\202\265\202\334\202\265\202\275@1\012");
             break;
         case 0x20:
-            ConsolePrintf(lbl_80269750 + 0x35f);
+            ConsolePrintf("@6\215U\214\202\221\244\202\314\215U\214\202----------------------@1\012");
             break;
         case 0x21:
-            ConsolePrintf(lbl_80269750 + 0x387);
+            ConsolePrintf("@6\226h\214\344\221\244\202\314\224\275\214\202----------------------@1\012");
             break;
         case 0x22:
-            ConsolePrintf(lbl_80269750 + 0x3af);
+            ConsolePrintf("@6\216x\211\207\215U\214\202\203\206\203j\203b\203g\202\314\215U\214\202----------------------@1\012");
             break;
         case 0x23:
-            ConsolePrintf(lbl_80269750 + 0x3e1);
+            ConsolePrintf("\202\277\202\310\202\335\202\311\202\261\202\352\202\315\222\307\214\202\202\305\202\267\012");
             break;
         case 0x24:
-            ConsolePrintf(lbl_80269750 + 0x3f9);
-            break;
-        case 0x25:
-            ConsolePrintf(lbl_80269750 + 0x75d);
-            break;
-        case 0x26:
-            ConsolePrintf(lbl_80269750 + 0x777);
-            break;
-        case 0x27:
-            ConsolePrintf(lbl_80269750 + 0x791, (s8)cmd->arg);
-            break;
-        case 0x28:
-            ConsolePrintf(lbl_80269750 + 0x7a2, (s8)cmd->arg);
-            break;
-        case 0x29:
-            ConsolePrintf(lbl_80269750 + 0x7b1);
-            break;
-        case 0x2A:
-            ConsolePrintf(lbl_80269750 + 0x7c3, (s8)cmd->arg);
-            break;
-        case 0x2B:
-            ConsolePrintf(lbl_80269750 + 0x7d9, (s8)cmd->arg);
-            break;
-        case 0x2C:
-            ConsolePrintf(lbl_80269750 + 0x7e9, (s8)cmd->arg);
-            break;
-        case 0x2D:
-            ConsolePrintf(lbl_80269750 + 0x7fb, (s8)cmd->arg);
-            break;
-        case 0x2E:
-            ConsolePrintf(lbl_80269750 + 0x80b, (s8)cmd->arg);
-            break;
-        case 0x2F:
-            ConsolePrintf(lbl_80269750 + 0x81d, (s8)cmd->arg);
-            break;
-        case 0x30:
-            ConsolePrintf(lbl_80269750 + 0x82f, (s8)cmd->arg);
-            break;
-        case 0x31:
-            ConsolePrintf(lbl_80269750 + 0x841, (s8)cmd->arg);
-            break;
-        case 0x32:
-            ConsolePrintf(lbl_80269750 + 0x853, (s8)cmd->arg);
-            break;
-        case 0x33:
-            ConsolePrintf(lbl_80269750 + 0x865, (s8)cmd->arg);
-            break;
-        case 0x34:
-            ConsolePrintf(lbl_80269750 + 0x1c3);
+            ConsolePrintf("@6\203J\203E\203\223\203^\201[\202\314\215U\214\202------------------@1\012");
             break;
         case 0x35:
-            ConsolePrintf(lbl_80269750 + 0x421);
+            ConsolePrintf("@2\224\\\227\315\217\237\225\211!!@1\012");
             break;
-        case 0x36:
-            ConsolePrintf(lbl_80269750 + 0x1a7);
+        case 0xC:
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\224\\\227\315\217\237\225\211\224\255\223\256@1\012");
             break;
-        case 0x37:
-            ConsolePrintf(lbl_80269750 + 0x633);
-            break;
-        case 0x38:
-            ConsolePrintf(lbl_80269750 + 0x47d);
-            break;
-        case 0x39:
-            ConsolePrintf(lbl_80269750 + 0x64b);
-            break;
-        case 0x3A:
-            ConsolePrintf(lbl_80269750 + 0x663);
+        case 0x18:
+            ConsolePrintf("@3\226h\214\344\221\244\202\311\224\\\227\315\217\237\225\211\224\255\223\256@1\012");
             break;
         case 0x3B:
-            ConsolePrintf(lbl_80269750 + 0x465);
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\210\352\224\255\211\256\224\255\223\256@1\012");
             break;
-        case 0x3C:
-            ConsolePrintf(lbl_80269750 + 0x607);
-            break;
-        case 0x3D:
-            ConsolePrintf(lbl_80269750 + 0x5a7);
-            break;
-        case 0x3E:
-            ConsolePrintf(lbl_80269750 + 0x61d);
+        case 0x38:
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\221\276\227z\214\225\224\255\223\256@1\012");
             break;
         case 0x3F:
-            ConsolePrintf(lbl_80269750 + 0x495);
-            break;
-        case 0x40:
-            ConsolePrintf(lbl_80269750 + 0x5f1);
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\214\216\214\365\214\225\224\255\223\256@1\012");
             break;
         case 0x41:
-            ConsolePrintf(lbl_80269750 + 0x4ad);
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\217u\216E\224\255\223\256@1\012");
             break;
         case 0x42:
-            ConsolePrintf(lbl_80269750 + 0x4c3);
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\226\302\223\256\224\255\223\256@1\012");
             break;
         case 0x43:
-            ConsolePrintf(lbl_80269750 + 0x4d9);
-            break;
-        case 0x44:
-            ConsolePrintf(lbl_80269750 + 0x5d5);
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\225\220\212\355\224j\211\363\224\255\223\256@1\012");
             break;
         case 0x45:
-            ConsolePrintf(lbl_80269750 + 0x4f3);
+            ConsolePrintf("@3\226h\214\344\221\244\202\311\227\203\202\314\214\354\202\350\224\255\223\256@1\012");
             break;
         case 0x46:
-            ConsolePrintf(lbl_80269750 + 0x50d);
+            ConsolePrintf("@3\226h\214\344\221\244\202\311\213F\202\350\224\255\223\256@1\012");
             break;
         case 0x48:
-            ConsolePrintf(lbl_80269750 + 0x523);
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\217\325\214\202\224\255\223\256@1\012");
             break;
         case 0x49:
-            ConsolePrintf(lbl_80269750 + 0x539);
+            ConsolePrintf("@3\226h\214\344\221\244\202\314\203J\203E\203\223\203^\201[\202\252\215U\214\202\221\244\202\311\224\255\223\256@1\012");
             break;
         case 0x4B:
-            ConsolePrintf(lbl_80269750 + 0x55f);
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\203w\203\213\224\255\223\256@1\012");
             break;
         case 0x4C:
-            ConsolePrintf(lbl_80269750 + 0x575);
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\203\212\203U\203C\203A\224\255\223\256@1\012");
             break;
         case 0x4E:
-            ConsolePrintf(lbl_80269750 + 0x58f);
+            ConsolePrintf("@3\226h\214\344\221\244\202\315\223\305\202\360\216\363\202\257\202\275@1\012");
+            break;
+        case 0x3D:
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\221_\214\202\224\255\223\256@1\012");
             break;
         case 0x4F:
-            ConsolePrintf(lbl_80269750 + 0x5bd);
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\221\345\226\202\226@\224\255\223\256@1\012");
+            break;
+        case 0x44:
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\203L\203\203\203\223\203Z\203\213\224\255\223\256@1\012");
+            break;
+        case 0x40:
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\227z\214\365\224\255\223\256@1\012");
+            break;
+        case 0x3C:
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\227E\217\253\224\255\223\256@1\012");
+            break;
+        case 0x3E:
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\223{\202\350\224\255\223\256@1\012");
+            break;
+        case 0x37:
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\227\254\220\257\214\225\224\255\223\256@1\012");
+            break;
+        case 0x39:
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\221\276\227z\214\216\224\255\223\256@1\012");
+            break;
+        case 0x3A:
+            ConsolePrintf("@3\215U\214\202\221\244\202\311\230A\221\261\224\255\223\256@1\012");
             break;
         case 0x50:
-            ConsolePrintf(lbl_80269750 + 0x679);
+            ConsolePrintf("@7\222\312\217\355\215U\214\202\203q\203b\203g\202\305\203t\203F\203C\203Y\217I\227\271@1\012");
             break;
         case 0x51:
-            ConsolePrintf(lbl_80269750 + 0x69b);
+            ConsolePrintf("@7\203N\203\212\203e\203B\203J\203\213\203q\203b\203g\202\305\203t\203F\203C\203Y\217I\227\271@1\012");
             break;
         case 0x52:
-            ConsolePrintf(lbl_80269750 + 0x6c1);
+            ConsolePrintf("@7\213\363\220U\202\350\202\305\203t\203F\203C\203Y\217I\227\271@1\012");
             break;
         case 0x53:
-            ConsolePrintf(lbl_80269750 + 0x6db);
+            ConsolePrintf("@7\211\275\202\340\202\265\202\310\202\251\202\301\202\275@1\012");
             break;
         case 0x54:
-            ConsolePrintf(lbl_80269750 + 0x6ef);
+            ConsolePrintf("@1\217\211\212\372\222l\202\252\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012");
             break;
         case 0x55:
-            ConsolePrintf(lbl_80269750 + 0x709, (s8)cmd->arg);
+            ConsolePrintf("<<< \203p\203\211\203\201\201[\203^\220\335\222\350\203u\203\215\203b\203N(%d)\012", (s8)cmd->arg);
             break;
         case 0x56:
-            ConsolePrintf(lbl_80269750 + 0x729, (s8)cmd->arg);
+            ConsolePrintf("<<< \203X\203L\203\213\224\255\223\256\203u\203\215\203b\203N(%d)\012", (s8)cmd->arg);
             break;
         case 0x57:
-            ConsolePrintf(lbl_80269750 + 0x745, (s8)cmd->arg);
+            ConsolePrintf("<<< \203q\203b\203g\203u\203\215\203b\203N(%d)\012", (s8)cmd->arg);
+            break;
+        case 0x25:
+            ConsolePrintf("@5\220\355\223\254\217I\227\271\201E\215U\214\202\221\244\217\237\227\230@1\012");
+            break;
+        case 0x26:
+            ConsolePrintf("@5\220\355\223\254\217I\227\271\201E\226h\214\344\221\244\217\237\227\230@1\012");
+            break;
+        case 0x27:
+            ConsolePrintf("\220\355\223\254\221O\214o\214\261\222l:%d\012", (s8)cmd->arg);
+            break;
+        case 0x28:
+            ConsolePrintf("\212l\223\276\214o\214\261\222l:%d\012", (s8)cmd->arg);
+            break;
+        case 0x29:
+            ConsolePrintf("@4\203\214\203x\203\213\203A\203b\203v@1\012");
+            break;
+        case 0x2A:
+            ConsolePrintf("\215\305\221\345\202g\202o\202\252%d\217\343\202\252\202\301\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x2B:
+            ConsolePrintf("\227\315\202\252%d\217\343\202\252\202\301\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x2C:
+            ConsolePrintf("\226\202\227\315\202\252%d\217\343\202\252\202\301\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x2D:
+            ConsolePrintf("\213Z\202\252%d\217\343\202\252\202\301\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x2E:
+            ConsolePrintf("\221\254\202\263\202\252%d\217\343\202\252\202\301\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x2F:
+            ConsolePrintf("\215K\211^\202\252%d\217\343\202\252\202\301\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x30:
+            ConsolePrintf("\216\347\224\365\202\252%d\217\343\202\252\202\301\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x31:
+            ConsolePrintf("\226\202\226h\202\252%d\217\343\202\252\202\301\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x32:
+            ConsolePrintf("\210\332\223\256\202\252%d\217\343\202\252\202\301\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x33:
+            ConsolePrintf("\221\314\212i\202\252%d\217\343\202\252\202\301\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x19:
+            ConsolePrintf("\216x\211\207\215U\214\202\203\206\203j\203b\203g\202\252%s\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", fn_800A8A88(*(u32 *)(GetUnit((u8)cmd->arg) + 0x188)));
+            break;
+        case 0x1A:
+            ConsolePrintf("\216x\211\207\215U\214\202\203\206\203j\203b\203g\202\314\215\305\221\345\202g\202o\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x1B:
+            ConsolePrintf("\216x\211\207\215U\214\202\203\206\203j\203b\203g\202\314\202g\202o\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x1C:
+            ConsolePrintf("\216x\211\207\215U\214\202\203\206\203j\203b\203g\202\314\215U\214\202\227\315\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x1D:
+            ConsolePrintf("\216x\211\207\215U\214\202\203\206\203j\203b\203g\202\314\226h\214\344\227\315\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x1E:
+            ConsolePrintf("\216x\211\207\215U\214\202\203\206\203j\203b\203g\202\314\226\275\222\206\227\246\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
+            break;
+        case 0x1F:
+            ConsolePrintf("\216x\211\207\215U\214\202\203\206\203j\203b\203g\202\314\225K\216E\227\246\202\315%d\202\311\220\335\222\350\202\263\202\352\202\334\202\265\202\275\012", (s8)cmd->arg);
             break;
     }
     count++;
     *script = *script + 1;
   }
-  ConsolePrintf(lbl_80269750 + 0x9b1, count);
+  ConsolePrintf("\203\214\203R\201[\203h\217I\227\271(%d\203X\203e\203b\203v)\012", count);
 #undef CUR
 #undef GetUnit
 }
+#pragma pop
 #pragma pop
 
 
