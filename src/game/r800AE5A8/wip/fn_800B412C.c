@@ -1,292 +1,297 @@
-/* wip draft (m2c): fn_800B412C. Not built; compiles with cflags_game but does not match (354/363). */
+/* wip draft (rewritten from the asm in round 32: real prototypes, the TU's static block at lbl_80312BD0 as separate
+   statics that MWCC pools off one base register (AR stack, AXFX reverb-hi/reverb-std/chorus/delay, sound thread +
+   stack, the sound system lbl_80317338 = +0x4768, three tables), string pool of lbl_8026EB70): fn_800B412C.
+   Sound init: ARAM/AI/MusyX setup, effect defaults + aux callbacks, DMA buffer check, slot/voice tables, the streaming
+   channels' buffers, then the sound thread. Not built; compiles with cflags_game, right size, 27/363 words differ:
+   the slot table pointer (original keeps it in r7 via mr., ours in r3) and one scheduling swap before the aux setup. */
 #include "m2c_prelude.h"
 
-u32 AIGetDMALength();
-s32 AIGetDMAStartAddr();
-M2C_UNK AIInit();
-s32 AIRegisterDMACallback();
-M2C_UNK ARAlloc();
-M2C_UNK ARInit();
-M2C_UNK ARQInit();
-s8 * MemAlloc();
-s32 OSCreateThread();
-void OSReport(void *fmt, ...);
-M2C_UNK OSResumeThread();
-M2C_UNK fn_8024B8EC();
-M2C_UNK fn_8024B94C(s32);
-M2C_UNK fn_8024BA38();
-M2C_UNK fn_8024CE1C();
-M2C_UNK fn_8025EC48();
-M2C_UNK fn_802624DC();
-M2C_UNK fn_80263830();
-M2C_UNK fn_80263CF0();
-M2C_UNK fn_80264B7C();
-M2C_UNK fn_80265230();
-M2C_UNK memset();
-extern u8 fn_800AEB90[0x130];
-extern u8 fn_800B47F0[0x1d8];
-extern u8 fn_80263C94[0x5c];
-extern u8 fn_80264F74[0x2bc];
-extern u8 lbl_8026EB70[0xe0];
-extern u8 lbl_80312BD0[0x450];
-extern s32 lbl_80369CA8;
-extern s32 lbl_80369CAC;
-extern f32 lbl_80369CD8;
-extern f32 lbl_80369CDC;
-extern f32 lbl_80369CE0;
-extern f32 lbl_80369CE4;
-extern f32 lbl_80369CE8;
-extern f32 lbl_80369CEC;
+typedef struct OSThread OSThread;
+typedef void (*AIDCallback)(void);
+
+/* string pool of this translation unit (lbl_8026EB70) */
+static void StringPool_8026EB70(const char **p) {
+    *p = "sound:dma_length overflow !!\n";
+    *p = "%s%s";
+    *p = ".stm";
+    *p = ".song";
+    *p = "";
+}
+
+typedef struct Hooks { void *alloc; void *free; } Hooks;
+typedef struct RevHi {         /* AXFX_REVERBHI, 0x1e0 */
+    u8 pad[0x1c4];
+    u8 tempDisableFX;
+    u8 pad1c5[3];
+    f32 coloration;
+    f32 mix;
+    f32 time;
+    f32 damping;
+    f32 preDelay;
+    f32 crosstalk;
+} RevHi;
+typedef struct RevStd {        /* AXFX_REVERBSTD, 0x154 */
+    u8 pad[0x13c];
+    u8 tempDisableFX;
+    u8 pad13d[3];
+    f32 coloration;
+    f32 mix;
+    f32 time;
+    f32 damping;
+    f32 preDelay;
+} RevStd;
+typedef struct Chorus {        /* AXFX_CHORUS, 0x9c */
+    u8 pad[0x90];
+    u32 baseDelay;
+    u32 variation;
+    u32 period;
+} Chorus;
+typedef struct Delay {         /* AXFX_DELAY, 0x60 */
+    u8 pad[0x3c];
+    u32 delay[3];
+    u32 feedback[3];
+    u32 output[3];
+} Delay;
+typedef struct Aux { void *cb; void *ctx; u8 x8; u8 pad9[3]; s32 xc; } Aux;
+typedef struct Slot { s32 x0; s32 x4; s32 x8; s32 xc; } Slot;
+typedef struct Voice { s16 x0; s16 x2; s16 x4; s16 x6; u8 pad8[4]; s32 xc; u8 pad10[4]; } Voice;
+typedef struct Side { u8 pad[0x28]; void *buf; void *bufs[2]; u8 pad34[0x54]; } Side;
+typedef struct Ch { s16 flags; u8 pad2[0x2a]; Side side[2]; u8 pad[0x13c - 0x2c - 0x110]; } Ch;
+typedef struct SoundSys {
+    u8 pad0[0xe0];
+    s32 xe0;
+    s32 xe4;
+    s32 xe8;
+    s32 xec;
+    Slot *slots;               /* 0xf0 */
+    Voice *voices;             /* 0xf4 */
+    Ch *ch;                    /* 0xf8 */
+    u8 padFC[4];
+    Aux aux[2];                /* 0x100 */
+    s16 x120;
+    s16 x122;
+    u8 pad124[8];
+    s16 x12c;
+    u8 pad12e[2];
+    s32 x130;
+    u8 pad134[8];
+    s16 x13c;
+    u8 pad13e[0x444 - 0x13e];
+    s32 x444;
+    void *x448;
+    s16 x44c;
+    u8 pad44e[2];
+    u32 dmaAddr;               /* 0x450 */
+    u32 dmaLen;                /* 0x454 */
+    u8 pad458[0x6d8 - 0x458];
+    AIDCallback oldCb;         /* 0x6d8 */
+    u8 pad6dc[0x26dc - 0x6dc];
+    s32 x26dc;
+} SoundSys;
+static u32 lbl_80312BD0[8];
+static RevHi sRevHi;           /* 0x20 */
+static RevStd sRevStd;         /* 0x200 */
+static Chorus sChorus;         /* 0x354 */
+static Delay sDelay;           /* 0x3f0 */
+static u8 sThread[0x318];      /* 0x450 */
+static u8 sStack[0x4000];      /* 0x768 */
+static SoundSys lbl_80317338;  /* 0x4768 */
+static u8 s6E48[0x40];
+static u8 s6E88[0x10];
+static u8 s6E98[0x40];
+
+/* the TU's static block (lbl_80312BD0..): referenced here in layout order (MWCC pools the statics by first use) */
+static void StaticPool(void **p) {
+    *p = lbl_80312BD0;
+    *p = &sRevHi;
+    *p = &sRevStd;
+    *p = &sChorus;
+    *p = &sDelay;
+    *p = sThread;
+    *p = sStack;
+    *p = &lbl_80317338;
+    *p = s6E48;
+    *p = s6E88;
+    *p = s6E98;
+}
+
+u32 ARInit(u32 *stack, u32 n);
+void ARQInit(void);
+void AIInit(u8 *stack);
+u32 ARAlloc(u32 length);
+AIDCallback AIRegisterDMACallback(AIDCallback cb);
+u32 AIGetDMAStartAddr(void);
+u32 AIGetDMALength(void);
+void OSReport(const char *, ...);
+s32 OSCreateThread(void *thread, void *(*func)(void *), void *param, void *stack, u32 size, s32 prio, u16 attr);
+s32 OSResumeThread(void *thread);
+void *MemAlloc(u32 size, const char *name, s32 flags);
+void *memset(void *, s32, u32);
+void fn_802624DC(Hooks *);
+void fn_8025EC48(u32, u32, u32, u32, u32, u32);
+s32 fn_80263CF0(RevHi *);
+s32 fn_80263830(RevStd *);
+s32 fn_80265230(Chorus *);
+s32 fn_80264B7C(Delay *);
+void fn_80263C94(void *, s32, void *);
+void fn_80264F74(void *, s32, void *);
+void fn_8024BA38(u8, void *, void *, u8, u8, void *, void *, u8, u8);
+void fn_8024B8EC(u8, u8, u8);
+void fn_8024B94C(u8);
+u32 fn_8024CE1C(u32, u32);
+void fn_800AEB90(void);
+void *fn_800B47F0(void *);
+void *fn_800B47C0(u32);
+void fn_800B47A0(void *);
 
 #pragma use_lmw_stmw on
 void fn_800B412C(void) {
-    s32 sp14;
-    s32 sp10;
-    s32 sp8;
-    s32 var_ctr;
-    s32 var_r28;
-    u32 temp_r3_6;
-    s8 *temp_r3;
-    s8 *temp_r3_10;
-    s8 *temp_r3_11;
-    s8 *temp_r3_12;
-    s8 *temp_r3_13;
-    s8 *temp_r3_14;
-    s8 *temp_r3_2;
-    s8 *temp_r3_3;
-    s8 *temp_r3_4;
-    s8 *temp_r3_5;
-    s8 *temp_r3_7;
-    s8 *temp_r3_8;
-    s8 *temp_r3_9;
-    s8 *temp_r4;
-    s8 *temp_r5;
-    s8 *temp_r8;
-    s8 *temp_r9;
-    s8 *var_r27;
-    s8 *var_r3;
+    Hooks hooks = { fn_800B47C0, fn_800B47A0 };
+    Slot *slot;
+    Voice *v;
+    Ch *ch;
+    s32 i;
+    u32 len;
+    void *p;
 
-    sp10 = lbl_80369CA8;
-    sp14 = lbl_80369CAC;
     ARInit(lbl_80312BD0, 8);
     ARQInit();
-    AIInit(0);
+    AIInit(NULL);
     ARAlloc(0xBFC000);
-    fn_802624DC(&sp10);
+    fn_802624DC(&hooks);
     fn_8025EC48(0x40, 0x40, 0x40, 1, 1, 0xBFC000);
-    temp_r3 = lbl_80312BD0 + 0x20;
-    M2C_FIELD(temp_r3, s8 *, 0x1C4) = 0;
-    M2C_FIELD(temp_r3, f32 *, 0x1D0) = (f32) lbl_80369CD8;
-    M2C_FIELD(temp_r3, f32 *, 0x1D8) = (f32) lbl_80369CDC;
-    M2C_FIELD(temp_r3, f32 *, 0x1D4) = (f32) lbl_80369CE0;
-    M2C_FIELD(temp_r3, f32 *, 0x1C8) = (f32) (0.0f);
-    M2C_FIELD(temp_r3, f32 *, 0x1DC) = (f32) (0.0f);
-    M2C_FIELD(temp_r3, f32 *, 0x1CC) = (f32) lbl_80369CE4;
-    fn_80263CF0(temp_r3, (0.0f), lbl_80369CE0, lbl_80369CDC, lbl_80369CD8);
-    temp_r3_2 = lbl_80312BD0 + 0x200;
-    M2C_FIELD(temp_r3_2, s8 *, 0x13C) = 0;
-    M2C_FIELD(temp_r3_2, f32 *, 0x148) = (f32) lbl_80369CE8;
-    M2C_FIELD(temp_r3_2, f32 *, 0x150) = (f32) lbl_80369CDC;
-    M2C_FIELD(temp_r3_2, f32 *, 0x14C) = (f32) lbl_80369CEC;
-    M2C_FIELD(temp_r3_2, f32 *, 0x140) = (f32) lbl_80369CEC;
-    M2C_FIELD(temp_r3_2, f32 *, 0x144) = (f32) lbl_80369CEC;
-    fn_80263830(temp_r3_2, lbl_80369CDC, lbl_80369CE8);
-    temp_r3_3 = lbl_80312BD0 + 0x354;
-    M2C_FIELD(temp_r3_3, s32 *, 0x90) = 0xA;
-    M2C_FIELD(temp_r3_3, s32 *, 0x94) = 0;
-    M2C_FIELD(temp_r3_3, s32 *, 0x98) = 0x1F4;
-    fn_80265230(temp_r3_3, 0, 0xA);
-    temp_r3_4 = lbl_80312BD0 + 0x3F0;
-    M2C_FIELD(temp_r3_4, s32 *, 0x3C) = 0x96;
-    M2C_FIELD(temp_r3_4, s32 *, 0x40) = 0x96;
-    M2C_FIELD(temp_r3_4, s32 *, 0x44) = 0x32;
-    M2C_FIELD(temp_r3_4, s32 *, 0x48) = 0x1E;
-    M2C_FIELD(temp_r3_4, s32 *, 0x4C) = 0x1E;
-    M2C_FIELD(temp_r3_4, s32 *, 0x50) = 0x1E;
-    M2C_FIELD(temp_r3_4, s32 *, 0x54) = 0x32;
-    M2C_FIELD(temp_r3_4, s32 *, 0x58) = 0x32;
-    M2C_FIELD(temp_r3_4, s32 *, 0x5C) = 0x32;
-    fn_80264B7C(temp_r3_4, 0x32, 0x96);
-    sp8 = 0;
-    fn_8024BA38(0, fn_80263C94, lbl_80312BD0 + 0x20, 0xFF, 0, fn_80264F74, lbl_80312BD0 + 0x354, 0xFF);
+
+    {
+        RevHi *r = &sRevHi;
+        r->tempDisableFX = 0;
+        r->time = 1.5f;
+        r->preDelay = 0.1f;
+        r->damping = 0.7f;
+        r->coloration = 0.0f;
+        r->crosstalk = 0.0f;
+        r->mix = 0.8f;
+        fn_80263CF0(r);
+    }
+    {
+        RevStd *r = &sRevStd;
+        r->tempDisableFX = 0;
+        r->time = 2.0f;
+        r->preDelay = 0.1f;
+        r->damping = 0.5f;
+        r->coloration = 0.5f;
+        r->mix = 0.5f;
+        fn_80263830(r);
+    }
+    {
+        Chorus *c = &sChorus;
+        c->baseDelay = 10;
+        c->variation = 0;
+        c->period = 500;
+        fn_80265230(c);
+    }
+    {
+        Delay *d = &sDelay;
+        d->delay[0] = 150;
+        d->delay[1] = 150;
+        d->delay[2] = 50;
+        d->feedback[0] = 30;
+        d->feedback[1] = 30;
+        d->feedback[2] = 30;
+        d->output[0] = 50;
+        d->output[1] = 50;
+        d->output[2] = 50;
+        fn_80264B7C(d);
+    }
+    fn_8024BA38(0, fn_80263C94, &sRevHi, 0xFF, 0, fn_80264F74, &sChorus, 0xFF, 0);
     fn_8024B8EC(0x7F, 0, 0xFF);
-    M2C_FIELD((lbl_80312BD0 + 0x4768), s32 *, 0x130) = 1;
+    lbl_80317338.x130 = 1;
     fn_8024B94C(1);
-    temp_r4 = lbl_80312BD0 + 0x4768;
-    M2C_FIELD(temp_r4, s32 *, 0x6D8) = AIRegisterDMACallback(fn_800AEB90);
-    temp_r3_5 = lbl_80312BD0 + 0x4768;
-    M2C_FIELD(temp_r3_5, s32 *, 0x450) = (s32) (AIGetDMAStartAddr(temp_r4) | 0x80000000);
-    temp_r3_6 = AIGetDMALength(temp_r3_5);
-    temp_r8 = lbl_80312BD0 + 0x4768;
-    M2C_FIELD(temp_r8, u32 *, 0x454) = temp_r3_6;
-    if (temp_r3_6 > 0x280U) {
-        OSReport(lbl_8026EB70);
-loop_2:
-        goto loop_2;
+    lbl_80317338.oldCb = AIRegisterDMACallback(fn_800AEB90);
+    lbl_80317338.dmaAddr = AIGetDMAStartAddr() | 0x80000000;
+    len = AIGetDMALength();
+    lbl_80317338.dmaLen = len;
+    if (len > 0x280) {
+        OSReport("sound:dma_length overflow !!\n");
+        for (;;) {}
     }
-    M2C_FIELD(temp_r8, s16 *, 0x44C) = 0;
-    M2C_FIELD(temp_r8, s32 *, 0x26DC) = 0;
-    M2C_FIELD(temp_r8, s16 *, 0x120) = 0xA;
-    M2C_FIELD(temp_r8, s16 *, 0x122) = 0x1F4;
-    M2C_FIELD(temp_r8, s32 *, 0xE0) = 0;
-    M2C_FIELD(temp_r8, s32 *, 0xE4) = 0;
-    M2C_FIELD(temp_r8, s16 *, 0x12C) = 0;
-    M2C_FIELD(temp_r8, s16 *, 0x13C) = 0;
-    M2C_FIELD(temp_r8, s32 *, 0xE8) = 0;
-    M2C_FIELD(temp_r8, s32 *, 0x444) = 0;
-    temp_r5 = lbl_80312BD0 + 0x4768;
-    M2C_FIELD(temp_r5, s8 **, 0x448) = MemAlloc((s8 *)0x20000, lbl_8026EB70 + 0x2E, 0, 0xA, 0);
-    M2C_FIELD(temp_r5, s32 *, 0xEC) = 0;
-    temp_r3_7 = MemAlloc((s8 *)0x80, lbl_8026EB70 + 0x2E, 0);
-    M2C_FIELD((lbl_80312BD0 + 0x4768), s8 **, 0xF0) = temp_r3_7;
-    if (temp_r3_7 == NULL) {
-loop_4:
-        goto loop_4;
+    lbl_80317338.x44c = 0;
+    lbl_80317338.x26dc = 0;
+    lbl_80317338.x120 = 10;
+    lbl_80317338.x122 = 500;
+    lbl_80317338.xe0 = 0;
+    lbl_80317338.xe4 = 0;
+    lbl_80317338.x12c = 0;
+    lbl_80317338.x13c = 0;
+    lbl_80317338.xe8 = 0;
+    lbl_80317338.x444 = 0;
+    lbl_80317338.x448 = MemAlloc(0x20000, "", 0);
+    lbl_80317338.xec = 0;
+    slot = MemAlloc(0x80, "", 0);
+    lbl_80317338.slots = slot;
+    if (slot == NULL) {
+        for (;;) {}
     }
-    M2C_FIELD(temp_r3_7, s32 *, 0) = -1;
-    M2C_FIELD(temp_r3_7, s32 *, 8) = 0;
-    M2C_FIELD(temp_r3_7, s32 *, 0x10) = -1;
-    M2C_FIELD(temp_r3_7, s32 *, 0x18) = 0;
-    M2C_FIELD(temp_r3_7, s32 *, 0x20) = -1;
-    M2C_FIELD(temp_r3_7, s32 *, 0x28) = 0;
-    M2C_FIELD(temp_r3_7, s32 *, 0x30) = -1;
-    M2C_FIELD(temp_r3_7, s32 *, 0x38) = 0;
-    M2C_FIELD(temp_r3_7, s32 *, 0x40) = -1;
-    M2C_FIELD(temp_r3_7, s32 *, 0x48) = 0;
-    M2C_FIELD(temp_r3_7, s32 *, 0x50) = -1;
-    M2C_FIELD(temp_r3_7, s32 *, 0x58) = 0;
-    M2C_FIELD(temp_r3_7, s32 *, 0x60) = -1;
-    M2C_FIELD(temp_r3_7, s32 *, 0x68) = 0;
-    M2C_FIELD(temp_r3_7, s32 *, 0x70) = -1;
-    M2C_FIELD(temp_r3_7, s32 *, 0x78) = 0;
-    var_r3 = MemAlloc((s8 *)0x320, lbl_8026EB70 + 0x2E, 0, -1);
-    M2C_FIELD((lbl_80312BD0 + 0x4768), s8 **, 0xF4) = var_r3;
-    if (var_r3 == NULL) {
-loop_6:
-        goto loop_6;
+    for (i = 0; i < 8; i++) {
+        slot[i].x0 = -1;
+        slot[i].x8 = 0;
     }
-    var_ctr = 4;
-    do {
-        M2C_FIELD(var_r3, s16 *, 0) = 0;
-        M2C_FIELD(var_r3, s32 *, 0xC) = -1;
-        M2C_FIELD(var_r3, s16 *, 2) = 0;
-        M2C_FIELD(var_r3, s16 *, 4) = 0x7F;
-        M2C_FIELD(var_r3, s16 *, 6) = 0x40;
-        M2C_FIELD(var_r3, s16 *, 0x14) = 0;
-        M2C_FIELD(var_r3, s32 *, 0x20) = -1;
-        M2C_FIELD(var_r3, s16 *, 0x16) = 0;
-        M2C_FIELD(var_r3, s16 *, 0x18) = 0x7F;
-        M2C_FIELD(var_r3, s16 *, 0x1A) = 0x40;
-        M2C_FIELD(var_r3, s16 *, 0x28) = 0;
-        M2C_FIELD(var_r3, s32 *, 0x34) = -1;
-        M2C_FIELD(var_r3, s16 *, 0x2A) = 0;
-        M2C_FIELD(var_r3, s16 *, 0x2C) = 0x7F;
-        M2C_FIELD(var_r3, s16 *, 0x2E) = 0x40;
-        M2C_FIELD(var_r3, s16 *, 0x3C) = 0;
-        M2C_FIELD(var_r3, s32 *, 0x48) = -1;
-        M2C_FIELD(var_r3, s16 *, 0x3E) = 0;
-        M2C_FIELD(var_r3, s16 *, 0x40) = 0x7F;
-        M2C_FIELD(var_r3, s16 *, 0x42) = 0x40;
-        M2C_FIELD(var_r3, s16 *, 0x50) = 0;
-        M2C_FIELD(var_r3, s32 *, 0x5C) = -1;
-        M2C_FIELD(var_r3, s16 *, 0x52) = 0;
-        M2C_FIELD(var_r3, s16 *, 0x54) = 0x7F;
-        M2C_FIELD(var_r3, s16 *, 0x56) = 0x40;
-        M2C_FIELD(var_r3, s16 *, 0x64) = 0;
-        M2C_FIELD(var_r3, s32 *, 0x70) = -1;
-        M2C_FIELD(var_r3, s16 *, 0x66) = 0;
-        M2C_FIELD(var_r3, s16 *, 0x68) = 0x7F;
-        M2C_FIELD(var_r3, s16 *, 0x6A) = 0x40;
-        M2C_FIELD(var_r3, s16 *, 0x78) = 0;
-        M2C_FIELD(var_r3, s32 *, 0x84) = -1;
-        M2C_FIELD(var_r3, s16 *, 0x7A) = 0;
-        M2C_FIELD(var_r3, s16 *, 0x7C) = 0x7F;
-        M2C_FIELD(var_r3, s16 *, 0x7E) = 0x40;
-        M2C_FIELD(var_r3, s16 *, 0x8C) = 0;
-        M2C_FIELD(var_r3, s32 *, 0x98) = -1;
-        M2C_FIELD(var_r3, s16 *, 0x8E) = 0;
-        M2C_FIELD(var_r3, s16 *, 0x90) = 0x7F;
-        M2C_FIELD(var_r3, s16 *, 0x92) = 0x40;
-        M2C_FIELD(var_r3, s16 *, 0xA0) = 0;
-        M2C_FIELD(var_r3, s32 *, 0xAC) = -1;
-        M2C_FIELD(var_r3, s16 *, 0xA2) = 0;
-        M2C_FIELD(var_r3, s16 *, 0xA4) = 0x7F;
-        M2C_FIELD(var_r3, s16 *, 0xA6) = 0x40;
-        M2C_FIELD(var_r3, s16 *, 0xB4) = 0;
-        M2C_FIELD(var_r3, s32 *, 0xC0) = -1;
-        M2C_FIELD(var_r3, s16 *, 0xB6) = 0;
-        M2C_FIELD(var_r3, s16 *, 0xB8) = 0x7F;
-        M2C_FIELD(var_r3, s16 *, 0xBA) = 0x40;
-        var_r3 += 0xC8;
-        var_ctr -= 1;
-    } while (var_ctr != 0);
-    temp_r3_8 = MemAlloc((s8 *)0x3B4, lbl_8026EB70 + 0x2E, 0);
-    M2C_FIELD((lbl_80312BD0 + 0x4768), s8 **, 0xF8) = temp_r3_8;
-    if (temp_r3_8 == NULL) {
-loop_10:
-        goto loop_10;
+    v = lbl_80317338.voices = MemAlloc(0x320, "", 0);
+    if (v == NULL) {
+        for (;;) {}
     }
-    var_r27 = temp_r3_8;
-    var_r28 = 0;
-loop_12:
-    M2C_FIELD(var_r27, s16 *, 0) = 0;
-    temp_r3_9 = MemAlloc((s8 *)0x8000, lbl_8026EB70 + 0x2E, 0);
-    if (temp_r3_9 == NULL) {
-loop_13:
-        goto loop_13;
+    for (i = 0; i < 40; i++, v++) {
+        v->x0 = 0;
+        v->xc = -1;
+        v->x2 = 0;
+        v->x4 = 0x7F;
+        v->x6 = 0x40;
     }
-    M2C_FIELD(var_r27, s8 **, 0x58) = temp_r3_9;
-    temp_r3_10 = MemAlloc((s8 *)0x8000, lbl_8026EB70 + 0x2E, 0);
-    if (temp_r3_10 == NULL) {
-loop_15:
-        goto loop_15;
+    lbl_80317338.ch = MemAlloc(0x3B4, "", 0);
+    if (lbl_80317338.ch == NULL) {
+        for (;;) {}
     }
-    M2C_FIELD(var_r27, s8 **, 0x5C) = temp_r3_10;
-    temp_r3_11 = MemAlloc((s8 *) fn_8024CE1C(0xE00, 0), lbl_8026EB70 + 0x2E, 0);
-    if (temp_r3_11 == NULL) {
-loop_17:
-        goto loop_17;
-    }
-    M2C_FIELD(var_r27, s8 **, 0x54) = temp_r3_11;
-    temp_r3_12 = MemAlloc((s8 *)0x8000, lbl_8026EB70 + 0x2E, 0);
-    if (temp_r3_12 == NULL) {
-loop_19:
-        goto loop_19;
-    }
-    M2C_FIELD(var_r27, s8 **, 0xE0) = temp_r3_12;
-    temp_r3_13 = MemAlloc((s8 *)0x8000, lbl_8026EB70 + 0x2E, 0);
-    if (temp_r3_13 == NULL) {
-loop_21:
-        goto loop_21;
-    }
-    M2C_FIELD(var_r27, s8 **, 0xE4) = temp_r3_13;
-    temp_r3_14 = MemAlloc((s8 *) fn_8024CE1C(0xE00, 0), lbl_8026EB70 + 0x2E, 0);
-    if (temp_r3_14 == NULL) {
-loop_23:
-        goto loop_23;
-    }
-    var_r28 += 1;
-    M2C_FIELD(var_r27, s8 **, 0xDC) = temp_r3_14;
-    var_r27 += 0x13C;
-    if (var_r28 >= 3) {
-        temp_r9 = lbl_80312BD0 + 0x4768;
-        M2C_FIELD(temp_r9, M2C_UNK **, 0x100) = fn_80263C94;
-        M2C_FIELD(temp_r9, s8 **, 0x104) = (s8 *) (lbl_80312BD0 + 0x20);
-        M2C_FIELD(temp_r9, s8 *, 0x108) = 0xFF;
-        M2C_FIELD(temp_r9, s32 *, 0x10C) = 0;
-        M2C_FIELD(temp_r9, M2C_UNK **, 0x110) = fn_80264F74;
-        M2C_FIELD(temp_r9, s8 **, 0x114) = (s8 *) (lbl_80312BD0 + 0x354);
-        M2C_FIELD(temp_r9, s8 *, 0x118) = 0xFF;
-        M2C_FIELD(temp_r9, s32 *, 0x11C) = 0;
-        memset(lbl_80312BD0 + 0x6E48, 0, 0x40, fn_80264F74, 0, 0xFF, temp_r9);
-        memset(lbl_80312BD0 + 0x6E98, 0, 0x40);
-        memset(lbl_80312BD0 + 0x6E88, 0, 0x10);
-        if (OSCreateThread(lbl_80312BD0 + 0x450, fn_800B47F0, 0, lbl_80312BD0 + 0x768 + 0x4000, 0x4000, 0x10, 1) == 0) {
-loop_26:
-            goto loop_26;
+    ch = lbl_80317338.ch;
+    for (i = 0; i < 3; i++, ch++) {
+        ch->flags = 0;
+        if ((p = MemAlloc(0x8000, "", 0)) == NULL) {
+            for (;;) {}
         }
-        OSResumeThread(lbl_80312BD0 + 0x450);
-        return;
+        ch->side[0].bufs[0] = p;
+        if ((p = MemAlloc(0x8000, "", 0)) == NULL) {
+            for (;;) {}
+        }
+        ch->side[0].bufs[1] = p;
+        if ((p = MemAlloc(fn_8024CE1C(0xE00, 0), "", 0)) == NULL) {
+            for (;;) {}
+        }
+        ch->side[0].buf = p;
+        if ((p = MemAlloc(0x8000, "", 0)) == NULL) {
+            for (;;) {}
+        }
+        ch->side[1].bufs[0] = p;
+        if ((p = MemAlloc(0x8000, "", 0)) == NULL) {
+            for (;;) {}
+        }
+        ch->side[1].bufs[1] = p;
+        if ((p = MemAlloc(fn_8024CE1C(0xE00, 0), "", 0)) == NULL) {
+            for (;;) {}
+        }
+        ch->side[1].buf = p;
     }
-    goto loop_12;
+    lbl_80317338.aux[0].cb = fn_80263C94;
+    lbl_80317338.aux[0].ctx = &sRevHi;
+    lbl_80317338.aux[0].x8 = 0xFF;
+    lbl_80317338.aux[0].xc = 0;
+    lbl_80317338.aux[1].cb = fn_80264F74;
+    lbl_80317338.aux[1].ctx = &sChorus;
+    lbl_80317338.aux[1].x8 = 0xFF;
+    lbl_80317338.aux[1].xc = 0;
+    memset(s6E48, 0, 0x40);
+    memset(s6E98, 0, 0x40);
+    memset(s6E88, 0, 0x10);
+    if (OSCreateThread(sThread, fn_800B47F0, NULL, sStack + 0x4000, 0x4000, 0x10, 1) == 0) {
+        for (;;) {}
+    }
+    OSResumeThread(sThread);
 }
+#pragma use_lmw_stmw reset
