@@ -781,28 +781,29 @@ void fn_80191428(void *arg0);
 
 void fn_801914DC(void *arg0);
 #pragma cplusplus on
-extern "C" void fn_80191590(void *arg0) {
-    struct Ref {
-        virtual void v0(s32) = 0;
-        s32 ref;
-    };
+struct Ref_91590 {
+    virtual void v0(s32) = 0;
+    s32 ref;
+};
+struct Nest_91590 {
+    u8 pad[8];
+    s32 unk8;
+    u8 padC[0x38];
+    s32 unk44;
+};
+struct Self_91590 {
+    u8 pad[0x50];
+    void *unk50;
+    Ref_91590 *unk54;
+    Ref_91590 *unk58;
+    u8 pad5C[0xC];
+    Nest_91590 *unk68;
+};
+extern "C" void fn_80191590(Self_91590 *self) {
+    typedef Ref_91590 Ref;
     struct Child {
         u8 pad[0xC];
         s16 unkC;
-    };
-    struct Nest {
-        u8 pad[8];
-        s32 unk8;
-        u8 padC[0x38];
-        s32 unk44;
-    };
-    struct Self {
-        u8 pad[0x50];
-        void *unk50;
-        Ref *unk54;
-        Ref *unk58;
-        u8 pad5C[0xC];
-        Nest *unk68;
     };
     Child *fn_8013FF94(void *, s32, s32);
     void fn_8014004C(void *, void *);
@@ -815,20 +816,17 @@ extern "C" void fn_80191590(void *arg0) {
     s16 sp10[2];
     s16 spC[2];
     s16 sp8[2];
-    Child *c6;
     void *saved;
     Child *c2;
     Child *c4;
     Child *c5;
-    Self *self;
     s16 t;
 
-    self = (Self *)arg0;
     saved = self->unk50;
     c2 = fn_8013FF94(self, 2, 0);
     c4 = fn_8013FF94(self, 4, 0);
     c5 = fn_8013FF94(self, 5, 0);
-    c6 = fn_8013FF94(self, 6, 0);
+    Child *c6 = fn_8013FF94(self, 6, 0);
     fn_8014004C(self, saved);
     t = c2->unkC;
     sp14[0] = 0x260;
