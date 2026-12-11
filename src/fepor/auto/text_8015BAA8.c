@@ -1534,6 +1534,7 @@ void fn_8015F24C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
 
 #pragma push
 #pragma use_lmw_stmw on
+static inline s16 Add_FC7C(s16 a, s32 w) { return (s16)(a + w); }
 void fn_8015FC7C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     void fn_8006ECCC(s32, void *, s32);
     void fn_8000A258(void);
@@ -1558,22 +1559,19 @@ void fn_8015FC7C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     s16 y;
     s16 x2;
     s16 y2;
-    s16 t19;
-    s16 t20;
-    s16 t21;
-    s16 y3;
-    s16 xl;
+    s32 t20;
+    s32 t21;
+    s32 xl;
     s32 dw;
     s32 dh;
-    s32 h;
 
     x = arg0;
     y = arg1;
-    x2 = (s16)(x + arg2);
-    y2 = (s16)(y + arg3);
+    x2 = Add_FC7C(x, arg2);
+    y2 = Add_FC7C(y, arg3);
 
-    y3 = (s16)(y2 - (s16)(lbl_80367C58.f6 - lbl_80367C58.f2));
-    t19 = (s16)(x2 - (s16)(lbl_80367C58.f4 - lbl_80367C58.f0));
+    dh = (s16)(y2 - (s16)(lbl_80367C58.f6 - lbl_80367C58.f2));
+    dw = (s16)(x2 - (s16)(lbl_80367C58.f4 - lbl_80367C58.f0));
     t21 = (s16)(y + (s16)(lbl_80367C38.f6 - lbl_80367C38.f2));
     t20 = (s16)(x + (s16)(lbl_80367C38.f4 - lbl_80367C38.f0));
 
@@ -1592,12 +1590,12 @@ void fn_8015FC7C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     TileCornerRB_T(x2, y2, &lbl_80367C58, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 7);
-    dw = t19 - t20;
+    dw = dw - t20;
     TileH_T(dw, x, arg1, &lbl_80367C50, &lbl_80367C38, arg5);
     TileYF_T(dw, x, y2, &lbl_80367C50, &lbl_80367C30, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 5);
-    dh = y3 - t21;
+    dh = dh - t21;
     TileV_T(dh, (s16)(x + 1), y, &lbl_80367C40, &lbl_80367C38, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 6);
@@ -1609,14 +1607,13 @@ void fn_8015FC7C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
 
     xl = (s16)(x + 1);
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0xA7);
-    h = y2 - y;
     c1.r = 0xFF;
     c1.g = 0xFF;
     c1.b = 0xFF;
     c1.a = arg4;
     {
+        s16 _h = (s16)(y2 - y);
         s16 _w = (s16)((s16)(x2 - 1) - xl);
-        s16 _h = (s16)h;
         DrawTintedUV_T(_w, _h, xl, arg1, &lbl_80368080, arg5, &c1);
     }
 
