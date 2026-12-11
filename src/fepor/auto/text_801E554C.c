@@ -952,16 +952,16 @@ void fn_801E6CEC(void *arg0) {
     extern f32 lbl_8036B754;
 
     u8 pal[3];
-    Color c0, c1;
-    Color tmp0, tmp1, tmp2, tmp3;
-    s16 h;
-    s32 y0;
-    f32 fy1, fy0;
     s16 w1, w2, w3, h2;
     s16 xL, xR;
+    Color c0, c1;
+    s32 y0;
+    f32 fy1, fy0;
+    s16 h2_3, w1_3, w2_3, w3_3;
+    s16 h;
+    Color tmp0, tmp1, tmp2, tmp3;
     s16 h2_1, w1_1, w2_1, w3_1;
     s16 h2_2, w1_2, w2_2, w3_2;
-    s16 h2_3, w1_3, w2_3, w3_3;
 
     fn_8000A258();
     fn_80009D74(lbl_8036B70C, lbl_8036B728, lbl_8036B6F0, lbl_8036B6E8);
@@ -983,8 +983,8 @@ void fn_801E6CEC(void *arg0) {
     fn_8000A248();
     fn_80007898(4);
     y0 = h + 0x136;
-    fy1 = lbl_8036B71C + (f32)(s16)y0;
     fy0 = lbl_8036B71C + (f32)h;
+    fy1 = lbl_8036B71C + (f32)(s16)y0;
     fn_80007790(lbl_8036B71C, fy0, lbl_8036B71C, fy1);
     tmp0 = c0;
     fn_80007668(&tmp0);

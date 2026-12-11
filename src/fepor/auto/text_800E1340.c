@@ -1794,25 +1794,55 @@ extern "C" void fn_800E14E4(s32 *begin, s32 *mid, s32 *end, SortCompare comp, s3
 
 #pragma cplusplus on
 #pragma use_lmw_stmw on
-extern "C" void fn_800E18B4(s32 *begin, s32 *end, SortIterator out, SortCompare comp) {
-    s32 fn_800DF6B0(void *);
+#pragma inline_max_size(10000)
+#pragma inline_max_total_size(20000)
+extern "C" {
+static inline void Sort_Half(s32 *first, s32 *last, SortIterator ofirst, SortIterator olast, SortCompare comp) {
     s32 fn_800E0340(void *, void *, void *);
     void fn_800E2180(s32 *, s32 *);
-    void fn_800E0F2C(s32 *, s32 *, SortCompare *);
-    s32 fn_800E2168(s32 *, s32 *);
-    void fn_800E2138(PairAB *, const PairAB *, s32);
+    void fn_800E0F2C(s32 *, s32 *, SortCompare);
+    s32 fn_800E2168(SortIterator *, SortIterator *);
+    SortIterator fn_800E2138(const SortIterator *, s32);
     void fn_800E1340(SortIterator, SortIterator, SortIterator, SortIterator, s32 *, SortCompare);
     void fn_800E14E4(s32 *, s32 *, s32 *, SortCompare, s32, s32, SortIterator, SortIterator);
     void fn_800E103C(s32 *, s32 *, SortIterator, SortIterator, SortCompare);
-    void fn_800E0398(SortIterator *, s32 *, s32 *, s32 *, s32 *, SortIterator *);
+    void fn_800E18B4(s32 *, s32 *, SortIterator, SortCompare);
+    s32 len = ((s32)last - (s32)first) / 4;
+    s32 half;
+    s32 *middle;
+    if (len > 1) {
+        if (len == 2) {
+            if ((u8)fn_800E0340(&comp, (void *)last[-1], (void *)*first)) {
+                fn_800E2180(first, last - 1);
+            }
+        } else if (len <= 20) {
+            fn_800E0F2C(first, last, comp);
+        } else {
+            half = len / 2;
+            middle = first + half;
+            if (len <= fn_800E2168(&olast, &ofirst)) {
+                fn_800E18B4(first, middle, ofirst, comp);
+                fn_800E18B4(middle, last, SortIterator(fn_800E2138(&ofirst, half)), comp);
+                fn_800E1340(ofirst, SortIterator(fn_800E2138(&ofirst, half)), SortIterator(fn_800E2138(&ofirst, half)), SortIterator(fn_800E2138(&ofirst, len)), first, comp);
+            } else {
+                fn_800E103C(first, middle, ofirst, olast, comp);
+                fn_800E103C(middle, last, ofirst, olast, comp);
+                fn_800E14E4(first, middle, last, comp, ((s32)middle - (s32)first) / 4, ((s32)last - (s32)middle) / 4, ofirst, olast);
+            }
+        }
+    }
+}
+}
+extern "C" void fn_800E18B4(s32 *begin, s32 *end, SortIterator out, SortCompare comp) {
+    s32 fn_800DF6B0(void *);
+    SortIterator fn_800E0398(s32 *, s32 *, s32 *, s32 *, SortIterator, SortCompare);
     s32 n = ((s32)end - (s32)begin) / 4;
     s32 *mid;
+    s32 half;
     s32 *cur;
     s32 value;
     s32 *prev, *hole;
     s32 other, key;
-    s32 *mid2;
-    s32 left_n, right_n, half;
     s32 it_mem[2];
     s32 it_mem2[2];
     if (n <= 0) {
@@ -1828,11 +1858,11 @@ extern "C" void fn_800E18B4(s32 *begin, s32 *end, SortIterator out, SortCompare 
         if (fn_800DF6B0((void *)value) > key) {
             *(SortIterator *)it_mem = out;
             cur = end;
-            do {
+            while (begin != cur) {
                 --cur;
                 *(*(SortIterator *)it_mem) = *cur;
                 ((SortIterator *)it_mem)->ptr++;
-            } while (begin != cur);
+            }
         } else {
             *(SortIterator *)it_mem2 = out;
             for (cur = begin; cur != end; cur++) {
@@ -1862,151 +1892,14 @@ extern "C" void fn_800E18B4(s32 *begin, s32 *end, SortIterator out, SortCompare 
         }
         return;
     }
-    mid = begin + n / 2;
-    left_n = ((s32)mid - (s32)begin) / 4;
-    {
-        SortCompare local_comp(comp);
-        PairAB start_ab;
-        PairAB mid_ab;
-        PairAB mid_ab2;
-        PairAB mid_ab3;
-        PairAB start_ab2;
-        start_ab.a = (s32)out.ptr;
-        start_ab.b = out.state;
-        mid_ab.a = (s32)(out.ptr + left_n);
-        mid_ab.b = out.state;
-        mid_ab2 = mid_ab;
-        mid_ab3 = mid_ab;
-        start_ab2 = start_ab;
-        if (left_n > 1) {
-            if (left_n == 2) {
-                if ((u8)fn_800E0340(&local_comp, (void *)mid[-1], (void *)*begin)) {
-                    fn_800E2180(begin, mid - 1);
-                }
-            } else if (left_n <= 20) {
-                SortCompare c2(local_comp);
-                fn_800E0F2C(begin, mid, &c2);
-            } else {
-                half = left_n / 2;
-                mid2 = begin + half;
-                if (left_n <= fn_800E2168((s32 *)&mid_ab2, (s32 *)&start_ab2)) {
-                    {
-                        SortCompare c3(local_comp);
-                        fn_800E18B4(begin, mid2, *(SortIterator *)&start_ab2, c3);
-                    }
-                    {
-                        SortCompare c4(local_comp);
-                        PairAB half_ab;
-                        PairAB half_copy;
-                        fn_800E2138(&half_ab, (const PairAB *)&start_ab2, half);
-                        half_copy = half_ab;
-                        fn_800E18B4(mid2, mid, *(SortIterator *)&half_copy, c4);
-                    }
-                    {
-                        SortCompare c5(local_comp);
-                        PairAB t_end, t_half, t_half2, t_start;
-                        PairAB e_copy, h_copy, h2_copy, s_copy;
-                        fn_800E2138(&t_end, (const PairAB *)&start_ab2, left_n);
-                        e_copy = t_end;
-                        fn_800E2138(&t_half, (const PairAB *)&start_ab2, half);
-                        h_copy = t_half;
-                        fn_800E2138(&t_half2, (const PairAB *)&start_ab2, half);
-                        h2_copy = t_half2;
-                        t_start = start_ab2;
-                        s_copy = t_start;
-                        fn_800E1340(*(SortIterator *)&s_copy, *(SortIterator *)&h2_copy, *(SortIterator *)&h_copy, *(SortIterator *)&e_copy, begin, c5);
-                    }
-                } else {
-                    {
-                        SortCompare c6(local_comp);
-                        fn_800E103C(begin, mid2, *(SortIterator *)&start_ab, *(SortIterator *)&mid_ab, c6);
-                    }
-                    {
-                        SortCompare c7(local_comp);
-                        fn_800E103C(mid2, mid, *(SortIterator *)&start_ab, *(SortIterator *)&mid_ab3, c7);
-                    }
-                    {
-                        SortCompare c8(local_comp);
-                        fn_800E14E4(begin, mid2, mid, c8, ((s32)mid2 - (s32)begin) / 4, ((s32)mid - (s32)mid2) / 4, *(SortIterator *)&start_ab, *(SortIterator *)&mid_ab);
-                    }
-                }
-            }
-        }
-    }
-    right_n = ((s32)end - (s32)mid) / 4;
-    {
-        SortCompare local_comp(comp);
-        PairAB mid_ab;
-        PairAB end_ab;
-        PairAB mid_ab2;
-        PairAB end_ab2;
-        mid_ab.a = (s32)(out.ptr + left_n);
-        mid_ab.b = out.state;
-        end_ab.a = (s32)(out.ptr + n);
-        end_ab.b = out.state;
-        mid_ab2 = mid_ab;
-        end_ab2 = end_ab;
-        if (right_n > 1) {
-            if (right_n == 2) {
-                if ((u8)fn_800E0340(&local_comp, (void *)end[-1], (void *)*mid)) {
-                    fn_800E2180(mid, end - 1);
-                }
-            } else if (right_n <= 20) {
-                SortCompare c2(local_comp);
-                fn_800E0F2C(mid, end, &c2);
-            } else {
-                half = right_n / 2;
-                s32 *mid3 = mid + half;
-                if (right_n <= fn_800E2168((s32 *)&end_ab2, (s32 *)&mid_ab2)) {
-                    {
-                        SortCompare c3(local_comp);
-                        fn_800E18B4(mid, mid3, *(SortIterator *)&mid_ab2, c3);
-                    }
-                    {
-                        SortCompare c4(local_comp);
-                        PairAB half_ab;
-                        PairAB half_copy;
-                        fn_800E2138(&half_ab, (const PairAB *)&mid_ab2, half);
-                        half_copy = half_ab;
-                        fn_800E18B4(mid3, end, *(SortIterator *)&half_copy, c4);
-                    }
-                    {
-                        SortCompare c5(local_comp);
-                        PairAB t_end, t_half, t_half2, t_start;
-                        PairAB e_copy, h_copy, h2_copy, s_copy;
-                        fn_800E2138(&t_end, (const PairAB *)&mid_ab2, right_n);
-                        e_copy = t_end;
-                        fn_800E2138(&t_half, (const PairAB *)&mid_ab2, half);
-                        h_copy = t_half;
-                        fn_800E2138(&t_half2, (const PairAB *)&mid_ab2, half);
-                        h2_copy = t_half2;
-                        s_copy = mid_ab2;
-                        fn_800E1340(*(SortIterator *)&s_copy, *(SortIterator *)&h2_copy, *(SortIterator *)&h_copy, *(SortIterator *)&e_copy, mid, c5);
-                    }
-                } else {
-                    {
-                        SortCompare c6(local_comp);
-                        fn_800E103C(mid, mid3, *(SortIterator *)&mid_ab, *(SortIterator *)&end_ab, c6);
-                    }
-                    {
-                        SortCompare c7(local_comp);
-                        fn_800E103C(mid3, end, *(SortIterator *)&mid_ab, *(SortIterator *)&end_ab, c7);
-                    }
-                    {
-                        SortCompare c8(local_comp);
-                        fn_800E14E4(mid, mid3, end, c8, ((s32)mid3 - (s32)mid) / 4, ((s32)end - (s32)mid3) / 4, *(SortIterator *)&mid_ab, *(SortIterator *)&end_ab);
-                    }
-                }
-            }
-        }
-    }
-    {
-        SortCompare c(comp);
-        SortIterator result(out);
-        SortIterator out_copy(out);
-        fn_800E0398(&result, begin, mid, mid, end, &out_copy);
-    }
+    half = n / 2;
+    mid = begin + half;
+    Sort_Half(begin, mid, out, out + half, comp);
+    Sort_Half(mid, end, out + half, out + n, comp);
+    fn_800E0398(begin, mid, mid, begin + n, out, comp);
 }
+#pragma inline_max_size reset
+#pragma inline_max_total_size reset
 #pragma cplusplus off
 
 #pragma push
