@@ -66,339 +66,379 @@ void fn_801502EC(void *arg0, void *arg1, void *arg2, void *arg3);
 void fn_801505A8(void *arg0,void *arg1);
 
 
-s32 fn_801506AC(void *arg0)
-{
-  u32 fn_80060638(void *);
-  f32 new_var;
-  u32 fn_80060664(void *);
-  f32 fn_80060468(void *);
-  u8 fn_80064938(void **, s32, void *, f32);
-  s32 fn_80064BBC(void*, s32, void*, f32);
-  s32 fn_80064F24(void *, s32, s32);
-  void fn_8006DA64(const char *, s32, const char *);
-  extern u8 lbl_80277320[];
-  extern f32 lbl_8036A81C;
-  float new_var3;
-  extern f32 lbl_8036A844;
-  extern f32 lbl_8036A848;
-  u8 *self;
-  u8 *work;
-  u8 *model;
-  u8 *header;
-  u8 *group;
-  u8 *track;
-  u8 *channel;
-  s16 new_var2;
-  u8 *output;
-  u8 *outputBase;
-  u8 *values;
-  u8 *curve;
-  u8 *key;
-  u8 *colorSource;
-  u8 color[4];
-  s32 groupIndex;
-  s32 entryIndex;
-  s32 trackIndex;
-  s32 groupOffset;
-  s32 outputOffset;
-  s32 trackOffset;
-  s32 vertexOffset;
-  s32 channelType;
-  s32 selection;
-  s32 position;
-  s32 keyIndex;
-  s32 component;
-  unsigned char count;
-  s32 value;
-  s32 alpha;
-  s16 frame;
-  s16 frameStart;
-  s16 frameEnd;
-  f32 time;
-  f32 scale;
-  f32 factor;
-  f32 delta;
-  f32 weight;
-  f32 start;
-  f32 end;
-  f32 result;
-  f32 first;
-  f32 second;
-  self = (u8 *) arg0;
-  work = *((u8 **) (self + 0x54));
-  model = (u8 *) fn_80060638(self);
-  outputBase = (u8 *) fn_80060664(self);
-  if (work == 0)
-  {
-    return 0;
-  }
-  *((f32 *) (work + 0x30)) = (time = fn_80060468(self));
-  delta = time - (*((f32 *) (work + 0x30)));
-  new_var2 = (s16) ((s32) time);
-  frame = new_var2;
-  if (delta < (0.0f))
-  {
-    outputBase = (u8 *) fn_80060664(self);
-    if (outputBase == 0)
-    {
-      return 0;
+/* Particle-group animation update. work (self+0x54) holds the group table (work+0x34) and one
+   output array per group (work+0x38). Keys and positions are s16 fixed point, dequantised with
+   psq_l through GQR5 (OSFastCast). */
+typedef struct {
+    s16 frame;
+    s16 value;
+} fn_801506AC_Key;
+
+typedef struct {
+    u16 type;
+    u8 shift; /* GQR5 scale (fraction bits) of this curve's values */
+    u8 pad3[3];
+    u16 count;
+    u32 first;
+} fn_801506AC_Curve;
+
+typedef struct {
+    u16 id;
+    u16 pad2;
+    u16 curveFirst;
+    u16 curveCount;
+} fn_801506AC_Record;
+
+typedef struct {
+    u16 pad0;
+    s16 start;
+    s16 end;
+    s16 pos[3];
+} fn_801506AC_Entry;
+
+typedef struct {
+    u8 pad0[6];
+    u16 flags;
+    u8 pad8[2];
+    s16 colorIndex;
+    u8 padC[2];
+    s16 sizeA;
+    u8 pad10[2];
+    s16 sizeB;
+    u8 pad14[2];
+    s16 sizeC;
+    s16 sizeD;
+    s16 scale;
+    u8 pad1C[2];
+    u16 entryCount;
+    fn_801506AC_Entry *entries;
+    fn_801506AC_Record *records;
+    fn_801506AC_Curve *curves;
+    fn_801506AC_Key *keys;
+    u8 pad30[4];
+} fn_801506AC_Group;
+
+typedef struct {
+    u8 pad0[6];
+    u16 groupCount;
+    fn_801506AC_Group groups[1];
+} fn_801506AC_Header;
+
+typedef struct {
+    f32 pos[3];
+    f32 vel[3];
+    f32 t;
+    f32 sizeX;
+    f32 sizeY;
+    f32 scale;
+    u8 color[4];
+} fn_801506AC_Out;
+
+typedef struct {
+    u8 pad0[0x30];
+    f32 time;
+    fn_801506AC_Header *header;
+    fn_801506AC_Out **outs;
+} fn_801506AC_Work;
+
+/* OSInitFastCast (OSFastCast.h): GQR2-5 = u8/u16/s8/s16, scale 0 */
+static inline void fn_801506AC_InitFastCast(void) {
+    asm {
+        li r3, 4
+        oris r3, r3, 4
+        mtspr 0x392, r3
+        li r3, 5
+        oris r3, r3, 5
+        mtspr 0x393, r3
+        li r3, 6
+        oris r3, r3, 6
+        mtspr 0x394, r3
+        li r3, 7
+        oris r3, r3, 7
+        mtspr 0x395, r3
     }
-    work = *((u8 **) (self + 0x54));
-    if (0, work == 0)
-    {
-      return 0;
-    }
-    *((f32 *) (work + 0x30)) = (f32) (*((s32 *) (outputBase + 0x14)));
-    header = *((u8 **) (work + 0x34));
-    group = header + 8;
-    groupOffset = 0;
-    for (groupIndex = 0; groupIndex < (*((u16 *) (header + 6))); groupIndex++, group += 0x34, groupOffset += 4)
-    {
-      trackOffset = 0;
-      outputOffset = 0;
-      for (entryIndex = 0; entryIndex < (*((u16 *) (group + 0x1E))); entryIndex++, trackOffset += 0xC, outputOffset += 0x2C)
-      {
-        track = (*((u8 **) (group + 0x20))) + trackOffset;
-        output = *((u8 **) ((*((u8 **) (work + 0x38))) + groupOffset));
-        output += outputOffset;
-        scale = lbl_8036A81C;
-        *((f32 *) (output + 0x00)) = ((f32) (*((s16 *) (track + 6)))) * scale;
-        *((f32 *) (output + 0x04)) = ((f32) (*((s16 *) (track + 8)))) * scale;
-        *((f32 *) (output + 0x08)) = ((f32) (*((s16 *) (track + 10)))) * scale;
-        *((f32 *) (output + 0x0C)) = (0.0f);
-        *((f32 *) (output + 0x10)) = (0.0f);
-        *((f32 *) (output + 0x14)) = (0.0f);
-        *((f32 *) (output + 0x18)) = lbl_8036A848;
-        *((f32 *) (output + 0x1C)) = lbl_8036A844;
-        *((f32 *) (output + 0x20)) = lbl_8036A844;
-        output[0x28] = 0;
-      }
-
-    }
-
-    return 0;
-  }
-  header = *((u8 **) (work + 0x34));
-  group = header + 8;
-  groupOffset = 0;
-  for (groupIndex = 0; ((0, groupIndex)) < (*((u16 *) (header + 6))); groupIndex++, groupOffset += 4, group += 0x34)
-  {
-    colorSource = (u8 *) model;
-    colorSource = *((u8 **) (colorSource + 0x34));
-    output = colorSource + (((s32) (*((s16 *) (group + 0xA)))) * 0x20);
-    color[0] = output[8];
-    color[1] = output[9];
-    color[2] = output[10];
-    color[3] = output[11];
-    fn_80064938((void **) outputBase, *((s16 *) (group + 0xA)), color, time);
-    fn_80064BBC(outputBase, *((s16 *) (group + 0xA)), color, time);
-    for (component = 0; component < 3; component++)
-    {
-      if (self[8 + component] < 0x80)
-      {
-        color[component] = (color[component] * self[8 + component]) >> 7;
-      }
-    }
-
-    new_var = lbl_8036A81C;
-    alpha = color[3] * self[0xB];
-    color[3] = alpha / 128;
-    channelType = (*((u16 *) (group + 6))) & 7;
-    switch (channelType)
-    {
-      case 1:
-        selection = *((s16 *) (group + 0xE));
-        factor = lbl_8036A81C * selection;
-        break;
-
-      case 2:
-        selection = *((s16 *) (group + 0x12));
-        factor = lbl_8036A81C * selection;
-        break;
-
-      case 4:
-        selection = *((s16 *) (group + 0x16));
-        factor = lbl_8036A81C * selection;
-        break;
-
-      default:
-        factor = lbl_8036A844;
-        break;
-
-    }
-
-    switch (channelType)
-    {
-      case 1:
-        selection = *((s16 *) (group + 0xE));
-        weight = lbl_8036A81C * selection;
-        break;
-
-      case 2:
-        selection = *((s16 *) (group + 0x12));
-        weight = lbl_8036A81C * selection;
-        break;
-
-      case 4:
-        selection = *((s16 *) (group + 0x18));
-        weight = new_var * selection;
-        break;
-
-      default:
-        weight = lbl_8036A844;
-        break;
-
-    }
-
-    scale = new_var * ((f32) (*((s16 *) (group + 0x1A))));
-    track = *((u8 **) (group + 0x24));
-    trackOffset = 0;
-    outputOffset = 0;
-    for (entryIndex = 0; entryIndex < (*((u16 *) (group + 0x1E))); entryIndex++, trackOffset += 8, outputOffset += 0x2C)
-    {
-      u8 *record;
-      record = track + trackOffset;
-      if ((*record) != entryIndex)
-      {
-        fn_8006DA64((const char *) (lbl_80277320 + 0x27), 0x145, (const char *) (lbl_80277320 + 0x35));
-      }
-      output = *((u8 **) (work + 0x38));
-      output = *((u8 **) (output + groupOffset));
-      output += outputOffset;
-      values = *((u8 **) (group + 0x20));
-      new_var2++;
-      new_var2--;
-      values += entryIndex * 0xC;
-      frameStart = *((s16 *) (values + 2));
-      if ((time < ((f32) frameStart)) || (time > ((f32) (frameEnd = *((s16 *) (values + 4))))))
-      {
-        *((f32 *) (output + 0x18)) = (0.0f);
-        output[0x28] = 0;
-        *((f32 *) (output + 0)) = (f32) (*((s16 *) (values + 6)));
-        *((f32 *) (output + 4)) = (f32) (*((s16 *) (8 + values)));
-        *((f32 *) (output + 8)) = (f32) (*((s16 *) (values + 10)));
-        continue;
-      }
-      first = (f32) frameStart;
-      second = (f32) frameEnd;
-      result = (time - first) / (second - first);
-      *((f32 *) (output + 0x18)) = result;
-      new_var3 = (lbl_8036A844 - result) * ((f32) color[3]);
-      *((f32 *) (output + 0x1C)) = factor;
-      *((f32 *) (output + 0x20)) = weight;
-      output[0x28] = (u8) ((s32) new_var3);
-      output[0x29] = color[0];
-      output[0x2A] = color[1];
-      output[0x2B] = color[2];
-      *((f32 *) (output + 0x0C)) = (0.0f);
-      *((f32 *) (output + 0x10)) = (0.0f);
-      *((f32 *) (output + 0x14)) = (0.0f);
-      *((f32 *) (output + 0x24)) = scale;
-      curve = *((u8 **) (group + 0x28));
-      curve += (*((u16 *) (record + 4))) * 0xC;
-      for (trackIndex = 0; trackIndex < (*((u16 *) (record + 6))); trackIndex++, curve += 0xC)
-      {
-        u8 *keys;
-        channelType = *((u16 *) (curve + 0));
-        key = *((u8 **) (group + 0x2C));
-        key += (*((u32 *) (curve + 8))) * 4;
-        keys = key;
-        count = *((u16 *) (curve + 6));
-        if (count == 0)
-        {
-          continue;
-        }
-        start = (f32) (*((s16 *) (keys + 2)));
-        end = (f32) (*((s16 *) ((keys + ((count - 1) * 4)) + 2)));
-        if (!(frame >= ((s16) end)))
-        {
-          if (frame < ((s16) start))
-          {
-            result = (f32) (*((s16 *) (keys + 0)));
-          }
-          else
-          {
-            keyIndex = fn_80064F24(keys, frame, count);
-            position = keyIndex * 4;
-            key = keys + position;
-            first = (f32) (*((s16 *) (key + 2)));
-            if (result)
-            {
-            }
-            second = (f32) (*((s16 *) (key + 6)));
-            value = frame;
-            result = (f32) ((long) (*(key + 0)));
-            if (second != first)
-            {
-            }
-          }
-        }
-        else
-        {
-          result = (f32) (*((s16 *) ((keys + ((count - 1) * 4)) + 0)));
-        }
-        switch (channelType)
-        {
-          case 0:
-            *((f32 *) (output + 0x0C)) = result;
-            break;
-            result += (((f32) (*((s16 *) (key + 4)))) - result) * ((value - first) / (second - first));
-
-          case 1:
-            *((f32 *) (output + 0x10)) = result;
-            break;
-
-          case 2:
-            *((f32 *) (output + 0x14)) = result;
-            break;
-
-          case 3:
-            *((f32 *) (output + 0x1C)) = result;
-            *((f32 *) (0x20 + output)) = result;
-            break;
-
-          case 8:
-            *((f32 *) (output + 0x1C)) = result;
-            break;
-
-          case 9:
-            *((f32 *) (output + 0x20)) = result;
-            break;
-
-          case 4:
-            output[0x28] = (u8) ((s32) (result * color[3]));
-            break;
-
-          case 5:
-            output[0x29] = (u8) ((s32) (result * color[0]));
-            break;
-
-          case 6:
-            output[0x2A] = (u8) ((s32) (result * color[1]));
-            break;
-
-          case 7:
-            output[0x2B] = (u8) ((s32) (result * color[2]));
-            break;
-
-          case 10:
-            *((f32 *) (output + 0x24)) = result;
-            break;
-
-        }
-
-      }
-
-      *((f32 *) (output + 0)) += (*((f32 *) (output + 0x0C))) * delta;
-      *((f32 *) (output + 4)) += (*((f32 *) (output + 0x10))) * delta;
-      *((f32 *) (output + 0x24)) = scale;
-      *((f32 *) (output + 8)) += (*((f32 *) (output + 0x14))) * delta;
-    }
-
-  }
-
-  return 0;
 }
+
+/* GQR5 = (scale << 8 | type) in both halves */
+static inline void fn_801506AC_SetGQR5(register u32 v) {
+    asm { mtspr 0x395, v }
+}
+
+/* s16 * 2^-scale through qr5 */
+static inline f32 fn_801506AC_LoadQ5(register const s16 *p) {
+    register f32 r;
+    asm { psq_l r, 0(p), 1, 5 }
+    return r;
+}
+
+/* __OSf32tos16 through qr5 */
+static inline s16 fn_801506AC_F32ToS16(register f32 in) {
+    register s16 out;
+    u32 tmp;
+    register u32 *tmpPtr = &tmp;
+    asm {
+        psq_st in, 0(tmpPtr), 1, 5
+        lha out, 0(tmpPtr)
+    }
+    return out;
+}
+
+#pragma push
+#pragma readonly_strings on
+#pragma pool_strings on
+/* string pool of this translation unit: GUtil.h's message pads GParticle.cpp to its offset 0x27 */
+static const char *StringPoolPad_80277320(void) { return "GUtil.h\000GPoseGetMtx():\210\331\217\355\202\310\203^\203C\203v\202\305\202\267"; }
+
+/* time went backwards: put every particle back at its rest position */
+static inline void fn_801506AC_Restart(u8 *self) {
+    u32 fn_80060664(void *);
+    u8 *base;
+    fn_801506AC_Entry *entry;
+    fn_801506AC_Work *work;
+    fn_801506AC_Header *header;
+    fn_801506AC_Group *group;
+    fn_801506AC_Out *out;
+    s32 i;
+    s32 j;
+
+    base = (u8 *)fn_80060664(self);
+    if (base == NULL) {
+        return;
+    }
+    work = *(fn_801506AC_Work **)(self + 0x54);
+    if (work == NULL) {
+        return;
+    }
+    work->time = (f32)*(s32 *)(base + 0x14);
+    header = work->header;
+    group = header->groups;
+    for (i = 0; i < header->groupCount; i++, group++) {
+        for (j = 0; j < group->entryCount; j++) {
+            entry = &group->entries[j];
+            out = &work->outs[i][j];
+            out->pos[0] = 0.015625f * (f32)entry->pos[0];
+            out->pos[1] = 0.015625f * (f32)entry->pos[1];
+            out->pos[2] = 0.015625f * (f32)entry->pos[2];
+            out->vel[0] = 0.0f;
+            out->vel[1] = 0.0f;
+            out->t = -1.0f;
+            out->sizeX = 1.0f;
+            out->vel[2] = 0.0f;
+            out->sizeY = 1.0f;
+            out->color[0] = 0;
+        }
+    }
+}
+
+void fn_801506AC(u8 *self)
+{
+    u8 fn_80064938(void *, s32, u8 *, f32);
+    s32 fn_80064BBC(void *, s32, u8 *, f32);
+    s32 fn_80064F24(s16 *, s32, s32);
+    void fn_8006DA64(const char *, s32, const char *);
+    f32 fn_80060468(void *);
+    u32 fn_80060638(void *);
+    u32 fn_80060664(void *);
+    fn_801506AC_Key *keys;
+    fn_801506AC_Group *group;
+    fn_801506AC_Entry *entry;
+    fn_801506AC_Header *header;
+    u8 *base;
+    u8 *model;
+    s32 serial;
+    fn_801506AC_Record *record;
+    fn_801506AC_Work *work;
+    fn_801506AC_Curve *curve;
+    fn_801506AC_Key *key;
+    fn_801506AC_Out *out;
+    u8 *src;
+    u8 color[4];
+    s32 n;
+    s32 e;
+    s32 c;
+    s32 g;
+    s16 frame;
+    f32 sizeX;
+    f32 sizeY;
+    f32 time;
+    f32 delta;
+    f32 scale;
+    f32 start;
+    f32 end;
+    f32 v;
+    f32 v0;
+    f32 v1;
+    f32 t0;
+    f32 t1;
+
+    fn_801506AC_InitFastCast();
+    work = *(fn_801506AC_Work **)(self + 0x54);
+    model = (u8 *)fn_80060638(self);
+    base = (u8 *)fn_80060664(self);
+    if (work == NULL) {
+        return;
+    }
+    time = fn_80060468(self);
+    frame = fn_801506AC_F32ToS16(time);
+    delta = time - work->time;
+    work->time = time;
+
+    if (delta < 0.0f) {
+        /* time went backwards: restart every particle at its rest position */
+        fn_801506AC_Restart(self);
+        return;
+    }
+
+    serial = 0;
+    header = work->header;
+    group = header->groups;
+    for (g = 0; g < header->groupCount; g++, group++) {
+        src = *(u8 **)(model + 0x34) + group->colorIndex * 0x20;
+        record = group->records;
+        color[0] = src[8];
+        color[1] = src[9];
+        color[2] = src[10];
+        color[3] = src[11];
+        fn_80064938(base, group->colorIndex, color, time);
+        fn_80064BBC(base, group->colorIndex, color, time);
+        if (self[8] < 0x80) {
+            color[0] = (self[8] * color[0]) >> 7;
+        }
+        if (self[9] < 0x80) {
+            color[1] = (self[9] * color[1]) >> 7;
+        }
+        if (self[10] < 0x80) {
+            color[2] = (self[10] * color[2]) >> 7;
+        }
+        color[3] = (color[3] * self[11]) / 255;
+
+        switch (group->flags & 7) {
+        case 1:
+            sizeX = 0.015625f * (f32)group->sizeA;
+            break;
+        case 2:
+            sizeX = 0.015625f * (f32)group->sizeB;
+            break;
+        case 4:
+            sizeX = 0.015625f * (f32)group->sizeC;
+            break;
+        default:
+            sizeX = 1.0f;
+            break;
+        }
+        switch (group->flags & 7) {
+        case 1:
+            sizeY = 0.015625f * (f32)group->sizeA;
+            break;
+        case 2:
+            sizeY = 0.015625f * (f32)group->sizeB;
+            break;
+        case 4:
+            sizeY = 0.015625f * (f32)group->sizeD;
+            break;
+        default:
+            sizeY = 1.0f;
+            break;
+        }
+        scale = 0.015625f * (f32)group->scale;
+
+        for (e = 0; e < group->entryCount; e++, record++) {
+            if (record->id != serial++) {
+                /* "particle anim index is invalid" */
+                fn_8006DA64("GParticle.cpp", 0x145, "\203p\201[\203e\203B\203N\203\213\203A\203j\203\201\203C\203\223\203f\203b\203N\203X\202\252\210\331\217\355\202\305\202\267");
+            }
+            fn_801506AC_SetGQR5(0x00070007);
+            out = &work->outs[g][e];
+            entry = &group->entries[e];
+            start = fn_801506AC_LoadQ5(&entry->start);
+            end = fn_801506AC_LoadQ5(&entry->end);
+            if (time < start || time > end) {
+                /* not alive: park it at its rest position (6 fraction bits) */
+                out->t = 0.0f;
+                out->color[0] = 0;
+                fn_801506AC_SetGQR5(0x06070607);
+                out->pos[0] = fn_801506AC_LoadQ5(&entry->pos[0]);
+                out->pos[1] = fn_801506AC_LoadQ5(&entry->pos[1]);
+                out->pos[2] = fn_801506AC_LoadQ5(&entry->pos[2]);
+                continue;
+            }
+            out->sizeX = sizeX;
+            out->sizeY = sizeY;
+            out->t = (time - start) / (end - start);
+            out->color[0] = (1.0f - out->t) * color[3];
+            out->color[1] = color[0];
+            out->color[2] = color[1];
+            out->color[3] = color[2];
+            out->vel[0] = 0.0f;
+            out->vel[1] = 0.0f;
+            out->vel[2] = 0.0f;
+            out->scale = scale;
+
+            curve = &group->curves[record->curveFirst];
+            for (c = 0; c < record->curveCount; c++, curve++) {
+                u32 gqr = (curve->shift << 8) | 7;
+                gqr |= gqr << 16;
+                keys = &group->keys[curve->first];
+                fn_801506AC_SetGQR5(gqr);
+                n = curve->count;
+                key = keys + curve->count;
+                if (frame >= key[-1].frame) {
+                    v = fn_801506AC_LoadQ5(&key[-1].value);
+                } else if (frame < keys[0].frame) {
+                    v = fn_801506AC_LoadQ5(&keys[0].value);
+                } else {
+                    key = &keys[fn_80064F24((s16 *)keys, frame, n)];
+                    v0 = fn_801506AC_LoadQ5(&key[0].value);
+                    v1 = fn_801506AC_LoadQ5(&key[1].value);
+                    fn_801506AC_SetGQR5(0x00070007);
+                    t0 = fn_801506AC_LoadQ5(&key[0].frame);
+                    t1 = fn_801506AC_LoadQ5(&key[1].frame);
+                    v = v0 + ((v1 - v0) * ((f32)frame - t0)) / (t1 - t0);
+                }
+                switch (curve->type) {
+                case 0:
+                    out->vel[0] = v;
+                    break;
+                case 1:
+                    out->vel[1] = v;
+                    break;
+                case 2:
+                    out->vel[2] = v;
+                    break;
+                case 3:
+                    out->sizeX = v;
+                    out->sizeY = v;
+                    break;
+                case 8:
+                    out->sizeX = v;
+                    break;
+                case 9:
+                    out->sizeY = v;
+                    break;
+                case 4:
+                    out->color[0] = v * color[3];
+                    break;
+                case 5:
+                    out->color[1] = v * color[0];
+                    break;
+                case 6:
+                    out->color[2] = v * color[1];
+                    break;
+                case 7:
+                    out->color[3] = v * color[2];
+                    break;
+                case 10:
+                    out->scale = v;
+                    break;
+                }
+            }
+            out->pos[0] = out->vel[0] * delta + out->pos[0];
+            out->pos[1] = out->vel[1] * delta + out->pos[1];
+            out->pos[2] = out->vel[2] * delta + out->pos[2];
+        }
+    }
+}
+#pragma pop
 
 #pragma use_lmw_stmw on
 void fn_80150F38(void *arg0) {

@@ -381,7 +381,8 @@ void fn_80164350(void *arg0, void *arg1) {
     s16 temp_r26_2;
     s32 var_r3;
 
-    ((void (*)(void *))((void **)M2C_FIELD(arg0, void **, 0x00))[5])(arg0);
+    /* the same draw method as below: it takes arg1 too (r4 is still arg1 here) */
+    ((void (*)(void *, void *))((void **)M2C_FIELD(arg0, void **, 0x00))[5])(arg0, arg1);
 
     if (M2C_FIELD(arg0, s16 *, 0x4C) >= 0) {
         var_r29 = 0;
