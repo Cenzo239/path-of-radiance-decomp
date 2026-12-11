@@ -283,282 +283,116 @@ void fn_80037040(void *arg0, s32 arg1, s32 arg2);
 void fn_8003708C(void *arg0, void *arg1);
 
 
+struct UnitSlot_712C {
+    s8 *item;
+    u8 pad;
+    u8 flags;
+    u8 pad2[2];
+};
+struct UnitSlots_712C {
+    u8 pad[0x1CC];
+    struct UnitSlot_712C weapons[4];
+    struct UnitSlot_712C acc[4];
+};
+static inline struct UnitSlot_712C *WeaponSlot_712C(struct UnitSlots_712C *u) {
+    s8 temp;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (((u->weapons[i].flags >> 7) & 1) && u->weapons[i].item != 0) {
+            temp = i;
+            goto found;
+        }
+    }
+    temp = -1;
+found:
+    if (temp < 0) {
+        return 0;
+    }
+    return &u->weapons[temp];
+}
+static inline struct UnitSlot_712C *AccSlot_712C(struct UnitSlots_712C *u) {
+    s8 temp;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (((u->acc[i].flags >> 7) & 1) && u->acc[i].item != 0) {
+            temp = i;
+            goto found;
+        }
+    }
+    temp = -1;
+found:
+    if (temp < 0) {
+        return 0;
+    }
+    return &u->acc[temp];
+}
+static inline s8 Bonus1F_712C(u8 *self) {
+    s8 bonus = 0;
+    struct UnitSlot_712C *slot = WeaponSlot_712C((struct UnitSlots_712C *)self);
+    if (slot) {
+        bonus = slot->item[0x1F];
+    }
+    slot = AccSlot_712C((struct UnitSlots_712C *)self);
+    if (slot) {
+        bonus += slot->item[0x1F];
+    }
+    return bonus;
+}
+static inline s8 CappedStat_712C(u8 *self, s32 classOffset, s32 unitOffset, s32 bonusOffset) {
+    s32 cls = (s32)*(void **)(self + 0x18C);
+    s8 value = (*(u8 *)(*(u8 **)(self + 0x188) + unitOffset) + *(u8 *)(cls + classOffset)) + self[bonusOffset];
+    cls = *(s8 *)(cls + classOffset + 8);
+    if (value > (s8)cls) value = (s8)cls;
+    if (value < 0) value = 0;
+    return value;
+}
+static inline s8 MaxHP_712C(u8 *self) {
+    s8 v = CappedStat_712C(self, 0x44, 0x1D, 0x1AB);
+    v += Bonus1F_712C(self);
+    return v;
+}
+/* Trim stat bonus i so that base + class + bonus does not exceed the class cap. */
+static inline void TrimBonus_712C(u8 *self, s32 i) {
+    u8 *cls = *(u8 **)(self + 0x18C);
+    u8 *unit = *(u8 **)(self + 0x188);
+    s8 excess = (s8)(self[0x1AB + i] + (unit[0x1D + i] + cls[0x44 + i])) - cls[0x4C + i];
+    if (excess < 0) {
+        excess = 0;
+    }
+    self[0x1AB + i] -= excess;
+}
+static inline void TrimBonusTo_712C(u8 *self, s32 unitOffset, s32 classOffset, s32 bonusOffset, s32 cap) {
+    u8 *unit = *(u8 **)(self + 0x188);
+    u8 *cls = *(u8 **)(self + 0x18C);
+    s8 excess = (s8)(self[bonusOffset] + (unit[unitOffset] + cls[classOffset])) - cap;
+    if (excess < 0) {
+        excess = 0;
+    }
+    self[bonusOffset] -= excess;
+}
 void fn_8003712C(void *arg0) {
-    void *cls;
-    void *unit;
+    u8 *self = (u8 *)arg0;
     s8 excess;
-    s8 lim;
-    s8 bonus;
-    u8 lim_u;
-    s32 index;
-    s32 ptr;
-    s8 slot_bonus;
-    s8 cur;
-    s8 v;
-    s8 sum;
 
+    TrimBonus_712C(self, 0);
+    TrimBonus_712C(self, 1);
+    TrimBonus_712C(self, 2);
+    TrimBonus_712C(self, 3);
+    TrimBonus_712C(self, 4);
+    TrimBonusTo_712C(self, 0x22, 0x49, 0x1B0, 40);
+    TrimBonus_712C(self, 6);
+    TrimBonus_712C(self, 7);
+    TrimBonusTo_712C(self, 0x1B, 0x3C, 0x1A9, 99);
     {
-        volatile u8 *c = (volatile u8 *)*(void **)((u8 *)arg0 + 0x18C);
-        volatile u8 *u = (volatile u8 *)*(void **)((u8 *)arg0 + 0x188);
-        u8 s = c[0x44];
-        u8 t = u[0x1D];
-        u8 b = *(u8 *)((u8 *)arg0 + 0x1AB);
-        u32 p = t + s;
-        u8 l = c[0x4C];
-        s8 sm = (s8)(b + p);
-        excess = (s8)(sm - l);
-    }
-    if (excess < 0) {
-        excess = 0;
-    }
-    *(u8 *)((u8 *)arg0 + 0x1AB) = (u8)(*(volatile u8 *)((u8 *)arg0 + 0x1AB) - excess);
-
-    {
-        volatile u8 *c = (volatile u8 *)*(void **)((u8 *)arg0 + 0x18C);
-        volatile u8 *u = (volatile u8 *)*(void **)((u8 *)arg0 + 0x188);
-        u8 s = c[0x45];
-        u8 t = u[0x1E];
-        u8 b = *(u8 *)((u8 *)arg0 + 0x1AC);
-        u32 p = t + s;
-        u8 l = c[0x4D];
-        s8 sm = (s8)(b + p);
-        excess = (s8)(sm - l);
-    }
-    if (excess < 0) {
-        excess = 0;
-    }
-    *(u8 *)((u8 *)arg0 + 0x1AC) = (u8)(*(volatile u8 *)((u8 *)arg0 + 0x1AC) - excess);
-
-    {
-        volatile u8 *c = (volatile u8 *)*(void **)((u8 *)arg0 + 0x18C);
-        volatile u8 *u = (volatile u8 *)*(void **)((u8 *)arg0 + 0x188);
-        u8 s = c[0x46];
-        u8 t = u[0x1F];
-        u8 b = *(u8 *)((u8 *)arg0 + 0x1AD);
-        u32 p = t + s;
-        u8 l = c[0x4E];
-        s8 sm = (s8)(b + p);
-        excess = (s8)(sm - l);
-    }
-    if (excess < 0) {
-        excess = 0;
-    }
-    *(u8 *)((u8 *)arg0 + 0x1AD) = (u8)(*(volatile u8 *)((u8 *)arg0 + 0x1AD) - excess);
-
-    {
-        volatile u8 *c = (volatile u8 *)*(void **)((u8 *)arg0 + 0x18C);
-        volatile u8 *u = (volatile u8 *)*(void **)((u8 *)arg0 + 0x188);
-        u8 s = c[0x47];
-        u8 t = u[0x20];
-        u8 b = *(u8 *)((u8 *)arg0 + 0x1AE);
-        u32 p = t + s;
-        u8 l = c[0x4F];
-        s8 sm = (s8)(b + p);
-        excess = (s8)(sm - l);
-    }
-    if (excess < 0) {
-        excess = 0;
-    }
-    *(u8 *)((u8 *)arg0 + 0x1AE) = (u8)(*(volatile u8 *)((u8 *)arg0 + 0x1AE) - excess);
-
-    {
-        volatile u8 *c = (volatile u8 *)*(void **)((u8 *)arg0 + 0x18C);
-        volatile u8 *u = (volatile u8 *)*(void **)((u8 *)arg0 + 0x188);
-        u8 s = c[0x48];
-        u8 t = u[0x21];
-        u8 b = *(u8 *)((u8 *)arg0 + 0x1AF);
-        u32 p = t + s;
-        u8 l = c[0x50];
-        s8 sm = (s8)(b + p);
-        excess = (s8)(sm - l);
-    }
-    if (excess < 0) {
-        excess = 0;
-    }
-    *(u8 *)((u8 *)arg0 + 0x1AF) = (u8)(*(volatile u8 *)((u8 *)arg0 + 0x1AF) - excess);
-
-    {
-        volatile u8 *u = (volatile u8 *)*(void **)((u8 *)arg0 + 0x188);
-        volatile u8 *c = (volatile u8 *)*(void **)((u8 *)arg0 + 0x18C);
-        u8 t = u[0x22];
-        u8 s = c[0x49];
-        u8 b = *(u8 *)((u8 *)arg0 + 0x1B0);
-        u32 p = t + s;
-        s8 sm = (s8)(b + p);
-        excess = (s8)(sm - 0x28);
-    }
-    if (excess < 0) {
-        excess = 0;
-    }
-    *(u8 *)((u8 *)arg0 + 0x1B0) = (u8)(*(volatile u8 *)((u8 *)arg0 + 0x1B0) - excess);
-
-    {
-        volatile u8 *c = (volatile u8 *)*(void **)((u8 *)arg0 + 0x18C);
-        volatile u8 *u = (volatile u8 *)*(void **)((u8 *)arg0 + 0x188);
-        u8 s = c[0x4A];
-        u8 t = u[0x23];
-        u8 b = *(u8 *)((u8 *)arg0 + 0x1B1);
-        u32 p = t + s;
-        u8 l = c[0x52];
-        s8 sm = (s8)(b + p);
-        excess = (s8)(sm - l);
-    }
-    if (excess < 0) {
-        excess = 0;
-    }
-    *(u8 *)((u8 *)arg0 + 0x1B1) = (u8)(*(volatile u8 *)((u8 *)arg0 + 0x1B1) - excess);
-
-    {
-        volatile u8 *c = (volatile u8 *)*(void **)((u8 *)arg0 + 0x18C);
-        volatile u8 *u = (volatile u8 *)*(void **)((u8 *)arg0 + 0x188);
-        u8 s = c[0x4B];
-        u8 t = u[0x24];
-        u8 b = *(u8 *)((u8 *)arg0 + 0x1B2);
-        u32 p = t + s;
-        u8 l = c[0x53];
-        s8 sm = (s8)(b + p);
-        excess = (s8)(sm - l);
-    }
-    if (excess < 0) {
-        excess = 0;
-    }
-    *(u8 *)((u8 *)arg0 + 0x1B2) = (u8)(*(volatile u8 *)((u8 *)arg0 + 0x1B2) - excess);
-
-    {
-        volatile u8 *u = (volatile u8 *)*(void **)((u8 *)arg0 + 0x188);
-        volatile u8 *c = (volatile u8 *)*(void **)((u8 *)arg0 + 0x18C);
-        u8 t = u[0x1B];
-        u8 s = c[0x3C];
-        u8 b = *(u8 *)((u8 *)arg0 + 0x1A9);
-        u32 p = t + s;
-        s8 sm = (s8)(b + p);
-        excess = (s8)(sm - 0x63);
-    }
-    if (excess < 0) {
-        excess = 0;
-    }
-    *(u8 *)((u8 *)arg0 + 0x1A9) = (u8)(*(volatile u8 *)((u8 *)arg0 + 0x1A9) - excess);
-
-    {
-        volatile u8 *c = (volatile u8 *)*(void **)((u8 *)arg0 + 0x18C);
-        u8 b = *(u8 *)((u8 *)arg0 + 0x1AA);
-        u32 p = b + c[0x3E];
-        s8 sm = (s8)p;
-        excess = (s8)(sm - 0x14);
-    }
-    if (excess < 0) {
-        excess = 0;
-    }
-    *(u8 *)((u8 *)arg0 + 0x1AA) = (u8)(*(volatile u8 *)((u8 *)arg0 + 0x1AA) - excess);
-
-    cls = *(void **)((u8 *)arg0 + 0x18C);
-    unit = *(void **)((u8 *)arg0 + 0x188);
-    bonus = *(s8 *)((u8 *)arg0 + 0x1AB);
-    lim_u = *(u8 *)((u8 *)cls + 0x4C);
-    lim = (s8)lim_u;
-    sum = (s8)(*(u8 *)((u8 *)unit + 0x1D) + (*(u8 *)((u8 *)cls + 0x44) + bonus));
-    if (sum > lim) {
-        sum = lim;
-    }
-    if (sum < 0) {
-        sum = 0;
-    }
-    slot_bonus = 0;
-    if ((((*(u8 *)((u8 *)arg0 + 0x1D1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1CC) != 0)) {
-        index = 0;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1D9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1D4) != 0)) {
-        index = 1;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1E1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1DC) != 0)) {
-        index = 2;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1E9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1E4) != 0)) {
-        index = 3;
-    } else {
-        index = -1;
-    }
-    if ((s8)index < 0) {
-        ptr = 0;
-    } else {
-        ptr = (s8)index * 8;
-        ptr = ptr + 0x1CC;
-        ptr = ptr + (s32)arg0;
-    }
-    if ((u32)ptr != 0) {
-        slot_bonus = *(s8 *)((u8 *)*(void **)ptr + 0x1F);
-    }
-    if ((((*(u8 *)((u8 *)arg0 + 0x1F1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1EC) != 0)) {
-        index = 0;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1F9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1F4) != 0)) {
-        index = 1;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x201) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1FC) != 0)) {
-        index = 2;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x209) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x204) != 0)) {
-        index = 3;
-    } else {
-        index = -1;
-    }
-    if ((s8)index < 0) {
-        ptr = 0;
-    } else {
-        ptr = (s8)index * 8;
-        ptr = ptr + 0x1EC;
-        ptr = ptr + (s32)arg0;
-    }
-    if ((u32)ptr != 0) {
-        slot_bonus = (s8)(slot_bonus + *(s8 *)((u8 *)*(void **)ptr + 0x1F));
-    }
-    cur = *(s8 *)((u8 *)arg0 + 0x1A8);
-    if (cur > (s8)(sum + slot_bonus)) {
-        v = (s8)(*(u8 *)((u8 *)cls + 0x44) + bonus + *(u8 *)((u8 *)unit + 0x1D));
-        if (v > lim) {
-            v = lim;
+        u8 *cls = *(u8 **)(self + 0x18C);
+        excess = (s8)(self[0x1AA] + cls[0x3E]) - 20;
+        if (excess < 0) {
+            excess = 0;
         }
-        if (v < 0) {
-            v = 0;
-        }
-        slot_bonus = 0;
-        if ((((*(u8 *)((u8 *)arg0 + 0x1D1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1CC) != 0)) {
-            index = 0;
-        } else if ((((*(u8 *)((u8 *)arg0 + 0x1D9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1D4) != 0)) {
-            index = 1;
-        } else if ((((*(u8 *)((u8 *)arg0 + 0x1E1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1DC) != 0)) {
-            index = 2;
-        } else if ((((*(u8 *)((u8 *)arg0 + 0x1E9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1E4) != 0)) {
-            index = 3;
-        } else {
-            index = -1;
-        }
-        if ((s8)index < 0) {
-            ptr = 0;
-        } else {
-            ptr = (s8)index * 8;
-            ptr = ptr + 0x1CC;
-            ptr = ptr + (s32)arg0;
-        }
-        if ((u32)ptr != 0) {
-            slot_bonus = *(s8 *)((u8 *)*(void **)ptr + 0x1F);
-        }
-        if ((((*(u8 *)((u8 *)arg0 + 0x1F1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1EC) != 0)) {
-            index = 0;
-        } else if ((((*(u8 *)((u8 *)arg0 + 0x1F9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1F4) != 0)) {
-            index = 1;
-        } else if ((((*(u8 *)((u8 *)arg0 + 0x201) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1FC) != 0)) {
-            index = 2;
-        } else if ((((*(u8 *)((u8 *)arg0 + 0x209) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x204) != 0)) {
-            index = 3;
-        } else {
-            index = -1;
-        }
-        if ((s8)index < 0) {
-            ptr = 0;
-        } else {
-            ptr = (s8)index * 8;
-            ptr = ptr + 0x1EC;
-            ptr = ptr + (s32)arg0;
-        }
-        if ((u32)ptr != 0) {
-            slot_bonus = (s8)(slot_bonus + *(s8 *)((u8 *)*(void **)ptr + 0x1F));
-        }
-        *(u8 *)((u8 *)arg0 + 0x1A8) = (u8)(v + slot_bonus);
+        self[0x1AA] -= excess;
+    }
+    if (*(s8 *)(self + 0x1A8) > MaxHP_712C(self)) {
+        *(s8 *)(self + 0x1A8) = MaxHP_712C(self);
     }
 }
 

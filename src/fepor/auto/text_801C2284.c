@@ -833,11 +833,9 @@ void fn_801C2284(void *arg0) {
 
     s16 tx;
     void *self;
-    s32 x;
     s32 tiles;
     s32 i;
     void *mgr;
-    u16 barW;
     f32 tw;
     s16 ty;
 
@@ -850,6 +848,8 @@ void fn_801C2284(void *arg0) {
     fn_8000A248();
 
     if (*(u8 *)((u8 *)self + 0x48) == 0) {
+        s32 x;
+        u32 barW;
         x = GA3_801C2284(self);
         fn_8000A258();
         fn_80009F90(mgr, 0x3D, 0x11);
@@ -896,6 +896,8 @@ void fn_801C2284(void *arg0) {
     }
 
     if (*(u8 *)((u8 *)self + 0x48) == 1) {
+        s32 x;
+        u32 barW;
         barW = (u16)(((((s32)(u16)(s32)tw - 1) / 16) * 16) + *(s16 *)((u8 *)self + 0x40) + 0x30);
         x = GA3_801C2284(self);
         fn_8000A258();

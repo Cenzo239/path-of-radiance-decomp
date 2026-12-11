@@ -909,7 +909,7 @@ void fn_8004EB14(void *arg0, u32 arg1) {
         }
         M2C_FIELD(arg0, f32 *, 0x10) = (lbl_80368FCC);
         M2C_FIELD(arg0, f32 *, 0x14) = (lbl_80368FCC);
-        M2C_FIELD((short)arg0, f32 *, 0x18) = (lbl_80368FCC);
+        M2C_FIELD(arg0, f32 *, 0x18) = (lbl_80368FCC);
         M2C_FIELD(arg0, s16 *, 0x15E) = 0x3C;
         M2C_FIELD(arg0, s16 *, 0x160) = 0x3C;
         M2C_FIELD(arg0, s16 *, 0x162) = 0x3C;
@@ -918,9 +918,8 @@ void fn_8004EB14(void *arg0, u32 arg1) {
         sub2 = (u8 *)arg0 + 0x1C;
         M2C_FIELD(arg0, u8 *, 0x168) = sp8;
         M2C_FIELD(arg0, u8 *, 0x169) = spC;
-        fn_80060638(sub2);
+        fn_800688D4((void *)fn_80060638(sub2), 0, fn_8004B3DC, 0x4000);
         M2C_FIELD(sub2, void **, 0x90) = arg0;
-        fn_800688D4(sub2, 0, fn_8004B3DC, 0x4000);
         fn_8005F7B0(sub2, 0);
         sub2 = (u8 *)arg0 + 0xBC;
         fn_80061824(sub2);
