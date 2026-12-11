@@ -1,4 +1,8 @@
-/* wip draft (m2c, fixed by hand: float prototypes, cos args, tick math, texture stack structs). Not built; compiles with cflags_game. */
+/* wip draft (m2c, fixed by hand: float prototypes, cos args, tick math, texture stack structs; round 32: C++ via
+   #pragma cplusplus for the virtual calls (label width, window offset/height/bar width), Info struct view, u8 alpha
+   (fn_80007698 takes a u8), colour locals in frame order, 0.5*dy kept as its own product (no fmadds)): fn_8020197C.
+   Right size, 144/402 words differ (scheduling/colouring). Not built; compiles with cflags_game. */
+#pragma cplusplus on
 #include "m2c_prelude.h"
 
 typedef struct {
@@ -7,9 +11,24 @@ typedef struct {
     u16 h;
 } TexInfo; /* 0x24 */
 
-typedef s16 (*VFunc16)(void *);
-typedef s32 (*VFunc32)(void *);
+struct Label {
+    virtual void v0();
+    virtual s32 GetWidth();
+};
+struct Info { u8 pad[0x30]; s16 x, y; Label *label; };
+struct Win {
+    u8 pad[4];
+    virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03(); virtual void v04();
+    virtual void v05(); virtual void v06(); virtual void v07(); virtual void v08(); virtual void v09();
+    virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
+    virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19();
+    virtual s16 GetHeight(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24();
+    virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29();
+    virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34();
+    virtual s16 GetBarWidth(); virtual void v36(); virtual void v37(); virtual s16 GetOffset();
+};
 
+extern "C" {
 u16 GXGetTexObjHeight(void *obj);
 u16 GXGetTexObjWidth(void *obj);
 u32 OSGetTick(void);
@@ -24,26 +43,26 @@ void fn_80009C0C(f32);
 void fn_8000A174(void *obj, s32);
 void fn_8000A248(void);
 void fn_8000A258(void);
-s8 *fn_8000B908(u8);
+Info *fn_8000B908(u8);
 s16 fn_800102BC(s32, f32);
 s16 fn_80010B78(s32, s32, f32);
 void fn_8006ECCC(s32, void *obj, s32);
 s32 *fn_8018D900(u8);
 extern s32 lbl_80368448;
+}
 
 #define BUS_CLOCK (*(u32 *)0x800000F8)
 #define TICKS_PER_MS ((BUS_CLOCK / 4) / 1000)
 
 #pragma use_lmw_stmw on
-void fn_8020197C(s8 *arg0, s8 *arg1) {
+extern "C" void fn_8020197C(Win *arg0, s8 *arg1) {
+    s32 col2, col1, col0;
     TexInfo arrow;
     TexInfo bar;
-    s32 col0, col1, col2;
-    s8 *info;
-    s8 *obj;
+    Info *info;
     s16 baseX;
     s16 baseY;
-    s16 ref;
+    s32 ref;
     s16 width;
     s16 cy;
     s16 cx;
@@ -55,18 +74,17 @@ void fn_8020197C(s8 *arg0, s8 *arg1) {
     s32 x0;
     s32 y0;
     s32 mid;
-    s32 alpha;
+    u8 alpha;
     f32 bob;
     f32 dy;
     u32 ms;
     u8 pulse;
 
-    info = fn_8000B908(M2C_FIELD(arg1 + (s8)M2C_FIELD(arg1, u8 *, 0x62), u8 *, 0x40));
-    baseX = M2C_FIELD(info, s16 *, 0x30);
-    baseY = M2C_FIELD(info, s16 *, 0x32);
+    info = fn_8000B908((arg1 + (s8)M2C_FIELD(arg1, u8 *, 0x62))[0x40]);
+    baseX = info->x;
+    baseY = info->y;
     ref = fn_800102BC(-1, (1.0f));
-    obj = M2C_FIELD(info, s8 **, 0x34);
-    width = fn_80010B78(((VFunc32)M2C_FIELD(*(s8 **)obj, void **, 0xC))(obj), -1, (1.0f));
+    width = fn_80010B78(info->label->GetWidth(), -1, (1.0f));
     baseX = baseX - width / 2;
     if (M2C_FIELD(arg1, s16 *, 0x38) < 0 || M2C_FIELD(arg1, s16 *, 0x3A) < 0) {
         M2C_FIELD(arg1, s16 *, 0x38) = baseX;
@@ -80,9 +98,9 @@ void fn_8020197C(s8 *arg0, s8 *arg1) {
     fn_8000A248();
 
     /* bouncing arrow */
-    dy = (f32)(((VFunc16)M2C_FIELD(M2C_FIELD(arg0, s8 **, 4), void **, 0xA0))(arg0) - ref);
+    dy = (0.5f) * (f32)(arg0->GetOffset() - ref);
     x0 = M2C_FIELD(arg1, s16 *, 0x38);
-    arrowY = (s32)((f32)M2C_FIELD(arg1, s16 *, 0x3A) + (0.5f) * dy);
+    arrowY = (s32)((f32)M2C_FIELD(arg1, s16 *, 0x3A) + dy);
     fn_8006ECCC(lbl_80368448, &arrow.obj, 0);
     arrow.w = GXGetTexObjWidth(&arrow.obj);
     arrow.h = GXGetTexObjHeight(&arrow.obj);
@@ -95,9 +113,9 @@ void fn_8020197C(s8 *arg0, s8 *arg1) {
     fn_800077D8((f32)(x0 - 0x20) - bob, (0.5f) * bob + (f32)(arrowY + 0xC), arrow.w, arrow.h);
     fn_80007884();
 
-    if (M2C_FIELD(arg0, u8 *, 0x24) != 0) {
-        barW = ((VFunc16)M2C_FIELD(M2C_FIELD(arg0, s8 **, 4), void **, 0x94))(arg0);
-        h27 = ((VFunc16)M2C_FIELD(M2C_FIELD(arg0, s8 **, 4), void **, 0x58))(arg0);
+    if (((u8 *)arg0)[0x24] != 0) {
+        barW = arg0->GetBarWidth();
+        h27 = arg0->GetHeight();
         fn_8000A258();
         fn_80009C0C((1.5f));
         fn_8000A248();
