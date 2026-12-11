@@ -1,19 +1,22 @@
-/* wip draft (m2c, rewritten in round 32 as C++ via #pragma cplusplus like fn_80110228: String class from
+#include "m2c_prelude.h"
+
+#pragma use_lmw_stmw on
+/* EXACT (round 32 B22); wip draft (m2c, rewritten in round 32 as C++ via #pragma cplusplus like fn_80110228: String class from
    fe_string.h, virtual calls, real prototypes, unit struct view, effect spawn as in fn_80111AE8, the arena clamp
    and the push-apart-from-target blocks as inlines, string literals in pool order): fn_80116FE8. Per-frame update
    of a battle unit: motion bookkeeping, animation events (fn_80110228), weapon/shield event hooks, the delayed hit
    effect (x14c countdown), keeping the unit inside the arena radius and out of its target. Right size, 8/637 words
-   differ (the target pointer in DistToTarget gets r30 instead of r29).
+   differ (the target pointer in DistToTarget gets r30 instead of r29). Round 32 B22: EXACT with the target
+   pointer written through a reference into function-scope caller locals (`void *w; Obj *t; Obj *t2;` declared
+   first, one per PushApart call site), as in fn_80110228.
    Not built; compiles with cflags_game. */
 #pragma cplusplus on
-#include "m2c_prelude.h"
 extern const f32 lbl_8036A184; /* 0.0f */
 extern const f32 lbl_8036A1A4;
 extern const f32 lbl_8036A1AC;
 typedef struct Color { u8 r, g, b, a; } Color;
 extern const Color lbl_8036A180;
 
-#pragma use_lmw_stmw on
 #include "fe_string.h"
 /* string pool of this translation unit (lbl_80273DF8), other functions' strings as padding */
 #define S_1C ""
@@ -130,8 +133,9 @@ static inline void ClampToArena(Obj *o) {
     Limit(o, c, lbl_80368278->xd8);
 }
 
-static inline f32 DistToTarget(Obj *o) {
-    Obj *t = o->x118;
+/* the target pointer is written through a reference into a caller local (one per call site) */
+static inline f32 DistToTarget(Obj *o, Obj *&t) {
+    t = o->x118;
     if (t == NULL) return lbl_8036A184;
     Vec a, b;
     Vec pa = (a = o->GetPosN(0));
@@ -139,8 +143,8 @@ static inline f32 DistToTarget(Obj *o) {
     return PSVECDistance((VecP *)&pa, (VecP *)&pb);
 }
 /* step back along x so the unit keeps 0x128 * k away from its target */
-static inline void PushApart(Obj *o) {
-    f32 d = DistToTarget(o);
+static inline void PushApart(Obj *o, Obj *&t) {
+    f32 d = DistToTarget(o, t);
     f32 min = lbl_8036A1AC * o->x128;
     if (d < min) {
         f32 k = min - d;
@@ -160,6 +164,9 @@ static inline void OnEvent32(Obj *o) {
 }
 
 extern "C" void fn_80116FE8(Obj *o) {
+    void *w;
+    Obj *t;
+    Obj *t2;
     Vec pos;
 
     fn_800E5DEC(o);
@@ -215,7 +222,6 @@ extern "C" void fn_80116FE8(Obj *o) {
         if (o->x148 == 0x63) {
             Set(name, S_551);
         } else {
-            void *w;
             if (o->x148 != 0) Set(name, S_55E);
             else Set(name, S_551);
             w = o->x118->x11c;
@@ -236,10 +242,11 @@ extern "C" void fn_80116FE8(Obj *o) {
     }
     ClampToArena(o);
     if (!o->IsMoving() && o->x1a8) {
-        PushApart(o);
+        PushApart(o, t);
     } else if (strcmp(fn_800C93EC(&o->x160), S_535) == 0 || strcmp(fn_800C93EC(&o->x160), S_FE) == 0) {
-        PushApart(o);
+        PushApart(o, t2);
     }
     OnEvent32(o);
     if (Cmp(&o->xb0, S_56E) == 0) o->GetPosN(0); /* result unused */
 }
+#pragma use_lmw_stmw reset
