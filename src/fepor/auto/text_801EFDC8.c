@@ -391,37 +391,37 @@ static inline String *MapGet(void *m, String *k) {
 }
 void fn_801EFDC8(void *arg0) {
     void fn_800D58C0(void *);
-    void fn_800C9ABC(String *, char *, void *);
-    void fn_800C992C(String*, char*, u32);
-    void *fn_800C42D8(s32);
     void *fn_800C91EC(void *, String *, String *);
+    void fn_800C992C(String*, char*, u32);
+    void fn_800C9ABC(String *, char *, void *);
+    void *fn_800C42D8(s32);
     void fn_800C9A60(String *, s32);
-    void strncpy(void *, char *, s32);
     void fn_800C908C(void *, String *, void *);
+    void strncpy(void *, char *, s32);
     u8 fn_800C8EFC(void *);
-    void fn_800C8CB4(String *, void *);
     void fn_800C9758(String *, String *, s32, s32);
+    void fn_800C8CB4(String *, void *);
     void fn_800C8D58(char *, void *);
-    void fn_800C96F8(String *, char *, s32);
     s32 fn_800D5948(String *, char *, s32, s32);
+    void fn_800C96F8(String *, char *, s32);
     void fn_800D5D04(String *, String *, s32, s32);
     void fn_800CBF24(String *, char *, String *);
     void fn_800C99A0(String *, String *, s32, s32);
     void *fn_800D59CC(void *, String *);
-    void fn_800C9120(void *, s32);
-    char *fn_80050AB8(void *);
     void fn_801EF39C(String *, void *, s32);
+    char *fn_80050AB8(void *);
+    void fn_800C9120(void *, s32);
     void fn_800CB8A4(String *, String *, String *);
     void fn_800CB90C(String *, String *, char *);
     s32 fn_800C9400(String *, u32, u32, char *, u32);
     void fn_800D6878(void *, void *, void *);
-    void fn_800C8DCC(char *, void *, String *);
     void fn_801F1888(void *);
-    void fn_800D6374(void *, void *);
+    void fn_800C8DCC(char *, void *, String *);
     s32 strlen(char *);
+    void fn_800D6374(void *, void *);
     extern char lbl_8027F26C[];
-    extern char lbl_8027F25C[];
     extern u8 lbl_80330EAC[];
+    extern char lbl_8027F25C[];
 
     char buf260[0x20];
     char buf224[0x20];
@@ -429,10 +429,10 @@ void fn_801EFDC8(void *arg0) {
     char buf1E4[0x20];
     char buf1C4[0x20];
     char buf1A4[0x20];
-    char buf184[0x20];
     String path;
     String str16c;
     String str160;
+    char buf184[0x20];
     String str154;
     String str148;
     String str13c;
@@ -461,33 +461,33 @@ void fn_801EFDC8(void *arg0) {
     void *sp2C, *sp28, *sp24, *sp20, *sp1C, *sp18, *sp14, *sp10, *spC, *sp8;
     char *strBase;
     void **slot;
-    char *s;
     void *self;
+    char *s;
     void *base;
     void *file;
-    void *file2;
-    char *p184;
     s32 count;
     s32 i;
+    char *p184;
+    void *file2;
     s32 j;
     s32 pos;
     s32 kind;
     s8 flag0;
     s8 flag1;
-    s8 flag2;
+    s32 flag2;
     s8 g0;
     s8 g1;
-    char *p204;
     s8 g2;
+    char *p204;
 
     self = arg0;
     fn_800D58C0(arg0);
     fn_800C9ABC(&path, lbl_8027F26C + 0x22E, &sp2C);
-    fn_800C992C(&path, lbl_8027F26C + 0x234, strlen(lbl_8027F26C + 0x234));
+    fn_800C992C(&path, 0x234 + lbl_8027F26C, strlen(lbl_8027F26C + 0x234));
     flag0 = 0;
     file = fn_800C42D8(0x60);
     if (file) {
-        fn_800C9ABC(&spF8, lbl_8027F26C + 0x1DB, &sp28);
+        fn_800C9ABC(&spF8, 0x1DB + lbl_8027F26C, &sp28);
         flag0 = 1;
         file = fn_800C91EC(file, &path, &spF8);
     }
@@ -496,18 +496,20 @@ void fn_801EFDC8(void *arg0) {
     }
 
     str16c.cap = 0;
-    str160.cap = 0;
     str16c.size = 0;
+    str160.cap = 0;
     str16c.data = NULL;
     str16c.cap = 0;
     str160.size = 0;
     str160.data = NULL;
     str160.cap = 0;
     fn_800C9ABC(&spEC, lbl_8027F26C + 0x240, &sp24);
-    strncpy(buf224, lbl_8027F26C + 0x246, 0x20);
+    strncpy(buf224, 0x246 + lbl_8027F26C, 0x20);
     {
-        u32 *d = (u32 *)buf260;
-        u32 *s2 = (u32 *)buf224;
+        u32 *s2;
+        u32 *d;
+        s2 = (u32 *)buf224;
+        d = (u32 *)buf260;
         d[0] = s2[0]; d[1] = s2[1]; d[2] = s2[2]; d[3] = s2[3];
         d[4] = s2[4]; d[5] = s2[5]; d[6] = s2[6]; d[7] = s2[7];
     }
@@ -523,17 +525,17 @@ void fn_801EFDC8(void *arg0) {
         fn_800C8D58(buf204, file);
         fn_800C96F8(&str160, p204, strlen(p204));
         pos = fn_800D5948(&str160, strBase + 0x24E, 0, strlen(strBase + 0x24E));
-        if ((u32)pos != 0xFFFFFFFFU) {
+        if (0xFFFFFFFFU != (u32)pos) {
             fn_800D5D04(&spD4, &str160, 0, pos);
-            fn_800CBF24(&spC8, lbl_8027F26C + 0x222, &spD4);
+            fn_800CBF24(&spC8, 0x222 + lbl_8027F26C, &spD4);
             fn_800C99A0(&str16c, &spC8, 0, -1);
             fn_800C9A60(&spC8, -1);
             fn_800C9A60(&spD4, -1);
-            fn_800D5D04(&spBC, &str160, pos + 1, 4);
+            fn_800D5D04(&spBC, &str160, 1 + pos, 4);
             fn_800C9758(&str160, &spBC, 0, -1);
             fn_800C9A60(&spBC, -1);
         }
-        fn_800C9758(MapGet((u8 *)self + 4, &str16c), &str160, 0, -1);
+        fn_800C9758(MapGet(4 + (u8 *)self, &str16c), &str160, 0, -1);
     }
     fn_800C9120(file, 1);
 
@@ -556,34 +558,35 @@ void fn_801EFDC8(void *arg0) {
     str124.data = NULL;
     str124.cap = 0;
     {
-        u32 *src = (u32 *)lbl_8027F25C;
+        u32 *src;
+        src = (u32 *)lbl_8027F25C;
         classNames[0] = src[0];
         classNames[1] = src[1];
         classNames[2] = src[2];
         classNames[3] = src[3];
     }
     mgrs[0] = lbl_80330EAC;
-    mgrs[1] = lbl_80330EAC + 0x2E0;
+    mgrs[1] = 0x2E0 + lbl_80330EAC;
     slot = mgrs;
-    base = self;
     p184 = buf184;
+    base = self;
     strBase = lbl_8027F26C;
     for (i = 0; i < 2; i++) {
-        s = *(char **)(*(void **)((u8 *)*slot + 0x188));
+        s = *(char **)(*(void **)(0x188 + (u8 *)*slot));
         fn_800C96F8((String *)((u8 *)base + 0x5C), s, strlen(s));
-        s = *(char **)(*(void **)((u8 *)*slot + 0x18C));
+        s = *(char **)(*(void **)(0x18C + (u8 *)*slot));
         fn_800C96F8((String *)((u8 *)base + 0x74), s, strlen(s));
         s = fn_80050AB8(*slot);
-        fn_800C96F8((String *)((u8 *)base + 0x8C), s, strlen(s));
-        kind = *(u8 *)(*(u8 **)((u8 *)*slot + 0x190) + 8);
-        if (kind == 5) {
+        fn_800C96F8((String *)(0x8C + (u8 *)base), s, strlen(s));
+        kind = *(u8 *)(8 + *(u8 **)((u8 *)*slot + 0x190));
+        if (5 == kind) {
             kind = 0;
         }
         fn_801EF39C(&spB0, self, i);
         fn_800C9758(&str148, &spB0, 0, -1);
         fn_800C9A60(&spB0, -1);
-        fn_800C96F8((String *)((u8 *)base + 0x2C), strBase + 0x221, strlen(strBase + 0x221));
-        fn_800C96F8((String *)((u8 *)base + 0x44), strBase + 0x221, strlen(strBase + 0x221));
+        fn_800C96F8((String *)((u8 *)base + 0x2C), 0x221 + strBase, strlen(strBase + 0x221));
+        fn_800C96F8((String *)(0x44 + (u8 *)base), 0x221 + strBase, strlen(0x221 + strBase));
 
         flag0 = 0;
         flag1 = 0;
@@ -598,25 +601,26 @@ void fn_801EFDC8(void *arg0) {
             flag2 = 1;
             file2 = fn_800C91EC(file2, &sp8C, &spA4);
         }
-        if (flag2 != 0) fn_800C9A60(&sp8C, -1);
-        if (flag1 != 0) fn_800C9A60(&sp98, -1);
-        if (flag0 != 0) fn_800C9A60(&spA4, -1);
+        if (flag2) fn_800C9A60(&sp8C, -1);
+        if (flag1) fn_800C9A60(&sp98, -1);
+        if (flag0) fn_800C9A60(&spA4, -1);
 
         {
-            String *field44 = (String *)((u8 *)base + 0x44);
+            String *field44;
+            field44 = (String *)(0x44 + (u8 *)base);
             while (fn_800C8EFC(file2) != 0) {
                 fn_800C8CB4(&sp80, file2);
                 fn_800C9758(&str154, &sp80, 0, -1);
                 fn_800C9A60(&sp80, -1);
-                if (fn_800C9400(&str154, 0, str154.size, strBase + 0x255, strlen(strBase + 0x255)) == 0) {
+                if (fn_800C9400(&str154, 0, str154.size, 0x255 + strBase, strlen(strBase + 0x255)) == 0) {
                     fn_800C8D58(buf1E4, file2);
                     s = buf1E4;
                     fn_800C96F8(field44, s, strlen(s));
                 }
-                if (fn_800C9400(&str154, 0, str154.size, strBase + 0x25B, strlen(strBase + 0x25B)) == 0) {
+                if (0 == fn_800C9400(&str154, 0, str154.size, 0x25B + strBase, strlen(strBase + 0x25B))) {
                     fn_800C8D58(buf1C4, file2);
                     s = buf1C4;
-                    fn_800C96F8((String *)((u8 *)base + 0x2C), s, strlen(s));
+                    fn_800C96F8((String *)(0x2C + (u8 *)base), s, strlen(s));
                     break;
                 }
             }
@@ -637,11 +641,11 @@ void fn_801EFDC8(void *arg0) {
             g2 = 1;
             file2 = fn_800C91EC(file2, &sp5C, &sp74);
         }
-        if (g2 != 0) fn_800C9A60(&sp5C, -1);
-        if (g1 != 0) fn_800C9A60(&sp68, -1);
-        if (g0 != 0) fn_800C9A60(&sp74, -1);
+        if (g2) fn_800C9A60(&sp5C, -1);
+        if (g1) fn_800C9A60(&sp68, -1);
+        if (g0) fn_800C9A60(&sp74, -1);
 
-        fn_800C9ABC(&sp50, strBase + 0x26C, &sp14);
+        fn_800C9ABC(&sp50, 0x26C + strBase, &sp14);
         fn_800C8DCC(buf1A4, file2, &sp50);
         count = *(s32 *)buf1A4;
         fn_800C9A60(&sp50, -1);
@@ -657,26 +661,26 @@ void fn_801EFDC8(void *arg0) {
         }
         fn_800C9120(file2, 1);
 
-        fn_800C9758(&str124, MapGet(tree, (String *)((u8 *)base + 0x8C)), 0, -1);
+        fn_800C9758(&str124, MapGet(tree, (String *)(0x8C + (u8 *)base)), 0, -1);
         if (fn_800C9400(&str124, 0, str124.size, strBase + 0x221, strlen(strBase + 0x221)) == 0) {
             fn_800C9758(&str124, MapGet(tree, (String *)((u8 *)base + 0x5C)), 0, -1);
         }
-        if (fn_800C9400(&str124, 0, str124.size, strBase + 0x221, strlen(strBase + 0x221)) == 0) {
+        if (fn_800C9400(&str124, 0, str124.size, strBase + 0x221, strlen(0x221 + strBase)) == 0) {
             fn_800C9ABC(&sp38, (char *)classNames[kind & 3], &sp10);
             fn_800C9758(&str124, MapGet(tree, &sp38), 0, -1);
             fn_800C9A60(&sp38, -1);
         }
-        if (fn_800C9400(&str124, 0, str124.size, strBase + 0x221, strlen(strBase + 0x221)) == 0) {
+        if (0 == fn_800C9400(&str124, 0, str124.size, strBase + 0x221, strlen(0x221 + strBase))) {
             fn_800C9758((String *)((u8 *)base + 0x14), &str148, 0, -1);
         } else {
-            fn_800C9758((String *)((u8 *)base + 0x14), &str124, 0, -1);
+            fn_800C9758((String *)(0x14 + (u8 *)base), &str124, 0, -1);
         }
         fn_801F1888(tree);
-        if (tree[1] != 0) {
+        if (tree[1]) {
             fn_800D6374(tree, tree[1]);
         }
-        base = (u8 *)base + 0xC;
         slot++;
+        base = 0xC + (u8 *)base;
     }
 
     fn_800C9A60(&str124, -1);
