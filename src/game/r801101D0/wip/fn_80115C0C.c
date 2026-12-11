@@ -1,246 +1,186 @@
-/* wip draft (m2c, compile errors fixed by repair_draft.py): fn_80115C0C. Not built; compiles with cflags_game but does not match (381/394). */
 #include "m2c_prelude.h"
 
-M2C_UNK PSVECAdd();
-f32 PSVECDistance(void *, void *);
-void PSVECScale(void *, void *, f32);
-s32 fn_800C9400();
-M2C_UNK fn_800C96F8();
-M2C_UNK fn_800C9A60();
-M2C_UNK fn_800C9ABC();
-M2C_UNK fn_800CB8A4();
-s32 fn_800DDC04(s32 arg0, const void *key);
-M2C_UNK fn_800E56CC();
-M2C_UNK fn_80111740();
-M2C_UNK fn_80113298();
-s32 strlen();
-extern u8 lbl_80273DF8[0x8];
-extern s8 *lbl_80368278;
-extern f32 lbl_8036A184;
-extern f32 lbl_8036A1D0;
-extern f32 lbl_8036A1D4;
-
-#define sp8 (*(M2C_UNK *)&m2c_stk.b[0x0])
-#define spC (*(f32 *)&m2c_stk.b[0x4])
-#define sp10 (*(f32 *)&m2c_stk.b[0x8])
-#define sp14 (*(f32 *)&m2c_stk.b[0xC])
-#define sp18 (*(f32 *)&m2c_stk.b[0x10])
-#define sp1C (*(f32 *)&m2c_stk.b[0x14])
-#define sp20 (*(f32 *)&m2c_stk.b[0x18])
-#define sp24 (*(f32 *)&m2c_stk.b[0x1C])
-#define sp30 (*(f32 *)&m2c_stk.b[0x28])
-#define sp3C (*(f32 *)&m2c_stk.b[0x34])
-#define sp40 (*(f32 *)&m2c_stk.b[0x38])
-#define sp44 (*(f32 *)&m2c_stk.b[0x3C])
-#define sp48 (*(f32 *)&m2c_stk.b[0x40])
-#define sp4C (*(f32 *)&m2c_stk.b[0x44])
-#define sp50 (*(f32 *)&m2c_stk.b[0x48])
-#define sp54 (*(f32 *)&m2c_stk.b[0x4C])
-#define sp58 (*(f32 *)&m2c_stk.b[0x50])
-#define sp5C (*(f32 *)&m2c_stk.b[0x54])
-#define sp60 (*(f32 *)&m2c_stk.b[0x58])
-#define sp64 (*(f32 *)&m2c_stk.b[0x5C])
-#define sp68 (*(f32 *)&m2c_stk.b[0x60])
-#define sp6C (*(f32 *)&m2c_stk.b[0x64])
-#define sp78 (*(f32 *)&m2c_stk.b[0x70])
-#define sp84 (*(M2C_UNK *)&m2c_stk.b[0x7C])
-#define sp90 (*(M2C_UNK *)&m2c_stk.b[0x88])
-#define sp9C (*(f32 *)&m2c_stk.b[0x94])
-#define spA0 (*(f32 *)&m2c_stk.b[0x98])
-#define spA4 (*(f32 *)&m2c_stk.b[0x9C])
-#define spA8 (*(f32 *)&m2c_stk.b[0xA0])
-#define spAC (*(f32 *)&m2c_stk.b[0xA4])
-#define spB0 (*(f32 *)&m2c_stk.b[0xA8])
-#define sp70 (*(f32 *)&m2c_stk.b[0x68])
-#define sp74 (*(f32 *)&m2c_stk.b[0x6C])
-#define sp7C (*(f32 *)&m2c_stk.b[0x74])
-#define sp80 (*(f32 *)&m2c_stk.b[0x78])
 #pragma use_lmw_stmw on
-s32 fn_80115C0C(s8 *arg0, s32 arg1) {
-    union { s32 align; u8 b[0xB4]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py; round 32: only the locals area 0x8-0xBC, not the whole frame) */
-    f32 temp_f31;
-    f32 var_f0;
-    f32 var_f30;
-    f32 var_f31;
-    f32 var_f3;
-    s32 var_r29;
-    u32 temp_r28;
-    u8 var_r30;
-    s8 *temp_r27;
-    s8 *temp_r4;
+/* wip draft (m2c, rewritten in round 32 as C++ via #pragma cplusplus like fn_80110228/fn_80114AF0: String class
+   from fe_string.h, virtual calls, real prototypes, unit struct view, the distance helper of fn_80112E30 and the
+   Lead position helper of fn_80110228 as inlines, string literals in pool order): fn_80115C0C.
+   Approach step of a battle unit (kind = 0..3): bails out (fn_800E56CC) when the step is disabled for this kind
+   or the target is already in reach, otherwise picks the walk motion and moves towards the target.
+   Not built; compiles with cflags_game, 6 of 452 words differ (prologue scheduling only: the original copies
+   `kind` to r28 after the "" pool address is formed in r5). Register levers: the unit pointer is a local cast
+   from a void * parameter (puts it in r31 above the two flags), Lead writes the unit x through a reference
+   (Lead2, k in f31) and the move speed is read into its own local after Lead (frees f1 for it). */
+#pragma cplusplus on
+extern const f32 lbl_8036A184; /* 0.0f */
+extern const f32 lbl_8036A1D0;
+extern const f32 lbl_8036A1D4;
 
-    spB0 = lbl_8036A184;
-    var_r30 = 0;
-    spAC = lbl_8036A184;
-    var_r29 = 0;
-    spA8 = lbl_8036A184;
-    fn_800C96F8(arg0 + 0x16C, lbl_80273DF8 + 0x1C, strlen(lbl_80273DF8 + 0x1C, lbl_80273DF8));
-    temp_r27 = M2C_FIELD(arg0, s8 **, 0x118);
-    if (temp_r27 == NULL) {
-        return 1;
-    }
-    if ((u8) M2C_FIELD(arg0, u8 *, 0x195) != 0) {
-        return 1;
-    }
-    if (((s32) M2C_FIELD(arg0, s32 *, 0x12C) != 0) && (arg1 == 0) && ((s32) M2C_FIELD(arg0, s32 *, 0x140) == 0)) {
-        fn_800E56CC(arg0);
-        return 1;
-    }
-    if (((s32) M2C_FIELD(arg0, s32 *, 0x130) != 0) && (arg1 == 0) && ((s32) M2C_FIELD(arg0, s32 *, 0x140) != 0)) {
-        fn_800E56CC(arg0);
-        return 1;
-    }
-    if (((s32) M2C_FIELD(arg0, s32 *, 0x134) != 0) && (arg1 == 1)) {
-        fn_800E56CC(arg0);
-        return 1;
-    }
-    if (((s32) M2C_FIELD(arg0, s32 *, 0x138) != 0) && (arg1 == 2)) {
-        fn_800E56CC(arg0);
-        return 1;
-    }
-    if (((s32) M2C_FIELD(arg0, s32 *, 0x13C) != 0) && (arg1 == 3)) {
-        fn_800E56CC(arg0);
-        return 1;
-    }
-    if (temp_r27 == NULL) {
-        var_f31 = lbl_8036A184;
-    } else {
-        sp44 = lbl_8036A184;
-        sp40 = lbl_8036A184;
-        sp3C = lbl_8036A184;
-        sp50 = lbl_8036A184;
-        sp4C = lbl_8036A184;
-        sp48 = lbl_8036A184;
-        M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x40), M2C_UNK (**)(f32 *, s8 *, M2C_UNK), 0x38)(&sp6C, arg0, 0);
-        sp54 = sp6C;
-        sp58 = sp70;
-        sp5C = sp74;
-        sp3C = sp6C;
-        sp40 = sp70;
-        sp44 = sp74;
-        M2C_FIELD(M2C_FIELD(temp_r27, s8 **, 0x40), M2C_UNK (**)(f32 *, s8 *, M2C_UNK, f32, f32), 0x38)(&sp78, temp_r27, 0, sp70, sp6C);
-        sp48 = sp78;
-        sp4C = sp7C;
-        sp50 = sp80;
-        sp60 = sp78;
-        sp64 = sp7C;
-        sp68 = sp80;
-        var_f31 = PSVECDistance(&sp54, &sp60);
-    }
-    var_f30 = lbl_8036A1D4;
-    if (fn_800C9400(arg0 + 0xB0, 0, M2C_FIELD(arg0, s32 *, 0xB0), lbl_80273DF8 + 0x15F, strlen(lbl_80273DF8 + 0x15F)) == 0) {
-        var_f30 = lbl_8036A1D0;
-    }
-    if (var_f31 <= (var_f30 + (M2C_FIELD(arg0, f32 *, 0x128) + M2C_FIELD(arg0, f32 *, 0x1B0)))) {
-        fn_800E56CC(arg0);
-        return 1;
-    }
-    if ((M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x40), u8 (**)(s8 *), 0x48)(arg0) == 0) && (var_f31 > (M2C_FIELD(arg0, f32 *, 0x128) + M2C_FIELD(arg0, f32 *, 0x1B0))) && ((u8) M2C_FIELD(arg0, u8 *, 0x1A4) != 0) && ((u8) M2C_FIELD(arg0, u8 *, 0x1A5) == 0)) {
-        M2C_FIELD(arg0, s8 *, 0x184) = 1;
-        fn_80113298(arg0, lbl_80273DF8 + 0x535, M2C_FIELD(arg0, s32 *, 0x188), 0, 1);
-        M2C_FIELD(arg0, s32 *, 0x140) = 0;
-        fn_800C96F8(arg0 + 0x160, lbl_80273DF8 + 0x535, strlen(lbl_80273DF8 + 0x535));
-        return 1;
-    }
-    if ((u8) M2C_FIELD(arg0, u8 *, 0x1A4) != 0) {
-        fn_800E56CC(arg0);
-        return 1;
-    }
-    if (((fn_800C9400(arg0 + 0x178, 0, M2C_FIELD(arg0, s32 *, 0x178), lbl_80273DF8 + 0x53A, strlen(lbl_80273DF8 + 0x53A)) == 0) || (fn_800C9400(arg0 + 0x178, 0, M2C_FIELD(arg0, s32 *, 0x178), lbl_80273DF8 + 0x43F, strlen(lbl_80273DF8 + 0x43F)) == 0)) && (fn_800C9ABC(&sp84, lbl_80273DF8 + 0x53F, &sp8), fn_800CB8A4(&sp90, arg0 + 0x154, &sp84), temp_r28 = fn_800DDC04(M2C_FIELD(arg0, s32 *, 0xDC), &sp90) != 0, fn_800C9A60(&sp90, -1), fn_800C9A60(&sp84, -1), ((temp_r28 == 0) == 0))) {
-        M2C_FIELD(arg0, s8 *, 0x184) = 1;
-        fn_80113298(arg0, lbl_80273DF8 + 0x53F, M2C_FIELD(arg0, s32 *, 0x18C), 0, 1);
-        fn_80111740(arg0);
-    } else if (fn_800C9400(arg0 + 0x178, 0, M2C_FIELD(arg0, s32 *, 0x178), lbl_80273DF8 + 0x53F, strlen(lbl_80273DF8 + 0x53F)) == 0) {
-        if ((u8) M2C_FIELD(arg0, u8 *, 0xD0) == 0) {
-            M2C_FIELD(arg0, s8 *, 0x184) = 1;
-            fn_80113298(arg0, lbl_80273DF8 + 0xFE, M2C_FIELD(arg0, s32 *, 0x18C), 1, 1);
-            fn_800C96F8(arg0 + 0x160, lbl_80273DF8 + 0xFE, strlen(lbl_80273DF8 + 0xFE));
-            var_r30 = 1;
-            var_r29 = 1;
-        }
-    } else {
-        M2C_FIELD(arg0, s8 *, 0x184) = 1;
-        if ((s32) M2C_FIELD(arg0, s32 *, 0x19C) == 0) {
-            fn_80113298(arg0, lbl_80273DF8 + 0xFE, M2C_FIELD(arg0, s32 *, 0x18C), 0, 1);
-            fn_800C96F8(arg0 + 0x160, lbl_80273DF8 + 0xFE, strlen(lbl_80273DF8 + 0xFE));
-            fn_80111740(arg0);
-            var_r30 = 1;
-            var_r29 = 0;
-        } else {
-            fn_80113298(arg0, lbl_80273DF8 + 0xFE, M2C_FIELD(arg0, s32 *, 0x18C), 0, 1);
-            fn_800C96F8(arg0 + 0x160, lbl_80273DF8 + 0x1C, strlen(lbl_80273DF8 + 0x1C));
-            fn_80111740(arg0);
-            var_r30 = 0;
-            M2C_FIELD(arg0, s8 *, 0x1A0) = 1;
-            var_r29 = 1;
-            M2C_FIELD(arg0, u8 *, 0x1A4) = 1U;
-        }
-    }
-    if (var_r30 != 0) {
-        M2C_FIELD(arg0, u8 *, 0x195) = 1U;
-        temp_f31 = M2C_FIELD(lbl_80368278, f32 *, 0xDC);
-        if ((s8 *) M2C_FIELD(arg0, s8 **, 0x118) == NULL) {
-            var_f0 = M2C_FIELD(arg0, f32 *, 0x48);
-            var_f3 = M2C_FIELD(arg0, f32 *, 0x50);
-        } else {
-            M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x40), M2C_UNK (**)(f32 *, s8 *, M2C_UNK), 0x38)(&sp24, arg0, 0);
-            temp_r4 = M2C_FIELD(arg0, s8 **, 0x118);
-            M2C_FIELD(M2C_FIELD(temp_r4, s8 **, 0x40), M2C_UNK (**)(f32 *, s8 *, M2C_UNK), 0x38)(&sp30, temp_r4, 0);
-            sp10 = lbl_8036A184;
-            sp14 = lbl_8036A184;
-            spC = sp30 - (sp24 - M2C_FIELD(arg0, f32 *, 0x48));
-            sp1C = lbl_8036A184;
-            sp20 = lbl_8036A184;
-            sp18 = -M2C_FIELD(arg0, f32 *, 0x60);
-            PSVECScale(&sp18, &sp18, M2C_FIELD(arg0, f32 *, 0x128) * temp_f31);
-            PSVECAdd(&spC, &sp18, &spC);
-            var_f0 = spC;
-            var_f3 = lbl_8036A184;
-        }
-        spAC = lbl_8036A184;
-        spA8 = var_f0;
-        spB0 = var_f3;
-        sp9C = spA8;
-        spA0 = spAC;
-        spA4 = spB0;
-        M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x40), M2C_UNK (**)(s8 *, f32 *, f32, f32, f32, f32), 0x40)(arg0, &sp9C, spAC, spA8, M2C_FIELD(arg0, f32 *, 0x124), lbl_8036A184);
-        M2C_FIELD(arg0, s32 *, 0x140) = 0;
-        M2C_FIELD(arg0, u8 *, 0x1A4) = 1U;
-    }
-    return var_r29;
+#include "fe_string.h"
+/* string pool of this translation unit (lbl_80273DF8), other functions' strings as padding */
+#define S_1C ""
+#define S_FE "\221\226\202\350"
+#define S_15F "misv"
+#define S_43F "\215\134\202\246"
+#define S_535 "\220\240\221\253"
+#define S_53A "\221\322\213@"
+#define S_53F "\221\226\202\350_\215\134\202\246"
+static void StringPool_80273DF8(const char **p) {
+    *p = "-\000C\000B\000A\000\216\251\214R\000\223G\214R\000\222\206\227\247\000\226\241\225\373";
+    *p = S_1C;
+    *p = "EID_CLOUDOFDUST\000EID_WATERSPLASH2\000EID_CLOUDOFSNOW\000no\000eff\000EID_CLOUDOFDUST2\000EID_WATERSPLASH3\000EID_CLOUDOFSNOW2\000EID_CLOUDOFDUST4\000EID_WATERSPLASH5\000EID_CLOUDOFSNOW4\000EID_CLOUDOFDUST5\000EID_WATERSPLASH6\000EID_CLOUDOFSNOW5\000l_hand\000r_hand\000_";
+    *p = S_FE;
+    *p = "flash\000amr1\000amr2\000gen1\000gen2\000geb1\000EID_CLOUDOFDUST3\000EID_WATERSPLASH4\000EID_CLOUDOFSNOW3\000kni1\000kni2";
+    *p = S_15F;
+    *p = "SFX_BTL_MOVE_HORSE1\000pal1\000pal2\000pal3\000timt\000SFX_BTL_MOVE_HORSE3\000beli\000bet1\000bet2\000SFX_BTL_MOVE_BEAST1\000bec1\000bec2\000SFX_BTL_MOVE_BEAST2\000wht1\000red1\000red2\000SFX_BTL_MOVE_DRAGON1\000dren\000SFX_BTL_MOVE_HUMAN1\000SFX_BTL_MOVE_HUMAN2\000neps\000neph\000mist\000leto\000lear\000SFX_BTL_MOVE_HUMAN3\000war1\000brm1\000bam1\000helg\000tig1\000tig2\000SFX_BTL_MOVE_HUMAN4\000SFX_BTL_MOVE_SAND2\000SFX_BTL_MOVE_SAND1\000SFX_BTL_MOVE_WATER2\000SFX_BTL_MOVE_WATER1\000SFX_BTL_MOVE_SNOW2\000SFX_BTL_MOVE_SNOW1\000SFX_BTL_DAMAGE_SPECIAL2\000SFX_BTL_DAMAGE_FINISH1\000SFX_BTL_DAMAGE_SPECIAL1\000SFX_BTL_DAMAGE_DOWN1\000SFX_BTL_DAMAGE_UP1\000SFX_BTL_DAMAGE_THRUST1\000%s\000TEXT\000texnum\000\210\332\223\256\221\254\223x\000\212\324\215\207\202\242\000\203W\203\203\203\223\203v\215U\214\202\000\203W\203\203\203\223\203v\215U\214\202\202Q\000\203W\203\203\203\223\203v\225K\216E\000\203W\203\203\203\223\203v\216~\202\337\000\203W\203\203\203\223\203v\211\234\213`\000\224\362\215s\214n\000\216~\202\337\224\362\202\321\213\216\202\350\000\221\226\202\350\211\361\220\224\000\203_\203\201\201[\203W\214\343\221\336\000\225\342\212\324\221\254\223x\000\210\332\223\256\225\342\212\324\221\254\223x\000\221\322\213@\225\342\212\324\221\254\223x\000\221\345\214^";
+    *p = S_43F;
+    *p = "\211\361\224\360\000(null)\000zu/\000/\000.tpl\000cam\000root\000mouth\000\223\212\202\260\000\225K\216E\223\212\202\260\000\211\234\213`\223\212\202\260\000SFX_BTL_FADE_DIE_AWAY1\000\216\200\226S\000\211\361\224\360_\211\361\224\360\000SFX_BTL_MISS1\000EID_MISS\000EID_NODAMAGE\000EID_K_SPARK_ND\000SFX_BTL_NO_DAMAGE1\000\203_\203\201\201[\203W\000Window\000Caption\000\215U\214\202\000\225K\216E\000\211\234\213`\000\061\000\062\000\215U\214\202\062\000\215U\214\202\061\000\225K\216E2\000\225K\216E1\000asnd";
+    *p = S_535;
+    *p = S_53A;
+    *p = S_53F;
 }
-#undef sp8
-#undef spC
-#undef sp10
-#undef sp14
-#undef sp18
-#undef sp1C
-#undef sp20
-#undef sp24
-#undef sp30
-#undef sp3C
-#undef sp40
-#undef sp44
-#undef sp48
-#undef sp4C
-#undef sp50
-#undef sp54
-#undef sp58
-#undef sp5C
-#undef sp60
-#undef sp64
-#undef sp68
-#undef sp6C
-#undef sp78
-#undef sp84
-#undef sp90
-#undef sp9C
-#undef spA0
-#undef spA4
-#undef spA8
-#undef spAC
-#undef spB0
-#undef sp70
-#undef sp74
-#undef sp7C
-#undef sp80
+
+struct Vec { f32 x, y, z;
+    Vec() { x = y = z = lbl_8036A184; }
+    Vec(f32 a, f32 b, f32 c) { x = a; y = b; z = c; }
+    Vec &operator=(const Vec &o) { x = o.x; y = o.y; z = o.z; return *this; } };
+struct VecP { f32 x, y, z; }; /* plain output vector (not zeroed) */
+struct Obj {
+    u8 pad[0x40];
+    virtual void v00(); virtual void v01(); virtual void v02(); virtual void v03(); virtual void v04();
+    virtual void v05(); virtual void v06(); virtual void v07(); virtual void v08(); virtual void v09();
+    virtual void v10(); virtual void v11(); virtual Vec GetPosN(bool); virtual Vec GetPos();
+    virtual void MoveTo(Vec, f32, f32); /* target, speed, 0 */
+    virtual void v15(); virtual u8 IsMoving();
+    f32 x44, x48, x4c, x50; u8 pad54[0xc]; f32 x60;
+    u8 pad64[0x4c]; String xb0;
+    u8 padBC[0x14]; u8 xd0;
+    u8 padD1[0xb]; void *xdc;
+    u8 padE0[0x38]; Obj *x118;
+    u8 pad11C[8]; f32 x124, x128; s32 x12c, x130, x134, x138, x13c, x140;
+    u8 pad144[0x10]; String x154; String x160; String x16c; String x178;
+    u8 x184;
+    u8 pad185[3]; s32 x188, x18c;
+    u8 pad190[5]; u8 x195;
+    u8 pad196[6]; s32 x19c; u8 x1a0;
+    u8 pad1A1[3]; u8 x1a4, x1a5;
+    u8 pad1A6[0xa]; f32 x1b0;
+};
+struct Glob { u8 pad[0xdc]; f32 xdc; };
+extern "C" {
+extern Glob *lbl_80368278;
+u32 strlen(const char *);
+void PSVECAdd(const VecP *, const VecP *, VecP *);
+void PSVECScale(const VecP *, VecP *, f32);
+f32 PSVECDistance(const Vec *, const Vec *);
+s32 fn_800C9400(const String *, s32, s32, const char *, u32);
+String *fn_800C96F8(String *, const char *, u32);
+String fn_800CB8A4(const String &, const String &);
+s32 fn_800DDC04(void *, const String &);
+void fn_800E56CC(Obj *);
+void fn_80111740(Obj *);
+void fn_80113298(Obj *, const char *, s32, s32, s32);
+}
+
+static inline s32 Cmp(const String *s, const char *c) { u32 n = strlen(c); return fn_800C9400(s, 0, s->size, c, n); }
+static inline void Set(String &s, const char *c) { fn_800C96F8(&s, c, strlen(c)); }
+static inline bool Has(void *t, const String &s) { return fn_800DDC04(t, s) != 0; }
+static inline bool HasMotion(Obj *o, const char *c) { return Has(o->xdc, fn_800CB8A4(o->x154, String(c))); }
+
+/* fn_80112E30's distance helper */
+static inline f32 DistTo(Obj *o, Obj *t) {
+    if (t == 0) return lbl_8036A184;
+    Vec a, b; Vec qa(a = o->GetPosN(0)); Vec qb(b = t->GetPosN(0)); return PSVECDistance(&qa, &qb);
+}
+
+/* fn_80110228's Lead: point in front of the unit relative to its target (0x118), x only */
+static inline Vec Lead2(Obj *o, f32 k, f32 &a) {
+    f32 x, y, z;
+    if (o->x118 == NULL) { x = o->x48; y = lbl_8036A184; z = o->x50; return Vec(x, y, z); }
+    a = o->GetPosN(0).x;
+    Vec t = o->x118->GetPosN(0);
+    Vec v(t.x - (a - o->x48), 0.0f, 0.0f);
+    Vec d(-o->x60, 0.0f, 0.0f);
+    PSVECScale((VecP *)&d, (VecP *)&d, o->x128 * k);
+    PSVECAdd((VecP *)&v, (VecP *)&d, (VecP *)&v);
+    x = v.x; z = y = lbl_8036A184;
+    return Vec(x, y, z);
+}
+
+/* DistTo is reached through a wrapper: the nested expansion puts its frame block below HasMotion's String temps */
+static inline f32 TargetDist(Obj *o, Obj *t) { return DistTo(o, t); }
+
+extern "C" u8 fn_80115C0C(void *p, s32 kind) {
+    Obj *o = (Obj *)p;
+    Vec pos;
+    u8 move = 0;
+    u8 ret = 0;
+    f32 dist;
+    f32 reach;
+    Obj *t;
+
+    Set(o->x16c, S_1C);
+    t = o->x118;
+    if (t == NULL) return 1;
+    if (o->x195) return 1;
+    if (o->x12c != 0 && kind == 0 && o->x140 == 0) { fn_800E56CC(o); return 1; }
+    if (o->x130 != 0 && kind == 0 && o->x140 != 0) { fn_800E56CC(o); return 1; }
+    if (o->x134 != 0 && kind == 1) { fn_800E56CC(o); return 1; }
+    if (o->x138 != 0 && kind == 2) { fn_800E56CC(o); return 1; }
+    if (o->x13c != 0 && kind == 3) { fn_800E56CC(o); return 1; }
+
+    dist = TargetDist(o, t);
+    reach = lbl_8036A1D4;
+    if (Cmp(&o->xb0, S_15F) == 0) reach = lbl_8036A1D0;
+    if (dist <= reach + (o->x128 + o->x1b0)) { fn_800E56CC(o); return 1; }
+
+    if (!o->IsMoving() && dist > o->x128 + o->x1b0 && o->x1a4 && !o->x1a5) {
+        o->x184 = 1;
+        fn_80113298(o, S_535, o->x188, 0, 1);
+        o->x140 = 0;
+        Set(o->x160, S_535);
+        return 1;
+    }
+    if (o->x1a4) { fn_800E56CC(o); return 1; }
+
+    if ((Cmp(&o->x178, S_53A) == 0 || Cmp(&o->x178, S_43F) == 0) && HasMotion(o, S_53F)) {
+        o->x184 = 1;
+        fn_80113298(o, S_53F, o->x18c, 0, 1);
+        fn_80111740(o);
+    } else if (Cmp(&o->x178, S_53F) == 0) {
+        if (!o->xd0) {
+            o->x184 = 1;
+            fn_80113298(o, S_FE, o->x18c, 1, 1);
+            Set(o->x160, S_FE);
+            move = 1;
+            ret = 1;
+        }
+    } else {
+        o->x184 = 1;
+        if (o->x19c == 0) {
+            fn_80113298(o, S_FE, o->x18c, 0, 1);
+            Set(o->x160, S_FE);
+            fn_80111740(o);
+            move = 1;
+            ret = 0;
+        } else {
+            fn_80113298(o, S_FE, o->x18c, 0, 1);
+            Set(o->x160, S_1C);
+            fn_80111740(o);
+            move = 0;
+            o->x1a0 = 1;
+            ret = 1;
+            o->x1a4 = 1;
+        }
+    }
+    if (move) {
+        o->x195 = 1;
+        f32 a;
+        pos = Lead2(o, lbl_80368278->xdc, a);
+        f32 spd = o->x124;
+        o->MoveTo(pos, spd, 0.0f);
+        o->x140 = 0;
+        o->x1a4 = 1;
+    }
+    return ret;
+}
+#pragma use_lmw_stmw reset
