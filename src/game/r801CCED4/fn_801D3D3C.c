@@ -1,13 +1,18 @@
 #include "m2c_prelude.h"
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c with jump tables, hand-fixed in round 32: real prototypes, state struct view, no uninitialised saved-register reads, loops/gotos restructured): fn_801D3D3C. Not built; compiles with cflags_game but does not match (3584/4798 words differ, 3 words short; check_func diff ~220 ops, mostly register colouring and string-address CSE).
-   Round 32 B35: right size (1655/4801 positional words). The two "FM_Q_*_DELETE" dialogs use string literals (the
-   original recomputes the SFX_SYS_SELECT1 address after the call instead of keeping lbl_8027E258 + 0x2D4 in a register;
-   StringPool_8027E258 only keeps them off pool offset 0 -- not the real pool layout), and the x11 range check reads
-   the field twice (extsb. r0 / extsb r3). Left besides colouring: case 0xC8 keeps the lbl_80331FB8 address in r24
-   across the slot loop in the original (a local `card` hoists it but adds an mr), and case 0x2BC shares the zero of
-   `x15 = 0` with the loop counter (`for (x15 = i = 0; ...)` does it) -- these two cancel in size. */
+/* wip draft (m2c with jump tables, hand-fixed in rounds 32/33): fn_801D3D3C. Not built.
+   Round 33 C3: 48/4801 words (was 1655), right size, all 151 string references verified by value.
+   - The TU's string pool (lbl_8027E258) is reproduced in order by StringPool_8027E258 so every
+     string is a literal at its original offset.
+   - Logic fix: the cursor-skip loops tested `*(u8 *)&e4c[i] & 4` (flag 0x400); the original tests
+     `e4c[i].flags & 4` (lhax).
+   - fn_801D8C0C takes s32 (see fn_801D8C0C.c); case 0xC8's slot loop is the C8Loop inline;
+     case 0x2BC uses `x15 = i = 0`; all saved cursor values share one function-level `old`.
+   Left: (1) at the x11/x12/x13 cursor sites the original loads into r0 and sign-extends into
+   r27 (`lbz r0; extsb r27, r0`), ours loads straight into r27 (18 sites x 2 words); an explicit
+   (s8) cast moves `old` to r30 instead. (2) case 3 else-branch: original `li r28,0; ...; mr r25,r28`
+   (n in r28, i copied from it); ours has n in r27 (shared with `old`) and `li r25, 0`. */
 
 void fn_80006160(s32 arg0);
 void fn_80006220(s32 arg0);
@@ -25,7 +30,7 @@ void fn_801D888C(void *arg0, s16 arg1);
 void fn_801D8894(void *arg0);
 void fn_801D88B0(void *arg0, s8 arg1);
 void fn_801D88B8(void *arg0, void *arg1, u8 arg2);
-void fn_801D8C0C(void *arg0, s16 arg1);
+void fn_801D8C0C(void *arg0, s32 arg1);
 void fn_801D8C64(void *entry, s16 slot, s16 type);
 void fn_801D8D58(void *arg0);
 void fn_801D8D68(void *arg0);
@@ -66,7 +71,6 @@ void fn_801E3118(void *arg0, void *arg1, s32 arg2);
 void fn_801E323C(void *arg0, void *arg1);
 u8 fn_801E33F4(void *arg0);
 s32 sprintf(void *buf, void *fmt, ...);
-extern u8 lbl_8027E258[0x50];
 extern u8 lbl_80330708[0x578];
 extern u8 lbl_80331FB8[0x48];
 extern void *lbl_80367240;
@@ -84,10 +88,141 @@ typedef struct State801D3D3C {
     u8 x330[0x1EA]; u8 x51A[0x14]; u8 x52E[0x14];
 } State801D3D3C;
 static void StringPool_8027E258(const char **p) {
+    *p = "\x82""\xC8""\x82""\xB5""";
+    *p = "\x83""v\x83""\x8C""\x83""C\x83""\x84""\x81""[";
+    *p = "\x82""b\x82""o";
+    *p = "\x93""\xFA""\x96""{\x8C""\xEA""";
+    *p = "English";
+    *p = "German";
+    *p = "French";
+    *p = "Spanish";
+    *p = "Italian";
+    *p = "Dutch";
+    *p = "-";
+    *p = "C";
+    *p = "B";
+    *p = "A";
+    *p = "chap1.cms";
+    *p = "chap2.cms";
+    *p = "chap3.cms";
+    *p = "chap4.cms";
+    *p = "chap5.cms";
+    *p = "chap6.cms";
+    *p = "chap7.cms";
+    *p = "chap8.cms";
+    *p = "chap9.cms";
+    *p = "chap10.cms";
+    *p = "chap11.cms";
+    *p = "chap12.cms";
+    *p = "chap13.cms";
+    *p = "chap14.cms";
+    *p = "chap15.cms";
+    *p = "chap16.cms";
+    *p = "chap17.cms";
+    *p = "chap18.cms";
+    *p = "chap19.cms";
+    *p = "chap20.cms";
+    *p = "chap21.cms";
+    *p = "chap22.cms";
+    *p = "chap23.cms";
+    *p = "chap24.cms";
+    *p = "chap25.cms";
+    *p = "chap26.cms";
+    *p = "chap27.cms";
+    *p = "chap28.cms";
+    *p = "chap30.cms";
+    *p = "chap31.cms";
+    *p = "chap_nodata.cms";
+    *p = "chap_tut.cms";
+    *p = "chap_epi.cms";
+    *p = "chap_trial.cms";
+    *p = "E_LoadChapTex";
+    *p = "E_FileMenuWait";
+    *p = "FM_START";
+    *p = "FM_LOAD";
+    *p = "FM_CONTINUE";
+    *p = "FM_COPY";
+    *p = "FM_DELETE";
+    *p = "FM_SAVE";
+    *p = "FM_EXTRA";
+    *p = "FM_SOUNDROOM";
+    *p = "FM_EXTRAMAP";
+    *p = "FM_ILLUST";
+    *p = "FM_MOVIE";
+    *p = "FM_CONNECT";
+    *p = "E_FileMenuMessWin";
+    *p = "E_FileMenu";
+    *p = "";
+    *p = "window/filemenu.cms";
+    *p = "SFX_SYS_SAVE_ERROR1";
+    *p = "FM_ERR_NOCARD";
+    *p = "#P027%s\x81""@#P028%s";
+    *p = "FM_remain";
     *p = "FM_END";
     *p = "SFX_SYS_SELECT1";
+    *p = "SFX_SYS_CANCEL1";
+    *p = "FM_Q_START_NO_CARD";
+    *p = "FM_Q_SELECT_RANK";
+    *p = "SFX_SYS_SELECT3";
+    *p = "SFX_SYS_CURSOR_WINDOW_MOVE2";
+    *p = "FM_ERR_N8192";
+    *p = "FM_ERR_WRONG";
+    *p = "FM_ERR_BROKEN3";
+    *p = "FM_ERR_BROKEN";
+    *p = "FM_Q_INIT_CARD";
+    *p = "FM_INITING_CARD";
+    *p = "FM_INIT_CARD_END";
+    *p = "FM_ERR_INIT_CARD";
+    *p = "FM_ERR_BROKEN2";
+    *p = "FM_ERR_IO";
+    *p = "FM_ERR_NOFILE";
+    *p = "FM_CREATING";
+    *p = "FM_CREATE_END";
+    *p = "FM_ERR_CREATE";
+    *p = "FM_WRED_RPT";
+    *p = "FM_ERR_OTHERCARD";
+    *p = "FM_ERR_FATAL";
+    *p = "FM_CHECK";
+    *p = "FM_END2";
+    *p = "SFX_SYS_CURSOR_WINDOW_MOVE1";
     *p = "FM_Q_INTR_DELETE";
+    *p = "SFX_SYS_FILE_SELECT1";
+    *p = "FM_ERR_DELETE_INTR";
+    *p = "FM_Q_SELECT_EXP";
+    *p = "FM_SAVING";
+    *p = "FM_ERR_SAVE";
+    *p = "SFX_SYS_SAVE_OK1";
+    *p = "FM_ERR_START";
+    *p = "FM_ERR_LOAD";
+    *p = "FM_ERR_CONTINUE";
+    *p = "FM_COPYING";
+    *p = "FM_ERR_COPY";
     *p = "FM_Q_SURE_DELETE";
+    *p = "FM_DELETING";
+    *p = "SFX_SYS_SAVE_DELETE1";
+    *p = "FM_ERR_DELETE";
+    *p = "FM_Q_SURE_SAVE";
+    *p = "Please Select Chapter";
+    *p = "SFX_SYS_MISS1";
+    *p = "FM_BASES";
+    *p = "FM_SALLY";
+    *p = "FM_PART2";
+    *p = "FM_PART3";
+}
+
+#pragma inline_max_total_size(100000)
+static inline void C8Loop(State801D3D3C *s) {
+    s32 i = 0;
+    s8 *p = (s8 *)s;
+    u8 *card = lbl_80331FB8;
+    do {
+        fn_801D88B8(p + 0x1B4, s, 0);
+        if ((M2C_FIELD(p, s16 *, 0x1B4) & 4) && ((s->x12 == -1) || (i == (s32) fn_801DE358(card)))) {
+            s->x12 = (u8) i;
+        }
+        i += 1;
+        p += 0x4C;
+    } while (i < 5);
 }
 
 void fn_801D3D3C(s8 *arg0) {
@@ -111,6 +246,7 @@ void fn_801D3D3C(s8 *arg0) {
     s32 *var_r24_2;
     s32 *var_r24_3;
     s32 temp_r0;
+    s32 old;
     s32 temp_r28;
     s32 temp_r29;
     s32 temp_r29_2;
@@ -152,38 +288,16 @@ void fn_801D3D3C(s8 *arg0) {
     s32 var_r5_3;
     s32 var_r5_4;
     s32 temp_r24;
-    s32 temp_r27;
-    s32 temp_r27_2;
-    s32 temp_r27_3;
-    s32 temp_r27_4;
     u8 temp_r0_10;
-    u8 temp_r0_11;
-    u8 temp_r0_12;
-    u8 temp_r0_13;
-    u8 temp_r0_14;
     u8 temp_r0_15;
     u8 temp_r0_16;
     u8 temp_r0_17;
-    u8 temp_r0_18;
-    u8 temp_r0_19;
-    u8 temp_r0_20;
-    u8 temp_r0_21;
-    u8 temp_r0_22;
-    u8 temp_r0_23;
-    u8 temp_r0_24;
-    u8 temp_r0_25;
-    u8 temp_r0_26;
-    u8 temp_r0_27;
     u8 temp_r0_28;
     u8 temp_r0_29;
     u8 temp_r0_2;
     u8 temp_r0_30;
     u8 temp_r0_31;
     u8 temp_r0_32;
-    u8 temp_r0_34;
-    u8 temp_r0_35;
-    u8 temp_r0_36;
-    u8 temp_r0_37;
     u8 temp_r0_39;
     u8 temp_r0_3;
     u8 temp_r0_40;
@@ -320,33 +434,32 @@ void fn_801D3D3C(s8 *arg0) {
                 sp30[n] = -1;
                 fn_801DE0EC(sp30, arg0);
             } else {
-                s32 n;
-                s32 i;
                 s32 *p;
-                n = 0;
+                s32 i;
+                var_r28 = 0;
                 p = sp8;
-                for (i = 0; i < 5; i++) {
+                for (i = var_r28; i < 5; i++) {
                     if (fn_801DC10C(i) != 0U) {
                         *p = fn_801DE368(fn_801DC10C(i));
-                        n++;
+                        var_r28++;
                         p++;
                     }
                 }
                 if ((s32) (fn_801DE3D0(lbl_80330708) - 2) >= 1) {
-                    sp8[n] = fn_801DE3D0(lbl_80330708) - 2;
-                    n++;
+                    sp8[var_r28] = fn_801DE3D0(lbl_80330708) - 2;
+                    var_r28++;
                 }
                 if ((s32) (fn_801DE3D0(lbl_80330708) - 1) >= 1) {
-                    sp8[n] = fn_801DE3D0(lbl_80330708) - 1;
-                    n++;
+                    sp8[var_r28] = fn_801DE3D0(lbl_80330708) - 1;
+                    var_r28++;
                 }
-                sp8[n] = fn_801DE3D0(lbl_80330708);
-                n++;
-                sp8[n] = 0x20;
-                n++;
-                sp8[n] = 0x63;
-                n++;
-                sp8[n] = -1;
+                sp8[var_r28] = fn_801DE3D0(lbl_80330708);
+                var_r28++;
+                sp8[var_r28] = 0x20;
+                var_r28++;
+                sp8[var_r28] = 0x63;
+                var_r28++;
+                sp8[var_r28] = -1;
                 fn_801DE0EC(sp8, arg0);
             }
             temp_r0_2 = temp_r31->x10;
@@ -379,8 +492,8 @@ void fn_801D3D3C(s8 *arg0) {
         }
         break;
     case 0x5:                                       /* switch 1 */
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x2A4, 0, 1, 0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DDBA8(temp_r31->x330, "FM_ERR_NOCARD", 0, 1, 0);
         temp_r31->state = 6;
         return;
     case 0x6:                                       /* switch 1 */
@@ -388,14 +501,13 @@ void fn_801D3D3C(s8 *arg0) {
             temp_r31->state = 0x2D;
             return;
         }
-        temp_r24_2 = fn_8000E0E4(lbl_8027E258 + 0x2CD);
-        sprintf(temp_r31->x1A, lbl_8027E258 + 0x2B2, fn_8000E0E4(lbl_8027E258 + 0x2C3), temp_r24_2);
+        sprintf(temp_r31->x1A, "#P027%s\x81""@#P028%s", fn_8000E0E4("FM_remain"), fn_8000E0E4("FM_END"));
         temp_r31->state = 7;
     case 0x7:                                       /* switch 1 */
         if (temp_r28 & 0x100) {
             fn_801DE3C4(temp_r31->x330);
             temp_r31->state = 8;
-            fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+            fn_801475FC("SFX_SYS_SELECT1", 0x64);
             M2C_FIELD(temp_r31, s8 *, 0x1A) = 0;
             return;
         }
@@ -406,18 +518,18 @@ void fn_801D3D3C(s8 *arg0) {
             }
             fn_8000C188(arg0);
             fn_801E2594(lbl_803682F0);
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             return;
         }
         break;
     case 0x8:                                       /* switch 1 */
-        fn_801DC150(lbl_8027E258 + 0x2F4, 1, 1, 0, lbl_8027E258 + 0x2D4, 0, arg0);
+        fn_801DC150("FM_Q_START_NO_CARD", 1, 1, 0, "SFX_SYS_SELECT1", 0, arg0);
         temp_r31->state = 9;
         return;
     case 0x9:                                       /* switch 1 */
         if (temp_r31->x14 == 0) {
             temp_r31->state = 0xA;
-            fn_801DDBA8(temp_r31->x330, fn_8000E0E4(lbl_8027E258 + 0x307), 1, 0, 1);
+            fn_801DDBA8(temp_r31->x330, fn_8000E0E4("FM_Q_SELECT_RANK"), 1, 0, 1);
             temp_r31->x14 = 0U;
             fn_801DE3BC(temp_r31->x330, temp_r31->x14);
             fn_801D8E18(temp_r31->x52E, M2C_FIELD(temp_r31, s16 *, 0x33E), M2C_FIELD(temp_r31, s16 *, 0x340), 0, 1);
@@ -432,9 +544,9 @@ void fn_801D3D3C(s8 *arg0) {
         return;
     case 0xA:                                       /* switch 1 */
         var_r26_2 = 0;
-        temp_r27 = temp_r31->x14;
+        old = temp_r31->x14;
         if (temp_r28 & 0x100) {
-            fn_801475FC(lbl_8027E258 + 0x318, 0x64);
+            fn_801475FC("SFX_SYS_SELECT3", 0x64);
             temp_r5 = temp_r31->x14;
             temp_r31->x18 = temp_r5;
             temp_r31->state = 0xB;
@@ -445,7 +557,7 @@ void fn_801D3D3C(s8 *arg0) {
             return;
         }
         if (temp_r28 & 0x200) {
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             fn_8008A290(3, 0xFA);
             if ((u8) temp_r31->x10 != 1) {
                 fn_80006220(0x1B);
@@ -458,7 +570,7 @@ void fn_801D3D3C(s8 *arg0) {
             if (temp_r31->x14 < 0) {
                 temp_r31->x14 = 0U;
             }
-            if (temp_r27 != temp_r31->x14) {
+            if (old != temp_r31->x14) {
                 var_r26_2 = 1;
             }
         }
@@ -467,7 +579,7 @@ void fn_801D3D3C(s8 *arg0) {
             if (temp_r31->x14 > 2) {
                 temp_r31->x14 = 2U;
             }
-            if (temp_r27 != temp_r31->x14) {
+            if (old != temp_r31->x14) {
                 var_r26_2 = 1;
             }
         }
@@ -475,7 +587,7 @@ void fn_801D3D3C(s8 *arg0) {
             s16 x;
             s16 y;
 
-            fn_801475FC(lbl_8027E258 + 0x328, 0x64);
+            fn_801475FC("SFX_SYS_CURSOR_WINDOW_MOVE2", 0x64);
             temp_r0_3 = temp_r31->x14;
             switch ((s8) temp_r0_3) {               /* switch 4; irregular */
             case 0:                                 /* switch 4 */
@@ -529,29 +641,29 @@ void fn_801D3D3C(s8 *arg0) {
         fn_801E2594(lbl_803682F0);
         return;
     case 0xD:                                       /* switch 1 */
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x344, 0, 1, 0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DDBA8(temp_r31->x330, "FM_ERR_N8192", 0, 1, 0);
         temp_r31->state = 6;
         return;
     case 0xE:                                       /* switch 1 */
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x351, 0, 1, 0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DDBA8(temp_r31->x330, "FM_ERR_WRONG", 0, 1, 0);
         temp_r31->state = 6;
         return;
     case 0xF:                                       /* switch 1 */
         if ((u8) temp_r31->x10 == 1) {
-            fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-            fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x35E, 0, 1, 0);
+            fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+            fn_801DDBA8(temp_r31->x330, "FM_ERR_BROKEN3", 0, 1, 0);
             temp_r31->state = 0x2D;
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DC150(lbl_8027E258 + 0x36D, 1, 1, 0, lbl_8027E258 + 0x2D4, 1, arg0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DC150("FM_ERR_BROKEN", 1, 1, 0, "SFX_SYS_SELECT1", 1, arg0);
         temp_r31->state = 0x10;
         return;
     case 0x10:                                      /* switch 1 */
         if (temp_r31->x14 == 0) {
-            fn_801DC150(lbl_8027E258 + 0x37B, 1, 1, 0, lbl_8027E258 + 0x2D4, 0, arg0);
+            fn_801DC150("FM_Q_INIT_CARD", 1, 1, 0, "SFX_SYS_SELECT1", 0, arg0);
             temp_r31->state = 0x11;
             return;
         }
@@ -560,7 +672,7 @@ void fn_801D3D3C(s8 *arg0) {
     case 0x11:                                      /* switch 1 */
         if (temp_r31->x14 == 0) {
             fn_800E99E4(arg0);
-            fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x38A, 0, 0, 0);
+            fn_801DDBA8(temp_r31->x330, "FM_INITING_CARD", 0, 0, 0);
             temp_r31->state = 0x12;
             return;
         }
@@ -573,22 +685,22 @@ void fn_801D3D3C(s8 *arg0) {
         return;
     case 0x13:                                      /* switch 1 */
         if (fn_800EB774() == 0) {
-            fn_801DC150(lbl_8027E258 + 0x39A, 0, 0, 0, NULL, 0, arg0);
+            fn_801DC150("FM_INIT_CARD_END", 0, 0, 0, NULL, 0, arg0);
             temp_r31->state = 0;
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x3AB, 0, 1, 0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DDBA8(temp_r31->x330, "FM_ERR_INIT_CARD", 0, 1, 0);
         temp_r31->state = 6;
         return;
     case 0x14:                                      /* switch 1 */
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x3BC, 0, 1, 0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DDBA8(temp_r31->x330, "FM_ERR_BROKEN2", 0, 1, 0);
         temp_r31->state = 6;
         return;
     case 0x18:                                      /* switch 1 */
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x3CB, 0, 1, 0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DDBA8(temp_r31->x330, "FM_ERR_IO", 0, 1, 0);
         temp_r31->state = 6;
         return;
     case 0x19:                                      /* switch 1 */
@@ -596,13 +708,13 @@ void fn_801D3D3C(s8 *arg0) {
             temp_r31->state = 0x23;
             return;
         }
-        fn_801DC150(lbl_8027E258 + 0x3D5, 1, 0, 0, lbl_8027E258 + 0x2D4, 0, arg0);
+        fn_801DC150("FM_ERR_NOFILE", 1, 0, 0, "SFX_SYS_SELECT1", 0, arg0);
         temp_r31->state = 0x1A;
         return;
     case 0x1A:                                      /* switch 1 */
         if (temp_r31->x14 == 0) {
             fn_801E323C(lbl_803682F0, arg0);
-            fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x3E3, 0, 0, 0);
+            fn_801DDBA8(temp_r31->x330, "FM_CREATING", 0, 0, 0);
             temp_r31->state = 0x1B;
             return;
         }
@@ -615,51 +727,49 @@ void fn_801D3D3C(s8 *arg0) {
         return;
     case 0x1C:                                      /* switch 1 */
         if (fn_800EB774() == 0) {
-            fn_801DC150(lbl_8027E258 + 0x3EF, 0, 0, 0, NULL, 0, arg0);
+            fn_801DC150("FM_CREATE_END", 0, 0, 0, NULL, 0, arg0);
             temp_r31->state = 0;
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
         if (fn_800EB774() == -5) {
-            fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x3CB, 0, 1, 0);
+            fn_801DDBA8(temp_r31->x330, "FM_ERR_IO", 0, 1, 0);
         } else {
-            fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x3FD, 0, 1, 0);
+            fn_801DDBA8(temp_r31->x330, "FM_ERR_CREATE", 0, 1, 0);
         }
         temp_r31->state = 6;
         return;
     case 0x1E:                                      /* switch 1 */
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
         fn_801DF5D8(lbl_803682F0, arg0);
-        fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x40B, 0, 1, 0);
+        fn_801DDBA8(temp_r31->x330, "FM_WRED_RPT", 0, 1, 0);
         temp_r31->state = 0x20;
         return;
     case 0x20:                                      /* switch 1 */
         if (temp_r28 & 0x100) {
             fn_801DE3C4(temp_r31->x330);
             temp_r31->state = 0;
-            fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+            fn_801475FC("SFX_SYS_SELECT1", 0x64);
             M2C_FIELD(temp_r31, s8 *, 0x1A) = 0;
             return;
         }
         break;
     case 0x23:                                      /* switch 1 */
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x417, 0, 1, 0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DDBA8(temp_r31->x330, "FM_ERR_OTHERCARD", 0, 1, 0);
         temp_r31->state = 0x2D;
         return;
     case 0x28:                                      /* switch 1 */
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
         fn_801DE378(temp_r31->x330);
-        fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x428, 1, 1, 0);
+        fn_801DDBA8(temp_r31->x330, "FM_ERR_FATAL", 1, 1, 0);
         temp_r31->state = 6;
         return;
     case 0x2D:                                      /* switch 1 */
         if ((u8) temp_r31->x10 == 1) {
-            temp_r24_3 = fn_8000E0E4(lbl_8027E258 + 0x43E);
-            sprintf(temp_r31->x1A, lbl_8027E258 + 0x2B2, fn_8000E0E4(lbl_8027E258 + 0x435), temp_r24_3);
+            sprintf(temp_r31->x1A, "#P027%s\x81""@#P028%s", fn_8000E0E4("FM_CHECK"), fn_8000E0E4("FM_END2"));
         } else {
-            temp_r24_4 = fn_8000E0E4(lbl_8027E258 + 0x2CD);
-            sprintf(temp_r31->x1A, lbl_8027E258 + 0x2B2, fn_8000E0E4(lbl_8027E258 + 0x435), temp_r24_4);
+            sprintf(temp_r31->x1A, "#P027%s\x81""@#P028%s", fn_8000E0E4("FM_CHECK"), fn_8000E0E4("FM_END"));
         }
         temp_r31->state = 0x2E;
         /* fallthrough */
@@ -667,7 +777,7 @@ void fn_801D3D3C(s8 *arg0) {
         if (temp_r28 & 0x100) {
             fn_801DE3C4(temp_r31->x330);
             temp_r31->state = 0;
-            fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+            fn_801475FC("SFX_SYS_SELECT1", 0x64);
             M2C_FIELD(temp_r31, s8 *, 0x1A) = 0;
             return;
         }
@@ -678,7 +788,7 @@ void fn_801D3D3C(s8 *arg0) {
             }
             fn_8000C188(arg0);
             fn_801E2594(lbl_803682F0);
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             return;
         }
         break;
@@ -737,38 +847,38 @@ void fn_801D3D3C(s8 *arg0) {
     case 0x3C:                                      /* switch 1 */
         if (temp_r28 & 0x100) {
             temp_r31->state = 0x3DE;
-            fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+            fn_801475FC("SFX_SYS_SELECT1", 0x64);
             return;
         }
         if (temp_r28 & 0x200) {
             temp_r31->state = 0x384;
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             return;
         }
         if (temp_r29 & 0x08000008) {
-            temp_r0_11 = temp_r31->x11;
-            temp_r31->e34[(s8) temp_r0_11].flags = (s16) (temp_r31->e34[(s8) temp_r0_11].flags & 0xFFFFFFFD);
+            old = temp_r31->x11;
+            temp_r31->e34[old].flags = (s16) (temp_r31->e34[old].flags & 0xFFFFFFFD);
             temp_r31->x11 = (u8) (temp_r31->x11 - 1);
             if (temp_r31->x11 < 0) {
                 temp_r31->x11 = (u8) (temp_r31->x15 - 1);
             }
             temp_r31->e34[temp_r31->x11].flags = (s16) (temp_r31->e34[temp_r31->x11].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e34[temp_r31->x11].x, temp_r31->e34[temp_r31->x11].y, 1, 0);
-            if ((s8) temp_r0_11 != temp_r31->x11) {
-                fn_801475FC(lbl_8027E258 + 0x446, 0x64);
+            if (old != temp_r31->x11) {
+                fn_801475FC("SFX_SYS_CURSOR_WINDOW_MOVE1", 0x64);
             }
         }
         if (temp_r29 & 0x04000004) {
-            temp_r0_12 = temp_r31->x11;
-            temp_r31->e34[(s8) temp_r0_12].flags = (s16) (temp_r31->e34[(s8) temp_r0_12].flags & 0xFFFFFFFD);
+            old = temp_r31->x11;
+            temp_r31->e34[old].flags = (s16) (temp_r31->e34[old].flags & 0xFFFFFFFD);
             temp_r31->x11 = (u8) (temp_r31->x11 + 1);
             if (temp_r31->x11 > (s32) (temp_r31->x15 - 1)) {
                 temp_r31->x11 = 0U;
             }
             temp_r31->e34[temp_r31->x11].flags = (s16) (temp_r31->e34[temp_r31->x11].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e34[temp_r31->x11].x, temp_r31->e34[temp_r31->x11].y, 1, 0);
-            if ((s8) temp_r0_12 != temp_r31->x11) {
-                fn_801475FC(lbl_8027E258 + 0x446, 0x64);
+            if (old != temp_r31->x11) {
+                fn_801475FC("SFX_SYS_CURSOR_WINDOW_MOVE1", 0x64);
                 return;
             }
         }
@@ -804,42 +914,42 @@ void fn_801D3D3C(s8 *arg0) {
                 return;
             }
             temp_r31->state = 0x73;
-            fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+            fn_801475FC("SFX_SYS_SELECT1", 0x64);
             return;
         }
         if (temp_r28 & 0x200) {
             temp_r31->state = 0x3B6;
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             return;
         }
         if (temp_r29 & 0x08000008) {
-            temp_r0_13 = temp_r31->x12;
-            temp_r31->e4c[(s8) temp_r0_13].flags = (s16) (temp_r31->e4c[(s8) temp_r0_13].flags & 0xFFFFFFFD);
+            old = temp_r31->x12;
+            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 - 1);
                 if (temp_r31->x12 < 0) {
                     temp_r31->x12 = 4U;
                 }
-            } while ((*(u8 *)&temp_r31->e4c[temp_r31->x12] & 4));
+            } while ((temp_r31->e4c[temp_r31->x12].flags & 4));
             temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e4c[temp_r31->x12].x, temp_r31->e4c[temp_r31->x12].y, 1, 0);
-            if ((s8) temp_r0_13 != temp_r31->x12) {
-                fn_801475FC(lbl_8027E258 + 0x473, 0x64);
+            if (old != temp_r31->x12) {
+                fn_801475FC("SFX_SYS_FILE_SELECT1", 0x64);
             }
         }
         if (temp_r29 & 0x04000004) {
-            temp_r0_14 = temp_r31->x12;
-            temp_r31->e4c[(s8) temp_r0_14].flags = (s16) (temp_r31->e4c[(s8) temp_r0_14].flags & 0xFFFFFFFD);
+            old = temp_r31->x12;
+            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 + 1);
                 if (temp_r31->x12 > 4) {
                     temp_r31->x12 = 0U;
                 }
-            } while ((*(u8 *)&temp_r31->e4c[temp_r31->x12] & 4));
+            } while ((temp_r31->e4c[temp_r31->x12].flags & 4));
             temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e4c[temp_r31->x12].x, temp_r31->e4c[temp_r31->x12].y, 1, 0);
-            if ((s8) temp_r0_14 != temp_r31->x12) {
-                fn_801475FC(lbl_8027E258 + 0x473, 0x64);
+            if (old != temp_r31->x12) {
+                fn_801475FC("SFX_SYS_FILE_SELECT1", 0x64);
                 return;
             }
         }
@@ -858,12 +968,12 @@ void fn_801D3D3C(s8 *arg0) {
             fn_801D8894(temp_r31->x60);
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DC150(lbl_8027E258 + 0x488, 0, 0, 0, NULL, 1, arg0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DC150("FM_ERR_DELETE_INTR", 0, 0, 0, NULL, 1, arg0);
         temp_r31->state = 0x69;
         return;
     case 0x73:                                      /* switch 1 */
-        fn_801DDBA8(temp_r31->x330, fn_8000E0E4(lbl_8027E258 + 0x307), 1, 0, 1);
+        fn_801DDBA8(temp_r31->x330, fn_8000E0E4("FM_Q_SELECT_RANK"), 1, 0, 1);
         temp_r31->x14 = 0U;
         fn_801DE3BC(temp_r31->x330, temp_r31->x14);
         fn_801D8E18(temp_r31->x52E, M2C_FIELD(temp_r31, s16 *, 0x33E), M2C_FIELD(temp_r31, s16 *, 0x340), 0, 1);
@@ -875,12 +985,12 @@ void fn_801D3D3C(s8 *arg0) {
         temp_r4_9 = temp_r31->x14;
         var_r26_3 = 0;
         if (temp_r28 & 0x100) {
-            temp_r31->x18 = temp_r4_9;
+            temp_r31->x18 = temp_r31->x14;
             if (fn_801E33F4(lbl_80331FB8) != 0) {
-                fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+                fn_801475FC("SFX_SYS_SELECT1", 0x64);
                 temp_r31->state = 0x75;
             } else {
-                fn_801475FC(lbl_8027E258 + 0x318, 0x64);
+                fn_801475FC("SFX_SYS_SELECT3", 0x64);
                 temp_r31->state = 0x77;
                 temp_r31->x19 = 0U;
             }
@@ -890,7 +1000,7 @@ void fn_801D3D3C(s8 *arg0) {
             return;
         }
         if (temp_r28 & 0x200) {
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             temp_r31->state = 0x69;
             fn_801DE3C4(temp_r31->x330);
             fn_801D8E08(temp_r31->x52E);
@@ -915,10 +1025,10 @@ void fn_801D3D3C(s8 *arg0) {
             }
         }
         if (var_r26_3 == 1) {
-            s16 x;
             s16 y;
+            s16 x;
 
-            fn_801475FC(lbl_8027E258 + 0x328, 0x64);
+            fn_801475FC("SFX_SYS_CURSOR_WINDOW_MOVE2", 0x64);
             temp_r0_15 = temp_r31->x14;
             switch ((s8) temp_r0_15) {              /* switch 6; irregular */
             case 0:                                 /* switch 6 */
@@ -940,7 +1050,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         break;
     case 0x75:                                      /* switch 1 */
-        fn_801DDBA8(temp_r31->x330, fn_8000E0E4(lbl_8027E258 + 0x49B), 1, 0, 2);
+        fn_801DDBA8(temp_r31->x330, fn_8000E0E4("FM_Q_SELECT_EXP"), 1, 0, 2);
         temp_r31->x14 = 0U;
         fn_801DE3BC(temp_r31->x330, temp_r31->x14);
         fn_801D8E18(temp_r31->x52E, M2C_FIELD(temp_r31, s16 *, 0x33E), M2C_FIELD(temp_r31, s16 *, 0x340), 0, 1);
@@ -948,9 +1058,9 @@ void fn_801D3D3C(s8 *arg0) {
         /* fallthrough */
     case 0x76:                                      /* switch 1 */
         var_r26_4 = 0;
-        temp_r27_2 = temp_r31->x14;
+        old = temp_r31->x14;
         if (temp_r28 & 0x100) {
-            fn_801475FC(lbl_8027E258 + 0x318, 0x64);
+            fn_801475FC("SFX_SYS_SELECT3", 0x64);
             temp_r31->state = 0x77;
             temp_r31->x19 = (u8) temp_r31->x14;
             fn_801DE3C4(temp_r31->x330);
@@ -964,7 +1074,7 @@ void fn_801D3D3C(s8 *arg0) {
             } else {
                 temp_r31->state = 0x69;
             }
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             fn_801DE3C4(temp_r31->x330);
             fn_801D8E08(temp_r31->x52E);
             fn_801DDDE8(5, arg0);
@@ -974,7 +1084,7 @@ void fn_801D3D3C(s8 *arg0) {
             if (temp_r31->x14 < 0) {
                 temp_r31->x14 = 0U;
             }
-            if (temp_r27_2 != temp_r31->x14) {
+            if (old != temp_r31->x14) {
                 var_r26_4 = 1;
             }
         }
@@ -983,15 +1093,15 @@ void fn_801D3D3C(s8 *arg0) {
             if (temp_r31->x14 > 1) {
                 temp_r31->x14 = 1U;
             }
-            if (temp_r27_2 != temp_r31->x14) {
+            if (old != temp_r31->x14) {
                 var_r26_4 = 1;
             }
         }
         if (var_r26_4 == 1) {
-            s16 x;
             s16 y;
+            s16 x;
 
-            fn_801475FC(lbl_8027E258 + 0x328, 0x64);
+            fn_801475FC("SFX_SYS_CURSOR_WINDOW_MOVE2", 0x64);
             temp_r0_16 = temp_r31->x14;
             switch ((s8) temp_r0_16) {              /* switch 7; irregular */
             case 0:                                 /* switch 7 */
@@ -1038,7 +1148,7 @@ void fn_801D3D3C(s8 *arg0) {
         }
         fn_801E1498(lbl_803682F0, temp_r31->x12, v, temp_r31->x19 != 0, arg0);
         }
-        fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x4AB, 0, 0, 0);
+        fn_801DDBA8(temp_r31->x330, "FM_SAVING", 0, 0, 0);
         temp_r31->state = 0x78;
         return;
     case 0x78:                                      /* switch 1 */
@@ -1052,20 +1162,19 @@ void fn_801D3D3C(s8 *arg0) {
             temp_r31->state = 0x82;
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DC150(lbl_8027E258 + 0x4B5, 0, 0, 0, NULL, 1, arg0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DC150("FM_ERR_SAVE", 0, 0, 0, NULL, 1, arg0);
         temp_r31->state = 0x69;
         return;
     case 0x82:                                      /* switch 1 */
         if (fn_800EB774() == 0) {
-            temp_r5_9 = temp_r31->x12 * 0x4C;
-            fn_801D8854((s8 *)temp_r31 + (temp_r5_9 + 0x1B4), lbl_8027E258 + 0x4C1);
+            fn_801D8854(&temp_r31->e4c[temp_r31->x12], "SFX_SYS_SAVE_OK1");
             temp_r31->state = 0x87;
             fn_801DDDE8(0x64, arg0);
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DC150(lbl_8027E258 + 0x4D2, 0, 0, 0, NULL, 1, arg0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DC150("FM_ERR_START", 0, 0, 0, NULL, 1, arg0);
         temp_r31->state = 0x69;
         return;
     case 0x87:                                      /* switch 1 */
@@ -1080,16 +1189,7 @@ void fn_801D3D3C(s8 *arg0) {
             fn_801D8D58(&temp_r31->e4c[var_r25_8]);
             fn_801D8C0C(&temp_r31->e4c[var_r25_8], var_r25_8);
         }
-        var_r25_9 = temp_r31;
-        var_r26_5 = 0;
-        do {
-            fn_801D88B8(var_r25_9 + 0x1B4, temp_r31, 0);
-            if ((M2C_FIELD(var_r25_9, s16 *, 0x1B4) & 4) && ((temp_r31->x12 == -1) || (var_r26_5 == (s32) fn_801DE358(lbl_80331FB8)))) {
-                temp_r31->x12 = (u8) var_r26_5;
-            }
-            var_r26_5 += 1;
-            var_r25_9 += 0x4C;
-        } while (var_r26_5 < 5);
+        C8Loop(temp_r31);
         temp_r5_10 = temp_r31->e4c[temp_r31->x12].flags | 2;
         temp_r31->e4c[temp_r31->x12].flags = temp_r5_10;
         temp_r31->state = 0xCD;
@@ -1102,48 +1202,48 @@ void fn_801D3D3C(s8 *arg0) {
     case 0xCE:                                      /* switch 1 */
         if (temp_r28 & 0x100) {
             if (fn_801DC0CC() != 0U) {
-                fn_801DC150(lbl_8027E258 + 0x462, 1, 1, 1, lbl_8027E258 + 0x318, 0, arg0);
+                fn_801DC150("FM_Q_INTR_DELETE", 1, 1, 1, "SFX_SYS_SELECT3", 0, arg0);
                 temp_r31->state = 0xD2;
-                fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+                fn_801475FC("SFX_SYS_SELECT1", 0x64);
                 return;
             }
             temp_r31->state = 0xD7;
-            fn_801475FC(lbl_8027E258 + 0x318, 0x64);
+            fn_801475FC("SFX_SYS_SELECT3", 0x64);
             return;
         }
         if (temp_r28 & 0x200) {
             temp_r31->state = 0x3B6;
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             return;
         }
         if (temp_r29 & 0x08000008) {
-            temp_r0_18 = temp_r31->x12;
-            temp_r31->e4c[(s8) temp_r0_18].flags = (s16) (temp_r31->e4c[(s8) temp_r0_18].flags & 0xFFFFFFFD);
+            old = temp_r31->x12;
+            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 - 1);
                 if (temp_r31->x12 < 0) {
                     temp_r31->x12 = 4U;
                 }
-            } while (!(*(u8 *)&temp_r31->e4c[temp_r31->x12] & 4));
+            } while (!(temp_r31->e4c[temp_r31->x12].flags & 4));
             temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e4c[temp_r31->x12].x, temp_r31->e4c[temp_r31->x12].y, 1, 0);
-            if ((s8) temp_r0_18 != temp_r31->x12) {
-                fn_801475FC(lbl_8027E258 + 0x473, 0x64);
+            if (old != temp_r31->x12) {
+                fn_801475FC("SFX_SYS_FILE_SELECT1", 0x64);
             }
         }
         if (temp_r29 & 0x04000004) {
-            temp_r0_19 = temp_r31->x12;
-            temp_r31->e4c[(s8) temp_r0_19].flags = (s16) (temp_r31->e4c[(s8) temp_r0_19].flags & 0xFFFFFFFD);
+            old = temp_r31->x12;
+            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 + 1);
                 if (temp_r31->x12 > 4) {
                     temp_r31->x12 = 0U;
                 }
-            } while (!(*(u8 *)&temp_r31->e4c[temp_r31->x12] & 4));
+            } while (!(temp_r31->e4c[temp_r31->x12].flags & 4));
             temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e4c[temp_r31->x12].x, temp_r31->e4c[temp_r31->x12].y, 1, 0);
-            if ((s8) temp_r0_19 != temp_r31->x12) {
-                fn_801475FC(lbl_8027E258 + 0x473, 0x64);
+            if (old != temp_r31->x12) {
+                fn_801475FC("SFX_SYS_FILE_SELECT1", 0x64);
                 return;
             }
         }
@@ -1162,8 +1262,8 @@ void fn_801D3D3C(s8 *arg0) {
             fn_801D8894(temp_r31->x60);
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DC150(lbl_8027E258 + 0x488, 0, 0, 0, NULL, 1, arg0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DC150("FM_ERR_DELETE_INTR", 0, 0, 0, NULL, 1, arg0);
         temp_r31->state = 0xCD;
         return;
     case 0xD7:                                      /* switch 1 */
@@ -1179,8 +1279,8 @@ void fn_801D3D3C(s8 *arg0) {
             fn_8000C188(arg0);
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DC150(lbl_8027E258 + 0x4DF, 0, 0, 0, NULL, 1, arg0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DC150("FM_ERR_LOAD", 0, 0, 0, NULL, 1, arg0);
         temp_r31->state = 0xCD;
         return;
     case 0x12C:                                     /* switch 1 */
@@ -1207,12 +1307,12 @@ void fn_801D3D3C(s8 *arg0) {
     case 0x132:                                     /* switch 1 */
         if (temp_r28 & 0x100) {
             temp_r31->state = 0x136;
-            fn_801475FC(lbl_8027E258 + 0x318, 0x64);
+            fn_801475FC("SFX_SYS_SELECT3", 0x64);
             return;
         }
         if (temp_r28 & 0x200) {
             temp_r31->state = 0x3B6;
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             return;
         }
         break;
@@ -1226,8 +1326,8 @@ void fn_801D3D3C(s8 *arg0) {
             temp_r31->state = 0x140;
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DC150(lbl_8027E258 + 0x4EB, 0, 0, 0, NULL, 1, arg0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DC150("FM_ERR_CONTINUE", 0, 0, 0, NULL, 1, arg0);
         temp_r31->state = 0x131;
         return;
     case 0x140:                                     /* switch 1 */
@@ -1243,8 +1343,8 @@ void fn_801D3D3C(s8 *arg0) {
             fn_8000C188(arg0);
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DC150(lbl_8027E258 + 0x488, 0, 0, 0, NULL, 1, arg0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DC150("FM_ERR_DELETE_INTR", 0, 0, 0, NULL, 1, arg0);
         temp_r31->state = 0x131;
         return;
     case 0x190:                                     /* switch 1 */
@@ -1284,42 +1384,42 @@ void fn_801D3D3C(s8 *arg0) {
             temp_r31->e4c[temp_r31->x13].flags = (s16) (temp_r31->e4c[temp_r31->x13].flags | 2);
             fn_801D8E18(temp_r31->x52E, temp_r31->e4c[temp_r31->x13].x, temp_r31->e4c[temp_r31->x13].y, 1, 0);
             temp_r31->state = 0x19A;
-            fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+            fn_801475FC("SFX_SYS_SELECT1", 0x64);
             return;
         }
         if (temp_r28 & 0x200) {
             temp_r31->state = 0x3B6;
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             return;
         }
         if (temp_r29 & 0x08000008) {
-            temp_r0_20 = temp_r31->x12;
-            temp_r31->e4c[(s8) temp_r0_20].flags = (s16) (temp_r31->e4c[(s8) temp_r0_20].flags & 0xFFFFFFFD);
+            old = temp_r31->x12;
+            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 - 1);
                 if (temp_r31->x12 < 0) {
                     temp_r31->x12 = 4U;
                 }
-            } while (!(*(u8 *)&temp_r31->e4c[temp_r31->x12] & 4));
+            } while (!(temp_r31->e4c[temp_r31->x12].flags & 4));
             temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e4c[temp_r31->x12].x, temp_r31->e4c[temp_r31->x12].y, 1, 0);
-            if ((s8) temp_r0_20 != temp_r31->x12) {
-                fn_801475FC(lbl_8027E258 + 0x473, 0x64);
+            if (old != temp_r31->x12) {
+                fn_801475FC("SFX_SYS_FILE_SELECT1", 0x64);
             }
         }
         if (temp_r29 & 0x04000004) {
-            temp_r0_21 = temp_r31->x12;
-            temp_r31->e4c[(s8) temp_r0_21].flags = (s16) (temp_r31->e4c[(s8) temp_r0_21].flags & 0xFFFFFFFD);
+            old = temp_r31->x12;
+            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 + 1);
                 if (temp_r31->x12 > 4) {
                     temp_r31->x12 = 0U;
                 }
-            } while (!(*(u8 *)&temp_r31->e4c[temp_r31->x12] & 4));
+            } while (!(temp_r31->e4c[temp_r31->x12].flags & 4));
             temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e4c[temp_r31->x12].x, temp_r31->e4c[temp_r31->x12].y, 1, 0);
-            if ((s8) temp_r0_21 != temp_r31->x12) {
-                fn_801475FC(lbl_8027E258 + 0x473, 0x64);
+            if (old != temp_r31->x12) {
+                fn_801475FC("SFX_SYS_FILE_SELECT1", 0x64);
                 return;
             }
         }
@@ -1327,58 +1427,57 @@ void fn_801D3D3C(s8 *arg0) {
     case 0x19A:                                     /* switch 1 */
         if (temp_r28 & 0x100) {
             temp_r31->state = 0x19F;
-            fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+            fn_801475FC("SFX_SYS_SELECT1", 0x64);
             return;
         }
         if (temp_r28 & 0x200) {
             temp_r31->state = 0x193;
             fn_801D8E08(temp_r31->x52E);
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             return;
         }
         if (temp_r29 & 0x08000008) {
-            temp_r0_22 = temp_r31->x13;
-            temp_r31->e4c[(s8) temp_r0_22].flags = (s16) (temp_r31->e4c[(s8) temp_r0_22].flags & 0xFFFFFFFD);
+            old = temp_r31->x13;
+            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x13 = (u8) (temp_r31->x13 - 1);
                 if (temp_r31->x13 < 0) {
                     temp_r31->x13 = 4U;
                 }
-            } while ((*(u8 *)&temp_r31->e4c[temp_r31->x13] & 4));
+            } while ((temp_r31->e4c[temp_r31->x13].flags & 4));
             temp_r31->e4c[temp_r31->x13].flags = (s16) (temp_r31->e4c[temp_r31->x13].flags | 2);
             fn_801D8D78(temp_r31->x52E, temp_r31->e4c[temp_r31->x13].x, temp_r31->e4c[temp_r31->x13].y, 1, 0);
-            if ((s8) temp_r0_22 != temp_r31->x13) {
-                fn_801475FC(lbl_8027E258 + 0x473, 0x64);
+            if (old != temp_r31->x13) {
+                fn_801475FC("SFX_SYS_FILE_SELECT1", 0x64);
             }
         }
         if (temp_r29 & 0x04000004) {
-            temp_r0_23 = temp_r31->x13;
-            temp_r31->e4c[(s8) temp_r0_23].flags = (s16) (temp_r31->e4c[(s8) temp_r0_23].flags & 0xFFFFFFFD);
+            old = temp_r31->x13;
+            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x13 = (u8) (temp_r31->x13 + 1);
                 if (temp_r31->x13 > 4) {
                     temp_r31->x13 = 0U;
                 }
-            } while ((*(u8 *)&temp_r31->e4c[temp_r31->x13] & 4));
+            } while ((temp_r31->e4c[temp_r31->x13].flags & 4));
             temp_r31->e4c[temp_r31->x13].flags = (s16) (temp_r31->e4c[temp_r31->x13].flags | 2);
             fn_801D8D78(temp_r31->x52E, temp_r31->e4c[temp_r31->x13].x, temp_r31->e4c[temp_r31->x13].y, 1, 0);
-            if ((s8) temp_r0_23 != temp_r31->x13) {
-                fn_801475FC(lbl_8027E258 + 0x473, 0x64);
+            if (old != temp_r31->x13) {
+                fn_801475FC("SFX_SYS_FILE_SELECT1", 0x64);
                 return;
             }
         }
         break;
     case 0x19F:                                     /* switch 1 */
         fn_801E0B48(lbl_803682F0, temp_r31->x12, temp_r31->x13, arg0);
-        fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x4FB, 0, 0, 0);
+        fn_801DDBA8(temp_r31->x330, "FM_COPYING", 0, 0, 0);
         temp_r31->state = 0x1A1;
         return;
     case 0x1A1:                                     /* switch 1 */
         fn_801DE3C4(temp_r31->x330);
         temp_r31->state = 0x1A4;
         if (fn_800EB774() == 0) {
-            temp_r5_22 = temp_r31->x13 * 0x4C;
-            fn_801D8854((s8 *)temp_r31 + (temp_r5_22 + 0x1B4), lbl_8027E258 + 0x4C1);
+            fn_801D8854(&temp_r31->e4c[temp_r31->x13], "SFX_SYS_SAVE_OK1");
             fn_801DDDE8(0x64, arg0);
             return;
         }
@@ -1395,8 +1494,8 @@ void fn_801D3D3C(s8 *arg0) {
             temp_r31->state = 0x3B6;
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DC150(lbl_8027E258 + 0x506, 0, 0, 0, NULL, 1, arg0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DC150("FM_ERR_COPY", 0, 0, 0, NULL, 1, arg0);
         temp_r31->state = 0x193;
         return;
     case 0x1F4:                                     /* switch 1 */
@@ -1431,37 +1530,37 @@ void fn_801D3D3C(s8 *arg0) {
         }
         if (temp_r28 & 0x200) {
             temp_r31->state = 0x3B6;
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             return;
         }
         if (temp_r29 & 0x08000008) {
-            temp_r0_24 = temp_r31->x12;
-            temp_r31->e4c[(s8) temp_r0_24].flags = (s16) (temp_r31->e4c[(s8) temp_r0_24].flags & 0xFFFFFFFD);
+            old = temp_r31->x12;
+            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 - 1);
                 if (temp_r31->x12 < 0) {
                     temp_r31->x12 = 4U;
                 }
-            } while (!(*(u8 *)&temp_r31->e4c[temp_r31->x12] & 4));
+            } while (!(temp_r31->e4c[temp_r31->x12].flags & 4));
             temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e4c[temp_r31->x12].x, temp_r31->e4c[temp_r31->x12].y, 1, 0);
-            if ((s8) temp_r0_24 != temp_r31->x12) {
-                fn_801475FC(lbl_8027E258 + 0x473, 0x64);
+            if (old != temp_r31->x12) {
+                fn_801475FC("SFX_SYS_FILE_SELECT1", 0x64);
             }
         }
         if (temp_r29 & 0x04000004) {
-            temp_r0_25 = temp_r31->x12;
-            temp_r31->e4c[(s8) temp_r0_25].flags = (s16) (temp_r31->e4c[(s8) temp_r0_25].flags & 0xFFFFFFFD);
+            old = temp_r31->x12;
+            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x12 = (u8) (temp_r31->x12 + 1);
                 if (temp_r31->x12 > 4) {
                     temp_r31->x12 = 0U;
                 }
-            } while (!(*(u8 *)&temp_r31->e4c[temp_r31->x12] & 4));
+            } while (!(temp_r31->e4c[temp_r31->x12].flags & 4));
             temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e4c[temp_r31->x12].x, temp_r31->e4c[temp_r31->x12].y, 1, 0);
-            if ((s8) temp_r0_25 != temp_r31->x12) {
-                fn_801475FC(lbl_8027E258 + 0x473, 0x64);
+            if (old != temp_r31->x12) {
+                fn_801475FC("SFX_SYS_FILE_SELECT1", 0x64);
                 return;
             }
         }
@@ -1492,12 +1591,12 @@ void fn_801D3D3C(s8 *arg0) {
             fn_801D8894(temp_r31->x60);
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DC150(lbl_8027E258 + 0x488, 0, 0, 0, NULL, 1, arg0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DC150("FM_ERR_DELETE_INTR", 0, 0, 0, NULL, 1, arg0);
         temp_r31->state = 0x1F7;
         return;
     case 0x203:                                     /* switch 1 */
-        fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x523, 0, 0, 0);
+        fn_801DDBA8(temp_r31->x330, "FM_DELETING", 0, 0, 0);
         fn_801E1018(lbl_803682F0, temp_r31->x12, arg0);
         temp_r31->state = 0x208;
         return;
@@ -1510,8 +1609,7 @@ void fn_801D3D3C(s8 *arg0) {
         fn_801D8E08(temp_r31->x51A);
         temp_r31->state = 0x20D;
         if (fn_800EB774() == 0) {
-            temp_r5_26 = temp_r31->x12 * 0x4C;
-            fn_801D8854((s8 *)temp_r31 + (temp_r5_26 + 0x1B4), lbl_8027E258 + 0x52F);
+            fn_801D8854(&temp_r31->e4c[temp_r31->x12], "SFX_SYS_SAVE_DELETE1");
             fn_801DDDE8(0x64, arg0);
             return;
         }
@@ -1527,8 +1625,8 @@ void fn_801D3D3C(s8 *arg0) {
             temp_r31->state = 0x3B6;
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DC150(lbl_8027E258 + 0x544, 0, 0, 0, NULL, 1, arg0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DC150("FM_ERR_DELETE", 0, 0, 0, NULL, 1, arg0);
         if (fn_801DBFF8() >= 1) {
             temp_r31->x12 = -1U;
             temp_r31->state = 0x1F7;
@@ -1546,14 +1644,10 @@ void fn_801D3D3C(s8 *arg0) {
     case 0x258:                                     /* switch 1 */
         fn_801DBEA8(temp_r31, 5);
         temp_r31->x12 = fn_801DE358(lbl_80331FB8);
-        var_r24_16 = (s8 *)temp_r31;
-        var_r25_17 = 0;
-        do {
-            fn_801D8D58(var_r24_16 + 0x1B4);
-            fn_801D8C0C(var_r24_16 + 0x1B4, var_r25_17);
-            var_r25_17 += 1;
-            var_r24_16 += 0x4C;
-        } while (var_r25_17 < 5);
+        for (var_r25_17 = 0; var_r25_17 < 5; var_r25_17++) {
+            fn_801D8D58(&temp_r31->e4c[var_r25_17]);
+            fn_801D8C0C(&temp_r31->e4c[var_r25_17], var_r25_17);
+        }
         for (var_r25_18 = 0; var_r25_18 < 5; var_r25_18++) {
             fn_801D88B8(&temp_r31->e4c[var_r25_18], temp_r31, 0);
         }
@@ -1568,40 +1662,40 @@ void fn_801D3D3C(s8 *arg0) {
         /* fallthrough */
     case 0x25E:                                     /* switch 1 */
         if (temp_r28 & 0x100) {
-            fn_801DC150(lbl_8027E258 + 0x552, 1, 1, 1, lbl_8027E258 + 0x318, 0, arg0);
+            fn_801DC150("FM_Q_SURE_SAVE", 1, 1, 1, "SFX_SYS_SELECT3", 0, arg0);
             temp_r31->state = 0x262;
-            fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+            fn_801475FC("SFX_SYS_SELECT1", 0x64);
             return;
         }
         if (temp_r28 & 0x200) {
             temp_r31->state = 0x28A;
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             return;
         }
         if (temp_r29 & 0x08000008) {
-            temp_r0_26 = temp_r31->x12;
-            temp_r31->e4c[(s8) temp_r0_26].flags = (s16) (temp_r31->e4c[(s8) temp_r0_26].flags & 0xFFFFFFFD);
+            old = temp_r31->x12;
+            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
             temp_r31->x12 = (u8) (temp_r31->x12 - 1);
             if (temp_r31->x12 < 0) {
                 temp_r31->x12 = 4U;
             }
             temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e4c[temp_r31->x12].x, temp_r31->e4c[temp_r31->x12].y, 1, 0);
-            if ((s8) temp_r0_26 != temp_r31->x12) {
-                fn_801475FC(lbl_8027E258 + 0x473, 0x64);
+            if (old != temp_r31->x12) {
+                fn_801475FC("SFX_SYS_FILE_SELECT1", 0x64);
             }
         }
         if (temp_r29 & 0x04000004) {
-            temp_r0_27 = temp_r31->x12;
-            temp_r31->e4c[(s8) temp_r0_27].flags = (s16) (temp_r31->e4c[(s8) temp_r0_27].flags & 0xFFFFFFFD);
+            old = temp_r31->x12;
+            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
             temp_r31->x12 = (u8) (temp_r31->x12 + 1);
             if (temp_r31->x12 > 4) {
                 temp_r31->x12 = 0U;
             }
             temp_r31->e4c[temp_r31->x12].flags = (s16) (temp_r31->e4c[temp_r31->x12].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e4c[temp_r31->x12].x, temp_r31->e4c[temp_r31->x12].y, 1, 0);
-            if ((s8) temp_r0_27 != temp_r31->x12) {
-                fn_801475FC(lbl_8027E258 + 0x473, 0x64);
+            if (old != temp_r31->x12) {
+                fn_801475FC("SFX_SYS_FILE_SELECT1", 0x64);
                 return;
             }
         }
@@ -1615,7 +1709,7 @@ void fn_801D3D3C(s8 *arg0) {
         return;
     case 0x267:                                     /* switch 1 */
         fn_801E2014(lbl_803682F0, temp_r31->x12, arg0);
-        fn_801DDBA8(temp_r31->x330, lbl_8027E258 + 0x4AB, 0, 0, 0);
+        fn_801DDBA8(temp_r31->x330, "FM_SAVING", 0, 0, 0);
         temp_r31->state = 0x268;
         return;
     case 0x268:                                     /* switch 1 */
@@ -1625,13 +1719,13 @@ void fn_801D3D3C(s8 *arg0) {
             temp_r31->state = 0x269;
             return;
         case -64:                                   /* switch 9 */
-            fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-            fn_801DC150(lbl_8027E258 + 0x417, 0, 0, 0, NULL, 1, arg0);
+            fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+            fn_801DC150("FM_ERR_OTHERCARD", 0, 0, 0, NULL, 1, arg0);
             temp_r31->state = 0x25D;
             return;
         default:                                    /* switch 9 */
-            fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-            fn_801DC150(lbl_8027E258 + 0x4B5, 0, 0, 0, NULL, 1, arg0);
+            fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+            fn_801DC150("FM_ERR_SAVE", 0, 0, 0, NULL, 1, arg0);
             temp_r31->state = 0x25D;
             return;
         }
@@ -1645,8 +1739,7 @@ void fn_801D3D3C(s8 *arg0) {
         fn_801DDDE8(5, arg0);
         return;
     case 0x26C:                                     /* switch 1 */
-        temp_r5_31 = temp_r31->x12 * 0x4C;
-        fn_801D8854((s8 *)temp_r31 + (temp_r5_31 + 0x1B4), lbl_8027E258 + 0x4C1);
+        fn_801D8854(&temp_r31->e4c[temp_r31->x12], "SFX_SYS_SAVE_OK1");
         temp_r31->state = 0x28A;
         fn_801DDDE8(0x64, arg0);
         return;
@@ -1662,8 +1755,7 @@ void fn_801D3D3C(s8 *arg0) {
         for (var_r25_20 = 0; var_r25_20 < 5; var_r25_20++) {
             fn_801D8D58(&temp_r31->e4c[var_r25_20]);
         }
-        temp_r31->x15 = 0U;
-        for (var_r24_20 = 0; var_r24_20 < 5; var_r24_20++) {
+        for (temp_r31->x15 = var_r24_20 = 0; var_r24_20 < 5; var_r24_20++) {
             if (fn_801DC070(var_r24_20) != 0U) {
                 temp_r0_28 = temp_r31->x15;
                 fn_801D8C64(&temp_r31->e34[(s8) temp_r0_28], (s8) temp_r0_28, 8);
@@ -1688,9 +1780,8 @@ void fn_801D3D3C(s8 *arg0) {
         if ((s32) lbl_803682E0 < 0) {
             lbl_803682E0 = 0;
         }
-        temp_r3_11 = temp_r31->x15;
-        if ((s32) lbl_803682E0 > (s8) temp_r3_11) {
-            lbl_803682E0 = (s8) temp_r3_11 - 1;
+        if (lbl_803682E0 > temp_r31->x15) {
+            lbl_803682E0 = temp_r31->x15 - 1;
         }
         temp_r31->x12 = (u8) lbl_803682E0;
         temp_r6_6 = temp_r31->e34[temp_r31->x12].flags | 2;
@@ -1723,39 +1814,39 @@ void fn_801D3D3C(s8 *arg0) {
                 temp_r31->state = 0x2F8;
                 break;
             }
-            fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+            fn_801475FC("SFX_SYS_SELECT1", 0x64);
             return;
         }
         if (temp_r28 & 0x200) {
             temp_r31->state = 0x3A2;
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             return;
         }
         if (temp_r29 & 0x08000008) {
-            temp_r0_34 = temp_r31->x12;
-            temp_r31->e34[(s8) temp_r0_34].flags = (s16) (temp_r31->e34[(s8) temp_r0_34].flags & 0xFFFFFFFD);
+            old = temp_r31->x12;
+            temp_r31->e34[old].flags = (s16) (temp_r31->e34[old].flags & 0xFFFFFFFD);
             temp_r31->x12 = (u8) (temp_r31->x12 - 1);
             if (temp_r31->x12 < 0) {
                 temp_r31->x12 = (u8) (temp_r31->x15 - 1);
             }
             temp_r31->e34[temp_r31->x12].flags = (s16) (temp_r31->e34[temp_r31->x12].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e34[temp_r31->x12].x, temp_r31->e34[temp_r31->x12].y, 1, 0);
-            if ((s8) temp_r0_34 != temp_r31->x12) {
-                fn_801475FC(lbl_8027E258 + 0x446, 0x64);
+            if (old != temp_r31->x12) {
+                fn_801475FC("SFX_SYS_CURSOR_WINDOW_MOVE1", 0x64);
             }
             lbl_803682E0 = (s32) temp_r31->x12;
         }
         if (temp_r29 & 0x04000004) {
-            temp_r0_35 = temp_r31->x12;
-            temp_r31->e34[(s8) temp_r0_35].flags = (s16) (temp_r31->e34[(s8) temp_r0_35].flags & 0xFFFFFFFD);
+            old = temp_r31->x12;
+            temp_r31->e34[old].flags = (s16) (temp_r31->e34[old].flags & 0xFFFFFFFD);
             temp_r31->x12 = (u8) (temp_r31->x12 + 1);
             if (temp_r31->x12 > (s32) (temp_r31->x15 - 1)) {
                 temp_r31->x12 = 0U;
             }
             temp_r31->e34[temp_r31->x12].flags = (s16) (temp_r31->e34[temp_r31->x12].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e34[temp_r31->x12].x, temp_r31->e34[temp_r31->x12].y, 1, 0);
-            if ((s8) temp_r0_35 != temp_r31->x12) {
-                fn_801475FC(lbl_8027E258 + 0x446, 0x64);
+            if (old != temp_r31->x12) {
+                fn_801475FC("SFX_SYS_CURSOR_WINDOW_MOVE1", 0x64);
             }
             lbl_803682E0 = (s32) temp_r31->x12;
             return;
@@ -1798,12 +1889,8 @@ void fn_801D3D3C(s8 *arg0) {
         fn_801E2594(lbl_803682F0);
         return;
     case 0x320:                                     /* switch 1 */
-        var_r4 = temp_r31;
-        var_r5 = 0;
-        while (var_r5 < temp_r31->x15) {
-            M2C_FIELD(var_r4, s16 *, 0x7E) = 0xC8;
-            var_r4 += 0x34;
-            var_r5 += 1;
+        for (var_r5 = 0; var_r5 < temp_r31->x15; var_r5++) {
+            M2C_FIELD(&temp_r31->e34[var_r5], s16 *, 2) = 0xC8;
         }
         fn_801D8E08(temp_r31->x51A);
         fn_801D8E08(temp_r31->x52E);
@@ -1812,15 +1899,11 @@ void fn_801D3D3C(s8 *arg0) {
         return;
     case 0x321:                                     /* switch 1 */
         fn_801DBEA8(temp_r31, 8);
-        var_r24_21 = (s8 *)temp_r31;
         temp_r31->x13 = -1U;
-        var_r25_21 = 0;
-        do {
-            fn_801D8D58(var_r24_21 + 0x1B4);
-            fn_801D8C0C(var_r24_21 + 0x1B4, var_r25_21);
-            var_r25_21 += 1;
-            var_r24_21 += 0x4C;
-        } while (var_r25_21 < 5);
+        for (var_r25_21 = 0; var_r25_21 < 5; var_r25_21++) {
+            fn_801D8D58(&temp_r31->e4c[var_r25_21]);
+            fn_801D8C0C(&temp_r31->e4c[var_r25_21], var_r25_21);
+        }
         for (var_r25_22 = 0; var_r25_22 < 5; var_r25_22++) {
             fn_801D88B8(&temp_r31->e4c[var_r25_22], temp_r31, 0);
             if ((temp_r31->e4c[var_r25_22].flags & 4) && (fn_801D8840(&temp_r31->e4c[var_r25_22]) != 0) && (temp_r31->x13 == -1)) {
@@ -1839,23 +1922,23 @@ void fn_801D3D3C(s8 *arg0) {
     case 0x326:                                     /* switch 1 */
         if (temp_r28 & 0x100) {
             if (fn_801DC0CC() != 0U) {
-                fn_801DC150(lbl_8027E258 + 0x462, 1, 1, 1, lbl_8027E258 + 0x318, 0, arg0);
+                fn_801DC150("FM_Q_INTR_DELETE", 1, 1, 1, "SFX_SYS_SELECT3", 0, arg0);
                 temp_r31->state = 0x32A;
-                fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+                fn_801475FC("SFX_SYS_SELECT1", 0x64);
                 return;
             }
             temp_r31->state = 0x32F;
-            fn_801475FC(lbl_8027E258 + 0x318, 0x64);
+            fn_801475FC("SFX_SYS_SELECT3", 0x64);
             return;
         }
         if (temp_r28 & 0x200) {
             temp_r31->state = 0x352;
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             return;
         }
         if (temp_r29 & 0x08000008) {
-            temp_r0_36 = temp_r31->x13;
-            temp_r31->e4c[(s8) temp_r0_36].flags = (s16) (temp_r31->e4c[(s8) temp_r0_36].flags & 0xFFFFFFFD);
+            old = temp_r31->x13;
+            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x13 = (u8) (temp_r31->x13 - 1);
                 if (temp_r31->x13 < 0) {
@@ -1864,13 +1947,13 @@ void fn_801D3D3C(s8 *arg0) {
             } while (!(temp_r31->e4c[temp_r31->x13].flags & 4) || (fn_801D8840(&temp_r31->e4c[temp_r31->x13]) == 0));
             temp_r31->e4c[temp_r31->x13].flags = (s16) (temp_r31->e4c[temp_r31->x13].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e4c[temp_r31->x13].x, temp_r31->e4c[temp_r31->x13].y, 1, 0);
-            if ((s8) temp_r0_36 != temp_r31->x13) {
-                fn_801475FC(lbl_8027E258 + 0x473, 0x64);
+            if (old != temp_r31->x13) {
+                fn_801475FC("SFX_SYS_FILE_SELECT1", 0x64);
             }
         }
         if (temp_r29 & 0x04000004) {
-            temp_r0_37 = temp_r31->x13;
-            temp_r31->e4c[(s8) temp_r0_37].flags = (s16) (temp_r31->e4c[(s8) temp_r0_37].flags & 0xFFFFFFFD);
+            old = temp_r31->x13;
+            temp_r31->e4c[old].flags = (s16) (temp_r31->e4c[old].flags & 0xFFFFFFFD);
             do {
                 temp_r31->x13 = (u8) (temp_r31->x13 + 1);
                 if (temp_r31->x13 > 4) {
@@ -1879,8 +1962,8 @@ void fn_801D3D3C(s8 *arg0) {
             } while (!(temp_r31->e4c[temp_r31->x13].flags & 4) || (fn_801D8840(&temp_r31->e4c[temp_r31->x13]) == 0));
             temp_r31->e4c[temp_r31->x13].flags = (s16) (temp_r31->e4c[temp_r31->x13].flags | 2);
             fn_801D8D78(temp_r31->x51A, temp_r31->e4c[temp_r31->x13].x, temp_r31->e4c[temp_r31->x13].y, 1, 0);
-            if ((s8) temp_r0_37 != temp_r31->x13) {
-                fn_801475FC(lbl_8027E258 + 0x473, 0x64);
+            if (old != temp_r31->x13) {
+                fn_801475FC("SFX_SYS_FILE_SELECT1", 0x64);
                 return;
             }
         }
@@ -1899,8 +1982,8 @@ void fn_801D3D3C(s8 *arg0) {
             fn_801D8894(temp_r31->x60);
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DC150(lbl_8027E258 + 0x488, 0, 0, 0, NULL, 1, arg0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DC150("FM_ERR_DELETE_INTR", 0, 0, 0, NULL, 1, arg0);
         temp_r31->state = 0x325;
         return;
     case 0x32F:                                     /* switch 1 */
@@ -1916,8 +1999,8 @@ void fn_801D3D3C(s8 *arg0) {
             fn_801E2594(lbl_803682F0);
             return;
         }
-        fn_801475FC(lbl_8027E258 + 0x290, 0x64);
-        fn_801DC150(lbl_8027E258 + 0x4DF, 0, 0, 0, NULL, 1, arg0);
+        fn_801475FC("SFX_SYS_SAVE_ERROR1", 0x64);
+        fn_801DC150("FM_ERR_LOAD", 0, 0, 0, NULL, 1, arg0);
         temp_r31->state = 0x325;
         return;
     case 0x352:                                     /* switch 1 */
@@ -1936,12 +2019,8 @@ void fn_801D3D3C(s8 *arg0) {
         temp_r31->state = 0x2BC;
         return;
     case 0x384:                                     /* switch 1 */
-        var_r4_2 = temp_r31;
-        var_r5_2 = 0;
-        while (var_r5_2 < temp_r31->x15) {
-            M2C_FIELD(var_r4_2, s16 *, 0x7E) = 0xC8;
-            var_r4_2 += 0x34;
-            var_r5_2 += 1;
+        for (var_r5_2 = 0; var_r5_2 < temp_r31->x15; var_r5_2++) {
+            M2C_FIELD(&temp_r31->e34[var_r5_2], s16 *, 2) = 0xC8;
         }
         fn_801D8E08(temp_r31->x51A);
         fn_801D8E08(temp_r31->x52E);
@@ -1954,12 +2033,8 @@ void fn_801D3D3C(s8 *arg0) {
         fn_801E2594(lbl_803682F0);
         return;
     case 0x3A2:                                     /* switch 1 */
-        var_r4_3 = temp_r31;
-        var_r5_3 = 0;
-        while (var_r5_3 < temp_r31->x15) {
-            M2C_FIELD(var_r4_3, s16 *, 0x7E) = 0xC8;
-            var_r4_3 += 0x34;
-            var_r5_3 += 1;
+        for (var_r5_3 = 0; var_r5_3 < temp_r31->x15; var_r5_3++) {
+            M2C_FIELD(&temp_r31->e34[var_r5_3], s16 *, 2) = 0xC8;
         }
         fn_801D8E08(temp_r31->x51A);
         fn_801D8E08(temp_r31->x52E);
@@ -1985,12 +2060,8 @@ void fn_801D3D3C(s8 *arg0) {
         temp_r31->state = 0;
         return;
     case 0x3DE:                                     /* switch 1 */
-        var_r4_4 = temp_r31;
-        var_r5_4 = 0;
-        while (var_r5_4 < temp_r31->x15) {
-            M2C_FIELD(var_r4_4, s16 *, 0x7E) = 0xC8;
-            var_r4_4 += 0x34;
-            var_r5_4 += 1;
+        for (var_r5_4 = 0; var_r5_4 < temp_r31->x15; var_r5_4++) {
+            M2C_FIELD(&temp_r31->e34[var_r5_4], s16 *, 2) = 0xC8;
         }
         fn_801D8E08(temp_r31->x51A);
         fn_801D8E08(temp_r31->x52E);
@@ -2022,16 +2093,16 @@ void fn_801D3D3C(s8 *arg0) {
         break;
     case 0x3E8:                                     /* switch 1 */
         temp_r31->state = 0x3ED;
-        fn_801DDBA8(temp_r31->x330, fn_8000E0E4(lbl_8027E258 + 0x561), 1, 0, 3);
+        fn_801DDBA8(temp_r31->x330, fn_8000E0E4("Please Select Chapter"), 1, 0, 3);
         temp_r31->x14 = 0U;
         fn_801DE3BC(temp_r31->x330, temp_r31->x14);
         fn_801D8E18(temp_r31->x52E, M2C_FIELD(temp_r31, s16 *, 0x33E), M2C_FIELD(temp_r31, s16 *, 0x340), 0, 1);
         return;
     case 0x3ED:                                     /* switch 1 */
         var_r26_6 = 0;
-        temp_r27_3 = temp_r31->x14;
+        old = temp_r31->x14;
         if (temp_r28 & 0x100) {
-            fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+            fn_801475FC("SFX_SYS_SELECT1", 0x64);
             temp_r0_39 = temp_r31->x14;
             switch ((s8) temp_r0_39) {              /* switch 12; irregular */
             case 0:                                 /* switch 12 */
@@ -2048,14 +2119,14 @@ void fn_801D3D3C(s8 *arg0) {
                 break;
             }
             temp_r31->state = 0x3F2;
-            fn_801DDBA8(temp_r31->x330, fn_8000E0E4(lbl_8027E258 + 0x307), 1, 0, 1);
+            fn_801DDBA8(temp_r31->x330, fn_8000E0E4("FM_Q_SELECT_RANK"), 1, 0, 1);
             temp_r31->x14 = 0U;
             fn_801DE3BC(temp_r31->x330, temp_r31->x14);
             fn_801D8E18(temp_r31->x52E, M2C_FIELD(temp_r31, s16 *, 0x33E), M2C_FIELD(temp_r31, s16 *, 0x340), 0, 1);
             return;
         }
         if (temp_r28 & 0x200) {
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             fn_8008A290(3, 0xFA);
             if ((u8) temp_r31->x10 != 1) {
                 fn_80006220(0x1B);
@@ -2068,7 +2139,7 @@ void fn_801D3D3C(s8 *arg0) {
             if (temp_r31->x14 < 0) {
                 temp_r31->x14 = 0U;
             }
-            if (temp_r27_3 != temp_r31->x14) {
+            if (old != temp_r31->x14) {
                 var_r26_6 = 1;
             }
         }
@@ -2077,15 +2148,15 @@ void fn_801D3D3C(s8 *arg0) {
             if (temp_r31->x14 > 3) {
                 temp_r31->x14 = 3U;
             }
-            if (temp_r27_3 != temp_r31->x14) {
+            if (old != temp_r31->x14) {
                 var_r26_6 = 1;
             }
         }
         if (var_r26_6 == 1) {
-            s16 x;
             s16 y;
+            s16 x;
 
-            fn_801475FC(lbl_8027E258 + 0x328, 0x64);
+            fn_801475FC("SFX_SYS_CURSOR_WINDOW_MOVE2", 0x64);
             temp_r0_40 = temp_r31->x14;
             switch ((s8) temp_r0_40) {              /* switch 13; irregular */
             case 0:                                 /* switch 13 */
@@ -2112,21 +2183,21 @@ void fn_801D3D3C(s8 *arg0) {
         break;
     case 0x3F2:                                     /* switch 1 */
         var_r26_7 = 0;
-        temp_r27_4 = temp_r31->x14;
+        old = temp_r31->x14;
         if (temp_r28 & 0x100) {
             if ((s8) M2C_FIELD(temp_r31, u8 *, 0x518) == 0) {
-                fn_801475FC(lbl_8027E258 + 0x318, 0x64);
+                fn_801475FC("SFX_SYS_SELECT3", 0x64);
                 temp_r31->state = 0x3F7;
                 fn_801DE3C4(temp_r31->x330);
                 fn_801D8E08(temp_r31->x52E);
                 fn_801DDDE8(5, arg0);
                 return;
             }
-            fn_801475FC(lbl_8027E258 + 0x577, 0x64);
+            fn_801475FC("SFX_SYS_MISS1", 0x64);
             return;
         }
         if (temp_r28 & 0x200) {
-            fn_801475FC(lbl_8027E258 + 0x2E4, 0x64);
+            fn_801475FC("SFX_SYS_CANCEL1", 0x64);
             temp_r31->state = 0x3E8;
         }
         if (temp_r29 & 0x01000001) {
@@ -2134,7 +2205,7 @@ void fn_801D3D3C(s8 *arg0) {
             if (temp_r31->x14 < 0) {
                 temp_r31->x14 = 0U;
             }
-            if (temp_r27_4 != temp_r31->x14) {
+            if (old != temp_r31->x14) {
                 var_r26_7 = 1;
             }
         }
@@ -2143,15 +2214,15 @@ void fn_801D3D3C(s8 *arg0) {
             if (temp_r31->x14 > 2) {
                 temp_r31->x14 = 2U;
             }
-            if (temp_r27_4 != temp_r31->x14) {
+            if (old != temp_r31->x14) {
                 var_r26_7 = 1;
             }
         }
         if (var_r26_7 == 1) {
-            s16 x;
             s16 y;
+            s16 x;
 
-            fn_801475FC(lbl_8027E258 + 0x328, 0x64);
+            fn_801475FC("SFX_SYS_CURSOR_WINDOW_MOVE2", 0x64);
             temp_r0_41 = temp_r31->x14;
             switch ((s8) temp_r0_41) {              /* switch 14; irregular */
             case 0:                                 /* switch 14 */
