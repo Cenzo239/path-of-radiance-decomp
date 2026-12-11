@@ -14,29 +14,29 @@ extern u8 lbl_80273DF8[0x8];
 extern s8 *lbl_80368278;
 extern f32 lbl_8036A184;
 
-#define sp8 (*(M2C_UNK *)&m2c_stk.b[0x8])
-#define spC (*(f32 *)&m2c_stk.b[0xC])
-#define sp10 (*(f32 *)&m2c_stk.b[0x10])
-#define sp14 (*(f32 *)&m2c_stk.b[0x14])
-#define sp18 (*(f32 *)&m2c_stk.b[0x18])
-#define sp24 (*(s32 *)&m2c_stk.b[0x24])
-#define sp28 (*(s32 *)&m2c_stk.b[0x28])
-#define sp2C (*(s32 *)&m2c_stk.b[0x2C])
-#define sp30 (*(s32 *)&m2c_stk.b[0x30])
-#define sp3C (*(f32 *)&m2c_stk.b[0x3C])
-#define sp40 (*(f32 *)&m2c_stk.b[0x40])
-#define sp44 (*(f32 *)&m2c_stk.b[0x44])
-#define sp48 (*(s32 *)&m2c_stk.b[0x48])
-#define sp54 (*(s32 *)&m2c_stk.b[0x54])
-#define sp58 (*(s32 *)&m2c_stk.b[0x58])
-#define sp5C (*(s32 *)&m2c_stk.b[0x5C])
-#define sp1C (*(f32 *)&m2c_stk.b[0x1C])
-#define sp20 (*(f32 *)&m2c_stk.b[0x20])
-#define sp34 (*(s32 *)&m2c_stk.b[0x34])
-#define sp38 (*(s32 *)&m2c_stk.b[0x38])
+#define sp8 (*(M2C_UNK *)&m2c_stk.b[0x0])
+#define spC (*(f32 *)&m2c_stk.b[0x4])
+#define sp10 (*(f32 *)&m2c_stk.b[0x8])
+#define sp14 (*(f32 *)&m2c_stk.b[0xC])
+#define sp18 (*(f32 *)&m2c_stk.b[0x10])
+#define sp24 (*(s32 *)&m2c_stk.b[0x1C])
+#define sp28 (*(s32 *)&m2c_stk.b[0x20])
+#define sp2C (*(s32 *)&m2c_stk.b[0x24])
+#define sp30 (*(s32 *)&m2c_stk.b[0x28])
+#define sp3C (*(f32 *)&m2c_stk.b[0x34])
+#define sp40 (*(f32 *)&m2c_stk.b[0x38])
+#define sp44 (*(f32 *)&m2c_stk.b[0x3C])
+#define sp48 (*(s32 *)&m2c_stk.b[0x40])
+#define sp54 (*(s32 *)&m2c_stk.b[0x4C])
+#define sp58 (*(s32 *)&m2c_stk.b[0x50])
+#define sp5C (*(s32 *)&m2c_stk.b[0x54])
+#define sp1C (*(f32 *)&m2c_stk.b[0x14])
+#define sp20 (*(f32 *)&m2c_stk.b[0x18])
+#define sp34 (*(s32 *)&m2c_stk.b[0x2C])
+#define sp38 (*(s32 *)&m2c_stk.b[0x30])
 #pragma use_lmw_stmw on
 void fn_80111740(s8 *arg0) {
-    union { f64 align; u8 b[0x9C]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py) */
+    union { s32 align; u8 b[0x5C]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py; round 32: only the locals area 0x8-0x64, not the whole frame) */
     s32 temp_r0;
     s8 var_r29;
     s8 *temp_r3;

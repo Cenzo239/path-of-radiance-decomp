@@ -54,18 +54,18 @@ extern f32 lbl_8036B664;
 extern f32 lbl_8036B668;
 extern f32 lbl_8036B66C;
 
-#define sp8 (*(s32 *)&m2c_stk.b[0x8])
-#define spC (*(s32 *)&m2c_stk.b[0xC])
-#define sp10 (*(s32 *)&m2c_stk.b[0x10])
-#define unksp9 (*(u8 *)&m2c_stk.b[0x9])
-#define unkspA (*(u8 *)&m2c_stk.b[0xA])
-#define unkspD (*(u8 *)&m2c_stk.b[0xD])
-#define unkspE (*(u8 *)&m2c_stk.b[0xE])
-#define unksp11 (*(u8 *)&m2c_stk.b[0x11])
-#define unksp12 (*(u8 *)&m2c_stk.b[0x12])
+#define sp8 (*(s32 *)&m2c_stk.b[0x0])
+#define spC (*(s32 *)&m2c_stk.b[0x4])
+#define sp10 (*(s32 *)&m2c_stk.b[0x8])
+#define unksp9 (*(u8 *)&m2c_stk.b[0x1])
+#define unkspA (*(u8 *)&m2c_stk.b[0x2])
+#define unkspD (*(u8 *)&m2c_stk.b[0x5])
+#define unkspE (*(u8 *)&m2c_stk.b[0x6])
+#define unksp11 (*(u8 *)&m2c_stk.b[0x9])
+#define unksp12 (*(u8 *)&m2c_stk.b[0xA])
 #pragma use_lmw_stmw on
 void fn_801D8E80(s8 *arg0) {
-    union { f64 align; u8 b[0xF0]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py) */
+    union { s32 align; u8 b[0x10]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py; round 32: only the locals area 0x8-0x18, not the whole frame) */
     f32 temp_f0;
     f32 temp_f1;
     f32 temp_f1_2;

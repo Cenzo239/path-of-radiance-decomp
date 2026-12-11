@@ -39,15 +39,15 @@ extern f32 lbl_8036927C;
 extern f32 lbl_80369280;
 extern f32 lbl_80369284;
 
-#define sp8 (*(M2C_UNK *)&m2c_stk.b[0x8])
-#define sp14 (*(M2C_UNK *)&m2c_stk.b[0x14])
-#define sp34 (*(M2C_UNK *)&m2c_stk.b[0x34])
-#define sp64 (*(M2C_UNK *)&m2c_stk.b[0x64])
-#define sp94 (*(M2C_UNK *)&m2c_stk.b[0x94])
-#define spC4 (*(M2C_UNK *)&m2c_stk.b[0xC4])
+#define sp8 (*(M2C_UNK *)&m2c_stk.b[0x0])
+#define sp14 (*(M2C_UNK *)&m2c_stk.b[0xC])
+#define sp34 (*(M2C_UNK *)&m2c_stk.b[0x2C])
+#define sp64 (*(M2C_UNK *)&m2c_stk.b[0x5C])
+#define sp94 (*(M2C_UNK *)&m2c_stk.b[0x8C])
+#define spC4 (*(M2C_UNK *)&m2c_stk.b[0xBC])
 #pragma use_lmw_stmw on
 void fn_80069354(s8 *arg0, s8 **arg1, s8 *arg2, s8 *arg3, s8 *arg4) {
-    union { f64 align; u8 b[0x170]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py) */
+    union { s32 align; u8 b[0xF0]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py; round 32: only the locals area 0x8-0xF8, not the whole frame) */
     f32 var_f27;
     f32 var_f28;
     f32 var_f29;

@@ -8,25 +8,25 @@ M2C_UNK memcpy();
 extern u32 *lbl_8036C4E8;
 extern s8 *lbl_8036C4EC;
 
-#define spC (*(M2C_UNK *)&m2c_stk.b[0xC])
-#define sp10 (*(s8 * *)&m2c_stk.b[0x10])
-#define sp14 (*(M2C_UNK *)&m2c_stk.b[0x14])
-#define sp18 (*(s8 * *)&m2c_stk.b[0x18])
-#define sp1C (*(M2C_UNK *)&m2c_stk.b[0x1C])
-#define sp20 (*(s8 * *)&m2c_stk.b[0x20])
-#define sp24 (*(u32 * *)&m2c_stk.b[0x24])
-#define sp28 (*(s8 * *)&m2c_stk.b[0x28])
-#define sp2C (*(u32 * *)&m2c_stk.b[0x2C])
-#define sp30 (*(s8 * *)&m2c_stk.b[0x30])
-#define sp34 (*(s32 *)&m2c_stk.b[0x34])
-#define sp38 (*(u32 *)&m2c_stk.b[0x38])
-#define sp3C (*(u8 *)&m2c_stk.b[0x3C])
-#define sp40 (*(u32 *)&m2c_stk.b[0x40])
-#define sp44 (*(M2C_UNK *)&m2c_stk.b[0x44])
-#define sp8 (*(u8 *)&m2c_stk.b[0x8])
+#define spC (*(M2C_UNK *)&m2c_stk.b[0x4])
+#define sp10 (*(s8 * *)&m2c_stk.b[0x8])
+#define sp14 (*(M2C_UNK *)&m2c_stk.b[0xC])
+#define sp18 (*(s8 * *)&m2c_stk.b[0x10])
+#define sp1C (*(M2C_UNK *)&m2c_stk.b[0x14])
+#define sp20 (*(s8 * *)&m2c_stk.b[0x18])
+#define sp24 (*(u32 * *)&m2c_stk.b[0x1C])
+#define sp28 (*(s8 * *)&m2c_stk.b[0x20])
+#define sp2C (*(u32 * *)&m2c_stk.b[0x24])
+#define sp30 (*(s8 * *)&m2c_stk.b[0x28])
+#define sp34 (*(s32 *)&m2c_stk.b[0x2C])
+#define sp38 (*(u32 *)&m2c_stk.b[0x30])
+#define sp3C (*(u8 *)&m2c_stk.b[0x34])
+#define sp40 (*(u32 *)&m2c_stk.b[0x38])
+#define sp44 (*(M2C_UNK *)&m2c_stk.b[0x3C])
+#define sp8 (*(u8 *)&m2c_stk.b[0x0])
 #pragma use_lmw_stmw on
 void fn_80143784(s8 **arg0, s8 *arg1) {
-    union { f64 align; u8 b[0x84]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py) */
+    union { s32 align; u8 b[0x58]; } m2c_stk; /* m2c stack slots at their original offsets (tools/m2c_frame.py; round 32: only the locals area 0x8-0x60, not the whole frame) */
     s32 temp_r3;
     s32 temp_r3_3;
     s32 temp_r3_4;
