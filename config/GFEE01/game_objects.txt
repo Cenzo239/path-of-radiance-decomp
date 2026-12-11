@@ -826,3 +826,6 @@ NonMatching game/r801101D0/fn_80116FE8.c
 NonMatching game/r800AE5A8/fn_800AFF28.c
 NonMatching game/r8005F84C/fn_8006A930.c
 NonMatching game/r801101D0/fn_80114124.c
+NonMatching game/r800AE5A8/fn_800AF0B4.c
+NonMatching game/r801FC634/fn_801FCCA0.c
+NonMatching game/r801FC634/fn_801FD3B4.c

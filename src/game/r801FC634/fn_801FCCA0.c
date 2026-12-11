@@ -1,7 +1,12 @@
+#include "m2c_prelude.h"
+
+#pragma use_lmw_stmw on
 /* wip draft (rewritten from the asm in round 32: real prototypes, Emitter/Particle struct views, FindFree/Spawn/Move/
    atan2b inlines; same step as fn_801FD3B4, pre-run 500 times here): fn_801FCCA0. Not built; compiles with cflags_game,
-   right size, 49/453 words differ (register colouring: spawn/update loop counter vs particle pointer, fmuls operand order). */
-#include "m2c_prelude.h"
+   right size, 49/453 words differ (register colouring: spawn/update loop counter vs particle pointer, fmuls operand order).
+   Round 32 B33: EXACT with cflags_game. The spawn loop (Emit) and the per-particle update loop (MoveAll) are inlines with
+   their own counter/pointer locals (fixes the counter vs particle pointer colouring), the move step is
+   speed * cos(..) / 64.0f and the atan result goes through a local (t; r = t; r *= 40.743664f) for the fmuls operand order. */
 
 f64 atan(f64 x);
 f64 cos(f64 x);
@@ -64,8 +69,8 @@ static inline void Move(Emitter *o, s32 i) {
         f32 vy;
         p->age++;
         p->life--;
-        vx = 0.015625f * (p->speed * (f32)cos(0.024543693f * p->angle));
-        vy = 0.015625f * (p->speed * (f32)sin(0.024543693f * p->angle));
+        vx = p->speed * (f32)cos(0.024543693f * p->angle) / 64.0f;
+        vy = p->speed * (f32)sin(0.024543693f * p->angle) / 64.0f;
         p->x += vx;
         p->y += vy;
         p->angle += (s8)(fn_8000CD60() % 9 - 4);
@@ -86,14 +91,43 @@ static inline void Spawn(Particle *p, f32 x, f32 y, u8 angle, u8 speed) {
 }
 
 static inline f32 atan2b(f32 y, f32 x) {
-    f32 r = 40.743664f * (f32)atan(y / x);
+    f32 t = atan(y / x);
+    f32 r = t;
+    r *= 40.743664f;
     if (x < 0.0f) {
         r += 128.0f;
     }
     return r;
 }
 
-#pragma use_lmw_stmw on
+static inline void Emit(Emitter *o, f32 ang) {
+    s32 i;
+    Particle *p;
+    s16 life;
+    u8 speed;
+    for (i = 0; i < o->rate; i++) {
+        p = FindFree(o);
+        if (p == NULL) {
+            break;
+        }
+        life = fn_8000CD60() % 200 + 400;
+        speed = o->speedMin + fn_8000CD60() % o->speedRange;
+        Spawn(p, o->x, o->y, ang, speed);
+        p->xB = fn_8000CD60();
+        p->life = life;
+        p->age = 0;
+    }
+}
+
+static inline void MoveAll(Emitter *o) {
+    s32 i;
+    for (i = 0; i < 0x400; i++) {
+        if (o->parts[i].life != 0) {
+            Move(o, i);
+        }
+    }
+}
+
 void fn_801FCCA0(Emitter *o) {
     f32 c;
     f32 ang;
@@ -101,10 +135,7 @@ void fn_801FCCA0(Emitter *o) {
     f32 s;
     f32 a;
     f32 dx;
-    s16 life;
     s32 i;
-    u8 speed;
-    Particle *p;
     o->parts = fn_800C42AC(0x4000);
     for (i = 0; i < 0x400; i++) {
         o->parts[i].life = 0;
@@ -135,18 +166,7 @@ void fn_801FCCA0(Emitter *o) {
         }
         dx = o->x - o->px;
         ang = atan2b(o->y - o->py, dx);
-        for (i = 0; i < o->rate; i++) {
-            p = FindFree(o);
-            if (p == NULL) {
-                break;
-            }
-            life = fn_8000CD60() % 200 + 400;
-            speed = o->speedMin + fn_8000CD60() % o->speedRange;
-            Spawn(p, o->x, o->y, ang, speed);
-            p->xB = fn_8000CD60();
-            p->life = life;
-            p->age = 0;
-        }
+        Emit(o, ang);
         if (o->debug) {
             a = 0.024543693f * ang;
             c = cos(a);
@@ -164,10 +184,7 @@ void fn_801FCCA0(Emitter *o) {
             fn_800076AC(0xFF, 0xFF, 0, 0xFF);
             fn_80007884();
         }
-        for (i = 0; i < 0x400; i++) {
-            if (o->parts[i].life != 0) {
-                Move(o, i);
-            }
-        }
+        MoveAll(o);
     }
 }
+#pragma use_lmw_stmw reset
