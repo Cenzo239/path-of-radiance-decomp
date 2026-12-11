@@ -1,6 +1,9 @@
 /* wip draft: fn_800AFF28 -- stream header-loaded callback: sets up the channel whose request matches,
  * starts the first chunk reads, creates the voice(s), applies pan, starts the fade in.
- * Not built: 35/569 words differ, size exact -- only register colouring (Side* vs chunk/len in the inlined reads). */
+ * Not built: 4/569 words differ, size exact -- only register colouring. Round 32 B22 (35 -> 4): ReadChunk writes
+ * chunk/len through pointers into function-scope caller locals (the Side* then gets r28 as in the original).
+ * Left: the final read's chunk gets r25 instead of r26 (tried: own local / reusing chunk or len / an inline with a
+ * pointer out-param / every declaration position of chunk, len, total, pos). */
 #include "m2c_prelude.h"
 
 typedef struct {
@@ -68,32 +71,31 @@ static inline void SetPan(s32 i, u8 pan) {
     }
 }
 
-static inline void ReadChunk(Ch *ch, Side *s, u32 base) {
-    u32 len;
-    u32 chunk = 0x8000;
+static inline void ReadChunk(Ch *ch, Side *s, u32 base, u32 *pchunk, u32 *plen) {
     u32 pos = s->pos;
     u32 size = s->size;
+    *pchunk = 0x8000;
     if (pos + 0x8000 > size) {
-        chunk = size - pos;
+        *pchunk = size - pos;
     } else {
         s32 n;
         for (n = 2; n < 6; n++) {
             if (pos + n * 0x8000 > size) {
-                chunk -= (0x8000 - (size - (pos + (n - 1) * 0x8000))) / n;
-                chunk += 0x20 - (chunk & 0x1f);
+                *pchunk -= (0x8000 - (size - (pos + (n - 1) * 0x8000))) / n;
+                *pchunk += 0x20 - (*pchunk & 0x1f);
                 break;
             }
         }
     }
-    len = (chunk + 0x1f) & ~0x1f;
+    *plen = (*pchunk + 0x1f) & ~0x1f;
     if (!(ch->flags & 0x400)) {
-        fn_800B49E0(s->handle, s->bufs[1 - s->cur], len, ch->x4 + pos + base, fn_800B1720);
+        fn_800B49E0(s->handle, s->bufs[1 - s->cur], *plen, ch->x4 + pos + base, fn_800B1720);
     } else {
         u32 src = ch->x4 + pos + base + lbl_80317338.x134[ch->slot];
         DCInvalidateRange(s->bufs[1 - s->cur], 0x8000);
-        ARQPostRequest(s->req, (u32)s, 1, 0, src, s->bufs[1 - s->cur], len, fn_800B16EC);
+        ARQPostRequest(s->req, (u32)s, 1, 0, src, s->bufs[1 - s->cur], *plen, fn_800B16EC);
     }
-    s->chunk = chunk;
+    s->chunk = *pchunk;
 }
 
 static inline void ResetSide(Side *s) {
@@ -120,6 +122,8 @@ void fn_800AFF28(s32 result, u32 req) {
     u8 type;
     u32 n;
     s32 pan;
+    u32 chunk;
+    u32 len;
 
     if (result < 0) return;
     for (i = 0; i < 3; i++) {
@@ -165,12 +169,12 @@ void fn_800AFF28(s32 result, u32 req) {
         Side *s;
         ch->side[0].cur = 1;
         s = &ch->side[0];
-        ReadChunk(ch, s, 0);
+        ReadChunk(ch, s, 0, &chunk, &len);
         ch->flags |= 0x1000;
         if (ch->nch == 2) {
             ch->side[1].cur = 1;
             s = &ch->side[1];
-            ReadChunk(ch, s, s->size + (0x20 - (s->size & 0x1f)));
+            ReadChunk(ch, s, s->size + (0x20 - (s->size & 0x1f)), &chunk, &len);
             ch->flags |= 0x2000;
         }
     }
@@ -195,7 +199,7 @@ void fn_800AFF28(s32 result, u32 req) {
     if (ch->flags & 0x400) {
         u32 total = fn_800B49C8(ch->side[0].handle);
         u32 pos = ch->side[0].pos;
-        u32 chunk = 0x8000;
+        chunk = 0x8000;
         if (pos + 0x8000 >= total) chunk = total - pos;
         fn_800B49E0(ch->side[0].handle, ch->side[0].bufs[0], (chunk + 0x1f) & ~0x1f, pos, fn_800B125C);
         ch->side[0].chunk = chunk;

@@ -1,12 +1,13 @@
 /* wip draft (round 32 rewrite: real prototypes, struct views, real locals, GUtil.h MTXRotDegOrder and SDK fast-cast inlines): fn_80061A08 (GAnim.c).
    Evaluates the actor's animation into each bone's transform; with a blend chain (actor->next) the keys of all chained
    animations are merged by bone index and the transforms blended by each actor's weight (rotation through quaternions).
-   Not built; compiles with cflags_game but does not match (17/966 words, right size and frame; only register colouring left:
-   the single-path key/i pair (orig key r17, i r22) and srcs/the descending blend i (orig srcs r19, i r23)).
+   Not built; compiles with cflags_game but does not match (8/966 words, right size and frame; only register colouring left).
    Round 32 finisher: the single-animation frame in its own block-scoped local (f26 as in the original). Round 32 B18 (98 -> 17):
    the blend-source setup as an inline returning n (gives the `mr` count zero and actor r16), NextBlendBone's second loop
    indexing `s = &src[i]`, block-scoped i/bone/flags in the single path, MTXRotDegOrder/QUATRotDegOrder taking the order
-   before the angles (the original loads the angles first), and a declaration order from a permuter. */
+   before the angles (the original loads the angles first), and a declaration order from a permuter.
+   Round 32 B22 (17 -> 8): the descending blend loop has its own index `k` (srcs then gets r19, k r23) and a new
+   permuted declaration order. Left: the single path key/i pair (orig key r17, i r22). */
 #include "m2c_prelude.h"
 
 typedef f32 Mtx[3][4];
@@ -239,27 +240,28 @@ static inline s32 InitBlendSrcs(BlendSrc *src, GActor *actor) {
 
 #pragma use_lmw_stmw on
 void fn_80061A08(GActor *actor) {
-    BlendSrc src[4];
-    GAnimKey *cur[4];
-    f32 xf[43];
-    f32 blend[43];
-    Mtx rotMtx;
-    Quaternion q;
-    Quaternion blendQ;
-    GSkel *skel;
-    GAnimKey *key;
-    u32 rotFlag;
-    s32 i;
     s32 minBone;
+    BlendSrc src[4];
+    Mtx rotMtx;
     f32 frame;
-    BlendSrc *srcs;
-    GAnim *anim;
-    u8 *arg3;
-    s16 iframe;
-    s32 n;
-    s32 j;
+    f32 xf[43];
     f32 weight;
+    GAnimKey *cur[4];
+    Quaternion q;
+    f32 blend[43];
+    GAnimKey *key;
+    s32 i;
+    Quaternion blendQ;
+    BlendSrc *srcs;
+    u32 rotFlag;
+    s16 iframe;
+    s32 k;
+    GSkel *skel;
+    s32 j;
+    GAnim *anim;
     GBone *bone;
+    u8 *arg3;
+    s32 n;
     u32 flags;
 
     anim = fn_80060664(actor);
@@ -356,15 +358,15 @@ void fn_80061A08(GActor *actor) {
             }
         }
 
-        for (i = n - 1; i >= 0; i--) {
+        for (k = n - 1; k >= 0; k--) {
             GAnim *anim2;
             GAnimKey *key2;
 
             SetGQR5(0x70007);
-            anim2 = src[i].anim;
-            key2 = cur[i];
-            frame = fn_80060468(src[i].actor);
-            weight = fn_80060460(src[i].actor);
+            anim2 = src[k].anim;
+            key2 = cur[k];
+            frame = fn_80060468(src[k].actor);
+            weight = fn_80060460(src[k].actor);
             iframe = F32ToS16(frame);
             if (0.0f != weight) {
                 if (bone->flags & 0x40000000) {
