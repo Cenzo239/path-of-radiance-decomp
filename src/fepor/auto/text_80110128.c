@@ -2,11 +2,11 @@
 // split_file divides it into the game's real files (file_status shows its range).
 #include "common.h"
 
-volatile unsigned int fn_80110128(void)
+extern s32 lbl_8032BD5C[];
+extern u8 lbl_8032BB58[];
+
+s32 *fn_80110128(void)
 {
-  extern s32 lbl_8032BD5C[];
-  extern u8 lbl_8032BB58[];
-  int new_var;
   lbl_8032BD5C[0] = 0;
   lbl_8032BD5C[1] = 0;
   lbl_8032BD5C[2] = 0;
@@ -29,7 +29,7 @@ volatile unsigned int fn_80110128(void)
   lbl_8032BD5C[19] = 0;
   lbl_8032BD5C[20] = 0;
   lbl_8032BD5C[21] = 0;
-  lbl_8032BD5C[22] = (new_var = (0, 0));
+  lbl_8032BD5C[22] = 0;
   lbl_8032BD5C[23] = 0;
   lbl_8032BD5C[24] = 0;
   lbl_8032BD5C[25] = 0;
@@ -44,4 +44,5 @@ volatile unsigned int fn_80110128(void)
   lbl_8032BB58[1] = 0;
   lbl_8032BB58[2] = 0;
   lbl_8032BB58[3] = 0;
+  return lbl_8032BD5C;
 }
