@@ -223,7 +223,33 @@ void fn_80007B04(void);
 void fn_80008B94(void);
 
 
-void fn_80008C24(const u8 *arg0, const u8 *arg1, s8 *arg2, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
+typedef union {
+    u8 u8;
+    u16 u16;
+    u32 u32;
+    s8 s8;
+    s16 s16;
+    s32 s32;
+    f32 f32;
+} PPCWGPipe;
+volatile PPCWGPipe GXWGFifo : 0xCC008000;
+static inline void GXPosition3f32(const f32 x, const f32 y, const f32 z) {
+    GXWGFifo.f32 = x;
+    GXWGFifo.f32 = y;
+    GXWGFifo.f32 = z;
+}
+static inline void GXColor4u8(const u8 r, const u8 g, const u8 b, const u8 a) {
+    GXWGFifo.u8 = r;
+    GXWGFifo.u8 = g;
+    GXWGFifo.u8 = b;
+    GXWGFifo.u8 = a;
+}
+static inline void GXTexCoord2f32(const f32 s, const f32 t) {
+    GXWGFifo.f32 = s;
+    GXWGFifo.f32 = t;
+}
+typedef struct { u8 r, g, b, a; } GXColorP;
+void fn_80008C24(GXColorP arg0, GXColorP arg1, s8 *arg2, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     void *fn_80005C40(void);
     s32 fn_80011010(s32);
     u8 *fn_801047DC(s8 *);
@@ -258,8 +284,6 @@ void fn_80008C24(const u8 *arg0, const u8 *arg1, s8 *arg2, f32 farg0, f32 farg1,
     f32 y2;
     f32 u2;
     f32 v2;
-    u8 r0, g0, b0, a0;
-    u8 r1, g1, b1, a1;
 
     saved = fn_80011010(-1);
     font = (u8 *)fn_80005C40();
@@ -281,61 +305,25 @@ void fn_80008C24(const u8 *arg0, const u8 *arg1, s8 *arg2, f32 farg0, f32 farg1,
         GXLoadTexObj(texObj, 0);
         x += farg3 * (0.5f * (w1 - w0));
         GXBegin(0x80, 0, 4);
-
-        *(volatile f32 *)0xCC008000 = x;
         dx = gw * farg3;
         dy = gh * farg3;
-        r0 = arg0[0];
-        *(volatile f32 *)0xCC008000 = y;
         u2 = u + gw;
-        g0 = arg0[1];
-        *(volatile f32 *)0xCC008000 = farg2;
-        b0 = arg0[2];
         x2 = x + dx;
-        *(volatile u8 *)0xCC008000 = r0;
         y2 = y + dy;
-        a0 = arg0[3];
         v2 = v + gh;
-        *(volatile u8 *)0xCC008000 = g0;
-        r1 = arg1[0];
+        GXPosition3f32(x, y, farg2);
+        GXColor4u8(arg0.r, arg0.g, arg0.b, arg0.a);
+        GXTexCoord2f32(u, v);
+        GXPosition3f32(x2, y, farg2);
+        GXColor4u8(arg0.r, arg0.g, arg0.b, arg0.a);
+        GXTexCoord2f32(u2, v);
+        GXPosition3f32(x2, y2, farg2);
+        GXColor4u8(arg1.r, arg1.g, arg1.b, arg1.a);
+        GXTexCoord2f32(u2, v2);
+        GXPosition3f32(x, y2, farg2);
+        GXColor4u8(arg1.r, arg1.g, arg1.b, arg1.a);
+        GXTexCoord2f32(u, v2);
         farg0 += w1 * farg3;
-        *(volatile u8 *)0xCC008000 = b0;
-        g1 = arg1[1];
-        *(volatile u8 *)0xCC008000 = a0;
-        b1 = arg1[2];
-        *(volatile f32 *)0xCC008000 = u;
-        a1 = arg1[3];
-        *(volatile f32 *)0xCC008000 = v;
-
-        *(volatile f32 *)0xCC008000 = x2;
-        *(volatile f32 *)0xCC008000 = y;
-        *(volatile f32 *)0xCC008000 = farg2;
-        *(volatile u8 *)0xCC008000 = r0;
-        *(volatile u8 *)0xCC008000 = g0;
-        *(volatile u8 *)0xCC008000 = b0;
-        *(volatile u8 *)0xCC008000 = a0;
-        *(volatile f32 *)0xCC008000 = u2;
-        *(volatile f32 *)0xCC008000 = v;
-
-        *(volatile f32 *)0xCC008000 = x2;
-        *(volatile f32 *)0xCC008000 = y2;
-        *(volatile f32 *)0xCC008000 = farg2;
-        *(volatile u8 *)0xCC008000 = r1;
-        *(volatile u8 *)0xCC008000 = g1;
-        *(volatile u8 *)0xCC008000 = b1;
-        *(volatile u8 *)0xCC008000 = a1;
-        *(volatile f32 *)0xCC008000 = u2;
-        *(volatile f32 *)0xCC008000 = v2;
-
-        *(volatile f32 *)0xCC008000 = x;
-        *(volatile f32 *)0xCC008000 = y2;
-        *(volatile f32 *)0xCC008000 = farg2;
-        *(volatile u8 *)0xCC008000 = r1;
-        *(volatile u8 *)0xCC008000 = g1;
-        *(volatile u8 *)0xCC008000 = b1;
-        *(volatile u8 *)0xCC008000 = a1;
-        *(volatile f32 *)0xCC008000 = u;
-        *(volatile f32 *)0xCC008000 = v2;
     }
 
     fn_80011010(saved);
@@ -344,8 +332,8 @@ void fn_80008C24(const u8 *arg0, const u8 *arg1, s8 *arg2, f32 farg0, f32 farg1,
 #pragma use_lmw_stmw on
 void fn_80009008(void *list, s32 a, s32 b) {
     void GXBegin(s32, s32, s32);
-    void fn_80008C24(void *, void *, void *, f32, f32, f32, f32);
-    void fn_8014B388(void *, void *, f32, f32, f32);
+    void fn_80008C24(GXColorP, GXColorP, void *, f32, f32, f32, f32);
+    void fn_8014B388(GXColorP, void *, f32, f32, f32);
     void fn_8000E684(s32, s32, s32, void*, void*, void*, f32, f32, f32, f32, f32);
     void fn_8000E50C(s16, s16, s32, void *, void *, void *, f32, f32, f32, f32, f32);
     void fn_8000E394(s16, s16, s32, void *, void *, void *, f32, f32, f32, f32, f32);
@@ -358,11 +346,8 @@ void fn_80009008(void *list, s32 a, s32 b) {
     u8 ca;
     u8 *node;
     s32 bsave;
-    u8 type;
-    u8 tmpCol[16], c0[4], c1[4];
-    u32 col;
-    f32 fx, fy, fz;
-    u8 pr, pg, pb, pa;
+    GXColorP c0, c1;
+    u8 pr, pg, pb;
     void (*vfn)(s32);
 
     bsave = b;
@@ -375,136 +360,102 @@ void fn_80009008(void *list, s32 a, s32 b) {
         cg = (u8)((node[0xD] * scale) >> 7);
         cb = (u8)((node[0xE] * scale) >> 7);
         ca = (u8)((node[0xF] * scale1) >> 8);
-        type = node[4];
-        switch (type) {
+        switch (node[4]) {
             case 1:
                 GXBegin(0x98, 0, 4);
-                fz = *(f32 *)(node + 0x8); fy = *(f32 *)(node + 0x14); fx = *(f32 *)(node + 0x10);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy; *(volatile f32 *)0xCC008000 = fz;
-                *(volatile u8 *)0xCC008000 = cr; *(volatile u8 *)0xCC008000 = cg; *(volatile u8 *)0xCC008000 = cb; *(volatile u8 *)0xCC008000 = ca;
-                fx = *(f32 *)(node + 0x18); fy = *(f32 *)(node + 0x1C);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy;
-                fz = *(f32 *)(node + 0x8); fy = *(f32 *)(node + 0x14); fx = *(f32 *)(node + 0x20);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy; *(volatile f32 *)0xCC008000 = fz;
-                *(volatile u8 *)0xCC008000 = cr; *(volatile u8 *)0xCC008000 = cg; *(volatile u8 *)0xCC008000 = cb; *(volatile u8 *)0xCC008000 = ca;
-                fx = *(f32 *)(node + 0x28); fy = *(f32 *)(node + 0x1C);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy;
-                fz = *(f32 *)(node + 0x8); fy = *(f32 *)(node + 0x24); fx = *(f32 *)(node + 0x10);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy; *(volatile f32 *)0xCC008000 = fz;
-                *(volatile u8 *)0xCC008000 = cr; *(volatile u8 *)0xCC008000 = cg; *(volatile u8 *)0xCC008000 = cb; *(volatile u8 *)0xCC008000 = ca;
-                fx = *(f32 *)(node + 0x18); fy = *(f32 *)(node + 0x2C);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy;
-                fz = *(f32 *)(node + 0x8); fy = *(f32 *)(node + 0x24); fx = *(f32 *)(node + 0x20);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy; *(volatile f32 *)0xCC008000 = fz;
-                *(volatile u8 *)0xCC008000 = cr; *(volatile u8 *)0xCC008000 = cg; *(volatile u8 *)0xCC008000 = cb; *(volatile u8 *)0xCC008000 = ca;
-                fx = *(f32 *)(node + 0x28); fy = *(f32 *)(node + 0x2C);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy;
+                GXPosition3f32(*(f32 *)(node + 0x10), *(f32 *)(node + 0x14), *(f32 *)(node + 0x8));
+                GXColor4u8(cr, cg, cb, ca);
+                GXTexCoord2f32(*(f32 *)(node + 0x18), *(f32 *)(node + 0x1C));
+                GXPosition3f32(*(f32 *)(node + 0x20), *(f32 *)(node + 0x14), *(f32 *)(node + 0x8));
+                GXColor4u8(cr, cg, cb, ca);
+                GXTexCoord2f32(*(f32 *)(node + 0x28), *(f32 *)(node + 0x1C));
+                GXPosition3f32(*(f32 *)(node + 0x10), *(f32 *)(node + 0x24), *(f32 *)(node + 0x8));
+                GXColor4u8(cr, cg, cb, ca);
+                GXTexCoord2f32(*(f32 *)(node + 0x18), *(f32 *)(node + 0x2C));
+                GXPosition3f32(*(f32 *)(node + 0x20), *(f32 *)(node + 0x24), *(f32 *)(node + 0x8));
+                GXColor4u8(cr, cg, cb, ca);
+                GXTexCoord2f32(*(f32 *)(node + 0x28), *(f32 *)(node + 0x2C));
                 break;
             case 2:
                 GXBegin(0x98, 0, 4);
-                fz = *(f32 *)(node + 0x8); fy = *(f32 *)(node + 0x14); fx = *(f32 *)(node + 0x10);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy; *(volatile f32 *)0xCC008000 = fz;
-                *(volatile u8 *)0xCC008000 = cr; *(volatile u8 *)0xCC008000 = cg; *(volatile u8 *)0xCC008000 = cb; *(volatile u8 *)0xCC008000 = ca;
-                fx = *(f32 *)(node + 0x18); fy = *(f32 *)(node + 0x1C);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy;
-                fz = *(f32 *)(node + 0x8); fy = *(f32 *)(node + 0x34); fx = *(f32 *)(node + 0x30);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy; *(volatile f32 *)0xCC008000 = fz;
-                *(volatile u8 *)0xCC008000 = cr; *(volatile u8 *)0xCC008000 = cg; *(volatile u8 *)0xCC008000 = cb; *(volatile u8 *)0xCC008000 = ca;
-                fx = *(f32 *)(node + 0x38); fy = *(f32 *)(node + 0x3C);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy;
-                fz = *(f32 *)(node + 0x8); fy = *(f32 *)(node + 0x44); fx = *(f32 *)(node + 0x40);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy; *(volatile f32 *)0xCC008000 = fz;
-                *(volatile u8 *)0xCC008000 = cr; *(volatile u8 *)0xCC008000 = cg; *(volatile u8 *)0xCC008000 = cb; *(volatile u8 *)0xCC008000 = ca;
-                fx = *(f32 *)(node + 0x48); fy = *(f32 *)(node + 0x4C);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy;
-                fz = *(f32 *)(node + 0x8); fy = *(f32 *)(node + 0x24); fx = *(f32 *)(node + 0x20);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy; *(volatile f32 *)0xCC008000 = fz;
-                *(volatile u8 *)0xCC008000 = cr; *(volatile u8 *)0xCC008000 = cg; *(volatile u8 *)0xCC008000 = cb; *(volatile u8 *)0xCC008000 = ca;
-                fx = *(f32 *)(node + 0x28); fy = *(f32 *)(node + 0x2C);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy;
+                GXPosition3f32(*(f32 *)(node + 0x10), *(f32 *)(node + 0x14), *(f32 *)(node + 0x8));
+                GXColor4u8(cr, cg, cb, ca);
+                GXTexCoord2f32(*(f32 *)(node + 0x18), *(f32 *)(node + 0x1C));
+                GXPosition3f32(*(f32 *)(node + 0x30), *(f32 *)(node + 0x34), *(f32 *)(node + 0x8));
+                GXColor4u8(cr, cg, cb, ca);
+                GXTexCoord2f32(*(f32 *)(node + 0x38), *(f32 *)(node + 0x3C));
+                GXPosition3f32(*(f32 *)(node + 0x40), *(f32 *)(node + 0x44), *(f32 *)(node + 0x8));
+                GXColor4u8(cr, cg, cb, ca);
+                GXTexCoord2f32(*(f32 *)(node + 0x48), *(f32 *)(node + 0x4C));
+                GXPosition3f32(*(f32 *)(node + 0x20), *(f32 *)(node + 0x24), *(f32 *)(node + 0x8));
+                GXColor4u8(cr, cg, cb, ca);
+                GXTexCoord2f32(*(f32 *)(node + 0x28), *(f32 *)(node + 0x2C));
                 break;
             case 3:
                 GXBegin(0x98, 0, 4);
-                pr = (u8)((node[0xC] * scale) >> 7); pg = (u8)((node[0xD] * scale) >> 7);
-                pb = (u8)((node[0xE] * scale) >> 7); pa = (u8)((node[0xF] * scale1) >> 8);
-                fz = *(f32 *)(node + 0x8); fy = *(f32 *)(node + 0x14); fx = *(f32 *)(node + 0x10);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy; *(volatile f32 *)0xCC008000 = fz;
-                *(volatile u8 *)0xCC008000 = pr; *(volatile u8 *)0xCC008000 = pg; *(volatile u8 *)0xCC008000 = pb; *(volatile u8 *)0xCC008000 = pa;
-                fx = *(f32 *)(node + 0x18); fy = *(f32 *)(node + 0x1C);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy;
-                pr = (u8)((node[0x50] * scale) >> 7); pg = (u8)((node[0x51] * scale) >> 7);
-                pb = (u8)((node[0x52] * scale) >> 7); pa = (u8)((node[0x53] * scale1) >> 8);
-                fz = *(f32 *)(node + 0x8); fy = *(f32 *)(node + 0x34); fx = *(f32 *)(node + 0x30);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy; *(volatile f32 *)0xCC008000 = fz;
-                *(volatile u8 *)0xCC008000 = pr; *(volatile u8 *)0xCC008000 = pg; *(volatile u8 *)0xCC008000 = pb; *(volatile u8 *)0xCC008000 = pa;
-                fx = *(f32 *)(node + 0x38); fy = *(f32 *)(node + 0x3C);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy;
-                pr = (u8)((node[0x54] * scale) >> 7); pg = (u8)((node[0x55] * scale) >> 7);
-                pb = (u8)((node[0x56] * scale) >> 7); pa = (u8)((node[0x57] * scale1) >> 8);
-                fz = *(f32 *)(node + 0x8); fy = *(f32 *)(node + 0x44); fx = *(f32 *)(node + 0x40);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy; *(volatile f32 *)0xCC008000 = fz;
-                *(volatile u8 *)0xCC008000 = pr; *(volatile u8 *)0xCC008000 = pg; *(volatile u8 *)0xCC008000 = pb; *(volatile u8 *)0xCC008000 = pa;
-                fx = *(f32 *)(node + 0x48); fy = *(f32 *)(node + 0x4C);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy;
-                pr = (u8)((node[0x58] * scale) >> 7); pg = (u8)((node[0x59] * scale) >> 7);
-                pb = (u8)((node[0x5A] * scale) >> 7); pa = (u8)((node[0x5B] * scale1) >> 8);
-                fz = *(f32 *)(node + 0x8); fy = *(f32 *)(node + 0x24); fx = *(f32 *)(node + 0x20);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy; *(volatile f32 *)0xCC008000 = fz;
-                *(volatile u8 *)0xCC008000 = pr; *(volatile u8 *)0xCC008000 = pg; *(volatile u8 *)0xCC008000 = pb; *(volatile u8 *)0xCC008000 = pa;
-                fx = *(f32 *)(node + 0x28); fy = *(f32 *)(node + 0x2C);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy;
+                GXPosition3f32(*(f32 *)(node + 0x10), *(f32 *)(node + 0x14), *(f32 *)(node + 0x8));
+                GXColor4u8(cr, cg, cb, (u8)((u32)(node[0xF] * scale1) >> 8));
+                GXTexCoord2f32(*(f32 *)(node + 0x18), *(f32 *)(node + 0x1C));
+                pr = (u8)((node[0x50] * scale) >> 7);
+                pg = (u8)((node[0x51] * scale) >> 7);
+                pb = (u8)((node[0x52] * scale) >> 7);
+                GXPosition3f32(*(f32 *)(node + 0x30), *(f32 *)(node + 0x34), *(f32 *)(node + 0x8));
+                GXColor4u8(pr, pg, pb, (u8)((u32)(node[0x53] * scale1) >> 8));
+                GXTexCoord2f32(*(f32 *)(node + 0x38), *(f32 *)(node + 0x3C));
+                pr = (u8)((node[0x54] * scale) >> 7);
+                pg = (u8)((node[0x55] * scale) >> 7);
+                pb = (u8)((node[0x56] * scale) >> 7);
+                GXPosition3f32(*(f32 *)(node + 0x40), *(f32 *)(node + 0x44), *(f32 *)(node + 0x8));
+                GXColor4u8(pr, pg, pb, (u8)((u32)(node[0x57] * scale1) >> 8));
+                GXTexCoord2f32(*(f32 *)(node + 0x48), *(f32 *)(node + 0x4C));
+                pr = (u8)((node[0x58] * scale) >> 7);
+                pg = (u8)((node[0x59] * scale) >> 7);
+                pb = (u8)((node[0x5A] * scale) >> 7);
+                GXPosition3f32(*(f32 *)(node + 0x20), *(f32 *)(node + 0x24), *(f32 *)(node + 0x8));
+                GXColor4u8(pr, pg, pb, (u8)((u32)(node[0x5B] * scale1) >> 8));
+                GXTexCoord2f32(*(f32 *)(node + 0x28), *(f32 *)(node + 0x2C));
                 break;
             case 4:
-                ca = (u8)((node[0xF] * scale1) >> 8);
+                ca = (u8)((u32)(node[0xF] * scale1) >> 8);
                 GXBegin(0xA8, 0, 2);
-                fz = *(f32 *)(node + 0x8); fy = *(f32 *)(node + 0x14); fx = *(f32 *)(node + 0x10);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy; *(volatile f32 *)0xCC008000 = fz;
-                *(volatile u8 *)0xCC008000 = cr; *(volatile u8 *)0xCC008000 = cg; *(volatile u8 *)0xCC008000 = cb; *(volatile u8 *)0xCC008000 = ca;
-                fx = *(f32 *)(node + 0x18); fy = *(f32 *)(node + 0x1C);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy;
-                fz = *(f32 *)(node + 0x8); fy = *(f32 *)(node + 0x24); fx = *(f32 *)(node + 0x20);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy; *(volatile f32 *)0xCC008000 = fz;
-                *(volatile u8 *)0xCC008000 = cr; *(volatile u8 *)0xCC008000 = cg; *(volatile u8 *)0xCC008000 = cb; *(volatile u8 *)0xCC008000 = ca;
-                fx = *(f32 *)(node + 0x28); fy = *(f32 *)(node + 0x2C);
-                *(volatile f32 *)0xCC008000 = fx; *(volatile f32 *)0xCC008000 = fy;
+                GXPosition3f32(*(f32 *)(node + 0x10), *(f32 *)(node + 0x14), *(f32 *)(node + 0x8));
+                GXColor4u8(cr, cg, cb, ca);
+                GXTexCoord2f32(*(f32 *)(node + 0x18), *(f32 *)(node + 0x1C));
+                GXPosition3f32(*(f32 *)(node + 0x20), *(f32 *)(node + 0x24), *(f32 *)(node + 0x8));
+                GXColor4u8(cr, cg, cb, ca);
+                GXTexCoord2f32(*(f32 *)(node + 0x28), *(f32 *)(node + 0x2C));
                 break;
             case 5:
-                col = (cr << 24) + (cg << 16) + (cb << 8) + ca;
-                *(u32 *)c1 = col;
-                c0[0] = (u8)((node[0x18] * scale) >> 7);
-                c0[1] = (u8)((node[0x19] * scale) >> 7);
-                c0[2] = (u8)((node[0x1A] * scale) >> 7);
-                c0[3] = (u8)((node[0x1B] * scale1) >> 8);
-                *(u32 *)tmpCol = *(u32 *)c0;
+                *(u32 *)&c1 = (cr << 24) + (cg << 16) + (cb << 8) + ca;
+                c0.r = (u8)((node[0x18] * scale) >> 7);
+                c0.g = (u8)((node[0x19] * scale) >> 7);
+                c0.b = (u8)((node[0x1A] * scale) >> 7);
+                c0.a = (u8)((node[0x1B] * scale1) >> 8);
                 fn_80008C24(c0, c1, node + 0x28, *(f32 *)(node + 0x10), *(f32 *)(node + 0x14), *(f32 *)(node + 0x8), *(f32 *)(node + 0x1C));
                 break;
             case 10:
-                col = (cr << 24) + (cg << 16) + (cb << 8) + ca;
-                *(u32 *)c1 = col; *(u32 *)c0 = col;
-                fn_8014B388(c0, node + 0x28, *(f32 *)(node + 0x10), *(f32 *)(node + 0x14), *(f32 *)(node + 0x8));
+                *(u32 *)&c1 = (cr << 24) + (cg << 16) + (cb << 8) + ca;
+                fn_8014B388(c1, node + 0x28, *(f32 *)(node + 0x10), *(f32 *)(node + 0x14), *(f32 *)(node + 0x8));
                 break;
             case 6:
-                col = (cr << 24) + (cg << 16) + (cb << 8) + ca;
-                *(u32 *)c1 = col;
-                c0[0] = node[0x18]; c0[1] = node[0x19]; c0[2] = node[0x1A];
-                c0[3] = (u8)((node[0x1B] * scale1) >> 8);
-                fn_8000E684(*(s16 *)(node + 0x24), *(s16 *)(node + 0x26), bsave, c0, c1, node + 0x28,
+                *(u32 *)&c1 = (node[0xC] << 24) + (node[0xD] << 16) + (node[0xE] << 8) + ca;
+                c0.r = node[0x18]; c0.g = node[0x19]; c0.b = node[0x1A];
+                c0.a = (u8)((node[0x1B] * scale1) >> 8);
+                fn_8000E684(*(s16 *)(node + 0x24), *(s16 *)(node + 0x26), bsave, &c0, &c1, node + 0x28,
                     *(f32 *)(node + 0x10), *(f32 *)(node + 0x14), *(f32 *)(node + 0x8), *(f32 *)(node + 0x1C), *(f32 *)(node + 0x20));
                 break;
             case 7:
-                col = (cr << 24) + (cg << 16) + (cb << 8) + ca;
-                *(u32 *)c1 = col;
-                c0[0] = node[0x18]; c0[1] = node[0x19]; c0[2] = node[0x1A];
-                c0[3] = (u8)((node[0x1B] * scale1) >> 8);
-                fn_8000E50C(*(s16 *)(node + 0x24), *(s16 *)(node + 0x26), bsave, c0, c1, node + 0x28,
+                *(u32 *)&c1 = (node[0xC] << 24) + (node[0xD] << 16) + (node[0xE] << 8) + ca;
+                c0.r = node[0x18]; c0.g = node[0x19]; c0.b = node[0x1A];
+                c0.a = (u8)((node[0x1B] * scale1) >> 8);
+                fn_8000E50C(*(s16 *)(node + 0x24), *(s16 *)(node + 0x26), bsave, &c0, &c1, node + 0x28,
                     *(f32 *)(node + 0x10), *(f32 *)(node + 0x14), *(f32 *)(node + 0x8), *(f32 *)(node + 0x1C), *(f32 *)(node + 0x20));
                 break;
             case 8:
-                col = (cr << 24) + (cg << 16) + (cb << 8) + ca;
-                *(u32 *)c1 = col;
-                c0[0] = node[0x18]; c0[1] = node[0x19]; c0[2] = node[0x1A];
-                c0[3] = (u8)((node[0x1B] * scale1) >> 8);
-                fn_8000E394(*(s16 *)(node + 0x24), *(s16 *)(node + 0x26), bsave, c0, c1, node + 0x28,
+                *(u32 *)&c1 = (node[0xC] << 24) + (node[0xD] << 16) + (node[0xE] << 8) + ca;
+                c0.r = node[0x18]; c0.g = node[0x19]; c0.b = node[0x1A];
+                c0.a = (u8)((node[0x1B] * scale1) >> 8);
+                fn_8000E394(*(s16 *)(node + 0x24), *(s16 *)(node + 0x26), bsave, &c0, &c1, node + 0x28,
                     *(f32 *)(node + 0x10), *(f32 *)(node + 0x14), *(f32 *)(node + 0x8), *(f32 *)(node + 0x1C), *(f32 *)(node + 0x20));
                 break;
             case 9:
