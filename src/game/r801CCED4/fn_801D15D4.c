@@ -7,8 +7,10 @@
    Not built; compiles with cflags_game, right size, 53/427 words differ. The 4x2 fader array is walked as one flat loop
    of 8 (MWCC unrolls it by 2 and keeps the li/addi counter beside the ctr); the colour writes go through SetRGBA (base
    colour by pointer, colour local inside the inline: the original's stack slots); `v = value; v +=/-= n` gives the
-   original's volatile colouring. Left: nonvolatile colouring in the glow loop (original r,g,b = r31..r29, element
-   pointer r28, i r27) and the volatile colouring of the stroke loop. */
+   original's volatile colouring. Round 33 (53 -> 11): the glow element body is an inline GlowStep(e) with r,g,b
+   and p as its own locals (nonvolatile colouring exact), the stroke step an inline StrokeStep(o, i, mask).
+   Left: in the segment walk j = 0 reuses n's zero (`mr`) where the original has its own li, so n/j/list/seg
+   colour differently. */
 
 typedef struct GXColor { u8 r; u8 g; u8 b; u8 a; } GXColor;
 
@@ -109,9 +111,79 @@ typedef struct Stroke {
     u8 to;
 } Stroke;
 
+static inline void GlowStep(Glow *e) {
+    u8 b; u8 g; u8 r;
+    SpriteObj *p = e->obj;
+    if (p != NULL) {
+        GXColor c = GetColor(p->sprite);
+        r = c.r;
+        g = c.g;
+        b = c.b;
+    }
+    switch (e->state) {
+    case 0:
+    case 3:
+        break;
+    case 1: {
+        s16 a = e->alpha;
+        a += 5;
+        if (a >= 0xFF) {
+            a = 0xFF;
+            e->state = 3;
+        }
+        e->alpha = a;
+        if (p != NULL) {
+            SetRGBA(p->sprite, &lbl_8036C528, r, g, b, e->alpha);
+        }
+        break;
+    }
+    case 5: {
+        s16 a = e->alpha;
+        a -= 5;
+        if (a <= 0) {
+            e->state = 0;
+            if (p != NULL) {
+                fn_8000C60C(e->obj);
+                e->obj = NULL;
+            }
+        } else {
+            e->alpha = a;
+            if (p != NULL) {
+                SetRGBA(p->sprite, &lbl_8036C52C, r, g, b, e->alpha);
+            }
+        }
+        break;
+    }
+    }
+}
+static inline void StrokeStep(Stroke *o, s32 i, s32 mask) {
+    s32 n;
+    n = 0;
+    if (o->flags & mask) {
+        Seg **list;
+        Seg *seg;
+        s32 j;
+        o->progress[i]++;
+        list = o->set->list;
+        seg = list[i];
+        for (j = 0;; j++, seg++) {
+            if (seg->flags & 0x8000) {
+                o->flags &= ~mask;
+                break;
+            }
+            n += seg->dur;
+            if (o->progress[i] < n) {
+                break;
+            }
+            if (o->progress[i] == n && (list[i][j + 1].flags & 4)) {
+                o->flags &= ~mask;
+                break;
+            }
+        }
+    }
+}
 void fn_801D15D4(Stroke *o) {
     s32 i;
-    u8 b, g, r;
     s32 v;
 
     o->timer = OSGetTime() / ((*(u32 *)0x800000F8 / 4) / 1000) % 3000;
@@ -194,50 +266,8 @@ void fn_801D15D4(Stroke *o) {
 
     for (i = 0; i < 7; i++) {
         Glow *e = &o->glow[i];
-        SpriteObj *p = e->obj;
-        if (p != NULL) {
-            GXColor c = GetColor(p->sprite);
-            r = c.r;
-            g = c.g;
-            b = c.b;
-        }
-        switch (e->state) {
-        case 0:
-        case 3:
-            break;
-        case 1: {
-            s16 a = e->alpha;
-            a += 5;
-            if (a >= 0xFF) {
-                a = 0xFF;
-                e->state = 3;
-            }
-            e->alpha = a;
-            if (p != NULL) {
-                SetRGBA(p->sprite, &lbl_8036C528, r, g, b, e->alpha);
-            }
-            break;
-        }
-        case 5: {
-            s16 a = e->alpha;
-            a -= 5;
-            if (a <= 0) {
-                e->state = 0;
-                if (p != NULL) {
-                    fn_8000C60C(e->obj);
-                    e->obj = NULL;
-                }
-            } else {
-                e->alpha = a;
-                if (p != NULL) {
-                    SetRGBA(p->sprite, &lbl_8036C52C, r, g, b, e->alpha);
-                }
-            }
-            break;
-        }
-        }
+        GlowStep(e);
     }
-
     for (i = 0; i < 8; i++) {
         Fader *f = &o->fader[0][i];
         switch (f->state) {
@@ -298,34 +328,11 @@ void fn_801D15D4(Stroke *o) {
     if (o->set->list != NULL) {
         s32 mask;
         for (i = 0;; i++) {
-            s32 n;
             mask = 0x100 << i;
             if (i >= 3 || o->set->list[i] == NULL) {
                 break;
             }
-            n = 0;
-            if (o->flags & mask) {
-                Seg **list;
-                Seg *seg;
-                s32 j;
-                o->progress[i]++;
-                list = o->set->list;
-                seg = list[i];
-                for (j = 0;; j++, seg++) {
-                    if (seg->flags & 0x8000) {
-                        o->flags &= ~mask;
-                        break;
-                    }
-                    n += seg->dur;
-                    if (o->progress[i] < n) {
-                        break;
-                    }
-                    if (o->progress[i] == n && (list[i][j + 1].flags & 4)) {
-                        o->flags &= ~mask;
-                        break;
-                    }
-                }
-            }
+            StrokeStep(o, i, mask);
         }
     }
 }

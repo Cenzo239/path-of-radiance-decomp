@@ -6,7 +6,8 @@
    stack, the sound system lbl_80317338 = +0x4768, three tables), string pool of lbl_8026EB70): fn_800B412C.
    Sound init: ARAM/AI/MusyX setup, effect defaults + aux callbacks, DMA buffer check, slot/voice tables, the streaming
    channels' buffers, then the sound thread. Not built; compiles with cflags_game, right size, 27/363 words differ:
-   the slot table pointer (original keeps it in r7 via mr., ours in r3) and one scheduling swap before the aux setup. */
+   the slot table pointer (original keeps it in r7 via mr., ours in r3) and the hooks initializer's sdata label.
+   Round 33: aux setup through a local `Aux *a` fixes the scheduling swap and the fn_80263C94 reference (27 -> 23). */
 
 typedef struct OSThread OSThread;
 typedef void (*AIDCallback)(void);
@@ -279,14 +280,17 @@ void fn_800B412C(void) {
         }
         ch->side[1].buf = p;
     }
-    lbl_80317338.aux[0].cb = fn_80263C94;
-    lbl_80317338.aux[0].ctx = &sRevHi;
-    lbl_80317338.aux[0].x8 = 0xFF;
-    lbl_80317338.aux[0].xc = 0;
-    lbl_80317338.aux[1].cb = fn_80264F74;
-    lbl_80317338.aux[1].ctx = &sChorus;
-    lbl_80317338.aux[1].x8 = 0xFF;
-    lbl_80317338.aux[1].xc = 0;
+    {
+        Aux *a = lbl_80317338.aux;
+        a[0].cb = fn_80263C94;
+        a[0].ctx = &sRevHi;
+        a[0].x8 = 0xFF;
+        a[0].xc = 0;
+        a[1].cb = fn_80264F74;
+        a[1].ctx = &sChorus;
+        a[1].x8 = 0xFF;
+        a[1].xc = 0;
+    }
     memset(s6E48, 0, 0x40);
     memset(s6E98, 0, 0x40);
     memset(s6E88, 0, 0x10);
