@@ -169,6 +169,7 @@ void fn_801A7528(void *arg0, void *arg1);
 void fn_801A75DC(void *arg0, void *arg1, s32 arg2);
 
 
+typedef struct { u32 w[4]; } Q_801A7794;
 void fn_801A7794(s32 arg0, void *arg1, void *arg2) {
     void *fn_8001CB64(void *);
     void fn_8001D580(void *);
@@ -193,38 +194,16 @@ void fn_801A7794(s32 arg0, void *arg1, void *arg2) {
     s32 self;
     void *temp_r30;
     void *temp_r3;
-    u32 *p;
-    u32 w1, w2, w3;
-    u32 v1, v2, v3;
-    u8 a, b, c, d;
 
-    p = lbl_8027B630;
     self = arg0;
-    a = ((u8 *)arg2)[0x19E];
-    b = ((u8 *)arg2)[0x19F];
-    c = ((u8 *)arg1)[0x19E];
-    d = ((u8 *)arg1)[0x19F];
-
-    sp8[0] = p[0];
-    w1 = p[1];
-    w2 = p[2];
-    sp18[0] = ((u32 *)lbl_8027B620)[0];
-    v1 = ((u32 *)lbl_8027B620)[1];
-    w3 = p[3];
-    sp8[1] = w1;
-    v2 = ((u32 *)lbl_8027B620)[2];
-    v3 = ((u32 *)lbl_8027B620)[3];
-    sp18[1] = v1;
-    sp8[2] = w2;
-    sp8[3] = w3;
+    *(Q_801A7794 *)sp8 = *(Q_801A7794 *)lbl_8027B630;
     sp8[0] = (u32)arg2;
-    ((u8 *)sp8)[4] = a;
-    ((u8 *)sp8)[5] = b;
-    sp18[2] = v2;
-    sp18[3] = v3;
+    ((u8 *)sp8)[4] = ((u8 *)arg2)[0x19E];
+    ((u8 *)sp8)[5] = ((u8 *)arg2)[0x19F];
+    *(Q_801A7794 *)sp18 = *(Q_801A7794 *)lbl_8027B620;
     sp18[0] = (u32)arg1;
-    ((u8 *)sp18)[4] = c;
-    ((u8 *)sp18)[5] = d;
+    ((u8 *)sp18)[4] = ((u8 *)arg1)[0x19E];
+    ((u8 *)sp18)[5] = ((u8 *)arg1)[0x19F];
 
     fn_801A9EB8(self);
     fn_801A9EB8(self + 0x2E0);
