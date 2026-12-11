@@ -1,7 +1,7 @@
 #include "m2c_prelude.h"
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c, fixed by hand: fn_800077D8 takes 4 floats, texture stack structs). Not built; compiles with cflags_game. */
+/* m2c, fixed by hand: fn_800077D8 takes 4 floats, texture stack structs; matched in round 33 (left-to-right `a + (b - c) + 4`). */
 
 typedef struct {
     u8 obj[0x20]; /* GXTexObj */
@@ -79,7 +79,7 @@ void fn_80200A7C(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 *arg4) {
     fn_8000A174(&t3.obj, 0x10);
     fn_8000A248();
     fn_80007898(1);
-    fn_800077D8(arg0 + ((arg2 - t3.w) + 4), arg1 + t6.h, t3.w, arg3 - (t6.h + t7.h));
+    fn_800077D8(arg0 + (arg2 - t3.w) + 4, arg1 + t6.h, t3.w, arg3 - (t6.h + t7.h));
     fn_80007884();
 
     fn_8000A258();
@@ -94,7 +94,7 @@ void fn_80200A7C(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s32 *arg4) {
     fn_8000A174(&t5.obj, 0x10);
     fn_8000A248();
     fn_80007898(1);
-    fn_800077D8(arg0 + t1.w, arg1 + ((arg3 - t5.h) - 1), arg2 - (t1.w + t7.w), t5.h);
+    fn_800077D8(arg0 + t1.w, arg1 + (arg3 - t5.h) - 1, arg2 - (t1.w + t7.w), t5.h);
     fn_80007884();
 
     fn_8000A258();

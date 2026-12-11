@@ -4,7 +4,7 @@
 /* wip draft (m2c, fixed by hand: float prototypes, cos args, tick math, texture stack structs; round 32: C++ via
    #pragma cplusplus for the virtual calls (label width, window offset/height/bar width), Info struct view, u8 alpha
    (fn_80007698 takes a u8), colour locals in frame order, 0.5*dy kept as its own product (no fmadds)): fn_8020197C.
-   Right size, 144/402 words differ (scheduling/colouring). Not built; compiles with cflags_game. */
+   Right size, 118/402 words differ (scheduling/colouring; declaration order hill-climbed in round 33). Not built; compiles with cflags_game. */
 #pragma cplusplus on
 
 typedef struct {
@@ -57,29 +57,29 @@ extern s32 lbl_80368448;
 #define TICKS_PER_MS ((BUS_CLOCK / 4) / 1000)
 
 extern "C" void fn_8020197C(Win *arg0, s8 *arg1) {
-    s32 col2, col1, col0;
-    TexInfo arrow;
-    TexInfo bar;
-    Info *info;
-    s16 baseX;
-    s16 baseY;
-    s32 ref;
-    s16 width;
-    s16 cy;
     s16 cx;
+    s16 h27;
+    s32 y0;
+    s16 arrowY;
     s16 barW;
+    TexInfo arrow;
+    Info *info;
+    u32 ms;
+    s32 x0;
+    s16 baseX;
+    f32 dy;
+    u8 alpha;
+    s16 width;
+    s32 col2, col1, col0;
     s16 half;
     s16 edgeW;
-    s16 arrowY;
-    s16 h27;
-    s32 x0;
-    s32 y0;
-    s32 mid;
-    u8 alpha;
     f32 bob;
-    f32 dy;
-    u32 ms;
+    TexInfo bar;
+    s32 mid;
+    s16 cy;
+    s16 baseY;
     u8 pulse;
+    s32 ref;
 
     info = fn_8000B908((arg1 + (s8)M2C_FIELD(arg1, u8 *, 0x62))[0x40]);
     baseX = info->x;
