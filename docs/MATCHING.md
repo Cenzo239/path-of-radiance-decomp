@@ -2638,3 +2638,58 @@ Levers that worked:
 Near misses: fn_8007386C (1), fn_80075C78 (2), fn_8026386C (2),
 fn_8019E8B0 (2), fn_80172B74 (3), fn_8018F6E8 (4), fn_801EA018 (4),
 fn_801F0A74 (7, string stack slots), fn_800DD598 (3).
+
+## Round 32 (big drafts)
+
+Goal: the largest drafts (average 1.1 KB, 612 KB in drafts at the start),
+low-fuzzy ones first, game logic before the sound library. Result: 26 large
+functions exact (fn_801C45A4 5.6 KB, fn_800D38BC 6.7 KB, fn_800D0C5C, fn_8011…
+C++ AI functions, the VM in text_80011A5C.c, particles, sound fades), 13 asm-unit
+drafts placed as their own units (NonMatching: rodata/strings are not split, so
+linking them as Matching fails), and matched_code 64.63 % → 67.80 %.
+
+Many of the old drafts had real logic bugs (port-relevant): fn_800A424C (endless
+loop), fn_8004CACC (uninitialised vectors), fn_800581A4 (Hermite/fade),
+fn_801F3E60, fn_801506AC (delta 0, /128, dead code), fn_8002EB54 (signed
+modulo), fn_80164350 (missing arg), fn_8025A3A4 (envelope loop). Fix logic first,
+then match.
+
+Levers (new or confirmed on big functions):
+- **Loops into inlines.** A loop moved into a static inline with its own locals
+  gets HIGHER registers than function-level locals. This fixed counter/pointer
+  swaps that no declaration order or separate counter could (fn_801FD3B4,
+  fn_801FCCA0: `Emit`/`MoveAll`). Big inlines need `#pragma inline_max_size`
+  and often come out worse; keep them to loop size.
+- **Out-params into caller locals.** Values computed by an inline and written
+  through `f32 &r` / pointer out-params into a caller local, one local per call
+  site (fn_80116FE8, fn_80114124, fn_80083F08 `TexSize`/`TexBind`).
+- **Locals computed inside inlines.** Edge/position inlines that compute their
+  own x/y/w/h: colouring follows assignment then declaration order
+  (fn_8015BAA8 family, fn_801569C4).
+- **Struct passed by value** reproduces the copies m2c showed as volatile temps
+  (fn_801C45A4 `FxInit(u8 *, Position)`).
+- **Caller-local element pointer.** `f = &tbl[(u32)i]; FadeStop(f);` at each call
+  site with pointer params instead of an index (fn_800AF0B4).
+- **Index tables by the loop variable** (`tbl[n]`), the compiler
+  strength-reduces into the original's pointer registers (fn_8006A930); a real
+  stepped pointer local where the original has one (fn_800661A8).
+- **Flat loop over a 2-D array** (`for (i = 0; i < 8; i++) &a[0][i]`) gives the
+  unroll-by-2 with the dead counter beside ctr (fn_801D15D4).
+- **Pooled statics.** A TU whose code addresses everything as base+offset
+  (r31) has its statics defined separately and referenced in layout order by a
+  dummy function, like string pools (fn_800B412C).
+- **Operand order.** `/ 64.0f` keeps the variable first in `fmuls` where
+  `* 0.015625f` puts the constant first; `t = atan(..); r = t; r *= c;` moves
+  the result register.
+- Smaller: `*(s8 *)` loads instead of casts, block locals per switch case,
+  post-increment VM macros, if/else instead of assign-then-overwrite, cast
+  local `Obj *o = (Obj *)p` ranks above params, real locals instead of the
+  `m2c_stk` union, nested inline blocks after first-level ones, pass-through
+  wrapper inlines to reorder stack slots, C++ (`#pragma cplusplus on`, small
+  classes for vtable calls, String from fe_string.h), float params first,
+  `while (n--) *p++ = 0;` zero fills, `opt_loop_invariants off`.
+
+Near misses: fn_80115C0C (6, prologue), fn_80061A08 (8), fn_80116988 (16,
+float colouring of saved x/y/z), fn_800B412C (27), fn_801D15D4 (53),
+fn_801D0480 (73), fn_80083F08 (96), fn_8015D240 (121), fn_800F2174 (132),
+fn_801569C4 (144), fn_801676AC (303), fn_801D3D3C (19 KB, right size, 1655).
