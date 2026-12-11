@@ -765,7 +765,10 @@ s32 fn_80182B7C(s32 unit);
 
 
 s32 fn_80182C84(void *arg0);
-s32 fn_80182CE4(void *arg0) {
+#pragma push
+#pragma inline_max_size(2000)
+#pragma always_inline on
+static inline s32 Body_80182CE4(void *arg0) {
     u8 fn_80015610(void *, void *);
     void **fn_80037BBC(void *, s32);
     s8 fn_80037E00(void *);
@@ -783,14 +786,14 @@ s32 fn_80182CE4(void *arg0) {
     } Param;
     extern Param lbl_80278B98;
     extern Param lbl_80278BA8;
-    Param sp18;
-    Param sp8;
-    s32 i;
-    s32 bestScore;
-    s8 bestSlot;
-    void *uiUnit;
-    void **slot;
     s32 score;
+    void **slot;
+    void *uiUnit;
+    s8 bestSlot;
+    s32 bestScore;
+    s32 i;
+    Param sp8;
+    Param sp18;
 
     uiUnit = (void *)lbl_802EF4C8[0];
     if ((u8)fn_80015610(*(void **)((u8 *)arg0 + 0x190), *(void **)((u8 *)uiUnit + 0x190)) != 1) {
@@ -833,6 +836,11 @@ s32 fn_80182CE4(void *arg0) {
         s32 diff = *(s16 *)(lbl_80330EAC + 0x298) - *(s16 *)(lbl_80330EAC + 0x57A);
         return (diff * (v2a2 != 0)) > 0;
     }
+}
+#pragma pop
+
+s32 fn_80182CE4(void *arg0) {
+    return Body_80182CE4(arg0);
 }
 s32 fn_80182E80(s32 arg0);
 
