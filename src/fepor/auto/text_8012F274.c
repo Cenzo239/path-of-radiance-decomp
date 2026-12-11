@@ -178,6 +178,30 @@ void fn_8012F274(void *panel, void *tex, f32 x, f32 y) {
 }
 
 #pragma cplusplus on
+static inline void Loop_F360(void *arg0) {
+    s32 i;
+    s32 off;
+    i = 0;
+    off = i;
+    for (; i < *((u8 *)arg0 + 0x6D); off += 4, i += 1) {
+        s16 val = *(s16 *)((u8 *)arg0 + 0x68);
+        s32 quot = val / 288;
+        s32 adj = quot;
+        u8 in_range;
+        if ((val % 288) != 0) {
+            adj = quot + 1;
+        }
+        if ((i >= quot) && (i <= adj)) {
+            in_range = 1;
+        } else {
+            in_range = 0;
+        }
+        if (in_range != 0) {
+            fn_8012EF5C(*(void **)((u8 *)*(void **)((u8 *)arg0 + 0x38) + off), arg0, i);
+        }
+    }
+}
+
 extern "C" void fn_8012F360(void *arg0) {
     void fn_800075D8(void);
     void fn_8000770C(f32, f32, f32, f32, f32, f32);
@@ -214,56 +238,34 @@ extern "C" void fn_8012F360(void *arg0) {
     s32 sp14;
     s32 sp10;
     s32 spC;
-    s32 var_r28;
-    s32 var_r31;
-    void *var_r30;
-    s32 var_r29;
     s32 sp8;
+    s32 w;
+    s32 h;
 
     fn_8012FF60(arg0);
-    var_r30 = arg0;
-    fn_8012FA3C(var_r30);
-    fn_8012F5CC(var_r30);
+    fn_8012FA3C(arg0);
+    fn_8012F5CC(arg0);
     fn_8000A258();
     fn_80009D74(lbl_8036A51C, lbl_8036A520, lbl_8036A500, lbl_8036A50C);
-    fn_80009F90(*(void **)((u8 *)var_r30 + 0x40), 4, 0x11);
+    fn_80009F90(*(void **)((u8 *)arg0 + 0x40), 4, 0x11);
     fn_80009B98();
     fn_80009B8C(0xFF);
     fn_8000A248();
     {
-        u8 digit_pair = *((u8 *)var_r30 + 0x66);
-        void *item = ((void **)*(void **)((u8 *)var_r30 + 0x38))[digit_pair / 10];
+        u8 digit_pair = *((u8 *)arg0 + 0x66);
+        void *item = ((void **)*(void **)((u8 *)arg0 + 0x38))[digit_pair / 10];
         ((Obj *)item)->v6(digit_pair % 10, &sp8, &spC, &sp10, &sp14);
     }
-    var_r31 = sp10 - sp8;
-    var_r29 = sp14 - spC;
+    w = sp10 - sp8;
+    h = sp14 - spC;
     fn_80007898(1);
-    fn_8000770C((f32)((0x30 - var_r31) / 2), lbl_8036A510, (f32)sp8, (f32)spC, (f32)var_r31, (f32)var_r29);
+    fn_8000770C((f32)((0x30 - w) / 2), lbl_8036A510, (f32)sp8, (f32)spC, (f32)w, (f32)h);
     fn_800075D8();
     fn_80007884();
-    var_r28 = 0;
-    var_r31 = var_r28;
     fn_80009B28();
-    var_r29 = 0x38E38E39;
-    for (; var_r28 < *((u8 *)var_r30 + 0x6D); var_r31 += 4, var_r28 += 1) {
-        s16 val = *(s16 *)((u8 *)var_r30 + 0x68);
-        s32 quot = val / 288;
-        s32 adj = quot;
-        u8 in_range;
-        if ((val % 288) != 0) {
-            adj = quot + 1;
-        }
-        if ((var_r28 >= quot) && (var_r28 <= adj)) {
-            in_range = 1;
-        } else {
-            in_range = 0;
-        }
-        if (in_range != 0) {
-            fn_8012EF5C(*(void **)((u8 *)*(void **)((u8 *)var_r30 + 0x38) + var_r31), var_r30, var_r28);
-        }
-    }
-    fn_801302F4(var_r30);
-    *((u8 *)var_r30 + 0x6E) += 1;
+    Loop_F360(arg0);
+    fn_801302F4(arg0);
+    *((u8 *)arg0 + 0x6E) += 1;
 }
 #pragma cplusplus reset
 
