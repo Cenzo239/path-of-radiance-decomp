@@ -195,6 +195,10 @@ void fn_80011D20(void) {
 }
 #pragma pop
 
+#define VM_FETCH() (*(*(u8 **)((u8 *)lbl_80367180 + 0xC))++)
+#define VM_PUSH(v) (*(*(u32 **)((u8 *)lbl_80367180 + 0x18))++ = (v))
+#define VM_POP() (*--(*(u32 **)((u8 *)lbl_80367180 + 0x18)))
+
 void fn_80011EDC(void *arg0)
 {
     void fn_800142B0(s32);
@@ -208,8 +212,8 @@ void fn_80011EDC(void *arg0)
     u8 *pc;
     u8 *scene;
     u8 *file;
-    u8 *text1;
-    u8 *text2;
+    s8 *text1;
+    s8 *text2;
     u32 *sp;
     u32 *base;
     u32 *array;
@@ -220,6 +224,7 @@ void fn_80011EDC(void *arg0)
     u32 right;
     u32 result;
     u32 op;
+    s32 eq;
     s32 index;
     s32 n;
     s32 count;
@@ -229,542 +234,310 @@ void fn_80011EDC(void *arg0)
     *((u8 *)arg0 + 0x1C) = 0;
     fn_800142B0(0);
 
-    for (;;) {
+    while ((s8)((u8 *)lbl_80367180)[0x1C] == 0) {
         ctx = (u8 *)lbl_80367180;
-        if ((s8)ctx[0x1C] != 0) {
-            break;
-        }
         pc = *(u8 **)(ctx + 0xC);
         *(u8 **)(ctx + 0xC) = pc + 1;
         op = *pc;
-        if (op > 0x41) {
-            continue;
-        }
         switch (op) {
         case 0x00: /* nop */
             break;
         case 0x01: { /* val.8 */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            index = (s8)VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = *(u32 **)(ctx + 0x14);
             result = base[index];
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x02: { /* val.16 */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = *(u32 **)(ctx + 0x14);
             result = base[index];
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x03: { /* valx.8 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            value = VM_POP();
+            index = (s8)VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = *(u32 **)(ctx + 0x14);
             index += (s32)value;
             result = base[index];
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x04: { /* valx.16 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
+            value = VM_POP();
             ctx = (u8 *)lbl_80367180;
             base = *(u32 **)(ctx + 0x14);
             index += (s32)value;
             result = base[index];
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x05: { /* valy.8 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            value = VM_POP();
+            index = (s8)VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = *(u32 **)(ctx + 0x14);
             array = (u32 *)base[index];
             result = array[(s32)value];
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x06: { /* valy.16 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            value = VM_POP();
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = *(u32 **)(ctx + 0x14);
             array = (u32 *)base[index];
             result = array[(s32)value];
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x07: { /* ref.8 */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            index = (s8)VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = *(u32 **)(ctx + 0x14);
             result = (u32)(base + index);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x08: { /* ref.16 */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = *(u32 **)(ctx + 0x14);
             result = (u32)(base + index);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x09: { /* refx.8 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            value = VM_POP();
+            index = (s8)VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = *(u32 **)(ctx + 0x14);
-            index += (s32)value;
-            result = (u32)(base + index);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            result = (u32)(base + index + (s32)value);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x0A: { /* refx.16 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            value = VM_POP();
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = *(u32 **)(ctx + 0x14);
-            index += (s32)value;
-            result = (u32)(base + index);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            result = (u32)(base + index + (s32)value);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x0B: { /* refy.8 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            value = VM_POP();
+            index = (s8)VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = *(u32 **)(ctx + 0x14);
             array = (u32 *)base[index];
             result = (u32)(array + (s32)value);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x0C: { /* refy.16 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            value = VM_POP();
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = *(u32 **)(ctx + 0x14);
             array = (u32 *)base[index];
             result = (u32)(array + (s32)value);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x0D: { /* gval.8 */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            index = (s8)VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = (u32 *)lbl_80367198;
             result = base[index];
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x0E: { /* gval.16 */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = (u32 *)lbl_80367198;
             result = base[index];
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x0F: { /* gvalx.8 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            value = VM_POP();
+            index = (s8)VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = (u32 *)lbl_80367198;
             index += (s32)value;
             result = base[index];
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x10: { /* gvalx.16 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
+            value = VM_POP();
             ctx = (u8 *)lbl_80367180;
             base = (u32 *)lbl_80367198;
             index += (s32)value;
             result = base[index];
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x11: { /* gvaly.8 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            value = VM_POP();
+            index = (s8)VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = (u32 *)lbl_80367198;
             array = (u32 *)base[index];
             result = array[(s32)value];
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x12: { /* gvaly.16 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            value = VM_POP();
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = (u32 *)lbl_80367198;
             array = (u32 *)base[index];
             result = array[(s32)value];
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x13: { /* gref.8 */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            index = (s8)VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = (u32 *)lbl_80367198;
             result = (u32)(base + index);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x14: { /* gref.16 */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = (u32 *)lbl_80367198;
             result = (u32)(base + index);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x15: { /* grefx.8 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            value = VM_POP();
+            index = (s8)VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = (u32 *)lbl_80367198;
-            index += (s32)value;
-            result = (u32)(base + index);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            result = (u32)(base + index + (s32)value);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x16: { /* grefx.16 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            value = VM_POP();
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = (u32 *)lbl_80367198;
-            index += (s32)value;
-            result = (u32)(base + index);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            result = (u32)(base + index + (s32)value);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x17: { /* grefy.8 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            value = VM_POP();
+            index = (s8)VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = (u32 *)lbl_80367198;
             array = (u32 *)base[index];
             result = (u32)(array + (s32)value);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x18: { /* grefy.16 */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            value = VM_POP();
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             base = (u32 *)lbl_80367198;
             array = (u32 *)base[index];
             result = (u32)(array + (s32)value);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x19: { /* number.8 */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(index);
+            index = (s8)VM_FETCH();
+            VM_PUSH((u32)(index));
             break;
         }
         case 0x1A: { /* number.16 */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(index);
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
+            VM_PUSH((u32)(index));
             break;
         }
         case 0x1B: { /* number.32 */
             pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
             *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            index = (s8)*pc << 24;
             pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
             *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            index += *pc << 16;
             pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
             *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            index += *pc << 8;
             pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
             *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(index);
+            index += *pc;
+            VM_PUSH((u32)(index));
             break;
         }
         case 0x1C: { /* string.8 */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            index = (s8)VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             file = *(u8 **)(ctx + 8);
             file = *(u8 **)(file + 8);
             file = *(u8 **)(file + 0x24);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(file + index);
+            VM_PUSH((u32)(file + index));
             break;
         }
         case 0x1D: { /* string.16 */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             file = *(u8 **)(ctx + 8);
             file = *(u8 **)(file + 8);
             file = *(u8 **)(file + 0x24);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(file + index);
+            VM_PUSH((u32)(file + index));
             break;
         }
         case 0x1E: { /* string.32 */
             pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
             *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            index = (s8)*pc << 24;
             pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
             *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            index += *pc << 16;
             pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
             *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            index += *pc << 8;
             pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
             *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            index += *pc;
             ctx = (u8 *)lbl_80367180;
             file = *(u8 **)(ctx + 8);
             file = *(u8 **)(file + 8);
             file = *(u8 **)(file + 0x24);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(file + index);
+            VM_PUSH((u32)(file + index));
             break;
         }
         case 0x1F: { /* deref */
@@ -781,361 +554,180 @@ void fn_80011EDC(void *arg0)
             break;
         }
         case 0x21: { /* store */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
+            value = VM_POP();
+            left = VM_POP();
             *(u32 *)left = value;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(value);
+            VM_PUSH((u32)(value));
             break;
         }
         case 0x22: { /* add */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
+            right = VM_POP();
+            left = VM_POP();
             result = left + right;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x23: { /* sub */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
+            right = VM_POP();
+            left = VM_POP();
             result = (s32)left - (s32)right;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x24: { /* mul */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
+            right = VM_POP();
+            left = VM_POP();
             result = left * right;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x25: { /* div */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
+            right = VM_POP();
+            left = VM_POP();
             result = (s32)left / (s32)right;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x26: { /* mod */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
+            right = VM_POP();
+            left = VM_POP();
             result = (s32)left % (s32)right;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x27: { /* neg */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
+            right = VM_POP();
             result = (u32)-(s32)right;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x28: { /* mvn */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
+            right = VM_POP();
             result = ~right;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x29: { /* not */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            result = (right == 0);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            right = VM_POP();
+            result = (u8)(right == 0);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x2A: { /* orr */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
+            right = VM_POP();
+            left = VM_POP();
             result = left | right;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x2B: { /* and */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
+            right = VM_POP();
+            left = VM_POP();
             result = left & right;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x2C: { /* xor */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
+            right = VM_POP();
+            left = VM_POP();
             result = left ^ right;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x2D: { /* lsl */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
+            right = VM_POP();
+            left = VM_POP();
             result = left << right;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x2E: { /* lsr */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
+            right = VM_POP();
+            left = VM_POP();
             result = (s32)left >> right;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x2F: { /* eq */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
-            result = (left == right);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            right = VM_POP();
+            left = VM_POP();
+            result = (u8)(left == right);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x30: { /* ne */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
-            result = (left != right);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            right = VM_POP();
+            left = VM_POP();
+            result = (u8)(left != right);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x31: { /* lt */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
-            result = ((s32)left < (s32)right);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            right = VM_POP();
+            left = VM_POP();
+            result = (u8)((s32)left < (s32)right);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x32: { /* le */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
-            result = ((s32)left <= (s32)right);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            right = VM_POP();
+            left = VM_POP();
+            result = (u8)((s32)left <= (s32)right);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x33: { /* gt */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
-            result = ((s32)left > (s32)right);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            right = VM_POP();
+            left = VM_POP();
+            result = (u8)((s32)left > (s32)right);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x34: { /* ge */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
-            result = ((s32)left >= (s32)right);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            right = VM_POP();
+            left = VM_POP();
+            result = (u8)((s32)left >= (s32)right);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x35: { /* eqstr */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
-            text1 = (u8 *)left;
-            text2 = (u8 *)right;
-            while ((s8)*text1 == (s8)*text2 && (s8)*text1 != 0) {
-                text1++;
-                text2++;
+            right = VM_POP();
+            left = VM_POP();
+            /* inlined string compare (1 if equal) */
+            text1 = (s8 *)right;
+            text2 = (s8 *)left;
+            while (*text1 || *text2) {
+                if (*text1++ != *text2++) {
+                    eq = 0;
+                    goto eqstr_done;
+                }
             }
-            result = ((s8)*text1 == (s8)*text2);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            eq = *text1 == *text2;
+        eqstr_done:
+            result = (u8)eq;
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x36: { /* nestr */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            right = *sp;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            left = *sp;
-            text1 = (u8 *)left;
-            text2 = (u8 *)right;
-            while ((s8)*text1 == (s8)*text2 && (s8)*text1 != 0) {
-                text1++;
-                text2++;
+            right = VM_POP();
+            left = VM_POP();
+            /* inlined string compare (1 if equal) */
+            text1 = (s8 *)right;
+            text2 = (s8 *)left;
+            while (*text1 || *text2) {
+                if (*text1++ != *text2++) {
+                    eq = 0;
+                    goto nestr_done;
+                }
             }
-            result = ((s8)*text1 != (s8)*text2);
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(result);
+            eq = *text1 == *text2;
+        nestr_done:
+            result = (u8)((u8)eq == 0);
+            VM_PUSH((u32)(result));
             break;
         }
         case 0x37: { /* call.loc */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            index = (s8)VM_FETCH();
             file = *(u8 **)((u8 *)arg0 + 8);
             file = *(u8 **)(file + 8);
             scene = ((u8 **)*(u8 **)(file + 0x28))[index];
@@ -1144,29 +736,39 @@ void fn_80011EDC(void *arg0)
                 ctx = (u8 *)lbl_803671A4;
             }
             count = (s8)scene[0xD];
+            value = 0;
             n = *(s16 *)(scene + 0x12);
             sp = *(u32 **)(ctx + 0x18);
-            base = sp - count;
+            count = count << 2;
+            index = *(u16 *)(*(u8 **)(scene + 8) + 0x20);
+            base = (u32 *)((u8 *)sp - count);
+            dst = (u32 *)lbl_80367198;
             *(u32 **)(ctx + 0x18) = base + n;
-            file = *(u8 **)(scene + 8);
-            dst = (u32 *)lbl_80367198 + *(u16 *)(file + 0x20);
-            sp = base + count;
-            for (i = count; i < n; ++i) {
-                *sp++ = 0;
+            dst = (u32 *)((u8 *)dst + (index << 2));
+            count = (s8)scene[0xD];
+            frame = base + count;
+            while (count < *(s16 *)(scene + 0x12)) {
+                *frame = value;
+                frame++;
+                count++;
             }
             lbl_80367180 = ctx;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = *(u32 *)(ctx + 0xC);
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = *(u32 *)(ctx + 8);
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = *(u32 *)(ctx + 0x10);
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = *(u32 *)(ctx + 0x14);
+            sp = *(u32 **)((u8 *)lbl_80367180 + 0x18);
+            result = *(u32 *)(ctx + 0xC);
+            *(u32 **)((u8 *)lbl_80367180 + 0x18) = sp + 1;
+            *sp = result;
+            sp = *(u32 **)((u8 *)lbl_80367180 + 0x18);
+            result = *(u32 *)(ctx + 8);
+            *(u32 **)((u8 *)lbl_80367180 + 0x18) = sp + 1;
+            *sp = result;
+            sp = *(u32 **)((u8 *)lbl_80367180 + 0x18);
+            result = *(u32 *)(ctx + 0x10);
+            *(u32 **)((u8 *)lbl_80367180 + 0x18) = sp + 1;
+            *sp = result;
+            sp = *(u32 **)((u8 *)lbl_80367180 + 0x18);
+            result = *(u32 *)(ctx + 0x14);
+            *(u32 **)((u8 *)lbl_80367180 + 0x18) = sp + 1;
+            *sp = result;
             *(u32 *)(ctx + 0xC) = *(u32 *)(scene + 4);
             *(u8 **)(ctx + 8) = scene;
             *(u32 **)(ctx + 0x10) = dst;
@@ -1178,10 +780,7 @@ void fn_80011EDC(void *arg0)
             break;
         }
         case 0x39: { /* ret */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
+            value = VM_POP();
             ctx = (u8 *)lbl_80367180;
             scene = *(u8 **)(ctx + 8);
             n = *(s16 *)(scene + 0x12);
@@ -1190,117 +789,76 @@ void fn_80011EDC(void *arg0)
             ctx = (u8 *)lbl_80367180;
             sp = *(u32 **)(ctx + 0x18) - 1;
             *(u32 **)(ctx + 0x18) = sp;
-            *(u32 *)(ctx + 0x14) = *sp;
+            *(u32 *)((u8 *)lbl_80367180 + 0x14) = *sp;
             ctx = (u8 *)lbl_80367180;
             sp = *(u32 **)(ctx + 0x18) - 1;
             *(u32 **)(ctx + 0x18) = sp;
-            *(u32 *)(ctx + 0x10) = *sp;
+            *(u32 *)((u8 *)lbl_80367180 + 0x10) = *sp;
             ctx = (u8 *)lbl_80367180;
             sp = *(u32 **)(ctx + 0x18) - 1;
             *(u32 **)(ctx + 0x18) = sp;
-            *(u32 *)(ctx + 0x8) = *sp;
+            *(u32 *)((u8 *)lbl_80367180 + 0x8) = *sp;
             ctx = (u8 *)lbl_80367180;
             sp = *(u32 **)(ctx + 0x18) - 1;
             *(u32 **)(ctx + 0x18) = sp;
-            *(u32 *)(ctx + 0xC) = *sp;
+            *(u32 *)((u8 *)lbl_80367180 + 0xC) = *sp;
             ctx = (u8 *)lbl_80367180;
             *(u32 **)(ctx + 0x18) -= n;
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18);
-            *(u32 **)(ctx + 0x18) = sp + 1;
-            *sp = (u32)(value);
+            VM_PUSH((u32)(value));
             if (*(u8 **)((u8 *)lbl_80367180 + 0xC) == 0) {
                 return;
             }
             break;
         }
         case 0x3A: { /* b */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (index << 8) + *pc;
+            index = (s8)VM_FETCH();
+            index = (index << 8) + VM_FETCH();
             ctx = (u8 *)lbl_80367180;
             *(u8 **)(ctx + 0xC) += index - 2;
             break;
         }
         case 0x3B: { /* by */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            if (value == 0) {
+            value = VM_POP();
+            if ((s32)value == 0) {
                 *(u8 **)((u8 *)lbl_80367180 + 0xC) += 2;
             } else {
-                pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-                *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-                index = (s8)*pc;
-                pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-                *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-                index = (index << 8) + *pc;
+                index = (s8)VM_FETCH();
+                index = (index << 8) + VM_FETCH();
                 *(u8 **)((u8 *)lbl_80367180 + 0xC) += index - 2;
             }
             break;
         }
         case 0x3C: { /* bky */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            if (value == 0) {
+            value = VM_POP();
+            if ((s32)value == 0) {
                 *(u8 **)((u8 *)lbl_80367180 + 0xC) += 2;
             } else {
-                ctx = (u8 *)lbl_80367180;
-                sp = *(u32 **)(ctx + 0x18);
-                *(u32 **)(ctx + 0x18) = sp + 1;
-                *sp = (u32)(1);
-                pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-                *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-                index = (s8)*pc;
-                pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-                *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-                index = (index << 8) + *pc;
+                VM_PUSH((u32)(1));
+                index = (s8)VM_FETCH();
+                index = (index << 8) + VM_FETCH();
                 *(u8 **)((u8 *)lbl_80367180 + 0xC) += index - 2;
             }
             break;
         }
         case 0x3D: { /* bn */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            if (value != 0) {
+            value = VM_POP();
+            if ((s32)value != 0) {
                 *(u8 **)((u8 *)lbl_80367180 + 0xC) += 2;
             } else {
-                pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-                *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-                index = (s8)*pc;
-                pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-                *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-                index = (index << 8) + *pc;
+                index = (s8)VM_FETCH();
+                index = (index << 8) + VM_FETCH();
                 *(u8 **)((u8 *)lbl_80367180 + 0xC) += index - 2;
             }
             break;
         }
         case 0x3E: { /* bkn */
-            ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - 1;
-            *(u32 **)(ctx + 0x18) = sp;
-            value = *sp;
-            if (value != 0) {
+            value = VM_POP();
+            if ((s32)value != 0) {
                 *(u8 **)((u8 *)lbl_80367180 + 0xC) += 2;
             } else {
-                ctx = (u8 *)lbl_80367180;
-                sp = *(u32 **)(ctx + 0x18);
-                *(u32 **)(ctx + 0x18) = sp + 1;
-                *sp = (u32)(0);
-                pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-                *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-                index = (s8)*pc;
-                pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-                *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-                index = (index << 8) + *pc;
+                VM_PUSH((u32)(0));
+                index = (s8)VM_FETCH();
+                index = (index << 8) + VM_FETCH();
                 *(u8 **)((u8 *)lbl_80367180 + 0xC) += index - 2;
             }
             break;
@@ -1311,25 +869,22 @@ void fn_80011EDC(void *arg0)
             break;
         }
         case 0x40: { /* dummy */
-            ctx = (u8 *)lbl_80367180;
-            pc = *(u8 **)(ctx + 0xC);
-            *(u8 **)(ctx + 0xC) = pc + 1;
-            pc = *(u8 **)(ctx + 0xC);
-            *(u8 **)(ctx + 0xC) = pc + 1;
-            pc = *(u8 **)(ctx + 0xC);
-            *(u8 **)(ctx + 0xC) = pc + 1;
-            pc = *(u8 **)(ctx + 0xC);
-            *(u8 **)(ctx + 0xC) = pc + 1;
+            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
+            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
+            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
+            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
+            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
+            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
+            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
+            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
             break;
         }
         case 0x41: { /* printf */
-            pc = *(u8 **)((u8 *)lbl_80367180 + 0xC);
-            *(u8 **)((u8 *)lbl_80367180 + 0xC) = pc + 1;
-            index = (s8)*pc;
+            index = (s8)VM_FETCH();
             ctx = (u8 *)lbl_80367180;
-            sp = *(u32 **)(ctx + 0x18) - index;
-            *(u32 **)(ctx + 0x18) = sp;
-            if ((u32)index <= 9) {
+            *(u32 **)(ctx + 0x18) -= index;
+            sp = *(u32 **)((u8 *)lbl_80367180 + 0x18);
+            {
                 switch (index) {
                 case 0:
                     break;
@@ -1357,7 +912,7 @@ void fn_80011EDC(void *arg0)
                 case 8:
                     ConsolePrintf((char *)sp[0], sp[1], sp[2], sp[3], sp[4], sp[5], sp[6], sp[7]);
                     break;
-                default:
+                case 9:
                     ConsolePrintf((char *)sp[0], sp[1], sp[2], sp[3], sp[4], sp[5], sp[6], sp[7], sp[8]);
                     break;
                 }
@@ -1378,6 +933,9 @@ void fn_80011EDC(void *arg0)
         fn_800142B0(6);
     }
 }
+#undef VM_FETCH
+#undef VM_PUSH
+#undef VM_POP
 
 #pragma global_optimizer off
 #pragma scheduling off

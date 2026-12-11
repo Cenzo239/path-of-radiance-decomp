@@ -307,13 +307,19 @@ void fn_80007898(u8 arg0) {
     }
 }
 
-void fn_80007B04(void)
+#pragma global_optimizer on
+typedef struct {
+    u8 *next;          /* 0x00 */
+    void *res;         /* 0x04 */
+    u8 pad8[4];
+    s16 mtx;           /* 0x0C */
+    u8 padE[2];
+    u16 flags;         /* 0x10 */
+    u8 x12, x13, x14;  /* 0x12..0x14 */
+} DrawPrim;
+
+static inline void DrawPrim_Setup2D(void)
 {
-    extern u8 *lbl_80367140;
-    extern s16 lbl_802837B0[];
-    extern f32 lbl_80368B98, lbl_80368BA0, lbl_80368BA4;
-    extern f32 lbl_80368BA8, lbl_80368BAC, lbl_80368BB0, lbl_80368BB4;
-    u32 OSGetTick(void);
     void C_MTXOrtho(void *, f32, f32, f32, f32, f32, f32);
     void GXSetProjection(void *, s32);
     void GXClearVtxDesc(void);
@@ -322,31 +328,9 @@ void fn_80007B04(void)
     void GXSetNumChans(s32);
     void GXSetChanCtrl(s32, s32, s32, s32, s32, s32, s32);
     void GXSetNumTevStages(s32);
-    void GXSetViewport(f32, f32, f32, f32, f32, f32);
-    void GXSetZMode(s32, s32, s32);
-    void GXSetScissor(u32, u32, u32, u32);
-    void GXLoadPosMtxImm(void *, s32);
-    void GXSetCurrentMtx(s32);
-    void GXSetZCompLoc(s32);
-    void GXSetAlphaCompare(s32, s32, s32, s32, s32);
-    void GXGetScissor(u32 *, u32 *, u32 *, u32 *);
-    void fn_80009728(u32, void*, void*, s32);
-    void fn_80009008(void *, u8, u8);
-
-    f32 ortho[5][4][4];
-    u32 oldScissor[4], curScissor[4];
-    u8 *prim, *node, *other, *walker;
-    u8 **items, **cursor, **matrixCursor;
-    s16 *matrixIds;
-    u32 flags, changed, alpha;
-    s32 count, j, k;
-
-    prim = lbl_80367140;
-    *(u32 *)(prim + 0xA4) = OSGetTick();
-    C_MTXOrtho(ortho[4], lbl_80368B98, lbl_80368BAC,
-                lbl_80368B98, lbl_80368BB0,
-                lbl_80368B98, lbl_80368BB4);
-    GXSetProjection(ortho[4], 1);
+    f32 m[4][4];
+    C_MTXOrtho(m, 0.0f, 480.0f, 0.0f, 640.0f, 0.0f, -1000.0f);
+    GXSetProjection(m, 1);
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(11, 1);
@@ -357,390 +341,172 @@ void fn_80007B04(void)
     GXSetNumChans(1);
     GXSetChanCtrl(4, 0, 0, 1, 0, 0, 2);
     GXSetNumTevStages(1);
+}
 
-    prim = lbl_80367140;
-    items = *(u8 ***)(prim + 8);
-    count = *(s16 *)(prim + 0x90);
-    *(u8 ***)(prim + 8) = items + count + 1;
-    cursor = items;
-    for (node = *(u8 **)(prim + 12); node != 0; node = *(u8 **)node) {
-        *cursor++ = node;
-        flags = *(u16 *)(node + 0x10);
-        if ((flags & 0xF0) == 0) {
-            if (flags & 0x800)
-                *(f32 *)(node + 0x18) = lbl_80368BA0;
-            else
-                *(f32 *)(node + 0x18) = lbl_80368BA4;
-        } else if (flags & 0x800) {
-            *(f32 *)(node + 0x18) += lbl_80368BA8;
-        }
-    }
-
-    do {
-        changed = 0;
-        cursor = items;
-        for (k = 0; k < *(s16 *)(lbl_80367140 + 0x90) - 1; ++k, ++cursor) {
-            node = cursor[0];
-            other = cursor[1];
-            if (*(f32 *)(node + 0x18) < *(f32 *)(other + 0x18)) {
-                cursor[0] = other;
-                cursor[1] = node;
-                changed = 1;
-            }
-        }
-    } while (changed);
-
-    items[*(s16 *)(lbl_80367140 + 0x90)] = 0;
-    GXGetScissor(&oldScissor[0], &oldScissor[1], &oldScissor[2], &oldScissor[3]);
-    GXSetViewport(lbl_80368B98, lbl_80368B98,
-                  lbl_80368BB0, lbl_80368BAC,
-                  *(f32 *)(lbl_80367140 + 0x9C), *(f32 *)(lbl_80367140 + 0xA0));
+static inline void DrawPrim_SetOpaque(void)
+{
+    void GXSetZMode(s32, s32, s32);
+    void GXSetZCompLoc(s32);
+    void GXSetAlphaCompare(s32, s32, s32, s32, s32);
     GXSetZMode(1, 3, 1);
     GXSetZCompLoc(0);
     GXSetAlphaCompare(6, 0x80, 1, 0, 0);
-    cursor = items;
-    while ((node = *cursor) != 0) {
-        flags = *(u16 *)(node + 0x10);
-        if (flags & 0xF0) goto pass3;
-        if (flags & 0x800) goto pass2;
-        GXGetScissor(&curScissor[0], &curScissor[1], &curScissor[2], &curScissor[3]);
-        if (oldScissor[0] != curScissor[0] || oldScissor[1] != curScissor[1] ||
-            oldScissor[2] != curScissor[2] || oldScissor[3] != curScissor[3]) {
-            GXSetScissor(oldScissor[0], oldScissor[1], oldScissor[2], oldScissor[3]);
-        }
-        node = *cursor;
-        flags = *(u16 *)(node + 0x10);
-        if (flags & 0x1000) {
-            ((void (*)(u32, void *, void *, void *, u8))*(void **)(node + 0x1C))
-                (flags, *(void **)(node + 0x20), node + 0x24, node + 0x44, node[0x12]);
-        } else {
-            fn_80009728(flags, node + 0x24, node + 0x44, node[0x12]);
-        }
-        node = *cursor;
-        if (*(s16 *)(node + 0xC) < 0) {
-            matrixCursor = cursor;
-            matrixIds = lbl_802837B0;
-            j = 0;
-            while ((walker = *matrixCursor) != 0 && j < 10) {
-                if (*(u16 *)(walker + 0x10) & 0x400) {
-                    *(s16 *)(walker + 0xC) = lbl_802837B0[j];
-                    GXLoadPosMtxImm(walker + 0x50, lbl_802837B0[j]);
-                    break;
-                }
-                *(s16 *)(walker + 0xC) = *matrixIds;
-                GXLoadPosMtxImm(walker + 0x50, *matrixIds);
-                ++matrixCursor;
-                ++matrixIds;
-                ++j;
-            }
-        }
-        node = *cursor;
-        GXSetCurrentMtx(*(s16 *)(node + 0xC));
-        flags = *(u16 *)(node + 0x10);
-        if (flags & 0x2000) {
-            ((void (*)(u32, void *, void *, void *, u8))*(void **)(node + 0x1C))
-                (flags, *(void **)(node + 0x20), node + 0x24, node + 0x44, node[0x12]);
-        }
-        alpha = lbl_80367140[0xA9];
-        if (alpha == 255 || (*(u16 *)(*cursor + 0x10) & 0x400)) {
-            node = *cursor;
-            fn_80009008(*(void **)(node + 4), node[0x13], node[0x14]);
-        } else if (alpha != 0) {
-            node = *cursor;
-            fn_80009008(*(void **)(node + 4), (u8)((s32)(alpha * node[0x13]) >> 8), node[0x14]);
-        }
-        node = *cursor;
-        flags = *(u16 *)(node + 0x10);
-        if (flags & 0x4000) {
-            ((void (*)(u32, void *, void *, void *, u8))*(void **)(node + 0x1C))
-                (flags, *(void **)(node + 0x20), node + 0x24, node + 0x44, node[0x12]);
-        }
-        flags = *(u16 *)(*cursor + 0x10);
-        if (flags & 0x400) {
-            if (flags & 0xF0) {
-                GXSetZMode(1, 3, 0);
-                GXSetZCompLoc(1);
-                GXSetAlphaCompare(7, 0, 1, 7, 0);
-            } else {
-                GXSetZMode(1, 3, 1);
-                GXSetZCompLoc(0);
-                GXSetAlphaCompare(6, 0x80, 1, 0, 0);
-            }
-            C_MTXOrtho(ortho[3], lbl_80368B98, lbl_80368BAC,
-                       lbl_80368B98, lbl_80368BB0,
-                       lbl_80368B98, lbl_80368BB4);
-            GXSetProjection(ortho[3], 1);
-            GXClearVtxDesc();
-            GXSetVtxDesc(9, 1);
-            GXSetVtxDesc(11, 1);
-            GXSetVtxDesc(13, 1);
-            GXSetVtxAttrFmt(0, 9, 1, 4, 0);
-            GXSetVtxAttrFmt(0, 11, 1, 5, 0);
-            GXSetVtxAttrFmt(0, 13, 1, 4, 0);
-            GXSetNumChans(1);
-            GXSetChanCtrl(4, 0, 0, 1, 0, 0, 2);
-            GXSetNumTevStages(1);
-        }
-        ++cursor;
-    }
-pass2:
-    GXSetViewport(lbl_80368B98, lbl_80368B98, lbl_80368BB0, lbl_80368BAC,
-                  *(f32 *)(lbl_80367140 + 0x94), *(f32 *)(lbl_80367140 + 0x98));
-    while ((node = *cursor) != 0) {
-        flags = *(u16 *)(node + 0x10);
-        if (flags & 0xF0) goto pass3;
-        GXGetScissor(&curScissor[0], &curScissor[1], &curScissor[2], &curScissor[3]);
-        if (oldScissor[0] != curScissor[0] || oldScissor[1] != curScissor[1] ||
-            oldScissor[2] != curScissor[2] || oldScissor[3] != curScissor[3]) {
-            GXSetScissor(oldScissor[0], oldScissor[1], oldScissor[2], oldScissor[3]);
-        }
-        node = *cursor;
-        flags = *(u16 *)(node + 0x10);
-        if (flags & 0x1000) {
-            ((void (*)(u32, void *, void *, void *, u8))*(void **)(node + 0x1C))
-                (flags, *(void **)(node + 0x20), node + 0x24, node + 0x44, node[0x12]);
-        } else {
-            fn_80009728(flags, node + 0x24, node + 0x44, node[0x12]);
-        }
-        node = *cursor;
-        if (*(s16 *)(node + 0xC) < 0) {
-            matrixCursor = cursor;
-            matrixIds = lbl_802837B0;
-            j = 0;
-            while ((walker = *matrixCursor) != 0 && j < 10) {
-                if (*(u16 *)(walker + 0x10) & 0x400) {
-                    *(s16 *)(walker + 0xC) = lbl_802837B0[j];
-                    GXLoadPosMtxImm(walker + 0x50, lbl_802837B0[j]);
-                    break;
-                }
-                *(s16 *)(walker + 0xC) = *matrixIds;
-                GXLoadPosMtxImm(walker + 0x50, *matrixIds);
-                ++matrixCursor;
-                ++matrixIds;
-                ++j;
-            }
-        }
-        node = *cursor;
-        GXSetCurrentMtx(*(s16 *)(node + 0xC));
-        flags = *(u16 *)(node + 0x10);
-        if (flags & 0x2000) {
-            ((void (*)(u32, void *, void *, void *, u8))*(void **)(node + 0x1C))
-                (flags, *(void **)(node + 0x20), node + 0x24, node + 0x44, node[0x12]);
-        }
-        alpha = lbl_80367140[0xA9];
-        if (alpha == 255 || (*(u16 *)(*cursor + 0x10) & 0x400)) {
-            node = *cursor;
-            fn_80009008(*(void **)(node + 4), node[0x13], node[0x14]);
-        } else if (alpha != 0) {
-            node = *cursor;
-            fn_80009008(*(void **)(node + 4), (u8)((s32)(alpha * node[0x13]) >> 8), node[0x14]);
-        }
-        node = *cursor;
-        flags = *(u16 *)(node + 0x10);
-        if (flags & 0x4000) {
-            ((void (*)(u32, void *, void *, void *, u8))*(void **)(node + 0x1C))
-                (flags, *(void **)(node + 0x20), node + 0x24, node + 0x44, node[0x12]);
-        }
-        flags = *(u16 *)(*cursor + 0x10);
-        if (flags & 0x400) {
-            if (flags & 0xF0) {
-                GXSetZMode(1, 3, 0);
-                GXSetZCompLoc(1);
-                GXSetAlphaCompare(7, 0, 1, 7, 0);
-            } else {
-                GXSetZMode(1, 3, 1);
-                GXSetZCompLoc(0);
-                GXSetAlphaCompare(6, 0x80, 1, 0, 0);
-            }
-            C_MTXOrtho(ortho[2], lbl_80368B98, lbl_80368BAC,
-                       lbl_80368B98, lbl_80368BB0,
-                       lbl_80368B98, lbl_80368BB4);
-            GXSetProjection(ortho[2], 1);
-            GXClearVtxDesc();
-            GXSetVtxDesc(9, 1);
-            GXSetVtxDesc(11, 1);
-            GXSetVtxDesc(13, 1);
-            GXSetVtxAttrFmt(0, 9, 1, 4, 0);
-            GXSetVtxAttrFmt(0, 11, 1, 5, 0);
-            GXSetVtxAttrFmt(0, 13, 1, 4, 0);
-            GXSetNumChans(1);
-            GXSetChanCtrl(4, 0, 0, 1, 0, 0, 2);
-            GXSetNumTevStages(1);
-        }
-        ++cursor;
-    }
-pass3:
-    GXSetViewport(lbl_80368B98, lbl_80368B98, lbl_80368BB0, lbl_80368BAC,
-                  *(f32 *)(lbl_80367140 + 0x94), *(f32 *)(lbl_80367140 + 0x98));
+}
+
+static inline void DrawPrim_SetTranslucent(void)
+{
+    void GXSetZMode(s32, s32, s32);
+    void GXSetZCompLoc(s32);
+    void GXSetAlphaCompare(s32, s32, s32, s32, s32);
     GXSetZMode(1, 3, 0);
     GXSetZCompLoc(1);
     GXSetAlphaCompare(7, 0, 1, 7, 0);
-    while ((node = *cursor) != 0) {
-        flags = *(u16 *)(node + 0x10);
-        if (!(flags & 0x800)) goto pass4;
-        GXGetScissor(&curScissor[0], &curScissor[1], &curScissor[2], &curScissor[3]);
-        if (oldScissor[0] != curScissor[0] || oldScissor[1] != curScissor[1] ||
-            oldScissor[2] != curScissor[2] || oldScissor[3] != curScissor[3]) {
-            GXSetScissor(oldScissor[0], oldScissor[1], oldScissor[2], oldScissor[3]);
+}
+
+typedef void (*DrawPrimCallback)(u32, void *, void *, void *, u8);
+
+/* Draws the primitive at *cursor (scissor restore, callbacks, matrices). */
+#define DRAW_PRIM_BODY()                                                                   \
+    GXGetScissor(&curLeft, &curTop, &curWidth, &curHeight);                                \
+    if (left != curLeft || top != curTop || width != curWidth || height != curHeight) {    \
+        GXSetScissor(left, top, width, height);                                            \
+    }                                                                                      \
+    node = *cursor;                                                                        \
+    if (node->flags & 0x1000) {                                                            \
+        (*(DrawPrimCallback *)((u8 *)node + 0x1C))(node->flags, *(void **)((u8 *)node + 0x20), (u8 *)node + 0x24, (u8 *)node + 0x44, node->x12); \
+    } else {                                                                               \
+        fn_80009728(node->flags, (u8 *)node + 0x24, (u8 *)node + 0x44, node->x12);         \
+    }                                                                                      \
+    if ((*cursor)->mtx < 0) {                                                              \
+        walker = cursor;                                                                   \
+        \
+        j = 0;                                                                             \
+        while (*walker != 0 && j < 10) {                                                   \
+            if ((*walker)->flags & 0x400) {                                                \
+                (*walker)->mtx = lbl_802837B0[j];                                          \
+                GXLoadPosMtxImm((u8 *)*walker + 0x50, lbl_802837B0[j]);                    \
+                break;                                                                     \
+            }                                                                              \
+            (*walker)->mtx = lbl_802837B0[j];                                              \
+            GXLoadPosMtxImm((u8 *)*walker + 0x50, lbl_802837B0[j]);                        \
+            walker++;                                                                      \
+            j++;                                                                           \
+        }                                                                                  \
+    }                                                                                      \
+    GXSetCurrentMtx((*cursor)->mtx);                                                       \
+    node = *cursor;                                                                        \
+    if (node->flags & 0x2000) {                                                            \
+        (*(DrawPrimCallback *)((u8 *)node + 0x1C))(node->flags, *(void **)((u8 *)node + 0x20), (u8 *)node + 0x24, (u8 *)node + 0x44, node->x12); \
+    }                                                                                      \
+    alpha = lbl_80367140[0xA9];                                                            \
+    if (alpha == 0xFF || ((*cursor)->flags & 0x400)) {                                     \
+        fn_80009008((*cursor)->res, (*cursor)->x13, (*cursor)->x14);                       \
+    } else if (alpha != 0) {                                                               \
+        node = *cursor;                                                                    \
+        fn_80009008(node->res, (u8)((s32)(alpha * node->x13) >> 8), node->x14);            \
+    }                                                                                      \
+    node = *cursor;                                                                        \
+    if (node->flags & 0x4000) {                                                            \
+        (*(DrawPrimCallback *)((u8 *)node + 0x1C))(node->flags, *(void **)((u8 *)node + 0x20), (u8 *)node + 0x24, (u8 *)node + 0x44, node->x12); \
+    }                                                                                      \
+    flags = (*cursor)->flags;                                                              \
+    if (flags & 0x400) {                                                                   \
+        if (!(flags & 0xF0)) {                                                             \
+            DrawPrim_SetOpaque();                                                          \
+        } else {                                                                           \
+            DrawPrim_SetTranslucent();                                                     \
+        }                                                                                  \
+        DrawPrim_Setup2D();                                                                \
+    }
+
+void fn_80007B04(void)
+{
+    extern u8 *lbl_80367140;
+    extern s16 lbl_802837B0[];
+    u32 OSGetTick(void);
+    void GXSetViewport(f32, f32, f32, f32, f32, f32);
+    void GXSetScissor(u32, u32, u32, u32);
+    void GXLoadPosMtxImm(void *, s32);
+    void GXSetCurrentMtx(s32);
+    void GXGetScissor(u32 *, u32 *, u32 *, u32 *);
+    void fn_80009728(u32, void *, void *, s32);
+    void fn_80009008(void *, u8, u8);
+
+    u32 left, top, width, height;
+    u32 curLeft, curTop, curWidth, curHeight;
+    DrawPrim *node, *a, *b;
+    DrawPrim **items, **cursor, **walker;
+    u32 flags, alpha;
+    u8 changed;
+    s32 j, k;
+    u8 *prim;
+
+    *(u32 *)(lbl_80367140 + 0xA4) = OSGetTick();
+    DrawPrim_Setup2D();
+
+    items = *(DrawPrim ***)(lbl_80367140 + 8);
+    *(DrawPrim ***)(lbl_80367140 + 8) = items + (*(s16 *)(lbl_80367140 + 0x90) + 1);
+    cursor = items;
+    changed = 1;
+    for (node = *(DrawPrim **)(lbl_80367140 + 0xC); node != 0; node = (DrawPrim *)node->next) {
+        *cursor++ = node;
+        flags = node->flags;
+        if ((flags & 0xF0) == 0) {
+            if (flags & 0x800)
+                *(f32 *)((u8 *)node + 0x18) = 2000.0f;
+            else
+                *(f32 *)((u8 *)node + 0x18) = 2001.0f;
+        } else if (flags & 0x800) {
+            *(f32 *)((u8 *)node + 0x18) += 1000.0f;
         }
-        node = *cursor;
-        flags = *(u16 *)(node + 0x10);
-        if (flags & 0x1000) {
-            ((void (*)(u32, void *, void *, void *, u8))*(void **)(node + 0x1C))
-                (flags, *(void **)(node + 0x20), node + 0x24, node + 0x44, node[0x12]);
-        } else {
-            fn_80009728(flags, node + 0x24, node + 0x44, node[0x12]);
-        }
-        node = *cursor;
-        if (*(s16 *)(node + 0xC) < 0) {
-            matrixCursor = cursor;
-            matrixIds = lbl_802837B0;
-            j = 0;
-            while ((walker = *matrixCursor) != 0 && j < 10) {
-                if (*(u16 *)(walker + 0x10) & 0x400) {
-                    *(s16 *)(walker + 0xC) = lbl_802837B0[j];
-                    GXLoadPosMtxImm(walker + 0x50, lbl_802837B0[j]);
-                    break;
-                }
-                *(s16 *)(walker + 0xC) = *matrixIds;
-                GXLoadPosMtxImm(walker + 0x50, *matrixIds);
-                ++matrixCursor;
-                ++matrixIds;
-                ++j;
+    }
+
+    while (changed) {
+        changed = 0;
+        cursor = items;
+        for (k = 0; k < *(s16 *)(lbl_80367140 + 0x90) - 1; cursor++, k++) {
+            a = cursor[0];
+            b = cursor[1];
+            if (*(f32 *)((u8 *)a + 0x18) < *(f32 *)((u8 *)b + 0x18)) {
+                cursor[0] = b;
+                changed = 1;
+                cursor[1] = a;
             }
         }
-        node = *cursor;
-        GXSetCurrentMtx(*(s16 *)(node + 0xC));
-        flags = *(u16 *)(node + 0x10);
-        if (flags & 0x2000) {
-            ((void (*)(u32, void *, void *, void *, u8))*(void **)(node + 0x1C))
-                (flags, *(void **)(node + 0x20), node + 0x24, node + 0x44, node[0x12]);
-        }
-        alpha = lbl_80367140[0xA9];
-        if (alpha == 255 || (*(u16 *)(*cursor + 0x10) & 0x400)) {
-            node = *cursor;
-            fn_80009008(*(void **)(node + 4), node[0x13], node[0x14]);
-        } else if (alpha != 0) {
-            node = *cursor;
-            fn_80009008(*(void **)(node + 4), (u8)((s32)(alpha * node[0x13]) >> 8), node[0x14]);
-        }
-        node = *cursor;
-        flags = *(u16 *)(node + 0x10);
-        if (flags & 0x4000) {
-            ((void (*)(u32, void *, void *, void *, u8))*(void **)(node + 0x1C))
-                (flags, *(void **)(node + 0x20), node + 0x24, node + 0x44, node[0x12]);
-        }
-        flags = *(u16 *)(*cursor + 0x10);
-        if (flags & 0x400) {
-            if (flags & 0xF0) {
-                GXSetZMode(1, 3, 0);
-                GXSetZCompLoc(1);
-                GXSetAlphaCompare(7, 0, 1, 7, 0);
-            } else {
-                GXSetZMode(1, 3, 1);
-                GXSetZCompLoc(0);
-                GXSetAlphaCompare(6, 0x80, 1, 0, 0);
-            }
-            C_MTXOrtho(ortho[1], lbl_80368B98, lbl_80368BAC,
-                       lbl_80368B98, lbl_80368BB0,
-                       lbl_80368B98, lbl_80368BB4);
-            GXSetProjection(ortho[1], 1);
-            GXClearVtxDesc();
-            GXSetVtxDesc(9, 1);
-            GXSetVtxDesc(11, 1);
-            GXSetVtxDesc(13, 1);
-            GXSetVtxAttrFmt(0, 9, 1, 4, 0);
-            GXSetVtxAttrFmt(0, 11, 1, 5, 0);
-            GXSetVtxAttrFmt(0, 13, 1, 4, 0);
-            GXSetNumChans(1);
-            GXSetChanCtrl(4, 0, 0, 1, 0, 0, 2);
-            GXSetNumTevStages(1);
-        }
-        ++cursor;
+    }
+
+    items[*(s16 *)(lbl_80367140 + 0x90)] = 0;
+    cursor = items;
+    GXGetScissor(&left, &top, &width, &height);
+    GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, *(f32 *)(lbl_80367140 + 0x9C), *(f32 *)(lbl_80367140 + 0xA0));
+    DrawPrim_SetOpaque();
+    while (*cursor != 0) {
+        flags = (*cursor)->flags;
+        if (flags & 0xF0) goto pass3;
+        if (flags & 0x800) goto pass2;
+        DRAW_PRIM_BODY()
+        cursor++;
+    }
+pass2:
+    GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, *(f32 *)(lbl_80367140 + 0x94), *(f32 *)(lbl_80367140 + 0x98));
+    while (*cursor != 0) {
+        if ((*cursor)->flags & 0xF0) goto pass3;
+        DRAW_PRIM_BODY()
+        cursor++;
+    }
+pass3:
+    GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, *(f32 *)(lbl_80367140 + 0x94), *(f32 *)(lbl_80367140 + 0x98));
+    DrawPrim_SetTranslucent();
+    while (*cursor != 0) {
+        if (!((*cursor)->flags & 0x800)) goto pass4;
+        DRAW_PRIM_BODY()
+        cursor++;
     }
 pass4:
-    GXSetViewport(lbl_80368B98, lbl_80368B98, lbl_80368BB0, lbl_80368BAC,
-                  *(f32 *)(lbl_80367140 + 0x9C), *(f32 *)(lbl_80367140 + 0xA0));
-    while ((node = *cursor) != 0) {
-        GXGetScissor(&curScissor[0], &curScissor[1], &curScissor[2], &curScissor[3]);
-        if (oldScissor[0] != curScissor[0] || oldScissor[1] != curScissor[1] ||
-            oldScissor[2] != curScissor[2] || oldScissor[3] != curScissor[3]) {
-            GXSetScissor(oldScissor[0], oldScissor[1], oldScissor[2], oldScissor[3]);
-        }
-        node = *cursor;
-        flags = *(u16 *)(node + 0x10);
-        if (flags & 0x1000) {
-            ((void (*)(u32, void *, void *, void *, u8))*(void **)(node + 0x1C))
-                (flags, *(void **)(node + 0x20), node + 0x24, node + 0x44, node[0x12]);
-        } else {
-            fn_80009728(flags, node + 0x24, node + 0x44, node[0x12]);
-        }
-        node = *cursor;
-        if (*(s16 *)(node + 0xC) < 0) {
-            matrixCursor = cursor;
-            matrixIds = lbl_802837B0;
-            j = 0;
-            while ((walker = *matrixCursor) != 0 && j < 10) {
-                if (*(u16 *)(walker + 0x10) & 0x400) {
-                    *(s16 *)(walker + 0xC) = lbl_802837B0[j];
-                    GXLoadPosMtxImm(walker + 0x50, lbl_802837B0[j]);
-                    break;
-                }
-                *(s16 *)(walker + 0xC) = *matrixIds;
-                GXLoadPosMtxImm(walker + 0x50, *matrixIds);
-                ++matrixCursor;
-                ++matrixIds;
-                ++j;
-            }
-        }
-        node = *cursor;
-        GXSetCurrentMtx(*(s16 *)(node + 0xC));
-        flags = *(u16 *)(node + 0x10);
-        if (flags & 0x2000) {
-            ((void (*)(u32, void *, void *, void *, u8))*(void **)(node + 0x1C))
-                (flags, *(void **)(node + 0x20), node + 0x24, node + 0x44, node[0x12]);
-        }
-        alpha = lbl_80367140[0xA9];
-        if (alpha == 255 || (*(u16 *)(*cursor + 0x10) & 0x400)) {
-            node = *cursor;
-            fn_80009008(*(void **)(node + 4), node[0x13], node[0x14]);
-        } else if (alpha != 0) {
-            node = *cursor;
-            fn_80009008(*(void **)(node + 4), (u8)((s32)(alpha * node[0x13]) >> 8), node[0x14]);
-        }
-        node = *cursor;
-        flags = *(u16 *)(node + 0x10);
-        if (flags & 0x4000) {
-            ((void (*)(u32, void *, void *, void *, u8))*(void **)(node + 0x1C))
-                (flags, *(void **)(node + 0x20), node + 0x24, node + 0x44, node[0x12]);
-        }
-        flags = *(u16 *)(*cursor + 0x10);
-        if (flags & 0x400) {
-            if (flags & 0xF0) {
-                GXSetZMode(1, 3, 0);
-                GXSetZCompLoc(1);
-                GXSetAlphaCompare(7, 0, 1, 7, 0);
-            } else {
-                GXSetZMode(1, 3, 1);
-                GXSetZCompLoc(0);
-                GXSetAlphaCompare(6, 0x80, 1, 0, 0);
-            }
-            C_MTXOrtho(ortho[0], lbl_80368B98, lbl_80368BAC,
-                       lbl_80368B98, lbl_80368BB0,
-                       lbl_80368B98, lbl_80368BB4);
-            GXSetProjection(ortho[0], 1);
-            GXClearVtxDesc();
-            GXSetVtxDesc(9, 1);
-            GXSetVtxDesc(11, 1);
-            GXSetVtxDesc(13, 1);
-            GXSetVtxAttrFmt(0, 9, 1, 4, 0);
-            GXSetVtxAttrFmt(0, 11, 1, 5, 0);
-            GXSetVtxAttrFmt(0, 13, 1, 4, 0);
-            GXSetNumChans(1);
-            GXSetChanCtrl(4, 0, 0, 1, 0, 0, 2);
-            GXSetNumTevStages(1);
-        }
-        ++cursor;
+    GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, *(f32 *)(lbl_80367140 + 0x9C), *(f32 *)(lbl_80367140 + 0xA0));
+    while (*cursor != 0) {
+        DRAW_PRIM_BODY()
+        cursor++;
     }
     prim = lbl_80367140;
     *(u32 *)(prim + 0xA4) = OSGetTick() - *(u32 *)(prim + 0xA4);
