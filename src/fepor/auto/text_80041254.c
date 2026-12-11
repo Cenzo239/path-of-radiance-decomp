@@ -577,6 +577,8 @@ void fn_80041254(void *arg0) {
     }
 }
 #pragma optimization_level reset
+#pragma push
+#pragma global_optimizer off
 void fn_80041514(void *arg0, char *arg1)
 {
     s64 OSGetTime(void);
@@ -1019,6 +1021,7 @@ void fn_80041514(void *arg0, char *arg1)
     ConsolePrintf((char *)lbl_8026A660 + 0x22C,
                   (OSGetTime() - t0) / ((*(u32 *)0x800000F8 / 4) / 1000));
 }
+#pragma pop
 
 #pragma use_lmw_stmw on
 void fn_80042558(void *arg0);
