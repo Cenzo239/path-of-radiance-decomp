@@ -164,6 +164,13 @@ static inline void fn_801506AC_SetGQR5(register u32 v) {
     asm { mtspr 0x395, v }
 }
 
+/* GQR5 = s16 with `s` fraction bits in both halves; the value built inside the inline (own vreg after the curve's
+   keys pointer) gives the original's scratch registers (shift r0, gqr r6); record/c colouring by their declaration positions. */
+static inline void fn_801506AC_SetGQR5Scale(u32 s) {
+    register u32 v = (s << 8) | 7;
+    v |= v << 16;
+    asm { mtspr 0x395, v }
+}
 /* s16 * 2^-scale through qr5 */
 static inline f32 fn_801506AC_LoadQ5(register const s16 *p) {
     register f32 r;
@@ -251,11 +258,11 @@ void fn_801506AC(u8 *self)
     f32 t1;
     s32 e;
     f32 start;
+    fn_801506AC_Record *record;
     fn_801506AC_Entry *entry;
     f32 sizeY;
     f32 v0;
     f32 t0;
-    s32 c;
     fn_801506AC_Out *out;
     fn_801506AC_Header *header;
     f32 end;
@@ -264,8 +271,8 @@ void fn_801506AC(u8 *self)
     f32 v1;
     f32 time;
     fn_801506AC_Curve *curve;
+    s32 c;
     f32 delta;
-    fn_801506AC_Record *record;
     s16 frame;
     f32 scale;
     u8 color[4];
@@ -376,10 +383,8 @@ void fn_801506AC(u8 *self)
 
             curve = &group->curves[record->curveFirst];
             for (c = 0; c < record->curveCount; c++, curve++) {
-                u32 gqr = (curve->shift << 8) | 7;
-                gqr |= gqr << 16;
                 keys = &group->keys[curve->first];
-                fn_801506AC_SetGQR5(gqr);
+                fn_801506AC_SetGQR5Scale(curve->shift);
                 n = curve->count;
                 key = keys + curve->count;
                 if (frame >= key[-1].frame) {

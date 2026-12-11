@@ -353,6 +353,149 @@ static inline void DrawCorner_8015BAA8(s16 x, s16 y, UiRect *r, s32 flags) {
     }
 }
 
+/* Round 32 B27: the parts placed relative to the right/bottom edge or sized from the other rects compute their
+   position/size as inline locals; the order of those local assignments is what gives the original's register
+   colouring of the corner/stretch temporaries (first-assigned local gets the highest register). */
+static inline void DrawCornerR_8015BAA8(s16 xr, s16 y, UiRect *r, s32 flags) {
+    void fn_8000A258(void);
+    void fn_8000A174(void *, u16);
+    void fn_8000A248(void);
+    void fn_80007898(s32);
+    void fn_8000770C(f32, f32, f32, f32, f32, f32);
+    void fn_80007884(void);
+    extern u8 lbl_80330D18[64];
+    s16 w;
+    s16 h;
+    s16 x;
+    x = (s16)(xr - (s16)(r->f4 - r->f0));
+    h = (s16)(r->f6 - r->f2);
+    w = (s16)(r->f4 - r->f0);
+    if (w != 0 && h != 0) {
+        fn_8000A258();
+        fn_8000A174(lbl_80330D18, (u16)(flags | 1));
+        fn_8000A248();
+        fn_80007898(1);
+        fn_8000770C((f32)x, (f32)y, (f32)r->f0, (f32)r->f2, (f32)w, (f32)h);
+        fn_80007884();
+    }
+}
+
+static inline void DrawStretchH_8015BAA8(s32 w0, s16 xb, s16 y, UiRect *r, UiRect *rx, s32 flags) {
+    void fn_8000A258(void);
+    void fn_8000A174(void *, u16);
+    void fn_8000A248(void);
+    void fn_80007898(s32);
+    void fn_800077B0(f32, f32, f32, f32);
+    void fn_800077D8(f32, f32, f32, f32);
+    void fn_80007358(f32, f32);
+    void fn_80007884(void);
+    extern u8 lbl_80330D18[64];
+    s16 w;
+    s16 h;
+    s16 x;
+    w = (s16)w0;
+    h = (s16)(r->f6 - r->f2);
+    x = (s16)(xb + (s16)(rx->f4 - rx->f0));
+    if (w != 0 && h != 0) {
+        fn_8000A258();
+        fn_8000A174(lbl_80330D18, (u16)(flags | 1));
+        fn_8000A248();
+        fn_80007898(9);
+        fn_800077D8((f32)x, (f32)y, (f32)w, (f32)h);
+        fn_800077B0((f32)r->f0, (f32)r->f2, (f32)(s16)(r->f4 - r->f0), (f32)(s16)(r->f6 - r->f2));
+        fn_80007358(0.0f, 0.0f);
+        fn_80007884();
+    }
+}
+
+static inline void DrawStretchY_8015BAA8(s32 w0, s16 xb, s16 yb, UiRect *r, UiRect *rx, s32 flags) {
+    void fn_8000A258(void);
+    void fn_8000A174(void *, u16);
+    void fn_8000A248(void);
+    void fn_80007898(s32);
+    void fn_800077B0(f32, f32, f32, f32);
+    void fn_800077D8(f32, f32, f32, f32);
+    void fn_80007358(f32, f32);
+    void fn_80007884(void);
+    extern u8 lbl_80330D18[64];
+    s16 w;
+    s16 h;
+    s16 y;
+    s16 x;
+    w = (s16)w0;
+    h = (s16)(r->f6 - r->f2);
+    y = (s16)(yb - h);
+    x = (s16)(xb + (s16)(rx->f4 - rx->f0));
+    if (w != 0 && h != 0) {
+        fn_8000A258();
+        fn_8000A174(lbl_80330D18, (u16)(flags | 1));
+        fn_8000A248();
+        fn_80007898(9);
+        fn_800077D8((f32)x, (f32)y, (f32)w, (f32)h);
+        fn_800077B0((f32)r->f0, (f32)r->f2, (f32)(s16)(r->f4 - r->f0), (f32)(s16)(r->f6 - r->f2));
+        fn_80007358(0.0f, 0.0f);
+        fn_80007884();
+    }
+}
+
+static inline void DrawStretchV_8015BAA8(s32 h0, s16 x, s16 yb, UiRect *r, UiRect *ry, s32 flags) {
+    void fn_8000A258(void);
+    void fn_8000A174(void *, u16);
+    void fn_8000A248(void);
+    void fn_80007898(s32);
+    void fn_800077B0(f32, f32, f32, f32);
+    void fn_800077D8(f32, f32, f32, f32);
+    void fn_80007358(f32, f32);
+    void fn_80007884(void);
+    extern u8 lbl_80330D18[64];
+    s16 w;
+    s16 h;
+    s16 y;
+    w = (s16)(r->f4 - r->f0);
+    h = (s16)h0;
+    y = (s16)(yb + (s16)(ry->f6 - ry->f2));
+    if (w != 0 && h != 0) {
+        fn_8000A258();
+        fn_8000A174(lbl_80330D18, (u16)(flags | 1));
+        fn_8000A248();
+        fn_80007898(9);
+        fn_800077D8((f32)x, (f32)y, (f32)w, (f32)h);
+        fn_800077B0((f32)r->f0, (f32)r->f2, (f32)(s16)(r->f4 - r->f0), (f32)(s16)(r->f6 - r->f2));
+        fn_80007358(0.0f, 0.0f);
+        fn_80007884();
+    }
+}
+
+static inline void DrawStretchVR_8015BAA8(s32 h0, s16 xr, s16 yb, UiRect *r, UiRect *ry, s32 flags) {
+    void fn_8000A258(void);
+    void fn_8000A174(void *, u16);
+    void fn_8000A248(void);
+    void fn_80007898(s32);
+    void fn_800077B0(f32, f32, f32, f32);
+    void fn_800077D8(f32, f32, f32, f32);
+    void fn_80007358(f32, f32);
+    void fn_80007884(void);
+    extern u8 lbl_80330D18[64];
+    s16 w;
+    s16 h;
+    s16 y;
+    s16 x;
+    w = (s16)(r->f4 - r->f0);
+    h = (s16)h0;
+    y = (s16)(yb + (s16)(ry->f6 - ry->f2));
+    x = (s16)(xr - (s16)(r->f4 - r->f0));
+    if (w != 0 && h != 0) {
+        fn_8000A258();
+        fn_8000A174(lbl_80330D18, (u16)(flags | 1));
+        fn_8000A248();
+        fn_80007898(9);
+        fn_800077D8((f32)x, (f32)y, (f32)w, (f32)h);
+        fn_800077B0((f32)r->f0, (f32)r->f2, (f32)(s16)(r->f4 - r->f0), (f32)(s16)(r->f6 - r->f2));
+        fn_80007358(0.0f, 0.0f);
+        fn_80007884();
+    }
+}
+
 static inline void DrawStretch_8015BAA8(s16 w, s16 h, s16 x, s16 y, UiRect *r, s32 flags) {
     void fn_8000A258(void);
     void fn_8000A174(void *, u16);
@@ -427,7 +570,7 @@ void fn_8015BAA8(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     DrawCorner_8015BAA8(x, y, &lbl_80367ED0, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x9E);
-    DrawCorner_8015BAA8((s16)(x2 - (s16)(lbl_80367F00.f4 - lbl_80367F00.f0)), arg1, &lbl_80367F00, arg5);
+    DrawCornerR_8015BAA8(x2, arg1, &lbl_80367F00, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x97);
     DrawCorner_8015BAA8(arg0, (s16)(y2 - (s16)(lbl_80367EC8.f6 - lbl_80367EC8.f2)), &lbl_80367EC8, arg5);
@@ -437,17 +580,17 @@ void fn_8015BAA8(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x9B);
     dw = t19 - t20;
-    DRAW_STRETCH_8015BAA8(dw, lbl_80367EE8.f6 - lbl_80367EE8.f2, (s16)(x + (s16)(lbl_80367ED0.f4 - lbl_80367ED0.f0)), (s16)(y + 1), &lbl_80367EE8, arg5);
+    DrawStretchH_8015BAA8(dw, x, (s16)(y + 1), &lbl_80367EE8, &lbl_80367ED0, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x9C);
-    DRAW_STRETCH_8015BAA8(dw, lbl_80367EF0.f6 - lbl_80367EF0.f2, (s16)(x + (s16)(lbl_80367EC8.f4 - lbl_80367EC8.f0)), (s16)(y2 - (s16)(lbl_80367EF0.f6 - lbl_80367EF0.f2)), &lbl_80367EF0, arg5);
+    DrawStretchY_8015BAA8(dw, x, y2, &lbl_80367EF0, &lbl_80367EC8, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x99);
     dh = dh - t21;
-    DRAW_STRETCH_8015BAA8(lbl_80367ED8.f4 - lbl_80367ED8.f0, dh, (s16)(x + 2), (s16)(y + (s16)(lbl_80367ED0.f6 - lbl_80367ED0.f2)), &lbl_80367ED8, arg5);
+    DrawStretchV_8015BAA8(dh, (s16)(x + 2), y, &lbl_80367ED8, &lbl_80367ED0, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x9A);
-    DRAW_STRETCH_8015BAA8(lbl_80367EE0.f4 - lbl_80367EE0.f0, dh, (s16)(x2 - (s16)(lbl_80367EE0.f4 - lbl_80367EE0.f0)), (s16)(y + (s16)(lbl_80367F00.f6 - lbl_80367F00.f2)), &lbl_80367EE0, arg5);
+    DrawStretchVR_8015BAA8(dh, x2, y, &lbl_80367EE0, &lbl_80367F00, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x9F);
     DRAW_STRETCH_8015BAA8(dw, dh, t20, t21, &lbl_80367F08, arg5);
@@ -501,7 +644,7 @@ void fn_8015C674(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     DrawCorner_8015BAA8(x, y, &lbl_80367E88, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x95);
-    DrawCorner_8015BAA8((s16)(x2 - (s16)(lbl_80367EB8.f4 - lbl_80367EB8.f0)), arg1, &lbl_80367EB8, arg5);
+    DrawCornerR_8015BAA8(x2, arg1, &lbl_80367EB8, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x8E);
     DrawCorner_8015BAA8(arg0, (s16)(y2 - (s16)(lbl_80367E80.f6 - lbl_80367E80.f2)), &lbl_80367E80, arg5);
@@ -511,17 +654,17 @@ void fn_8015C674(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x92);
     dw = t19 - t20;
-    DRAW_STRETCH_8015BAA8(dw, lbl_80367EA0.f6 - lbl_80367EA0.f2, (s16)(x + (s16)(lbl_80367E88.f4 - lbl_80367E88.f0)), (s16)(y + 1), &lbl_80367EA0, arg5);
+    DrawStretchH_8015BAA8(dw, x, (s16)(y + 1), &lbl_80367EA0, &lbl_80367E88, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x93);
-    DRAW_STRETCH_8015BAA8(dw, lbl_80367EA8.f6 - lbl_80367EA8.f2, (s16)(x + (s16)(lbl_80367E80.f4 - lbl_80367E80.f0)), (s16)(y2 - (s16)(lbl_80367EA8.f6 - lbl_80367EA8.f2)), &lbl_80367EA8, arg5);
+    DrawStretchY_8015BAA8(dw, x, y2, &lbl_80367EA8, &lbl_80367E80, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x90);
     dh = dh - t21;
-    DRAW_STRETCH_8015BAA8(lbl_80367E90.f4 - lbl_80367E90.f0, dh, (s16)(x + 2), (s16)(y + (s16)(lbl_80367E88.f6 - lbl_80367E88.f2)), &lbl_80367E90, arg5);
+    DrawStretchV_8015BAA8(dh, (s16)(x + 2), y, &lbl_80367E90, &lbl_80367E88, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x91);
-    DRAW_STRETCH_8015BAA8(lbl_80367E98.f4 - lbl_80367E98.f0, dh, (s16)(x2 - (s16)(lbl_80367E98.f4 - lbl_80367E98.f0)), (s16)(y + (s16)(lbl_80367EB8.f6 - lbl_80367EB8.f2)), &lbl_80367E98, arg5);
+    DrawStretchVR_8015BAA8(dh, x2, y, &lbl_80367E98, &lbl_80367EB8, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x96);
     DRAW_STRETCH_8015BAA8(dw, dh, t20, t21, &lbl_80367EC0, arg5);
@@ -552,12 +695,18 @@ void fn_8015D240(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     extern UiRect lbl_80367E48;
     extern UiRect lbl_80367E50;
     extern UiRect lbl_80367E78;
+    s32 dw;
+    s16 t19;
+    s16 y2;
+    s16 t20;
     s16 y3;
+    s16 x;
     s32 saved;
+    s16 y;
+    s16 x2;
+    s32 dh;
+    s16 t21;
     f32 sp8;
-    s16 x, y, x2, y2;
-    s16 t19, t20, t21;
-    s32 dw, dh;
 
     x = arg0;
     y = arg1;
