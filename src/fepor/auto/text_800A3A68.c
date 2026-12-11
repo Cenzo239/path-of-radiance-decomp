@@ -36,41 +36,34 @@ s32 fn_800A3A68(s32 arg0, s32 arg1) {
     void OSRestoreInterrupts(s32);
     u32 AIGetDSPSampleRate(void);
     s32 var_r31;
-    s32 var_r30;
-    s32 var_r29;
     s32 intr;
     f32 temp_f1;
-    s32 temp_r4;
     u32 tmp;
 
-    var_r30 = arg1;
-    var_r29 = arg0;
     if (lbl_803123A0.f_A0 != 0 && lbl_803123A0.f_A7 != 0) {
         tmp = AIGetDSPSampleRate();
         var_r31 = 0x30;
         if (tmp == 0) {
             var_r31 = 0x20;
         }
-        if (var_r29 > 0x7F) {
-            var_r29 = 0x7F;
+        if (arg0 > 0x7F) {
+            arg0 = 0x7F;
         }
-        if (var_r29 < 0) {
-            var_r29 = 0;
+        if (arg0 < 0) {
+            arg0 = 0;
         }
-        if (var_r30 > 0xEA60) {
-            var_r30 = 0xEA60;
+        if (arg1 > 0xEA60) {
+            arg1 = 0xEA60;
         }
-        if (var_r30 < 0) {
-            var_r30 = 0;
+        if (arg1 < 0) {
+            arg1 = 0;
         }
         intr = OSDisableInterrupts();
-        temp_f1 = (f32)var_r29;
+        temp_f1 = (f32)arg0;
         lbl_803123A0.f_C8 = temp_f1;
-        if (var_r30 != 0) {
-            temp_r4 = var_r31 * var_r30;
-            lbl_803123A0.f_D0 = temp_r4;
-            temp_f1 = (temp_f1 - lbl_803123A0.f_C4) / (f32)temp_r4;
-            lbl_803123A0.f_CC = temp_f1;
+        if (arg1 != 0) {
+            lbl_803123A0.f_D0 = var_r31 * arg1;
+            lbl_803123A0.f_CC = (temp_f1 - lbl_803123A0.f_C4) / (f32)lbl_803123A0.f_D0;
         } else {
             lbl_803123A0.f_C4 = temp_f1;
             lbl_803123A0.f_D0 = 0;
