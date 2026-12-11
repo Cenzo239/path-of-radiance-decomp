@@ -972,12 +972,14 @@ s32 fn_800D3534(s32 *arg0, s32 arg1);
 
 s32 fn_800D3590(void *arg0);
 #pragma cplusplus on
-#pragma inline_depth(0)
 /* Destroy a GameScene: release child objects, strings, and optionally free the scene itself. */
 extern "C" void *fn_800D35A4(u8 *self, s16 doFree);
 
 
 #pragma cplusplus on
+extern "C" u32 strlen(const char *);
+/* String compare against a C string (length taken first) */
+static inline s32 CmpStr(String *s, char *c) { u32 n = strlen(c); return fn_800C9400(s, 0, s->size, c, n); }
 /* Layout-file object: vtable pointer at +0x10, slot 4 finds a pane by group/name. */
 class BattleLayout {
 public:
@@ -988,8 +990,10 @@ public:
 };
 /* Battle-scene (GameScene) constructor: initialise members, load the zdbx archive and
    all battle dbx/animation data, the combatants (weapons, arrows, characters), gauges,
-   caption windows and terrain effects. Prints load timings. */
-extern "C" void *fn_800D38BC(void *arg0) {
+   caption windows and terrain effects. Prints load timings.
+   Matching: self is the parameter itself (prologue order), and the arg-string compare goes through
+   the CmpStr inline with inlining enabled (weapon/arrow registers and the rebuilt string address). */
+extern "C" void *fn_800D38BC(u8 *self) {
 #define STR(o) (lbl_802704F8 + (o))
 #define F(T, o) (*(T *)(self + (o)))
 #define base ((u8 *)lbl_80330EAC)
@@ -1037,7 +1041,6 @@ extern "C" void *fn_800D38BC(void *arg0) {
     extern void *lbl_80368278;
     String sp320, sp314, sp308, sp2FC, sp2F0, sp2E4, sp2D8, sp2CC, sp2C0, sp2B4, sp2A8, sp29C, sp290, sp284, sp278, sp26C, sp260, sp254, sp248, sp23C, sp230, sp224, sp218, sp20C, sp200, sp1F4, sp1E8, sp1DC, sp1D0, sp1C4, sp1B8, sp1AC, sp1A0, sp194, sp188, sp17C, sp170, sp164, sp158, sp14C, sp140, sp134, sp128, sp11C, sp110, sp104, spF8, spEC, spE0, spD4, spC8, spBC, spB0, spA4, sp98;
     u32 sp94, sp90, sp8C, sp88, sp84, sp80, sp7C, sp78, sp74, sp70, sp6C, sp68, sp64, sp60, sp5C, sp58, sp54, sp50, sp4C, sp48, sp44, sp40, sp3C, sp38, sp34, sp30, sp2C, sp28, sp24, sp20, sp1C, sp18, sp14, sp10, spC, sp8;
-    u8 *self;
     s64 t0;
     void *p;
     s8 made;
@@ -1051,7 +1054,6 @@ extern "C" void *fn_800D38BC(void *arg0) {
     f32 hp2;
     String *str;
 
-    self = (u8 *)arg0;
     /* member containers */
     STR_CTOR((String *)(self + 0x20));
     STR_CTOR((String *)(self + 0x2C));
@@ -1413,7 +1415,7 @@ extern "C" void *fn_800D38BC(void *arg0) {
     fn_800CB484(&spF8, self);
     fn_800C9758(&sp320, &spF8, 0, -1);
     fn_800C9A60(&spF8, -1);
-    if (fn_800C9400(&sp320, 0, sp320.size, STR(0x1B0), strlen(STR(0x1B0))) != 0) {
+    if (CmpStr(&sp320, STR(0x1B0)) != 0) {
         F(s32, 0x7C) = ((s32 (*)(void *, String *, void *))fn_800CDBA4)(self, &sp320, w2);
         F(void *, 0x348) = fn_800CDAA0(self, &sp320);
         F(void *, 0x8C) = ((void *(*)(void *, char *, String *, void *, void *, s32, s32))fn_800CD79C)(

@@ -2949,6 +2949,9 @@ game/r800AE5A8/fn_800AFCFC.c:
 game/r800AE5A8/fn_800AFE0C.c:
 	.text       start:0x800AFE0C end:0x800AFF28
 
+game/r800AE5A8/fn_800AFF28.c:
+	.text       start:0x800AFF28 end:0x800B080C
+
 game/r800AE5A8/fn_800B0AC8.c:
 	.text       start:0x800B0AC8 end:0x800B0AEC
 

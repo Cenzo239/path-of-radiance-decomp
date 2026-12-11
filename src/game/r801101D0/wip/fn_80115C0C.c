@@ -9,7 +9,10 @@
    Not built; compiles with cflags_game, 6 of 452 words differ (prologue scheduling only: the original copies
    `kind` to r28 after the "" pool address is formed in r5). Register levers: the unit pointer is a local cast
    from a void * parameter (puts it in r31 above the two flags), Lead writes the unit x through a reference
-   (Lead2, k in f31) and the move speed is read into its own local after Lead (frees f1 for it). */
+   (Lead2, k in f31) and the move speed is read into its own local after Lead (frees f1 for it).
+   B25: the prologue is the order of the entry copies (kind's param copy comes before `o = p`); with p used
+   directly in the first Set (o assigned after) the prologue matches but kind/t swap (11 words) -- not changed by
+   declaration order, t unnamed/through a reference, a local copy of kind, or else-if/|| forms of the bail-outs. */
 #pragma cplusplus on
 extern const f32 lbl_8036A184; /* 0.0f */
 extern const f32 lbl_8036A1D0;
