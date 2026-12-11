@@ -1,298 +1,173 @@
-/* wip draft (m2c, compile errors fixed by repair_draft.py; the particle life field at +0xC is s16, the draft cleared and tested it as s32): fn_801FCCA0. Not built; compiles with cflags_game but does not match (442/453). */
+/* wip draft (rewritten from the asm in round 32: real prototypes, Emitter/Particle struct views, FindFree/Spawn/Move/
+   atan2b inlines; same step as fn_801FD3B4, pre-run 500 times here): fn_801FCCA0. Not built; compiles with cflags_game,
+   right size, 49/453 words differ (register colouring: spawn/update loop counter vs particle pointer, fmuls operand order). */
 #include "m2c_prelude.h"
 
-f64 atan();
-f64 cos(f64);
-M2C_UNK fn_800076AC();
-void fn_800077D8(f32, f32, f32, f32);
-M2C_UNK fn_80007884();
-M2C_UNK fn_80007898();
-void fn_80009D74(f32, f32, f32, f32);
-M2C_UNK fn_8000A174();
-M2C_UNK fn_8000A248();
-M2C_UNK fn_8000A258();
+f64 atan(f64 x);
+f64 cos(f64 x);
+f64 sin(f64 x);
+void fn_800076AC(u8 r, u8 g, u8 b, u8 a);
+void fn_800077D8(f32 x, f32 y, f32 w, f32 h);
+void fn_80007884(void);
+void fn_80007898(s32 arg0);
+void fn_80009D74(f32 x, f32 y, f32 z, f32 scale);
+void fn_8000A174(s32 arg0, u16 arg1);
+void fn_8000A248(void);
+void fn_8000A258(void);
 u32 fn_8000CD60(void);
-s32 fn_800C42AC();
-f64 sin(f64);
-extern f32 lbl_8036BADC;
-extern f32 lbl_8036BAE0;
-extern f32 lbl_8036BAE4;
-extern f32 lbl_8036BAE8;
-extern f32 lbl_8036BAEC;
-extern f32 lbl_8036BB04;
-extern f32 lbl_8036BB0C;
-extern f32 lbl_8036BB10;
-extern f32 lbl_8036BB14;
-extern f32 lbl_8036BB18;
-extern f32 lbl_8036BB1C;
-extern f32 lbl_8036BB20;
-extern f32 lbl_8036BB24;
-extern f32 lbl_8036BB28;
-extern f32 lbl_8036BB2C;
-extern f32 lbl_8036BB30;
-extern f32 lbl_8036BB38;
+void *fn_800C42AC(s32 size);
+
+typedef struct Particle {      /* 0x10 */
+    f32 x;
+    f32 y;
+    u8 angle;                  /* 256 steps per turn */
+    u8 speed;
+    u8 padA;
+    u8 xB;
+    s16 life;
+    s16 age;
+} Particle;
+
+typedef struct Emitter {
+    u8 pad0[0x30];
+    Particle *parts;           /* 0x400 of them */
+    f32 x;
+    f32 y;
+    f32 px;
+    f32 py;
+    s16 phaseX;
+    s16 phaseY;
+    s8 stepX;
+    s8 stepY;
+    u8 debug;
+    u8 rate;
+    s8 speedMin;
+    s8 speedRange;
+    s8 turnMin;
+    s8 turnRange;
+} Emitter;
+
+static inline Particle *FindFree(Emitter *o) {
+    s32 i;
+    for (i = 0; i < 0x400; i++) {
+        if (o->parts[i].life == 0) {
+            return &o->parts[i];
+        }
+    }
+    return NULL;
+}
+
+static inline void Move(Emitter *o, s32 i) {
+    Particle *p = &o->parts[i];
+    if (p->life != 0) {
+        f32 vx;
+        f32 vy;
+        p->age++;
+        p->life--;
+        vx = 0.015625f * (p->speed * (f32)cos(0.024543693f * p->angle));
+        vy = 0.015625f * (p->speed * (f32)sin(0.024543693f * p->angle));
+        p->x += vx;
+        p->y += vy;
+        p->angle += (s8)(fn_8000CD60() % 9 - 4);
+        if (p->x < -64.0f || p->x > 608.0f) {
+            p->life = 0;
+        }
+        if (p->y < -64.0f || p->y > 448.0f) {
+            p->life = 0;
+        }
+    }
+}
+
+static inline void Spawn(Particle *p, f32 x, f32 y, u8 angle, u8 speed) {
+    p->x = x;
+    p->y = y;
+    p->angle = angle;
+    p->speed = speed;
+}
+
+static inline f32 atan2b(f32 y, f32 x) {
+    f32 r = 40.743664f * (f32)atan(y / x);
+    if (x < 0.0f) {
+        r += 128.0f;
+    }
+    return r;
+}
 
 #pragma use_lmw_stmw on
-void fn_801FCCA0(s8 *arg0) {
-    f32 temp_f1;
-    f32 temp_f1_2;
-    f32 temp_f1_3;
-    f32 temp_f1_4;
-    f32 temp_f22;
-    f32 temp_f22_2;
-    f32 temp_f22_3;
-    f32 temp_f23;
-    f32 temp_f23_2;
-    f32 temp_f24;
-    f32 temp_f26;
-    f32 temp_f27;
-    f32 temp_f28;
-    f32 temp_f29;
-    f32 temp_f2;
-    f32 temp_f2_2;
-    f32 temp_f30;
-    f32 temp_f31;
-    f32 temp_f3;
-    f32 temp_f3_2;
-    f32 temp_f4;
-    f32 temp_f5;
-    f32 var_f22;
-    s16 temp_r3;
-    s16 temp_r3_12;
-    s16 temp_r3_2;
-    s32 temp_cr0_eq;
-    s32 temp_r0;
-    s32 temp_r10;
-    s32 temp_r3_3;
-    s32 temp_r3_4;
-    s32 temp_r3_5;
-    s32 temp_r3_6;
-    s32 temp_r3_7;
-    s32 temp_r3_8;
-    s32 temp_r3_9;
-    s32 temp_r4;
-    s32 temp_r5;
-    s32 temp_r5_2;
-    s32 temp_r5_4;
-    s32 temp_r6;
-    s32 temp_r7;
-    s32 temp_r8;
-    s32 temp_r9;
-    s32 var_ctr;
-    s32 var_ctr_2;
-    s32 var_r12;
-    s32 var_r26;
-    s32 var_r28_2;
-    s32 var_r29;
-    s32 var_r29_2;
-    s32 var_r3;
-    s32 var_r4;
-    s8 temp_r3_10;
-    u32 temp_r5_3;
-    u8 temp_r0_2;
-    u8 temp_r3_11;
-    u8 temp_r3_13;
-    u8 temp_r4_2;
-    u8 temp_r4_3;
-    s8 *temp_r27;
-    s8 *var_r28;
-
-    M2C_FIELD(arg0, s32 *, 0x30) = fn_800C42AC(0x4000);
-    var_r12 = 0;
-    var_ctr = 0x40;
-    do {
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + (var_r12 + 0xC)) = 0;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + (var_r12 + 0x1C)) = 0;
-        temp_r10 = var_r12 + 0x8C;
-        temp_r9 = var_r12 + 0x9C;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + (var_r12 + 0x2C)) = 0;
-        temp_r8 = var_r12 + 0xAC;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + (var_r12 + 0x3C)) = 0;
-        temp_r7 = var_r12 + 0xBC;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + (var_r12 + 0x4C)) = 0;
-        temp_r6 = var_r12 + 0xCC;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + (var_r12 + 0x5C)) = 0;
-        temp_r5 = var_r12 + 0xDC;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + (var_r12 + 0x6C)) = 0;
-        temp_r4 = var_r12 + 0xEC;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + (var_r12 + 0x7C)) = 0;
-        temp_r0 = var_r12 + 0xFC;
-        var_r12 += 0x100;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + temp_r10) = 0;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + temp_r9) = 0;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + temp_r8) = 0;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + temp_r7) = 0;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + temp_r6) = 0;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + temp_r5) = 0;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + temp_r4) = 0;
-        *(s16 *)(M2C_FIELD(arg0, s32 *, 0x30) + temp_r0) = 0;
-        var_ctr -= 1;
-    } while (var_ctr != 0);
-    M2C_FIELD(arg0, u8 *, 0x48) = 0x35U;
-    M2C_FIELD(arg0, u8 *, 0x49) = 0x40U;
-    temp_f24 = lbl_8036BB0C;
-    M2C_FIELD(arg0, s16 *, 0x44) = 0;
-    var_r26 = 0;
-    M2C_FIELD(arg0, s16 *, 0x46) = 0;
-    temp_f26 = lbl_8036BAE8;
-    M2C_FIELD(arg0, u8 *, 0x4A) = 0U;
-    temp_f27 = lbl_8036BAEC;
-    M2C_FIELD(arg0, u8 *, 0x4B) = 1U;
-    temp_f28 = lbl_8036BB14;
-    M2C_FIELD(arg0, u8 *, 0x4C) = 0xAU;
-    temp_f29 = lbl_8036BB10;
-    M2C_FIELD(arg0, u8 *, 0x4D) = 0x35U;
-    temp_f30 = lbl_8036BB18;
-    M2C_FIELD(arg0, s8 *, 0x4E) = -4;
-    temp_f31 = lbl_8036BADC;
-    M2C_FIELD(arg0, s8 *, 0x4F) = 9;
-    do {
-        M2C_FIELD(arg0, f32 *, 0x3C) = (f32) M2C_FIELD(arg0, f32 *, 0x34);
-        M2C_FIELD(arg0, f32 *, 0x40) = (f32) M2C_FIELD(arg0, f32 *, 0x38);
-        M2C_FIELD(arg0, f32 *, 0x34) = (f32) ((temp_f26 * (f32) cos(temp_f24 * (f32) M2C_FIELD(arg0, s16 *, 0x44))) + temp_f27);
-        M2C_FIELD(arg0, f32 *, 0x38) = (f32) ((temp_f28 * (f32) sin(temp_f24 * (f32) M2C_FIELD(arg0, s16 *, 0x46))) + temp_f29);
-        M2C_FIELD(arg0, s16 *, 0x44) = (s16) (M2C_FIELD(arg0, s16 *, 0x44) + (s8) M2C_FIELD(arg0, u8 *, 0x48));
-        M2C_FIELD(arg0, s16 *, 0x46) = (s16) (M2C_FIELD(arg0, s16 *, 0x46) + (s8) M2C_FIELD(arg0, u8 *, 0x49));
-        temp_r3 = M2C_FIELD(arg0, s16 *, 0x44);
-        if (temp_r3 >= 0x4000) {
-            M2C_FIELD(arg0, s16 *, 0x44) = (s16) (temp_r3 - 0x4000);
+void fn_801FCCA0(Emitter *o) {
+    f32 c;
+    f32 ang;
+    s32 n;
+    f32 s;
+    f32 a;
+    f32 dx;
+    s16 life;
+    s32 i;
+    u8 speed;
+    Particle *p;
+    o->parts = fn_800C42AC(0x4000);
+    for (i = 0; i < 0x400; i++) {
+        o->parts[i].life = 0;
+    }
+    o->stepX = 0x35;
+    o->stepY = 0x40;
+    o->phaseX = 0;
+    o->phaseY = 0;
+    o->debug = 0;
+    o->rate = 1;
+    o->speedMin = 10;
+    o->speedRange = 0x35;
+    o->turnMin = -4;
+    o->turnRange = 9;
+    /* pre-run the emitter so the screen starts populated */
+    for (n = 0; n < 500; n++) {
+        o->px = o->x;
+        o->py = o->y;
+        o->x = 296.0f * (f32)cos(0.0003834952f * o->phaseX) + 304.0f;
+        o->y = 216.0f * (f32)sin(0.0003834952f * o->phaseY) + 224.0f;
+        o->phaseX += o->stepX;
+        o->phaseY += o->stepY;
+        if (o->phaseX >= 0x4000) {
+            o->phaseX -= 0x4000;
         }
-        temp_r3_2 = M2C_FIELD(arg0, s16 *, 0x46);
-        if (temp_r3_2 >= 0x4000) {
-            M2C_FIELD(arg0, s16 *, 0x46) = (s16) (temp_r3_2 - 0x4000);
+        if (o->phaseY >= 0x4000) {
+            o->phaseY -= 0x4000;
         }
-        temp_f3 = M2C_FIELD(arg0, f32 *, 0x34);
-        temp_f2 = M2C_FIELD(arg0, f32 *, 0x3C);
-        temp_f22 = temp_f3 - temp_f2;
-        var_f22 = (f32) atan((M2C_FIELD(arg0, f32 *, 0x38) - M2C_FIELD(arg0, f32 *, 0x40)) / temp_f22, temp_f2, temp_f3) * temp_f30;
-        if (temp_f22 < temp_f31) {
-            var_f22 += lbl_8036BB1C;
-        }
-        var_r29 = 0;
-loop_31:
-        if (var_r29 < (s32) M2C_FIELD(arg0, u8 *, 0x4B)) {
-            var_r3 = 0;
-            var_r4 = 0;
-            var_ctr_2 = 0x80;
-loop_11:
-            temp_r5_2 = M2C_FIELD(arg0, s32 *, 0x30);
-            if (*(s16 *)(temp_r5_2 + (var_r4 + 0xC)) == 0) {
-                var_r28 = (signed char *)(temp_r5_2 + (var_r3 * 0x10));
-            } else {
-                temp_r3_3 = var_r3 + 1;
-                if (*(s16 *)(temp_r5_2 + (var_r4 + 0x1C)) == 0) {
-                    var_r28 = (signed char *)(temp_r5_2 + (temp_r3_3 * 0x10));
-                } else {
-                    temp_r3_4 = temp_r3_3 + 1;
-                    if (*(s16 *)(temp_r5_2 + (var_r4 + 0x2C)) == 0) {
-                        var_r28 = (signed char *)(temp_r5_2 + (temp_r3_4 * 0x10));
-                    } else {
-                        temp_r3_5 = temp_r3_4 + 1;
-                        if (*(s16 *)(temp_r5_2 + (var_r4 + 0x3C)) == 0) {
-                            var_r28 = (signed char *)(temp_r5_2 + (temp_r3_5 * 0x10));
-                        } else {
-                            temp_r3_6 = temp_r3_5 + 1;
-                            if (*(s16 *)(temp_r5_2 + (var_r4 + 0x4C)) == 0) {
-                                var_r28 = (signed char *)(temp_r5_2 + (temp_r3_6 * 0x10));
-                            } else {
-                                temp_r3_7 = temp_r3_6 + 1;
-                                if (*(s16 *)(temp_r5_2 + (var_r4 + 0x5C)) == 0) {
-                                    var_r28 = (signed char *)(temp_r5_2 + (temp_r3_7 * 0x10));
-                                } else {
-                                    temp_r3_8 = temp_r3_7 + 1;
-                                    if (*(s16 *)(temp_r5_2 + (var_r4 + 0x6C)) == 0) {
-                                        var_r28 = (signed char *)(temp_r5_2 + (temp_r3_8 * 0x10));
-                                    } else {
-                                        temp_r3_9 = temp_r3_8 + 1;
-                                        if (*(s16 *)(temp_r5_2 + (var_r4 + 0x7C)) == 0) {
-                                            var_r28 = (signed char *)(temp_r5_2 + (temp_r3_9 * 0x10));
-                                        } else {
-                                            var_r4 += 0x80;
-                                            var_r3 = temp_r3_9 + 1;
-                                            var_ctr_2 -= 1;
-                                            if (var_ctr_2 == 0) {
-                                                var_r28 = NULL;
-                                            } else {
-                                                goto loop_11;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+        dx = o->x - o->px;
+        ang = atan2b(o->y - o->py, dx);
+        for (i = 0; i < o->rate; i++) {
+            p = FindFree(o);
+            if (p == NULL) {
+                break;
             }
-            if (var_r28 != NULL) {
-                temp_r3_10 = fn_8000CD60() % 200;
-                temp_r3_11 = fn_8000CD60();
-                temp_r4_2 = M2C_FIELD(arg0, u8 *, 0x4D);
-                temp_r0_2 = M2C_FIELD(arg0, u8 *, 0x4C);
-                temp_f1 = M2C_FIELD(arg0, f32 *, 0x38);
-                temp_r5_3 = temp_r3_11 / (u32) (s8) temp_r4_2;
-                M2C_FIELD(var_r28, f32 *, 0) = (f32) M2C_FIELD(arg0, f32 *, 0x34);
-                temp_r5_4 = temp_r5_3 * (s8) temp_r4_2;
-                M2C_FIELD(var_r28, f32 *, 4) = temp_f1;
-                M2C_FIELD(var_r28, s8 *, 8) = (s8) var_f22;
-                M2C_FIELD(var_r28, s8 *, 9) = (s8) ((s8) temp_r0_2 + (temp_r3_11 - temp_r5_4));
-                M2C_FIELD(var_r28, u8 *, 0xB) = fn_8000CD60();
-                var_r29 += 1;
-                M2C_FIELD(var_r28, s16 *, 0xC) = (s16) (temp_r3_10 + 0x190);
-                M2C_FIELD(var_r28, s16 *, 0xE) = 0;
-                goto loop_31;
-            }
+            life = fn_8000CD60() % 200 + 400;
+            speed = o->speedMin + fn_8000CD60() % o->speedRange;
+            Spawn(p, o->x, o->y, ang, speed);
+            p->xB = fn_8000CD60();
+            p->life = life;
+            p->age = 0;
         }
-        if ((u8) M2C_FIELD(arg0, u8 *, 0x4A) != 0) {
-            temp_f23 = lbl_8036BB20 * var_f22;
-            temp_f22_2 = (f32) cos(temp_f23);
-            temp_f23_2 = (f32) sin(temp_f23);
+        if (o->debug) {
+            a = 0.024543693f * ang;
+            c = cos(a);
+            s = sin(a);
             fn_8000A258();
-            fn_80009D74(lbl_8036BADC, lbl_8036BADC, lbl_8036BB24, lbl_8036BAE0);
+            fn_80009D74(0.0f, 0.0f, 300.0f, 1.0f);
             fn_8000A174(0, 0);
             fn_8000A248();
             fn_80007898(1);
-            fn_800077D8(M2C_FIELD(arg0, f32 *, 0x34) - lbl_8036BB28, M2C_FIELD(arg0, f32 *, 0x38) - lbl_8036BB28, lbl_8036BB2C, lbl_8036BB2C);
+            fn_800077D8(o->x - 4.0f, o->y - 4.0f, 8.0f, 8.0f);
             fn_800076AC(0xFF, 0, 0, 0xFF);
             fn_80007884();
             fn_80007898(4);
-            fn_800077D8(M2C_FIELD(arg0, f32 *, 0x34), M2C_FIELD(arg0, f32 *, 0x38), lbl_8036BB30 * temp_f22_2, lbl_8036BB30 * temp_f23_2);
+            fn_800077D8(o->x, o->y, 32.0f * c, 32.0f * s);
             fn_800076AC(0xFF, 0xFF, 0, 0xFF);
             fn_80007884();
         }
-        var_r29_2 = 0;
-        var_r28_2 = 0;
-loop_35:
-        temp_r27 = (signed char *)(M2C_FIELD(arg0, s32 *, 0x30) + var_r28_2);
-        temp_cr0_eq = (s16) M2C_FIELD(temp_r27, s16 *, 0xC) == 0;
-        if ((temp_cr0_eq == 0) && (temp_cr0_eq == 0)) {
-            M2C_FIELD(temp_r27, s16 *, 0xE) = (s16) (M2C_FIELD(temp_r27, s16 *, 0xE) + 1);
-            temp_r3_12 = M2C_FIELD(temp_r27, s16 *, 0xC);
-            M2C_FIELD(temp_r27, s16 *, 0xC) = (s16) (temp_r3_12 - 1);
-            temp_r4_3 = M2C_FIELD(temp_r27, u8 *, 9);
-            temp_f5 = (f32) cos(lbl_8036BB20 * (f32) M2C_FIELD(temp_r27, u8 *, 8));
-            temp_f3_2 = (f32) temp_r4_3 * temp_f5;
-            temp_f22_3 = temp_f3_2 * (0.015625f);
-            temp_r3_13 = M2C_FIELD(temp_r27, u8 *, 9);
-            temp_f4 = (f32) sin(lbl_8036BB20 * (f32) M2C_FIELD(temp_r27, u8 *, 8));
-            M2C_FIELD(temp_r27, f32 *, 0) = (f32) (M2C_FIELD(temp_r27, f32 *, 0) + temp_f22_3);
-            temp_f2_2 = (f32) temp_r3_13 * temp_f4;
-            temp_f1_2 = temp_f2_2 * (0.015625f);
-            M2C_FIELD(temp_r27, f32 *, 4) = (f32) (M2C_FIELD(temp_r27, f32 *, 4) + temp_f1_2);
-            M2C_FIELD(temp_r27, u8 *, 8) = (u8) (M2C_FIELD(temp_r27, u8 *, 8) + (s8) ((fn_8000CD60() % 9) - 4));
-            temp_f1_3 = M2C_FIELD(temp_r27, f32 *, 0);
-            if ((temp_f1_3 < lbl_8036BB38) || (temp_f1_3 > lbl_8036BAE4)) {
-                M2C_FIELD(temp_r27, s16 *, 0xC) = 0;
-            }
-            temp_f1_4 = M2C_FIELD(temp_r27, f32 *, 4);
-            if ((temp_f1_4 < lbl_8036BB38) || (temp_f1_4 > lbl_8036BB04)) {
-                M2C_FIELD(temp_r27, s16 *, 0xC) = 0;
+        for (i = 0; i < 0x400; i++) {
+            if (o->parts[i].life != 0) {
+                Move(o, i);
             }
         }
-        var_r29_2 += 1;
-        var_r28_2 += 0x10;
-        if (var_r29_2 < 0x400) {
-            goto loop_35;
-        }
-        var_r26 += 1;
-    } while (var_r26 < 0x1F4);
+    }
 }
