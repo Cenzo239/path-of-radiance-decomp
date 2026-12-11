@@ -1,8 +1,10 @@
+#include "m2c_prelude.h"
+
+#pragma use_lmw_stmw on
 /* wip draft (m2c, rewritten in round 32: real prototypes, no fake arguments, state struct view, GXColor locals, sprite inline helper, indexed loops): fn_801D8E80. Not built; compiles with cflags_game EXACT (round 33: literal float constants, `0x2D + ...` slot y,
    SetDepth/DrawClock inlines, `s8 nSlots` field read into an s32, clock `off` as a function-scope local written through a
    pointer by DrawClock and an s32 `frame`, DrawSprite w/h through function-scope locals (ha/wa for the first draw,
    wb/hb shared by the other two), `f32 tw`, the marker sine in its own f32 local before the *4). */
-#include "m2c_prelude.h"
 
 typedef struct GXColor { u8 r; u8 g; u8 b; u8 a; } GXColor;
 typedef struct TexSize { u16 h; u16 w; } TexSize;
@@ -189,7 +191,6 @@ static inline void DrawSprite(s32 id, f32 x, f32 y, f32 *w, f32 *h) {
     fn_800075D8();
     fn_80007884();
 }
-#pragma use_lmw_stmw on
 void fn_801D8E80(s8 *arg0) {
     MenuState *st;
     s32 i;
@@ -462,3 +463,4 @@ void fn_801D8E80(s8 *arg0) {
         fn_8007CB3C(st->help, 0);
     }
 }
+#pragma use_lmw_stmw reset
