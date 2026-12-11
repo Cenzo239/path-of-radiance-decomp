@@ -1193,72 +1193,86 @@ s16 fn_8002134C(u8 *map, s8 x, s8 y)
   return val;
 }
 
+typedef struct {
+    u8 pad0[0xD];
+    u8 unitId[0x1000];
+    u8 terrainId[0x1000];
+    u8 pad1[0x408E - 0x200D];
+    u16 terrainFlags[0x1000];
+    u8 pad2[0x14190 - 0x608E];
+    s16 *costs;
+    u8 pad3[0x14214 - 0x14194];
+    u16 terrainCost[0x100];
+    u8 pad4[0x242D8 - 0x14414];
+    u8 queue[2][0x600];
+    u8 *read;
+    u8 *write;
+    u8 slot;
+    u8 count;
+    u16 limit;
+    u8 blocked[4];
+    u8 mask;
+    u8 unused;
+    u8 flip;
+} FloodMap;
+
+extern u8 lbl_802B14E4[];
+
+/* Relax the neighbour (tx, ty) of (x, y) and queue it, tagged with the
+ * direction it was entered from. Cells holding a unit whose class is
+ * blocked for this search are skipped. */
+static inline void FloodTryStep(FloodMap *self, s16 oldc, u32 tx, u32 ty, u8 dir)
+{
+    s16 *costs = self->costs;
+    u8 tid = self->terrainId[(s8)tx + ((s8)ty << 6)];
+    u8 uid = self->unitId[(s8)tx + ((s8)ty << 6)];
+    u16 neu = (u16)(oldc + self->terrainCost[tid]);
+    u8 *unit;
+
+    if (uid != 0) {
+        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
+        if (self->blocked[(*(u8 **)(unit + 0x190))[8]] != 0) {
+            return;
+        }
+    }
+    if (neu < (u16)costs[(s8)tx + ((s8)ty << 6)] && neu <= self->limit) {
+        self->write[0] = tx;
+        self->write[1] = ty;
+        self->write[2] = dir;
+        *(u16 *)(self->write + 4) = neu;
+        self->write = self->write + 6;
+        self->count++;
+        self->costs[(s8)tx + ((s8)ty << 6)] = (s16)neu;
+    }
+}
+
 void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
 {
     void fn_80022DAC(void *, s32, s32);
-    extern u8 lbl_802B14E4[];
-    typedef struct {
-        u8 pad0[0x408E];
-        u16 terrainFlags[0x1000];
-        u8 pad1[0x14190 - 0x608E];
-        s16 *costs;
-        u8 pad2[0x14214 - 0x14194];
-        u16 terrainCost[0x100];
-        u8 pad3[0x242D8 - 0x14414];
-        u8 queue[2][0x600];
-        u8 *read;
-        u8 *write;
-        u8 slot;
-        u8 count;
-        u16 limit;
-        u8 blocked[4];
-        u8 mask;
-        u8 unused;
-        u8 flip;
-    } FloodMapLayout;
-    FloodMapLayout *self = (FloodMapLayout *)map;
-    u8 *ed8;
-    u8 *edc;
-    u8 slot;
-    s16 *costs;
+    FloodMap *self = (FloodMap *)map;
     u8 nx;
     u8 ny;
     u8 kind;
-    s8 nextCoord;
-    s16 flags;
+    u16 flags;
     u16 cf;
-    u16 neu;
-    s16 oldc;
-    u16 have;
-    u8 *cell;
-    u8 tid;
-    u8 uid;
-    u8 *unit;
-    u8 *cls;
+    s32 pos;
 
     self->slot = 0;
     self->limit = range;
     self->read = self->queue[0];
     self->write = self->queue[1];
 
-    edc = self->write;
-    edc[0] = x;
-    edc = self->write;
-    edc[1] = y;
-    edc = self->write;
-    edc[2] = 0x20;
-    edc = self->write;
-    *(u16 *)(edc + 4) = 0;
-    edc = self->write;
-    self->write = edc + 6;
-    edc = self->write;
-    edc[2] = 0x10;
+    self->write[0] = x;
+    self->write[1] = y;
+    self->write[2] = 0x20;
+    *(u16 *)(self->write + 4) = 0;
+    self->write = self->write + 6;
+    self->write[2] = 0x10;
 
     fn_80022DAC(map, 0xB, -1);
 
     ((u8 *)map)[0xC] = 0;
-    costs = self->costs;
-    costs[(s8)x + ((s8)y << 6)] = 0;
+    self->costs[(s8)x + ((s8)y << 6)] = 0;
 
     if ((u8)flagB == 0 || (u8)flagA == 0) {
         self->mask = 0;
@@ -1271,595 +1285,92 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
     }
 
     for (;;) {
-        slot = self->slot;
-        self->write = self->queue[slot];
+        self->write = self->queue[self->slot];
         self->slot ^= 1;
-        slot = self->slot;
-        self->read = self->queue[slot];
+        self->read = self->queue[self->slot];
         self->count = 0;
 
-        ed8 = self->read;
-        if (ed8[2] == 0x10) {
+        if (self->read[2] == 0x10) {
             break;
         }
 
-        while ((ed8 = self->read), (kind = ed8[2]) != 0x10) {
-            ny = ed8[1];
-            nx = ed8[0];
-            flags = self->terrainFlags[(s8)nx + ((s8)ny << 6)];
+        while ((kind = self->read[2]) != 0x10) {
+            ny = self->read[1];
+            nx = self->read[0];
+            pos = (s8)nx + ((s8)ny << 6);
+            flags = self->terrainFlags[pos];
             if (self->flip != 0) {
-                flags = (u16)(((flags ^ 0xF0) >> 4) & 0xFFF);
+                flags = (u16)((flags ^ 0xF0) >> 4) & 0xFFF;
             }
-
 
             switch (kind) {
             case 0x20:
                 cf = flags;
                 if (cf & 0x8) {
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(ny - 1);
-                    cell = (u8 *)map + (s8)nx + (((s8)nextCoord) << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            goto c20_s;
-                        }
-                    }
-                    have = (u16)costs[(s8)nx + (((s8)nextCoord) << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = nx;
-                        edc = self->write;
-                        edc[1] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[2] = 0x8;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[(s8)nx + (((s8)nextCoord) << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[pos], nx, ny - 1, 0x8);
                 }
-            c20_s:
                 if (cf & 0x4) {
-                    ny = (self->read)[1];
-                    nx = (self->read)[0];
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(ny + 1);
-                    cell = (u8 *)map + (s8)nx + (((s8)nextCoord) << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            goto c20_w;
-                        }
-                    }
-                    have = (u16)costs[(s8)nx + (((s8)nextCoord) << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = nx;
-                        edc = self->write;
-                        edc[1] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[2] = 0x4;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[(s8)nx + (((s8)nextCoord) << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0], self->read[1] + 1, 0x4);
                 }
-            c20_w:
                 if (cf & 0x1) {
-                    ny = (self->read)[1];
-                    nx = (self->read)[0];
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(nx - 1);
-                    cell = (u8 *)map + ((s8)nextCoord) + ((s8)ny << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            goto c20_e;
-                        }
-                    }
-                    have = (u16)costs[((s8)nextCoord) + ((s8)ny << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[1] = ny;
-                        edc = self->write;
-                        edc[2] = 0x1;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[((s8)nextCoord) + ((s8)ny << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] - 1, self->read[1], 0x1);
                 }
-            c20_e:
                 if (cf & 0x2) {
-                    ny = (self->read)[1];
-                    nx = (self->read)[0];
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(nx + 1);
-                    cell = (u8 *)map + ((s8)nextCoord) + ((s8)ny << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            break;
-                        }
-                    }
-                    have = (u16)costs[((s8)nextCoord) + ((s8)ny << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[1] = ny;
-                        edc = self->write;
-                        edc[2] = 0x2;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[((s8)nextCoord) + ((s8)ny << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] + 1, self->read[1], 0x2);
                 }
                 break;
             case 0x8:
                 cf = flags;
                 if (cf & 0x8) {
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(ny - 1);
-                    cell = (u8 *)map + (s8)nx + (((s8)nextCoord) << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            goto c8_w;
-                        }
-                    }
-                    have = (u16)costs[(s8)nx + (((s8)nextCoord) << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = nx;
-                        edc = self->write;
-                        edc[1] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[2] = 0x8;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[(s8)nx + (((s8)nextCoord) << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[pos], nx, ny - 1, 0x8);
                 }
-            c8_w:
                 if (cf & 0x1) {
-                    ny = (self->read)[1];
-                    nx = (self->read)[0];
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(nx - 1);
-                    cell = (u8 *)map + ((s8)nextCoord) + ((s8)ny << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            goto c8_e;
-                        }
-                    }
-                    have = (u16)costs[((s8)nextCoord) + ((s8)ny << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[1] = ny;
-                        edc = self->write;
-                        edc[2] = 0x1;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[((s8)nextCoord) + ((s8)ny << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] - 1, self->read[1], 0x1);
                 }
-            c8_e:
                 if (cf & 0x2) {
-                    ny = (self->read)[1];
-                    nx = (self->read)[0];
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(nx + 1);
-                    cell = (u8 *)map + ((s8)nextCoord) + ((s8)ny << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            break;
-                        }
-                    }
-                    have = (u16)costs[((s8)nextCoord) + ((s8)ny << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[1] = ny;
-                        edc = self->write;
-                        edc[2] = 0x2;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[((s8)nextCoord) + ((s8)ny << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] + 1, self->read[1], 0x2);
                 }
                 break;
             case 0x4:
                 cf = flags;
                 if (cf & 0x4) {
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(ny + 1);
-                    cell = (u8 *)map + (s8)nx + (((s8)nextCoord) << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            goto c4_w;
-                        }
-                    }
-                    have = (u16)costs[(s8)nx + (((s8)nextCoord) << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = nx;
-                        edc = self->write;
-                        edc[1] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[2] = 0x4;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[(s8)nx + (((s8)nextCoord) << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[pos], nx, ny + 1, 0x4);
                 }
-            c4_w:
                 if (cf & 0x1) {
-                    ny = (self->read)[1];
-                    nx = (self->read)[0];
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(nx - 1);
-                    cell = (u8 *)map + ((s8)nextCoord) + ((s8)ny << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            goto c4_e;
-                        }
-                    }
-                    have = (u16)costs[((s8)nextCoord) + ((s8)ny << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[1] = ny;
-                        edc = self->write;
-                        edc[2] = 0x1;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[((s8)nextCoord) + ((s8)ny << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] - 1, self->read[1], 0x1);
                 }
-            c4_e:
                 if (cf & 0x2) {
-                    ny = (self->read)[1];
-                    nx = (self->read)[0];
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(nx + 1);
-                    cell = (u8 *)map + ((s8)nextCoord) + ((s8)ny << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            break;
-                        }
-                    }
-                    have = (u16)costs[((s8)nextCoord) + ((s8)ny << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[1] = ny;
-                        edc = self->write;
-                        edc[2] = 0x2;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[((s8)nextCoord) + ((s8)ny << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] + 1, self->read[1], 0x2);
                 }
                 break;
             case 0x1:
                 cf = flags;
                 if (cf & 0x8) {
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(ny - 1);
-                    cell = (u8 *)map + (s8)nx + (((s8)nextCoord) << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            goto c1_s;
-                        }
-                    }
-                    have = (u16)costs[(s8)nx + (((s8)nextCoord) << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = nx;
-                        edc = self->write;
-                        edc[1] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[2] = 0x8;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[(s8)nx + (((s8)nextCoord) << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[pos], nx, ny - 1, 0x8);
                 }
-            c1_s:
                 if (cf & 0x4) {
-                    ny = (self->read)[1];
-                    nx = (self->read)[0];
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(ny + 1);
-                    cell = (u8 *)map + (s8)nx + (((s8)nextCoord) << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            goto c1_w;
-                        }
-                    }
-                    have = (u16)costs[(s8)nx + (((s8)nextCoord) << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = nx;
-                        edc = self->write;
-                        edc[1] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[2] = 0x4;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[(s8)nx + (((s8)nextCoord) << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0], self->read[1] + 1, 0x4);
                 }
-            c1_w:
                 if (cf & 0x1) {
-                    ny = (self->read)[1];
-                    nx = (self->read)[0];
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(nx - 1);
-                    cell = (u8 *)map + ((s8)nextCoord) + ((s8)ny << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            break;
-                        }
-                    }
-                    have = (u16)costs[((s8)nextCoord) + ((s8)ny << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[1] = ny;
-                        edc = self->write;
-                        edc[2] = 0x1;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[((s8)nextCoord) + ((s8)ny << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] - 1, self->read[1], 0x1);
                 }
                 break;
             case 0x2:
                 cf = flags;
                 if (cf & 0x8) {
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(ny - 1);
-                    cell = (u8 *)map + (s8)nx + (((s8)nextCoord) << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            goto c2_s;
-                        }
-                    }
-                    have = (u16)costs[(s8)nx + (((s8)nextCoord) << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = nx;
-                        edc = self->write;
-                        edc[1] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[2] = 0x8;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[(s8)nx + (((s8)nextCoord) << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[pos], nx, ny - 1, 0x8);
                 }
-            c2_s:
                 if (cf & 0x4) {
-                    ny = (self->read)[1];
-                    nx = (self->read)[0];
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(ny + 1);
-                    cell = (u8 *)map + (s8)nx + (((s8)nextCoord) << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            goto c2_e;
-                        }
-                    }
-                    have = (u16)costs[(s8)nx + (((s8)nextCoord) << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = nx;
-                        edc = self->write;
-                        edc[1] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[2] = 0x4;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[(s8)nx + (((s8)nextCoord) << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0], self->read[1] + 1, 0x4);
                 }
-            c2_e:
                 if (cf & 0x2) {
-                    ny = (self->read)[1];
-                    nx = (self->read)[0];
-                    costs = self->costs;
-                    oldc = costs[(s8)nx + ((s8)ny << 6)];
-                    nextCoord = (s8)(nx + 1);
-                    cell = (u8 *)map + ((s8)nextCoord) + ((s8)ny << 6);
-                    tid = cell[0x100D];
-                    uid = cell[0xD];
-                    neu = (u16)(oldc + self->terrainCost[tid]);
-                    if (uid != 0) {
-                        unit = (uid != 0) ? lbl_802B14E4 + (uid - 1) * 0x280 : NULL;
-                        cls = *(u8 **)(unit + 0x190);
-                        if (((u8 *)map + 0x20000)[0x4EE4 + cls[8]] != 0) {
-                            break;
-                        }
-                    }
-                    have = (u16)costs[((s8)nextCoord) + ((s8)ny << 6)];
-                    if (neu < have && neu <= self->limit) {
-                        edc = self->write;
-                        edc[0] = (u8)nextCoord;
-                        edc = self->write;
-                        edc[1] = ny;
-                        edc = self->write;
-                        edc[2] = 0x2;
-                        edc = self->write;
-                        *(u16 *)(edc + 4) = neu;
-                        edc = self->write;
-                        self->write = edc + 6;
-                        self->count++;
-                        costs = self->costs;
-                        costs[((s8)nextCoord) + ((s8)ny << 6)] = (s16)neu;
-                    }
+                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] + 1, self->read[1], 0x2);
                 }
                 break;
             }
 
-            edc = self->write;
-            edc[2] = 0x10;
-            ed8 = self->read;
-            self->read = ed8 + 6;
-            ed8 = self->read;
+            self->write[2] = 0x10;
+            self->read = self->read + 6;
         }
     }
 }
