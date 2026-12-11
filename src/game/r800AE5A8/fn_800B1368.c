@@ -96,9 +96,10 @@ void fn_800B1368(Req *req) {
     } else {
         u32 size = fn_800B49C8(ch->side[0].handle);
         u32 pos = ch->side[0].pos;
-        chunk = 0x8000;
         if (pos + 0x8000 >= size) {
             chunk = size - pos;
+        } else {
+            chunk = 0x8000;
         }
         fn_800B49E0(ch->side[0].handle, ch->side[0].bufs[0], (chunk + 0x1f) & ~0x1f, pos, fn_800B125C);
         ch->side[0].chunk = chunk;

@@ -70,12 +70,12 @@ static inline s32 Find(QKey *e, s32 key, s32 n) {
 }
 
 /* Hermite segment with the tangents of the end key; a tangent of 300000 or more holds the value. */
-static inline f32 Hermite(FKey *k, f32 tb, f32 v, f32 v1, f32 t0, f32 t1, f32 fframe) {
+static inline f32 Hermite(FKey *k, f32 v, f32 v1, f32 t0, f32 t1, f32 fframe) {
     f32 d = t1 - t0;
     f32 t = (fframe - t0) / d;
     f32 t2 = t * t;
     f32 t3 = t * t2;
-    return v + ((t3 - t2) * (d * tb)
+    return v + ((t3 - t2) * (d * k->tanB)
               + ((-2.0f * t3 + 3.0f * t2) * (v1 - v) + (t + (t3 - 2.0f * t2)) * (d * k->tanA)));
 }
 
@@ -86,13 +86,12 @@ static inline f32 EvalF(GAnim *anim, FChan *c, f32 fframe) {
     FKey *k;
     f32 t0;
     f32 t1;
-    f32 tb;
     f32 v1;
     f32 v;
 
     if (count == 0) return c->value;
-    n = (anim->index + c->index)[(s32)fframe];
     k = (FKey *)anim->keys + c->keys;
+    n = (anim->index + c->index)[(s32)fframe];
     if (n < 0) {
         t0 = 0.0f;
         v = c->value;
@@ -110,9 +109,8 @@ static inline f32 EvalF(GAnim *anim, FChan *c, f32 fframe) {
     case 0x1C:
     case 0x1D:
     case 0x1E:
-        tb = k->tanB;
-        if (tb < 300000.0f) {
-            v = Hermite(k, tb, v, v1, t0, t1, fframe);
+        if (k->tanB < 300000.0f) {
+            v = Hermite(k, v, v1, t0, t1, fframe);
         } else {
             return v;
         }
@@ -133,12 +131,12 @@ static inline void EvalAllF(GAnim *anim, GAnimKey *key, f32 *xf, f32 fframe) {
 }
 
 void fn_80063614(GAnim *anim, GAnimKey *key, s16 frame, f32 *xf, f32 fframe) {
+    QChan *c;
     s32 i;
 
     if (anim->flags & 0x10) {
-        QChan *cc = (QChan *)anim->chans + key->chan;
-        for (i = 0; i < key->numChans; i++) {
-            QChan *c = &cc[i];
+        c = (QChan *)anim->chans + key->chan;
+        for (i = 0; i < key->numChans; i++, c++) {
             QKey *keys = (QKey *)anim->keys + c->keys;
             u32 g;
             f32 v;
