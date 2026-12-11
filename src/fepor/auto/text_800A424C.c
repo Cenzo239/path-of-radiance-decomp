@@ -40,151 +40,159 @@ void fn_800A3DBC(s16 *arg0, s16 *arg1, u32 arg2);
 #pragma use_lmw_stmw on
 s32 fn_800A41B4(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 #pragma use_lmw_stmw reset
+/* THPSimple player state (Dolphin SDK THPSimple.c "SimpleControl"). */
+typedef struct {
+    u8 *ptr;            /* frame data */
+    s32 frameNumber;
+    s32 isValid;
+} THPSimpleReadBuffer;
+
+typedef struct {
+    s16 *buffer;
+    s16 *curPtr;
+    u32 validSample;
+} THPSimpleAudioBuffer;
+
+typedef struct {
+    u8 fileInfo[0x50];          /* DVDFileInfo */
+    u32 numFrames;              /* 0x50 */
+    u32 firstFrameSize;         /* 0x54 */
+    u8 pad58[0xC];
+    u32 movieDataOffsets;       /* 0x64 */
+    u8 pad68[4];
+    u32 numComponents;          /* 0x6C */
+    u8 frameComp[0x28];         /* 0x70 */
+    u32 audioNumTracks;         /* 0x98 */
+    void *workBuffer;           /* 0x9C */
+    u8 padA0[4];
+    u8 open;                    /* 0xA4 */
+    u8 unkA5;
+    u8 loop;                    /* 0xA6 */
+    u8 audioExist;              /* 0xA7 */
+    s32 curOffset;              /* 0xA8 */
+    s32 dvdError;               /* 0xAC */
+    u32 readProgress;           /* 0xB0 */
+    s32 curDecodeBuffer;        /* 0xB4 */
+    s32 nextReadBuffer;         /* 0xB8 */
+    s32 readSize;               /* 0xBC */
+    u32 readFrame;              /* 0xC0 */
+    u8 padC4[0x10];
+    THPSimpleReadBuffer readBuffer[10];   /* 0xD4 */
+    void *textureY;             /* 0x14C */
+    void *textureU;             /* 0x150 */
+    void *textureV;             /* 0x154 */
+    s32 curVideoNumber;         /* 0x158 */
+    THPSimpleAudioBuffer audioBuffer[3];  /* 0x15C */
+    s32 audioDecodeBuffer;      /* 0x180 */
+} THPSimpleControl;
+
+extern THPSimpleControl lbl_803123A0;
+
+s32 THPVideoDecode(void *, void *, void *, void *, void *);
+u32 THPAudioDecode(s16 *, u8 *, s32);
+s32 OSDisableInterrupts(void);
+void OSRestoreInterrupts(s32);
+s32 DVDReadAsyncPrio(void *, void *, s32, s32, void (*)(s32), s32);
+void fn_800A4878(s32 result);
+
+static inline BOOL THPSimple_VideoDecode(u8 *videoFrame) {
+    if (THPVideoDecode(videoFrame, lbl_803123A0.textureY, lbl_803123A0.textureU, lbl_803123A0.textureV,
+                       lbl_803123A0.workBuffer) == 0) {
+        lbl_803123A0.curVideoNumber = lbl_803123A0.readBuffer[lbl_803123A0.curDecodeBuffer].frameNumber;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+static inline void THPSimple_ReadFrameAsync(void) {
+    s32 old = OSDisableInterrupts();
+    if (!lbl_803123A0.readBuffer[lbl_803123A0.nextReadBuffer].isValid && !lbl_803123A0.readProgress &&
+        !lbl_803123A0.dvdError && lbl_803123A0.open == 1) {
+        if (lbl_803123A0.readFrame > lbl_803123A0.numFrames - 1) {
+            if (lbl_803123A0.loop != 1) {
+                goto end;
+            }
+            lbl_803123A0.readFrame = 0;
+            lbl_803123A0.curOffset = lbl_803123A0.movieDataOffsets;
+            lbl_803123A0.readSize = lbl_803123A0.firstFrameSize;
+        }
+        lbl_803123A0.readProgress = 1;
+        if (DVDReadAsyncPrio(&lbl_803123A0.fileInfo, lbl_803123A0.readBuffer[lbl_803123A0.nextReadBuffer].ptr,
+                             lbl_803123A0.readSize, lbl_803123A0.curOffset, fn_800A4878, 2) != 1) {
+            lbl_803123A0.readProgress = 0;
+            lbl_803123A0.dvdError = 1;
+        }
+    }
+end:
+    OSRestoreInterrupts(old);
+}
+
+/* THPSimpleDecode: decode the current read buffer's video (and the given audio track),
+   then advance and queue the next DVD read.
+   Returns 0 ok, 1 video decode failed, 2 no read buffer, 3 no audio buffer, 4 bad track. */
 #pragma push
 #pragma use_lmw_stmw on
-s32 fn_800A424C(s32 arg0) {
-    s32 OSDisableInterrupts(void);
-    void OSRestoreInterrupts(s32);
-    s32 THPVideoDecode(s32, s32, s32, s32, s32);
-    s32 THPAudioDecode(s32, s32, s32);
-    s32 DVDReadAsyncPrio(void *, s32, s32, s32, void *, s32);
-    extern void fn_800A4878(void);
-    struct SlotA {
-        void *ptr;
-        s32 unk4;
-        s32 flag;
-    };
-    struct SlotB {
-        s32 f15c;
-        s32 f160;
-        s32 f164;
-    };
-    struct Obj {
-        u8 pad0[0x50];
-        s32 f50;
-        s32 f54;
-        u8 pad58[0x0c];
-        s32 f64;
-        s32 f68;
-        s32 f6c;
-        u8 f70[0x28];
-        s32 f98;
-        s32 f9c;
-        u8 pa0[4];
-        u8 fa4;
-        u8 fa5;
-        u8 fa6;
-        u8 fa7;
-        s32 fa8;
-        s32 fac;
-        s32 fb0;
-        s32 fb4;
-        s32 fb8;
-        s32 fbc;
-        s32 fc0;
-        u8 padc4[0x10];
-        struct SlotA slotA[10];
-        s32 f14c;
-        s32 f150;
-        s32 f154;
-        s32 f158;
-        struct SlotB slotB[3];
-        s32 f180;
-    };
-    extern struct Obj lbl_803123A0;
-    struct Obj *p;
-    struct Obj *r30;
-    struct Obj *r23;
-    s32 *r25;
-    s32 r26;
-    s32 r27;
-    s32 r24;
-    s32 intr;
-    s32 v;
+s32 fn_800A424C(s32 audioTrack) {
+    s32 old;
+    u32 sample;
+    u32 i;
+    u8 *ptr;
+    u32 *compSizePtr;
 
-    p = &lbl_803123A0;
-    if (p->slotA[p->fb4].flag == 0) {
-        return 2;
-    }
-    r25 = (s32 *)((u8 *)p->slotA[p->fb4].ptr + 8);
-    r26 = (s32)((u8 *)p->slotA[p->fb4].ptr + (p->f6c * 4 + 8));
-    if (p->fa7 != 0) {
-        if (arg0 < 0 || (u32)arg0 >= (u32)p->f98) {
-            return 4;
-        }
-        if (p->slotB[p->f180].f164 == 0) {
-            r30 = p;
-            r27 = 0;
-            while (r27 < p->f6c) {
-                switch (*(r30->f70)) {
+    if (lbl_803123A0.readBuffer[lbl_803123A0.curDecodeBuffer].isValid) {
+        compSizePtr = (u32 *)(lbl_803123A0.readBuffer[lbl_803123A0.curDecodeBuffer].ptr + 8);
+        ptr = lbl_803123A0.readBuffer[lbl_803123A0.curDecodeBuffer].ptr + lbl_803123A0.numComponents * 4 + 8;
+        if (lbl_803123A0.audioExist) {
+            if (audioTrack < 0 || audioTrack >= lbl_803123A0.audioNumTracks) {
+                return 4;
+            }
+            if (lbl_803123A0.audioBuffer[lbl_803123A0.audioDecodeBuffer].validSample == 0) {
+                for (i = 0; i < lbl_803123A0.numComponents; i++) {
+                    switch (lbl_803123A0.frameComp[i]) {
                     case 0:
-                        if (THPVideoDecode(r26, p->f14c, p->f150, p->f154, p->f9c) != 0) {
+                        if (!THPSimple_VideoDecode(ptr)) {
                             return 1;
                         }
-                        p->f158 = p->slotA[p->fb4].unk4;
                         break;
                     case 1:
-                        v = THPAudioDecode(p->slotB[p->f180].f15c, r26 + (*r25 * arg0), 0);
-                        OSDisableInterrupts();
-                        p->slotB[p->f180].f164 = v;
-                        p->slotB[p->f180].f160 = p->slotB[p->f180].f15c;
-                        OSRestoreInterrupts(v);
-                        p->f180 = p->f180 + 1;
-                        if (p->f180 >= 3) {
-                            p->f180 = 0;
+                        sample = THPAudioDecode(lbl_803123A0.audioBuffer[lbl_803123A0.audioDecodeBuffer].buffer,
+                                                ptr + *compSizePtr * audioTrack, 0);
+                        old = OSDisableInterrupts();
+                        lbl_803123A0.audioBuffer[lbl_803123A0.audioDecodeBuffer].validSample = sample;
+                        lbl_803123A0.audioBuffer[lbl_803123A0.audioDecodeBuffer].curPtr =
+                            lbl_803123A0.audioBuffer[lbl_803123A0.audioDecodeBuffer].buffer;
+                        OSRestoreInterrupts(old);
+                        lbl_803123A0.audioDecodeBuffer++;
+                        if (lbl_803123A0.audioDecodeBuffer >= 3) {
+                            lbl_803123A0.audioDecodeBuffer = 0;
                         }
                         break;
-                    default:
-                        break;
+                    }
+                    ptr += *compSizePtr;
+                    compSizePtr++;
                 }
-                v = *r25;
-                r25++;
-                r30 = (struct Obj *)((u8 *)r30 + 1);
-                r27++;
-                r26 += v;
+            } else {
+                return 3;
             }
         } else {
-            return 3;
-        }
-    } else {
-        r23 = p;
-        while ((r24 = 0) < p->f6c) {
-            if (*(r23->f70) == 0) {
-                if (THPVideoDecode(r26, p->f14c, p->f150, p->f154, p->f9c) != 0) {
-                    return 1;
+            for (i = 0; i < lbl_803123A0.numComponents; i++) {
+                switch (lbl_803123A0.frameComp[i]) {
+                case 0:
+                    if (!THPSimple_VideoDecode(ptr)) {
+                        return 1;
+                    }
+                    break;
                 }
-                p->f158 = p->slotA[p->fb4].unk4;
-            }
-            v = *r25;
-            r25++;
-            r23 = (struct Obj *)((u8 *)r23 + 1);
-            r24++;
-            r26 += v;
-        }
-    }
-
-    p->slotA[p->fb4].flag = 0;
-    p->fb4 = (p->fb4 + 1) % 10;
-    intr = OSDisableInterrupts();
-    if (p->slotA[p->fb8].flag == 0 && p->fb0 == 0 && p->fac == 0 && p->fa4 == 1) {
-        if ((u32)p->fc0 > (u32)(p->f50 - 1)) {
-            if (p->fa6 == 1) {
-                p->fc0 = 0;
-                p->fa8 = p->f64;
-                p->fbc = p->f54;
-                goto block_39;
-            }
-        } else {
-        block_39:
-            p->fb0 = 1;
-            if (DVDReadAsyncPrio(p, (s32)p->slotA[p->fb8].ptr, p->fbc, p->fa8, fn_800A4878, 2) != 1) {
-                p->fb0 = 0;
-                p->fac = 1;
+                ptr += *compSizePtr;
+                compSizePtr++;
             }
         }
+        lbl_803123A0.readBuffer[lbl_803123A0.curDecodeBuffer].isValid = 0;
+        lbl_803123A0.curDecodeBuffer = (lbl_803123A0.curDecodeBuffer + 1 >= 10) ? 0 : lbl_803123A0.curDecodeBuffer + 1;
+        THPSimple_ReadFrameAsync();
+        return 0;
     }
-    OSRestoreInterrupts(intr);
-    return 0;
+    return 2;
 }
 #pragma pop
 

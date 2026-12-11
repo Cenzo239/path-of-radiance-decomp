@@ -752,169 +752,210 @@ void fn_8004C444(void *arg0);
 /* Set up GX and draw a ground shadow for each visible unit. */
 void fn_8004C80C(void);
 #pragma use_lmw_stmw on
+typedef struct { f32 x, y, z; } ShadowVec;
+typedef struct { u8 r, g, b, a; } ShadowColor;
+void C_MTXLookAt(void *, ShadowVec *, ShadowVec *, ShadowVec *);
+void C_MTXLightOrtho(void *, f32, f32, f32, f32, f32, f32, f32, f32);
+void PSMTXConcat(void *, void *, void *);
+extern f32 lbl_80368FC4; /* 0.5f */
+
+typedef struct { ShadowVec target, eye, up; } ShadowCam;
+
+/* Camera looking down -z at (x, y). */
+static inline void ShadowCamInit(ShadowCam *cam, f32 x, f32 y) {
+    ShadowVec target = {0.0f, 0.0f, 0.0f};
+    ShadowVec eye = {0.0f, 0.0f, -1.0f};
+    ShadowVec up = {0.0f, 1.0f, 0.0f};
+    target.x = x;
+    target.y = y;
+    eye.x = x;
+    eye.y = y;
+    cam->target = target;
+    cam->eye = eye;
+    cam->up = up;
+}
+
+/* Light-space projection for a shadow spot under pos. */
+static inline void ShadowSpotMtx(f32 out[3][4], ShadowVec *pos, f32 t, f32 b, f32 l, f32 r) {
+    f32 view[3][4];
+    f32 proj[3][4];
+    ShadowCam cam;
+    ShadowCamInit(&cam, pos->x, pos->y);
+    C_MTXLookAt(view, &cam.eye, &cam.up, &cam.target);
+    C_MTXLightOrtho(proj, t, b, l, r, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
+    PSMTXConcat(proj, view, out);
+}
+
+/* Fixed-size shadow spot under one anchor point. */
+static inline void ShadowAnchorMtx(f32 out[3][4], ShadowVec *pos) {
+    extern f32 lbl_80369010;
+    extern f32 lbl_80369018;
+    f32 view[3][4];
+    f32 proj[3][4];
+    ShadowCam cam;
+    ShadowCamInit(&cam, pos->x, pos->y);
+    C_MTXLookAt(view, &cam.eye, &cam.up, &cam.target);
+    C_MTXLightOrtho(proj, lbl_80369018, lbl_80369010, lbl_80369018, lbl_80369010,
+                    lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
+    PSMTXConcat(proj, view, out);
+}
+
+/* Project the unit's ground shadow texture: build a light-space ortho matrix looking down on
+   the unit (stretched/rotated between two anchor points when both are set) and draw it. */
 void fn_8004CACC(u8 *arg0, s32 arg1) {
     f32 fn_80023068(void *, f32, f32);
-    void fn_80051564(void *, s32, f32, f32);
-    u32 fn_80055D94();
+    void fn_80051564(u32 *, u8, f32, f32);
+    u32 fn_80055D94(s32);
     f32 fn_80059F64(f32, f32, f32, f32);
-    void fn_80060F70(void *, s32, f32 *);
-    void PSMTXConcat(void *, void *, void *);
+    void fn_80060F70(void *, s32, ShadowVec *);
     void PSMTXRotRad(void *, s32, f32);
     void PSMTXTrans(void *, f32, f32, f32);
-    void C_MTXLookAt(void *, void *, void *, void *);
-    void C_MTXLightOrtho(void *, f32, f32, f32, f32, f32, f32, f32, f32);
-    void PSMTXMultVec(void *, void *, void *);
-    void PSVECNormalize(void *, void *);
-    f32 PSVECDotProduct(void *, void *);
+    void PSMTXMultVec(void *, ShadowVec *, ShadowVec *);
+    void PSVECNormalize(ShadowVec *, ShadowVec *);
+    f32 PSVECDotProduct(ShadowVec *, ShadowVec *);
     void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
     void GXLoadTexMtxImm(void *, s32, s32);
     f64 fn_80238788(f32);
-    extern u8 lbl_8026AA98[];
     extern u8 lbl_802CA518[];
-    extern u32 lbl_80368FA8;
-    extern u32 lbl_80368FAC;
+    extern ShadowColor lbl_80368FA8;
+    extern ShadowColor lbl_80368FAC;
     extern f32 lbl_80368FBC;
-    extern f32 lbl_80368FC0;
-    extern f32 lbl_80368FC4;
+    extern f32 lbl_80368FC0; /* 1.0f */
+    extern f32 lbl_80368FCC; /* 0.0f */
     extern f32 lbl_80368FD8;
     extern f32 lbl_80368FDC;
-    extern f32 lbl_80368FFC;
+    extern f32 lbl_80368FFC; /* -1.0f */
     extern f32 lbl_80369004;
     extern f32 lbl_80369008;
     extern f32 lbl_8036900C;
     extern f32 lbl_80369010;
     extern f32 lbl_80369014;
     extern f32 lbl_80369018;
-    u8 pad0x20[0x20];
-    u8 sp340[0x30];
-    u8 sp310[0x30];
-    u8 sp2E0[0x30];
-    u8 sp2B0[0x30];
-    u8 sp280[0x30];
-    u8 sp250[0x30];
-    u8 sp220[0x30];
-    u8 sp1F0[0x30];
-    u8 sp1C0[0x30];
-    u8 sp190[0x30];
-    u8 sp160[0x30];
-    f32 v[6];
-    f32 sp124[3];
-    u8 scratch[0x120];
-    u32 sp18, sp14, sp10, spC, sp8;
-    f32 f30, f29, f28, f27, f26, f25, f31, f24;
-    f32 dx, dy, t;
-    s8 r29, r27;
-    u8 r30;
-    u8 *r28;
-    u8 *tbl;
-    f32 lim;
-    pad0x20[0] = 0;
-    f30 = *(f32 *)(arg0 + 4);
-    f29 = *(f32 *)(arg0 + 8);
-    r28 = arg0 + 0x1C;
-    f28 = lbl_80369004 * ((f32)*(s16 *)(arg0 + 0x15E) / lbl_80369008);
-    f25 = *(f32 *)(arg0 + 0xC);
-    r29 = (s8)arg0[0x168];
-    r27 = (s8)arg0[0x169];
-    f27 = lbl_80369004 * ((f32)*(s16 *)(arg0 + 0x162) / lbl_80369008);
-    r30 = (u8)((arg1 * arg0[0x27]) / 255);
-    tbl = lbl_8026AA98;
-    lim = -(f25 - fn_80023068(lbl_802CA518, f30, f29));
-    if (lim > lbl_8036900C) lim = lbl_8036900C;
-    f31 = fn_80059F64(lbl_80368FC0, lbl_80368FBC, lbl_8036900C, lim);
-    if (r29 >= 0 && r27 >= 0) {
-        fn_80060F70(r28, r29, &v[0]);
-        fn_80060F70(r28, r27, &v[3]);
-        f30 = (v[0] + v[3]) * lbl_80368FC4;
-        f29 = (v[1] + v[4]) * lbl_80368FC4;
-        f26 = f30 - v[0];
-        if ((0.0f) != f26 || (0.0f) != (f25 = f29 - v[1])) {
-            *(f32 *)(scratch + 0) = (f32)(s32)(lbl_80369008 * f26);
-            *(f32 *)(scratch + 4) = (f32)(s32)(lbl_80369008 * f25);
-            *(u32 *)(scratch + 0x10) = *(u32 *)(tbl + 0x4C);
-            *(u32 *)(scratch + 0x14) = *(u32 *)(tbl + 0x50);
-            *(u32 *)(scratch + 0x18) = *(u32 *)(tbl + 0x54);
-            *(f32 *)(scratch + 0x20) = *(f32 *)(scratch + 0);
-            *(f32 *)(scratch + 0x24) = *(f32 *)(scratch + 4);
-            *(u32 *)(scratch + 0x28) = *(u32 *)(tbl + 0x60);
-            PSVECNormalize(scratch + 0x20, scratch + 0x20);
-            t = PSVECDotProduct(scratch + 0x10, scratch + 0x20);
-            if (t > lbl_80368FC0) t = lbl_80368FC0;
-            if (t < lbl_80368FFC) t = lbl_80368FFC;
-            f24 = (f32)fn_80238788(t);
-            if (f25 < (0.0f)) f24 *= lbl_80368FFC;
-            PSMTXRotRad(sp340, 0x7A, -f24);
-            *(f32 *)(scratch + 0x20) = f26;
-            *(f32 *)(scratch + 0x24) = f25;
-            *(u32 *)(scratch + 0x28) = *(u32 *)(tbl + 0x6C);
-            PSMTXMultVec(sp340, scratch + 0x20, scratch + 0x20);
-            f26 = lbl_80369010 + *(f32 *)(scratch + 0x20);
-            f25 = lbl_80369010 + *(f32 *)(scratch + 0x24);
-            dx = lbl_80369014 * f24;
-        } else {
-            dx = (0.0f);
+    f32 mtx[3][4];
+    f32 trans[3][4];
+    f32 rot[3][4];
+    f32 view[3][4];
+    f32 proj[3][4];
+    ShadowVec p0, p1;
+    ShadowVec dir;
+    ShadowVec center;
+    ShadowColor color, color2;
+    ShadowColor tmp0, tmp1, tmp2;
+    f32 x, y, z;
+    f32 minW, minH;
+    f32 w, h;
+    f32 scale;
+    f32 angle, spin;
+    f32 cosA;
+    s32 anchor0, anchor1;
+    s32 alpha;
+    u8 *model;
+
+    x = *(f32 *)(arg0 + 4);
+    y = *(f32 *)(arg0 + 8);
+    model = arg0 + 0x1C;
+    minW = lbl_80369004 * ((f32)*(s16 *)(arg0 + 0x15E) / lbl_80369008);
+    z = *(f32 *)(arg0 + 0xC);
+    anchor0 = (s8)arg0[0x168];
+    anchor1 = (s8)arg0[0x169];
+    minH = lbl_80369004 * ((f32)*(s16 *)(arg0 + 0x162) / lbl_80369008);
+    alpha = arg1 * arg0[0x27] / 255;
+    h = -(z - fn_80023068(lbl_802CA518, x, y));
+    if (h > lbl_8036900C) {
+        h = lbl_8036900C;
+    }
+    scale = fn_80059F64(lbl_80368FC0, lbl_80368FBC, lbl_8036900C, h);
+
+    if (anchor0 >= 0 && anchor1 >= 0) {
+        fn_80060F70(model, anchor0, &p0);
+        fn_80060F70(model, anchor1, &p1);
+        x = (p0.x + p1.x) * lbl_80368FC4;
+        y = (p0.y + p1.y) * lbl_80368FC4;
+        w = x - p0.x;
+        h = y - p0.y;
+        spin = lbl_80368FCC;
+        if (lbl_80368FCC != w || lbl_80368FCC != h) {
+            ShadowVec axis = {1.0f, 0.0f, 0.0f};
+            ShadowVec v = {0.0f, 0.0f, 0.0f};
+            ShadowVec e = {0.0f, 0.0f, 0.0f};
+            v.x = (f32)(s32)(lbl_80369008 * w);
+            v.y = (f32)(s32)(lbl_80369008 * h);
+            dir = v;
+            PSVECNormalize(&dir, &dir);
+            cosA = PSVECDotProduct(&axis, &dir);
+            if (cosA > lbl_80368FC0) {
+                cosA = lbl_80368FC0;
+            }
+            if (cosA < lbl_80368FFC) {
+                cosA = lbl_80368FFC;
+            }
+            angle = fn_80238788(cosA); /* acos */
+            if (h < lbl_80368FCC) {
+                angle *= lbl_80368FFC;
+            }
+            e.x = w;
+            e.y = h;
+            dir = e;
+            PSMTXRotRad(mtx, 'z', -angle);
+            PSMTXMultVec(mtx, &dir, &dir);
+            w = lbl_80369010 + dir.x;
+            h = lbl_80369010 + dir.y;
+            spin = lbl_80369014 * angle;
         }
-        if (f26 < f28) f26 = f28;
-        if (f25 < f27) f25 = f27;
+        if (w < minW) {
+            w = minW;
+        }
+        if (h < minH) {
+            h = minH;
+        }
         {
-            f32 x1 = f30, y1 = f29;
-            *(f32 *)(scratch + 0x30) = x1;
-            *(f32 *)(scratch + 0x34) = y1;
-            *(u32 *)(scratch + 0x38) = *(u32 *)(tbl + 0x24);
-            *(f32 *)(scratch + 0x3C) = x1;
-            *(f32 *)(scratch + 0x40) = y1;
-            *(u32 *)(scratch + 0x44) = *(u32 *)(tbl + 0x30);
-            *(u32 *)(scratch + 0x48) = *(u32 *)(tbl + 0x34);
-            *(u32 *)(scratch + 0x4C) = *(u32 *)(tbl + 0x38);
-            *(u32 *)(scratch + 0x50) = *(u32 *)(tbl + 0x3C);
-            if ((0.0f) != dx) {
-                PSMTXRotRad(sp2E0, 0x5A, lbl_80368FD8 * dx);
-                PSMTXMultVec(sp2E0, scratch + 0x48, scratch + 0x48);
-                C_MTXLookAt(sp2B0, scratch + 0x3C, scratch + 0x48, scratch + 0x30);
-                C_MTXLightOrtho(sp280, -(f25 * f31), f25 * f31, -(f26 * f31), f26 * f31, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
-                PSMTXConcat(sp280, sp2B0, sp340);
-                PSMTXTrans(sp310, lbl_80368FDC, lbl_80368FDC, (0.0f));
-                PSMTXConcat(sp2E0, sp310, sp2E0);
-                PSMTXTrans(sp310, lbl_80368FC4, lbl_80368FC4, (0.0f));
-                PSMTXConcat(sp310, sp2E0, sp2E0);
-                PSMTXConcat(sp2E0, sp340, sp340);
+            ShadowCam cam;
+            ShadowCamInit(&cam, x, y);
+            if (lbl_80368FCC != spin) {
+                PSMTXRotRad(rot, 'Z', lbl_80368FD8 * spin);
+                PSMTXMultVec(rot, &cam.up, &cam.up);
+                C_MTXLookAt(view, &cam.eye, &cam.up, &cam.target);
+                C_MTXLightOrtho(proj, -(h * scale), h * scale, -(w * scale), w * scale,
+                                lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
+                PSMTXConcat(proj, view, mtx);
+                PSMTXTrans(trans, lbl_80368FDC, lbl_80368FDC, lbl_80368FCC);
+                PSMTXConcat(rot, trans, rot);
+                PSMTXTrans(trans, lbl_80368FC4, lbl_80368FC4, lbl_80368FCC);
+                PSMTXConcat(trans, rot, rot);
+                PSMTXConcat(rot, mtx, mtx);
             } else {
-                C_MTXLookAt(sp2B0, scratch + 0x3C, scratch + 0x48, scratch + 0x30);
-                C_MTXLightOrtho(sp280, -(f25 * f31), f25 * f31, -(f26 * f31), f26 * f31, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
-                PSMTXConcat(sp280, sp2B0, sp340);
+                C_MTXLookAt(view, &cam.eye, &cam.up, &cam.target);
+                C_MTXLightOrtho(proj, -(h * scale), h * scale, -(w * scale), w * scale,
+                                lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
+                PSMTXConcat(proj, view, mtx);
             }
         }
-        if (fn_80055D94() != 0) {
-            sp18 = lbl_80368FA8;
-            ((u8 *)&sp18)[3] = r30;
-            C_MTXLookAt(sp250, scratch + 0x60, scratch + 0x6C, scratch + 0x54);
-            C_MTXLightOrtho(sp220, lbl_80369018, lbl_80369010, lbl_80369018, lbl_80369010, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
-            PSMTXConcat(sp220, sp250, sp340);
-            GXLoadTexMtxImm(sp340, 0x1E, 0);
+        if (fn_80055D94(0x100) != 0) {
+            /* draw a small shadow under each anchor point instead */
+            color = lbl_80368FA8;
+            color.a = alpha;
+            ShadowAnchorMtx(mtx, &p0);
+            GXLoadTexMtxImm(mtx, 0x1E, 0);
             GXSetTexCoordGen2(0, 0, 0, 0x1E, 0, 0x7D);
-            sp10 = sp18;
-            fn_80051564(&sp10, 1, f30, f29);
-            C_MTXLookAt(sp1F0, scratch + 0x80, scratch + 0x8C, scratch + 0x74);
-            C_MTXLightOrtho(sp1C0, lbl_80369018, lbl_80369010, lbl_80369018, lbl_80369010, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
-            PSMTXConcat(sp1C0, sp1F0, sp340);
-            GXLoadTexMtxImm(sp340, 0x1E, 0);
+            tmp0 = color;
+            fn_80051564((u32 *)&tmp0, 1, x, y);
+            ShadowAnchorMtx(mtx, &p1);
+            GXLoadTexMtxImm(mtx, 0x1E, 0);
             GXSetTexCoordGen2(0, 0, 0, 0x1E, 0, 0x7D);
-            spC = sp18;
-            fn_80051564(&spC, 1, f30, f29);
+            tmp1 = color;
+            fn_80051564((u32 *)&tmp1, 1, x, y);
             return;
         }
     } else {
-        fn_80060F70(r28, 1, sp124);
-        C_MTXLookAt(sp190, scratch + 0xA0, scratch + 0xAC, scratch + 0x94);
-        C_MTXLightOrtho(sp160, -(f28 * f31), f28 * f31, -(f27 * f31), f27 * f31, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
-        PSMTXConcat(sp160, sp190, sp340);
+        fn_80060F70(model, 1, &center);
+        ShadowSpotMtx(mtx, &center, -(minW * scale), minW * scale, -(minH * scale), minH * scale);
     }
-    GXLoadTexMtxImm(sp340, 0x1E, 0);
+    GXLoadTexMtxImm(mtx, 0x1E, 0);
     GXSetTexCoordGen2(0, 0, 0, 0x1E, 0, 0x7D);
-    sp14 = lbl_80368FAC;
-    ((u8 *)&sp14)[3] = r30;
-    sp8 = sp14;
-    fn_80051564(&sp8, 1, f30, f29);
+    color2 = lbl_80368FAC;
+    color2.a = alpha;
+    tmp2 = color2;
+    fn_80051564((u32 *)&tmp2, 1, x, y);
 }
 
 void fn_8004D370(void);
