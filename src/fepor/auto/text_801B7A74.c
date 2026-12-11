@@ -533,6 +533,7 @@ void fn_801B7B5C(void *arg0, s32 arg1, f32 farg0) {
     f32 w2;
     f32 f29;
     f32 f28;
+    f32 y5top;
     f32 w5;
     f32 y5;
     f32 x6;
@@ -627,8 +628,7 @@ void fn_801B7B5C(void *arg0, s32 arg1, f32 farg0) {
         fn_80009F90(*(void **)((u8 *)self + 8), 4, 0x11);
         fn_8000A248();
         fn_80007898(1);
-        y2 = f31 - lbl_8036B240;
-        fn_80007838(f28 + lbl_8036B234, y2, lbl_8036B220, lbl_8036B220);
+        fn_80007838(f28 + lbl_8036B234, y2 = f31 - lbl_8036B240, lbl_8036B220, lbl_8036B220);
         fn_80007818(x3, y2 + lbl_8036B224, w2, lbl_8036B224);
         fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
         fn_800075D8();
@@ -640,7 +640,8 @@ void fn_801B7B5C(void *arg0, s32 arg1, f32 farg0) {
         fn_80007898(1);
         fn_80007838(f30, f27 + lbl_8036B238, lbl_8036B220, lbl_8036B220);
         w5 = ((f32)h - lbl_8036B238) - lbl_8036B23C;
-        y5 = (f27 + lbl_8036B238) + w5;
+        y5top = f27 + lbl_8036B238;
+        y5 = y5top + w5;
         fn_80007818(f30 + lbl_8036B224, y5, lbl_8036B224, w5);
         fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
         fn_800075D8();
@@ -665,10 +666,9 @@ void fn_801B7B5C(void *arg0, s32 arg1, f32 farg0) {
         fn_8000A248();
 
         if (mode == 1) {
-            tx = (0x130 - ((fn_80010B78(((HireMsg *)self)->title, -1, lbl_8036B228) >> 1) & 0x7FFF));
-            fn_8001003C(tx, (s16)(lbl_8036B248 + f27), 1, 1, 0, 1.0f, 0.0f, (const char *)(lbl_8027C5A8 + 0x1C), ((HireMsg *)self)->title);
+            fn_8001003C((0x130 - ((u32)(u16)fn_80010B78(((HireMsg *)self)->title, -1, lbl_8036B228) >> 1)), (s16)(lbl_8036B248 + f27), 1, 1, 0, 1.0f, 0.0f, (const char *)(lbl_8027C5A8 + 0x1C), ((HireMsg *)self)->title);
         } else {
-            tx = (0x130 - ((fn_80010B78(((HireMsg *)self)->title, -1, lbl_8036B228) >> 1) & 0x7FFF));
+            tx = (0x130 - ((u32)(u16)fn_80010B78(((HireMsg *)self)->title, -1, lbl_8036B228) >> 1));
             fn_8001003C(tx, (s16)(lbl_8036B24C + f27), 1, 1, 0, 1.0f, 0.0f, (const char *)(lbl_8027C5A8 + 0x1C), ((HireMsg *)self)->title);
             fn_80010B78(((HireMsg *)self)->text, -1, lbl_8036B228);
             fn_8001003C(tx, (s16)(lbl_8036B250 + f27), 1, 1, 0, 1.0f, 0.0f, (const char *)(lbl_8027C5A8 + 0x1C), ((HireMsg *)self)->text);
@@ -695,8 +695,7 @@ void fn_801B7B5C(void *arg0, s32 arg1, f32 farg0) {
         fn_8000A258();
         fn_8000A174(0, 0x13);
         fn_8000A248();
-        tx = (0x130 - ((fn_80010B78(((HireMsg *)self)->title, -1, lbl_8036B228) >> 1) & 0x7FFF));
-        fn_8001003C(tx, (s16)lbl_8036B268, 2, 0, 0, 1.0f, 0.0f, (const char *)(lbl_8027C5A8 + 0x1C), ((HireMsg *)self)->title);
+        fn_8001003C((0x130 - ((u32)(u16)fn_80010B78(((HireMsg *)self)->title, -1, lbl_8036B228) >> 1)), (s16)lbl_8036B268, 2, 0, 0, 1.0f, 0.0f, (const char *)(lbl_8027C5A8 + 0x1C), ((HireMsg *)self)->title);
         fn_8000A258();
         fn_80009C0C(lbl_8036B228);
         fn_8000A248();

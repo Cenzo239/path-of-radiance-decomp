@@ -933,472 +933,101 @@ void fn_80051328(u8 arg0, void *arg1, f32 farg0, f32 farg1, f32 farg2, f32 farg3
 void fn_80051538(s32 *arg0, u8 arg1, f32 fx, f32 fy);
 
 
+#pragma opt_common_subs on
 typedef struct { u8 r, g, b, a; } Col_51564;
-void fn_80051564(u32 *arg0, u8 arg1, f32 fx, f32 fy)
+extern u8 lbl_802CA518[];
+/* One map tile as a textured quad: corners (x, y), (x+1, y), (x, y+1), (x+1, y+1). */
+static inline void DrawTile_51564(Col_51564 c, s32 x, s32 y, u8 skipWalls)
 {
     void GXBegin(s32, s32, s32);
     f32 fn_8002300C(void*, s8, s8, u8);
-    extern u8 lbl_802CA518[];
-    extern f32 lbl_8036904C;
-    extern f32 lbl_80369050;
-
     volatile f32 *wgpipe = (volatile f32 *)0xCC008000;
     volatile u8 *colorpipe = (volatile u8 *)0xCC008000;
+    f32 height;
+
+    if (x >= 0 && y >= 0 &&
+        x < *(s32 *)(lbl_802CA518 + 0) &&
+        y < *(s32 *)(lbl_802CA518 + 4) &&
+        (skipWalls == 0 || (s32)lbl_802CA518[0x100D + (s8)x + ((s8)y << 6)] != 0x1A)) {
+        GXBegin(0x98, 0, 4);
+
+        height = fn_8002300C(lbl_802CA518, (s8)x, (s8)y, 0);
+        *wgpipe = (f32)x;
+        *wgpipe = (f32)y;
+        *wgpipe = height;
+        *colorpipe = c.r;
+        *colorpipe = c.g;
+        *colorpipe = c.b;
+        *colorpipe = c.a;
+
+        height = fn_8002300C(lbl_802CA518, (s8)x, (s8)y, 1);
+        *wgpipe = (f32)(x + 1);
+        *wgpipe = (f32)y;
+        *wgpipe = height;
+        *colorpipe = c.r;
+        *colorpipe = c.g;
+        *colorpipe = c.b;
+        *colorpipe = c.a;
+
+        height = fn_8002300C(lbl_802CA518, (s8)x, (s8)y, 2);
+        *wgpipe = (f32)x;
+        *wgpipe = (f32)(y + 1);
+        *wgpipe = height;
+        *colorpipe = c.r;
+        *colorpipe = c.g;
+        *colorpipe = c.b;
+        *colorpipe = c.a;
+
+        height = fn_8002300C(lbl_802CA518, (s8)x, (s8)y, 3);
+        *wgpipe = (f32)(x + 1);
+        *wgpipe = (f32)(y + 1);
+        *wgpipe = height;
+        *colorpipe = c.r;
+        *colorpipe = c.g;
+        *colorpipe = c.b;
+        *colorpipe = c.a;
+    }
+}
+void fn_80051564(u32 *arg0, u8 arg1, f32 fx, f32 fy)
+{
+    extern f32 lbl_8036904C;
+    extern f32 lbl_80369050;
     s32 x = (s32)fx;
     s32 y = (s32)fy;
     f32 dx;
     f32 dy;
-    f32 height;
 
-    /* Center: tile (x, y) */
-    {
-        Col_51564 color1 = *(Col_51564 *)arg0;
-    if ((x) >= 0 && (y) >= 0 &&
-        (x) < *(s32 *)(lbl_802CA518 + 0) &&
-        (y) < *(s32 *)(lbl_802CA518 + 4) &&
-        (arg1 == 0 || lbl_802CA518[0x100D + (s8)(x) + ((s8)(y) << 6)] != 0x1A)) {
-        u8 cr1 = color1.r, cg1 = color1.g, cb1 = color1.b, ca1 = color1.a;
-        GXBegin(0x98, 0, 4);
-
-        height = fn_8002300C(lbl_802CA518, (s8)(x), (s8)(y), 0);
-        *wgpipe = (f32)(x);
-        *wgpipe = (f32)(y);
-        *wgpipe = height;
-        *colorpipe = cr1;
-        *colorpipe = cg1;
-        *colorpipe = cb1;
-        *colorpipe = ca1;
-
-        height = fn_8002300C(lbl_802CA518, (s8)(x), (s8)(y), 1);
-        *wgpipe = (f32)(x + 1);
-        *wgpipe = (f32)(y);
-        *wgpipe = height;
-        *colorpipe = cr1;
-        *colorpipe = cg1;
-        *colorpipe = cb1;
-        *colorpipe = ca1;
-
-        height = fn_8002300C(lbl_802CA518, (s8)(x), (s8)(y), 2);
-        *wgpipe = (f32)(x);
-        *wgpipe = (f32)(y + 1);
-        *wgpipe = height;
-        *colorpipe = cr1;
-        *colorpipe = cg1;
-        *colorpipe = cb1;
-        *colorpipe = ca1;
-
-        height = fn_8002300C(lbl_802CA518, (s8)(x), (s8)(y), 3);
-        *wgpipe = (f32)(x + 1);
-        *wgpipe = (f32)(y + 1);
-        *wgpipe = height;
-        *colorpipe = cr1;
-        *colorpipe = cg1;
-        *colorpipe = cb1;
-        *colorpipe = ca1;
-    }
-    }
-
+    DrawTile_51564(*(Col_51564 *)arg0, x, y, arg1);
     dx = fx - (f32)x;
     if (dx < lbl_8036904C) {
-        /* Left: tile (x - 1, y) */
-        {
-            Col_51564 color2 = *(Col_51564 *)arg0;
-        if ((x - 1) >= 0 && (y) >= 0 &&
-            (x - 1) < *(s32 *)(lbl_802CA518 + 0) &&
-            (y) < *(s32 *)(lbl_802CA518 + 4) &&
-            (arg1 == 0 || lbl_802CA518[0x100D + (s8)(x - 1) + ((s8)(y) << 6)] != 0x1A)) {
-            u8 cr2 = color2.r, cg2 = color2.g, cb2 = color2.b, ca2 = color2.a;
-            GXBegin(0x98, 0, 4);
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x - 1), (s8)(y), 0);
-            *wgpipe = (f32)(x - 1);
-            *wgpipe = (f32)(y);
-            *wgpipe = height;
-            *colorpipe = cr2;
-            *colorpipe = cg2;
-            *colorpipe = cb2;
-            *colorpipe = ca2;
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x - 1), (s8)(y), 1);
-            *wgpipe = (f32)(x - 1 + 1);
-            *wgpipe = (f32)(y);
-            *wgpipe = height;
-            *colorpipe = cr2;
-            *colorpipe = cg2;
-            *colorpipe = cb2;
-            *colorpipe = ca2;
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x - 1), (s8)(y), 2);
-            *wgpipe = (f32)(x - 1);
-            *wgpipe = (f32)(y + 1);
-            *wgpipe = height;
-            *colorpipe = cr2;
-            *colorpipe = cg2;
-            *colorpipe = cb2;
-            *colorpipe = ca2;
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x - 1), (s8)(y), 3);
-            *wgpipe = (f32)(x - 1 + 1);
-            *wgpipe = (f32)(y + 1);
-            *wgpipe = height;
-            *colorpipe = cr2;
-            *colorpipe = cg2;
-            *colorpipe = cb2;
-            *colorpipe = ca2;
-        }
-        }
-
+        DrawTile_51564(*(Col_51564 *)arg0, x - 1, y, arg1);
         dy = fy - (f32)y;
         if (dy < lbl_8036904C) {
-            /* Upper-left: tile (x - 1, y - 1) */
-            {
-                Col_51564 color3 = *(Col_51564 *)arg0;
-            if ((x - 1) >= 0 && (y - 1) >= 0 &&
-                (x - 1) < *(s32 *)(lbl_802CA518 + 0) &&
-                (y - 1) < *(s32 *)(lbl_802CA518 + 4) &&
-                (arg1 == 0 || lbl_802CA518[0x100D + (s8)(x - 1) + ((s8)(y - 1) << 6)] != 0x1A)) {
-                u8 cr3 = color3.r, cg3 = color3.g, cb3 = color3.b, ca3 = color3.a;
-                GXBegin(0x98, 0, 4);
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x - 1), (s8)(y - 1), 0);
-                *wgpipe = (f32)(x - 1);
-                *wgpipe = (f32)(y - 1);
-                *wgpipe = height;
-                *colorpipe = cr3;
-                *colorpipe = cg3;
-                *colorpipe = cb3;
-                *colorpipe = ca3;
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x - 1), (s8)(y - 1), 1);
-                *wgpipe = (f32)(x - 1 + 1);
-                *wgpipe = (f32)(y - 1);
-                *wgpipe = height;
-                *colorpipe = cr3;
-                *colorpipe = cg3;
-                *colorpipe = cb3;
-                *colorpipe = ca3;
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x - 1), (s8)(y - 1), 2);
-                *wgpipe = (f32)(x - 1);
-                *wgpipe = (f32)(y - 1 + 1);
-                *wgpipe = height;
-                *colorpipe = cr3;
-                *colorpipe = cg3;
-                *colorpipe = cb3;
-                *colorpipe = ca3;
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x - 1), (s8)(y - 1), 3);
-                *wgpipe = (f32)(x - 1 + 1);
-                *wgpipe = (f32)(y - 1 + 1);
-                *wgpipe = height;
-                *colorpipe = cr3;
-                *colorpipe = cg3;
-                *colorpipe = cb3;
-                *colorpipe = ca3;
-            }
-            }
+            DrawTile_51564(*(Col_51564 *)arg0, x - 1, y - 1, arg1);
         }
         if (dy > lbl_80369050) {
-            /* Lower-left: tile (x - 1, y + 1) */
-            {
-                Col_51564 color4 = *(Col_51564 *)arg0;
-            if ((x - 1) >= 0 && (y + 1) >= 0 &&
-                (x - 1) < *(s32 *)(lbl_802CA518 + 0) &&
-                (y + 1) < *(s32 *)(lbl_802CA518 + 4) &&
-                (arg1 == 0 || lbl_802CA518[0x100D + (s8)(x - 1) + ((s8)(y + 1) << 6)] != 0x1A)) {
-                u8 cr4 = color4.r, cg4 = color4.g, cb4 = color4.b, ca4 = color4.a;
-                GXBegin(0x98, 0, 4);
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x - 1), (s8)(y + 1), 0);
-                *wgpipe = (f32)(x - 1);
-                *wgpipe = (f32)(y + 1);
-                *wgpipe = height;
-                *colorpipe = cr4;
-                *colorpipe = cg4;
-                *colorpipe = cb4;
-                *colorpipe = ca4;
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x - 1), (s8)(y + 1), 1);
-                *wgpipe = (f32)(x - 1 + 1);
-                *wgpipe = (f32)(y + 1);
-                *wgpipe = height;
-                *colorpipe = cr4;
-                *colorpipe = cg4;
-                *colorpipe = cb4;
-                *colorpipe = ca4;
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x - 1), (s8)(y + 1), 2);
-                *wgpipe = (f32)(x - 1);
-                *wgpipe = (f32)(y + 1 + 1);
-                *wgpipe = height;
-                *colorpipe = cr4;
-                *colorpipe = cg4;
-                *colorpipe = cb4;
-                *colorpipe = ca4;
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x - 1), (s8)(y + 1), 3);
-                *wgpipe = (f32)(x - 1 + 1);
-                *wgpipe = (f32)(y + 1 + 1);
-                *wgpipe = height;
-                *colorpipe = cr4;
-                *colorpipe = cg4;
-                *colorpipe = cb4;
-                *colorpipe = ca4;
-            }
-            }
+            DrawTile_51564(*(Col_51564 *)arg0, x - 1, y + 1, arg1);
         }
     }
-
     if (dx > lbl_80369050) {
-        /* Right: tile (x + 1, y) */
-        {
-            Col_51564 color5 = *(Col_51564 *)arg0;
-        if ((x + 1) >= 0 && (y) >= 0 &&
-            (x + 1) < *(s32 *)(lbl_802CA518 + 0) &&
-            (y) < *(s32 *)(lbl_802CA518 + 4) &&
-            (arg1 == 0 || lbl_802CA518[0x100D + (s8)(x + 1) + ((s8)(y) << 6)] != 0x1A)) {
-            u8 cr5 = color5.r, cg5 = color5.g, cb5 = color5.b, ca5 = color5.a;
-            GXBegin(0x98, 0, 4);
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x + 1), (s8)(y), 0);
-            *wgpipe = (f32)(x + 1);
-            *wgpipe = (f32)(y);
-            *wgpipe = height;
-            *colorpipe = cr5;
-            *colorpipe = cg5;
-            *colorpipe = cb5;
-            *colorpipe = ca5;
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x + 1), (s8)(y), 1);
-            *wgpipe = (f32)(x + 1 + 1);
-            *wgpipe = (f32)(y);
-            *wgpipe = height;
-            *colorpipe = cr5;
-            *colorpipe = cg5;
-            *colorpipe = cb5;
-            *colorpipe = ca5;
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x + 1), (s8)(y), 2);
-            *wgpipe = (f32)(x + 1);
-            *wgpipe = (f32)(y + 1);
-            *wgpipe = height;
-            *colorpipe = cr5;
-            *colorpipe = cg5;
-            *colorpipe = cb5;
-            *colorpipe = ca5;
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x + 1), (s8)(y), 3);
-            *wgpipe = (f32)(x + 1 + 1);
-            *wgpipe = (f32)(y + 1);
-            *wgpipe = height;
-            *colorpipe = cr5;
-            *colorpipe = cg5;
-            *colorpipe = cb5;
-            *colorpipe = ca5;
-        }
-        }
-
+        DrawTile_51564(*(Col_51564 *)arg0, x + 1, y, arg1);
         dy = fy - (f32)y;
         if (dy < lbl_8036904C) {
-            /* Upper-right: tile (x + 1, y - 1) */
-            {
-                Col_51564 color6 = *(Col_51564 *)arg0;
-            if ((x + 1) >= 0 && (y - 1) >= 0 &&
-                (x + 1) < *(s32 *)(lbl_802CA518 + 0) &&
-                (y - 1) < *(s32 *)(lbl_802CA518 + 4) &&
-                (arg1 == 0 || lbl_802CA518[0x100D + (s8)(x + 1) + ((s8)(y - 1) << 6)] != 0x1A)) {
-                u8 cr6 = color6.r, cg6 = color6.g, cb6 = color6.b, ca6 = color6.a;
-                GXBegin(0x98, 0, 4);
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x + 1), (s8)(y - 1), 0);
-                *wgpipe = (f32)(x + 1);
-                *wgpipe = (f32)(y - 1);
-                *wgpipe = height;
-                *colorpipe = cr6;
-                *colorpipe = cg6;
-                *colorpipe = cb6;
-                *colorpipe = ca6;
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x + 1), (s8)(y - 1), 1);
-                *wgpipe = (f32)(x + 1 + 1);
-                *wgpipe = (f32)(y - 1);
-                *wgpipe = height;
-                *colorpipe = cr6;
-                *colorpipe = cg6;
-                *colorpipe = cb6;
-                *colorpipe = ca6;
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x + 1), (s8)(y - 1), 2);
-                *wgpipe = (f32)(x + 1);
-                *wgpipe = (f32)(y - 1 + 1);
-                *wgpipe = height;
-                *colorpipe = cr6;
-                *colorpipe = cg6;
-                *colorpipe = cb6;
-                *colorpipe = ca6;
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x + 1), (s8)(y - 1), 3);
-                *wgpipe = (f32)(x + 1 + 1);
-                *wgpipe = (f32)(y - 1 + 1);
-                *wgpipe = height;
-                *colorpipe = cr6;
-                *colorpipe = cg6;
-                *colorpipe = cb6;
-                *colorpipe = ca6;
-            }
-            }
+            DrawTile_51564(*(Col_51564 *)arg0, x + 1, y - 1, arg1);
         }
         if (dy > lbl_80369050) {
-            /* Lower-right: tile (x + 1, y + 1) */
-            {
-                Col_51564 color7 = *(Col_51564 *)arg0;
-            if ((x + 1) >= 0 && (y + 1) >= 0 &&
-                (x + 1) < *(s32 *)(lbl_802CA518 + 0) &&
-                (y + 1) < *(s32 *)(lbl_802CA518 + 4) &&
-                (arg1 == 0 || lbl_802CA518[0x100D + (s8)(x + 1) + ((s8)(y + 1) << 6)] != 0x1A)) {
-                u8 cr7 = color7.r, cg7 = color7.g, cb7 = color7.b, ca7 = color7.a;
-                GXBegin(0x98, 0, 4);
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x + 1), (s8)(y + 1), 0);
-                *wgpipe = (f32)(x + 1);
-                *wgpipe = (f32)(y + 1);
-                *wgpipe = height;
-                *colorpipe = cr7;
-                *colorpipe = cg7;
-                *colorpipe = cb7;
-                *colorpipe = ca7;
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x + 1), (s8)(y + 1), 1);
-                *wgpipe = (f32)(x + 1 + 1);
-                *wgpipe = (f32)(y + 1);
-                *wgpipe = height;
-                *colorpipe = cr7;
-                *colorpipe = cg7;
-                *colorpipe = cb7;
-                *colorpipe = ca7;
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x + 1), (s8)(y + 1), 2);
-                *wgpipe = (f32)(x + 1);
-                *wgpipe = (f32)(y + 1 + 1);
-                *wgpipe = height;
-                *colorpipe = cr7;
-                *colorpipe = cg7;
-                *colorpipe = cb7;
-                *colorpipe = ca7;
-
-                height = fn_8002300C(lbl_802CA518, (s8)(x + 1), (s8)(y + 1), 3);
-                *wgpipe = (f32)(x + 1 + 1);
-                *wgpipe = (f32)(y + 1 + 1);
-                *wgpipe = height;
-                *colorpipe = cr7;
-                *colorpipe = cg7;
-                *colorpipe = cb7;
-                *colorpipe = ca7;
-            }
-            }
+            DrawTile_51564(*(Col_51564 *)arg0, x + 1, y + 1, arg1);
         }
     }
-
     dy = fy - (f32)y;
     if (dy < lbl_8036904C) {
-        /* Above: tile (x, y - 1) */
-        {
-            Col_51564 color8 = *(Col_51564 *)arg0;
-        if ((x) >= 0 && (y - 1) >= 0 &&
-            (x) < *(s32 *)(lbl_802CA518 + 0) &&
-            (y - 1) < *(s32 *)(lbl_802CA518 + 4) &&
-            (arg1 == 0 || lbl_802CA518[0x100D + (s8)(x) + ((s8)(y - 1) << 6)] != 0x1A)) {
-            u8 cr8 = color8.r, cg8 = color8.g, cb8 = color8.b, ca8 = color8.a;
-            GXBegin(0x98, 0, 4);
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x), (s8)(y - 1), 0);
-            *wgpipe = (f32)(x);
-            *wgpipe = (f32)(y - 1);
-            *wgpipe = height;
-            *colorpipe = cr8;
-            *colorpipe = cg8;
-            *colorpipe = cb8;
-            *colorpipe = ca8;
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x), (s8)(y - 1), 1);
-            *wgpipe = (f32)(x + 1);
-            *wgpipe = (f32)(y - 1);
-            *wgpipe = height;
-            *colorpipe = cr8;
-            *colorpipe = cg8;
-            *colorpipe = cb8;
-            *colorpipe = ca8;
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x), (s8)(y - 1), 2);
-            *wgpipe = (f32)(x);
-            *wgpipe = (f32)(y - 1 + 1);
-            *wgpipe = height;
-            *colorpipe = cr8;
-            *colorpipe = cg8;
-            *colorpipe = cb8;
-            *colorpipe = ca8;
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x), (s8)(y - 1), 3);
-            *wgpipe = (f32)(x + 1);
-            *wgpipe = (f32)(y - 1 + 1);
-            *wgpipe = height;
-            *colorpipe = cr8;
-            *colorpipe = cg8;
-            *colorpipe = cb8;
-            *colorpipe = ca8;
-        }
-        }
+        DrawTile_51564(*(Col_51564 *)arg0, x, y - 1, arg1);
     }
     if (dy > lbl_80369050) {
-        /* Below: tile (x, y + 1) */
-        {
-            Col_51564 color9 = *(Col_51564 *)arg0;
-        if ((x) >= 0 && (y + 1) >= 0 &&
-            (x) < *(s32 *)(lbl_802CA518 + 0) &&
-            (y + 1) < *(s32 *)(lbl_802CA518 + 4) &&
-            (arg1 == 0 || lbl_802CA518[0x100D + (s8)(x) + ((s8)(y + 1) << 6)] != 0x1A)) {
-            u8 cr9 = color9.r, cg9 = color9.g, cb9 = color9.b, ca9 = color9.a;
-            GXBegin(0x98, 0, 4);
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x), (s8)(y + 1), 0);
-            *wgpipe = (f32)(x);
-            *wgpipe = (f32)(y + 1);
-            *wgpipe = height;
-            *colorpipe = cr9;
-            *colorpipe = cg9;
-            *colorpipe = cb9;
-            *colorpipe = ca9;
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x), (s8)(y + 1), 1);
-            *wgpipe = (f32)(x + 1);
-            *wgpipe = (f32)(y + 1);
-            *wgpipe = height;
-            *colorpipe = cr9;
-            *colorpipe = cg9;
-            *colorpipe = cb9;
-            *colorpipe = ca9;
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x), (s8)(y + 1), 2);
-            *wgpipe = (f32)(x);
-            *wgpipe = (f32)(y + 1 + 1);
-            *wgpipe = height;
-            *colorpipe = cr9;
-            *colorpipe = cg9;
-            *colorpipe = cb9;
-            *colorpipe = ca9;
-
-            height = fn_8002300C(lbl_802CA518, (s8)(x), (s8)(y + 1), 3);
-            *wgpipe = (f32)(x + 1);
-            *wgpipe = (f32)(y + 1 + 1);
-            *wgpipe = height;
-            *colorpipe = cr9;
-            *colorpipe = cg9;
-            *colorpipe = cb9;
-            *colorpipe = ca9;
-        }
-        }
+        DrawTile_51564(*(Col_51564 *)arg0, x, y + 1, arg1);
     }
 }
+#pragma opt_common_subs off
 
 s32 fn_80052B30(s32 arg0);
 

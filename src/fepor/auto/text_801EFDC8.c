@@ -396,6 +396,7 @@ void fn_801EFDC8(void *arg0) {
     void fn_800C9ABC(String *, char *, void *);
     void *fn_800C42D8(s32);
     void fn_800C9A60(String *, s32);
+    typedef struct { u32 w[8]; } Name32;
     void fn_800C908C(void *, String *, void *);
     void strncpy(void *, char *, s32);
     u8 fn_800C8EFC(void *);
@@ -459,26 +460,26 @@ void fn_801EFDC8(void *arg0) {
     String sp38;
     void *mgrs[2];
     void *sp2C, *sp28, *sp24, *sp20, *sp1C, *sp18, *sp14, *sp10, *spC, *sp8;
+    char *p204;
     char *strBase;
+    void *file;
     void **slot;
+    s8 g2;
+    s32 count;
     void *self;
     char *s;
-    void *base;
-    void *file;
-    s32 count;
     s32 i;
     char *p184;
-    void *file2;
-    s32 j;
-    s32 pos;
-    s32 kind;
-    s8 flag0;
-    s8 flag1;
-    s32 flag2;
-    s8 g0;
     s8 g1;
-    s8 g2;
-    char *p204;
+    s32 kind;
+    s32 pos;
+    s8 flag0;
+    void *file2;
+    void *base;
+    s32 j;
+    s8 g0;
+    s32 flag2;
+    s8 flag1;
 
     self = arg0;
     fn_800D58C0(arg0);
@@ -505,14 +506,7 @@ void fn_801EFDC8(void *arg0) {
     str160.cap = 0;
     fn_800C9ABC(&spEC, lbl_8027F26C + 0x240, &sp24);
     strncpy(buf224, 0x246 + lbl_8027F26C, 0x20);
-    {
-        u32 *s2;
-        u32 *d;
-        s2 = (u32 *)buf224;
-        d = (u32 *)buf260;
-        d[0] = s2[0]; d[1] = s2[1]; d[2] = s2[2]; d[3] = s2[3];
-        d[4] = s2[4]; d[5] = s2[5]; d[6] = s2[6]; d[7] = s2[7];
-    }
+    *(Name32 *)buf260 = *(Name32 *)buf224;
     fn_800C908C(file, &spEC, buf260);
     fn_800C9A60(&spEC, -1);
 

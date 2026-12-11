@@ -579,6 +579,8 @@ void fn_80041254(void *arg0) {
 #pragma optimization_level reset
 #pragma push
 #pragma global_optimizer off
+extern u8 lbl_80367289;
+static inline s32 IsMode12(void) { return lbl_80367289 == 1 || lbl_80367289 == 2; }
 void fn_80041514(void *arg0, char *arg1)
 {
     s64 OSGetTime(void);
@@ -992,7 +994,10 @@ void fn_80041514(void *arg0, char *arg1)
     case 0:
         fn_800C1BDC();
         fn_800C1984();
-        flag = (u8)(lbl_80367289 - 1) <= 1;
+        flag = 1;
+        if (!IsMode12()) {
+            flag = 0;
+        }
         if (flag) {
             fn_8014716C(1);
         } else {
