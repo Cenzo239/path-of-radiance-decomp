@@ -78,12 +78,22 @@ void fn_8008F4BC(void *arg0) {
     extern f32 lbl_80369778;
     extern f32 lbl_8036977C;
 
-    f32 x0, y0, x1, y1;
-    f32 cur, step, nstep, zero;
-    f32 t;
+    s32 b;
+    f32 step;
+    f32 y1;
+    f32 nstep;
+    s32 n;
+    s32 idx;
     f32 ty;
-    s32 i, n, idx, count;
-    s32 a, b;
+    f32 cur;
+    f32 x0;
+    f32 y0;
+    s32 count;
+    f32 x1;
+    f32 zero;
+    s32 i;
+    f32 t;
+    s32 a;
 
     fn_8000A258();
     fn_80009D74(lbl_80369764, lbl_80369764, lbl_80369778, lbl_80369754);

@@ -230,6 +230,7 @@ void fn_800A7014(void *arg0);
 void fn_800A70A0(void *arg0);
 
 
+#pragma opt_loop_invariants off
 void fn_800A70DC(void *self)
 {
     typedef struct {
@@ -289,6 +290,7 @@ void fn_800A70DC(void *self)
     extern ColorTable lbl_8026E368;
     extern f32 lbl_80369AA4;
     extern f32 lbl_80369AD0;
+    extern f32 lbl_80369AB8;
 
     Position position;
     Position screen;
@@ -296,19 +298,19 @@ void fn_800A70DC(void *self)
     ColorTable tints;
     ColorTable colors;
     Color c3, c2, c1, c0;
-    register s32 iconX;
-    register u8 *p = (u8 *)self;
-    register s32 n;
-    register u8 *status;
-    register s32 count;
-    register u8 *drawer;
-    register s32 i;
-    register f32 x;
-    register f32 y;
-    s32 ix, iy;
-    s32 left, top;
+    u8 *p = (u8 *)self;
+    s32 n;
+    s32 iy;
     u8 *unit;
+    u8 *drawer;
+    s32 count;
+    f32 x;
+    u8 *status;
     u8 *resource;
+    s32 i;
+    s32 iconX;
+    f32 y;
+    s32 ix;
 
     unit = *(u8 **)(p + 0x30);
     if (unit == 0) {
@@ -321,10 +323,8 @@ void fn_800A70DC(void *self)
     iy = (s32)((0.5f) + position.y);
     x = (f32)ix;
     y = (f32)iy;
-    left = (s32)(x - (100.0f));
-    top = (s32)(y - (120.0f));
-    *(s16 *)(p + 0x44) = (s16)left;
-    *(s16 *)(p + 0x46) = (s16)top;
+    *(s16 *)(p + 0x44) = (s32)(x - (100.0f));
+    *(s16 *)(p + 0x46) = (s32)(y - (120.0f));
 
     if (p[0x38] == 0) {
         return;
@@ -333,7 +333,7 @@ void fn_800A70DC(void *self)
     if (*(u32 *)(unit + 0x1A0) & 0x18) {
         return;
     }
-    if (((lbl_80330708[0x9C] >> 1) & 1U) == 1U) {
+    if ((((u32)lbl_80330708[0x9C] >> 1) & 1U) == 1U) {
         return;
     }
     if (*(void **)(p + 0x40) == 0) {
@@ -472,7 +472,7 @@ icon_test:
     fn_80007884();
 
     if (fn_80105BC0((s32)(*(u8 **)(p + 0x30) + 0x1BC), 8)) {
-        fn_800A7938((s32)((-100.0f) + x), (s32)(y - (120.0f)), p);
+        fn_800A7938((s32)((-100.0f) + x), (s32)(y - lbl_80369AB8), p);
     } else if (fn_80037D54(*(void **)(p + 0x30)) != 0) {
         fn_80007898(6);
         fn_8000727C((1.0f));
@@ -531,6 +531,7 @@ icon_test:
     fn_80009B28();
 }
 
+#pragma opt_loop_invariants reset
 #pragma push
 #pragma optimization_level 4
 #pragma use_lmw_stmw on
