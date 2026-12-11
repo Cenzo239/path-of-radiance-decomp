@@ -41,7 +41,7 @@ void fn_800C33C0(void *obj, MemBuf *buf);
 void fn_800C4588(void *p);
 void fn_800E9B80(void *data, s32 size, s32 off, s32 off2, s32 arg);
 u32 fn_800EC0A4(void *work, void *data, s32 size);
-void fn_800EC1F8(void);
+void fn_800EC1F8(u32 *table);
 void fn_8010FBA8(void *obj, MemBuf *buf);
 void fn_8014C39C(void *obj, MemBuf *buf);
 void fn_8017A38C(MemBuf *buf, char *tag);
@@ -79,7 +79,7 @@ static inline u8 SlotChecksumOk(SaveHdr *s) {
         return 1;
     }
     work = MemAlloc(0x400, lbl_8027E980 + 0x14E, 0);
-    fn_800EC1F8();
+    fn_800EC1F8(work);
     sum = fn_800EC0A4(work, (u8 *)s + 0x70, s->size - 0x70);
     fn_800C4588(work);
     if (s->checksum != sum) {
