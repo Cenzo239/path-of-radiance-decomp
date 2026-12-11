@@ -438,6 +438,18 @@ void fn_8016758C(void *arg0, s32 arg1, s32 arg2, f32 farg0, f32 farg1);
 #pragma opt_strength_reduction off
 #pragma push
 #pragma use_lmw_stmw on
+void fn_8001003C(s16, s16, u8, u8, u8, f32, f32, const char *, ...);
+extern const f32 lbl_8036A92C;
+static inline void DrawLines2(u8 *line, s16 tx, s32 ty) {
+    s32 n;
+    s16 px = ty;
+    for (n = 0; n < 2; n++, line += 0x40) {
+        if ((u32)line + 4 != 0) {
+            fn_8001003C(tx, (s16)(px + (n + 1) * 0x18), 2, 0, 0,
+                         (1.0f), lbl_8036A92C, (char *)line + 4);
+        }
+    }
+}
 void fn_801676AC(u8 *self, s32 arg1) {
     void *memset(void *, s32, s32);
     void fn_8000C188(s32);
@@ -497,7 +509,8 @@ void fn_801676AC(u8 *self, s32 arg1) {
     u8 *cp;
     u8 *item;
     u8 *data;
-    u8 type, minRange, maxRange;
+    u8 type, maxRange;
+    s32 minRange;
     u16 h, w;
     u16 *dim;
     f32 xmax, ymax;
@@ -748,8 +761,8 @@ void fn_801676AC(u8 *self, s32 arg1) {
     if (*(u32 *)self & 1) {
         return;
     }
-    tx = (s32)(lbl_8036A98C + *(f32 *)(self + 0xF4));
-    ty = (s32)(lbl_8036A990 + *(f32 *)(self + 0xF8));
+    tx = lbl_8036A98C + *(f32 *)(self + 0xF4);
+    ty = lbl_8036A990 + *(f32 *)(self + 0xF8);
     fn_8000A258();
     {
         f32 zero = lbl_8036A92C;
@@ -768,8 +781,7 @@ void fn_801676AC(u8 *self, s32 arg1) {
             fn_8001003C(tx, ty, 6, 0, 1, (1.0f), lbl_8036A92C, msg);
             data = **(u8 ***)(self + 0xC8);
             msg = fn_8000E0E4(fn_8001E5D0(data != NULL ? data[0x12] : 0xC, 0));
-            px = fn_80010B78(msg, -1, (1.0f)) + tx;
-            px = (s16)(px + 6);
+            px = fn_80010B78(msg, -1, (1.0f)) + (s32)tx + 6;
             data = **(u8 ***)(self + 0xC8);
             rank = fn_8001CDE4(data != NULL ? data[0x16] : 0);
             fn_8001003C(px, ty, 2, 0, 0, (1.0f), lbl_8036A92C, (char *)lbl_80277A20 + 0x87, rank);
@@ -790,7 +802,7 @@ void fn_801676AC(u8 *self, s32 arg1) {
                 item = *(u8 **)(self + 0xC8);
                 data = *(u8 **)item;
                 minRange = data != NULL ? data[0x1D] : 0;
-                if (minRange == (u8)fn_8001DDB4(*(void **)item)) {
+                if ((u8)minRange == (u8)fn_8001DDB4(*(void **)item)) {
                     data = **(u8 ***)(self + 0xC8);
                     minRange = data != NULL ? data[0x1D] : 0;
                     sprintf(text, (char *)lbl_80277A20 + 0xB5, (u8)minRange);
@@ -810,15 +822,8 @@ void fn_801676AC(u8 *self, s32 arg1) {
                 }
             }
             width = (s16)fn_80010B78(text, -1, (1.0f));
-            fn_8001003C((s16)(px - width / 2), ty, 2, 0, 0, (1.0f), lbl_8036A92C, text);
-            line = self;
-            px = (s16)ty;
-            for (n = 0; n < 2; n++, line += 0x40) {
-                if ((u32)line + 4 != 0) {
-                    fn_8001003C(tx, (s16)(px + (n + 1) * 0x18), 2, 0, 0,
-                                 (1.0f), lbl_8036A92C, (char *)line + 4);
-                }
-            }
+            fn_8001003C((s16)((s32)px - width / 2), ty, 2, 0, 0, (1.0f), lbl_8036A92C, text);
+            DrawLines2(self, tx, ty);
         } else {
             item = *(u8 **)(self + 0xC8);
             data = *(u8 **)item;
@@ -879,7 +884,7 @@ void fn_801676AC(u8 *self, s32 arg1) {
                 item = *(u8 **)(self + 0xC8);
                 data = *(u8 **)item;
                 minRange = data != NULL ? data[0x1D] : 0;
-                if (minRange == maxRange) {
+                if ((u8)minRange == maxRange) {
                     data = *(u8 **)item;
                     minRange = data != NULL ? data[0x1D] : 0;
                     sprintf(text, (char *)lbl_80277A20 + 0xB5, (u8)minRange);

@@ -223,7 +223,7 @@ void fn_8009D95C(s32 arg0, s32 arg1) {
     fn_80007898(3);
     fn_800077D8(lbl_803698FC, lbl_803698FC, f31, lbl_8036996C);
     fn_800075D8();
-    { HudColor a=c11, b=c11, c=c01, d=c01;
+    { HudColor d=c01, c=c01, b=c11, a=c11;
     fn_800072B0((u32 *)&a, (u32 *)&b, (u32 *)&c, (u32 *)&d); }
     fn_80007884();
 
@@ -238,7 +238,7 @@ void fn_8009D95C(s32 arg0, s32 arg1) {
     fn_80007898(3);
     fn_800077D8(f30, lbl_803698FC, f31, lbl_8036996C);
     fn_800075D8();
-    { HudColor a=c12, b=c12, c=c02, d=c02;
+    { HudColor d=c02, c=c02, b=c12, a=c12;
     fn_800072B0((u32 *)&a, (u32 *)&b, (u32 *)&c, (u32 *)&d); }
     fn_80007884();
 
@@ -252,7 +252,7 @@ void fn_8009D95C(s32 arg0, s32 arg1) {
     fn_80007898(3);
     fn_800077D8(f30, lbl_803698FC, f31, lbl_8036996C);
     fn_800075D8();
-    { HudColor a=c13, b=c13, c=c03, d=c03;
+    { HudColor d=c03, c=c03, b=c13, a=c13;
     fn_800072B0((u32 *)&a, (u32 *)&b, (u32 *)&c, (u32 *)&d); }
     fn_80007884();
 
@@ -267,7 +267,7 @@ void fn_8009D95C(s32 arg0, s32 arg1) {
     fn_80007898(3);
     fn_800077D8(f29, lbl_803698FC, f31, lbl_8036996C);
     fn_800075D8();
-    { HudColor a=c14, b=c14, c=c04, d=c04;
+    { HudColor d=c04, c=c04, b=c14, a=c14;
     fn_800072B0((u32 *)&a, (u32 *)&b, (u32 *)&c, (u32 *)&d); }
     fn_80007884();
 
@@ -281,7 +281,7 @@ void fn_8009D95C(s32 arg0, s32 arg1) {
     fn_80007898(3);
     fn_800077D8(f29 + f31, lbl_803698FC, f30, lbl_8036996C);
     fn_800075D8();
-    { HudColor a=c15, b=c15, c=c05, d=c05;
+    { HudColor d=c05, c=c05, b=c15, a=c15;
     fn_800072B0((u32 *)&a, (u32 *)&b, (u32 *)&c, (u32 *)&d); }
     fn_80007884();
 
@@ -395,6 +395,7 @@ void fn_8009D95C(s32 arg0, s32 arg1) {
     fn_80007124(buf);
     fn_80007884();
 
+    tbl = lbl_80312100;
     for (i = 0; i < 8; i++) {
         if (*(u32 *)((u8 *)tbl + 0x24 + i * 4) != 0) {
             fn_8000A258();

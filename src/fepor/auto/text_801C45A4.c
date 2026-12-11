@@ -931,31 +931,32 @@ void fn_801C45A4(void *arg0) {
     Position sp14;
     Position sp8;
 
-    register u8 *self;
-    register u8 *entry;
     register u8 *node;
     register s32 id1;
+    register u8 *self;
     register s32 id5;
     register s32 id2;
+    register u8 *entry;
     register s32 id3;
     register s32 id4;
-    u8 *list;
     u8 *n;
+    s32 id0;
     u8 *prev;
+    u8 *list;
     f32 dx, dz, scale, angle;
 
     self = (u8 *)arg0;
     if ((*(u8 **)(self + 0x3C))[0xB] == 0xFF &&
         (*(s32 *)(self + 0x30) % 6) == 0) {
-        id1 = fn_8006135C(*(void **)(self + 0x3C), (char *)lbl_8027D594 + 0x127);
-        if (id1 < 0) {
+        id0 = fn_8006135C(*(void **)(self + 0x3C), (char *)lbl_8027D594 + 0x127);
+        if (id0 < 0) {
             return;
         }
-        fn_80060F70(*(void **)(self + 0x3C), id1, sp104.f);
+        fn_80060F70(*(void **)(self + 0x3C), id0, sp104.f);
         if (sp104.f[1] < lbl_8036B40C) {
             list = *(u8 **)(self + 0x44);
-            n = **(u8 ***)(list + 8);
             spBC = sp104;
+            n = **(u8 ***)(list + 8);
             if (n == 0) {
                 n = 0;
             } else {
@@ -1011,8 +1012,8 @@ void fn_801C45A4(void *arg0) {
                     spF8.f[0] = fn_80059F64(spF8.f[0], sp104.f[0], lbl_8036B434, lbl_8036B438);
                     spF8.f[2] = fn_80059F64(spF8.f[2], sp104.f[2], lbl_8036B434, lbl_8036B438);
                     list = *(u8 **)(self + 0x44);
-                    n = **(u8 ***)(list + 8);
                     spB0 = spF8;
+                    n = **(u8 ***)(list + 8);
                     if (n == 0) {
                         n = 0;
                     } else {
@@ -1052,8 +1053,8 @@ void fn_801C45A4(void *arg0) {
                     spEC.f[0] = fn_80059F64(spEC.f[0], sp104.f[0], lbl_8036B434, lbl_8036B438);
                     spEC.f[2] = fn_80059F64(spEC.f[2], sp104.f[2], lbl_8036B434, lbl_8036B438);
                     list = *(u8 **)(self + 0x44);
-                    n = **(u8 ***)(list + 8);
                     spA4 = spEC;
+                    n = **(u8 ***)(list + 8);
                     if (n == 0) {
                         n = 0;
                     } else {
@@ -1093,8 +1094,8 @@ void fn_801C45A4(void *arg0) {
             if (*(u32 *)(self + 0x34) & 1) {
                 if (spF8.f[1] < lbl_8036B40C) {
                     list = *(u8 **)(self + 0x44);
-                    n = **(u8 ***)(list + 8);
                     sp98 = spF8;
+                    n = **(u8 ***)(list + 8);
                     if (n == 0) {
                         n = 0;
                     } else {
@@ -1131,8 +1132,8 @@ void fn_801C45A4(void *arg0) {
                 }
                 if (spD4.f[1] < lbl_8036B40C) {
                     list = *(u8 **)(self + 0x44);
-                    n = **(u8 ***)(list + 8);
                     sp8C = spD4;
+                    n = **(u8 ***)(list + 8);
                     if (n == 0) {
                         n = 0;
                     } else {
@@ -1170,8 +1171,8 @@ void fn_801C45A4(void *arg0) {
             } else {
                 if (spEC.f[1] < lbl_8036B40C) {
                     list = *(u8 **)(self + 0x44);
-                    n = **(u8 ***)(list + 8);
                     sp80 = spEC;
+                    n = **(u8 ***)(list + 8);
                     if (n == 0) {
                         n = 0;
                     } else {
@@ -1208,8 +1209,8 @@ void fn_801C45A4(void *arg0) {
                 }
                 if (spE0.f[1] < lbl_8036B40C) {
                     list = *(u8 **)(self + 0x44);
-                    n = **(u8 ***)(list + 8);
                     sp74 = spE0;
+                    n = **(u8 ***)(list + 8);
                     if (n == 0) {
                         n = 0;
                     } else {
@@ -1249,8 +1250,8 @@ void fn_801C45A4(void *arg0) {
         if (id5 >= 0) {
             if (spC8.f[1] < lbl_8036B40C) {
                 list = *(u8 **)(self + 0x44);
-                n = **(u8 ***)(list + 8);
                 sp68 = spC8;
+                n = **(u8 ***)(list + 8);
                 if (n == 0) {
                     n = 0;
                 } else {
