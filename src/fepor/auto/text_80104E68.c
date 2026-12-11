@@ -266,8 +266,8 @@ s32 fn_80104E68(const u8 *arg0) {
        ((arg0[1]>=0x40U && arg0[1]<=0x7EU)||(arg0[1]>=0x80U && arg0[1]<=0xFCU))) is_double=1;
     else is_double=0;
     if(is_double) {
-        u32 low=arg0[1];
-        arg0=(u8 *)(s32)*(s8 *)arg0;
+        u32 low=*(volatile const u8 *)&arg0[1];
+        arg0=(u8 *)(s32)*(volatile const s8 *)arg0;
         code=__rlwimi(low,(u32)arg0,8,16,23);
     } else code=*(s8 *)arg0 & 0xFF;
     sp8=code;
@@ -317,7 +317,8 @@ s32 fn_80104FC4(u8 **arg0) {
     }
 
     if (isDouble != 0) {
-        tmp = (u16)(str[1] | ((*(s8 *)str << 8) & 0xFF00));
+        u32 low = *(volatile u8 *)&str[1];
+        tmp = __rlwimi(low, (u32)(s32)*(volatile s8 *)str, 8, 16, 23);
         next = str + 2;
     } else {
         tmp = *(s8 *)str & 0xFF;

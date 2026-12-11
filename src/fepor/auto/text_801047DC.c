@@ -230,8 +230,8 @@ void *fn_801047DC(const u8 *arg0) {
        ((arg0[1]>=0x40U && arg0[1]<=0x7EU)||(arg0[1]>=0x80U && arg0[1]<=0xFCU))) is_double=1;
     else is_double=0;
     if(is_double) {
-        code=arg0[1];
-        code=__rlwimi(code, (s32)*(s8 *)arg0, 8,16,23);
+        u32 low=*(volatile const u8 *)&arg0[1];
+        code=__rlwimi(low, (u32)(s32)*(volatile const s8 *)arg0, 8,16,23);
     } else code=*(s8 *)arg0 & 0xFF;
     sp8=code;
     ctx=lbl_803679C0;
