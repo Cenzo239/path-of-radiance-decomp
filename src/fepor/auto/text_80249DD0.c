@@ -1286,6 +1286,8 @@ u16 fn_8024B594(s32 arg0, s32 arg1) {
     return *(u16 *)(lbl_8034BDD0 + ((arg0 & 0xFF) << 5) + ((arg1 & 0xFF) << 1));
 }
 
+#pragma push
+#pragma optimize_for_size on
 s32 fn_8024B5B0(u32 arg0)
 {
     extern SynthVoice *lbl_80368974;
@@ -1294,9 +1296,8 @@ s32 fn_8024B5B0(u32 arg0)
     VidList *vl;
     s32 n;
 
-    head = lbl_80368974;
-    n = 8;
-    do {
+    for (n = 0; n < 8; n++) {
+        head = lbl_80368974;
         sv = head;
         while (sv != NULL) {
             vl = *(VidList **)((u8 *)sv + 0xE64);
@@ -1322,9 +1323,11 @@ s32 fn_8024B5B0(u32 arg0)
             }
             sv = sv->next;
         }
-    } while (--n != 0);
+    }
     return -1;
 }
+#pragma optimize_for_size reset
+#pragma pop
 
 s32 fn_8024B654(s32 arg0, s32 arg1, s32 arg2) {
     s32 fn_8024A4AC(s32, s32, s32);
@@ -3521,14 +3524,15 @@ done:
 }
 
 #pragma opt_strength_reduction off
-s32 fn_80250E48(void *arg0, u32 *arg1)
+#pragma push
+#pragma global_optimizer off
+s32 fn_80250E48(u8 *voice, u32 *arg1)
 {
     void *fn_802506A8(u32);
     void fn_80255B20(void *);
     void fn_802567B0(void *);
 
     u32 *src;
-    u8 *voice;
     u8 *data;
     u8 *slot;
     u32 index;
@@ -3536,7 +3540,6 @@ s32 fn_80250E48(void *arg0, u32 *arg1)
     u32 val;
 
     src = arg1;
-    voice = (u8 *)arg0;
 
     data = fn_802506A8(src[0] >> 16);
 
@@ -3572,6 +3575,8 @@ s32 fn_80250E48(void *arg0, u32 *arg1)
 
     return 1;
 }
+#pragma global_optimizer reset
+#pragma pop
 #pragma scheduling on
 void fn_80250F18(void *arg0, u32 *arg1)
 {
@@ -4173,7 +4178,7 @@ result = next + ((u8)current << 16);
 
     *(u32 *)(data + 0x158) = result;
 
-    *(u32 *)(data + 0x114) |= 0x1000;
+    ((Voice *)data)->flags |= 0x1000;
 }
 
 static inline void DoEnvelope_80252058(u8 *voice, u32 *cmd, s32 start) {

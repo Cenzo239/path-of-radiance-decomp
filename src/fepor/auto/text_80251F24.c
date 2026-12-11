@@ -753,7 +753,7 @@ result = next + ((u8)current << 16);
 
     *(u32 *)(data + 0x158) = result;
 
-    *(u32 *)(data + 0x114) |= 0x1000;
+    ((Voice *)data)->flags |= 0x1000;
 }
 
 static inline void DoEnvelope_80252058(u8 *voice, u32 *cmd, s32 start) {
