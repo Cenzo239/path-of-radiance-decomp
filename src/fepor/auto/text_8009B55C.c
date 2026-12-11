@@ -202,9 +202,9 @@ void fn_8009B900(s32 arg0, s32 arg1) {
     extern u32 lbl_803698DC;
     extern u32 lbl_803698E0;
     extern u32 lbl_803698E4;
+    u8 groupA[3];
     u32 headerColor0, headerColor1, headerColor2, headerColor3, headerColor4, headerColor5;
     u32 textColor0, textColor1, textColor2, textColor3, textColor4, textColor5;
-    u8 groupA[3];
     u8 groupB[8];
     u8 groupC[40];
     u8 *groupAPtr, *groupBPtr;
