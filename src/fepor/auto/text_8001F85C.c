@@ -421,15 +421,12 @@ u8 *fn_8001FC7C(void *arg0, u8 *arg1, s8 arg2, s8 arg3) {
 #pragma opt_propagation off
 volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
 {
-    void fn_80022DAC(void *, s32, s32);
+    void fn_80022DAC(void*, u32, u32);
     register s8 startX = arg1;
     register u8 *self = (u8 *)arg0;
     register s8 startY = arg2;
     u8 *entry;
-    u8 *write;
-    u8 *read;
     u8 direction;
-    u8 slot;
 
     self[0x24EE0] = 0;
     *(u16 *)(self + 0x24EE2) = arg4;
@@ -437,28 +434,20 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
     *(u8 **)(self + 0x24EDC) = self + 0x248D8;
     self[0x24EE9] = arg3;
 
-    write = *(u8 **)(self + 0x24EDC);
-    write[0] = startX;
-    write = *(u8 **)(self + 0x24EDC);
-    write[1] = startY;
-    write = *(u8 **)(self + 0x24EDC);
-    write[2] = 0x20;
-    write = *(u8 **)(self + 0x24EDC);
-    *(u16 *)(write + 4) = 0;
-    write = *(u8 **)(self + 0x24EDC);
-    *(u8 **)(self + 0x24EDC) = write + 6;
-    write = *(u8 **)(self + 0x24EDC);
-    write[2] = 0x10;
+    (*(u8 **)(self + 0x24EDC))[0] = startX;
+    (*(u8 **)(self + 0x24EDC))[1] = startY;
+    (*(u8 **)(self + 0x24EDC))[2] = 0x20;
+    *(u16 *)((*(u8 **)(self + 0x24EDC)) + 4) = 0;
+    *(u8 **)(self + 0x24EDC) = (*(u8 **)(self + 0x24EDC)) + 6;
+    (*(u8 **)(self + 0x24EDC))[2] = 0x10;
 
     fn_80022DAC(self, 0xB, -1);
     (*(s16 **)(self + 0x14190))[(s8)startX + ((s8)startY * 64)] = 0;
 
     for (;;) {
-        slot = self[0x24EE0];
-        *(u8 **)(self + 0x24EDC) = self + (slot * 0x600 + 0x242D8);
+        *(u8 **)(self + 0x24EDC) = self + (self[0x24EE0] * 0x600 + 0x242D8);
         self[0x24EE0] ^= 1;
-        slot = self[0x24EE0];
-        *(u8 **)(self + 0x24ED8) = self + (slot * 0x600 + 0x242D8);
+        *(u8 **)(self + 0x24ED8) = self + (self[0x24EE0] * 0x600 + 0x242D8);
         self[0x24EE1] = 0;
 
         entry = *(u8 **)(self + 0x24ED8);
@@ -471,14 +460,15 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
             case 0x20:
                 {
                     u8 x, y;
-                    s32 nextY;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     y = entry[1];
                     x = entry[0];
+                    nextX = x;
                     nextY = y - 1;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
@@ -489,11 +479,11 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)x + ((s8)nextY * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
-                            q[0] = x;
+                            q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
                             q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
@@ -512,15 +502,16 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                 }
                 {
                     u8 x, y;
-                    s32 nextY;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     entry = *(u8 **)(self + 0x24ED8);
                     y = entry[1];
                     x = entry[0];
+                    nextX = x;
                     nextY = y + 1;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
@@ -531,11 +522,11 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)x + ((s8)nextY * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
-                            q[0] = x;
+                            q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
                             q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
@@ -554,16 +545,17 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                 }
                 {
                     u8 x, y;
-                    s32 nextX;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     entry = *(u8 **)(self + 0x24ED8);
                     y = entry[1];
                     x = entry[0];
                     nextX = x - 1;
+                    nextY = y;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
                     if ((terrain & 0x1010) == 0) {
@@ -573,13 +565,13 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)nextX + ((s8)y * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
                             q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
-                            q[1] = y;
+                            q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
                             q[2] = 0x01;
                             q = *(u8 **)(self + 0x24EDC);
@@ -596,16 +588,17 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                 }
                 {
                     u8 x, y;
-                    s32 nextX;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     entry = *(u8 **)(self + 0x24ED8);
                     y = entry[1];
                     x = entry[0];
                     nextX = x + 1;
+                    nextY = y;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
                     if ((terrain & 0x2020) == 0) {
@@ -615,13 +608,13 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)nextX + ((s8)y * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
                             q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
-                            q[1] = y;
+                            q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
                             q[2] = 0x02;
                             q = *(u8 **)(self + 0x24EDC);
@@ -640,14 +633,15 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
             case 0x08:
                 {
                     u8 x, y;
-                    s32 nextY;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     y = entry[1];
                     x = entry[0];
+                    nextX = x;
                     nextY = y - 1;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
@@ -658,11 +652,11 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)x + ((s8)nextY * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
-                            q[0] = x;
+                            q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
                             q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
@@ -681,16 +675,17 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                 }
                 {
                     u8 x, y;
-                    s32 nextX;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     entry = *(u8 **)(self + 0x24ED8);
                     y = entry[1];
                     x = entry[0];
                     nextX = x - 1;
+                    nextY = y;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
                     if ((terrain & 0x1010) == 0) {
@@ -700,13 +695,13 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)nextX + ((s8)y * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
                             q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
-                            q[1] = y;
+                            q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
                             q[2] = 0x01;
                             q = *(u8 **)(self + 0x24EDC);
@@ -723,16 +718,17 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                 }
                 {
                     u8 x, y;
-                    s32 nextX;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     entry = *(u8 **)(self + 0x24ED8);
                     y = entry[1];
                     x = entry[0];
                     nextX = x + 1;
+                    nextY = y;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
                     if ((terrain & 0x2020) == 0) {
@@ -742,13 +738,13 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)nextX + ((s8)y * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
                             q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
-                            q[1] = y;
+                            q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
                             q[2] = 0x02;
                             q = *(u8 **)(self + 0x24EDC);
@@ -767,14 +763,15 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
             case 0x04:
                 {
                     u8 x, y;
-                    s32 nextY;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     y = entry[1];
                     x = entry[0];
+                    nextX = x;
                     nextY = y + 1;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
@@ -785,11 +782,11 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)x + ((s8)nextY * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
-                            q[0] = x;
+                            q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
                             q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
@@ -808,16 +805,17 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                 }
                 {
                     u8 x, y;
-                    s32 nextX;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     entry = *(u8 **)(self + 0x24ED8);
                     y = entry[1];
                     x = entry[0];
                     nextX = x - 1;
+                    nextY = y;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
                     if ((terrain & 0x1010) == 0) {
@@ -827,13 +825,13 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)nextX + ((s8)y * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
                             q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
-                            q[1] = y;
+                            q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
                             q[2] = 0x01;
                             q = *(u8 **)(self + 0x24EDC);
@@ -850,16 +848,17 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                 }
                 {
                     u8 x, y;
-                    s32 nextX;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     entry = *(u8 **)(self + 0x24ED8);
                     y = entry[1];
                     x = entry[0];
                     nextX = x + 1;
+                    nextY = y;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
                     if ((terrain & 0x2020) == 0) {
@@ -869,13 +868,13 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)nextX + ((s8)y * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
                             q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
-                            q[1] = y;
+                            q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
                             q[2] = 0x02;
                             q = *(u8 **)(self + 0x24EDC);
@@ -894,14 +893,15 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
             case 0x01:
                 {
                     u8 x, y;
-                    s32 nextY;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     y = entry[1];
                     x = entry[0];
+                    nextX = x;
                     nextY = y - 1;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
@@ -912,11 +912,11 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)x + ((s8)nextY * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
-                            q[0] = x;
+                            q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
                             q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
@@ -935,15 +935,16 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                 }
                 {
                     u8 x, y;
-                    s32 nextY;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     entry = *(u8 **)(self + 0x24ED8);
                     y = entry[1];
                     x = entry[0];
+                    nextX = x;
                     nextY = y + 1;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
@@ -954,11 +955,11 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)x + ((s8)nextY * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
-                            q[0] = x;
+                            q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
                             q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
@@ -977,16 +978,17 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                 }
                 {
                     u8 x, y;
-                    s32 nextX;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     entry = *(u8 **)(self + 0x24ED8);
                     y = entry[1];
                     x = entry[0];
                     nextX = x - 1;
+                    nextY = y;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
                     if ((terrain & 0x1010) == 0) {
@@ -996,13 +998,13 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)nextX + ((s8)y * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
                             q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
-                            q[1] = y;
+                            q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
                             q[2] = 0x01;
                             q = *(u8 **)(self + 0x24EDC);
@@ -1021,14 +1023,15 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
             case 0x02:
                 {
                     u8 x, y;
-                    s32 nextY;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     y = entry[1];
                     x = entry[0];
+                    nextX = x;
                     nextY = y - 1;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
@@ -1039,11 +1042,11 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)x + ((s8)nextY * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
-                            q[0] = x;
+                            q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
                             q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
@@ -1062,15 +1065,16 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                 }
                 {
                     u8 x, y;
-                    s32 nextY;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     entry = *(u8 **)(self + 0x24ED8);
                     y = entry[1];
                     x = entry[0];
+                    nextX = x;
                     nextY = y + 1;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
@@ -1081,11 +1085,11 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)x + ((s8)nextY * 64);
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
                         oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
                         if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
                             q = *(u8 **)(self + 0x24EDC);
-                            q[0] = x;
+                            q[0] = nextX;
                             q = *(u8 **)(self + 0x24EDC);
                             q[1] = nextY;
                             q = *(u8 **)(self + 0x24EDC);
@@ -1104,16 +1108,17 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                 }
                 {
                     u8 x, y;
-                    s32 nextX;
+                    s32 nextX, nextY;
                     s32 index, nextIndex;
                     u16 terrain;
-                    s32 cost;
+                    u16 cost;
                     u16 oldCost;
                     u8 *q;
                     entry = *(u8 **)(self + 0x24ED8);
                     y = entry[1];
                     x = entry[0];
                     nextX = x + 1;
+                    nextY = y;
                     index = (s8)x + ((s8)y * 64);
                     terrain = *(u16 *)(self + 0x408E + index * 2);
                     if ((terrain & 0x2020) == 0) {
@@ -1123,19 +1128,13 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                         } else if (self[index + 0x100D] == 0x1C) {
                             cost += 2;
                         }
-                        nextIndex = (s8)nextX + ((s8)y * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = y;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x02;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
+                        nextIndex = (s8)nextX + ((s8)nextY * 64);
+                        if ((u16)cost < ((u16)(*(s16 **)(self + 0x14190))[nextIndex]) && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
+                            (*(u8 **)(self + 0x24EDC))[0] = nextX;
+                            (*(u8 **)(self + 0x24EDC))[1] = nextY;
+                            (*(u8 **)(self + 0x24EDC))[2] = 0x02;
+                            *(u16 *)((*(u8 **)(self + 0x24EDC)) + 4) = cost;
+                            *(u8 **)(self + 0x24EDC) = (*(u8 **)(self + 0x24EDC)) + 6;
                             self[0x24EE1]++;
                             (*(s16 **)(self + 0x14190))[nextIndex] = cost;
                             if ((u16)cost >= self[0x24EE9]) {
@@ -1146,10 +1145,8 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
                 }
                 break;
             }
-            write = *(u8 **)(self + 0x24EDC);
-            write[2] = 0x10;
-            read = *(u8 **)(self + 0x24ED8);
-            *(u8 **)(self + 0x24ED8) = read + 6;
+            (*(u8 **)(self + 0x24EDC))[2] = 0x10;
+            *(u8 **)(self + 0x24ED8) = (*(u8 **)(self + 0x24ED8)) + 6;
         }
     }
 }

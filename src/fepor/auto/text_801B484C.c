@@ -333,7 +333,53 @@ void fn_801B46FC(void *arg0);
 void fn_801B4810(void);
 
 
+/* Draw texture `id` of self's sheet at (px, py) scaled by (sx, sy) about its
+   centre; `flip` mirrors it horizontally. */
+/* Stat table: name text ids, then label x and y offsets. */
+typedef struct StatTable { void *name[10]; s16 x[10]; s16 y[10]; } StatTable;
+
+static inline void DrawPart(f32 px, f32 py, f32 sx, f32 sy, u8 *self, s32 id, s32 colorId, s32 alpha, s32 flip) {
+    void fn_8000A258(void);
+    void fn_8000A248(void);
+    void fn_80009F90(void*, s32, u16);
+    void fn_80007898(s32);
+    void fn_80007838(f32, f32, f32, f32);
+    void fn_80007818(f32, f32, f32, f32);
+    void fn_800076AC(u8, u8, u8, s32);
+    void fn_800075D8(void);
+    void fn_80007884(void);
+    u32 *fn_8018D900(s32);
+    void **fn_8006EDD8(void *, s32);
+    u32 color;
+    u16 *tex;
+    f32 tw, th, x, y;
+    u8 *rgb;
+
+    color = *fn_8018D900(colorId);
+    tex = *(u16 **)fn_8006EDD8(*(void **)(self + 0x18), id);
+    tw = (f32)tex[1];
+    th = (f32)tex[0];
+    fn_8000A258();
+    fn_80009F90(*(void **)(self + 0x18), id, 0x11);
+    fn_8000A248();
+    x = px + (1.0f - sx) * (0.5f * tw);
+    y = py + (1.0f - sy) * (0.5f * th);
+    fn_80007898(1);
+    if (flip) {
+        fn_80007838(x, y, tw, 0.0f);
+        fn_80007818(x + tw * sx, y + th * sy, 0.0f, th);
+    } else {
+        fn_80007838(x, y, 0.0f, 0.0f);
+        fn_80007818(x + tw * sx, y + th * sy, tw, th);
+    }
+    rgb = (u8 *)&color;
+    fn_800076AC(rgb[0], rgb[1], rgb[2], alpha);
+    fn_800075D8();
+    fn_80007884();
+}
+
 #pragma use_lmw_stmw on
+#pragma opt_loop_invariants off
 void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
 {
     void fn_8000A258(void);
@@ -370,22 +416,22 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
     extern f32 lbl_8036B0C4;
     extern f32 lbl_8036B0E0;
     extern s16 lbl_80368244[4];
-    extern u8 lbl_80297928[];
+    extern StatTable lbl_80297928;
+    StatTable *tbl;
+    s16 *xs, *ys;
     extern u8 lbl_8027C128[];
 
     u8 *self = (u8 *)arg0;
-    void *texture;
-    u16 *tex;
-    u32 color;
-    u8 *rgb;
-    s32 count, i, value, extra, widthDiff, heightDiff;
-    s32 alpha, period;
-    f32 tw, th, x, y, x2, y2, factor, scale, pulse;
+    s32 count, i, extra, widthDiff, heightDiff;
+    s32 alpha;
+    u32 period;
+    f32 x, y, x2, y2, scale, pulse;
     char buf[48];
     s32 ix, iy;
     s16 iw;
     void *text;
 
+    tbl = &lbl_80297928;
     if (lbl_80368240 == 0) {
         lbl_80368240 = 1;
     }
@@ -396,113 +442,13 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
     fn_8000A248();
 
     if (*(s32 *)(self + 0x10) == 0) {
-        factor = *(f32 *)(self + 0x104);
-        color = *fn_8018D900(1);
-        tex = *(u16 **)fn_8006EDD8(*(void **)(self + 0x18), 1);
-        tw = (f32)tex[1];
-        th = (f32)tex[0];
-        fn_8000A258();
-        fn_80009F90(*(void **)(self + 0x18), 1, 0x11);
-        fn_8000A248();
-        x = f1 + lbl_8036B0C4 * ((0.5f) * tw);
-        y = f2 + ((1.0f) - factor) * ((0.5f) * th);
-        fn_80007898(1);
-        fn_80007838(x, y, (0.0f), (0.0f));
-        fn_80007818(x + tw * lbl_8036B0E0, y + th * factor, tw, th);
-        rgb = (u8 *)&color;
-        fn_800076AC(rgb[0], rgb[1], rgb[2], 0xFF);
-        fn_800075D8();
-        fn_80007884();
-
-        factor = *(f32 *)(self + 0x104);
-        color = *fn_8018D900(1);
-        tex = *(u16 **)fn_8006EDD8(*(void **)(self + 0x18), 1);
-        tw = (f32)tex[1];
-        th = (f32)tex[0];
-        fn_8000A258();
-        fn_80009F90(*(void **)(self + 0x18), 1, 0x11);
-        fn_8000A248();
-        x = (f1 + (144.0f)) + lbl_8036B0C4 * ((0.5f) * tw);
-        y = f2 + ((1.0f) - factor) * ((0.5f) * th);
-        fn_80007898(1);
-        fn_80007838(x, y, tw, th);
-        fn_80007818(x + tw * lbl_8036B0E0, y + th * factor, (0.0f), th);
-        rgb = (u8 *)&color;
-        fn_800076AC(rgb[0], rgb[1], rgb[2], 0xFF);
-        fn_800075D8();
-        fn_80007884();
-
-        color = *fn_8018D900(1);
-        tex = *(u16 **)fn_8006EDD8(*(void **)(self + 0x18), 3);
-        tw = (f32)tex[1];
-        th = (f32)tex[0];
-        fn_8000A258();
-        fn_80009F90(*(void **)(self + 0x18), 3, 0x11);
-        fn_8000A248();
-        x = f3 + lbl_8036B0C4 * ((0.5f) * tw);
-        y = f4 + lbl_8036B0C4 * ((0.5f) * th);
-        fn_80007898(1);
-        fn_80007838(x, y, (0.0f), (0.0f));
-        fn_80007818(x + tw * lbl_8036B0E0, y + th * lbl_8036B0E0, tw, th);
-        rgb = (u8 *)&color;
-        fn_800076AC(rgb[0], rgb[1], rgb[2], 0xFF);
-        fn_800075D8();
-        fn_80007884();
-
+        DrawPart(f1, f2, 1.0f, *(f32 *)(self + 0x104), self, 1, 1, 0xFF, 0);
+        DrawPart(f1 + 144.0f, f2, 1.0f, *(f32 *)(self + 0x104), self, 1, 1, 0xFF, 1);
+        DrawPart(f3, f4, 1.0f, 1.0f, self, 3, 1, 0xFF, 0);
     } else {
-        factor = *(f32 *)(self + 0x104);
-        color = *fn_8018D900(1);
-        tex = *(u16 **)fn_8006EDD8(*(void **)(self + 0x18), 2);
-        tw = (f32)tex[1];
-        th = (f32)tex[0];
-        fn_8000A258();
-        fn_80009F90(*(void **)(self + 0x18), 2, 0x11);
-        fn_8000A248();
-        x = f1 + lbl_8036B0C4 * ((0.5f) * tw);
-        y = f2 + ((1.0f) - factor) * ((0.5f) * th);
-        fn_80007898(1);
-        fn_80007838(x, y, (0.0f), (0.0f));
-        fn_80007818(x + tw * lbl_8036B0E0, y + th * factor, tw, th);
-        rgb = (u8 *)&color;
-        fn_800076AC(rgb[0], rgb[1], rgb[2], 0xFF);
-        fn_800075D8();
-        fn_80007884();
-
-        factor = *(f32 *)(self + 0x104);
-        color = *fn_8018D900(1);
-        tex = *(u16 **)fn_8006EDD8(*(void **)(self + 0x18), 2);
-        tw = (f32)tex[1];
-        th = (f32)tex[0];
-        fn_8000A258();
-        fn_80009F90(*(void **)(self + 0x18), 2, 0x11);
-        fn_8000A248();
-        x = (f1 + (144.0f)) + lbl_8036B0C4 * ((0.5f) * tw);
-        y = f2 + ((1.0f) - factor) * ((0.5f) * th);
-        fn_80007898(1);
-        fn_80007838(x, y, tw, th);
-        fn_80007818(x + tw * lbl_8036B0E0, y + th * factor, (0.0f), th);
-        rgb = (u8 *)&color;
-        fn_800076AC(rgb[0], rgb[1], rgb[2], 0xFF);
-        fn_800075D8();
-        fn_80007884();
-
-        color = *fn_8018D900(1);
-        tex = *(u16 **)fn_8006EDD8(*(void **)(self + 0x18), 4);
-        tw = (f32)tex[1];
-        th = (f32)tex[0];
-        fn_8000A258();
-        fn_80009F90(*(void **)(self + 0x18), 4, 0x11);
-        fn_8000A248();
-        x = f3 + lbl_8036B0C4 * ((0.5f) * tw);
-        y = f4 + lbl_8036B0C4 * ((0.5f) * th);
-        fn_80007898(1);
-        fn_80007838(x, y, (0.0f), (0.0f));
-        fn_80007818(x + tw * lbl_8036B0E0, y + th * lbl_8036B0E0, tw, th);
-        rgb = (u8 *)&color;
-        fn_800076AC(rgb[0], rgb[1], rgb[2], 0xFF);
-        fn_800075D8();
-        fn_80007884();
-
+        DrawPart(f1, f2, 1.0f, *(f32 *)(self + 0x104), self, 2, 1, 0xFF, 0);
+        DrawPart(f1 + 144.0f, f2, 1.0f, *(f32 *)(self + 0x104), self, 2, 1, 0xFF, 1);
+        DrawPart(f3, f4, 1.0f, 1.0f, self, 4, 1, 0xFF, 0);
     }
 
     fn_8000A258();
@@ -514,28 +460,15 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
     pulse = (f32)sin((6.283184f) * (pulse / (1500.0f)));
     alpha = (s32)((25.0f) + (0.5f) * ((50.0f) * ((1.0f) + pulse)));
 
+    ys = tbl->y;
+    xs = tbl->x;
     for (i = 0; i < count; i++) {
         if (*(s32 *)(self + 0x64 + i * 0x10) != 0) {
-            x = f3 + (f32)*(s16 *)(lbl_80297928 + 0x28 + i * 2);
-            y = f4 + (f32)*(s16 *)(lbl_80297928 + 0x3C + i * 2);
+            x = f3 + (f32)xs[i];
+            y = f4 + (f32)ys[i];
             x -= (8.0f);
             y += (9.0f);
-            color = *fn_8018D900(0x18);
-            tex = *(u16 **)fn_8006EDD8(*(void **)(self + 0x18), 6);
-            tw = (f32)tex[1];
-            th = (f32)tex[0];
-            fn_8000A258();
-            fn_80009F90(*(void **)(self + 0x18), 6, 0x11);
-            fn_8000A248();
-            x2 = x + lbl_8036B0C4 * ((0.5f) * tw);
-            y2 = y + lbl_8036B0C4 * ((0.5f) * th);
-            fn_80007898(1);
-            fn_80007838(x2, y2, (0.0f), (0.0f));
-            fn_80007818(x2 + tw * lbl_8036B0E0, y2 + th * lbl_8036B0E0, tw, th);
-            rgb = (u8 *)&color;
-            fn_800076AC(rgb[0], rgb[1], rgb[2], alpha);
-            fn_800075D8();
-            fn_80007884();
+            DrawPart(x, y, 1.0f, 1.0f, self, 6, 0x18, alpha, 0);
         }
     }
 
@@ -544,7 +477,7 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
     fn_8000A248();
 
     scale = *(f32 *)(self + 0x104);
-    if (scale < (0.15f)) {
+    if (scale >= (0.15f)) {
         lbl_80368244[0] = (s16)f1;
         lbl_80368244[1] = (s16)(f2 + (16.0f) + (12.0f) * ((1.0f) - scale));
         lbl_80368244[2] = 0x120;
@@ -597,9 +530,9 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
         fn_8000A248();
     }
 
-#define STAT_X ((f32)*(s16 *)(lbl_80297928 + 0x28 + i * 2))
-#define STAT_Y ((f32)*(s16 *)(lbl_80297928 + 0x3C + i * 2))
-#define STAT_NAME (*(void **)(lbl_80297928 + i * 4))
+#define STAT_X ((f32)xs[i])
+#define STAT_Y ((f32)ys[i])
+#define STAT_NAME (tbl->name[i])
 #define STAT_BASE ((s8)self[0x1D + i])
 #define STAT_BONUS ((s8)self[0x27 + i])
     for (i = 0; i < count; i++) {
@@ -625,18 +558,18 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
             fn_8000A258();
             fn_80009C0C((-10.0f));
             fn_8000A248();
-            widthDiff = (s16)(fn_80010B78(buf, -1, *(f32 *)(self + 0x38 + i * 0x10)) -
+            widthDiff = (s16)(fn_80010B78(buf, -1, *(f32 *)(self + 0x38 + i * 4)) -
                               fn_80010B78(buf, -1, (1.0f)));
-            heightDiff = (s16)(fn_80010770(buf, -1, *(f32 *)(self + 0x38 + i * 0x10)) -
+            heightDiff = (s16)(fn_80010770(buf, -1, *(f32 *)(self + 0x38 + i * 4)) -
                                fn_80010770(buf, -1, (1.0f)));
             fn_8001003C((s16)((40.0f) + (f3 + STAT_X) + (f32)(STAT_BASE + STAT_BONUS < 10 ? 10 : 0) -
                               (f32)(widthDiff / 2)),
                         (s16)((f4 + STAT_Y) - (f32)(heightDiff / 2)),
-                        1, 1, 0, *(f32 *)(self + 0x38 + i * 0x10), (0.0f), buf);
-            if (*(f32 *)(self + 0x38 + i * 0x10) > (1.0f)) {
-                *(f32 *)(self + 0x38 + i * 0x10) -= (0.05f);
-                if (*(f32 *)(self + 0x38 + i * 0x10) < (1.0f)) {
-                    *(f32 *)(self + 0x38 + i * 0x10) = (1.0f);
+                        1, 1, 0, *(f32 *)(self + 0x38 + i * 4), (0.0f), buf);
+            if (*(f32 *)(self + 0x38 + i * 4) > (1.0f)) {
+                *(f32 *)(self + 0x38 + i * 4) -= (0.05f);
+                if (*(f32 *)(self + 0x38 + i * 4) < (1.0f)) {
+                    *(f32 *)(self + 0x38 + i * 4) = (1.0f);
                 }
             }
             fn_8000A258();
@@ -655,9 +588,8 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
                 fn_80007898(1);
                 fn_80007838((f32)(s16)ix, (f32)(s16)iy,
                                   (0.0f), (0.0f));
-                fn_80007818((f32)(s16)((s16)ix + 14),
-                                   (f32)(s16)((s16)iy + 20),
-                                   (14.0f), (20.0f));
+                fn_80007818((f32)((s16)ix + 14), (f32)((s16)iy + 20),
+                            (14.0f), (20.0f));
                 fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
                 fn_800075D8();
                 fn_80007884();
@@ -668,9 +600,8 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
                 fn_80007898(1);
                 fn_80007838((f32)(s16)ix, (f32)(s16)iy,
                                   (f32)iw, (0.0f));
-                fn_80007818((f32)(s16)((s16)ix + 14),
-                                   (f32)(s16)(iw + 14),
-                                   (f32)(s16)((s16)iy + 20), (20.0f));
+                fn_80007818((f32)((s16)ix + 14), (f32)((s16)iy + 20),
+                            (f32)(iw + 14), (20.0f));
                 fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
                 fn_800075D8();
                 fn_80007884();
@@ -704,24 +635,9 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
         fn_80009C0C((-1.0f));
         fn_8000A248();
         if (*(s32 *)(self + 0x64 + i * 0x10) != 0) {
-            x = (100.0f) + (f3 + (f32)*(s16 *)(lbl_80297928 + 0x28 + i * 2)) + *(f32 *)(self + 0x6C + i * 0x10) - (3.0f);
-            y = (6.0f) + (f4 + (f32)*(s16 *)(lbl_80297928 + 0x3C + i * 2)) + *(f32 *)(self + 0x70 + i * 0x10);
-            color = *fn_8018D900(1);
-            tex = *(u16 **)fn_8006EDD8(*(void **)(self + 0x18), 0);
-            tw = (f32)tex[1];
-            th = (f32)tex[0];
-            fn_8000A258();
-            fn_80009F90(*(void **)(self + 0x18), 0, 0x11);
-            fn_8000A248();
-            x2 = x + lbl_8036B0C4 * ((0.5f) * tw);
-            y2 = y + lbl_8036B0C4 * ((0.5f) * th);
-            fn_80007898(1);
-            fn_80007838(x2, y2, (0.0f), (0.0f));
-            fn_80007818(x2 + tw * lbl_8036B0E0, y2 + th * lbl_8036B0E0, tw, th);
-            rgb = (u8 *)&color;
-            fn_800076AC(rgb[0], rgb[1], rgb[2], 0xFF);
-            fn_800075D8();
-            fn_80007884();
+            x = (100.0f) + (f3 + (f32)xs[i]) + *(f32 *)(self + 0x6C + i * 0x10) - (3.0f);
+            y = (6.0f) + (f4 + (f32)ys[i]) + *(f32 *)(self + 0x70 + i * 0x10);
+            DrawPart(x, y, 1.0f, 1.0f, self, 0, 1, 0xFF, 0);
         }
     }
 
@@ -732,6 +648,7 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
     fn_80009C0C((5.0f));
     fn_8000A248();
 }
+#pragma opt_loop_invariants reset
 #pragma use_lmw_stmw reset
 
 #pragma opt_common_subs off
