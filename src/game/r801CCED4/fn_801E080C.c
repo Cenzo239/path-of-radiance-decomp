@@ -1,196 +1,83 @@
 #include "m2c_prelude.h"
 
-/* wip draft (m2c, compile errors fixed by repair_draft.py): fn_801E080C. Not built; compiles with cflags_game but does not match (95/100). */
+/* fn_801E080C / fn_801E09B4: find the save file whose header (in the memory
+ * card image, two files at 0x1A000 + i * 0x6000) is valid and has a valid
+ * slot (six at 0x2000 + j * 0x4000) with the same id. fn_801E080C makes it
+ * current and copies its id to lbl_80331FB8; fn_801E09B4 returns it.
+ * Rewritten from the asm in round 34. */
 
-extern u8 lbl_80331FB8[0x48];
+typedef struct SaveHdr_801E080C {
+    u8 pad0[0x40];
+    u32 magic;   /* 0x40: 'FE8J' */
+    u32 version; /* 0x44: 0x20050201 */
+    u8 pad48[0x1a];
+    u8 slotId;   /* 0x62 */
+    u8 id;       /* 0x63 */
+} SaveHdr_801E080C;
 
-void fn_801E080C(s8 *arg0) {
-    s32 temp_r10;
-    s32 temp_r10_2;
-    s32 temp_r12;
-    s32 var_ctr;
-    s32 var_r10;
-    s32 var_r11;
-    s32 var_r5;
-    u8 temp_r7;
-    u8 var_r0;
-    u8 var_r0_2;
-    u8 var_r0_3;
-    u8 var_r0_4;
-    s8 *var_r8;
-    s8 *var_r9;
+typedef struct SaveMgr_801E080C {
+    u32 image; /* address of the card image */
+    SaveHdr_801E080C *cur; /* 0x04 */
+} SaveMgr_801E080C;
 
-    var_r5 = 0;
-    var_r11 = 0x1A000;
-loop_1:
-    temp_r12 = M2C_FIELD(arg0, s32 *, 0);
-    var_r8 = (signed char *)(temp_r12 + var_r11);
-    if ((u32) (M2C_FIELD(var_r8, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-        var_r0 = 0;
-    } else if ((u32) (M2C_FIELD(var_r8, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-        var_r0 = 0;
-    } else {
-        var_r0 = 1;
+typedef struct SaveGlobals_801E080C {
+    u8 pad0[0x47];
+    u8 id; /* 0x47 */
+} SaveGlobals_801E080C;
+extern SaveGlobals_801E080C lbl_80331FB8;
+
+static inline u8 IsValid_801E080C(SaveHdr_801E080C *h) {
+    if (h->magic != 0x4645384A) {
+        return 0;
     }
-    if (var_r0 != 0) {
-        temp_r7 = M2C_FIELD(var_r8, u8 *, 0x63);
-        var_r10 = 0x2000;
-        var_ctr = 2;
-loop_8:
-        var_r9 = (signed char *)(temp_r12 + var_r10);
-        if ((u32) (M2C_FIELD(var_r9, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-            var_r0_2 = 0;
-        } else if ((u32) (M2C_FIELD(var_r9, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-            var_r0_2 = 0;
-        } else {
-            var_r0_2 = 1;
-        }
-        if ((var_r0_2 != 0) && ((s32) temp_r7 == (s32) M2C_FIELD(var_r9, u8 *, 0x62))) {
-
-        } else {
-            temp_r10 = var_r10 + 0x4000;
-            var_r9 = (signed char *)(temp_r12 + temp_r10);
-            if ((u32) (M2C_FIELD(var_r9, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-                var_r0_3 = 0;
-            } else if ((u32) (M2C_FIELD(var_r9, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-                var_r0_3 = 0;
-            } else {
-                var_r0_3 = 1;
-            }
-            if ((var_r0_3 != 0) && ((s32) temp_r7 == (s32) M2C_FIELD(var_r9, u8 *, 0x62))) {
-
-            } else {
-                temp_r10_2 = temp_r10 + 0x4000;
-                var_r9 = (signed char *)(temp_r12 + temp_r10_2);
-                if ((u32) (M2C_FIELD(var_r9, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-                    var_r0_4 = 0;
-                } else if ((u32) (M2C_FIELD(var_r9, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-                    var_r0_4 = 0;
-                } else {
-                    var_r0_4 = 1;
-                }
-                if ((var_r0_4 != 0) && ((s32) temp_r7 == (s32) M2C_FIELD(var_r9, u8 *, 0x62))) {
-
-                } else {
-                    var_r10 = temp_r10_2 + 0x4000;
-                    var_ctr -= 1;
-                    if (var_ctr == 0) {
-                        var_r9 = NULL;
-                    } else {
-                        goto loop_8;
-                    }
-                }
-            }
-        }
-        if (var_r9 != NULL) {
-
-        } else {
-            goto block_36;
-        }
-    } else {
-block_36:
-        var_r5 += 1;
-        var_r11 += 0x6000;
-        if (var_r5 >= 2) {
-            var_r8 = NULL;
-        } else {
-            goto loop_1;
-        }
+    if (h->version != 0x20050201) {
+        return 0;
     }
-    M2C_FIELD(arg0, s8 **, 4) = var_r8;
-    M2C_FIELD(lbl_80331FB8, u8 *, 0x47) = (u8) M2C_FIELD(M2C_FIELD(arg0, s8 **, 4), u8 *, 0x63);
+    return 1;
 }
 
-/* wip draft (m2c, compile errors fixed by repair_draft.py): fn_801E09B4. Not built; compiles with cflags_game but does not match (89/94). */
+static inline SaveHdr_801E080C *FindSlot_801E080C(u32 image, s32 id) {
+    s32 j;
+    SaveHdr_801E080C *s;
 
-s8 *fn_801E09B4(s32 *arg0) {
-    s32 temp_r11;
-    s32 temp_r9;
-    s32 temp_r9_2;
-    s32 var_ctr;
-    s32 var_r10;
-    s32 var_r12;
-    s32 var_r9;
-    u8 temp_r6;
-    u8 var_r0;
-    u8 var_r0_2;
-    u8 var_r0_3;
-    u8 var_r0_4;
-    s8 *temp_r7;
-    s8 *var_r8;
-
-    var_r12 = 0;
-    var_r10 = 0x1A000;
-loop_1:
-    temp_r11 = *arg0;
-    temp_r7 = (signed char *)(temp_r11 + var_r10);
-    if ((u32) (M2C_FIELD(temp_r7, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-        var_r0 = 0;
-    } else if ((u32) (M2C_FIELD(temp_r7, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-        var_r0 = 0;
-    } else {
-        var_r0 = 1;
-    }
-    if (var_r0 != 0) {
-        temp_r6 = M2C_FIELD(temp_r7, u8 *, 0x63);
-        var_r9 = 0x2000;
-        var_ctr = 2;
-loop_8:
-        var_r8 = (signed char *)(temp_r11 + var_r9);
-        if ((u32) (M2C_FIELD(var_r8, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-            var_r0_2 = 0;
-        } else if ((u32) (M2C_FIELD(var_r8, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-            var_r0_2 = 0;
-        } else {
-            var_r0_2 = 1;
+    for (j = 0; j < 6; j++) {
+        s = (SaveHdr_801E080C *)(image + (0x2000 + j * 0x4000));
+        if (IsValid_801E080C(s) && id == s->slotId) {
+            return s;
         }
-        if ((var_r0_2 != 0) && ((s32) temp_r6 == (s32) M2C_FIELD(var_r8, u8 *, 0x62))) {
+    }
+    return NULL;
+}
 
-        } else {
-            temp_r9 = var_r9 + 0x4000;
-            var_r8 = (signed char *)(temp_r11 + temp_r9);
-            if ((u32) (M2C_FIELD(var_r8, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-                var_r0_3 = 0;
-            } else if ((u32) (M2C_FIELD(var_r8, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-                var_r0_3 = 0;
-            } else {
-                var_r0_3 = 1;
-            }
-            if ((var_r0_3 != 0) && ((s32) temp_r6 == (s32) M2C_FIELD(var_r8, u8 *, 0x62))) {
+static inline SaveHdr_801E080C *FindSave_801E080C(SaveMgr_801E080C *m) {
+    SaveHdr_801E080C *h;
+    s32 i;
 
-            } else {
-                temp_r9_2 = temp_r9 + 0x4000;
-                var_r8 = (signed char *)(temp_r11 + temp_r9_2);
-                if ((u32) (M2C_FIELD(var_r8, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-                    var_r0_4 = 0;
-                } else if ((u32) (M2C_FIELD(var_r8, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-                    var_r0_4 = 0;
-                } else {
-                    var_r0_4 = 1;
-                }
-                if ((var_r0_4 != 0) && ((s32) temp_r6 == (s32) M2C_FIELD(var_r8, u8 *, 0x62))) {
+    for (i = 0; i < 2; i++) {
+        h = (SaveHdr_801E080C *)(m->image + (0x1A000 + i * 0x6000));
+        if (IsValid_801E080C(h) && FindSlot_801E080C(m->image, h->id) != NULL) {
+            return h;
+        }
+    }
+    return NULL;
+}
 
-                } else {
-                    var_r9 = temp_r9_2 + 0x4000;
-                    var_ctr -= 1;
-                    if (var_ctr == 0) {
-                        var_r8 = NULL;
-                    } else {
-                        goto loop_8;
-                    }
-                }
+void fn_801E080C(SaveMgr_801E080C *m) {
+    m->cur = FindSave_801E080C(m);
+    lbl_80331FB8.id = m->cur->id;
+}
+
+SaveHdr_801E080C *fn_801E09B4(SaveMgr_801E080C *m) {
+    SaveHdr_801E080C *h;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        h = (SaveHdr_801E080C *)(m->image + (0x1A000 + i * 0x6000));
+        if (IsValid_801E080C(h)) {
+            if (FindSlot_801E080C(m->image, h->id) != NULL) {
+                return h;
             }
         }
-        if (var_r8 != NULL) {
-            return temp_r7;
-        }
-        goto block_36;
     }
-block_36:
-    var_r12 += 1;
-    var_r10 += 0x6000;
-    if (var_r12 >= 2) {
-        return NULL;
-    }
-    goto loop_1;
+    return NULL;
 }
