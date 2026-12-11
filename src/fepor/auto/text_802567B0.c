@@ -822,7 +822,6 @@ s32 fn_80256C14(u8 arg0)
 #pragma push
 #pragma opt_propagation off
 #pragma opt_common_subs off
-#pragma dont_inline on
 #pragma global_optimizer off
 void fn_80256DD8(int arg0) {
     u32 fn_802616F4(s32);
@@ -839,6 +838,7 @@ void fn_80256DD8(int arg0) {
     u8 *node;
     u8 *base;
     u8 *tmp;
+    u8 zero;
     u8 *tbl;
     u8 prev;
     u8 next;
@@ -887,10 +887,10 @@ void fn_80256DD8(int arg0) {
                 n = *(u16 *)(n2 + 2);
                 if (n != 65535) {
                     u32 idx;
-                    u16 value = *(u16 *)n2;
+                    p = *(u16 *)n2;
                     idx = (u16)n * 4;
                     tbl = base + 0xA00;
-                    *(u16 *)(tbl + idx) = value;
+                    *(u16 *)(tbl + idx) = p;
                 } else {
                     lbl_80368A4C = *(u16 *)n2;
                 }
@@ -911,17 +911,7 @@ void fn_80256DD8(int arg0) {
         freeNode += (id8 << 2);
         if (*(u16 *)(freeNode + 2) == 0) {
             *(u16 *)(freeNode + 2) = 1;
-            if (lbl_80368A51 != 255) {
-                freeNode[1] = 255;
-                freeNode[0] = lbl_80368A50;
-                tbl = base + 0xE00;
-                tbl += (lbl_80368A50 << 2);
-                tbl[1] = id8;
-            } else {
-                lbl_80368A51 = id8;
-                freeNode[1] = 255;
-                freeNode[0] = 255;
-            }
+            appendE00(base, freeNode, id8);
             lbl_80368A50 = id8;
             if (voice[0x11D] != 0) {
                 lbl_80368A4F -= 1;
@@ -929,9 +919,10 @@ void fn_80256DD8(int arg0) {
                 lbl_80368A4E -= 1;
             }
         }
+        zero = 0;
         *(s32 *)(voice + 0xF4) = -1;
         tmp = (u8 *)lbl_803689A8 + off;
-        tmp[0x11C] = 0;
+        tmp[0x11C] = zero;
     }
 }
 #pragma pop
