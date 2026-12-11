@@ -1,149 +1,191 @@
 #include "m2c_prelude.h"
 
-/* wip draft (m2c): fn_801CEC68. Not built; compiles with cflags_game but does not match (214/236). */
+#pragma cplusplus on
 
-s8 * fn_800C42D8();
-M2C_UNK fn_8013FF00();
-M2C_UNK fn_801400F4();
-M2C_UNK fn_80140234();
-s8 * fn_801CD0D0();
-M2C_UNK fn_801CDE2C();
-s8 * fn_801CF62C();
-extern u8 lbl_8028FDB0[0x10];
-extern u8 lbl_80292230[0x28];
-extern u8 lbl_80298498[0x28];
-extern u8 lbl_80298678[0x30];
-extern u8 lbl_802EF4C8[0x18];
-extern f32 lbl_8036B508;
+/* fn_801CEC68: builds a menu screen's widgets: a background panel (vtable lbl_80298498), the widget at 0x40
+ * (fn_801CF62C), a list widget at 0x44 (vtable lbl_80298678, refreshed through vtable slot 0x28) and the
+ * widget at 0x48 (fn_801CD0D0). Each is ref-counted, added to the screen (fn_801400F4) and drawn in order. */
 
-void fn_801CEC68(s8 *arg0) {
-    s32 temp_r5;
-    s8 *temp_r3;
-    s8 *temp_r3_2;
-    s8 *temp_r3_3;
-    s8 *temp_r3_4;
-    s8 *temp_r4;
-    s8 *temp_r4_2;
-    s8 *temp_r4_3;
-    s8 *temp_r5_2;
-    s8 *temp_r5_3;
-    s8 *var_r0;
-    s8 *var_r0_2;
+typedef struct Widget {
+    void **vt;
+    s32 refs;
+    s16 x8, xa, xc, xe, x10, x12, x14, x16, x18, x1a, x1c;
+    u8 r, g, b, a;
+    s16 x22, x24;
+    f32 x28, x2c, x30;
+    u32 x34;
+    s32 x38;
+} Widget;
+typedef struct ListWidget {
+    Widget base;
+    u8 pad3C[0x34];
+    s16 x70, x72, x74;
+    s32 x78;
+} ListWidget;
+typedef struct Screen {
+    u8 pad0[0x40];
+    Widget *x40;
+    ListWidget *x44;
+    Widget *x48;
+    s32 x4c;
+    s32 x50;
+} Screen;
+typedef struct ScreenState {
+    u8 pad0[8];
+    u8 x8;
+} ScreenState;
 
-    M2C_FIELD(lbl_802EF4C8, s8 *, 8) = 0xF;
-    temp_r3 = fn_800C42D8(0x3C, lbl_802EF4C8);
-    if (temp_r3 != NULL) {
-        M2C_FIELD(temp_r3, M2C_UNK **, 0) = lbl_8028FDB0;
-        M2C_FIELD(temp_r3, s32 *, 4) = 0;
-        M2C_FIELD(temp_r3, M2C_UNK **, 0) = lbl_80292230;
-        M2C_FIELD(temp_r3, s16 *, 8) = -1;
-        M2C_FIELD(temp_r3, s16 *, 0xA) = 0x18;
-        M2C_FIELD(temp_r3, s16 *, 0xC) = 0x80;
-        M2C_FIELD(temp_r3, s16 *, 0xE) = 0x248;
-        M2C_FIELD(temp_r3, s16 *, 0x10) = 0x198;
-        M2C_FIELD(temp_r3, s16 *, 0x12) = 0;
-        M2C_FIELD(temp_r3, s16 *, 0x14) = 0;
-        M2C_FIELD(temp_r3, s16 *, 0x16) = 0x230;
-        M2C_FIELD(temp_r3, s16 *, 0x18) = 0x118;
-        M2C_FIELD(temp_r3, s16 *, 0x1A) = 0;
-        M2C_FIELD(temp_r3, s16 *, 0x1C) = 0;
-        M2C_FIELD(temp_r3, s8 *, 0x1E) = 0xFF;
-        M2C_FIELD(temp_r3, s8 *, 0x1F) = 0xFF;
-        M2C_FIELD(temp_r3, s8 *, 0x20) = 0xFF;
-        M2C_FIELD(temp_r3, s8 *, 0x21) = 0xFF;
-        M2C_FIELD(temp_r3, s16 *, 0x22) = 0x32;
-        M2C_FIELD(temp_r3, s16 *, 0x24) = 0;
-        M2C_FIELD(temp_r3, f32 *, 0x28) = (f32) lbl_8036B508;
-        M2C_FIELD(temp_r3, f32 *, 0x2C) = (f32) lbl_8036B508;
-        M2C_FIELD(temp_r3, f32 *, 0x30) = (f32) lbl_8036B508;
-        M2C_FIELD(temp_r3, s32 *, 0x34) = 0;
-        M2C_FIELD(temp_r3, s32 *, 0x38) = 0;
-        M2C_FIELD(temp_r3, M2C_UNK **, 0) = lbl_80298498;
+extern "C" {
+void *fn_800C42D8(u32 size);
+void fn_8013FF00(Screen *, Widget *);
+void fn_801400F4(Screen *, Widget *);
+void fn_80140234(Screen *, Widget *, s32);
+Widget *fn_801CD0D0(void *, s16, s16, s16, s32);
+void fn_801CDE2C(ListWidget *, s32);
+Widget *fn_801CF62C(void *, s16, s16, s16);
+extern void *lbl_8028FDB0[];
+extern void *lbl_80292230[];
+extern void *lbl_80298498[];
+extern void *lbl_80298678[];
+extern ScreenState lbl_802EF4C8;
+extern const f32 lbl_8036B508;
+}
+
+/* virtual-call view of a widget (vtable slot 0x28) */
+struct WidgetV {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void Refresh();
+};
+#define REFRESH(w) ((WidgetV *)(w))->Refresh()
+
+extern "C" void fn_801CEC68(Screen *o) {
+    Widget *bg;
+    ListWidget *list;
+
+    lbl_802EF4C8.x8 = 0xF;
+    bg = (Widget *)fn_800C42D8(0x3C);
+    if (bg != NULL) {
+        bg->vt = lbl_8028FDB0;
+        bg->refs = 0;
+        bg->vt = lbl_80292230;
+        bg->x8 = -1;
+        bg->xa = 0x18;
+        bg->xc = 0x80;
+        bg->xe = 0x248;
+        bg->x10 = 0x198;
+        bg->x12 = 0;
+        bg->x14 = 0;
+        bg->x16 = 0x230;
+        bg->x18 = 0x118;
+        bg->x1a = 0;
+        bg->x1c = 0;
+        bg->r = 0xFF;
+        bg->g = 0xFF;
+        bg->b = 0xFF;
+        bg->a = 0xFF;
+        bg->x22 = 0x32;
+        bg->x24 = 0;
+        bg->x28 = lbl_8036B508;
+        bg->x2c = lbl_8036B508;
+        bg->x30 = lbl_8036B508;
+        bg->x34 = 0;
+        bg->x38 = 0;
+        bg->vt = lbl_80298498;
     }
-    M2C_FIELD(temp_r3, s16 *, 8) = 3;
-    temp_r5 = M2C_FIELD(temp_r3, s32 *, 0x34) | 0x10;
-    M2C_FIELD(temp_r3, s32 *, 0x34) = temp_r5;
-    M2C_FIELD(temp_r3, s16 *, 0x24) = 4;
-    fn_801400F4(arg0, temp_r3, temp_r5);
-    var_r0 = fn_800C42D8(0x44);
-    if (var_r0 != NULL) {
-        var_r0 = fn_801CF62C(var_r0, 0x1D4, 0xAC, 0x28);
+    bg->x8 = 3;
+    bg->x34 |= 0x10;
+    bg->x24 = 4;
+    fn_801400F4(o, bg);
+
+    {
+        void *p = fn_800C42D8(0x44);
+        if (p != NULL) {
+            p = fn_801CF62C(p, 0x1D4, 0xAC, 0x28);
+        }
+        o->x40 = (Widget *)p;
     }
-    M2C_FIELD(arg0, s8 **, 0x40) = var_r0;
-    temp_r4 = M2C_FIELD(arg0, s8 **, 0x40);
-    if (temp_r4 != NULL) {
-        M2C_FIELD(temp_r4, s32 *, 4) = (s32) (M2C_FIELD(temp_r4, s32 *, 4) + 1);
+    if (o->x40 != NULL) {
+        o->x40->refs++;
     }
-    M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x40), s16 *, 8) = 0;
-    temp_r5_2 = M2C_FIELD(arg0, s8 **, 0x40);
-    M2C_FIELD(temp_r5_2, s32 *, 0x34) = (s32) (M2C_FIELD(temp_r5_2, s32 *, 0x34) | 0x10);
-    M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x40), s16 *, 0x24) = 4;
-    fn_801400F4(arg0, M2C_FIELD(arg0, s8 **, 0x40), (s32) temp_r5_2);
-    temp_r3_2 = fn_800C42D8(0x7C);
-    if (temp_r3_2 != NULL) {
-        M2C_FIELD(temp_r3_2, M2C_UNK **, 0) = lbl_8028FDB0;
-        M2C_FIELD(temp_r3_2, s32 *, 4) = 0;
-        M2C_FIELD(temp_r3_2, M2C_UNK **, 0) = lbl_80292230;
-        M2C_FIELD(temp_r3_2, s16 *, 8) = -1;
-        M2C_FIELD(temp_r3_2, s16 *, 0xA) = 0x95;
-        M2C_FIELD(temp_r3_2, s16 *, 0xC) = 0x6C;
-        M2C_FIELD(temp_r3_2, s16 *, 0xE) = 0x95;
-        M2C_FIELD(temp_r3_2, s16 *, 0x10) = 0x9C;
-        M2C_FIELD(temp_r3_2, s16 *, 0x12) = 0;
-        M2C_FIELD(temp_r3_2, s16 *, 0x14) = 0;
-        M2C_FIELD(temp_r3_2, s16 *, 0x16) = 0;
-        M2C_FIELD(temp_r3_2, s16 *, 0x18) = 0x30;
-        M2C_FIELD(temp_r3_2, s16 *, 0x1A) = 0;
-        M2C_FIELD(temp_r3_2, s16 *, 0x1C) = 0;
-        M2C_FIELD(temp_r3_2, s8 *, 0x1E) = 0xFF;
-        M2C_FIELD(temp_r3_2, s8 *, 0x1F) = 0xFF;
-        M2C_FIELD(temp_r3_2, s8 *, 0x20) = 0xFF;
-        M2C_FIELD(temp_r3_2, s8 *, 0x21) = 0xFF;
-        M2C_FIELD(temp_r3_2, s16 *, 0x22) = 0x28;
-        M2C_FIELD(temp_r3_2, s16 *, 0x24) = 0;
-        M2C_FIELD(temp_r3_2, f32 *, 0x28) = (f32) lbl_8036B508;
-        M2C_FIELD(temp_r3_2, f32 *, 0x2C) = (f32) lbl_8036B508;
-        M2C_FIELD(temp_r3_2, f32 *, 0x30) = (f32) lbl_8036B508;
-        M2C_FIELD(temp_r3_2, s32 *, 0x34) = 0;
-        M2C_FIELD(temp_r3_2, s32 *, 0x38) = 0;
-        M2C_FIELD(temp_r3_2, M2C_UNK **, 0) = lbl_80298678;
-        M2C_FIELD(temp_r3_2, s16 *, 0x70) = 0;
-        M2C_FIELD(temp_r3_2, s16 *, 0x72) = -1;
-        M2C_FIELD(temp_r3_2, s16 *, 0x74) = -1;
-        M2C_FIELD(temp_r3_2, s32 *, 0x78) = 0;
-        M2C_FIELD(M2C_FIELD(temp_r3_2, M2C_UNK **, 0), M2C_UNK (**)(void *), 0x28)(temp_r3_2);
+    o->x40->x8 = 0;
+    o->x40->x34 |= 0x10;
+    o->x40->x24 = 4;
+    fn_801400F4(o, o->x40);
+
+    list = (ListWidget *)fn_800C42D8(0x7C);
+    if (list != NULL) {
+        list->base.vt = lbl_8028FDB0;
+        list->base.refs = 0;
+        list->base.vt = lbl_80292230;
+        list->base.x8 = -1;
+        list->base.xa = 0x95;
+        list->base.xc = 0x6C;
+        list->base.xe = 0x95;
+        list->base.x10 = 0x9C;
+        list->base.x12 = 0;
+        list->base.x14 = 0;
+        list->base.x16 = 0;
+        list->base.x18 = 0x30;
+        list->base.x1a = 0;
+        list->base.x1c = 0;
+        list->base.r = 0xFF;
+        list->base.g = 0xFF;
+        list->base.b = 0xFF;
+        list->base.a = 0xFF;
+        list->base.x22 = 0x28;
+        list->base.x24 = 0;
+        list->base.x28 = lbl_8036B508;
+        list->base.x2c = lbl_8036B508;
+        list->base.x30 = lbl_8036B508;
+        list->base.x34 = 0;
+        list->base.x38 = 0;
+        list->base.vt = lbl_80298678;
+        list->x70 = 0;
+        list->x72 = -1;
+        list->x74 = -1;
+        list->x78 = 0;
+        REFRESH(list);
     }
-    M2C_FIELD(arg0, s8 **, 0x44) = temp_r3_2;
-    temp_r4_2 = M2C_FIELD(arg0, s8 **, 0x44);
-    if (temp_r4_2 != NULL) {
-        M2C_FIELD(temp_r4_2, s32 *, 4) = (s32) (M2C_FIELD(temp_r4_2, s32 *, 4) + 1);
+    o->x44 = list;
+    if (o->x44 != NULL) {
+        o->x44->base.refs++;
     }
-    M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x44), s16 *, 8) = 1;
-    M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x44), s16 *, 0x24) = 4;
-    temp_r3_3 = M2C_FIELD(arg0, s8 **, 0x44);
-    M2C_FIELD(temp_r3_3, s32 *, 0x34) = (s32) (M2C_FIELD(temp_r3_3, s32 *, 0x34) | 0x10);
-    temp_r3_4 = M2C_FIELD(arg0, s8 **, 0x44);
-    M2C_FIELD(temp_r3_4, s32 *, 0x78) = (s32) M2C_FIELD(arg0, s32 *, 0x4C);
-    M2C_FIELD(M2C_FIELD(temp_r3_4, s8 **, 0), M2C_UNK (**)(s8 *, M2C_UNK), 0x28)(temp_r3_4, 1);
-    fn_801CDE2C(M2C_FIELD(arg0, s8 **, 0x44), M2C_FIELD(arg0, s32 *, 0x50));
-    fn_801400F4(arg0, M2C_FIELD(arg0, s8 **, 0x44));
-    var_r0_2 = fn_800C42D8(0xAC);
-    if (var_r0_2 != NULL) {
-        var_r0_2 = fn_801CD0D0(var_r0_2, 0x24, 0x90, 0x28, 0);
+    o->x44->base.x8 = 1;
+    o->x44->base.x24 = 4;
+    o->x44->base.x34 |= 0x10;
+    {
+        ListWidget *l = o->x44;
+        l->x78 = o->x4c;
+        REFRESH(l);
     }
-    M2C_FIELD(arg0, s8 **, 0x48) = var_r0_2;
-    temp_r4_3 = M2C_FIELD(arg0, s8 **, 0x48);
-    if (temp_r4_3 != NULL) {
-        M2C_FIELD(temp_r4_3, s32 *, 4) = (s32) (M2C_FIELD(temp_r4_3, s32 *, 4) + 1);
+    fn_801CDE2C(o->x44, o->x50);
+    fn_801400F4(o, &o->x44->base);
+
+    {
+        void *p = fn_800C42D8(0xAC);
+        if (p != NULL) {
+            p = fn_801CD0D0(p, 0x24, 0x90, 0x28, 0);
+        }
+        o->x48 = (Widget *)p;
     }
-    M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x48), s16 *, 8) = 2;
-    temp_r5_3 = M2C_FIELD(arg0, s8 **, 0x48);
-    M2C_FIELD(temp_r5_3, s32 *, 0x34) = (s32) (M2C_FIELD(temp_r5_3, s32 *, 0x34) | 0x10);
-    M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x48), s16 *, 0x24) = 4;
-    fn_801400F4(arg0, M2C_FIELD(arg0, s8 **, 0x48), (s32) temp_r5_3);
-    fn_8013FF00(arg0, M2C_FIELD(arg0, s8 **, 0x40));
-    fn_80140234(arg0, temp_r3, 0);
-    fn_80140234(arg0, M2C_FIELD(arg0, s8 **, 0x40), 0);
-    fn_80140234(arg0, M2C_FIELD(arg0, s8 **, 0x44), 0);
-    fn_80140234(arg0, M2C_FIELD(arg0, s8 **, 0x48), 1);
+    if (o->x48 != NULL) {
+        o->x48->refs++;
+    }
+    o->x48->x8 = 2;
+    o->x48->x34 |= 0x10;
+    o->x48->x24 = 4;
+    fn_801400F4(o, o->x48);
+
+    fn_8013FF00(o, o->x40);
+    fn_80140234(o, bg, 0);
+    fn_80140234(o, o->x40, 0);
+    fn_80140234(o, &o->x44->base, 0);
+    fn_80140234(o, o->x48, 1);
 }
