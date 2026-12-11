@@ -85,6 +85,39 @@ extern f32 lbl_80368BDC;
 extern f32 lbl_80368BE0;
 extern f64 lbl_80368C20;
 
+static inline s32 HexAccum_80010770(u8 *digits, s32 zero) {
+    s32 val;
+    s16 digi;
+    s16 shift;
+    val = zero;
+    digi = (s16)(val + 1);
+    shift = (s16)val;
+    while (digi >= 0) {
+        val += digits[digi] << shift;
+        digi -= 1;
+        shift += 4;
+    }
+    return val;
+}
+
+static inline s32 HexAccumF_80010770(u8 *digits, s32 zero) {
+    s32 val;
+    s16 digi;
+    s16 shift;
+    val = zero;
+    digi = (s16)(val + 1);
+    shift = (s16)val;
+    while (digi >= 0) {
+        val += digits[digi] << shift;
+        digi -= 1;
+        shift += 4;
+    }
+    if (val == -1) {
+        val = 0;
+    }
+    return val;
+}
+
 s32 fn_80010770(u8 *str, s32 idx, f32 scale) {
 #pragma push
 #pragma use_lmw_stmw on
@@ -172,17 +205,7 @@ s32 fn_80010770(u8 *str, s32 idx, f32 scale) {
                         }
                         n += 1;
                     }
-                    val = 0;
-                    digi = (s16)(val + 1);
-                    shift = (s16)val;
-                    while (digi >= 0) {
-                        val += digits[digi] << shift;
-                        digi -= 1;
-                        shift += 4;
-                    }
-                    if (val == -1) {
-                        val = 0;
-                    }
+                    val = HexAccumF_80010770(digits, 0);
                     found = (u32)fn_8010494C((void *)lbl_802AEE20[val]);
                     Text_FindFontIndex(tbl, found);
                     break;
@@ -207,14 +230,7 @@ s32 fn_80010770(u8 *str, s32 idx, f32 scale) {
                         }
                         n += 1;
                     }
-                    val = 0;
-                    digi = (s16)(val + 1);
-                    shift = (s16)val;
-                    while (digi >= 0) {
-                        val += digits[digi] << shift;
-                        digi -= 1;
-                        shift += 4;
-                    }
+                    val = HexAccum_80010770(digits, 0);
                     ftmp = (f32)(u32)val * lbl_80368BE0;
                     if (ftmp > fmax) {
                         fmax = ftmp;
@@ -337,15 +353,7 @@ extern "C" s32 fn_80010B78(u8 *str, s32 idx, f32 scale)
             n += 1;
           }
 
-          val = 0;
-          digi = 1;
-          shift = val;
-          while (digi >= 0)
-          {
-            val += digits[digi] << shift;
-            digi -= 1;
-            shift += 4;
-          }
+          val = HexAccum_80010770(digits, 0);
 
           fmax = ((f32) ((u32) val)) * lbl_80368BE0;
           goto next;
@@ -393,20 +401,7 @@ extern "C" s32 fn_80010B78(u8 *str, s32 idx, f32 scale)
             n += 1;
           }
 
-          val = 0;
-          digi = 1;
-          shift = val;
-          while (digi >= 0)
-          {
-            val += digits[digi] << shift;
-            digi -= 1;
-            shift += 4;
-          }
-
-          if (val == (-1))
-          {
-            val = 0;
-          }
+          val = HexAccumF_80010770(digits, 0);
           found = (u32) fn_8010494C(lbl_802AEE20[val]);
           Text_FindFontIndex(tbl, found);
           goto next;

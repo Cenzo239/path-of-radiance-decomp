@@ -212,13 +212,11 @@ extern "C" f32 fn_80023EE0(void *arg0) {
 #pragma cplusplus on
 #pragma push
 #pragma optimization_level 3
-extern "C" void fn_80023FF4(u8 *self) {
-void *fn_8000B908(u8);
-void fn_8000C60C(void *);
-u8 *fn_8000CAF0(void *,void *);
-u8 fn_8000B920(void *);
-extern u8 lbl_80284588[];
-#pragma cplusplus on
+extern "C" void *fn_8000B908(u8);
+extern "C" void fn_8000C60C(void *);
+extern "C" u8 *fn_8000CAF0(void *,void *);
+extern "C" u8 fn_8000B920(void *);
+extern "C" u8 lbl_80284588[];
 class Item { public:
 virtual void v0()=0;
 virtual void v1()=0;
@@ -259,16 +257,15 @@ virtual s32 v18()=0;
 virtual s32 v19()=0;
 virtual s32 v20()=0;
 };
-s32 index;
-s32 total;
-Controller *controller;
-u8 *entry;
-u8 status;
+static inline void Fill_80023FF4(u8 *self, s32 zero) {
 Item *item;
-s32 i;
-for(i=0;i<(s8)self[0x60];i++) fn_8000C60C(fn_8000B908(self[0x40+i]));
+u8 status;
+u8 *entry;
+Controller *controller;
+s32 total;
+s32 index;
 controller=*(Controller **)(self+0x3c);
-self[0x60]=total=0;
+self[0x60]=total=zero;
 *(s8 *)(self+0x62)=-1;
 index=total;
 while(1) {
@@ -298,6 +295,11 @@ if((s8)self[0x62]<0) self[0x62]=0;
 entry=(u8 *)fn_8000B908(self[0x40+(s8)self[0x62]]);
 (*(Item **)(entry+0x34))->v14(self,entry);
 (*(Controller **)(self+0x3c))->v5(self);
+}
+extern "C" void fn_80023FF4(u8 *self) {
+s32 i;
+for(i=0;i<(s8)self[0x60];i++) fn_8000C60C(fn_8000B908(self[0x40+i]));
+Fill_80023FF4(self, 0);
 #pragma cplusplus reset
 }
 #pragma pop
