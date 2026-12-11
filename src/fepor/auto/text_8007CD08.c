@@ -80,6 +80,7 @@ void fn_8007CB3C(void *text, u8 leftAlign);
 void fn_8007CCE8(s32, f32, f32);
 
 
+#pragma opt_common_subs off
 void fn_8007CD08(void *text, s32 align, f32 x, f32 y, f32 width)
 {
   void fn_8000A258(void);
@@ -112,6 +113,7 @@ void fn_8007CD08(void *text, s32 align, f32 x, f32 y, f32 width)
   f32 h;
   u16 *size;
   void *atlas;
+  f32 tx;
   fn_8000A258();
   fn_8000A174(0, 18);
   fn_8000A248();
@@ -121,14 +123,10 @@ void fn_8007CD08(void *text, s32 align, f32 x, f32 y, f32 width)
   fn_800076AC(0, 0, 0, 255);
   fn_80007884();
   size = *fn_8006EDD8(lbl_803674F4, 29);
-  h = lbl_80369430 * ((f32) size[0]);
+  h = ((f32) size[0]) * lbl_80369430;
   w = ((f32) size[1]) * lbl_80369430;
-  {
-    u32 *c = fn_8018D900(1);
-    atlas = lbl_803674F4;
-    color = *c;
-  }
-  size = *fn_8006EDD8(atlas, 29);
+  color = *fn_8018D900(1);
+  size = *fn_8006EDD8(atlas = lbl_803674F4, 29);
   th = size[1];
   tw = size[0];
   fn_8000A258();
@@ -136,9 +134,9 @@ void fn_8007CD08(void *text, s32 align, f32 x, f32 y, f32 width)
   fn_8000A248();
   fn_80007898(1);
   fn_80007870(lbl_80369418);
-  width = x + width;
-  fn_80007838(width, y, lbl_80369418, lbl_80369418);
-  fn_80007818(width + w, y + h, th, tw);
+  tx = x + width;
+  fn_80007838(tx, y, lbl_80369418, lbl_80369418);
+  fn_80007818(tx + w, y + h, th, tw);
   fn_800076AC(((u8 *) (&color))[0], ((u8 *) (&color))[1], ((u8 *) (&color))[2], 255);
   fn_800075D8();
   fn_80007884();
@@ -153,6 +151,7 @@ void fn_8007CD08(void *text, s32 align, f32 x, f32 y, f32 width)
   fn_80009C0C(lbl_80369430);
   fn_8000A248();
 }
+#pragma opt_common_subs reset
 
 void fn_8007CF98(s32, f32, f32, f32);
 
