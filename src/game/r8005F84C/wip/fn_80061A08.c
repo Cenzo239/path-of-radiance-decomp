@@ -1,9 +1,12 @@
 /* wip draft (round 32 rewrite: real prototypes, struct views, real locals, GUtil.h MTXRotDegOrder and SDK fast-cast inlines): fn_80061A08 (GAnim.c).
    Evaluates the actor's animation into each bone's transform; with a blend chain (actor->next) the keys of all chained
    animations are merged by bone index and the transforms blended by each actor's weight (rotation through quaternions).
-   Not built; compiles with cflags_game but does not match (98/966 words, right size and frame; only register colouring left:
-   actor r15 vs r16, the single-path key/i pair, and the blend-count zero, which the original copies from n with `mr`).
-   Round 32 finisher: the single-animation frame in its own block-scoped local (f26 as in the original). */
+   Not built; compiles with cflags_game but does not match (17/966 words, right size and frame; only register colouring left:
+   the single-path key/i pair (orig key r17, i r22) and srcs/the descending blend i (orig srcs r19, i r23)).
+   Round 32 finisher: the single-animation frame in its own block-scoped local (f26 as in the original). Round 32 B18 (98 -> 17):
+   the blend-source setup as an inline returning n (gives the `mr` count zero and actor r16), NextBlendBone's second loop
+   indexing `s = &src[i]`, block-scoped i/bone/flags in the single path, MTXRotDegOrder/QUATRotDegOrder taking the order
+   before the angles (the original loads the angles first), and a declaration order from a permuter. */
 #include "m2c_prelude.h"
 
 typedef f32 Mtx[3][4];
@@ -92,7 +95,7 @@ void fn_80063614(GAnim *anim, GAnimKey *key, s16 frame, f32 *xf, f32 fframe);
 void fn_8006DA64(char *file, s32 line, char *msg);
 
 /* GUtil.h MTXRotDegOrder: euler angles in degrees, applied in one of six axis orders. */
-static inline void MTXRotDegOrder(Mtx m, f32 rx, f32 ry, f32 rz, s32 order) {
+static inline void MTXRotDegOrder(Mtx m, s32 order, f32 rx, f32 ry, f32 rz) {
     Mtx tmp;
 
     PSMTXIdentity(m);
@@ -181,9 +184,9 @@ static inline void MTXRotDegOrder(Mtx m, f32 rx, f32 ry, f32 rz, s32 order) {
     }
 }
 
-static inline void QUATRotDegOrder(Quaternion *q, f32 *rot, s32 order) {
+static inline void QUATRotDegOrder(Quaternion *q, s32 order, f32 rx, f32 ry, f32 rz) {
     Mtx m;
-    MTXRotDegOrder(m, rot[0], rot[1], rot[2], order);
+    MTXRotDegOrder(m, order, rx, ry, rz);
     C_QUATMtx(q, m);
 }
 
@@ -202,7 +205,8 @@ static inline s32 NextBlendBone(BlendSrc *src, s32 n, GAnimKey **cur) {
     if (minBone == 10000) {
         minBone = -1;
     } else {
-        for (i = 0, s = src; i < n; i++, s++) {
+        for (i = 0; i < n; i++) {
+            s = &src[i];
             if (s->key == NULL || minBone != s->key->bone) {
                 cur[i] = NULL;
             } else {
@@ -218,6 +222,21 @@ static inline s32 NextBlendBone(BlendSrc *src, s32 n, GAnimKey **cur) {
     return minBone;
 }
 
+static inline s32 InitBlendSrcs(BlendSrc *src, GActor *actor) {
+    BlendSrc *s;
+    GActor *a;
+    s32 n = 0;
+    for (a = actor, s = src; a != NULL; s++) {
+        s->actor = a;
+        s->anim = fn_80060664(a);
+        n++;
+        a = a->next;
+        s->key = s->anim->keys;
+        s->count = 0;
+    }
+    return n;
+}
+
 #pragma use_lmw_stmw on
 void fn_80061A08(GActor *actor) {
     BlendSrc src[4];
@@ -227,23 +246,21 @@ void fn_80061A08(GActor *actor) {
     Mtx rotMtx;
     Quaternion q;
     Quaternion blendQ;
-    GAnimKey *key;
-    GAnim *anim;
-    f32 frame;
     GSkel *skel;
-    BlendSrc *srcs;
-    u8 *arg3;
-    s32 minBone;
+    GAnimKey *key;
     u32 rotFlag;
-    s32 n;
+    s32 i;
+    s32 minBone;
+    f32 frame;
+    BlendSrc *srcs;
+    GAnim *anim;
+    u8 *arg3;
     s16 iframe;
+    s32 n;
     s32 j;
     f32 weight;
     GBone *bone;
-    BlendSrc *s;
-    GActor *a;
     u32 flags;
-    s32 i;
 
     anim = fn_80060664(actor);
     skel = fn_80060690(actor);
@@ -255,7 +272,10 @@ void fn_80061A08(GActor *actor) {
 
     if (actor->next == NULL || 1.0f == actor->weight) {
         /* single animation: copy the animated channels of each key's bone and evaluate */
+        GBone *bone;
+        u32 flags;
         f32 frame1;
+        s32 i;
         frame1 = fn_80060468(actor);
         iframe = F32ToS16(frame1);
         key = anim->keys;
@@ -299,16 +319,8 @@ void fn_80061A08(GActor *actor) {
     }
 
     /* blend chain: one source per chained actor */
-    n = 0;
     srcs = src;
-    for (a = actor, s = srcs; a != NULL; s++) {
-        s->actor = a;
-        s->anim = fn_80060664(a);
-        n++;
-        a = a->next;
-        s->key = s->anim->keys;
-        s->count = 0;
-    }
+    n = InitBlendSrcs(srcs, actor);
     if (n > 4) {
         fn_8006DA64("GAnim.c", 0x524, "\x83u\x83\x8c\x83\x93\x83h\x90\x94\x83I\x81[\x83o\x81["); /* "blend count over" (checked after filling src[]) */
     }
@@ -334,7 +346,7 @@ void fn_80061A08(GActor *actor) {
         rotFlag = flags & 0x10;
         if (rotFlag) {
             if (anim->flags & 1) {
-                MTXRotDegOrder(rotMtx, bone->xf[3], bone->xf[4], bone->xf[5], bone->rotOrder);
+                MTXRotDegOrder(rotMtx, bone->rotOrder, bone->xf[3], bone->xf[4], bone->xf[5]);
                 C_QUATMtx(&q, rotMtx);
             } else if (anim->flags & 2) {
                 q.x = bone->xf[27];
@@ -377,7 +389,7 @@ void fn_80061A08(GActor *actor) {
                 }
                 if (rotFlag) {
                     if (anim2->flags & 1) {
-                        QUATRotDegOrder(&blendQ, &blend[3], bone->rotOrder);
+                        QUATRotDegOrder(&blendQ, bone->rotOrder, blend[3], blend[4], blend[5]);
                     } else if (anim2->flags & 2) {
                         blendQ.x = blend[27];
                         blendQ.y = blend[28];
