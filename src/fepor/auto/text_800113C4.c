@@ -124,7 +124,35 @@ s32 fn_800113B4(void);
 
 s32 fn_800113BC(void);
 #pragma cplusplus on
-extern "C" void fn_800113C4(void *obj, s32 arg1, u8 *color, f32 x, f32 y, f32 z) {
+typedef union {
+    u8 u8;
+    u16 u16;
+    u32 u32;
+    s8 s8;
+    s16 s16;
+    s32 s32;
+    f32 f32;
+} PPCWGPipe;
+volatile PPCWGPipe GXWGFifo : 0xCC008000;
+static inline void GXPosition3f32(const f32 x, const f32 y, const f32 z) {
+    GXWGFifo.f32 = x;
+    GXWGFifo.f32 = y;
+    GXWGFifo.f32 = z;
+}
+static inline void GXColor4u8(const u8 r, const u8 g, const u8 b, const u8 a) {
+    GXWGFifo.u8 = r;
+    GXWGFifo.u8 = g;
+    GXWGFifo.u8 = b;
+    GXWGFifo.u8 = a;
+}
+static inline void GXTexCoord2f32(const f32 s, const f32 t) {
+    GXWGFifo.f32 = s;
+    GXWGFifo.f32 = t;
+}
+
+/* GXColor passed by value (the ABI passes a pointer to a caller copy). */
+struct GXColorP { u8 r, g, b, a; };
+extern "C" void fn_800113C4(void *obj, s32 arg1, GXColorP color, f32 x, f32 y, f32 z) {
     f64 pow(f64, f64);
     void GXBegin(s32, s32, s32);
     extern f64 lbl_80368C38;
@@ -161,7 +189,6 @@ extern "C" void fn_800113C4(void *obj, s32 arg1, u8 *color, f32 x, f32 y, f32 z)
     s32 rem;
     u8 r, g, b, a;
     f32 f0, f1, f2, f3;
-    u8 *wg;
 
     idx = arg1;
     if (idx < 0) {
@@ -186,51 +213,26 @@ extern "C" void fn_800113C4(void *obj, s32 arg1, u8 *color, f32 x, f32 y, f32 z)
     f26 = (f32)((Obj *)obj)->v13();
     f25 = (f32)((Obj *)obj)->v14();
     GXBegin(0x80, 0, 4);
-    wg = (u8 *)0xCC010000;
-    r = color[0];
-    *(volatile f32 *)(wg - 0x8000) = f30;
+    r = color.r;
+    g = color.g;
+    b = color.b;
+    a = color.a;
     f0 = f30 + f26;
-    g = color[1];
     f1 = f28 + f26;
-    *(volatile f32 *)(wg - 0x8000) = f29;
     f2 = f29 + f25;
-    b = color[2];
-    *(volatile f32 *)(wg - 0x8000) = z;
     f3 = f27 + f25;
-    a = color[3];
-    *(wg - 0x8000) = r;
-    *(wg - 0x8000) = g;
-    *(wg - 0x8000) = b;
-    *(wg - 0x8000) = a;
-    *(volatile f32 *)(wg - 0x8000) = f28;
-    *(volatile f32 *)(wg - 0x8000) = f27;
-    *(volatile f32 *)(wg - 0x8000) = f0;
-    *(volatile f32 *)(wg - 0x8000) = f29;
-    *(volatile f32 *)(wg - 0x8000) = z;
-    *(wg - 0x8000) = r;
-    *(wg - 0x8000) = g;
-    *(wg - 0x8000) = b;
-    *(wg - 0x8000) = a;
-    *(volatile f32 *)(wg - 0x8000) = f1;
-    *(volatile f32 *)(wg - 0x8000) = f27;
-    *(volatile f32 *)(wg - 0x8000) = f0;
-    *(volatile f32 *)(wg - 0x8000) = f2;
-    *(volatile f32 *)(wg - 0x8000) = z;
-    *(wg - 0x8000) = r;
-    *(wg - 0x8000) = g;
-    *(wg - 0x8000) = b;
-    *(wg - 0x8000) = a;
-    *(volatile f32 *)(wg - 0x8000) = f1;
-    *(volatile f32 *)(wg - 0x8000) = f3;
-    *(volatile f32 *)(wg - 0x8000) = f30;
-    *(volatile f32 *)(wg - 0x8000) = f2;
-    *(volatile f32 *)(wg - 0x8000) = z;
-    *(wg - 0x8000) = r;
-    *(wg - 0x8000) = g;
-    *(wg - 0x8000) = b;
-    *(wg - 0x8000) = a;
-    *(volatile f32 *)(wg - 0x8000) = f28;
-    *(volatile f32 *)(wg - 0x8000) = f3;
+    GXPosition3f32(f30, f29, z);
+    GXColor4u8(r, g, b, a);
+    GXTexCoord2f32(f28, f27);
+    GXPosition3f32(f0, f29, z);
+    GXColor4u8(r, g, b, a);
+    GXTexCoord2f32(f1, f27);
+    GXPosition3f32(f0, f2, z);
+    GXColor4u8(r, g, b, a);
+    GXTexCoord2f32(f1, f3);
+    GXPosition3f32(f30, f2, z);
+    GXColor4u8(r, g, b, a);
+    GXTexCoord2f32(f28, f3);
 }
 #pragma cplusplus reset
 
