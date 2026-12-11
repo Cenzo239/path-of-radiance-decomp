@@ -2934,6 +2934,9 @@ game/r800AE5A8/fn_800AEA74.c:
 fepor/auto/text_800AEB90.c:
 	.text       start:0x800AEB90 end:0x800AECC0
 
+game/r800AE5A8/fn_800AF0B4.c:
+	.text       start:0x800AF0B4 end:0x800AF704
+
 game/r800AE5A8/fn_800AF704.c:
 	.text       start:0x800AF704 end:0x800AF71C
 
@@ -9286,6 +9289,12 @@ game/r801FC634/fn_801FCC44.c:
 
 game/r801FC634/fn_801FCC68.c:
 	.text       start:0x801FCC68 end:0x801FCCA0
+
+game/r801FC634/fn_801FCCA0.c:
+	.text       start:0x801FCCA0 end:0x801FD3B4
+
+game/r801FC634/fn_801FD3B4.c:
+	.text       start:0x801FD3B4 end:0x801FDA08
 
 game/r801FC634/fn_801FDA08.c:
 	.text       start:0x801FDA08 end:0x801FDA40
