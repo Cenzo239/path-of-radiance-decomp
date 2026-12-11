@@ -2602,3 +2602,39 @@ Levers that worked:
 Near misses (1–4 words): fn_8003670C, fn_8007386C, fn_80075C78,
 fn_8026386C, fn_8019E8B0, fn_800A2FC4, fn_800F9950/fn_800F9A54 (same `(s16)`
 cast → 3), fn_80128630/fn_801283D4 (likely a shared inline), fn_800A9174.
+
+## Round 31 (equivalent near misses, second passes)
+
++25 exact (8470 exact / 344 equivalent / 435 draft). Mostly equivalents.
+
+Levers that worked:
+- Inline helper with a parameter called with a constant 0: assigning or
+  looping on that parameter gives `mr rX,rY` where a literal gives `li`
+  (fn_80010770/fn_80010B78, fn_80023FF4, fn_801302F4, fn_80124424,
+  fn_8003670C).
+- SJIS decode: read the trail byte first through `volatile`, combine with
+  `__rlwimi(low, (u32)(s32)lead, 8, 16, 23)`, `const u8 *` string params
+  (fn_801047DC, fn_801049E0, fn_80104BF4, fn_80104E68, fn_80104FC4,
+  fn_80105124).
+- Struct views: voice table as a struct array (fn_80256C14), typed writes
+  `((Voice *)p)->flags |= …` (fn_80251F24), typed list nodes (fn_801E9E30,
+  fn_801EA248), whole-struct template copies (fn_801A7794), file-scope
+  `Self` struct as the parameter type (fn_801AEE58, fn_80191590).
+- C++ `new T(String(...))`: local string class with inline ctor/dtor and a
+  default allocator argument, the new as one comma expression, real virtual
+  calls (fn_8019914C; adds a weak `__dt__9Str_9914CFv`, unit is NonMatching).
+- Literal `0.0f` instead of an extern zero constant fixes float colouring
+  (fn_80124424).
+- Declare a local without initializer and assign it later (fn_800FC170);
+  params directly instead of m2c copies (fn_800A3A68); float params first
+  (fn_8012F154); `#pragma opt_common_subs off` as in sibling functions
+  (fn_8007CD08); fresh `u8 zero;` local under `opt_propagation off`
+  (fn_80256DD8); separate walker per loop (fn_80244AE8); `u64 mask` local
+  (fn_8024800C).
+- Merged units often hold stale copies of functions already exact in their
+  split file; syncing them (text_80256000.c, text_80249DD0.c) fixes the
+  object but does not change the coverage count.
+
+Near misses: fn_8007386C (1), fn_80075C78 (2), fn_8026386C (2),
+fn_8019E8B0 (2), fn_80172B74 (3), fn_8018F6E8 (4), fn_801EA018 (4),
+fn_801F0A74 (7, string stack slots), fn_800DD598 (3).
