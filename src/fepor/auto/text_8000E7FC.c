@@ -21,6 +21,26 @@ struct TextWidthFontInterface {
 };
 #pragma cplusplus reset
 
+typedef struct { u8 r, g, b, a; } TextColor;
+#pragma cplusplus on
+struct TextIconInterface {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5(s32, u8 *, f32, f32, f32);
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual s32 v13();
+};
+#pragma cplusplus reset
+
 typedef struct {
     void *unk0;
     void *unk4;
@@ -78,12 +98,38 @@ u8 *fn_8000D910(u8 *arg0, u8 arg1);
 u8 *fn_8000E0E4(u8 *arg0);
 #pragma pop
 #pragma global_optimizer on
-int fn_8000E7FC(int a0, int a1, int a2, int a3, int a4, int a5, float f0, float f1, float f2, float f3, float f4);
+void fn_8000E7FC(f32 f0, f32 ypos, f32 zpos, f32 f3, f32 f4, s16 w, s16 h, s32 alpha, TextColor c0, TextColor c1, u8 *str);
 #pragma push
 #pragma use_lmw_stmw on
 void fn_8000E394(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4);
 #pragma pop
 
+static inline s32 Text_SetFont(s32 id) {
+    s32 fn_8010494C(s32);
+    u32 result;
+    if (id == -1) id = 0;
+    result = (u32)fn_8010494C(lbl_802AEE20[id]);
+    return Text_FindFontIndex((u32 *)lbl_802AEE20, result);
+}
+static inline s32 Text_ReadHex(u8 **ps, u8 count) {
+    u8 *digits;
+    s16 shift, digi;
+    s32 val;
+    s32 c;
+    u8 n;
+    digits = (u8 *)__alloca(8);
+    n = 0;
+    while (n < count) {
+        c = (s8)*(*ps)++;
+        if (c >= '0' && c <= '9') digits[n] = (u8)(c - '0');
+        else if (c >= 'a' && c <= 'f') digits[n] = (u8)(c - 0x57);
+        else if (c >= 'A' && c <= 'F') digits[n] = (u8)(c - 0x37);
+        n += 1;
+    }
+    val = 0; digi = count - 1; shift = 0;
+    while (digi >= 0) { val += digits[digi] << shift; digi -= 1; shift += 4; }
+    return val;
+}
 #pragma push
 #pragma use_lmw_stmw on
 #pragma global_optimizer off
@@ -92,94 +138,102 @@ void fn_8000E50C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32
 #pragma use_lmw_stmw on
 void fn_8000E684(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4);
 #pragma pop
-int fn_8000E7FC(int a0, int a1, int a2, int a3, int a4, int a5, float f0, float f1, float f2, float f3, float f4)
+u8 *fn_801047D0(void);
+void *fn_801047DC(u8 *);
+u8 *fn_801049E0(u8 *, s32 *, s32 *, s32 *, s32 *, s32 *, u8, u8, f32);
+void PSMTXScale(void *, f32, f32, f32);
+void GXLoadTexMtxImm(void *, s32, s32);
+void GXInitTexObj(void *, s32, u16, u16, u16, u32, u32, u32);
+void GXLoadTexObj(void *, u32);
+void GXBegin(u32, u32, u32);
+u8 *fn_8018D900(s32);
+extern struct TextIconInterface *lbl_80367168;
+extern f32 lbl_80368BDC;
+extern u32 lbl_80368BD8;
+extern f32 lbl_802838E8[];
+extern TextColor lbl_80367174;
+u8 *fn_80104BF4(u8 *,s32 *,s32 *,s32 *,s32 *);
+s32 GXGetTexObjMinFilt(void *);
+void GXInitTexObjFilter(void *,s32,s32);
+extern f32 lbl_80368BEC,lbl_80368BF0,lbl_80368BF8;
+s32 fn_80104E40(void);
+extern s8 lbl_80367178;
+extern f64 lbl_80368C00,lbl_80368C08,lbl_80368C10,lbl_80368C18;
+f64 cos(f64);
+f64 sin(f64);
+#pragma cplusplus on
+extern "C" void fn_8000E7FC(f32 f0, f32 ypos, f32 zpos, f32 f3, f32 f4, s16 w, s16 h, s32 alpha, TextColor c0, TextColor c1, u8 *str)
 {
-    void *fn_801047D0(void);
-    void *fn_801047DC(u8 *);
-    u8 *fn_801049E0(u8 *, s32 *, s32 *, s32 *, s32 *, s32 *, u8, u8, f32);
-    void PSMTXScale(void *, f32, f32, f32);
-    void GXLoadTexMtxImm(void *, s32, s32);
-    void GXInitTexObj(void *, s32, u16, u16, u16, u32, u32, u32);
-    void GXLoadTexObj(void *, u32);
-    void GXBegin(u32, u32, u32);
-    u8 *fn_8018D900(s32);
-    extern void *lbl_80367168;
-    extern f32 lbl_80368BDC;
-    extern u32 lbl_80368BD8;
-    extern u8 lbl_802838E8[];
-    extern void *lbl_80367174;
-    register u8 *digits;
     u8 *font;
-    f32 matrix[3][4];
-    s16 dimensions[2];
-    u8 flg_w, flg_h;
-    u8 *str;
-    u8 *c0;
-    u8 *c1;
-    s32 ch;
-    s32 code;
-    f32 xpos, ypos, zpos;
-    f32 scale, scale2;
-    f32 fpad0, fpad1, fpad2, fpad3, fpad4, fpad5, fpad6, fpad7;
-    u8 color[4];
-    u8 saved[3],saveAlpha;
-    s16 digi, shift;
-    s32 val;
-    s32 sp18, sp14, sp10, spC, sp8;
-    u32 sp1C[8];
-    void *glyph;
-    f32 gw, gh;
-    s32 glyphHeight;
-    f32 fx, fy, fxa, fw, fh, fadv;
-    f32 t0, t1, t2, t3;
-    u8 cr, cg, cb, ca;
-    u8 cr2, cg2, cb2, ca2;
-    s32 alpha;
-    u8 opacity;
-    s32 alpha_scaled;
-    f32 f18;
-    s32 ctr;
-    s32 unk;
-    void *mtxbase;
-
-    u8 *fn_80104BF4(u8 *,s32 *,s32 *,s32 *,s32 *);
-    s32 GXGetTexObjMinFilt(void *);
-    void GXInitTexObjFilter(void *,s32,s32);
-    extern f32 lbl_80368BEC,lbl_80368BF0,lbl_80368BF8;
-    u8 upper[4],lower[4],modulated[4];
-    u32 lastTexture;
+    f32 originX;
     u8 textureDirty;
-    f32 vh,uw,bottom,right,top,left,shearBottom,shearTop,sy,sx;
-    f32 shear,originX,originY;
+    u8 color[4];
+    u8 modulated[4];
+    TextColor upper;
+    f32 gh;
+    s32 alpha_scaled;
+    u8 saved1;
+    TextColor lower;
+    s32 sp18;
+    s32 code;
+    s32 glyphHeight;
+    TextIconInterface *iface;
+    s32 sp14;
+    f32 top;
+    f32 scale;
+    u8 opacity;
+    f32 fpad1;
+    f32 xpos;
+    f32 fadv;
+    u32 lastTexture;
+    u8 saved0;
+    f32 fw;
+    void *glyph;
+    f32 sx;
+    f32 gw;
+    s32 sp10;
+    bool flg_w;
+    u8 cc;
+    bool flg_h;
+    f32 uw;
+    s32 ch;
+    s32 spC;
+    f32 scale2;
+    f32 matrix[3][4];
+    f32 t1;
+    f32 shearTop;
+    f32 t0;
+    f32 left;
+    f32 originY;
+    f32 fh;
+    f32 vh;
+    f32 shearBottom;
+    u8 saved2;
+    s32 ctr;
+    f32 shear;
+    f32 sy;
+    u32 sp1C[8];
+    f32 *mtxbase;
+    u8 saveAlpha;
 
-    dimensions[0] = (s16)a0;
-    dimensions[1] = (s16)a1;
-    xpos = f0;
-    ypos = f1;
-    zpos = f2;
-    fpad0 = f3;
-    fpad1 = f4;
-    alpha = a2;
-    c0 = (u8 *)a3;
-    c1 = (u8 *)a4;
-    str = (u8 *)a5;
     font = fn_801047D0();
+    fpad1 = f4;
     scale = lbl_80368BDC;
     scale2 = scale;
-    flg_w = ((u32)(-(s32)dimensions[0]) | (u32)(s32)dimensions[0]) >> 31;
-    flg_h = ((u32)(-(s32)dimensions[1]) | (u32)(s32)dimensions[1]) >> 31;
+    flg_w = (w != 0);
+    flg_h = (h != 0);
     *(u32 *)color = lbl_80368BD8;
     lastTexture=0;
-    unk = 0;
     if (flg_w == 0) {
-        dimensions[0] = 0x200;
+        w = 0x200;
     }
     if (flg_h == 0) {
-        dimensions[1] = 0x100;
+        h = 0x100;
     }
-    if (((void *)lbl_80367168) != 0) {
-        (*(void (**)(void *))(*(u32 *)((void *)lbl_80367168) + 0x14))(((void *)lbl_80367168));
-        (*(void (**)(void *))(*(u32 *)((void *)lbl_80367168) + 0x18))(((void *)lbl_80367168));
+    iface = lbl_80367168;
+    if (iface != 0) {
+        iface->v3();
+        iface->v4();
     }
     PSMTXScale(matrix, lbl_80368BDC / (f32)*(u16 *)(font + 0x1e),
         lbl_80368BDC / (f32)*(u16 *)(font + 0x20), lbl_80368BDC);
@@ -187,46 +241,23 @@ int fn_8000E7FC(int a0, int a1, int a2, int a3, int a4, int a5, float f0, float 
     opacity=(u8)alpha;
     alpha_scaled = (opacity * 0xff) >> 7;
     mtxbase = lbl_802838E8;
-    f18 = (0.5f);
-    fpad2 = fpad0;
-    fpad3 = fpad1;
-    fpad4 = xpos;
-    fpad5 = ypos;
-    fpad6 = zpos;
-    fpad7 = scale;
+    xpos = f0;
     ctr = -1;
-    while ((ch = *str) != 0) {
+    while ((s8)(cc = *str) != 0) {
         ctr = -1;
-        if ((s8)ch == '#') {
+        if ((s8)cc == '#') {
             ch = (s8)str[1];
             str += 2;
             code = ch - '#';
-            if ((u32)code <= 0x56U) {
+            {
                 switch (code) {
-                case 32: { u8 *digits; s16 shift,digi; s32 val; u8 n;
+                case 32: { s32 val;
 
-                    saved[0] = color[0];
-                    saved[1] = color[1];
-                    saved[2] = color[2];
+                    saved0 = color[0];
+                    saved1 = color[1];
+                    saved2 = color[2];
                     saveAlpha = color[3];
-                    digits = (u8 *)__alloca(8);
-                    n = 0;
-                    while (n < 2) {
-                        ch = (s8)*str++;
-                        if (ch >= '0' && ch <= '9') {
-                            digits[n] = (u8)(ch - '0');
-                        } else if (ch >= 'a' && ch <= 'f') {
-                            digits[n] = (u8)(ch - 0x57);
-                        } else if (ch >= 'A' && ch <= 'F') {
-                            digits[n] = (u8)(ch - 0x37);
-                        }
-                        n += 1;
-                    }
-                    val = 0; digi = 1; shift = 0;
-                    while (digi >= 0) {
-                        val += digits[digi] << shift;
-                        digi -= 1; shift += 4;
-                    }
+                                        val = Text_ReadHex(&str, 2);
                     {
                         u8 *cp = fn_8018D900((u8)val);
                         color[0] = cp[0]; color[1] = cp[1];
@@ -234,128 +265,48 @@ int fn_8000E7FC(int a0, int a1, int a2, int a3, int a4, int a5, float f0, float 
                     }
                     continue;
 }
-case 47: { u8 *digits; s16 shift,digi; s32 val; u8 n;
+case 47: { s32 val;
 
-                    digits = (u8 *)__alloca(8);
-                    n = 0;
-                    while (n < 2) {
-                        ch = (s8)*str++;
-                        if (ch >= '0' && ch <= '9') digits[n] = (u8)(ch - '0');
-                        else if (ch >= 'a' && ch <= 'f') digits[n] = (u8)(ch - 0x57);
-                        else if (ch >= 'A' && ch <= 'F') digits[n] = (u8)(ch - 0x37);
-                        n += 1;
-                    }
-                    val = 0; digi = 1; shift = 0;
-                    while (digi >= 0) { val += digits[digi] << shift; digi -= 1; shift += 4; }
+                                        val = Text_ReadHex(&str, 2);
 color[0]=(u8)val;continue;
 }
-case 36: { u8 *digits; s16 shift,digi; s32 val; u8 n;
+case 36: { s32 val;
 
-                    digits = (u8 *)__alloca(8);
-                    n = 0;
-                    while (n < 2) {
-                        ch = (s8)*str++;
-                        if (ch >= '0' && ch <= '9') digits[n] = (u8)(ch - '0');
-                        else if (ch >= 'a' && ch <= 'f') digits[n] = (u8)(ch - 0x57);
-                        else if (ch >= 'A' && ch <= 'F') digits[n] = (u8)(ch - 0x37);
-                        n += 1;
-                    }
-                    val = 0; digi = 1; shift = 0;
-                    while (digi >= 0) { val += digits[digi] << shift; digi -= 1; shift += 4; }
+                                        val = Text_ReadHex(&str, 2);
 color[1]=(u8)val;continue;
 }
-case 31: { u8 *digits; s16 shift,digi; s32 val; u8 n;
+case 31: { s32 val;
 
-                    digits = (u8 *)__alloca(8);
-                    n = 0;
-                    while (n < 2) {
-                        ch = (s8)*str++;
-                        if (ch >= '0' && ch <= '9') digits[n] = (u8)(ch - '0');
-                        else if (ch >= 'a' && ch <= 'f') digits[n] = (u8)(ch - 0x57);
-                        else if (ch >= 'A' && ch <= 'F') digits[n] = (u8)(ch - 0x37);
-                        n += 1;
-                    }
-                    val = 0; digi = 1; shift = 0;
-                    while (digi >= 0) { val += digits[digi] << shift; digi -= 1; shift += 4; }
+                                        val = Text_ReadHex(&str, 2);
 color[2]=(u8)val;continue;
 }
-case 30: { u8 *digits; s16 shift,digi; s32 val; u8 n;
+case 30: { s32 val;
 
-                    digits = (u8 *)__alloca(8);
-                    n = 0;
-                    while (n < 2) {
-                        ch = (s8)*str++;
-                        if (ch >= '0' && ch <= '9') digits[n] = (u8)(ch - '0');
-                        else if (ch >= 'a' && ch <= 'f') digits[n] = (u8)(ch - 0x57);
-                        else if (ch >= 'A' && ch <= 'F') digits[n] = (u8)(ch - 0x37);
-                        n += 1;
-                    }
-                    val = 0; digi = 1; shift = 0;
-                    while (digi >= 0) { val += digits[digi] << shift; digi -= 1; shift += 4; }
+                                        val = Text_ReadHex(&str, 2);
 color[3]=(u8)val;continue;
 }
-case 64:color[0]=saved[0];color[1]=saved[1];color[2]=saved[2];color[3]=saveAlpha;continue;
-case 48: { u8 *digits; s16 shift,digi; s32 val; u8 n;
+case 64:color[0]=saved0;color[1]=saved1;color[2]=saved2;color[3]=saveAlpha;continue;
+case 48: { s32 val;
 
-                    digits = (u8 *)__alloca(8);
-                    n = 0;
-                    while (n < 2) {
-                        ch = (s8)*str++;
-                        if (ch >= '0' && ch <= '9') digits[n] = (u8)(ch - '0');
-                        else if (ch >= 'a' && ch <= 'f') digits[n] = (u8)(ch - 0x57);
-                        else if (ch >= 'A' && ch <= 'F') digits[n] = (u8)(ch - 0x37);
-                        n += 1;
-                    }
-                    val = 0; digi = 1; shift = 0;
-                    while (digi >= 0) { val += digits[digi] << shift; digi -= 1; shift += 4; }
+                                        val = Text_ReadHex(&str, 2);
 scale=(f32)(u32)val*(0.015625f);scale2=scale;continue;
 }
 case 80:scale=lbl_80368BDC;scale2=scale;continue;
-case 53: { u8 *digits; s16 shift,digi; s32 val; u8 n;
+case 53: { s32 val;
 
-                    digits = (u8 *)__alloca(8);
-                    n = 0;
-                    while (n < 2) {
-                        ch = (s8)*str++;
-                        if (ch >= '0' && ch <= '9') digits[n] = (u8)(ch - '0');
-                        else if (ch >= 'a' && ch <= 'f') digits[n] = (u8)(ch - 0x57);
-                        else if (ch >= 'A' && ch <= 'F') digits[n] = (u8)(ch - 0x37);
-                        n += 1;
-                    }
-                    val = 0; digi = 1; shift = 0;
-                    while (digi >= 0) { val += digits[digi] << shift; digi -= 1; shift += 4; }
+                                        val = Text_ReadHex(&str, 2);
 scale2=(f32)(u32)val*(0.015625f);continue;
 }
 case 85:scale2=lbl_80368BDC;continue;
-case 54: { u8 *digits; s16 shift,digi; s32 val; u8 n;
+case 54: { s32 val;
 
-                    digits = (u8 *)__alloca(8);
-                    n = 0;
-                    while (n < 2) {
-                        ch = (s8)*str++;
-                        if (ch >= '0' && ch <= '9') digits[n] = (u8)(ch - '0');
-                        else if (ch >= 'a' && ch <= 'f') digits[n] = (u8)(ch - 0x57);
-                        else if (ch >= 'A' && ch <= 'F') digits[n] = (u8)(ch - 0x37);
-                        n += 1;
-                    }
-                    val = 0; digi = 1; shift = 0;
-                    while (digi >= 0) { val += digits[digi] << shift; digi -= 1; shift += 4; }
+                                        val = Text_ReadHex(&str, 2);
 scale=(f32)(u32)val*(0.015625f);continue;
 }
 case 86:scale=lbl_80368BDC;continue;
-case 38: { u8 *digits; s16 shift,digi; s32 val; u8 n;
+case 38: { s32 val;
 
-                    digits = (u8 *)__alloca(8);
-                    n = 0;
-                    while (n < 2) {
-                        ch = (s8)*str++;
-                        if (ch >= '0' && ch <= '9') digits[n] = (u8)(ch - '0');
-                        else if (ch >= 'a' && ch <= 'f') digits[n] = (u8)(ch - 0x57);
-                        else if (ch >= 'A' && ch <= 'F') digits[n] = (u8)(ch - 0x37);
-                        n += 1;
-                    }
-                    val = 0; digi = 1; shift = 0;
-                    while (digi >= 0) { val += digits[digi] << shift; digi -= 1; shift += 4; }
+                                        val = Text_ReadHex(&str, 2);
 fpad1=(f32)(u32)val*(0.0625f);continue;
 }
 case 70:fpad1=(0.0f);continue;
@@ -367,46 +318,21 @@ case 33:{u8 *cp=fn_8018D900(1);
 scale=lbl_80368BDC;scale2=scale;flg_w=0;flg_h=0;
 color[0]=cp[0];color[1]=cp[1];color[2]=cp[2];color[3]=cp[3];
 fpad1=(0.0f);continue;}
-case 45: { u8 *digits; s16 shift,digi; s32 val; u8 n;
+case 0: str--; break;
+case 45: { s32 val;
 
-                    digits = (u8 *)__alloca(8);
-                    n = 0;
-                    while (n < 3) {
-                        ch = (s8)*str++;
-                        if (ch >= '0' && ch <= '9') digits[n] = (u8)(ch - '0');
-                        else if (ch >= 'a' && ch <= 'f') digits[n] = (u8)(ch - 0x57);
-                        else if (ch >= 'A' && ch <= 'F') digits[n] = (u8)(ch - 0x37);
-                        n += 1;
-                    }
-                    val = 0; digi = 2; shift = 0;
-                    while (digi >= 0) { val += digits[digi] << shift; digi -= 1; shift += 4; }
+                                        val = Text_ReadHex(&str, 3);
 ctr=val;break;
 }
-case 35: { u8 *digits; s16 shift,digi; s32 val; u8 n;
+case 35: { s32 val;
 
-                    digits = (u8 *)__alloca(8);
-                    n = 0;
-                    while (n < 2) {
-                        ch = (s8)*str++;
-                        if (ch >= '0' && ch <= '9') digits[n] = (u8)(ch - '0');
-                        else if (ch >= 'a' && ch <= 'f') digits[n] = (u8)(ch - 0x57);
-                        else if (ch >= 'A' && ch <= 'F') digits[n] = (u8)(ch - 0x37);
-                        n += 1;
-                    }
-                    val = 0; digi = 1; shift = 0;
-                    while (digi >= 0) { val += digits[digi] << shift; digi -= 1; shift += 4; }
-if(val==-1)val=0;{
-u32 found=(u32)fn_8010494C(lbl_802AEE20[val]);
-u32 *q=(u32 *)lbl_802AEE20;
-s32 j;
-for(j=0;j<5;j++,q++) {if(*q==found)break;}
-}
+                                        val = Text_ReadHex(&str, 2);
+Text_SetFont(val);
 font=fn_801047D0();
 PSMTXScale(matrix,lbl_80368BDC/(f32)*(u16 *)(font+0x1e),lbl_80368BDC/(f32)*(u16 *)(font+0x20),lbl_80368BDC);
 GXLoadTexMtxImm(matrix,0x1e,1);
 continue;
 }
-case 0: str--; break;
 default:break;
 }
 }
@@ -414,46 +340,42 @@ default:break;
         modulated[0]=(u8)((color[0]*opacity)>>7);
         modulated[1]=(u8)((color[1]*opacity)>>7);
         modulated[2]=(u8)((color[2]*opacity)>>7);
+        lbl_80367174.r=(u8)(s32)((f32)(modulated[0]*c0.r)*(0.003921569f));
+        lbl_80367174.g=(u8)(s32)((f32)(modulated[1]*c0.g)*(0.003921569f));
+        lbl_80367174.b=(u8)(s32)((f32)(modulated[2]*c0.b)*(0.003921569f));
+        lbl_80367174.a=(u8)(s32)((f32)(color[3]*c0.a)*(0.003921569f));
+        upper=lbl_80367174;
         modulated[3]=color[3];
-        ((u8 *)((void *)&lbl_80367174))[0]=(u8)(s32)((f32)(modulated[0]*c0[0])*(0.003921569f));
-        ((u8 *)((void *)&lbl_80367174))[1]=(u8)(s32)((f32)(modulated[1]*c0[1])*(0.003921569f));
-        ((u8 *)((void *)&lbl_80367174))[2]=(u8)(s32)((f32)(modulated[2]*c0[2])*(0.003921569f));
-        ((u8 *)((void *)&lbl_80367174))[3]=(u8)(s32)((f32)(modulated[3]*c0[3])*(0.003921569f));
-        *(u32 *)upper=*(u32 *)((void *)&lbl_80367174);
-        ((u8 *)((void *)&lbl_80367174))[0]=(u8)(s32)((f32)(modulated[0]*c1[0])*(0.003921569f));
-        ((u8 *)((void *)&lbl_80367174))[1]=(u8)(s32)((f32)(modulated[1]*c1[1])*(0.003921569f));
-        ((u8 *)((void *)&lbl_80367174))[2]=(u8)(s32)((f32)(modulated[2]*c1[2])*(0.003921569f));
-        ((u8 *)((void *)&lbl_80367174))[3]=(u8)(s32)((f32)(modulated[3]*c1[3])*(0.003921569f));
-        *(u32 *)lower=*(u32 *)((void *)&lbl_80367174);
+        lbl_80367174.r=(u8)(s32)((f32)(modulated[0]*c1.r)*(0.003921569f));
+        lbl_80367174.g=(u8)(s32)((f32)(modulated[1]*c1.g)*(0.003921569f));
+        lbl_80367174.b=(u8)(s32)((f32)(modulated[2]*c1.b)*(0.003921569f));
+        lbl_80367174.a=(u8)(s32)((f32)(modulated[3]*c1.a)*(0.003921569f));
+        lower=lbl_80367174;
         sx=scale*f3;
         sy=scale2*f3;
         if(ctr>=0) {
-            s32 fn_80104E40(void);
             f32 iconY;
-            (*(void (**)(void *))(*(u32 *)((void *)lbl_80367168)+0xc))(((void *)lbl_80367168));
+            iface->v1();
             {
-                f32 glyphAdvance = (f32)fn_80104E40();
-                f32 offset = (24.0f);
-                f32 multiplier = (0.5f);
-                f32 delta = (glyphAdvance * sy) - offset;
-                iconY = ypos + multiplier * delta;
+                f32 lineH = sy * (f32)fn_80104E40();
+                iconY = ypos + (0.5f) * (lineH - (24.0f));
             }
             modulated[0]=modulated[1]=modulated[2]=(u8)alpha_scaled;
-            modulated[3]=(u8)((upper[3]+lower[3]+1)>>1);
-            (*(void (**)(void *,s32,void *,f32,f32,f32))(*(u32 *)((void *)lbl_80367168)+0x1c))(((void *)lbl_80367168),ctr,modulated,xpos,iconY,zpos);
-            (*(void (**)(void *))(*(u32 *)((void *)lbl_80367168)+0x10))(((void *)lbl_80367168));
-            fadv=(f32)(*(s32 (**)(void *))(*(u32 *)((void *)lbl_80367168)+0x3c))(((void *)lbl_80367168));
+            modulated[3]=(u8)((upper.a+lower.a+1)>>1);
+            iface->v5(ctr,modulated,xpos,iconY,zpos);
+            iface->v2();
+            fadv=(f32)iface->v13();
         } else {
         glyph=fn_801047DC(str);
         textureDirty=0;
         gw=(f32)*((u8 *)glyph+8); glyphHeight=*((u8 *)glyph+9); gh=(f32)glyphHeight;
-        shear=fpad1*sx;
-        shearTop=shear*((f32)*(s8 *)((u8 *)glyph+11)/(f32)*(u16 *)(font+8));
-        shearBottom=shear*((f32)(*(s8 *)((u8 *)glyph+11)-glyphHeight)/(f32)*(u16 *)(font+8));
         originX=(f32)*(s8 *)((u8 *)glyph+10);
         originY=(f32)*(s8 *)((u8 *)glyph+11);
         left=xpos+originX*sx;
         top=ypos+(f32)*(u16 *)(font+8)*sy-originY*sy;
+        shear=fpad1*sx;
+        shearTop=shear*((f32)*(s8 *)((u8 *)glyph+11)/(f32)*(u16 *)(font+8));
+        shearBottom=shear*((f32)(*(s8 *)((u8 *)glyph+11)-glyphHeight)/(f32)*(u16 *)(font+8));
         fw=(f32)gw*sx; fh=(f32)gh*sy;
         str=fn_80104BF4(str,&sp18,&sp14,&sp10,&spC);
         t0=(f32)sp14; t1=(f32)sp10;
@@ -475,8 +397,9 @@ default:break;
         }
         if(textureDirty)GXLoadTexObj(sp1C,0);
         if(flg_w) {
-            f32 shadowX=sx*((f32)dimensions[0]*(0.00390625f));
-            f32 shadowY=sy*((f32)dimensions[0]*(0.00390625f));
+            f32 shadow=(f32)w*lbl_80368BF8;
+            f32 shadowX=shadow*sx;
+            f32 shadowY=shadow*sy;
             GXBegin(0x80,0,4);
         *(volatile f32 *)0xCC008000=shadowX+left+shearTop;
         *(volatile f32 *)0xCC008000=top+shadowY;
@@ -484,7 +407,7 @@ default:break;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=(u8)(s32)((0.5f)*(f32)upper[3]);
+        *(volatile u8 *)0xCC008000=(u8)(s32)((0.5f)*(f32)upper.a);
         *(volatile f32 *)0xCC008000=t0;
         *(volatile f32 *)0xCC008000=t1;
         *(volatile f32 *)0xCC008000=shadowX+left+shearTop+fw;
@@ -493,7 +416,7 @@ default:break;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=(u8)(s32)((0.5f)*(f32)upper[3]);
+        *(volatile u8 *)0xCC008000=(u8)(s32)((0.5f)*(f32)upper.a);
         *(volatile f32 *)0xCC008000=uw;
         *(volatile f32 *)0xCC008000=t1;
         *(volatile f32 *)0xCC008000=shadowX+left+shearBottom+fw;
@@ -502,7 +425,7 @@ default:break;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=(u8)(s32)((0.5f)*(f32)lower[3]);
+        *(volatile u8 *)0xCC008000=(u8)(s32)((0.5f)*(f32)lower.a);
         *(volatile f32 *)0xCC008000=uw;
         *(volatile f32 *)0xCC008000=vh;
         *(volatile f32 *)0xCC008000=shadowX+left+shearBottom;
@@ -511,141 +434,139 @@ default:break;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=(u8)(s32)((0.5f)*(f32)lower[3]);
+        *(volatile u8 *)0xCC008000=(u8)(s32)((0.5f)*(f32)lower.a);
         *(volatile f32 *)0xCC008000=t0;
         *(volatile f32 *)0xCC008000=vh;
         GXBegin(0x80,0,4);
         *(volatile f32 *)0xCC008000=left+shearTop;
         *(volatile f32 *)0xCC008000=top;
         *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=upper[0];
-        *(volatile u8 *)0xCC008000=upper[1];
-        *(volatile u8 *)0xCC008000=upper[2];
-        *(volatile u8 *)0xCC008000=upper[3];
+        *(volatile u8 *)0xCC008000=upper.r;
+        *(volatile u8 *)0xCC008000=upper.g;
+        *(volatile u8 *)0xCC008000=upper.b;
+        *(volatile u8 *)0xCC008000=upper.a;
         *(volatile f32 *)0xCC008000=t0;
         *(volatile f32 *)0xCC008000=t1;
         *(volatile f32 *)0xCC008000=left+shearTop+fw;
         *(volatile f32 *)0xCC008000=top;
         *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=upper[0];
-        *(volatile u8 *)0xCC008000=upper[1];
-        *(volatile u8 *)0xCC008000=upper[2];
-        *(volatile u8 *)0xCC008000=upper[3];
+        *(volatile u8 *)0xCC008000=upper.r;
+        *(volatile u8 *)0xCC008000=upper.g;
+        *(volatile u8 *)0xCC008000=upper.b;
+        *(volatile u8 *)0xCC008000=upper.a;
         *(volatile f32 *)0xCC008000=uw;
         *(volatile f32 *)0xCC008000=t1;
         *(volatile f32 *)0xCC008000=left+shearBottom+fw;
         *(volatile f32 *)0xCC008000=top+fh;
         *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=lower[0];
-        *(volatile u8 *)0xCC008000=lower[1];
-        *(volatile u8 *)0xCC008000=lower[2];
-        *(volatile u8 *)0xCC008000=lower[3];
+        *(volatile u8 *)0xCC008000=lower.r;
+        *(volatile u8 *)0xCC008000=lower.g;
+        *(volatile u8 *)0xCC008000=lower.b;
+        *(volatile u8 *)0xCC008000=lower.a;
         *(volatile f32 *)0xCC008000=uw;
         *(volatile f32 *)0xCC008000=vh;
         *(volatile f32 *)0xCC008000=left+shearBottom;
         *(volatile f32 *)0xCC008000=top+fh;
         *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=lower[0];
-        *(volatile u8 *)0xCC008000=lower[1];
-        *(volatile u8 *)0xCC008000=lower[2];
-        *(volatile u8 *)0xCC008000=lower[3];
+        *(volatile u8 *)0xCC008000=lower.r;
+        *(volatile u8 *)0xCC008000=lower.g;
+        *(volatile u8 *)0xCC008000=lower.b;
+        *(volatile u8 *)0xCC008000=lower.a;
         *(volatile f32 *)0xCC008000=t0;
         *(volatile f32 *)0xCC008000=vh;
         } else if(flg_h) {
           s32 n;
           f32 *offsets;
           f32 radius,ox,oy;
-          extern s8 lbl_80367178;
-          extern f64 lbl_80368C00,lbl_80368C08,lbl_80368C10,lbl_80368C18;
-          f64 cos(f64);
-          f64 sin(f64);
+          f32 xTL,xBL,yB,xTR,xBR;
           if(!lbl_80367178) {
-((f32 *)((u8 *)mtxbase+0x30))[0]=(f32)cos((0.7853981852531433));
-((f32 *)((u8 *)mtxbase+0x30))[1]=(f32)sin((0.7853981852531433));
-((f32 *)((u8 *)mtxbase+0x30))[3]=(f32)cos((2.356194496154785));
-((f32 *)((u8 *)mtxbase+0x30))[4]=(f32)sin((2.356194496154785));
-((f32 *)((u8 *)mtxbase+0x30))[6]=(f32)cos((3.9269909858703613));
-((f32 *)((u8 *)mtxbase+0x30))[7]=(f32)sin((3.9269909858703613));
-((f32 *)((u8 *)mtxbase+0x30))[9]=(f32)cos((5.4977874755859375));
-((f32 *)((u8 *)mtxbase+0x30))[10]=(f32)sin((5.4977874755859375));
+mtxbase[12]=(f32)cos((0.7853981852531433));
+mtxbase[13]=(f32)sin((0.7853981852531433));
+mtxbase[15]=(f32)cos((2.356194496154785));
+mtxbase[16]=(f32)sin((2.356194496154785));
+mtxbase[18]=(f32)cos((3.9269909858703613));
+mtxbase[19]=(f32)sin((3.9269909858703613));
+mtxbase[21]=(f32)cos((5.4977874755859375));
+mtxbase[22]=(f32)sin((5.4977874755859375));
 lbl_80367178=1;
 }
-radius=(f32)dimensions[1]*(0.00390625f);
+radius=(f32)h*(0.00390625f);
 GXBegin(0x80,0,0x20);
-for(n=0,offsets=(f32 *)mtxbase;n<8;n++,offsets+=3) {
+xTL=left+shearTop;xBL=left+shearBottom;yB=top+fh;xTR=xTL+fw;xBR=xBL+fw;
+for(n=0,offsets=(f32 *)lbl_802838E8;n<8;n++,offsets+=3) {
 ox=radius*offsets[0];oy=radius*offsets[1];
-        *(volatile f32 *)0xCC008000=left+shearTop+ox;
+        *(volatile f32 *)0xCC008000=xTL+ox;
         *(volatile f32 *)0xCC008000=top+oy;
         *(volatile f32 *)0xCC008000=zpos;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=upper[3];
+        *(volatile u8 *)0xCC008000=upper.a;
         *(volatile f32 *)0xCC008000=t0;
         *(volatile f32 *)0xCC008000=t1;
-        *(volatile f32 *)0xCC008000=left+shearTop+fw+ox;
+        *(volatile f32 *)0xCC008000=xTR+ox;
         *(volatile f32 *)0xCC008000=top+oy;
         *(volatile f32 *)0xCC008000=zpos;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=upper[3];
+        *(volatile u8 *)0xCC008000=upper.a;
         *(volatile f32 *)0xCC008000=uw;
         *(volatile f32 *)0xCC008000=t1;
-        *(volatile f32 *)0xCC008000=left+shearBottom+fw+ox;
-        *(volatile f32 *)0xCC008000=top+fh+oy;
+        *(volatile f32 *)0xCC008000=xBR+ox;
+        *(volatile f32 *)0xCC008000=yB+oy;
         *(volatile f32 *)0xCC008000=zpos;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=lower[3];
+        *(volatile u8 *)0xCC008000=lower.a;
         *(volatile f32 *)0xCC008000=uw;
         *(volatile f32 *)0xCC008000=vh;
-        *(volatile f32 *)0xCC008000=left+shearBottom+ox;
-        *(volatile f32 *)0xCC008000=top+fh+oy;
+        *(volatile f32 *)0xCC008000=xBL+ox;
+        *(volatile f32 *)0xCC008000=yB+oy;
         *(volatile f32 *)0xCC008000=zpos;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
         *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=lower[3];
+        *(volatile u8 *)0xCC008000=lower.a;
         *(volatile f32 *)0xCC008000=t0;
         *(volatile f32 *)0xCC008000=vh;
 }
         GXBegin(0x80,0,4);
-        *(volatile f32 *)0xCC008000=left+shearTop;
+        *(volatile f32 *)0xCC008000=xTL;
         *(volatile f32 *)0xCC008000=top;
         *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=upper[0];
-        *(volatile u8 *)0xCC008000=upper[1];
-        *(volatile u8 *)0xCC008000=upper[2];
-        *(volatile u8 *)0xCC008000=upper[3];
+        *(volatile u8 *)0xCC008000=upper.r;
+        *(volatile u8 *)0xCC008000=upper.g;
+        *(volatile u8 *)0xCC008000=upper.b;
+        *(volatile u8 *)0xCC008000=upper.a;
         *(volatile f32 *)0xCC008000=t0;
         *(volatile f32 *)0xCC008000=t1;
-        *(volatile f32 *)0xCC008000=left+shearTop+fw;
+        *(volatile f32 *)0xCC008000=xTR;
         *(volatile f32 *)0xCC008000=top;
         *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=upper[0];
-        *(volatile u8 *)0xCC008000=upper[1];
-        *(volatile u8 *)0xCC008000=upper[2];
-        *(volatile u8 *)0xCC008000=upper[3];
+        *(volatile u8 *)0xCC008000=upper.r;
+        *(volatile u8 *)0xCC008000=upper.g;
+        *(volatile u8 *)0xCC008000=upper.b;
+        *(volatile u8 *)0xCC008000=upper.a;
         *(volatile f32 *)0xCC008000=uw;
         *(volatile f32 *)0xCC008000=t1;
-        *(volatile f32 *)0xCC008000=left+shearBottom+fw;
-        *(volatile f32 *)0xCC008000=top+fh;
+        *(volatile f32 *)0xCC008000=xBR;
+        *(volatile f32 *)0xCC008000=yB;
         *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=lower[0];
-        *(volatile u8 *)0xCC008000=lower[1];
-        *(volatile u8 *)0xCC008000=lower[2];
-        *(volatile u8 *)0xCC008000=lower[3];
+        *(volatile u8 *)0xCC008000=lower.r;
+        *(volatile u8 *)0xCC008000=lower.g;
+        *(volatile u8 *)0xCC008000=lower.b;
+        *(volatile u8 *)0xCC008000=lower.a;
         *(volatile f32 *)0xCC008000=uw;
         *(volatile f32 *)0xCC008000=vh;
-        *(volatile f32 *)0xCC008000=left+shearBottom;
-        *(volatile f32 *)0xCC008000=top+fh;
+        *(volatile f32 *)0xCC008000=xBL;
+        *(volatile f32 *)0xCC008000=yB;
         *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=lower[0];
-        *(volatile u8 *)0xCC008000=lower[1];
-        *(volatile u8 *)0xCC008000=lower[2];
-        *(volatile u8 *)0xCC008000=lower[3];
+        *(volatile u8 *)0xCC008000=lower.r;
+        *(volatile u8 *)0xCC008000=lower.g;
+        *(volatile u8 *)0xCC008000=lower.b;
+        *(volatile u8 *)0xCC008000=lower.a;
         *(volatile f32 *)0xCC008000=t0;
         *(volatile f32 *)0xCC008000=vh;
 } else {
@@ -653,45 +574,45 @@ ox=radius*offsets[0];oy=radius*offsets[1];
         *(volatile f32 *)0xCC008000=left+shearTop;
         *(volatile f32 *)0xCC008000=top;
         *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=upper[0];
-        *(volatile u8 *)0xCC008000=upper[1];
-        *(volatile u8 *)0xCC008000=upper[2];
-        *(volatile u8 *)0xCC008000=upper[3];
+        *(volatile u8 *)0xCC008000=upper.r;
+        *(volatile u8 *)0xCC008000=upper.g;
+        *(volatile u8 *)0xCC008000=upper.b;
+        *(volatile u8 *)0xCC008000=upper.a;
         *(volatile f32 *)0xCC008000=t0;
         *(volatile f32 *)0xCC008000=t1;
         *(volatile f32 *)0xCC008000=left+shearTop+fw;
         *(volatile f32 *)0xCC008000=top;
         *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=upper[0];
-        *(volatile u8 *)0xCC008000=upper[1];
-        *(volatile u8 *)0xCC008000=upper[2];
-        *(volatile u8 *)0xCC008000=upper[3];
+        *(volatile u8 *)0xCC008000=upper.r;
+        *(volatile u8 *)0xCC008000=upper.g;
+        *(volatile u8 *)0xCC008000=upper.b;
+        *(volatile u8 *)0xCC008000=upper.a;
         *(volatile f32 *)0xCC008000=uw;
         *(volatile f32 *)0xCC008000=t1;
         *(volatile f32 *)0xCC008000=left+shearBottom+fw;
         *(volatile f32 *)0xCC008000=top+fh;
         *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=lower[0];
-        *(volatile u8 *)0xCC008000=lower[1];
-        *(volatile u8 *)0xCC008000=lower[2];
-        *(volatile u8 *)0xCC008000=lower[3];
+        *(volatile u8 *)0xCC008000=lower.r;
+        *(volatile u8 *)0xCC008000=lower.g;
+        *(volatile u8 *)0xCC008000=lower.b;
+        *(volatile u8 *)0xCC008000=lower.a;
         *(volatile f32 *)0xCC008000=uw;
         *(volatile f32 *)0xCC008000=vh;
         *(volatile f32 *)0xCC008000=left+shearBottom;
         *(volatile f32 *)0xCC008000=top+fh;
         *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=lower[0];
-        *(volatile u8 *)0xCC008000=lower[1];
-        *(volatile u8 *)0xCC008000=lower[2];
-        *(volatile u8 *)0xCC008000=lower[3];
+        *(volatile u8 *)0xCC008000=lower.r;
+        *(volatile u8 *)0xCC008000=lower.g;
+        *(volatile u8 *)0xCC008000=lower.b;
+        *(volatile u8 *)0xCC008000=lower.a;
         *(volatile f32 *)0xCC008000=t0;
         *(volatile f32 *)0xCC008000=vh;
 }
         }
         xpos+=fadv;
     }
-    return 0;
 }
+#pragma cplusplus reset
 #pragma global_optimizer reset
 void fn_8001003C(s16 x, s16 y, u8 color, u8 mode, u8 flags, f32 scale, f32 angle, const char *fmt, ...) {
 #pragma push
