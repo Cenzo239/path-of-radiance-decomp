@@ -28156,20 +28156,21 @@ u8 fn_80102EA8(void *);
 void fn_8002807C(void *);
 void fn_8000C070(void *,s32);
 void fn_8000C188(void *);
+u8 *unit;
 u8 *ctx = lbl_802EF4C8;
-u8 *unit = *(u8 **)ctx;
 u8 *ai;
+unit = *(u8 **)ctx;
 arg0[0x30]=0;
 if(fn_80102EA8(unit)) arg0[0x30]=3;
 goto setup;
 run:
-while(lbl_8028E6F8[arg0[0x30]][(u8)(s8)ai[0]]) {
+while(lbl_8028E6F8[arg0[0x30]][(u8)*(s8 *)(ai + 0)]) {
 *(u16 *)(ai+4)=0xFFFF;
-lbl_8028E6F8[arg0[0x30]][(u8)(s8)ai[0]](unit);
+lbl_8028E6F8[arg0[0x30]][(u8)*(s8 *)(ai + 0)](unit);
 if(ai[0x21C]) break;
 ai[0]++;
 }
-if(!ai[0x21C] || (ctx[8]==1 && (s8)ctx[13]==(s8)unit[0x19E] && (s8)ctx[14]==(s8)unit[0x19F])) {
+if(!ai[0x21C] || (ctx[8]==1 && *(s8 *)(ctx + 13)==*(s8 *)(unit + 0x19E) && *(s8 *)(ctx + 14)==*(s8 *)(unit + 0x19F))) {
 *(u32 *)(unit+0x254)|=0x10000;
 fn_8002807C(ctx); fn_8000C070(arg0,0);
 } else fn_8000C188(arg0);
