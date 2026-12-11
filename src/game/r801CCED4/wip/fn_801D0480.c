@@ -1,6 +1,6 @@
 /* wip draft (rewritten from the asm in round 32: real prototypes, Stroke/Seg struct views, GXColor locals, MSL sqrtf +
    inline fpclassify, Fade/Quad inlines, top-tested goto loop over the 3 strokes, u8 vertex colour copies before the
-   loop, atan block with its own temp): fn_801D0480. Not built; compiles with cflags_game, right size, 74/767 words differ
+   loop, atan block with its own temp, `ang += pi`): fn_801D0480. Not built; compiles with cflags_game, right size, 73/767 words differ
    (register colouring only: n, the colour bytes and the hoisted progress/bright offsets). */
 #include "m2c_prelude.h"
 
@@ -297,7 +297,7 @@ loop:
                     f32 t = atan(dy / dx);
                     ang = t;
                     if (dx < 0.0f) {
-                        ang = t + 3.141592f;
+                        ang += 3.141592f;
                     }
                 }
                 ang += 1.570796f;

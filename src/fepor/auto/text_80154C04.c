@@ -851,6 +851,98 @@ static inline void DrawFill_69C4(s16 x, s16 y, s16 w, s16 h, s32 flags, UiColor_
     fn_80007884();
 }
 
+
+/* Round 32 B30: edge-relative corner/edge tiles of fn_801569C4 compute their position/size as inline locals
+   (same lever as DrawCornerR_8015BAA8); 185 -> 144 words, rest is whole-function register colouring. */
+#define TILE_DECLS_69C4 \
+    void fn_8000A258(void); \
+    void fn_8000A174(void *, u16); \
+    void fn_8000A248(void); \
+    void fn_80007898(s32); \
+    void fn_8000770C(f32, f32, f32, f32, f32, f32); \
+    void fn_80007884(void); \
+    extern u8 lbl_80330D18[64];
+#define TILE_BODY_69C4 \
+    if (w != 0 && h != 0) { \
+        fn_8000A258(); \
+        fn_8000A174(lbl_80330D18, (u16)(flags | 1)); \
+        fn_8000A248(); \
+        fn_80007898(1); \
+        fn_8000770C((f32)x, (f32)y, (f32)r->f0, (f32)r->f2, (f32)w, (f32)h); \
+        fn_80007884(); \
+    }
+static inline void TileCorner_69C4(s16 x, s16 y, UiRect_69C4 *r, s32 flags) {
+    TILE_DECLS_69C4
+    s16 w;
+    s16 h;
+    h = (s16)(r->f6 - r->f2);
+    w = (s16)(r->f4 - r->f0);
+    TILE_BODY_69C4
+}
+static inline void TileCornerR_69C4(s16 xr, s16 y, UiRect_69C4 *r, s32 flags) {
+    TILE_DECLS_69C4
+    s16 w;
+    s16 h;
+    s16 x;
+    x = (s16)(xr - (s16)(r->f4 - r->f0));
+    h = (s16)(r->f6 - r->f2);
+    w = (s16)(r->f4 - r->f0);
+    TILE_BODY_69C4
+}
+static inline void TileCornerB_69C4(s16 x, s16 yb, UiRect_69C4 *r, s32 flags) {
+    TILE_DECLS_69C4
+    s16 w;
+    s16 h;
+    s16 y;
+    y = (s16)(yb - (s16)(r->f6 - r->f2));
+    h = (s16)(r->f6 - r->f2);
+    w = (s16)(r->f4 - r->f0);
+    TILE_BODY_69C4
+}
+static inline void TileH_69C4(s32 w0, s16 xb, s16 y, UiRect_69C4 *r, UiRect_69C4 *rx, s32 flags) {
+    TILE_DECLS_69C4
+    s16 w;
+    s16 h;
+    s16 x;
+    w = (s16)w0;
+    h = (s16)(r->f6 - r->f2);
+    x = (s16)(xb + (s16)(rx->f4 - rx->f0));
+    TILE_BODY_69C4
+}
+static inline void TileY_69C4(s32 w0, s16 xb, s16 yb, UiRect_69C4 *r, UiRect_69C4 *rx, s32 flags) {
+    TILE_DECLS_69C4
+    s16 w;
+    s16 h;
+    s16 y;
+    s16 x;
+    w = (s16)w0;
+    h = (s16)(r->f6 - r->f2);
+    y = (s16)(yb - h);
+    x = (s16)(xb + (s16)(rx->f4 - rx->f0));
+    TILE_BODY_69C4
+}
+static inline void TileV_69C4(s32 h0, s16 x, s16 yb, UiRect_69C4 *r, UiRect_69C4 *ry, s32 flags) {
+    TILE_DECLS_69C4
+    s16 w;
+    s16 h;
+    s16 y;
+    w = (s16)(r->f4 - r->f0);
+    h = (s16)h0;
+    y = (s16)(yb + (s16)(ry->f6 - ry->f2));
+    TILE_BODY_69C4
+}
+static inline void TileVR_69C4(s32 h0, s16 xr, s16 yb, UiRect_69C4 *r, UiRect_69C4 *ry, s32 flags) {
+    TILE_DECLS_69C4
+    s16 w;
+    s16 h;
+    s16 y;
+    s16 x;
+    w = (s16)(r->f4 - r->f0);
+    h = (s16)h0;
+    y = (s16)(yb + (s16)(ry->f6 - ry->f2));
+    x = (s16)(xr - (s16)(r->f4 - r->f0) - 1);
+    TILE_BODY_69C4
+}
 #define DRAW_TILE_69C4(w_e, h_e, x_e, y_e, r_e, fl) do { \
     s16 _w = (s16)(w_e); \
     s16 _h = (s16)(h_e); \
@@ -890,11 +982,20 @@ void fn_801569C4(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     s16 t21;
     s32 saved;
     f32 sp8;
-    UiColor_69C4 c1, c2, c3;
-    s16 x, y, x2, y2;
-    s16 t19, t20, y3;
-    s32 dw, dh;
-    s16 xl, xr;
+    UiColor_69C4 c1;
+    UiColor_69C4 c2;
+    UiColor_69C4 c3;
+    s16 x;
+    s16 y;
+    s16 x2;
+    s16 y2;
+    s16 t19;
+    s16 t20;
+    s16 y3;
+    s32 dw;
+    s32 dh;
+    s16 xl;
+    s16 xr;
     s32 h;
 
     x = arg0;
@@ -910,30 +1011,30 @@ void fn_801569C4(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     saved = fn_80009E44(&sp8);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x2A);
-    DRAW_TILE_69C4(lbl_80367C70.f4 - lbl_80367C70.f0, lbl_80367C70.f6 - lbl_80367C70.f2, x, y, &lbl_80367C70, arg5);
+    TileCorner_69C4(x, y, &lbl_80367C70, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x30);
-    DRAW_TILE_69C4(lbl_80367CA0.f4 - lbl_80367CA0.f0, lbl_80367CA0.f6 - lbl_80367CA0.f2, x2 - (s16)(lbl_80367CA0.f4 - lbl_80367CA0.f0), arg1, &lbl_80367CA0, arg5);
+    TileCornerR_69C4(x2, arg1, &lbl_80367CA0, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x29);
-    DRAW_TILE_69C4(lbl_80367C68.f4 - lbl_80367C68.f0, lbl_80367C68.f6 - lbl_80367C68.f2, arg0, y2 - (s16)(lbl_80367C68.f6 - lbl_80367C68.f2), &lbl_80367C68, arg5);
+    TileCorner_69C4(arg0, (s16)(y2 - (s16)(lbl_80367C68.f6 - lbl_80367C68.f2)), &lbl_80367C68, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x2F);
-    DRAW_TILE_69C4(lbl_80367C98.f4 - lbl_80367C98.f0, lbl_80367C98.f6 - lbl_80367C98.f2, x2 - (s16)(lbl_80367C98.f4 - lbl_80367C98.f0), y2 - (s16)(lbl_80367C98.f6 - lbl_80367C98.f2), &lbl_80367C98, arg5);
+    TileCorner_69C4((s16)(x2 - (s16)(lbl_80367C98.f4 - lbl_80367C98.f0)), (s16)(y2 - (s16)(lbl_80367C98.f6 - lbl_80367C98.f2)), &lbl_80367C98, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x2D);
     dw = t19 - t20;
-    DRAW_TILE_69C4(dw, lbl_80367C88.f6 - lbl_80367C88.f2, x + (s16)(lbl_80367C70.f4 - lbl_80367C70.f0), arg1, &lbl_80367C88, arg5);
+    TileH_69C4(dw, x, arg1, &lbl_80367C88, &lbl_80367C70, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x2E);
-    DRAW_TILE_69C4(dw, lbl_80367C90.f6 - lbl_80367C90.f2, x + (s16)(lbl_80367C68.f4 - lbl_80367C68.f0), y2 - (s16)(lbl_80367C90.f6 - lbl_80367C90.f2), &lbl_80367C90, arg5);
+    TileY_69C4(dw, x, y2, &lbl_80367C90, &lbl_80367C68, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x2B);
     dh = y3 - t21;
-    DRAW_TILE_69C4(lbl_80367C78.f4 - lbl_80367C78.f0, dh, x + 1, y + (s16)(lbl_80367C70.f6 - lbl_80367C70.f2), &lbl_80367C78, arg5);
+    TileV_69C4(dh, (s16)(x + 1), y, &lbl_80367C78, &lbl_80367C70, arg5);
 
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x2C);
-    DRAW_TILE_69C4(lbl_80367C80.f4 - lbl_80367C80.f0, dh, x2 - (s16)(lbl_80367C80.f4 - lbl_80367C80.f0) - 1, y + (s16)(lbl_80367CA0.f6 - lbl_80367CA0.f2), &lbl_80367C80, arg5);
+    TileVR_69C4(dh, x2, y, &lbl_80367C80, &lbl_80367CA0, arg5);
 
     fn_8000A258();
     fn_80009C0C(2.0f);
