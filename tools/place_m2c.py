@@ -11,7 +11,7 @@ config/GFEE01/game_objects.txt. Every file is checked again after merging; a
 run that no longer matches (conflicting declarations, auto-inlining) is cut
 into smaller runs.
 
-Usage: tools/place_m2c.py [--dry-run] build/m2c/match/*.c
+Usage: tools/place_m2c.py [--dry-run] [--nonmatching] build/m2c/match/*.c
 """
 import argparse
 import json
@@ -62,7 +62,7 @@ def unit_of():
 def strip_prelude(code):
     """Drop the HEADER + m2c macros a pipeline draft starts with."""
     i = code.rfind("#endif\n")
-    if "M2C_MACROS_H" in code[:i + 1] or "m2c" in code[:i + 1].lower():
+    if i >= 0 and "M2C_MACROS_H" in code[:i + 1]:
         code = code[i + len("#endif\n"):]
     code = code.replace('#include "m2c_prelude.h"\n', "")
     return code.strip() + "\n"
@@ -108,10 +108,12 @@ def merge(drafts):
     return "\n".join(out)
 
 
-def check(path, names):
+def check(path, names, nonmatching=False):
     r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "tools/check_func.py"), path],
                        capture_output=True, text=True, cwd=ROOT)
     ok = set(re.findall(r"^  OK   (\S+)", r.stdout, re.M))
+    if nonmatching and "COMPILE FAILED" not in r.stdout:
+        ok |= set(re.findall(r"^  DIFF (\S+?):", r.stdout, re.M))
     return all(n in ok for n in names), r.stdout
 
 
@@ -146,6 +148,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("drafts", nargs="+")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--nonmatching", action="store_true",
+                    help="also place drafts that compile but do not match yet "
+                         "(the unit stays NonMatching, so main.dol is unchanged)")
     ap.add_argument("--max", type=lambda x: int(x, 16), default=0xFFFFFFFF,
                     help="only place functions below this address (hex)")
     args = ap.parse_args()
@@ -205,7 +210,7 @@ def main():
                     print(f"exists: {rel}, skipping")
                     break
                 open(path, "w").write(code)
-                ok, out = check(path, group)
+                ok, out = check(path, group, args.nonmatching)
                 if not ok:
                     os.remove(path)
             if not ok:
