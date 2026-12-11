@@ -8830,6 +8830,7 @@ extern "C" void fn_800D8E14(void *arg0, s32 arg1) {
     void *alloc1C, *alloc18, *alloc14, *alloc10, *allocC, *alloc8;
     void *self;
     void *obj;
+    void *obj2;
     s8 flag;
     s8 made29;
     s8 made28;
@@ -8870,8 +8871,9 @@ extern "C" void fn_800D8E14(void *arg0, s32 arg1) {
     made28 = 0;
     made27 = 0;
     made26 = 0;
-    obj = fn_800C42D8(0x118);
-    if (obj != NULL) {
+    obj2 = fn_800C42D8(0x118);
+    obj = obj2;
+    if (obj2 != NULL) {
         fn_800C9ABC(&str44, &lbl_802711B0[0x1AF], &alloc14);
         made29 = 1;
         fn_800C9ABC(&str38, &lbl_802711B0[0x1A0], &alloc10);
@@ -8880,7 +8882,7 @@ extern "C" void fn_800D8E14(void *arg0, s32 arg1) {
         made27 = 1;
         fn_800C9ABC(&str20, &lbl_802711B0[0x18F], &alloc8);
         made26 = 1;
-        obj = fn_800E6418(obj, *(void **)((u8 *)self + 4), &str20, &str2C, &str38, &str44);
+        obj = fn_800E6418(obj2, *(void **)((u8 *)self + 4), &str20, &str2C, &str38, &str44);
     }
     if (made26 != 0) {
         fn_800C9A60(&str20, -1);
