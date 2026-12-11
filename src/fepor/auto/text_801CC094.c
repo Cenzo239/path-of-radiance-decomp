@@ -1543,7 +1543,7 @@ static inline void DrawRow_CC844(Obj_CC844 *self, s16 row, s16 ybase, bool same)
     }
 }
 
-extern "C" void fn_801CC844(void *arg0, void *arg1) {
+extern "C" void fn_801CC844(Obj_CC844 *self, void *arg) {
     struct Sub { /* vN is at vtable +8+4*(N-2): the draft called every method two slots too high */
         virtual void v2() = 0;
         virtual void v3() = 0;
@@ -1572,19 +1572,15 @@ extern "C" void fn_801CC844(void *arg0, void *arg1) {
 
     s16 yoff;
     s16 sign;
-    void *arg;
     s32 scroll;
     void *ptr;
     s16 row;
     s16 endrow;
-    Obj_CC844 *self;
     s16 *rect;
     s16 ybase;
     s16 half;
     bool same;
 
-    self = (Obj_CC844 *)arg0;
-    arg = arg1;
     self->v19();
     self->v5(arg);
     rect = self->rect;

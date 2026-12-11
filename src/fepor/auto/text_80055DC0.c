@@ -31,19 +31,41 @@ void fn_80055D9C(void *arg0);
 
 void fn_80055DB0(void *arg0, u8 *arg1);
 #pragma optimization_level reset
+struct Position_5DC0 { f32 x, y, z; };
+struct Color_5DC0 { u8 r, g, b, a; };
+static inline void LightInit_5DC0(u8 *proc, s32 channel, struct Position_5DC0 pos, struct Color_5DC0 col, f32 intensity, u8 mode, u16 time) {
+    void *fn_80067440(s32);
+    void fn_80067304(void *);
+    u8 *light;
+    proc[0x30] = channel;
+    proc[0x31] = mode;
+    *(f32 *)(proc + 0x3C) = pos.x;
+    *(f32 *)(proc + 0x40) = pos.y;
+    *(f32 *)(proc + 0x44) = pos.z;
+    *(f32 *)(proc + 0x48) = intensity;
+    proc[0x38] = col.r;
+    proc[0x39] = col.g;
+    proc[0x3A] = col.b;
+    proc[0x3B] = col.a;
+    *(u16 *)(proc + 0x36) = 0;
+    proc[0x32] = 1;
+    *(void **)(proc + 0x4C) = fn_80067440(channel);
+    fn_80067304(*(void **)(proc + 0x4C));
+    light = *(u8 **)(proc + 0x4C);
+    *(f32 *)(light + 8) = pos.x;
+    *(f32 *)(light + 12) = pos.y;
+    *(f32 *)(light + 16) = pos.z;
+    light = *(u8 **)(proc + 0x4C);
+    *(f32 *)(light + 0x20) = intensity;
+    *(u16 *)(proc + 0x34) = time;
+}
 void *fn_80055DC0(const void *arg0, u32 *color, u32 priority, f32 intensity)
 {
     void fn_8000A388(void *, void (*)(void *, u8 *), u8 *);
     void *fn_8000CAF0(void *, s32);
-    void *fn_80067440(s32);
-    void fn_80067304(void *);
     extern u8 lbl_80285BB0[];
-    struct Position { f32 x, y, z; };
-    struct Position pos;
     u8 flags[8];
-    u32 col;
     u8 *proc;
-    u8 *light;
     s32 channel;
 
     flags[0] = 0;
@@ -73,44 +95,16 @@ void *fn_80055DC0(const void *arg0, u32 *color, u32 priority, f32 intensity)
         priority = 3;
     }
     proc = fn_8000CAF0(lbl_80285BB0, priority);
-    pos = *(struct Position *)arg0;
-    col = *color;
-    proc[0x30] = channel;
-    proc[0x31] = 1;
-    *(f32 *)(proc + 0x3C) = pos.x;
-    *(f32 *)(proc + 0x40) = pos.y;
-    *(f32 *)(proc + 0x44) = pos.z;
-    *(f32 *)(proc + 0x48) = intensity;
-    proc[0x38] = ((u8 *)&col)[0];
-    proc[0x39] = ((u8 *)&col)[1];
-    proc[0x3A] = ((u8 *)&col)[2];
-    proc[0x3B] = ((u8 *)&col)[3];
-    *(u16 *)(proc + 0x36) = 0;
-    proc[0x32] = 1;
-    *(void **)(proc + 0x4C) = fn_80067440(channel);
-    fn_80067304(*(void **)(proc + 0x4C));
-    light = *(u8 **)(proc + 0x4C);
-    *(f32 *)(light + 8) = pos.x;
-    *(f32 *)(light + 12) = pos.y;
-    *(f32 *)(light + 16) = pos.z;
-    light = *(u8 **)(proc + 0x4C);
-    *(f32 *)(light + 0x20) = intensity;
-    *(u16 *)(proc + 0x34) = 0xA;
+    LightInit_5DC0(proc, channel, *(struct Position_5DC0 *)arg0, *(struct Color_5DC0 *)color, intensity, 1, 0xA);
     return proc;
 }
 void *fn_80055FB4(const void *arg0, u32 *color, u32 priority, f32 intensity) {
     void fn_8000A388(void *, void (*)(void *, u8 *), u8 *);
     void *fn_8000CAF0(void *, s32);
-    void fn_80067304(void *);
-    void *fn_80067440(s32);
     extern u8 lbl_80285BB0[];
-    struct Position { f32 x,y,z; };
-    struct Position pos;
     u8 flags[8];
-    u32 col;
     u8 *proc;
     s32 channel;
-    u8 *light;
     flags[0]=0; flags[1]=0; flags[2]=0; flags[3]=0;
     flags[4]=0; flags[5]=0; flags[6]=0; flags[7]=0;
     fn_8000A388(lbl_80285BB0, fn_80055DB0, flags);
@@ -122,29 +116,7 @@ void *fn_80055FB4(const void *arg0, u32 *color, u32 priority, f32 intensity) {
     if (channel<0) return NULL;
     if (!priority) priority=3;
     proc=fn_8000CAF0(lbl_80285BB0, priority);
-    pos=*(struct Position *)arg0;
-    col=*color;
-    proc[0x30]=channel;
-    proc[0x31]=0;
-    *(f32 *)(proc+0x3C)=pos.x;
-    *(f32 *)(proc+0x40)=pos.y;
-    *(f32 *)(proc+0x44)=pos.z;
-    *(f32 *)(proc+0x48)=intensity;
-    proc[0x38]=((u8 *)&col)[0];
-    proc[0x39]=((u8 *)&col)[1];
-    proc[0x3A]=((u8 *)&col)[2];
-    proc[0x3B]=((u8 *)&col)[3];
-    *(u16 *)(proc+0x36)=0;
-    proc[0x32]=1;
-    *(void **)(proc+0x4C)=fn_80067440(channel);
-    fn_80067304(*(void **)(proc+0x4C));
-    light=*(u8 **)(proc+0x4C);
-    *(f32 *)(light+8)=pos.x;
-    *(f32 *)(light+12)=pos.y;
-    *(f32 *)(light+16)=pos.z;
-    light=*(u8 **)(proc+0x4C);
-    *(f32 *)(light+0x20)=intensity;
-    *(u16 *)(proc+0x34)=20;
+    LightInit_5DC0(proc, channel, *(struct Position_5DC0 *)arg0, *(struct Color_5DC0 *)color, intensity, 0, 20);
     return proc;
 }
 
