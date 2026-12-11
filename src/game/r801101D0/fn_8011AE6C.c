@@ -119,9 +119,6 @@ void fn_8000C188(void *);
 void fn_8011B204(Hop *o) {
     f32 t;
     f32 u;
-    f32 t2;
-    f32 u2;
-    f32 w;
     f32 x;
     f32 y;
     f32 z;
@@ -129,12 +126,9 @@ void fn_8011B204(Hop *o) {
 
     t = (f32)o->step / (f32)o->steps;
     u = 1.0f - t;
-    t2 = t * t;
-    u2 = u * u;
-    w = 2.0f * u * t;
-    x = o->from.x * u2 + o->ctrl.x * w + o->to.x * t2;
-    y = o->from.y * u2 + o->ctrl.y * w + o->to.y * t2;
-    z = o->from.z * u2 + o->ctrl.z * w + o->to.z * t2;
+    x = o->from.x * (u * u) + o->ctrl.x * (2.0f * u * t) + o->to.x * (t * t);
+    y = o->from.y * (u * u) + o->ctrl.y * (2.0f * u * t) + o->to.y * (t * t);
+    z = o->from.z * (u * u) + o->ctrl.z * (2.0f * u * t) + o->to.z * (t * t);
     p = o->target;
     p->x = x;
     p->y = y;

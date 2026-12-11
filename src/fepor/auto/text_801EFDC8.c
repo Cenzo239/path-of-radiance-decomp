@@ -460,6 +460,7 @@ void fn_801EFDC8(void *arg0) {
     String sp38;
     void *mgrs[2];
     void *sp2C, *sp28, *sp24, *sp20, *sp1C, *sp18, *sp14, *sp10, *spC, *sp8;
+    char *s2;
     char *p204;
     char *strBase;
     void *file;
@@ -468,6 +469,7 @@ void fn_801EFDC8(void *arg0) {
     s32 count;
     void *self;
     char *s;
+    String *field44;
     s32 i;
     char *p184;
     s8 g1;
@@ -570,8 +572,8 @@ void fn_801EFDC8(void *arg0) {
         fn_800C96F8((String *)((u8 *)base + 0x5C), s, strlen(s));
         s = *(char **)(*(void **)(0x18C + (u8 *)*slot));
         fn_800C96F8((String *)((u8 *)base + 0x74), s, strlen(s));
-        s = fn_80050AB8(*slot);
-        fn_800C96F8((String *)(0x8C + (u8 *)base), s, strlen(s));
+        s2 = fn_80050AB8(*slot);
+        fn_800C96F8((String *)(0x8C + (u8 *)base), s2, strlen(s2));
         kind = *(u8 *)(8 + *(u8 **)((u8 *)*slot + 0x190));
         if (5 == kind) {
             kind = 0;
@@ -600,7 +602,6 @@ void fn_801EFDC8(void *arg0) {
         if (flag0) fn_800C9A60(&spA4, -1);
 
         {
-            String *field44;
             field44 = (String *)(0x44 + (u8 *)base);
             while (fn_800C8EFC(file2) != 0) {
                 fn_800C8CB4(&sp80, file2);
