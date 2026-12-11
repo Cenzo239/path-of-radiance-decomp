@@ -1671,6 +1671,9 @@ fepor/auto/text_8006A384.c:
 fepor/auto/text_8006A6C8.c:
 	.text       start:0x8006A6C8 end:0x8006A930
 
+game/r8005F84C/fn_8006A930.c:
+	.text       start:0x8006A930 end:0x8006B39C
+
 game/r8005F84C/fn_8006B39C.c:
 	.text       start:0x8006B39C end:0x8006C100
 
