@@ -138,7 +138,7 @@ s32 scroll=M2C_FIELD(arg0,s16 *,0x4010);
 s32 index=M2C_FIELD(arg0,s32 *,0x4000)-i-scroll/25;
 if(index<0) break;
 line=(u8 *)arg0+((index+256)&255)*64;
-y=(scroll-(scroll/25)*25)+(401-row);
+y=scroll%25+(401-row);
 if((s32)line[0]=='-') {
 if((s32)line[1]=='F') {
 fn_80007898(6); fn_80007858(lbl_8036A294,(f32)y);

@@ -101,10 +101,12 @@ extern "C" void fn_801AF48C(void *arg0) {
 
     list = M2C_FIELD(arg0, void **, 0x54);
     child = fn_8013FF94(arg0, 4, 0);
-    y = M2C_FIELD(list, s16 *, 0xC);
+    {
+    s16 y = M2C_FIELD(list, s16 *, 0xC);
     sp10[0] = 0x260;
     sp10[1] = y;
     fn_80140258(arg0, list, sp10, 0);
+    }
     spC[0] = 0x138;
     spC[1] = 0x74;
     fn_8014027C(arg0, child, spC, 0);
