@@ -464,7 +464,10 @@ void fn_800351FC(void *arg0, u8 arg1, void *arg2, void *arg3) {
         PrintGrowths(vals, (*(GrowthClassData **)((u8 *)arg2 + 0x18C))->growth);
     }
 
-    AddItemGrowths(vals, (GrowthItemData **)(unit + 0x28C));
+    {
+        GrowthItemData **slot = (GrowthItemData **)(unit + 0x28C);
+        AddItemGrowths(vals, slot);
+    }
     ConsolePrintf("\201{\216g\227p\225\220\212\355\n");
     PrintGrowths(vals, *(GrowthItemData **)(unit + 0x28C) != NULL ? (*(GrowthItemData **)(unit + 0x28C))->growth : NULL);
 

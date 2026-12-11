@@ -2,7 +2,8 @@
    real prototypes, unit struct view, the effect-spawn block of fn_80111AE8 and the hand-attach block of fn_801167BC
    as inline helpers, Lead/Behind position helpers, string literals in pool order): fn_80110228. Animation-event
    handler of a battle unit: each event id that fired this frame (fn_800E5248) triggers a sound, effect or move.
-   Not built; compiles with cflags_game, right size, 35/1350 words differ (float register colouring in Lead/Behind). */
+   Not built; compiles with cflags_game, right size, 2/1350 words differ (round 33: literal 0.0f in the Lead/Behind vectors and a
+   `Vec p` temp in Behind; left: `a` of the last Lead call in f31 instead of f30). */
 #pragma cplusplus on
 #include "m2c_prelude.h"
 extern const f32 lbl_8036A184; /* 0.0f */
@@ -155,8 +156,8 @@ static inline Vec Lead(Obj *o, f32 k) {
     if (o->x118 == NULL) { x = o->x48; y = lbl_8036A184; z = o->x50; return Vec(x, y, z); }
     f32 a = o->GetPosN(0).x;
     Vec t = o->x118->GetPosN(0);
-    Vec v(t.x - (a - o->x48), lbl_8036A184, lbl_8036A184);
-    Vec d(-o->x60, lbl_8036A184, lbl_8036A184);
+    Vec v(t.x - (a - o->x48), 0.0f, 0.0f);
+    Vec d(-o->x60, 0.0f, 0.0f);
     PSVECScale((VecP *)&d, (VecP *)&d, o->x128 * k);
     PSVECAdd((VecP *)&v, (VecP *)&d, (VecP *)&v);
     x = v.x; z = y = lbl_8036A184;
@@ -166,7 +167,8 @@ static inline Vec Lead(Obj *o, f32 k) {
 /* point k units behind unit t along its facing (0x60), x only */
 static inline Vec Behind(Obj *t, f32 k) {
     f32 dist = k;
-    f32 a = t->GetPosN(0).x;
+    Vec p = t->GetPosN(0);
+    f32 a = p.x;
     Vec tt = t->x118->GetPosN(0); /* unused */
     Vec b(a, lbl_8036A184, lbl_8036A184);
     VecP r;
@@ -174,7 +176,7 @@ static inline Vec Behind(Obj *t, f32 k) {
     PSVECNormalize((VecP *)&d, (VecP *)&d);
     PSVECScale((VecP *)&d, (VecP *)&d, dist);
     PSVECAdd((VecP *)&b, (VecP *)&d, &r);
-    return Vec(r.x, lbl_8036A184, lbl_8036A184);
+    return Vec(r.x, 0.0f, 0.0f);
 }
 
 extern "C" void fn_80110228(Obj *o) {
