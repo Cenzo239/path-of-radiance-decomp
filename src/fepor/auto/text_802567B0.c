@@ -765,7 +765,6 @@ void fn_80256974(void) {
 
 #pragma push
 #pragma opt_propagation off
-#pragma opt_common_subs off
 /* fn_80256628, inlined by the original here: find a free voice and move it to the used list. */
 static inline s32 TakeVoice_80256C14(u8 a, u8 b, s32 c, u8 d) {
 extern u8 lbl_80368A4E,lbl_80368A4F,lbl_80368A50,lbl_80368A51;
@@ -790,6 +789,8 @@ if(d) ++lbl_80368A4F; else ++lbl_80368A4E;
 }
 return index;
 }
+/* synthVoice entry (0x458 bytes), indexed as synthVoice[index] so the address is rebuilt per access */
+typedef struct SV_C14 { u8 p0[0x34]; u32 addr; u8 p38[0xF4-0x38]; u32 id; u8 pF8[0x100-0xF8]; s32 last; u8 p104[0x11C-0x104]; u8 block; u8 fx; u8 p11E[0x458-0x11E]; } SV_C14;
 s32 fn_80256C14(u8 arg0)
 {
     void fn_80255B20(void *);
@@ -797,43 +798,24 @@ s32 fn_80256C14(u8 arg0)
     void fn_802618E4(int);
     void fn_802554A4(void *, s32);
     void fn_80256054(void *, u8);
-
-    s32 index;
-    s32 offset;
-    u8 *voice;
-
-    index = TakeVoice_80256C14(arg0, 0xFF, 0xFFFF, 1);
-    if ((u32)index != 0xFFFFFFFF) {
-        offset = index * 0x458;
-
-        voice = (u8 *)lbl_803689A8 + offset;
-        *(u8 *)(voice + 0x11C) = 1;
-
-        voice = (u8 *)lbl_803689A8 + offset;
-        *(u8 *)(voice + 0x11D) = 1;
-
-        voice = (u8 *)lbl_803689A8 + offset;
-        *(s32 *)(voice + 0x100) = -1;
-
-        voice = (u8 *)lbl_803689A8 + offset;
-        fn_80255B20(voice);
-
-        voice = (u8 *)lbl_803689A8 + offset;
-        *(u32 *)(voice + 0xF4) = (u32)index | 0xFFFFFF00;
+    u32 index;
+    u32 vid;
+    if ((index = TakeVoice_80256C14(arg0, 0xFF, 0xFFFF, 1)) != 0xFFFFFFFF) {
+        (*(SV_C14 **)&lbl_803689A8)[index].block = 1;
+        (*(SV_C14 **)&lbl_803689A8)[index].fx = 1;
+        (*(SV_C14 **)&lbl_803689A8)[index].last = -1;
+        fn_80255B20(&(*(SV_C14 **)&lbl_803689A8)[index]);
+        /* two ors under opt_propagation off give the original oris/ori pair */
+        vid = index | 0xFFFF0000;
+        vid |= 0xFF00;
+        (*(SV_C14 **)&lbl_803689A8)[index].id = vid;
         if (fn_802616F4(index) != 0) {
             fn_802618E4(index);
         }
-
-        voice = (u8 *)lbl_803689A8 + offset;
-        fn_802554A4(voice, 2);
-
-        voice = (u8 *)lbl_803689A8 + offset;
-        *(u32 *)(voice + 0x34) = 0;
-
-        voice = (u8 *)lbl_803689A8 + offset;
-        fn_80256054(voice, arg0);
+        fn_802554A4(&(*(SV_C14 **)&lbl_803689A8)[index], 2);
+        (*(SV_C14 **)&lbl_803689A8)[index].addr = 0;
+        fn_80256054(&(*(SV_C14 **)&lbl_803689A8)[index], arg0);
     }
-
     return index;
 }
 #pragma pop
