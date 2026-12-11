@@ -3627,9 +3627,9 @@ void fn_801690B0(s32 arg0) {
 }
 
 #pragma cplusplus on
-  extern "C" void *fn_8016915C(void *, s16, s16, s16, s16);
+  extern "C" void *fn_8016915C(void *, s32, s32, s32, s32);
   extern "C" u8 lbl_80291AC8[];
-  extern "C" void *fn_80169104(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+  extern "C" void *fn_80169104(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
       struct Obj {
           virtual void m08() = 0;
           virtual void m0C() = 0;
@@ -3649,7 +3649,7 @@ void fn_801690B0(s32 arg0) {
   }
 
 #pragma cplusplus on
-extern "C" void *fn_8016915C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4) {
+extern "C" void *fn_8016915C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     void fn_80142060(void *);
     void fn_8013BBF8(void *);
     extern u8 lbl_8028FDB0[];
@@ -3657,8 +3657,6 @@ extern "C" void *fn_8016915C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4)
     extern u8 lbl_80292208[];
     extern u8 lbl_80291B70[];
     extern u8 lbl_80295478[];
-    extern f32 lbl_8036A9AC;
-    extern f32 lbl_8036A9B0;
     struct Obj {
         virtual void v0() = 0;
         virtual void v1() = 0;
@@ -3678,34 +3676,9 @@ extern "C" void *fn_8016915C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4)
     u8 *self2;
     f32 one;
 
-    one = lbl_8036A9AC;
     self = arg0;
     self2 = (u8 *)arg0;
-    *(void **)self = lbl_8028FDB0;
-    *(s32 *)((u8 *)self + 4) = 0;
-    *(void **)self = lbl_80292230;
-    *(s16 *)((u8 *)self + 8) = -1;
-    *(s16 *)((u8 *)self + 0xA) = arg1;
-    *(s16 *)((u8 *)self + 0xC) = arg2;
-    *(s16 *)((u8 *)self + 0xE) = (s16)(arg1 + 0x108);
-    *(s16 *)((u8 *)self + 0x10) = (s16)(arg2 + arg3);
-    *(s16 *)((u8 *)self + 0x12) = 0;
-    *(s16 *)((u8 *)self + 0x14) = 0;
-    *(s16 *)((u8 *)self + 0x16) = 0x108;
-    *(s16 *)((u8 *)self + 0x18) = arg3;
-    *(s16 *)((u8 *)self + 0x1A) = 0;
-    *(s16 *)((u8 *)self + 0x1C) = 0;
-    *(u8 *)((u8 *)self + 0x1E) = 0xFF;
-    *(u8 *)((u8 *)self + 0x1F) = 0xFF;
-    *(u8 *)((u8 *)self + 0x20) = 0xFF;
-    *(u8 *)((u8 *)self + 0x21) = 0xFF;
-    *(s16 *)((u8 *)self + 0x22) = arg4;
-    *(s16 *)((u8 *)self + 0x24) = 0;
-    *(f32 *)((u8 *)self + 0x28) = one;
-    *(f32 *)((u8 *)self + 0x2C) = one;
-    *(f32 *)((u8 *)self + 0x30) = one;
-    *(s32 *)((u8 *)self + 0x34) = 0;
-    *(s32 *)((u8 *)self + 0x38) = 0;
+    init_761F8_base(self, arg1, arg2, 0x108, arg3, arg4);
     *(void **)self = lbl_80292208;
     fn_80142060(self2 + 0x3C);
     *(void **)self = lbl_80291B70;
@@ -3718,7 +3691,7 @@ extern "C" void *fn_8016915C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4)
     *(s16 *)((u8 *)self + 0x56) = 0;
     *(s16 *)((u8 *)self + 0x58) = 1;
     *(s16 *)((u8 *)self + 0x5A) = 0x20;
-    *(f32 *)((u8 *)self + 0x5C) = lbl_8036A9B0;
+    *(f32 *)((u8 *)self + 0x5C) = (0.0f);
     *(s16 *)((u8 *)self + 0x60) = 0;
     *(s16 *)((u8 *)self + 0x62) = 0x10;
     *(s16 *)((u8 *)self + 0x64) = 0;
@@ -3726,8 +3699,8 @@ extern "C" void *fn_8016915C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4)
     *(s32 *)((u8 *)self + 0x7C) = 0;
     *(void **)((u8 *)self + 0x84) = lbl_80295478;
     {
-        f32 f0 = lbl_8036A9B0;
-        f32 f1 = lbl_8036A9AC;
+        f32 f0 = (0.0f);
+        f32 f1 = (1.0f);
         *(s32 *)((u8 *)self + 0x88) = 0;
         *(s32 *)((u8 *)self + 0x8C) = 2;
         *(u8 *)((u8 *)self + 0x90) = 1;
@@ -3745,8 +3718,8 @@ extern "C" void *fn_8016915C(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4)
     }
     *(void **)((u8 *)self + 0xAC) = lbl_80295478;
     {
-        f32 f0 = lbl_8036A9B0;
-        f32 f1 = lbl_8036A9AC;
+        f32 f0 = (0.0f);
+        f32 f1 = (1.0f);
         *(s32 *)((u8 *)self + 0xB0) = 0;
         *(s32 *)((u8 *)self + 0xB4) = 3;
         *(u8 *)((u8 *)self + 0xB8) = 1;

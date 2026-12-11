@@ -767,7 +767,7 @@ void fn_80259E40(void *arg0, void *arg1);
 #pragma optimization_level 4
 void fn_8025A14C(void **arr, s32 lo, s32 hi);
 #pragma pop
-#pragma use_lmw_stmw on
+#pragma use_lmw_stmw off
 /* DSP ADPCM address of sample s: 8-byte frames of 14 samples, two header nibbles per frame */
 #define FN_8025A3A4_ADPCM_NIBBLE(s) (((s) / 14) * 16 + 2 + (s) % 14)
 
@@ -847,11 +847,14 @@ void fn_8025A3A4(void *arg0, u32 arg1)
     volatile u32 hasDspCommands;
     u8 *previousDsp;
     u16 steps[5];
-    u16 adsrA;
     u16 adsrB;
+    u16 adsrA;
+    u16 lastB;
     volatile u8 studioIdx;
     u32 loopStart;
     u32 loopEnd;
+    u8 stage;
+    u8 bit;
 
     aux = lbl_80368A88;
     lbl_80368A6C = 0;
@@ -861,10 +864,7 @@ void fn_8025A3A4(void *arg0, u32 arg1)
     if (arg1 < 0xC8) {
         tick = 0x28BE;
     } else {
-        tmp = *(volatile u32 *)0x800000F8;
-        tmp = (u32)(((u64)tmp * 0x51EB851FULL) >> 32) >> 7;
-        tmp = (u32)(((u64)tmp * 0xD1B71759ULL) >> 32) >> 12;
-        tick = (arg1 - 0xC8) * tmp + 0x28BE;
+        tick = (arg1 - 0xC8) * ((*(volatile u32 *)0x800000F8 / 400) / 5000) + 0x28BE;
     }
     if (lbl_80368A90 != 0) tick += 0xAFC8;
     if (lbl_80368A8C != 0) tick += 0xBB8;
@@ -938,9 +938,8 @@ if ((u32)(lbl_80368A80 + 12) > (u32)(lbl_80368A7C - 8)) {
     lbl_80368A7C += 0x180;
 }
     *(u16 *)lbl_80368A80 = 1;
-    addr = *(u32 *)(lbl_8035B838 + studio[0x58 + i * 12] * 0xBC + 0x28 + ((lbl_80368AD4 ^ 1) << 2));
-    *(u16 *)(lbl_80368A80 + 2) = (u16)(addr >> 16);
-    *(u16 *)(lbl_80368A80 + 4) = (u16)addr;
+    *(u16 *)(lbl_80368A80 + 2) = (u16)(*(u32 *)(lbl_8035B838 + studio[0x58 + i * 12] * 0xBC + 0x28 + ((lbl_80368AD4 ^ 1) << 2)) >> 16);
+    *(u16 *)(lbl_80368A80 + 4) = (u16)*(u32 *)(lbl_8035B838 + studio[0x58 + i * 12] * 0xBC + 0x28 + ((lbl_80368AD4 ^ 1) << 2));
     *(u16 *)(lbl_80368A80 + 6) = *(u16 *)(studio + 0x5A + i * 12);
     *(u16 *)(lbl_80368A80 + 8) = *(u16 *)(studio + 0x5C + i * 12);
     *(u16 *)(lbl_80368A80 + 10) = *(u16 *)(studio + 0x5E + i * 12);
@@ -1199,7 +1198,8 @@ if (voice[0xD4] != 0) {
     *(u16 *)(dsp + 0xC0) = *(u16 *)(voice + 0xD8);
     *(u16 *)(dsp + 0xBC) = 0;
 }
-*(u16 *)(dsp + 0xE) = (u16)(voice[0xDA] == 0);
+stage = voice[0xDA];
+*(u16 *)(dsp + 0xE) = (u16)(stage == 0);
 *(u16 *)(voice + 0x5E) = *(u16 *)(voice + 0x4C);
 *(u16 *)(dsp + 0x12) = *(u16 *)(voice + 0x4C);
 *(u16 *)(voice + 0x60) = *(u16 *)(voice + 0x4E);
@@ -1457,50 +1457,52 @@ if ((*(u32 *)(voice + 0x24) & 0x800) != 0 && voice[0xD4] != 0) {
 }
 *(u32 *)(voice + 0x20) = ((u32)*(u16 *)(dsp + 0x7A) << 16) | *(u16 *)(dsp + 0x7C);
         needMore = 0;
+        stage = 0;
     }
-    /* Five DSP volume/envelope channels. */
+    /* Five DSP volume/envelope stages; a new voice starts at stage voice[0xDA]. */
+    if ((*(u32 *)(voice + 0x24 + stage * 4) & 0x40) != 0) fn_80257D7C(voice + 0xA4);
+    if ((*(u32 *)(voice + 0x24 + stage * 4) & 8) != 0) {
+        *(u16 *)(dsp + 0xA6) = (u16)(*(u32 *)(voice + 0x38 + stage * 4) >> 16);
+        *(u16 *)(dsp + 0xA8) = (u16)*(u32 *)(voice + 0x38 + stage * 4);
+        *(u32 *)(voice + 0xE4) = *(u32 *)(voice + 0x38 + stage * 4);
+    }
+    result = fn_80257EE4(voice + 0xA4, (u16 *)(dsp + 0x64), (u16 *)(dsp + 0x66));
+    lastB = *(u16 *)(dsp + 0x66);
+    *(u16 *)(dsp + 0x44) = 0;
+    *(u16 *)(dsp + 0x46) = 0;
+    *(u16 *)(dsp + 0x48) = 0;
+    *(u16 *)(dsp + 0x4A) = 0;
+    *(u16 *)(dsp + 0x4C) = 0;
     cmd = *(u8 **)(voice + 4);
-    for (k = 0; k < 5; ++k) {
-        tmp = *(u32 *)(voice + 0x24 + k * 4);
-        if ((tmp & 0x40) != 0) fn_80257D7C(voice + 0xA4);
-        if ((tmp & 8) != 0) {
-            *(u16 *)(dsp + 0xA6) = (u16)(*(u32 *)(voice + 0x38 + k * 4) >> 16);
-            *(u16 *)(dsp + 0xA8) = (u16)*(u32 *)(voice + 0x38 + k * 4);
-            *(u32 *)(voice + 0xE4) = *(u32 *)(voice + 0x38 + k * 4);
-        }
-        result = fn_80257EE4(voice + 0xA4, (u16 *)(dsp + 0x64), (u16 *)(dsp + 0x66));
-        adsrB = *(u16 *)(dsp + 0x66);
-        *(u16 *)(dsp + 0x44) = 0;
-        *(u16 *)(dsp + 0x46) = 0;
-        *(u16 *)(dsp + 0x48) = 0;
-        *(u16 *)(dsp + 0x4A) = 0;
-        *(u16 *)(dsp + 0x4C) = 0;
-        if (k == 0) {
-            *(u16 *)(cmd + 0) = 7;
-            *(u16 *)(cmd + 2) = 1;
-            cmd += 4;
-            ++*(u16 *)(dsp + 0x44);
-            fn_80259D20(voice);
-        } else if (result != 0) {
+    if (stage != 0) {
+        *(u16 *)(cmd + 0) = 7;
+        *(u16 *)(cmd + 2) = 1;
+        cmd += 4;
+        ++*(u16 *)(dsp + 0x44 + stage * 2);
+    }
+    fn_80259D20(voice);
+    for (++stage; stage < 5; ++stage) {
+        if (result != 0) {
             *(u16 *)(cmd + 0) = 7;
             *(u16 *)(cmd + 2) = 0;
             cmd += 4;
-            ++*(u16 *)(dsp + 0x44 + k * 2);
+            ++*(u16 *)(dsp + 0x44 + stage * 2);
             fn_8025C99C(voice, 0);
             fn_8025CA80(voice);
             break;
         } else {
             /* Emit the enabled parameter update commands. */
-            if (steps[k] != 0) {
-                for (j = 0; j < 9; ++j) {
-                    if ((steps[k] & (1U << j)) != 0) {
-                        *(u16 *)(cmd + 0) = lbl_80283088[j];
+            if (steps[stage] != 0) {
+                for (bit = 0; bit < 9; ++bit) {
+                    if ((steps[stage] & (1U << bit)) != 0) {
+                        *(u16 *)(cmd + 0) = lbl_80283088[bit];
                         *(u16 *)(cmd + 2) = 0;
                         cmd += 4;
-                        ++*(u16 *)(dsp + 0x44 + k * 2);
+                        ++*(u16 *)(dsp + 0x44 + stage * 2);
                     }
                 }
             }
+            tmp = *(u32 *)(voice + 0x24 + stage * 4);
             if ((tmp & 0x20) != 0) {
                 fn_80257C2C(voice + 0xA4, 10);
                 voice[0xF1] = 1;
@@ -1508,22 +1510,22 @@ if ((*(u32 *)(voice + 0x24) & 0x800) != 0 && voice[0xD4] != 0) {
                 if ((tmp & 0x40) != 0) fn_80257D7C(voice + 0xA4);
                 if ((tmp & 8) != 0) {
                     *(u16 *)(cmd + 0) = 0x53;
-                    *(u16 *)(cmd + 2) = (u16)(*(u32 *)(voice + 0x38 + k * 4) >> 16);
+                    *(u16 *)(cmd + 2) = (u16)(*(u32 *)(voice + 0x38 + stage * 4) >> 16);
                     *(u16 *)(cmd + 4) = 0x54;
-                    *(u16 *)(cmd + 6) = (u16)*(u32 *)(voice + 0x38 + k * 4);
+                    *(u16 *)(cmd + 6) = (u16)*(u32 *)(voice + 0x38 + stage * 4);
                     cmd += 8;
-                    *(u16 *)(dsp + 0x44 + k * 2) += 2;
-                    *(u32 *)(voice + 0xE4) = *(u32 *)(voice + 0x38 + k * 4);
+                    *(u16 *)(dsp + 0x44 + stage * 2) += 2;
+                    *(u32 *)(voice + 0xE4) = *(u32 *)(voice + 0x38 + stage * 4);
                 }
             }
             value = *(u32 *)(voice + 0xB4);
             result = fn_80257EE4(voice + 0xA4, &adsrA, &adsrB);
-            if (*(u16 *)(dsp + 0x66) == adsrB) {
+            if (lastB == adsrB) {
                 if (value != 0) {
                     *(u16 *)(cmd + 0) = 0x32;
                     *(u16 *)(cmd + 2) = adsrA;
                     cmd += 4;
-                    ++*(u16 *)(dsp + 0x44 + k * 2);
+                    ++*(u16 *)(dsp + 0x44 + stage * 2);
                 }
             } else {
                 *(u16 *)(cmd + 0) = 0x32;
@@ -1531,8 +1533,8 @@ if ((*(u32 *)(voice + 0x24) & 0x800) != 0 && voice[0xD4] != 0) {
                 *(u16 *)(cmd + 4) = 0x33;
                 *(u16 *)(cmd + 6) = adsrB;
                 cmd += 8;
-                *(u16 *)(dsp + 0x44 + k * 2) += 2;
-                *(u16 *)(dsp + 0x66) = adsrB;
+                *(u16 *)(dsp + 0x44 + stage * 2) += 2;
+                lastB = adsrB;
             }
             fn_80259D20(voice);
         }
@@ -1560,8 +1562,7 @@ if ((*(u32 *)(voice + 0x24) & 0x800) != 0 && voice[0xD4] != 0) {
     tick += (u32)*(u16 *)(dsp + 0x4A) << 2;
     tick += (u32)*(u16 *)(dsp + 0x4C) << 2;
 
-    rate = *(volatile u32 *)0x800000F8;
-    rate = (u32)(((u64)rate * 0x51EB851FULL) >> 32) >> 7;
+    rate = *(volatile u32 *)0x800000F8 / 400;
     if (tick > rate) {
         /* out of DSP time: drop this voice and every voice still queued after it */
         if (needMore == 0 && result == 0)
@@ -1683,12 +1684,10 @@ if ((u32)(lbl_80368A80 + 10) > (u32)(lbl_80368A7C - 8)) {
     lbl_80368A7C += 0x180;
 }
     *(u16 *)(lbl_80368A80 + 0) = 4;
-    addr = *(u32 *)(studio + 0x30 + lbl_80368AD3 * 4);
-    addr2 = *(u32 *)(studio + 0x30 + i * 4);
-    *(u16 *)(lbl_80368A80 + 2) = (u16)(addr >> 16);
-    *(u16 *)(lbl_80368A80 + 4) = (u16)addr;
-    *(u16 *)(lbl_80368A80 + 6) = (u16)(addr2 >> 16);
-    *(u16 *)(lbl_80368A80 + 8) = (u16)addr2;
+    *(u16 *)(lbl_80368A80 + 2) = (u16)(*(u32 *)(studio + 0x30 + lbl_80368AD3 * 4) >> 16);
+    *(u16 *)(lbl_80368A80 + 4) = (u16)*(u32 *)(studio + 0x30 + lbl_80368AD3 * 4);
+    *(u16 *)(lbl_80368A80 + 6) = (u16)(*(u32 *)(studio + 0x30 + i * 4) >> 16);
+    *(u16 *)(lbl_80368A80 + 8) = (u16)*(u32 *)(studio + 0x30 + i * 4);
     lbl_80368A80 += 10;
 }
 if (*(u32 *)(studio + 0x54) == 0) {
@@ -1712,12 +1711,10 @@ if ((u32)(lbl_80368A80 + 10) > (u32)(lbl_80368A7C - 8)) {
     lbl_80368A7C += 0x180;
 }
         *(u16 *)(lbl_80368A80 + 0) = 5;
-        addr = *(u32 *)(studio + 0x3C + lbl_80368AD3 * 4);
-        addr2 = *(u32 *)(studio + 0x3C + i * 4);
-        *(u16 *)(lbl_80368A80 + 2) = (u16)(addr >> 16);
-        *(u16 *)(lbl_80368A80 + 4) = (u16)addr;
-        *(u16 *)(lbl_80368A80 + 6) = (u16)(addr2 >> 16);
-        *(u16 *)(lbl_80368A80 + 8) = (u16)addr2;
+        *(u16 *)(lbl_80368A80 + 2) = (u16)(*(u32 *)(studio + 0x3C + lbl_80368AD3 * 4) >> 16);
+        *(u16 *)(lbl_80368A80 + 4) = (u16)*(u32 *)(studio + 0x3C + lbl_80368AD3 * 4);
+        *(u16 *)(lbl_80368A80 + 6) = (u16)(*(u32 *)(studio + 0x3C + i * 4) >> 16);
+        *(u16 *)(lbl_80368A80 + 8) = (u16)*(u32 *)(studio + 0x3C + i * 4);
         lbl_80368A80 += 10;
     }
 } else {
@@ -1740,12 +1737,10 @@ if ((u32)(lbl_80368A80 + 10) > (u32)(lbl_80368A7C - 8)) {
     lbl_80368A7C += 0x180;
 }
     *(u16 *)(lbl_80368A80 + 0) = 0x10;
-    addr = *(u32 *)(studio + 0x3C + lbl_80368AD4 * 4);
-    addr2 = *(u32 *)(studio + 0x3C + (lbl_80368AD4 ^ 1) * 4);
-    *(u16 *)(lbl_80368A80 + 2) = (u16)(addr >> 16);
-    *(u16 *)(lbl_80368A80 + 4) = (u16)addr;
-    *(u16 *)(lbl_80368A80 + 6) = (u16)(addr2 >> 16);
-    *(u16 *)(lbl_80368A80 + 8) = (u16)addr2;
+    *(u16 *)(lbl_80368A80 + 2) = (u16)(*(u32 *)(studio + 0x3C + lbl_80368AD4 * 4) >> 16);
+    *(u16 *)(lbl_80368A80 + 4) = (u16)*(u32 *)(studio + 0x3C + lbl_80368AD4 * 4);
+    *(u16 *)(lbl_80368A80 + 6) = (u16)(*(u32 *)(studio + 0x3C + (lbl_80368AD4 ^ 1) * 4) >> 16);
+    *(u16 *)(lbl_80368A80 + 8) = (u16)*(u32 *)(studio + 0x3C + (lbl_80368AD4 ^ 1) * 4);
     lbl_80368A80 += 10;
 }
 if ((u32)(lbl_80368A80 + 6) > (u32)(lbl_80368A7C - 8)) {
@@ -1767,9 +1762,8 @@ if ((u32)(lbl_80368A80 + 6) > (u32)(lbl_80368A7C - 8)) {
     lbl_80368A7C += 0x180;
 }
     *(u16 *)lbl_80368A80 = 6;
-    addr = *(u32 *)(studio + 0x28 + lbl_80368AD4 * 4);
-    *(u16 *)(lbl_80368A80 + 2) = (u16)(addr >> 16);
-    *(u16 *)(lbl_80368A80 + 4) = (u16)addr;
+    *(u16 *)(lbl_80368A80 + 2) = (u16)(*(u32 *)(studio + 0x28 + lbl_80368AD4 * 4) >> 16);
+    *(u16 *)(lbl_80368A80 + 4) = (u16)*(u32 *)(studio + 0x28 + lbl_80368AD4 * 4);
     lbl_80368A80 += 6;
     info = *(u8 **)studio;
     fn_80259D94(info, info + 4, studio + 4);
@@ -1827,9 +1821,8 @@ if ((u32)(lbl_80368A80 + 6) > (u32)(lbl_80368A7C - 8)) {
     lbl_80368A7C += 0x180;
 }
         *(u16 *)(lbl_80368A80 + 0) = 9;
-        addr = *(u32 *)(studio + 0x28 + lbl_80368AD4 * 4);
-        *(u16 *)(lbl_80368A80 + 2) = (u16)(addr >> 16);
-        *(u16 *)(lbl_80368A80 + 4) = (u16)addr;
+        *(u16 *)(lbl_80368A80 + 2) = (u16)(*(u32 *)(studio + 0x28 + lbl_80368AD4 * 4) >> 16);
+        *(u16 *)(lbl_80368A80 + 4) = (u16)*(u32 *)(studio + 0x28 + lbl_80368AD4 * 4);
         lbl_80368A80 += 6;
     }
 }
