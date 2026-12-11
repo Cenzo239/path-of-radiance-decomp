@@ -67,8 +67,7 @@ static inline void TexSize(s32 frame, f32 *w, f32 *h) {
     *h = (f32)tex[0] * lbl_80369430;
     *w = (f32)tex[1] * lbl_80369430;
 }
-static inline void TexBind(s32 frame, f32 *w, f32 *h) {
-    s32 id = lbl_803674F4;
+static inline void TexBind(s32 id, s32 frame, f32 *w, f32 *h) {
     u16 *tex = *fn_8006EDD8(id, frame);
     *w = (f32)tex[1];
     *h = (f32)tex[0];
@@ -188,33 +187,34 @@ void fn_80083F08(void *arg0) {
     extern const f32 lbl_80369660;
     extern const f32 lbl_80369664;
 
-    f32 f31v;
     f32 sp120[12];
-    f32 spF0[12];
-    void *walk;
-    f32 f30v;
-    s32 xOff;
-    f32 spC0[12];
-    f32 w;
-    f32 sp90[12];
-    s32 nameId;
-    u32 classId;
-    f32 f29v;
-    f32 sp24[3];
-    void *unit;
-    f32 f24v;
-    f32 bx;
-    f32 sp60[12];
-    f32 by;
-    void *str;
-    void *child;
-    f32 f25v;
-    f32 sp30[12];
-    f32 t;
-    f32 f23v;
-    f32 y;
-    s32 iconY;
     f32 x;
+    void *walk;
+    f32 f23v;
+    f32 f31v;
+    f32 spF0[12];
+    f32 f30v;
+    s32 nameId;
+    f32 y;
+    f32 spC0[12];
+    f32 sp90[12];
+    f32 f29v;
+    f32 sp60[12];
+    f32 sp24[3];
+    void *str;
+    f32 bx;
+    f32 by;
+    f32 f25v;
+    s32 xOff;
+    f32 f24v;
+    s32 iconY;
+    f32 sp30[12];
+    void *unit;
+    f32 w;
+    s32 texId;
+    f32 t;
+    u32 classId;
+    void *child;
     s32 i;
     (void)lbl_80369440;
     (void)lbl_80369470;
@@ -234,10 +234,11 @@ void fn_80083F08(void *arg0) {
         fn_80009D74(lbl_80369418, lbl_80369418, lbl_803695E0, lbl_80369430);
         fn_8000A248();
 
-        { f32 sh, tw, sw, th; Color col0;
+        { f32 th, tw, sw, sh; Color col0;
 TexSize(0x1C, &sw, &sh);
 col0 = *fn_8018D900(1);
-TexBind(0x1C, &tw, &th);
+texId = lbl_803674F4;
+TexBind(texId, 0x1C, &tw, &th);
 x = lbl_803695E4 + bx;
         fn_80007838(x, by - lbl_803695E8, lbl_80369418, lbl_80369418);
         fn_80007818(x + sw, (by - lbl_803695E8) + sh, tw, th);
@@ -249,10 +250,11 @@ x = lbl_803695E4 + bx;
         fn_8000A248();
     }
 
-    { f32 sh, tw, sw, th; Color col1;
+    { f32 sh, th, tw, sw; Color col1;
 TexSize(0x15, &sw, &sh);
 col1 = *fn_8018D900(1);
-TexBind(0x15, &tw, &th);
+texId = lbl_803674F4;
+TexBind(texId, 0x15, &tw, &th);
 fn_80007838(bx, by, lbl_80369418, lbl_80369418);
     fn_80007818(bx + sw, by + sh, tw, th);
     fn_800076AC(col1.r, col1.g, col1.b, 0xFF);
@@ -274,7 +276,8 @@ fn_80007838(bx, by, lbl_80369418, lbl_80369418);
     { f32 sh, tw, sw, th; Color col2;
 TexSize(0x1E, &sw, &sh);
 col2 = *fn_8018D900(1);
-TexBind(0x1E, &tw, &th);
+texId = lbl_803674F4;
+TexBind(texId, 0x1E, &tw, &th);
 f24v = lbl_80369524 + bx;
     fn_80007838(f24v, by - lbl_8036949C, lbl_80369418, lbl_80369418);
     fn_80007818(f24v + sw, (by - lbl_8036949C) + sh, tw, th);
@@ -284,10 +287,11 @@ f24v = lbl_80369524 + bx;
 
     t = fn_80037904(unit, fn_801660A8(lbl_80330708 + 0x3C0));
     if (t >= lbl_803695F8) {
-        { f32 sh, tw, sw, th; Color col3;
+        { f32 sw, tw, th, sh; Color col3;
 TexSize(0x22, &sw, &sh);
 col3 = *fn_8018D900(0xA);
-TexBind(0x22, &tw, &th);
+texId = lbl_803674F4;
+TexBind(texId, 0x22, &tw, &th);
 x = lbl_803695FC + bx;
         y = lbl_803694CC + by;
         fn_80007838(x, y, lbl_80369418, th);
@@ -296,10 +300,11 @@ x = lbl_803695FC + bx;
         fn_800075D8();
         fn_80007884(); }
     } else if (t <= lbl_80369600) {
-        { f32 sh, tw, sw, th; Color col6;
+        { f32 tw, th, sh, sw; Color col6;
 TexSize(0x22, &sw, &sh);
 col6 = *fn_8018D900(0xB);
-TexBind(0x22, &tw, &th);
+texId = lbl_803674F4;
+TexBind(texId, 0x22, &tw, &th);
 f23v = lbl_803695FC + bx;
         f24v = lbl_803694CC + by;
         fn_80007838(f23v, f24v, lbl_80369418, lbl_80369418);
@@ -308,10 +313,11 @@ f23v = lbl_803695FC + bx;
         fn_800075D8();
         fn_80007884(); }
     } else if (t >= lbl_80369604) {
-        { f32 sh, tw, sw, th; Color col4;
+        { f32 sw, sh, tw, th; Color col4;
 TexSize(0x23, &sw, &sh);
 col4 = *fn_8018D900(0xA);
-TexBind(0x23, &tw, &th);
+texId = lbl_803674F4;
+TexBind(texId, 0x23, &tw, &th);
 f24v = lbl_80369608 + bx;
         f23v = lbl_80369480 + by;
         fn_80007838(f24v, f23v, lbl_80369418, th);
@@ -320,10 +326,11 @@ f24v = lbl_80369608 + bx;
         fn_800075D8();
         fn_80007884(); }
     } else if (t <= lbl_8036960C) {
-        { f32 sh, tw, sw, th; Color col5;
+        { f32 tw, sw, th, sh; Color col5;
 TexSize(0x23, &sw, &sh);
 col5 = *fn_8018D900(0xB);
-TexBind(0x23, &tw, &th);
+texId = lbl_803674F4;
+TexBind(texId, 0x23, &tw, &th);
 f24v = lbl_80369608 + bx;
         f23v = lbl_80369480 + by;
         fn_80007838(f24v, f23v, lbl_80369418, lbl_80369418);
