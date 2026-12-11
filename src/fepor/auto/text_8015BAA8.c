@@ -455,355 +455,157 @@ void fn_8015BAA8(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     fn_80009E64(saved, sp8);
 }
 #pragma pop
+#pragma push
+#pragma optimization_level 4
+#pragma opt_strength_reduction off
 void fn_8015C674(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     void fn_8006ECCC(s32, void *, s32);
     void fn_8000A258(void);
-    void fn_8000A174(void *, u16);
     void fn_8000A248(void);
-    void fn_80007898(s32);
-    void fn_8000770C(f32, f32, f32, f32, f32, f32);
-    void fn_800077B0(f32, f32, f32, f32);
-    void fn_800077D8(f32, f32, f32, f32);
-    void fn_80007884(void);
     void fn_80009C0C(f32);
     s32 fn_80009E44(f32 *);
     void fn_80009E64(s32, f32);
-    void fn_80007358(f32, f32);
-    extern struct { s16 f0; s16 f2; s16 f4; s16 f6; } lbl_80367EB0;
-    extern struct { s16 f0; s16 f2; s16 f4; s16 f6; } lbl_80367E88;
-    extern struct { s16 f0; s16 f2; s16 f4; s16 f6; } lbl_80367EB8;
-    extern struct { s16 f0; s16 f2; s16 f4; s16 f6; } lbl_80367E80;
-    extern struct { s16 f0; s16 f2; s16 f4; s16 f6; } lbl_80367EA0;
-    extern struct { s16 f0; s16 f2; s16 f4; s16 f6; } lbl_80367EA8;
-    extern struct { s16 f0; s16 f2; s16 f4; s16 f6; } lbl_80367E90;
-    extern struct { s16 f0; s16 f2; s16 f4; s16 f6; } lbl_80367E98;
-    extern struct { s16 f0; s16 f2; s16 f4; s16 f6; } lbl_80367EC0;
     extern u8 lbl_80330D18[64];
     extern s32 lbl_803680C8;
+    extern UiRect lbl_80367EB0;
+    extern UiRect lbl_80367E88;
+    extern UiRect lbl_80367EB8;
+    extern UiRect lbl_80367E80;
+    extern UiRect lbl_80367EA0;
+    extern UiRect lbl_80367EA8;
+    extern UiRect lbl_80367E90;
+    extern UiRect lbl_80367E98;
+    extern UiRect lbl_80367EC0;
     s32 saved;
     f32 sp8;
     s16 x, y, x2, y2;
-    s16 innerX1, innerY1, innerX2, innerY2;
-    s16 t14, w, h, dw, dh;
-    s16 *p58;
-    s16 *p38;
+    s16 t19, t20, t21;
+    s32 dw, dh;
 
     x = arg0;
     y = arg1;
     x2 = (s16)(x + arg2);
     y2 = (s16)(y + arg3);
-    p58 = (s16 *)&lbl_80367EB0;
-    p38 = (s16 *)&lbl_80367E88;
 
-    innerY2 = (s16)(y2 - (s16)(p58[3] - p58[1]));
-    innerX2 = (s16)(x2 - (s16)(p58[2] - lbl_80367EB0.f0));
-    innerY1 = (s16)(y + (s16)(p38[3] - p38[1]));
-    innerX1 = (s16)(x + (s16)(p38[2] - lbl_80367E88.f0));
+    dh = (s16)(y2 - (s16)(lbl_80367EB0.f6 - lbl_80367EB0.f2));
+    t19 = (s16)(x2 - (s16)(lbl_80367EB0.f4 - lbl_80367EB0.f0));
+    t21 = (s16)(y + (s16)(lbl_80367E88.f6 - lbl_80367E88.f2));
+    t20 = (s16)(x + (s16)(lbl_80367E88.f4 - lbl_80367E88.f0));
 
     saved = fn_80009E44(&sp8);
     fn_8000A258();
-    fn_80009C0C((2.0f));
+    fn_80009C0C(2.0f);
     fn_8000A248();
-    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x8F);
 
-    w = (s16)(p38[2] - lbl_80367E88.f0);
-    h = (s16)(p38[3] - p38[1]);
-    if (w != 0 && h != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(arg5 | 1));
-        fn_8000A248();
-        fn_80007898(1);
-        fn_8000770C((f32)x, (f32)y, (f32)lbl_80367E88.f0, (f32)p38[1], (f32)w, (f32)h);
-        fn_80007884();
-    }
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x8F);
+    DrawCorner_8015BAA8(x, y, &lbl_80367E88, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x95);
-    w = (s16)(lbl_80367EB8.f4 - lbl_80367EB8.f0);
-    h = (s16)(lbl_80367EB8.f6 - lbl_80367EB8.f2);
-    if (w != 0 && h != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(arg5 | 1));
-        fn_8000A248();
-        fn_80007898(1);
-        fn_8000770C((f32)(s16)(x2 - w), (f32)y, (f32)lbl_80367EB8.f0, (f32)lbl_80367EB8.f2, (f32)w, (f32)h);
-        fn_80007884();
-    }
+    DrawCorner_8015BAA8((s16)(x2 - (s16)(lbl_80367EB8.f4 - lbl_80367EB8.f0)), arg1, &lbl_80367EB8, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x8E);
-    w = (s16)(lbl_80367E80.f4 - lbl_80367E80.f0);
-    h = (s16)(lbl_80367E80.f6 - lbl_80367E80.f2);
-    if (w != 0 && h != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(arg5 | 1));
-        fn_8000A248();
-        fn_80007898(1);
-        fn_8000770C((f32)x, (f32)(s16)(y2 - h), (f32)lbl_80367E80.f0, (f32)lbl_80367E80.f2, (f32)w, (f32)h);
-        fn_80007884();
-    }
+    DrawCorner_8015BAA8(arg0, (s16)(y2 - (s16)(lbl_80367E80.f6 - lbl_80367E80.f2)), &lbl_80367E80, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x94);
-    h = (s16)(p58[3] - p58[1]);
-    w = (s16)(p58[2] - lbl_80367EB0.f0);
-    if (w != 0 && h != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(arg5 | 1));
-        fn_8000A248();
-        fn_80007898(1);
-        fn_8000770C((f32)(s16)(x2 - w), (f32)(s16)(y2 - h), (f32)lbl_80367EB0.f0, (f32)p58[1], (f32)w, (f32)h);
-        fn_80007884();
-    }
+    DrawCorner_8015BAA8((s16)(x2 - (s16)(lbl_80367EB0.f4 - lbl_80367EB0.f0)), (s16)(y2 - (s16)(lbl_80367EB0.f6 - lbl_80367EB0.f2)), &lbl_80367EB0, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x92);
-    dw = (s16)(innerX2 - innerX1);
-    h = (s16)(lbl_80367EA0.f6 - lbl_80367EA0.f2);
-    t14 = (s16)(x + (s16)(p38[2] - lbl_80367E88.f0));
-    if (dw != 0 && h != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(arg5 | 1));
-        fn_8000A248();
-        fn_80007898(9);
-        fn_800077D8((f32)t14, (f32)(s16)(y + 1), (f32)dw, (f32)h);
-        fn_800077B0((f32)lbl_80367EA0.f0, (f32)lbl_80367EA0.f2,
-                    (f32)(s16)(lbl_80367EA0.f4 - lbl_80367EA0.f0),
-                    (f32)(s16)(lbl_80367EA0.f6 - lbl_80367EA0.f2));
-        fn_80007358((0.0f), (0.0f));
-        fn_80007884();
-    }
+    dw = t19 - t20;
+    DRAW_STRETCH_8015BAA8(dw, lbl_80367EA0.f6 - lbl_80367EA0.f2, (s16)(x + (s16)(lbl_80367E88.f4 - lbl_80367E88.f0)), (s16)(y + 1), &lbl_80367EA0, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x93);
-    h = (s16)(lbl_80367EA8.f6 - lbl_80367EA8.f2);
-    t14 = (s16)(x + (s16)(lbl_80367E80.f4 - lbl_80367E80.f0));
-    if (dw != 0 && h != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(arg5 | 1));
-        fn_8000A248();
-        fn_80007898(9);
-        fn_800077D8((f32)t14, (f32)(s16)(y2 - h), (f32)dw, (f32)h);
-        fn_800077B0((f32)lbl_80367EA8.f0, (f32)lbl_80367EA8.f2,
-                    (f32)(s16)(lbl_80367EA8.f4 - lbl_80367EA8.f0),
-                    (f32)(s16)(lbl_80367EA8.f6 - lbl_80367EA8.f2));
-        fn_80007358((0.0f), (0.0f));
-        fn_80007884();
-    }
+    DRAW_STRETCH_8015BAA8(dw, lbl_80367EA8.f6 - lbl_80367EA8.f2, (s16)(x + (s16)(lbl_80367E80.f4 - lbl_80367E80.f0)), (s16)(y2 - (s16)(lbl_80367EA8.f6 - lbl_80367EA8.f2)), &lbl_80367EA8, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x90);
-    t14 = (s16)(y + (s16)(p38[3] - p38[1]));
-    dh = (s16)(innerY2 - innerY1);
-    w = (s16)(lbl_80367E90.f4 - lbl_80367E90.f0);
-    if (w != 0 && dh != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(arg5 | 1));
-        fn_8000A248();
-        fn_80007898(9);
-        fn_800077D8((f32)(s16)(x + 2), (f32)t14, (f32)w, (f32)dh);
-        fn_800077B0((f32)lbl_80367E90.f0, (f32)lbl_80367E90.f2,
-                    (f32)(s16)(lbl_80367E90.f4 - lbl_80367E90.f0),
-                    (f32)(s16)(lbl_80367E90.f6 - lbl_80367E90.f2));
-        fn_80007358((0.0f), (0.0f));
-        fn_80007884();
-    }
+    dh = dh - t21;
+    DRAW_STRETCH_8015BAA8(lbl_80367E90.f4 - lbl_80367E90.f0, dh, (s16)(x + 2), (s16)(y + (s16)(lbl_80367E88.f6 - lbl_80367E88.f2)), &lbl_80367E90, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x91);
-    w = (s16)(lbl_80367E98.f4 - lbl_80367E98.f0);
-    t14 = (s16)(y + (s16)(lbl_80367EB8.f6 - lbl_80367EB8.f2));
-    if (w != 0 && dh != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(arg5 | 1));
-        fn_8000A248();
-        fn_80007898(9);
-        fn_800077D8((f32)(s16)(x2 - w), (f32)t14, (f32)w, (f32)dh);
-        fn_800077B0((f32)lbl_80367E98.f0, (f32)lbl_80367E98.f2,
-                    (f32)(s16)(lbl_80367E98.f4 - lbl_80367E98.f0),
-                    (f32)(s16)(lbl_80367E98.f6 - lbl_80367E98.f2));
-        fn_80007358((0.0f), (0.0f));
-        fn_80007884();
-    }
+    DRAW_STRETCH_8015BAA8(lbl_80367E98.f4 - lbl_80367E98.f0, dh, (s16)(x2 - (s16)(lbl_80367E98.f4 - lbl_80367E98.f0)), (s16)(y + (s16)(lbl_80367EB8.f6 - lbl_80367EB8.f2)), &lbl_80367E98, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x96);
-    if (dw != 0 && dh != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(arg5 | 1));
-        fn_8000A248();
-        fn_80007898(9);
-        fn_800077D8((f32)innerX1, (f32)innerY1, (f32)dw, (f32)dh);
-        fn_800077B0((f32)lbl_80367EC0.f0, (f32)lbl_80367EC0.f2,
-                    (f32)(s16)(lbl_80367EC0.f4 - lbl_80367EC0.f0),
-                    (f32)(s16)(lbl_80367EC0.f6 - lbl_80367EC0.f2));
-        fn_80007358((0.0f), (0.0f));
-        fn_80007884();
-    }
+    DRAW_STRETCH_8015BAA8(dw, dh, t20, t21, &lbl_80367EC0, arg5);
+
     fn_80009E64(saved, sp8);
 }
+#pragma pop
 
 #pragma use_lmw_stmw on
+#pragma push
+#pragma optimization_level 4
+#pragma opt_strength_reduction off
 void fn_8015D240(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
+    void fn_8006ECCC(s32, void *, s32);
+    void fn_8000A258(void);
+    void fn_8000A248(void);
+    void fn_80009C0C(f32);
     s32 fn_80009E44(f32 *);
     void fn_80009E64(s32, f32);
-    void fn_80009C0C(f32);
-    void fn_8000A174(void *, u16);
-    void fn_8000A248(void);
-    void fn_8000A258(void);
-    void fn_80007358(f32, f32);
-    void fn_8000770C(f32, f32, f32, f32, f32, f32);
-    void fn_800077B0(f32, f32, f32, f32);
-    void fn_800077D8(f32, f32, f32, f32);
-    void fn_80007884(void);
-    void fn_80007898(s32);
-    void fn_8006ECCC(s32, void *, s32);
-    typedef struct { s16 f0; s16 f2; s16 f4; s16 f6; } Rect;
-    extern Rect lbl_80367E38;
-    extern Rect lbl_80367E40;
-    extern Rect lbl_80367E48;
-    extern Rect lbl_80367E50;
-    extern Rect lbl_80367E58;
-    extern Rect lbl_80367E60;
-    extern Rect lbl_80367E68;
-    extern Rect lbl_80367E70;
-    extern Rect lbl_80367E78;
     extern u8 lbl_80330D18[64];
     extern s32 lbl_803680C8;
-    f32 sp8;
+    extern UiRect lbl_80367E68;
+    extern UiRect lbl_80367E40;
+    extern UiRect lbl_80367E70;
+    extern UiRect lbl_80367E38;
+    extern UiRect lbl_80367E58;
+    extern UiRect lbl_80367E60;
+    extern UiRect lbl_80367E48;
+    extern UiRect lbl_80367E50;
+    extern UiRect lbl_80367E78;
+    s16 y3;
     s32 saved;
-    Rect *p68;
-    Rect *p40;
-    Rect *p70;
-    Rect *p38;
-    s16 a0, a1, x1, y1, w, h, t14, t19, t20, t21, dw, dh, sp54;
-    s32 fl;
+    f32 sp8;
+    s16 x, y, x2, y2;
+    s16 t19, t20, t21;
+    s32 dw, dh;
 
-    (void)arg4;
-    p68 = &lbl_80367E68;
-    a0 = arg0;
-    a1 = arg1;
-    p40 = &lbl_80367E40;
-    x1 = (s16)(a0 + arg2);
-    y1 = (s16)(a1 + arg3);
-    fl = arg5;
-    h = (s16)(p68->f6 - p68->f2);
-    w = (s16)(p68->f4 - lbl_80367E68.f0);
-    t19 = (s16)(x1 - w);
-    sp54 = (s16)(y1 - h);
-    t21 = (s16)(a1 + (s16)(p40->f6 - p40->f2));
-    t20 = (s16)(a0 + (s16)(p40->f4 - lbl_80367E40.f0));
+    x = arg0;
+    y = arg1;
+    x2 = (s16)(x + arg2);
+    y2 = (s16)(y + arg3);
+
+    y3 = (s16)(y2 - (s16)(lbl_80367E68.f6 - lbl_80367E68.f2));
+    t19 = (s16)(x2 - (s16)(lbl_80367E68.f4 - lbl_80367E68.f0));
+    t21 = (s16)(y + (s16)(lbl_80367E40.f6 - lbl_80367E40.f2));
+    t20 = (s16)(x + (s16)(lbl_80367E40.f4 - lbl_80367E40.f0));
+
     saved = fn_80009E44(&sp8);
     fn_8000A258();
-    fn_80009C0C((2.0f));
+    fn_80009C0C(2.0f);
     fn_8000A248();
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x78);
-    w = (s16)(p40->f4 - lbl_80367E40.f0);
-    h = (s16)(p40->f6 - p40->f2);
-    if (w != 0 && h != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(fl | 1));
-        fn_8000A248();
-        fn_80007898(1);
-        fn_8000770C((f32)a0, (f32)a1, (f32)lbl_80367E40.f0, (f32)p40->f2, (f32)w, (f32)h);
-        fn_80007884();
-    }
+    DrawCorner_8015BAA8(x, y, &lbl_80367E40, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x7E);
-    p70 = &lbl_80367E70;
-    w = (s16)(p70->f4 - lbl_80367E70.f0);
-    h = (s16)(p70->f6 - p70->f2);
-    if (w != 0 && h != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(fl | 1));
-        fn_8000A248();
-        fn_80007898(1);
-        fn_8000770C((f32)(s16)(x1 - w), (f32)a1, (f32)lbl_80367E70.f0, (f32)p70->f2, (f32)w, (f32)h);
-        fn_80007884();
-    }
+    DrawCorner_8015BAA8((s16)(x2 - (s16)(lbl_80367E70.f4 - lbl_80367E70.f0)), arg1, &lbl_80367E70, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x77);
-    p38 = &lbl_80367E38;
-    w = (s16)(p38->f4 - lbl_80367E38.f0);
-    h = (s16)(p38->f6 - p38->f2);
-    if (w != 0 && h != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(fl | 1));
-        fn_8000A248();
-        fn_80007898(1);
-        fn_8000770C((f32)a0, (f32)(s16)(y1 - h), (f32)lbl_80367E38.f0, (f32)p38->f2, (f32)w, (f32)h);
-        fn_80007884();
-    }
+    DrawCorner_8015BAA8(arg0, (s16)(y2 - (s16)(lbl_80367E38.f6 - lbl_80367E38.f2)), &lbl_80367E38, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x7D);
-    w = (s16)(p68->f4 - lbl_80367E68.f0);
-    h = (s16)(p68->f6 - p68->f2);
-    if (w != 0 && h != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(fl | 1));
-        fn_8000A248();
-        fn_80007898(1);
-        fn_8000770C((f32)(s16)(x1 - w), (f32)(s16)(y1 - h), (f32)lbl_80367E68.f0, (f32)p68->f2, (f32)w, (f32)h);
-        fn_80007884();
-    }
+    DrawCorner_8015BAA8((s16)(x2 - (s16)(lbl_80367E68.f4 - lbl_80367E68.f0)), (s16)(y2 - (s16)(lbl_80367E68.f6 - lbl_80367E68.f2)), &lbl_80367E68, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x7B);
     dw = t19 - t20;
-    h = (s16)(((Rect *)&lbl_80367E58)->f6 - ((Rect *)&lbl_80367E58)->f2);
-    t14 = (s16)(a0 + (s16)(p40->f4 - lbl_80367E40.f0));
-    if (dw != 0 && h != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(fl | 1));
-        fn_8000A248();
-        fn_80007898(9);
-        fn_800077D8((f32)t14, (f32)a1, (f32)dw, (f32)h);
-        fn_800077B0((f32)lbl_80367E58.f0, (f32)((Rect *)&lbl_80367E58)->f2,
-                    (f32)(s16)(((Rect *)&lbl_80367E58)->f4 - lbl_80367E58.f0),
-                    (f32)(s16)(((Rect *)&lbl_80367E58)->f6 - ((Rect *)&lbl_80367E58)->f2));
-        fn_80007358((0.0f), (0.0f));
-        fn_80007884();
-    }
+    DRAW_STRETCH_8015BAA8(dw, lbl_80367E58.f6 - lbl_80367E58.f2, (s16)(x + (s16)(lbl_80367E40.f4 - lbl_80367E40.f0)), arg1, &lbl_80367E58, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x7C);
-    h = (s16)(((Rect *)&lbl_80367E60)->f6 - ((Rect *)&lbl_80367E60)->f2);
-    t14 = (s16)(a0 + (s16)(p38->f4 - lbl_80367E38.f0));
-    if (dw != 0 && h != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(fl | 1));
-        fn_8000A248();
-        fn_80007898(9);
-        fn_800077D8((f32)t14, (f32)(s16)(y1 - h), (f32)dw, (f32)h);
-        fn_800077B0((f32)lbl_80367E60.f0, (f32)((Rect *)&lbl_80367E60)->f2,
-                    (f32)(s16)(((Rect *)&lbl_80367E60)->f4 - lbl_80367E60.f0),
-                    (f32)(s16)(((Rect *)&lbl_80367E60)->f6 - ((Rect *)&lbl_80367E60)->f2));
-        fn_80007358((0.0f), (0.0f));
-        fn_80007884();
-    }
+    DRAW_STRETCH_8015BAA8(dw, lbl_80367E60.f6 - lbl_80367E60.f2, (s16)(x + (s16)(lbl_80367E38.f4 - lbl_80367E38.f0)), (s16)(y2 - (s16)(lbl_80367E60.f6 - lbl_80367E60.f2)), &lbl_80367E60, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x79);
-    dh = (s16)(sp54 - t21);
-    w = (s16)(((Rect *)&lbl_80367E48)->f4 - lbl_80367E48.f0);
-    t14 = (s16)(a1 + (s16)(p40->f6 - p40->f2));
-    if (w != 0 && dh != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(fl | 1));
-        fn_8000A248();
-        fn_80007898(9);
-        fn_800077D8((f32)a0, (f32)t14, (f32)w, (f32)dh);
-        fn_800077B0((f32)lbl_80367E48.f0, (f32)((Rect *)&lbl_80367E48)->f2,
-                    (f32)(s16)(((Rect *)&lbl_80367E48)->f4 - lbl_80367E48.f0),
-                    (f32)(s16)(((Rect *)&lbl_80367E48)->f6 - ((Rect *)&lbl_80367E48)->f2));
-        fn_80007358((0.0f), (0.0f));
-        fn_80007884();
-    }
+    dh = y3 - t21;
+    DRAW_STRETCH_8015BAA8(lbl_80367E48.f4 - lbl_80367E48.f0, dh, arg0, (s16)(y + (s16)(lbl_80367E40.f6 - lbl_80367E40.f2)), &lbl_80367E48, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x7A);
-    w = (s16)(((Rect *)&lbl_80367E50)->f4 - lbl_80367E50.f0);
-    t14 = (s16)(a1 + (s16)(p70->f6 - p70->f2));
-    if (w != 0 && dh != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(fl | 1));
-        fn_8000A248();
-        fn_80007898(9);
-        fn_800077D8((f32)(s16)(x1 - w), (f32)t14, (f32)w, (f32)dh);
-        fn_800077B0((f32)lbl_80367E50.f0, (f32)((Rect *)&lbl_80367E50)->f2,
-                    (f32)(s16)(((Rect *)&lbl_80367E50)->f4 - lbl_80367E50.f0),
-                    (f32)(s16)(((Rect *)&lbl_80367E50)->f6 - ((Rect *)&lbl_80367E50)->f2));
-        fn_80007358((0.0f), (0.0f));
-        fn_80007884();
-    }
+    DRAW_STRETCH_8015BAA8(lbl_80367E50.f4 - lbl_80367E50.f0, dh, (s16)(x2 - (s16)(lbl_80367E50.f4 - lbl_80367E50.f0)), (s16)(y + (s16)(lbl_80367E70.f6 - lbl_80367E70.f2)), &lbl_80367E50, arg5);
+
     fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x7F);
-    if (dw != 0 && dh != 0) {
-        fn_8000A258();
-        fn_8000A174(lbl_80330D18, (u16)(fl | 1));
-        fn_8000A248();
-        fn_80007898(9);
-        fn_800077D8((f32)t20, (f32)t21, (f32)dw, (f32)dh);
-        fn_800077B0((f32)lbl_80367E78.f0, (f32)lbl_80367E78.f2,
-                    (f32)(s16)(lbl_80367E78.f4 - lbl_80367E78.f0),
-                    (f32)(s16)(lbl_80367E78.f6 - lbl_80367E78.f2));
-        fn_80007358((0.0f), (0.0f));
-        fn_80007884();
-    }
+    DRAW_STRETCH_8015BAA8(dw, dh, t20, t21, &lbl_80367E78, arg5);
+
     fn_80009E64(saved, sp8);
 }
+#pragma pop
 #pragma use_lmw_stmw reset
 
 #pragma use_lmw_stmw reset

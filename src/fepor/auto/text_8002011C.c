@@ -109,6 +109,8 @@ s32 fn_8000CEE4(s32);
 u8 *fn_8001FC7C(void *arg0, u8 *arg1, s8 arg2, s8 arg3);
 
 
+#pragma push
+#pragma opt_propagation off
 volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
 {
     void fn_80022DAC(void*, u32, u32);
@@ -824,6 +826,7 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
         }
     }
 }
+#pragma pop
 
 s16 fn_8002134C(u8 *map, s8 x, s8 y);
 

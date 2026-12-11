@@ -417,6 +417,8 @@ u8 *fn_8001FC7C(void *arg0, u8 *arg1, s8 arg2, s8 arg3) {
     return start;
 }
 
+#pragma push
+#pragma opt_propagation off
 volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
 {
     void fn_80022DAC(void *, s32, s32);
@@ -1151,6 +1153,7 @@ volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
         }
     }
 }
+#pragma pop
 
 s16 fn_8002134C(u8 *map, s8 x, s8 y)
 {
@@ -1222,7 +1225,8 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
     u8 ny;
     u8 kind;
     s8 nextCoord;
-    u16 flags;
+    s16 flags;
+    u16 cf;
     u16 neu;
     s16 oldc;
     u16 have;
@@ -1290,7 +1294,8 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
 
             switch (kind) {
             case 0x20:
-                if (flags & 0x8) {
+                cf = flags;
+                if (cf & 0x8) {
                     costs = self->costs;
                     oldc = costs[(s8)nx + ((s8)ny << 6)];
                     nextCoord = (s8)(ny - 1);
@@ -1323,7 +1328,7 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                     }
                 }
             c20_s:
-                if (flags & 0x4) {
+                if (cf & 0x4) {
                     ny = (self->read)[1];
                     nx = (self->read)[0];
                     costs = self->costs;
@@ -1358,7 +1363,7 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                     }
                 }
             c20_w:
-                if (flags & 0x1) {
+                if (cf & 0x1) {
                     ny = (self->read)[1];
                     nx = (self->read)[0];
                     costs = self->costs;
@@ -1393,7 +1398,7 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                     }
                 }
             c20_e:
-                if (flags & 0x2) {
+                if (cf & 0x2) {
                     ny = (self->read)[1];
                     nx = (self->read)[0];
                     costs = self->costs;
@@ -1429,7 +1434,8 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                 }
                 break;
             case 0x8:
-                if (flags & 0x8) {
+                cf = flags;
+                if (cf & 0x8) {
                     costs = self->costs;
                     oldc = costs[(s8)nx + ((s8)ny << 6)];
                     nextCoord = (s8)(ny - 1);
@@ -1462,7 +1468,7 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                     }
                 }
             c8_w:
-                if (flags & 0x1) {
+                if (cf & 0x1) {
                     ny = (self->read)[1];
                     nx = (self->read)[0];
                     costs = self->costs;
@@ -1497,7 +1503,7 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                     }
                 }
             c8_e:
-                if (flags & 0x2) {
+                if (cf & 0x2) {
                     ny = (self->read)[1];
                     nx = (self->read)[0];
                     costs = self->costs;
@@ -1533,7 +1539,8 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                 }
                 break;
             case 0x4:
-                if (flags & 0x4) {
+                cf = flags;
+                if (cf & 0x4) {
                     costs = self->costs;
                     oldc = costs[(s8)nx + ((s8)ny << 6)];
                     nextCoord = (s8)(ny + 1);
@@ -1566,7 +1573,7 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                     }
                 }
             c4_w:
-                if (flags & 0x1) {
+                if (cf & 0x1) {
                     ny = (self->read)[1];
                     nx = (self->read)[0];
                     costs = self->costs;
@@ -1601,7 +1608,7 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                     }
                 }
             c4_e:
-                if (flags & 0x2) {
+                if (cf & 0x2) {
                     ny = (self->read)[1];
                     nx = (self->read)[0];
                     costs = self->costs;
@@ -1637,7 +1644,8 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                 }
                 break;
             case 0x1:
-                if (flags & 0x8) {
+                cf = flags;
+                if (cf & 0x8) {
                     costs = self->costs;
                     oldc = costs[(s8)nx + ((s8)ny << 6)];
                     nextCoord = (s8)(ny - 1);
@@ -1670,7 +1678,7 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                     }
                 }
             c1_s:
-                if (flags & 0x4) {
+                if (cf & 0x4) {
                     ny = (self->read)[1];
                     nx = (self->read)[0];
                     costs = self->costs;
@@ -1705,7 +1713,7 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                     }
                 }
             c1_w:
-                if (flags & 0x1) {
+                if (cf & 0x1) {
                     ny = (self->read)[1];
                     nx = (self->read)[0];
                     costs = self->costs;
@@ -1741,7 +1749,8 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                 }
                 break;
             case 0x2:
-                if (flags & 0x8) {
+                cf = flags;
+                if (cf & 0x8) {
                     costs = self->costs;
                     oldc = costs[(s8)nx + ((s8)ny << 6)];
                     nextCoord = (s8)(ny - 1);
@@ -1774,7 +1783,7 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                     }
                 }
             c2_s:
-                if (flags & 0x4) {
+                if (cf & 0x4) {
                     ny = (self->read)[1];
                     nx = (self->read)[0];
                     costs = self->costs;
@@ -1809,7 +1818,7 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
                     }
                 }
             c2_e:
-                if (flags & 0x2) {
+                if (cf & 0x2) {
                     ny = (self->read)[1];
                     nx = (self->read)[0];
                     costs = self->costs;
