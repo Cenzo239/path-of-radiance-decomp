@@ -1076,45 +1076,45 @@ s32 fn_801990DC(void *arg0);
 s32 fn_80199114(void *arg0);
 
 
-void fn_8019914C(void *arg0, void *arg1, void *arg2, void *arg3) {
-    void *fn_800C42D8(s32);
-    void fn_800C9ABC(void *, char *, void *);
-    void fn_800C9A60(void *, s32);
-    void *fn_80151D50(void *, void *, void *, void *, void *, void *, s32);
-    void fn_801518B4(void *, void *);
-    extern u8 lbl_8027A858[];
-    struct Vec3 { s32 x, y, z; };
-    struct Args { void *a0, *a1, *a2, *a3; };
-    struct Vec3 sp24;
-    struct Vec3 sp18;
-    u8 spC[0xC];
-    u8 sp8[4];
-    s8 flag;
-    struct Args args;
+#pragma push
+#pragma dont_inline off
+#pragma cplusplus on
+extern "C" void *fn_800C42D8(s32);
+extern "C" void fn_800C9ABC(void *, const char *, void *);
+extern "C" void fn_800C9A60(void *, s32);
+struct Vec3_9914C { s32 x, y, z; };
+struct Str_9914C;
+extern "C" void *fn_80151D50(void *, void *, const Str_9914C &, void *, Vec3_9914C, Vec3_9914C, s32);
+extern "C" void fn_801518B4(void *, void *);
+extern u8 lbl_8027A858[];
+/* the game's string class (ctor fn_800C9ABC, dtor fn_800C9A60), wrapped like src/game/fe_string.h */
+struct Alloc_9914C { u8 d[4]; Alloc_9914C() {} };
+struct Str_9914C {
+    u8 d[0xC];
+    Str_9914C(const char *s, const Alloc_9914C &a = Alloc_9914C()) { fn_800C9ABC(this, s, (void *)&a); }
+    ~Str_9914C() { fn_800C9A60(this, -1); }
+};
+/* arg0->0x144 = new T(arg0->0xAC, String(...), arg0 + 0x12C, *arg1, *arg2, true);
+   T's constructor is fn_80151D50 (its result is the new-expression's value). */
+extern "C" void fn_8019914C(void *arg0, void *arg1, void *arg2, void *arg3) {
+    struct VB { u8 pad[0x10]; };
+    struct V : VB {
+        virtual void m0(); virtual void m1(); virtual void m2(); virtual void m3(); virtual void m4();
+        virtual void m5(void *);
+    };
     void *obj;
 
-    args.a0 = arg0;
-    args.a1 = arg1;
-    args.a2 = arg2;
-    args.a3 = arg3;
-    flag = 0;
-    obj = fn_800C42D8(0xC8);
-    if (obj != NULL) {
-        sp24 = *(struct Vec3 *)args.a2;
-        sp18 = *(struct Vec3 *)args.a1;
-        fn_800C9ABC(spC, (char *)(lbl_8027A858 + 0x76), sp8);
-        flag = 1;
-        obj = fn_80151D50(obj, *(void **)((u8 *)args.a0 + 0xAC), spC, (u8 *)args.a0 + 0x12C, &sp18, &sp24, 1);
-    }
-    *(void **)((u8 *)args.a0 + 0x144) = obj;
-    if (flag) {
-        fn_800C9A60(spC, -1);
-    }
-    (*(void (***)(void *, void *))((u8 *)*(void **)((u8 *)args.a0 + 0xAC) + 0x10))[7](
-        *(void **)((u8 *)args.a0 + 0xAC),
-        *(void **)((u8 *)args.a0 + 0x144));
-    fn_801518B4(*(void **)((u8 *)args.a0 + 0x144), args.a3);
+    *(void **)((u8 *)arg0 + 0x144) =
+        ((obj = fn_800C42D8(0xC8))
+             ? (obj = fn_80151D50(obj, *(void **)((u8 *)arg0 + 0xAC), Str_9914C((char *)(lbl_8027A858 + 0x76)),
+                                  (u8 *)arg0 + 0x12C, *(Vec3_9914C *)arg1, *(Vec3_9914C *)arg2, 1))
+             : 0,
+         obj);
+    (*(V **)((u8 *)arg0 + 0xAC))->m5(*(void **)((u8 *)arg0 + 0x144));
+    fn_801518B4(*(void **)((u8 *)arg0 + 0x144), arg3);
 }
+#pragma cplusplus reset
+#pragma pop
 
 #pragma global_optimizer off
 void fn_80199240(void *arg0);

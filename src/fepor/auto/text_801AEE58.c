@@ -54,21 +54,22 @@ void fn_801AECF8(void *arg0);
 void fn_801AEDA0(void *arg0);
 #pragma use_lmw_stmw on
 #pragma cplusplus on
-extern "C" void fn_801AEE58(void *arg0) {
-    struct Ref {
-        virtual void v0(s32) = 0;
-        s32 ref;
-    };
+struct Ref_AEE58 {
+    virtual void v0(s32) = 0;
+    s32 ref;
+};
+struct Self_AEE58 {
+    u8 pad[0x54];
+    void *unk54;
+    u8 pad58[8];
+    Ref_AEE58 *unk60;
+    Ref_AEE58 *unk64;
+};
+extern "C" void fn_801AEE58(Self_AEE58 *self) {
+    typedef Ref_AEE58 Ref;
     struct Child {
         u8 pad[0xC];
         s16 unkC;
-    };
-    struct Self {
-        u8 pad[0x54];
-        void *unk54;
-        u8 pad58[8];
-        Ref *unk60;
-        Ref *unk64;
     };
     Child *fn_8013FF94(void *, s32, s32);
     void fn_8014004C(void *, void *);
@@ -78,20 +79,17 @@ extern "C" void fn_801AEE58(void *arg0) {
     s16 sp10[2];
     s16 spC[2];
     s16 sp8[2];
-    Child *cb;
-    Self *self;
     void *saved;
     Child *c4;
     Child *c9;
     Child *ca;
     s16 t;
 
-    self = (Self *)arg0;
     saved = self->unk54;
     c4 = fn_8013FF94(self, 4, 0);
     c9 = fn_8013FF94(self, 9, 0);
     ca = fn_8013FF94(self, 0xA, 0);
-    cb = fn_8013FF94(self, 0xB, 0);
+    Child *cb = fn_8013FF94(self, 0xB, 0);
     fn_8014004C(self, saved);
     t = c4->unkC;
     sp14[0] = 0x260;
