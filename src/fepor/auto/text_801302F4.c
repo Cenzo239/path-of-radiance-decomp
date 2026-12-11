@@ -170,8 +170,41 @@ void fn_8012FF60(void *arg0);
 void fn_801302C0(void);
 #pragma cplusplus reset
 #pragma use_lmw_stmw on
-static inline s16 G5_801302F4(const void *p) {
-    return *(s16 *)((u8 *)p + 0x58);
+static inline void Step_801302F4(void *arg0, s16 temp, s16 zero) {
+    s8 unk62;
+    int t;
+    if (temp % 32 == 0) {
+        register s16 var8;
+        s16 var7;
+        s16 var4;
+        void **arr;
+        s16 var6;
+        register u8 *ptr;
+
+        unk62 = *(s8 *)((u8 *)arg0 + 0x62);
+        if (0 > unk62) {
+            var7 = zero;
+            var8 = var7;
+            var6 = 0x42;
+            arr = *(void ***)((u8 *)arg0 + 0x38);
+            ptr = (u8 *)arr[*(u8 *)((u8 *)arg0 + 0x63)];
+            ptr += *(s8 *)((u8 *)arg0 + 0x65) * 2;
+            var4 = *(s16 *)(ptr + 0x38);
+        } else {
+            var4 = 0x28;
+            var7 = 0x1B8;
+            var8 = 0x16;
+            var6 = (s16)(((unk62 << 5) + 0x60) - temp);
+        }
+        t = *(s16 *)((u8 *)arg0 + 0x58) + var4;
+        *(s16 *)((u8 *)arg0 + 0x58) = (s16)(t / 2);
+        t = *(s16 *)((u8 *)arg0 + 0x5A) + var6;
+        *(s16 *)((u8 *)arg0 + 0x5A) = (s16)(t / 2);
+        t = *(s16 *)((u8 *)arg0 + 0x5C) + var7;
+        *(s16 *)((u8 *)arg0 + 0x5C) = (s16)(t / 2);
+        t = *(s16 *)((u8 *)arg0 + 0x5E) + var8;
+        *(s16 *)((u8 *)arg0 + 0x5E) = (s16)(t / 2);
+    }
 }
 void fn_801302F4(void *arg0) {
     void fn_80009B98(void);
@@ -197,7 +230,6 @@ void fn_801302F4(void *arg0) {
 
     register s16 x;
     int ah;
-    s8 unk62;
     int t;
     s16 temp;
     s16 y;
@@ -206,38 +238,7 @@ void fn_801302F4(void *arg0) {
     register s32 aw;
 
     temp = *(s16 *)((u8 *)arg0 + 0x6A);
-    if (temp % 32 == 0) {
-        s16 var4;
-        s16 var6;
-        s16 var7;
-        register s16 var8;
-        void **arr;
-        register u8 *ptr;
-
-        unk62 = *(s8 *)((u8 *)arg0 + 0x62);
-        if (0 > unk62) {
-            var7 = 0;
-            var8 = var7;
-            var6 = 0x42;
-            arr = *(void ***)((u8 *)arg0 + 0x38);
-            ptr = (u8 *)arr[*(u8 *)((u8 *)arg0 + 0x63)];
-            ptr += *(s8 *)((u8 *)arg0 + 0x65) * 2;
-            var4 = *(s16 *)(ptr + 0x38);
-        } else {
-            var4 = 0x28;
-            var7 = 0x1B8;
-            var8 = 0x16;
-            var6 = (s16)(((unk62 << 5) + 0x60) - temp);
-        }
-        t = G5_801302F4(arg0) + var4;
-        *(s16 *)((u8 *)arg0 + 0x58) = (s16)(t / 2);
-        t = *(s16 *)((u8 *)arg0 + 0x5A) + var6;
-        *(s16 *)((u8 *)arg0 + 0x5A) = (s16)(t / 2);
-        t = *(s16 *)((u8 *)arg0 + 0x5C) + var7;
-        *(s16 *)((u8 *)arg0 + 0x5C) = (s16)(t / 2);
-        t = *(s16 *)((u8 *)arg0 + 0x5E) + var8;
-        *(s16 *)((u8 *)arg0 + 0x5E) = (s16)(t / 2);
-    }
+    Step_801302F4(arg0, temp, 0);
     x = *(s16 *)((u8 *)arg0 + 0x58);
     y = *(s16 *)((u8 *)arg0 + 0x5A);
     w = *(s16 *)((u8 *)arg0 + 0x5C);

@@ -546,6 +546,35 @@ void fn_80123D1C(void *arg0) {
 #pragma use_lmw_stmw reset
 
 #pragma use_lmw_stmw on
+static inline void Rearm_80124424(void *self, s32 j) {
+    u32 fn_8000CD60(void);
+    extern f32 lbl_8036A32C;
+    f32 *pairs;
+    s32 off;
+    s32 ctr;
+    f32 z;
+    off = j;
+    ctr = *((u8 *)self + 0x52);
+    z = 0.0f;
+    for (; ctr > 0; ctr--) {
+        f32 v;
+        pairs = *(f32 **)((u8 *)self + 0x64);
+        v = *(f32 *)((u8 *)pairs + off + 4);
+        if (!(v >= z)) {
+            pairs = (f32 *)((u8 *)pairs + (j << 3));
+            pairs[1] = lbl_8036A32C;
+            {
+                u32 rnd = fn_8000CD60();
+                pairs = *(f32 **)((u8 *)self + 0x64);
+                *(f32 *)((u8 *)pairs + (j << 3)) = (f32)(u32)(rnd % 0x168U);
+            }
+            return;
+        }
+        off += 8;
+        j += 1;
+    }
+}
+
 void fn_80124424(void *self) {
     s32 fn_800067B4(void);
     u32 fn_8000CD60(void);
@@ -566,8 +595,7 @@ void fn_80124424(void *self) {
     {
         s32 t = fn_800067B4();
         u8 flag = *((u8 *)self + 0x4D);
-        t = *(u16 *)((u8 *)self + 0x54) * (t & 7);
-        pts = (s16 *)((u8 *)*(s16 **)((u8 *)self + 0x5C) + t * 6);
+        pts = (s16 *)((u8 *)*(s16 **)((u8 *)self + 0x5C) + *(u16 *)((u8 *)self + 0x54) * (t & 7) * 6);
         if (flag != 0) {
             i = 0;
             while (i < *(u16 *)((u8 *)self + 0x54)) {
@@ -614,31 +642,7 @@ void fn_80124424(void *self) {
     }
 
     if ((fn_800067B4() & 3) == 0) {
-        register s32 off;
-        register s32 j;
-        s32 ctr;
-        f32 z;
-        j = 0;
-        off = j;
-        ctr = *((u8 *)self + 0x52);
-        z = lbl_8036A30C;
-        for (; ctr > 0; ctr--) {
-            f32 v;
-            pairs = *(f32 **)((u8 *)self + 0x64);
-            v = *(f32 *)((u8 *)pairs + off + 4);
-            if (!(v >= z)) {
-                pairs = (f32 *)((u8 *)pairs + (j << 3));
-                pairs[1] = lbl_8036A32C;
-                {
-                    u32 rnd = fn_8000CD60();
-                    pairs = *(f32 **)((u8 *)self + 0x64);
-                    *(f32 *)((u8 *)pairs + (j << 3)) = (f32)(u32)(rnd % 0x168U);
-                }
-                return;
-            }
-            off += 8;
-            j += 1;
-        }
+        Rearm_80124424(self, 0);
     }
 }
 
