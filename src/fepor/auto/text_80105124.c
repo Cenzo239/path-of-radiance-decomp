@@ -51,12 +51,12 @@ extern u16 lbl_80366E80;
 extern "C" s32 fn_801053E4(s32,s32,u16 *,void *);
 extern "C" s32 fn_80105474(s32,s32,void *,void *);
 extern "C" u32 fn_80104930(u16 *,u16);
-extern "C" void *fn_80105124(u8 *arg0, s32 *arg1) {
+extern "C" void *fn_80105124(const u8 *arg0, s32 *arg1) {
     u16 sp8;
     u8 is_double;
     u16 code;
     void **ctx;
-    u8 *next;
+    const u8 *next;
     void *base;
     void *end;
     void *start;
@@ -67,9 +67,9 @@ extern "C" void *fn_80105124(u8 *arg0, s32 *arg1) {
        ((arg0[1]>=0x40U && arg0[1]<=0x7EU)||(arg0[1]>=0x80U && arg0[1]<=0xFCU))) is_double=1;
     else is_double=0;
     if(is_double) {
-        code=arg0[1];
+        u32 low=*(volatile u8 *)&arg0[1];
         next=arg0+2;
-        code=((s32)*(s8 *)arg0 << 8 & 0xFF00) | code;
+        code=__rlwimi(low, (u32)(s32)*(volatile s8 *)arg0, 8,16,23);
     } else { code=*(s8 *)arg0 & 0xFF; next=arg0+1; }
     sp8=code;
     if(*(u16 *)ctx[3]!=code) {
@@ -85,5 +85,5 @@ extern "C" void *fn_80105124(u8 *arg0, s32 *arg1) {
         }
     }
     *arg1=*(s8 *)((u8 *)ctx[3]+12);
-    return next;
+    return (void *)next;
 }

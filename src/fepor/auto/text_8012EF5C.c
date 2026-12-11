@@ -196,15 +196,18 @@ void fn_8012EF5C(void *arg0, void *arg1, s32 arg2) {
 }
 
 void fn_8001003C(s16, s16, u8, u8, u8, f32, f32, const char *, ...);
-void fn_8012F154(void *arg0, void *arg1, s32 arg2, s32 arg3, f32 x, f32 y) {
 #pragma cplusplus on
-    void fn_8000A258(void);
-    void fn_80009D74(f32, f32, f32, f32);
-    void fn_8000A174(s32, s32);
-    void fn_80009B8C(s32);
-    void fn_80009BC0(void (*)(void), s32);
-    void fn_8000A248(void);
-    void fn_80130920(void);
+extern "C" void fn_8000A258(void);
+extern "C" void fn_80009D74(f32, f32, f32, f32);
+extern "C" void fn_8000A174(s32, s32);
+extern "C" void fn_80009B8C(s32);
+extern "C" void fn_80009BC0(void (*)(void), s32);
+extern "C" void fn_8000A248(void);
+extern "C" void fn_80130920(void);
+#pragma cplusplus reset
+/* Floats first: same register ABI as (arg0, arg1, arg2, arg3, x, y); this order fixes the prologue copy schedule. */
+void fn_8012F154(f32 x, f32 y, void *arg0, void *arg1, s32 arg2, s32 arg3) {
+#pragma cplusplus on
 
     extern f32 lbl_8036A500;
     extern f32 lbl_8036A50C;
@@ -215,29 +218,23 @@ void fn_8012F154(void *arg0, void *arg1, s32 arg2, s32 arg3, f32 x, f32 y) {
         virtual void *v0(void *, s32);
     };
 
-    f32 fx = x;
-    f32 fy = y;
-    s32 idx = arg3;
-    s32 flag = arg2;
     Obj *self = (Obj *)arg0;
     void *drawable;
-    s16 offset;
     u8 *row;
+    f32 fx;
 
-    drawable = self->v0(arg1, idx);
-
-    row = (u8 *)self + idx * 2;
-    offset = *(s16 *)(row + 0x24);
-    fx += (f32)offset;
+    drawable = self->v0(arg1, arg3);
+    row = (u8 *)self + arg3 * 2;
+    fx = x + (f32)*(s16 *)(row + 0x24);
 
     if (drawable != 0) {
         fn_8000A258();
-        fn_80009D74(fx, fy, lbl_8036A500, lbl_8036A50C);
+        fn_80009D74(fx, y, lbl_8036A500, lbl_8036A50C);
         fn_8000A174(0, 0x13);
         fn_80009B8C(0xFF);
         fn_80009BC0(fn_80130920, 0);
         fn_8000A248();
-        fn_8001003C(0, 0, flag, 1, 0, lbl_8036A50C, lbl_8036A510, (const char *)drawable);
+        fn_8001003C(0, 0, arg2, 1, 0, lbl_8036A50C, lbl_8036A510, (const char *)drawable);
     }
 #pragma cplusplus reset
 }

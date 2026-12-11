@@ -198,68 +198,40 @@ extern "C" void fn_80090C50(s32);
 
 #pragma global_optimizer reset
 
-#pragma global_optimizer off
-void fn_8003670C(void *arg0)
+typedef struct { u32 x0; u32 x4; struct { void *v; u32 w; } e[1]; } Tbl_3670C;
+typedef struct { u8 pad[0x50]; Tbl_3670C *x50; } Sub_3670C;
+typedef struct { u8 pad[0x188]; Sub_3670C *x188; u8 pad2[0x214 - 0x18C]; u8 x214[1]; } Obj_3670C;
+static inline u8 Count_3670C(Sub_3670C *s) {
+    if (s->x50 == 0) return 0;
+    return s->x50->x4;
+}
+static inline void *Get_3670C(Sub_3670C *s, s32 i) { return s->x50->e[i].v; }
+static inline s32 Find_3670C(Obj_3670C *a, void *v, s32 start) {
+    for (; start < Count_3670C(a->x188); start++) {
+        if ((*(Sub_3670C **)((u8 *)a + 0x188))->x50->e[start].v == v) return (s8)start;
+    }
+    return -1;
+}
+static inline s32 Index_3670C(Obj_3670C *a, Obj_3670C *b) {
+    return Find_3670C(a, (void *)b->x188, 0);
+}
+#pragma global_optimizer on
+void fn_8003670C(Obj_3670C *unit)
 {
   void *fn_80016B7C(void *);
-  s32 offset;
   s32 i;
-  u8 *unit;
-  u8 *partner;
-  void *person;
-  s8 partnerIndex;
-  void *selfPerson;
-  register s32 j;
-  register s32 partnerOffset;
-  void *partnerPerson;
-  unit = (u8 *) arg0;
-  if ((*((u8 **) (((u8 *) (*((void **) (unit + 0x188)))) + 0x50))) == 0)
-  {
-    return;
-  }
-  i = 0;
-  offset = 0;
-  goto outer_check;
-  do
-  {
-    partner = (u8 *) fn_80016B7C(*((void **) (((*((u8 **) (((u8 *) person) + 0x50))) + offset) + 8)));
-    if (partner != 0)
-    {
-      partnerOffset = (j = 0);
-      partnerPerson = *((void **) (partner + 0x188));
-      selfPerson = *((void **) (unit + 0x188));
-      goto inner_check;
-      do
-      {
-        person = *((void **) (partner + 0x188));
-        if ((*((void **) (((*((u8 **) (((u8 *) person) + 0x50))) + partnerOffset) + 8))) == (*(&selfPerson)))
-        {
-          partnerIndex = (s8) j;
-          goto inner_done;
-        }
-        partnerOffset += 8;
-        j++;
-        inner_check:
-        ;
-
-        ;
-        ;
+  s32 idx;
+  Obj_3670C *partner;
+  Sub_3670C *s;
+  if (unit->x188->x50 == 0) return;
+  for (i = 0; i < Count_3670C(s = unit->x188); i++) {
+    partner = fn_80016B7C(Get_3670C(s, i));
+    if (partner != 0) {
+      idx = Index_3670C(partner, unit);
+      if ((s8)idx >= 0) {
+        unit->x214[i] = 0;
+        partner->x214[(s8)idx] = 0;
       }
-      while (j < ((u8) (((*((u8 **) (((u8 *) partnerPerson) + 0x50))) == 0) ? (0) : ((u8) (*((u32 *) ((*((u8 **) (((u8 *) partnerPerson) + 0x50))) + (4 & 0xFFFFu))))))));
-      partnerIndex = -1;
-      inner_done:
-      if (partnerIndex >= 0)
-      {
-        *((unit + 0x214) + i) = 0;
-        *((partner + 0x214) + partnerIndex) = 0;
-      }
-
     }
-    offset += 8;
-    i++;
-    outer_check:
-    person = *((void **) (unit + 0x188));
-
   }
-  while (i < ((u8) (((*((u8 **) (((u8 *) person) + 0x50))) == 0) ? (0) : ((u8) (*((u32 *) ((*((u8 **) (((u8 *) person) + 0x50))) + 4)))))));
 }
