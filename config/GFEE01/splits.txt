@@ -5021,6 +5021,9 @@ game/r801101D0/fn_801146BC.cpp:
 game/r801101D0/fn_80114840.cpp:
 	.text       start:0x80114840 end:0x80114AF0
 
+game/r801101D0/fn_80114AF0.c:
+	.text       start:0x80114AF0 end:0x80115264
+
 fepor/auto/text_80115264.c:
 	.text       start:0x80115264 end:0x80115AF0
 
@@ -5134,6 +5137,9 @@ game/r801101D0/fn_80119738.c:
 
 fepor/auto/text_80119768.c:
 	.text       start:0x80119768 end:0x80119884
+
+game/r801101D0/fn_80119884.c:
+	.text       start:0x80119884 end:0x8011A0CC
 
 game/r801101D0/fn_8011A0CC.c:
 	.text       start:0x8011A0CC end:0x8011A184
