@@ -236,14 +236,13 @@ static inline Unit_8002C530 *GetUnit_8002C530(u8 id) {
 }
 
 /* Pass every unit standing on a map cell with distance >= range to the visitor. */
-extern "C" void fn_8002C530(Visitor_8002C530 *v, s32 r) {
-    s8 range = r;
+extern "C" void fn_8002C530(Visitor_8002C530 *v, s8 range) {
     extern u8 lbl_802CA518[];
     Map_8002C530 *m = (Map_8002C530 *)lbl_802CA518;
     s8 y, x;
     for (y = 0; y < m->h; y++)
         for (x = 0; x < m->w; x++)
-            if (m->dist[y * 64 + x] >= range) {
+            if (((Map_8002C530 *)lbl_802CA518)->dist[y * 64 + x] >= range) {
                 u8 id = m->cells[y * 64 + x];
                 if (id) v->Visit(GetUnit_8002C530(id));
             }
