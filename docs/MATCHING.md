@@ -2693,3 +2693,63 @@ Near misses: fn_80115C0C (6, prologue), fn_80061A08 (8), fn_80116988 (16,
 float colouring of saved x/y/z), fn_800B412C (27), fn_801D15D4 (53),
 fn_801D0480 (73), fn_80083F08 (96), fn_8015D240 (121), fn_800F2174 (132),
 fn_801569C4 (144), fn_801676AC (303), fn_801D3D3C (19 KB, right size, 1655).
+
+## Round 33 (asm-unit drafts placed, near misses, clean rewrites)
+
+Result: +31 exact (8495 → 8526), matched_code 67.80 % → 70.22 %, fuzzy
+93.10 % → 97.57 %.
+
+- **Asm-unit drafts are now built.** `tools/place_m2c.py --nonmatching`
+  places wip drafts that compile but do not match yet as their own units
+  (NonMatching, main.dol unchanged). 119 drafts were placed at once; the
+  report now measures them (fuzzy +4 points). The prelude stripper only
+  strips when the `M2C_MACROS_H` guard is present (it used to cut
+  hand-written drafts that mention m2c in a comment).
+- **Clean rewrites beat tuning raw m2c.** Placed drafts rewritten from the
+  asm with real prototypes, struct views and real types went from
+  110–500 differing words to exact in one pass (fn_8011FB58, fn_8011E12C,
+  fn_8011AE6C, fn_800BD704, fn_80070F54, fn_8006DFD8, fn_800B080C,
+  fn_801DFE60, fn_8006F7F0, fn_80018594, fn_800180F4).
+- **Check callee prototypes first.** fn_8011E4B8 was blocked only by a fake
+  4th argument to fn_80122170 (the constant 1 then could not be shared);
+  fn_8011E12C, fn_800180F4, fn_801414F8, fn_801E047C passed invented or
+  missing arguments.
+- **Colouring priority (window-frame family, fn_80157930 & co.):**
+  declaration and assignment order had no effect there; what moved
+  registers was (1) a value returned by a tiny inline is coloured higher
+  (`x2 = Add_7930(x, w)`), (2) s32 locals are coloured lower than s16,
+  (3) a shared expression passed directly (`t19 - t20` to two calls) is
+  coloured lower than a reassigned local, (4) declaration order inside an
+  inline can matter (TileCornerRB_D240: `s16 y;` before `s16 x;`).
+- **C++ `new` lowering:** `obj2 = alloc(); obj = obj2; if (obj2) obj =
+  ctor(obj2, ...)` fixed a self/obj swap (fn_800D8E14 + 4 copies).
+- **Whole body into an inline** keeps the top values function-level and
+  moves the rest higher (fn_800810BC, fn_80182CE4); it is not inlined under
+  `global_optimizer off`, with gotos, or with local virtual classes.
+- **Field re-read instead of the copy** gives `lbz r0; extsb rX, r0`
+  (fn_801D3D3C: `old = o->x12; o->e4c[o->x12].flags &= ...`); an inline
+  called with constant 0 gives `li rA,0; mr rB,rA`.
+- Smaller: if/else instead of assign-then-overwrite for a value's register
+  (fn_800B1368); products written inline instead of temps for float
+  colouring (fn_8011B204); `return lbl_X;` when the original leaves the
+  address in r3 (fn_80110128); a direct s8 parameter instead of a copy
+  (fn_8002C530); struct assignment instead of word copies (fn_801EFDC8);
+  `y5top = a + b; y5 = y5top + w` for fadds order; `/ 64.0f` keeps the
+  variable first in fmuls; globals declared as arrays when the original
+  uses lis/addi; `const f32` globals when loaded once.
+
+Logic bugs fixed this round: fn_801D3D3C (flag test read the high byte of
+an s16), fn_801EFDC8 (found test, pointer passed as length), fn_801B484C
+(inverted scale test, stat stride, swapped args), fn_80041514 (u8 mode,
+HUD flag test, fake float args), fn_800BD704 (u8 return truncated signed
+results), fn_80069354 (GX_REPEAT on flag 0x20).
+
+Near misses: fn_801EFDC8 (1), fn_80064C4C (6), fn_80115C0C (6),
+fn_80061A08 (8), fn_801CEC68 (9), fn_80116988 (10), fn_801D15D4 (11),
+fn_8014127C (12), fn_80063614 (18), fn_801E0154 (18), fn_800B412C (23),
+fn_8020197C/fn_801FF6B8 (24), fn_801569C4 (29), fn_8014BC10 (31),
+fn_80063C2C family (52 each, volatile registers only), fn_8010CACC
+family (11–12, shared inline), fn_800DEA50/fn_800D6374/fn_801FC038
+(recursive tree erase, likely self-inlined). Gradient frames
+(fn_8015DE0C, fn_8015F24C, fn_80159898) are 12 bytes short: the original
+keeps `addi rX, base, 0x20/0x10` colour pointers that our C folds.
