@@ -1,4 +1,10 @@
-/* wip draft (m2c with jump tables, hand-fixed in round 32: real prototypes, state struct view, no uninitialised saved-register reads, loops/gotos restructured): fn_801D3D3C. Not built; compiles with cflags_game but does not match (3584/4798 words differ, 3 words short; check_func diff ~220 ops, mostly register colouring and string-address CSE). */
+/* wip draft (m2c with jump tables, hand-fixed in round 32: real prototypes, state struct view, no uninitialised saved-register reads, loops/gotos restructured): fn_801D3D3C. Not built; compiles with cflags_game but does not match (3584/4798 words differ, 3 words short; check_func diff ~220 ops, mostly register colouring and string-address CSE).
+   Round 32 B35: right size (1655/4801 positional words). The two "FM_Q_*_DELETE" dialogs use string literals (the
+   original recomputes the SFX_SYS_SELECT1 address after the call instead of keeping lbl_8027E258 + 0x2D4 in a register;
+   StringPool_8027E258 only keeps them off pool offset 0 -- not the real pool layout), and the x11 range check reads
+   the field twice (extsb. r0 / extsb r3). Left besides colouring: case 0xC8 keeps the lbl_80331FB8 address in r24
+   across the slot loop in the original (a local `card` hoists it but adds an mr), and case 0x2BC shares the zero of
+   `x15 = 0` with the loop counter (`for (x15 = i = 0; ...)` does it) -- these two cancel in size. */
 #include "m2c_prelude.h"
 
 void fn_80006160(s32 arg0);
@@ -75,6 +81,13 @@ typedef struct State801D3D3C {
     E34 e34[6]; E4C e4c[5];
     u8 x330[0x1EA]; u8 x51A[0x14]; u8 x52E[0x14];
 } State801D3D3C;
+static void StringPool_8027E258(const char **p) {
+    *p = "FM_END";
+    *p = "SFX_SYS_SELECT1";
+    *p = "FM_Q_INTR_DELETE";
+    *p = "FM_Q_SURE_DELETE";
+}
+
 #pragma use_lmw_stmw on
 void fn_801D3D3C(s8 *arg0) {
     s32 sp30[12];
@@ -707,8 +720,7 @@ void fn_801D3D3C(s8 *arg0) {
             fn_801D8C64(&temp_r31->e34[(s8) temp_r0_10], (s8) temp_r0_10, 6);
             temp_r31->x15 = (u8) (temp_r31->x15 + 1);
         }
-        temp_r3_3 = temp_r31->x11;
-        if ((temp_r3_3 < 0) || (temp_r3_3 >= temp_r31->x15)) {
+        if ((temp_r31->x11 < 0) || (temp_r31->x11 >= temp_r31->x15)) {
             temp_r31->x11 = 0U;
         }
         temp_r6 = temp_r31->e34[temp_r31->x11].flags | 2;
@@ -785,9 +797,9 @@ void fn_801D3D3C(s8 *arg0) {
     case 0x6A:                                      /* switch 1 */
         if (temp_r28 & 0x100) {
             if (fn_801DC0CC() != 0U) {
-                fn_801DC150(lbl_8027E258 + 0x462, 1, 1, 1, lbl_8027E258 + 0x2D4, 0, arg0);
+                fn_801DC150("FM_Q_INTR_DELETE", 1, 1, 1, "SFX_SYS_SELECT1", 0, arg0);
                 temp_r31->state = 0x6E;
-                fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+                fn_801475FC("SFX_SYS_SELECT1", 0x64);
                 return;
             }
             temp_r31->state = 0x73;
@@ -1411,9 +1423,9 @@ void fn_801D3D3C(s8 *arg0) {
         /* fallthrough */
     case 0x1FA:                                     /* switch 1 */
         if (temp_r28 & 0x100) {
-            fn_801DC150(lbl_8027E258 + 0x512, 1, 1, 1, lbl_8027E258 + 0x2D4, 0, arg0);
+            fn_801DC150("FM_Q_SURE_DELETE", 1, 1, 1, "SFX_SYS_SELECT1", 0, arg0);
             temp_r31->state = 0x1FE;
-            fn_801475FC(lbl_8027E258 + 0x2D4, 0x64);
+            fn_801475FC("SFX_SYS_SELECT1", 0x64);
             return;
         }
         if (temp_r28 & 0x200) {
