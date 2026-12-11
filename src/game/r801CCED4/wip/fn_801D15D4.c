@@ -1,9 +1,11 @@
 /* wip draft (rewritten from the asm in round 32: real prototypes, Stroke struct view shared with fn_801D0480, GXColor
    locals with GetColor/SetColor inlines, switch case sets as in the original jump trees, `s16 a = alpha; a +=/-= 5`,
    top-tested stroke loop with mask computed before the i < 3 test, seg pointer + list[i][j + 1] lookahead): fn_801D15D4.
-   Not built; compiles with cflags_game, 2 words short (0x6A4 vs 0x6AC), 266/425 words differ. Missing: the original's
-   fader loop keeps a dead `i` counter (li r4,0 / addi r4,r4,1 beside the ctr) that no tried loop form reproduces;
-   the rest is register colouring and colour-temp stack slots. */
+   Not built; compiles with cflags_game, right size, 53/427 words differ. The 4x2 fader array is walked as one flat loop
+   of 8 (MWCC unrolls it by 2 and keeps the li/addi counter beside the ctr); the colour writes go through SetRGBA (base
+   colour by pointer, colour local inside the inline: the original's stack slots); `v = value; v +=/-= n` gives the
+   original's volatile colouring. Left: nonvolatile colouring in the glow loop (original r,g,b = r31..r29, element
+   pointer r28, i r27) and the volatile colouring of the stroke loop. */
 #include "m2c_prelude.h"
 
 typedef struct GXColor { u8 r; u8 g; u8 b; u8 a; } GXColor;
@@ -51,6 +53,7 @@ static inline void SetColor(Sprite *s, GXColor c) {
     s->color.a = c.a;
 }
 
+static inline void SetRGBA(Sprite *s, GXColor *base, u8 r, u8 g, u8 b, u8 a) { GXColor c = *base; c.r = r; c.g = g; c.b = b; c.a = a; SetColor(s, c); }
 typedef struct SpriteObj {
     u8 pad0[0x30];
     Sprite *sprite;
@@ -107,7 +110,7 @@ typedef struct Stroke {
 #pragma use_lmw_stmw on
 void fn_801D15D4(Stroke *o) {
     s32 i;
-    u8 r, g, b;
+    u8 b, g, r;
     s32 v;
 
     o->timer = OSGetTime() / ((*(u32 *)0x800000F8 / 4) / 1000) % 3000;
@@ -125,7 +128,8 @@ void fn_801D15D4(Stroke *o) {
         case 0:
             break;
         case 1:
-            v = e->value + 2;
+            v = e->value;
+            v += 2;
             if (v >= 0xFF) {
                 v = 0xFF;
                 e->state = 2;
@@ -133,7 +137,8 @@ void fn_801D15D4(Stroke *o) {
             e->value = v;
             break;
         case 2:
-            v = e->value - 2;
+            v = e->value;
+            v -= 2;
             if (v <= 0x96) {
                 v = 0x96;
                 e->state = 3;
@@ -149,7 +154,8 @@ void fn_801D15D4(Stroke *o) {
             }
             break;
         case 4:
-            v = e->value + 2;
+            v = e->value;
+            v += 2;
             if (v >= 0xFF) {
                 v = 0xFF;
                 e->state = 5;
@@ -157,7 +163,8 @@ void fn_801D15D4(Stroke *o) {
             e->value = v;
             break;
         case 5:
-            v = e->value - 2;
+            v = e->value;
+            v -= 2;
             if (v <= 0x96) {
                 v = 0x96;
                 if (e->flags & 1) {
@@ -173,7 +180,8 @@ void fn_801D15D4(Stroke *o) {
             e->value = v;
             break;
         case 0x63:
-            v = e->value - 2;
+            v = e->value;
+            v -= 2;
             if (v <= 0) {
                 v = 0;
                 e->state = 0;
@@ -205,12 +213,7 @@ void fn_801D15D4(Stroke *o) {
             }
             e->alpha = a;
             if (p != NULL) {
-                GXColor c = lbl_8036C528;
-                c.r = r;
-                c.g = g;
-                c.b = b;
-                c.a = e->alpha;
-                SetColor(p->sprite, c);
+                SetRGBA(p->sprite, &lbl_8036C528, r, g, b, e->alpha);
             }
             break;
         }
@@ -226,12 +229,7 @@ void fn_801D15D4(Stroke *o) {
             } else {
                 e->alpha = a;
                 if (p != NULL) {
-                    GXColor c = lbl_8036C52C;
-                    c.r = r;
-                    c.g = g;
-                    c.b = b;
-                    c.a = e->alpha;
-                    SetColor(p->sprite, c);
+                    SetRGBA(p->sprite, &lbl_8036C52C, r, g, b, e->alpha);
                 }
             }
             break;
@@ -239,31 +237,30 @@ void fn_801D15D4(Stroke *o) {
         }
     }
 
-    for (i = 0; i < 4; i++) {
-        s32 k;
-        for (k = 0; k < 2; k++) {
-            Fader *f = &o->fader[i][k];
-            switch (f->state) {
-            case 0:
-            case 2:
-                break;
-            case 1:
-                v = f->value + 10;
-                if (v > 0xFF) {
-                    v = 0xFF;
-                    f->state = 2;
-                }
-                f->value = v;
-                break;
-            case 3:
-                v = f->value - 10;
-                if (v < 0) {
-                    v = 0;
-                    f->state = 0;
-                }
-                f->value = v;
-                break;
+    for (i = 0; i < 8; i++) {
+        Fader *f = &o->fader[0][i];
+        switch (f->state) {
+        case 0:
+        case 2:
+            break;
+        case 1:
+            v = f->value;
+            v += 10;
+            if (v > 0xFF) {
+                v = 0xFF;
+                f->state = 2;
             }
+            f->value = v;
+            break;
+        case 3:
+            v = f->value;
+            v -= 10;
+            if (v < 0) {
+                v = 0;
+                f->state = 0;
+            }
+            f->value = v;
+            break;
         }
     }
 
@@ -298,7 +295,7 @@ void fn_801D15D4(Stroke *o) {
     }
 
     if (o->set->list != NULL) {
-        u32 mask;
+        s32 mask;
         for (i = 0;; i++) {
             s32 n;
             mask = 0x100 << i;
