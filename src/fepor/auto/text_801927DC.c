@@ -808,6 +808,7 @@ extern "C" void fn_80191F2C(void *arg0);
 #pragma cplusplus on
 extern "C" void fn_801925A0(void *arg0);
 #pragma cplusplus on
+#pragma use_lmw_stmw off
 extern "C" void fn_801927DC(void *arg0) {
     void **fn_80143A84(void *);
     void *fn_800C42D8(s32);
@@ -822,13 +823,13 @@ extern "C" void fn_801927DC(void *arg0) {
     void * fn_801938F8(void*, s16, s16, s16);
     void fn_8013FF00(void *, void *);
     s32 fn_8013AC54(void *);
-    s32 fn_8014D8DC(void*);
+    u8 fn_8014D8DC(void*);
     void fn_8011D79C(void *);
     void * fn_8013FF94(void*, s16, u8);
     void fn_801658DC(void *, void *);
     extern u8 lbl_8028FDB0[], lbl_80292230[], lbl_8029625C[], lbl_80296150[];
     extern u8 lbl_802CA264[], lbl_802EF4C8[], lbl_80330708[];
-    extern f32 lbl_8036AE20;
+    extern const f32 lbl_8036AE20;
 
     struct Obj {
         virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0;
@@ -839,8 +840,16 @@ extern "C" void fn_801927DC(void *arg0) {
     };
 
     s16 sp1c[2], sp18[2], sp14[2], sp10[2], spc[2], sp8[2];
-    void *list; void *unit; void *panel; void *p; void *q; void *walk; void *res; void *self;
-    s16 x, y;
+    void *list;
+    void *unit;
+    void *panel;
+    void *p;
+    void *q;
+    void *walk;
+    void *res;
+    void *self;
+    s16 x;
+    s16 y;
 
     self = arg0;
     unit = *fn_80143A84(*(void **)((u8 *)self + 0x4C));
@@ -1017,6 +1026,7 @@ extern "C" void fn_801927DC(void *arg0) {
     if (res != 0)
         fn_801658DC(res, list);
 }
+#pragma use_lmw_stmw reset
 #pragma cplusplus reset
 
 #pragma cplusplus reset

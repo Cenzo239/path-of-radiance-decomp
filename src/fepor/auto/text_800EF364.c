@@ -666,6 +666,7 @@ void *fn_800C55B0(HeapC55 *self,s32 bytes);
 #pragma global_optimizer on
 #pragma opt_common_subs off
 #pragma opt_propagation off
+#pragma opt_common_subs off
 #pragma opt_lifetimes off
 #pragma use_lmw_stmw on
 s32 fn_800C5A48(s32 arg0, s32 bytes);
@@ -792,6 +793,7 @@ void fn_800C8328(void *unused, void *dest, s32 index, String *str);
 #pragma push
 #pragma optimization_level 3
 #pragma opt_propagation off
+#pragma opt_common_subs off
 #pragma use_lmw_stmw on
 s32 fn_800C8A9C(u8 *self,u8 *base);
 #pragma pop
@@ -802,6 +804,7 @@ void fn_800C8D58(void *arg0, void *arg1);
 #pragma push
 #pragma optimization_level 4
 #pragma opt_propagation off
+#pragma opt_common_subs off
 void fn_800C8DCC(void *arg0, void *arg1, String *arg2);
 #pragma pop
 s32 fn_800C8EFC(void *arg0);
@@ -869,6 +872,7 @@ void *fn_800C9ABC(void *arg0, char *arg1, void *arg2);
 int fn_800C9B6C();
 #pragma push
 #pragma opt_propagation off
+#pragma opt_common_subs off
 void fn_800C9BC4(void *vec,s32 *pos,u32 count,s32 *value);
 #pragma pop
 void fn_800CA018(void *vec, u32 capacity);
@@ -1032,6 +1036,7 @@ void fn_800CDFFC(void *arg0);
 extern "C" void fn_800CE214(void *self, void *stat);
 #pragma push
 #pragma opt_propagation off
+#pragma opt_common_subs off
 extern "C" void fn_800CE690(void *arg0, s32 *arg1);
 #pragma pop
 extern "C" u8 fn_800CEB6C(void *arg0, s32 *arg1);
@@ -1165,6 +1170,7 @@ void fn_800D5D04(u32 *arg0, u32 *arg1, u32 arg2, u32 arg3);
 #pragma cplusplus on
 #pragma optimization_level 3
 #pragma opt_propagation off
+#pragma opt_common_subs off
 extern "C" void fn_800D5DB0(void *arg0, void *arg1, u32 arg2, void *arg3);
 #pragma pop
 void *fn_800D6314(void *arg0, s16 arg1);
@@ -1337,6 +1343,7 @@ void fn_800D85CC(s32 self, char *arg1);
 
 #pragma push
 #pragma opt_propagation off
+#pragma opt_common_subs off
 void fn_800D8928(u8 *arg0,void *arg1);
 #pragma pop
 void fn_800D8B14(s32 self, char *arg1);
@@ -1348,6 +1355,7 @@ void fn_800D8D94(void *arg0, void *arg1, void *arg2, s32 arg3);
 #pragma optimization_level 4
 #pragma opt_lifetimes off
 #pragma opt_propagation off
+#pragma opt_common_subs off
 extern "C" void fn_800D8E14(void *self, s32 arg1);
 #pragma pop
 #pragma opt_common_subs off
@@ -1765,6 +1773,7 @@ void *fn_800DF724(void *arg0, s16 arg1);
 #pragma cplusplus on
 #pragma optimization_level 4
 #pragma opt_propagation off
+#pragma opt_common_subs off
 extern "C" void *fn_800DF7A0(void *arg0, void *arg1, void *path);
 #pragma opt_common_subs off
 #pragma pop
@@ -1831,6 +1840,7 @@ void *fn_800E069C(void *arg0, void *arg1, s32 *arg2);
 #pragma optimization_level 4
 #pragma global_optimizer on
 #pragma opt_propagation off
+#pragma opt_common_subs off
 s32 *fn_800E0728(s32 *first, s32 *mid, s32 *last, s32 n1, s32 n2, SortIteratorFields *from, SortIteratorFields *to);
 #pragma pop
 #pragma cplusplus on
@@ -1841,6 +1851,7 @@ extern "C" void fn_800E0A94(SortIterator &first1, SortIterator last1, s32 *first
 #pragma use_lmw_stmw on
 #pragma global_optimizer off
 #pragma opt_propagation off
+#pragma opt_common_subs off
 #pragma auto_inline off
 extern "C" s32 *fn_800E0C44(s32 *begin, s32 *end, SortIterator &first, SortIterator last, s32 *out, SortCompare comp);
 #pragma pop
@@ -2088,6 +2099,7 @@ extern "C" void *fn_800E45EC(void *arg0, s16 arg1);
 #pragma use_lmw_stmw off
 #pragma opt_common_subs off
 #pragma opt_propagation off
+#pragma opt_common_subs off
 extern "C" void *fn_800E4688(void *arg0, void *arg1, void *arg2);
 #pragma pop
 #pragma cplusplus off
@@ -2578,6 +2590,7 @@ void fn_800E9BCC(s32 proc);
 #pragma opt_common_subs off
 #pragma opt_strength_reduction off
 #pragma opt_propagation off
+#pragma opt_common_subs off
 void fn_800E9CE4(s32 arg0);
 #pragma pop
 void fn_800EA27C(s32 arg0);
@@ -2708,6 +2721,7 @@ s32 fn_800EC2B8(void);
 #pragma global_optimizer off
 #pragma opt_register_coloring off
 #pragma opt_propagation off
+#pragma opt_common_subs off
 s32 fn_800EC2E0(void);
 #pragma pop
 extern void *lbl_803678C0;
@@ -2773,6 +2787,7 @@ void *fn_800EE0B0(void *arg0, void *arg1, void *arg2);
 #pragma push
 #pragma optimization_level 4
 #pragma opt_propagation off
+#pragma opt_common_subs off
 void fn_800EE124(void *arg0);
 #pragma scheduling on
 #pragma pop
@@ -2785,6 +2800,7 @@ void fn_800EE6BC(void);
 #pragma optimization_level 4
 #pragma opt_common_subs off
 #pragma opt_propagation off
+#pragma opt_common_subs off
 #pragma global_optimizer off
 s32 fn_800EE72C(void *arg0, s32 arg1);
 #pragma pop
@@ -3174,6 +3190,8 @@ s32 fn_800EFC2C(void *arg0, s32 arg1) {
     return 1;
 }
 #pragma global_optimizer reset
+#pragma opt_propagation off
+#pragma opt_common_subs off
 s32 fn_800EFEE0(void *arg0, s32 arg1) {
     typedef struct {
         f32 x;
@@ -3213,8 +3231,8 @@ s32 fn_800EFEE0(void *arg0, s32 arg1) {
     f32 spA4[3][4];
     f32 sp74[3][4];
     u8 sp54[0x20];
-    Vec a_vec;
     Vec b_vec;
+    Vec a_vec;
     Vec up;
     Vec target;
     Vec eye;
@@ -3222,33 +3240,35 @@ s32 fn_800EFEE0(void *arg0, s32 arg1) {
     u32 sp10;
     u32 spC;
     u32 sp8;
-    void *cam;
-    void *col;
-    s32 col_arg;
-    void *mtx_obj;
-    f32 fx;
-    f32 fy;
-    s32 a;
     s32 b;
-    s32 c;
+    f32 fx;
+    void *mtx_obj;
+    void *col;
+    s32 a;
     s32 tmp;
+    void *cam;
+    s32 col_arg;
     s32 idx;
+    f32 fy;
+    const u8 *base;
+    s32 c;
 
+    base = lbl_80272C00;
     cam = fn_80040844();
     col = fn_8006A37C();
     col_arg = fn_8006A374();
     fn_8006A384(spD4);
     fy = (f32)(s32)(0x40 - *(u8 *)((u8 *)cam + 0x5D));
     fx = (f32)(s32)(0x40 - *(u8 *)((u8 *)cam + 0x5C));
-    a_vec = *(const Vec *)(lbl_80272C00 + 0x1C);
+    a_vec = *(const Vec *)(base + 0x1C);
     a_vec.x = fx;
     a_vec.z = fy;
     eye = a_vec;
-    b_vec = *(const Vec *)(lbl_80272C00 + 0x28);
+    b_vec = *(const Vec *)(base + 0x28);
     b_vec.x = fx;
     b_vec.z = fy;
     target = b_vec;
-    up = *(const Vec *)(lbl_80272C00 + 0x34);
+    up = *(const Vec *)(base + 0x34);
     mtx_obj = fn_80040844();
     PSMTXMultVec((u8 *)mtx_obj + 0x70, &eye, &eye);
     PSMTXMultVec((u8 *)mtx_obj + 0x70, &target, &target);
@@ -3318,6 +3338,8 @@ s32 fn_800EFEE0(void *arg0, s32 arg1) {
     GXSetCullMode(2);
     return 1;
 }
+#pragma opt_propagation reset
+#pragma opt_common_subs reset
 
 void fn_800F047C(void) {
     void *fn_80040844(void);
@@ -3496,6 +3518,7 @@ void fn_800F214C(void);
 #pragma push
 #pragma optimization_level 4
 #pragma opt_propagation off
+#pragma opt_common_subs off
 void fn_800F2174(void *arg0);
 #pragma pop
 void fn_800F2E50(s8 arg0);
@@ -3530,6 +3553,7 @@ s32 fn_800F35B0(u8 (*filter)(void *),s32 name,u8 *out,s8 mode);
 #pragma push
 #pragma optimization_level 4
 #pragma opt_propagation off
+#pragma opt_common_subs off
 u8 fn_800F3860(u8 (*arg0)(void *),s32 arg1,u8 arg2);
 #pragma pop
 u8 fn_800F3BA4(s16 *arg0, u8 arg1);
@@ -3664,6 +3688,7 @@ s32 fn_800F7994(s32 arg0, s8 arg1, s8 arg2);
 #pragma push
 #pragma optimization_level 4
 #pragma opt_propagation off
+#pragma opt_common_subs off
 #pragma opt_lifetimes off
 s32 fn_800F7A60(void *arg0, s32 arg1, s32 arg2, void *arg3);
 #pragma pop
@@ -3938,6 +3963,7 @@ u8 fn_800FC040(void *arg0);
 
 void fn_800FC150(s32);
 #pragma opt_propagation off
+#pragma opt_common_subs off
 void fn_800FC170(u8 *arg0);
 #pragma opt_propagation on
 void fn_800FC2C4(s32 arg0);
@@ -4150,6 +4176,7 @@ s32 fn_801001F0(void *arg0);
 #pragma optimization_level 4
 #pragma opt_common_subs off
 #pragma opt_propagation off
+#pragma opt_common_subs off
 #pragma use_lmw_stmw on
 s32 fn_80100284(void *self, u8 mode, u32 arg2, s16 *out_x, s16 *out_y);
 #pragma pop
@@ -4205,6 +4232,7 @@ s32 fn_8010207C(s32 arg0, s16 *outX, s16 *outY);
 s32 fn_80102334(s32 a0, s32 a1, s32 a2, s32 a3);
 #pragma push
 #pragma opt_propagation off
+#pragma opt_common_subs off
 s32 fn_80102360(void *arg0, s16 *arg1, s16 *arg2, s32 arg3);
 #pragma pop
 s32 fn_801025BC(void *arg0, s16 *arg1, s16 *arg2);
@@ -4216,6 +4244,7 @@ s32 fn_80102810(void *arg0, s32 flags, s32 arg2, s16 *outX, s16 *outY);
 #pragma push
 #pragma optimization_level 4
 #pragma opt_propagation off
+#pragma opt_common_subs off
 s32 fn_80102ACC(void *arg0, s32 arg1, s32 arg2, s16 *arg3, s16 *arg4);
 #pragma pop
 

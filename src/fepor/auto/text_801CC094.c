@@ -1450,41 +1450,100 @@ extern "C" void fn_801CC5C4(void *arg0, void *arg1) {
         }
     }
 }
+static inline s32 Sign_CC844(s16 v) {
+    if (v < 0) {
+        return -1;
+    }
+    return v > 0;
+}
+
+struct Obj_CC844 { /* vN is at vtable +8+4*(N-2): the draft called every method two slots too high */
+    virtual void v2() = 0;
+    virtual void v3() = 0;
+    virtual void v4() = 0;
+    virtual void v5(void *) = 0;
+    virtual void v6() = 0;
+    virtual void v7() = 0;
+    virtual void v8() = 0;
+    virtual void v9() = 0;
+    virtual void v10() = 0;
+    virtual s16 v11() = 0;
+    virtual s16 v12() = 0;
+    virtual s16 v13() = 0;
+    virtual s16 v14() = 0;
+    virtual s16 v15() = 0;
+    virtual s16 v16() = 0;
+    virtual void v17() = 0;
+    virtual void v18() = 0;
+    virtual void v19() = 0;
+    u8 pad4[0xE];
+    s16 a12, a14, a16, a18;
+    u8 pad1A[0x34 - 0x1A];
+    u32 unk34;
+    u8 pad38[0x3C - 0x38];
+    void *unk3C;
+    u8 pad40[0x48 - 0x40];
+    s16 unk48, unk4A;
+    u8 pad4C[0x50 - 0x4C];
+    s16 rect[4];
+    f32 unk58;
+    u8 pad5C[0x68 - 0x5C];
+    u8 unk68;
+    u8 pad69[0x90 - 0x69];
+    u8 unk90;
+};
+
+extern "C" s32 fn_8001059C(u8 *, s32, f32);
+extern "C" s32 fn_80010B78(u8 *, s32, f32);
+extern "C" s32 fn_800102BC(s32, f32);
+extern "C" void fn_8001003C(s16, s16, u8, u8, u8, f32, f32, const char *, ...);
+extern "C" u8 *fn_801CD480(void *, s16, s16);
+
+static inline void DrawRow_CC844(Obj_CC844 *self, s16 row, s16 ybase, bool same) {
+    s16 col;
+    u8 sel;
+    f32 dx;
+    f32 scale;
+    f32 dy;
+    u8 *cell;
+    s16 x;
+    s16 off;
+
+    for (col = 0; col < self->v15(); col++) {
+        sel = 0;
+        if (same != 0 && col == self->unk48 &&
+            self->unk4A == row + self->v13()) {
+            sel = 1;
+        }
+        if (sel != 0) {
+            scale = (1.5f);
+        } else {
+            scale = (1.0f);
+        }
+        {
+            void *tbl = self->unk3C;
+            cell = fn_801CD480(tbl, col, (s16)(row + self->v13()));
+        }
+        if (*(s8 *)cell != 9) {
+            off = (s16)((self->v11() - fn_8001059C(cell, -1, (1.0f))) >> 1);
+            x = (s16)(off + col * self->v11());
+            dx = (0.0f);
+            dy = dx;
+            if (sel != 0) {
+                dx = (0.5f) *
+                     (f32)(fn_80010B78(cell, -1, (1.0f)) -
+                           fn_80010B78(cell, -1, scale));
+                dy = (0.5f) *
+                     (f32)(fn_800102BC(-1, (1.0f)) -
+                           fn_800102BC(-1, scale));
+            }
+            fn_8001003C((s16)((f32)x + dx), (s16)((f32)ybase + dy), 1, 0, 0,
+                        scale, (0.0f), (const char *)cell);
+        }
+    }
+}
+
 extern "C" void fn_801CC844(void *arg0, void *arg1) {
-    struct Obj { /* vN is at vtable +8+4*(N-2): the draft called every method two slots too high */
-        virtual void v2() = 0;
-        virtual void v3() = 0;
-        virtual void v4() = 0;
-        virtual void v5(void *) = 0;
-        virtual void v6() = 0;
-        virtual void v7() = 0;
-        virtual void v8() = 0;
-        virtual void v9() = 0;
-        virtual void v10() = 0;
-        virtual s16 v11() = 0;
-        virtual s16 v12() = 0;
-        virtual s16 v13() = 0;
-        virtual s16 v14() = 0;
-        virtual s16 v15() = 0;
-        virtual s16 v16() = 0;
-        virtual void v17() = 0;
-        virtual void v18() = 0;
-        virtual void v19() = 0;
-        u8 pad4[0xE];
-        s16 a12, a14, a16, a18;
-        u8 pad1A[0x34 - 0x1A];
-        u32 unk34;
-        u8 pad38[0x3C - 0x38];
-        void *unk3C;
-        u8 pad40[0x48 - 0x40];
-        s16 unk48, unk4A;
-        s16 rect[4];
-        f32 unk58;
-        u8 pad5C[0x68 - 0x5C];
-        u8 unk68;
-        u8 pad69[0x90 - 0x69];
-        u8 unk90;
-    };
     struct Sub { /* vN is at vtable +8+4*(N-2): the draft called every method two slots too high */
         virtual void v2() = 0;
         virtual void v3() = 0;
@@ -1511,26 +1570,20 @@ extern "C" void fn_801CC844(void *arg0, void *arg1) {
     u8 *fn_801CD480(void *, s16, s16);
     extern f32 lbl_80367098[];
 
-    Obj *self;
-    void *arg;
-    s16 *rect;
-    s16 half;
-    s16 scroll;
+    s16 yoff;
     s16 sign;
+    void *arg;
+    s32 scroll;
+    void *ptr;
     s16 row;
     s16 endrow;
-    s16 col;
+    Obj_CC844 *self;
+    s16 *rect;
     s16 ybase;
-    u8 same;
-    u8 sel;
-    f32 scale;
-    f32 dx;
-    f32 dy;
-    u8 *cell;
-    s16 x;
-    void *ptr;
+    s16 half;
+    bool same;
 
-    self = (Obj *)arg0;
+    self = (Obj_CC844 *)arg0;
     arg = arg1;
     self->v19();
     self->v5(arg);
@@ -1552,18 +1605,18 @@ extern "C" void fn_801CC844(void *arg0, void *arg1) {
     fn_8000A248();
 
     half = (s16)((self->v12() - fn_800102BC(-1, (1.0f))) >> 1);
-    scroll = (s16)(s32)self->unk58;
+    scroll = (s32)self->unk58;
     {
         f32 zero = (0.0f);
         f32 fval = self->unk58;
         if (fval < zero) {
-            f32 value = (f32)self->v12() * (0.25f) + self->unk58;
+            f32 value = (f32)self->v12() / (4.0f) + self->unk58;
             self->unk58 = value;
             if (value >= -lbl_80367098[0]) {
                 self->unk58 = zero;
             }
         } else if (fval > zero) {
-            f32 value = self->unk58 - (f32)self->v12() * (0.25f);
+            f32 value = self->unk58 - (f32)self->v12() / (4.0f);
             self->unk58 = value;
             if (value <= lbl_80367098[0]) {
                 self->unk58 = zero;
@@ -1571,11 +1624,7 @@ extern "C" void fn_801CC844(void *arg0, void *arg1) {
         }
     }
 
-    if (scroll < 0) {
-        sign = -1;
-    } else {
-        sign = (s16)(scroll > 0);
-    }
+    sign = Sign_CC844((s16)scroll);
 
     if (*(u32 *)((u8 *)arg + 0x34) != 0) {
         ptr = (*(void ***)((u8 *)arg + 0x38))[2];
@@ -1584,45 +1633,14 @@ extern "C" void fn_801CC844(void *arg0, void *arg1) {
     }
     same = (ptr == self);
     row = (s16)((-sign & ~sign) >> 31);
-    if (sign < 0) {
-        endrow = (s16)(self->v14() + 1);
-    } else {
-        endrow = (s16)self->v14();
-    }
+    endrow = (s16)(sign < 0 ? self->v14() + 1 : self->v14());
+    yoff = (s16)scroll;
 
     for (; row < endrow; row++) {
         if (row + self->v13() >= 0) {
             if (self->v16() >= row + self->v13()) {
-                ybase = (s16)(half + (row * self->v12() + scroll));
-                for (col = 0; col < self->v15(); col++) {
-                    sel = 0;
-                    if (same != 0 && col == self->unk48 &&
-                        self->unk4A == row + self->v13()) {
-                        sel = 1;
-                    }
-                    if (sel != 0) {
-                        scale = (1.5f);
-                    } else {
-                        scale = (1.0f);
-                    }
-                    cell = fn_801CD480(self->unk3C, col, (s16)(row + self->v13()));
-                    if (*cell != 9) {
-                        x = (s16)(((self->v11() - fn_8001059C(cell, -1, (1.0f))) >> 1) +
-                                  (col * self->v11()));
-                        dx = (0.0f);
-                        dy = dx;
-                        if (sel != 0) {
-                            dx = (0.5f) *
-                                 (f32)(fn_80010B78(cell, -1, (1.0f)) -
-                                       fn_80010B78(cell, -1, scale));
-                            dy = (0.5f) *
-                                 (f32)(fn_800102BC(-1, (1.0f)) -
-                                       fn_800102BC(-1, scale));
-                        }
-                        fn_8001003C((s16)((f32)x + dx), (s16)((f32)ybase + dy), 1, 0, 0,
-                                    scale, (0.0f), (const char *)cell);
-                    }
-                }
+                ybase = (s16)(half + (row * self->v12() + yoff));
+                DrawRow_CC844(self, row, ybase, same);
             }
         }
     }
@@ -1632,7 +1650,7 @@ extern "C" void fn_801CC844(void *arg0, void *arg1) {
     fn_8000A248();
     self->unk68 = (u8)(self->v13() > 0);
     {
-        s16 diff = (s16)(self->v16() - self->v14());
+        s32 diff = self->v16() - self->v14();
         self->unk90 = (u8)(self->v13() < diff);
     }
     ((Sub *)((u8 *)self + 0x5C))->v11(0x10);
