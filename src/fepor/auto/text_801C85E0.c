@@ -1333,15 +1333,21 @@ void fn_801C9170(void *arg0) {
     extern void *lbl_80367240;
     extern s8 lbl_803682B0;
     extern s8 lbl_803682B1;
-    void *self;
+    u8 y2;
     s32 *pad;
+    u8 b2;
+    u8 b1;
+    void *obj;
     s32 held;
+    u8 x1;
     s32 trig;
     s32 buttons;
-    void *obj;
-    u8 b0;
-    u8 b1;
-    u8 b2;
+    u8 x2;
+    u8 x0;
+    s8 b0;
+    u8 y1;
+    u8 y0;
+    void *self;
 
     self = arg0;
     pad = (s32 *)lbl_80367240;
@@ -1402,15 +1408,21 @@ void fn_801C9170(void *arg0) {
 
     if (trig & 0x100) {
         fn_801E3560(lbl_80331FB8, lbl_803682B0, lbl_803682B1, lbl_80366E9C);
-        lbl_80330708[0xA3] = lbl_803682B1;
-        lbl_80330708[0xA2] = lbl_803682B0;
-        lbl_80330708[0xA1] = lbl_80366E9C;
+        x2 = lbl_80366E9C;
+        x1 = lbl_803682B1;
+        x0 = lbl_803682B0;
+        lbl_80330708[0xA3] = x1;
+        lbl_80330708[0xA2] = x0;
+        lbl_80330708[0xA1] = x2;
         fn_801475FC(lbl_8027D740 + 0x121, 0x64);
         fn_8000C188(self);
     } else if (trig & 0x200) {
-        lbl_803682B0 = lbl_80330708[0xA2];
-        lbl_803682B1 = lbl_80330708[0xA3];
-        lbl_80366E9C = lbl_80330708[0xA1];
+        y0 = lbl_80330708[0xA2];
+        y1 = lbl_80330708[0xA3];
+        y2 = lbl_80330708[0xA1];
+        lbl_803682B0 = y0;
+        lbl_803682B1 = y1;
+        lbl_80366E9C = y2;
         *(u8 *)((u8 *)self + 0x34) = 1;
         fn_801475FC(lbl_8027D740 + 0x131, 0x64);
         fn_8000C188(self);
