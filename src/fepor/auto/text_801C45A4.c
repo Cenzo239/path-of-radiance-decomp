@@ -844,69 +844,130 @@ void fn_801C4564(void *);
 void fn_801C4584(void *);
 
 
+typedef union {
+    f32 f[3];
+    u32 w[3];
+} Position;
+u32 fn_8000CD60(void);
+f32 fn_80059F64(f32, f32, f32, f32);
+void fn_8005FEE8(void *, f32);
+void PSMTXConcat(void *, void *, void *);
+void PSMTXRotRad(void *, s32, f32);
+void PSMTXTrans(void *, f32, f32, f32);
+void PSMTXScale(void *, f32, f32, f32);
+extern f32 lbl_8036B410;
+extern f32 lbl_8036B414;
+extern f32 lbl_8036B418;
+extern f32 lbl_8036B41C;
+extern f32 lbl_8036B420;
+extern f32 lbl_8036B424;
+extern f32 lbl_8036B428;
+extern f32 lbl_8036B42C;
+extern f32 lbl_8036B430;
+static inline void FxInit(u8 *entry, Position pos) {
+    f32 trn[12];
+    f32 scl[12];
+    f32 rot[12];
+    f32 tmp[12];
+    Position p;
+    f32 dx, dz, scale, angle;
+    p = pos;
+    dx = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
+    dz = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
+    scale = fn_80059F64(lbl_8036B41C, lbl_8036B420, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
+    angle = fn_80059F64(lbl_8036B424, lbl_8036B428, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
+    p.f[0] += dx;
+    p.f[1] = lbl_8036B42C;
+    p.f[2] += dz;
+    PSMTXRotRad(rot, 0x59, lbl_8036B430 * angle);
+    PSMTXScale(scl, scale, scale, scale);
+    PSMTXTrans(trn, p.f[0], p.f[1], p.f[2]);
+    PSMTXConcat(scl, rot, tmp);
+    PSMTXConcat(trn, tmp, entry + 0x10);
+    fn_8005FEE8(entry, lbl_8036B424);
+}
+static inline u8 *ListAlloc(void *l) {
+    u8 *list = (u8 *)l;
+    u8 *n;
+    u8 *prev;
+    n = **(u8 ***)(list + 8);
+    if (n == 0) {
+        return 0;
+    } else {
+        *(u8 **)(n + 4) = *(u8 **)(list + 0x10);
+        *(u8 **)n = 0;
+        prev = *(u8 **)(list + 0x10);
+        if (prev != 0) {
+            *(u8 **)prev = n;
+        }
+        if (*(u8 **)(list + 0xC) == 0) {
+            *(u8 **)(list + 0xC) = n;
+        }
+        *(u8 **)(list + 0x10) = n;
+        *(u8 ***)(list + 8) += 1;
+        *(s32 *)(list + 0x14) += 1;
+    }
+    return n;
+}
+static inline void ListFree(void *l, u8 *node) {
+    u8 *list = (u8 *)l;
+    if (node != 0) {
+        if (*(u8 **)node != 0) {
+            *(u8 **)(*(u8 **)node + 4) = *(u8 **)(node + 4);
+        }
+        if (*(u8 **)(node + 4) != 0) {
+            **(u8 ***)(node + 4) = *(u8 **)node;
+        }
+        if (node == *(u8 **)(list + 0xC)) {
+            *(u8 **)(list + 0xC) = *(u8 **)node;
+        }
+        if (node == *(u8 **)(list + 0x10)) {
+            *(u8 **)(list + 0x10) = *(u8 **)(node + 4);
+        }
+        *(u8 ***)(list + 8) -= 1;
+        *(s32 *)(list + 0x14) -= 1;
+        **(u8 ***)(list + 8) = node;
+    }
+}
+void fn_80060060(void *);
+void fn_800606BC(void *);
+static inline void FxUpdateAll(u8 *self) {
+    u8 *entry;
+    u8 *node;
+    u8 *list;
+    node = 0;
+    goto next_node;
+update_node:
+    entry = node + 8;
+    fn_80060060(entry);
+    fn_800606BC(entry);
+    if ((u8)(((*(u32 *)entry >> 4) & 1) ^ 1) == 0) {
+        ListFree(*(u8 **)(self + 0x44), node);
+    }
+next_node:
+    list = *(u8 **)(self + 0x44);
+    if (node == 0) {
+        node = *(u8 **)(list + 0xC);
+    } else {
+        node = *(u8 **)node;
+    }
+    if (node != 0) {
+        goto update_node;
+    }
+}
+static inline void FxSpawn(u8 *list, Position pos) {
+    u8 *n = ListAlloc(list);
+    if (n != 0) {
+        FxInit(n + 8, pos);
+    }
+}
 void fn_801C45A4(void *arg0) {
-    u32 fn_8000CD60(void);
-    f32 fn_80059F64(f32, f32, f32, f32);
-    void fn_8005FEE8(void *, f32);
-    void fn_80060060(void *);
-    void fn_800606BC(void *);
     void fn_80060F70(void *, s32, f32 *);
     s32 fn_8006135C(void *, char *);
-    void PSMTXConcat(void *, void *, void *);
-    void PSMTXRotRad(void *, s32, f32);
-    void PSMTXTrans(void *, f32, f32, f32);
-    void PSMTXScale(void *, f32, f32, f32);
     extern u8 lbl_8027D594[];
     extern f32 lbl_8036B40C;
-    extern f32 lbl_8036B410;
-    extern f32 lbl_8036B414;
-    extern f32 lbl_8036B418;
-    extern f32 lbl_8036B41C;
-    extern f32 lbl_8036B420;
-    extern f32 lbl_8036B424;
-    extern f32 lbl_8036B428;
-    extern f32 lbl_8036B42C;
-    extern f32 lbl_8036B430;
     extern f32 lbl_8036B434;
     extern f32 lbl_8036B438;
-
-    typedef union {
-        f32 f[3];
-        u32 w[3];
-    } Position;
-
-    f32 mtx6E0[12];
-    f32 mtx6B0[12];
-    f32 mtx680[12];
-    f32 mtx650[12];
-    f32 mtx620[12];
-    f32 mtx5F0[12];
-    f32 mtx5C0[12];
-    f32 mtx590[12];
-    f32 mtx560[12];
-    f32 mtx530[12];
-    f32 mtx500[12];
-    f32 mtx4D0[12];
-    f32 mtx4A0[12];
-    f32 mtx470[12];
-    f32 mtx440[12];
-    f32 mtx410[12];
-    f32 mtx3E0[12];
-    f32 mtx3B0[12];
-    f32 mtx380[12];
-    f32 mtx350[12];
-    f32 mtx320[12];
-    f32 mtx2F0[12];
-    f32 mtx2C0[12];
-    f32 mtx290[12];
-    f32 mtx260[12];
-    f32 mtx230[12];
-    f32 mtx200[12];
-    f32 mtx1D0[12];
-    f32 mtx1A0[12];
-    f32 mtx170[12];
-    f32 mtx140[12];
-    f32 mtx110[12];
 
     Position sp104;
     Position spF8;
@@ -914,36 +975,14 @@ void fn_801C45A4(void *arg0) {
     Position spE0;
     Position spD4;
     Position spC8;
-    volatile Position spBC;
-    volatile Position spB0;
-    volatile Position spA4;
-    volatile Position sp98;
-    volatile Position sp8C;
-    volatile Position sp80;
-    volatile Position sp74;
-    volatile Position sp68;
-    Position sp5C;
-    Position sp50;
-    Position sp44;
-    Position sp38;
-    Position sp2C;
-    Position sp20;
-    Position sp14;
-    Position sp8;
 
-    register u8 *node;
-    register s32 id1;
-    register u8 *self;
-    register s32 id5;
-    register s32 id2;
-    register u8 *entry;
-    register s32 id3;
-    register s32 id4;
-    u8 *n;
+    s32 id1;
+    u8 *self;
+    s32 id5;
+    s32 id2;
+    s32 id3;
+    s32 id4;
     s32 id0;
-    u8 *prev;
-    u8 *list;
-    f32 dx, dz, scale, angle;
 
     self = (u8 *)arg0;
     if ((*(u8 **)(self + 0x3C))[0xB] == 0xFF &&
@@ -954,42 +993,7 @@ void fn_801C45A4(void *arg0) {
         }
         fn_80060F70(*(void **)(self + 0x3C), id0, sp104.f);
         if (sp104.f[1] < lbl_8036B40C) {
-            list = *(u8 **)(self + 0x44);
-            spBC = sp104;
-            n = **(u8 ***)(list + 8);
-            if (n == 0) {
-                n = 0;
-            } else {
-                *(u8 **)(n + 4) = *(u8 **)(list + 0x10);
-                *(u8 **)n = 0;
-                prev = *(u8 **)(list + 0x10);
-                if (prev != 0) {
-                    *(u8 **)prev = n;
-                }
-                if (*(u8 **)(list + 0xC) == 0) {
-                    *(u8 **)(list + 0xC) = n;
-                }
-                *(u8 **)(list + 0x10) = n;
-                *(u8 ***)(list + 8) += 1;
-                *(s32 *)(list + 0x14) += 1;
-            }
-            if (n != 0) {
-                entry = n + 8;
-                sp5C = spBC;
-                dx = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                dz = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                scale = fn_80059F64(lbl_8036B41C, lbl_8036B420, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                angle = fn_80059F64(lbl_8036B424, lbl_8036B428, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                sp5C.f[0] += dx;
-                sp5C.f[1] = lbl_8036B42C;
-                sp5C.f[2] += dz;
-                PSMTXRotRad(mtx6B0, 0x59, lbl_8036B430 * angle);
-                PSMTXScale(mtx680, scale, scale, scale);
-                PSMTXTrans(mtx650, sp5C.f[0], sp5C.f[1], sp5C.f[2]);
-                PSMTXConcat(mtx680, mtx6B0, mtx6E0);
-                PSMTXConcat(mtx650, mtx6E0, entry + 0x10);
-                fn_8005FEE8(entry, lbl_8036B424);
-            }
+            FxSpawn(*(u8 **)(self + 0x44), sp104);
         }
 
         id1 = fn_8006135C(*(void **)(self + 0x3C), (char *)lbl_8027D594 + 0xDE);
@@ -1011,321 +1015,41 @@ void fn_801C45A4(void *arg0) {
                 if (spF8.f[1] < lbl_8036B40C) {
                     spF8.f[0] = fn_80059F64(spF8.f[0], sp104.f[0], lbl_8036B434, lbl_8036B438);
                     spF8.f[2] = fn_80059F64(spF8.f[2], sp104.f[2], lbl_8036B434, lbl_8036B438);
-                    list = *(u8 **)(self + 0x44);
-                    spB0 = spF8;
-                    n = **(u8 ***)(list + 8);
-                    if (n == 0) {
-                        n = 0;
-                    } else {
-                        *(u8 **)(n + 4) = *(u8 **)(list + 0x10);
-                        *(u8 **)n = 0;
-                        prev = *(u8 **)(list + 0x10);
-                        if (prev != 0) {
-                            *(u8 **)prev = n;
-                        }
-                        if (*(u8 **)(list + 0xC) == 0) {
-                            *(u8 **)(list + 0xC) = n;
-                        }
-                        *(u8 **)(list + 0x10) = n;
-                        *(u8 ***)(list + 8) += 1;
-                        *(s32 *)(list + 0x14) += 1;
-                    }
-                    if (n != 0) {
-                        entry = n + 8;
-                        sp50 = spB0;
-                        dx = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        dz = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        scale = fn_80059F64(lbl_8036B41C, lbl_8036B420, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        angle = fn_80059F64(lbl_8036B424, lbl_8036B428, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        sp50.f[0] += dx;
-                        sp50.f[1] = lbl_8036B42C;
-                        sp50.f[2] += dz;
-                        PSMTXRotRad(mtx5F0, 0x59, lbl_8036B430 * angle);
-                        PSMTXScale(mtx5C0, scale, scale, scale);
-                        PSMTXTrans(mtx590, sp50.f[0], sp50.f[1], sp50.f[2]);
-                        PSMTXConcat(mtx5C0, mtx5F0, mtx620);
-                        PSMTXConcat(mtx590, mtx620, entry + 0x10);
-                        fn_8005FEE8(entry, lbl_8036B424);
-                    }
+                    FxSpawn(*(u8 **)(self + 0x44), spF8);
                 }
             } else {
                 if (spEC.f[1] < lbl_8036B40C) {
                     spEC.f[0] = fn_80059F64(spEC.f[0], sp104.f[0], lbl_8036B434, lbl_8036B438);
                     spEC.f[2] = fn_80059F64(spEC.f[2], sp104.f[2], lbl_8036B434, lbl_8036B438);
-                    list = *(u8 **)(self + 0x44);
-                    spA4 = spEC;
-                    n = **(u8 ***)(list + 8);
-                    if (n == 0) {
-                        n = 0;
-                    } else {
-                        *(u8 **)(n + 4) = *(u8 **)(list + 0x10);
-                        *(u8 **)n = 0;
-                        prev = *(u8 **)(list + 0x10);
-                        if (prev != 0) {
-                            *(u8 **)prev = n;
-                        }
-                        if (*(u8 **)(list + 0xC) == 0) {
-                            *(u8 **)(list + 0xC) = n;
-                        }
-                        *(u8 **)(list + 0x10) = n;
-                        *(u8 ***)(list + 8) += 1;
-                        *(s32 *)(list + 0x14) += 1;
-                    }
-                    if (n != 0) {
-                        entry = n + 8;
-                        sp44 = spA4;
-                        dx = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        dz = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        scale = fn_80059F64(lbl_8036B41C, lbl_8036B420, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        angle = fn_80059F64(lbl_8036B424, lbl_8036B428, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        sp44.f[0] += dx;
-                        sp44.f[1] = lbl_8036B42C;
-                        sp44.f[2] += dz;
-                        PSMTXRotRad(mtx530, 0x59, lbl_8036B430 * angle);
-                        PSMTXScale(mtx500, scale, scale, scale);
-                        PSMTXTrans(mtx4D0, sp44.f[0], sp44.f[1], sp44.f[2]);
-                        PSMTXConcat(mtx500, mtx530, mtx560);
-                        PSMTXConcat(mtx4D0, mtx560, entry + 0x10);
-                        fn_8005FEE8(entry, lbl_8036B424);
-                    }
+                    FxSpawn(*(u8 **)(self + 0x44), spEC);
                 }
             }
         } else {
             if (*(u32 *)(self + 0x34) & 1) {
                 if (spF8.f[1] < lbl_8036B40C) {
-                    list = *(u8 **)(self + 0x44);
-                    sp98 = spF8;
-                    n = **(u8 ***)(list + 8);
-                    if (n == 0) {
-                        n = 0;
-                    } else {
-                        *(u8 **)(n + 4) = *(u8 **)(list + 0x10);
-                        *(u8 **)n = 0;
-                        prev = *(u8 **)(list + 0x10);
-                        if (prev != 0) {
-                            *(u8 **)prev = n;
-                        }
-                        if (*(u8 **)(list + 0xC) == 0) {
-                            *(u8 **)(list + 0xC) = n;
-                        }
-                        *(u8 **)(list + 0x10) = n;
-                        *(u8 ***)(list + 8) += 1;
-                        *(s32 *)(list + 0x14) += 1;
-                    }
-                    if (n != 0) {
-                        entry = n + 8;
-                        sp38 = sp98;
-                        dx = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        dz = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        scale = fn_80059F64(lbl_8036B41C, lbl_8036B420, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        angle = fn_80059F64(lbl_8036B424, lbl_8036B428, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        sp38.f[0] += dx;
-                        sp38.f[1] = lbl_8036B42C;
-                        sp38.f[2] += dz;
-                        PSMTXRotRad(mtx470, 0x59, lbl_8036B430 * angle);
-                        PSMTXScale(mtx440, scale, scale, scale);
-                        PSMTXTrans(mtx410, sp38.f[0], sp38.f[1], sp38.f[2]);
-                        PSMTXConcat(mtx440, mtx470, mtx4A0);
-                        PSMTXConcat(mtx410, mtx4A0, entry + 0x10);
-                        fn_8005FEE8(entry, lbl_8036B424);
-                    }
+                    FxSpawn(*(u8 **)(self + 0x44), spF8);
                 }
                 if (spD4.f[1] < lbl_8036B40C) {
-                    list = *(u8 **)(self + 0x44);
-                    sp8C = spD4;
-                    n = **(u8 ***)(list + 8);
-                    if (n == 0) {
-                        n = 0;
-                    } else {
-                        *(u8 **)(n + 4) = *(u8 **)(list + 0x10);
-                        *(u8 **)n = 0;
-                        prev = *(u8 **)(list + 0x10);
-                        if (prev != 0) {
-                            *(u8 **)prev = n;
-                        }
-                        if (*(u8 **)(list + 0xC) == 0) {
-                            *(u8 **)(list + 0xC) = n;
-                        }
-                        *(u8 **)(list + 0x10) = n;
-                        *(u8 ***)(list + 8) += 1;
-                        *(s32 *)(list + 0x14) += 1;
-                    }
-                    if (n != 0) {
-                        entry = n + 8;
-                        sp2C = sp8C;
-                        dx = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        dz = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        scale = fn_80059F64(lbl_8036B41C, lbl_8036B420, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        angle = fn_80059F64(lbl_8036B424, lbl_8036B428, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        sp2C.f[0] += dx;
-                        sp2C.f[1] = lbl_8036B42C;
-                        sp2C.f[2] += dz;
-                        PSMTXRotRad(mtx3B0, 0x59, lbl_8036B430 * angle);
-                        PSMTXScale(mtx380, scale, scale, scale);
-                        PSMTXTrans(mtx350, sp2C.f[0], sp2C.f[1], sp2C.f[2]);
-                        PSMTXConcat(mtx380, mtx3B0, mtx3E0);
-                        PSMTXConcat(mtx350, mtx3E0, entry + 0x10);
-                        fn_8005FEE8(entry, lbl_8036B424);
-                    }
+                    FxSpawn(*(u8 **)(self + 0x44), spD4);
                 }
             } else {
                 if (spEC.f[1] < lbl_8036B40C) {
-                    list = *(u8 **)(self + 0x44);
-                    sp80 = spEC;
-                    n = **(u8 ***)(list + 8);
-                    if (n == 0) {
-                        n = 0;
-                    } else {
-                        *(u8 **)(n + 4) = *(u8 **)(list + 0x10);
-                        *(u8 **)n = 0;
-                        prev = *(u8 **)(list + 0x10);
-                        if (prev != 0) {
-                            *(u8 **)prev = n;
-                        }
-                        if (*(u8 **)(list + 0xC) == 0) {
-                            *(u8 **)(list + 0xC) = n;
-                        }
-                        *(u8 **)(list + 0x10) = n;
-                        *(u8 ***)(list + 8) += 1;
-                        *(s32 *)(list + 0x14) += 1;
-                    }
-                    if (n != 0) {
-                        entry = n + 8;
-                        sp20 = sp80;
-                        dx = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        dz = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        scale = fn_80059F64(lbl_8036B41C, lbl_8036B420, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        angle = fn_80059F64(lbl_8036B424, lbl_8036B428, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        sp20.f[0] += dx;
-                        sp20.f[1] = lbl_8036B42C;
-                        sp20.f[2] += dz;
-                        PSMTXRotRad(mtx2F0, 0x59, lbl_8036B430 * angle);
-                        PSMTXScale(mtx2C0, scale, scale, scale);
-                        PSMTXTrans(mtx290, sp20.f[0], sp20.f[1], sp20.f[2]);
-                        PSMTXConcat(mtx2C0, mtx2F0, mtx320);
-                        PSMTXConcat(mtx290, mtx320, entry + 0x10);
-                        fn_8005FEE8(entry, lbl_8036B424);
-                    }
+                    FxSpawn(*(u8 **)(self + 0x44), spEC);
                 }
                 if (spE0.f[1] < lbl_8036B40C) {
-                    list = *(u8 **)(self + 0x44);
-                    sp74 = spE0;
-                    n = **(u8 ***)(list + 8);
-                    if (n == 0) {
-                        n = 0;
-                    } else {
-                        *(u8 **)(n + 4) = *(u8 **)(list + 0x10);
-                        *(u8 **)n = 0;
-                        prev = *(u8 **)(list + 0x10);
-                        if (prev != 0) {
-                            *(u8 **)prev = n;
-                        }
-                        if (*(u8 **)(list + 0xC) == 0) {
-                            *(u8 **)(list + 0xC) = n;
-                        }
-                        *(u8 **)(list + 0x10) = n;
-                        *(u8 ***)(list + 8) += 1;
-                        *(s32 *)(list + 0x14) += 1;
-                    }
-                    if (n != 0) {
-                        entry = n + 8;
-                        sp14 = sp74;
-                        dx = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        dz = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        scale = fn_80059F64(lbl_8036B41C, lbl_8036B420, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        angle = fn_80059F64(lbl_8036B424, lbl_8036B428, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                        sp14.f[0] += dx;
-                        sp14.f[1] = lbl_8036B42C;
-                        sp14.f[2] += dz;
-                        PSMTXRotRad(mtx230, 0x59, lbl_8036B430 * angle);
-                        PSMTXScale(mtx200, scale, scale, scale);
-                        PSMTXTrans(mtx1D0, sp14.f[0], sp14.f[1], sp14.f[2]);
-                        PSMTXConcat(mtx200, mtx230, mtx260);
-                        PSMTXConcat(mtx1D0, mtx260, entry + 0x10);
-                        fn_8005FEE8(entry, lbl_8036B424);
-                    }
+                    FxSpawn(*(u8 **)(self + 0x44), spE0);
                 }
             }
         }
         if (id5 >= 0) {
             if (spC8.f[1] < lbl_8036B40C) {
-                list = *(u8 **)(self + 0x44);
-                sp68 = spC8;
-                n = **(u8 ***)(list + 8);
-                if (n == 0) {
-                    n = 0;
-                } else {
-                    *(u8 **)(n + 4) = *(u8 **)(list + 0x10);
-                    *(u8 **)n = 0;
-                    prev = *(u8 **)(list + 0x10);
-                    if (prev != 0) {
-                        *(u8 **)prev = n;
-                    }
-                    if (*(u8 **)(list + 0xC) == 0) {
-                        *(u8 **)(list + 0xC) = n;
-                    }
-                    *(u8 **)(list + 0x10) = n;
-                    *(u8 ***)(list + 8) += 1;
-                    *(s32 *)(list + 0x14) += 1;
-                }
-                if (n != 0) {
-                    entry = n + 8;
-                    sp8 = sp68;
-                    dx = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                    dz = fn_80059F64(lbl_8036B410, lbl_8036B414, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                    scale = fn_80059F64(lbl_8036B41C, lbl_8036B420, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                    angle = fn_80059F64(lbl_8036B424, lbl_8036B428, lbl_8036B418, (f32)(fn_8000CD60() % 1000U));
-                    sp8.f[0] += dx;
-                    sp8.f[1] = lbl_8036B42C;
-                    sp8.f[2] += dz;
-                    PSMTXRotRad(mtx170, 0x59, lbl_8036B430 * angle);
-                    PSMTXScale(mtx140, scale, scale, scale);
-                    PSMTXTrans(mtx110, sp8.f[0], sp8.f[1], sp8.f[2]);
-                    PSMTXConcat(mtx140, mtx170, mtx1A0);
-                    PSMTXConcat(mtx110, mtx1A0, entry + 0x10);
-                    fn_8005FEE8(entry, lbl_8036B424);
-                }
+                FxSpawn(*(u8 **)(self + 0x44), spC8);
             }
         }
         *(s32 *)(self + 0x34) += 1;
     }
 
-    node = 0;
-    goto next_node;
-update_node:
-    entry = node + 8;
-    fn_80060060(entry);
-    fn_800606BC(entry);
-    if ((u8)(((*(u32 *)entry >> 4) & 1) ^ 1) == 0) {
-        list = *(u8 **)(self + 0x44);
-        if (node != 0) {
-            if (*(u8 **)node != 0) {
-                *(u8 **)(*(u8 **)node + 4) = *(u8 **)(node + 4);
-            }
-            if (*(u8 **)(node + 4) != 0) {
-                **(u8 ***)(node + 4) = *(u8 **)node;
-            }
-            if (node == *(u8 **)(list + 0xC)) {
-                *(u8 **)(list + 0xC) = *(u8 **)node;
-            }
-            if (node == *(u8 **)(list + 0x10)) {
-                *(u8 **)(list + 0x10) = *(u8 **)(node + 4);
-            }
-            *(u8 ***)(list + 8) -= 1;
-            *(s32 *)(list + 0x14) -= 1;
-            **(u8 ***)(list + 8) = node;
-        }
-    }
-next_node:
-    list = *(u8 **)(self + 0x44);
-    if (node == 0) {
-        node = *(u8 **)(list + 0xC);
-    } else {
-        node = *(u8 **)node;
-    }
-    if (node != 0) {
-        goto update_node;
-    }
+    FxUpdateAll(self);
     *(s32 *)(self + 0x30) += 1;
 }
 
