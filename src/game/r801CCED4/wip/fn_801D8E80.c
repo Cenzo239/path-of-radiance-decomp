@@ -1,4 +1,5 @@
-/* wip draft (m2c, rewritten in round 32: real prototypes, no fake arguments, state struct view, GXColor locals, sprite inline helper, indexed loops): fn_801D8E80. Not built; compiles with cflags_game but does not match (79/1097 words differ, right size; ~60 diff ops: float register colouring, one reassociated add, constant-load scheduling). */
+/* wip draft (m2c, rewritten in round 32: real prototypes, no fake arguments, state struct view, GXColor locals, sprite inline helper, indexed loops): fn_801D8E80. Not built; compiles with cflags_game but does not match (29/1097 words differ, right size; round 33: literal float constants, `0x2D + ...` slot y,
+   SetDepth/DrawClock inlines; left: float register colouring f28-f31 in DrawSprite/clock, `s8 n` load register). */
 #include "m2c_prelude.h"
 
 typedef struct GXColor { u8 r; u8 g; u8 b; u8 a; } GXColor;
@@ -115,6 +116,30 @@ typedef struct MenuState {
     Marker marker[2];
 } MenuState;
 
+static inline void SetDepth(f32 z) {
+    fn_8000A258();
+    fn_80009C0C(z);
+    fn_8000A248();
+}
+
+static inline void SetAlpha(u8 a) {
+    fn_8000A258();
+    fn_80009B80(a);
+    fn_8000A248();
+}
+
+static inline void SetView(void) {
+    fn_8000A258();
+    fn_80009D74(0.0f, 0.0f, 120.0f, 1.0f);
+    fn_8000A248();
+}
+
+static inline void SetBlend(s32 a, u16 b) {
+    fn_8000A258();
+    fn_8000A174(a, b);
+    fn_8000A248();
+}
+
 static inline void DrawSprite(s32 id, f32 x, f32 y) {
     TexSize *size = *fn_8006EDD8(lbl_803682E4, id);
     f32 h = size->h;
@@ -128,10 +153,32 @@ static inline void DrawSprite(s32 id, f32 x, f32 y) {
     fn_8000A248();
     fn_80007898(1);
     fn_80007870(0.0f);
-    fn_80007838(x, y, lbl_8036B634, lbl_8036B634);
+    fn_80007838(x, y, (0.0f), (0.0f));
     fn_80007818(x + w, y + h, w2, h2);
     fn_800076AC(c.r, c.g, c.b, 0xFF);
     fn_800075D8();
+    fn_80007884();
+}
+
+static inline void DrawClock(MenuState *st) {
+    u8 frame;
+    f32 off;
+    s16 u;
+    s16 v;
+    SetDepth((-5.0f));
+    fn_8000A258();
+    fn_80009F90(lbl_803682E4, 8, 0x11);
+    fn_80009B80(st->clockAlpha);
+    fn_8000A248();
+    frame = st->clockFrame;
+    off = (20.0f) * ((1.0f) - st->clockScale);
+    u = (frame % 15) * 0x28;
+    v = (frame / 15) * 0x28;
+    fn_80007898(2);
+    fn_80007838(st->clockX + off, st->clockY + off, u, v);
+    fn_80007818((st->clockX + 0x28) - off, (st->clockY + 0x28) - off, u + 0x28, v + 0x28);
+    fn_800075D8();
+    fn_80007370(st->clockX + 0x14, st->clockY + 0x18, st->clockAngle);
     fn_80007884();
 }
 
@@ -166,17 +213,17 @@ void fn_801D8E80(s8 *arg0) {
         st->clockFlags = 0;
         break;
     case 100:
-        st->clockFrame = st->clockFrame + lbl_8036B628;
-        if (st->clockFrame >= lbl_8036B62C) {
-            st->clockFrame = st->clockFrame - lbl_8036B62C;
+        st->clockFrame += (0.35f);
+        if (st->clockFrame >= (30.0f)) {
+            st->clockFrame = st->clockFrame - (30.0f);
         }
         st->clockAngle = 0;
-        st->clockScale = lbl_8036B630;
+        st->clockScale = (1.0f);
         break;
     case 300:
         st->clockTimer++;
-        st->clockAngle = fn_800067BC(0, lbl_8036B634, lbl_8036B638, st->clockTimer, st->clockDuration);
-        st->clockScale = fn_800067BC(0, lbl_8036B630, lbl_8036B634, st->clockTimer, st->clockDuration);
+        st->clockAngle = fn_800067BC(0, (0.0f), (360.0f), st->clockTimer, st->clockDuration);
+        st->clockScale = fn_800067BC(0, (1.0f), (0.0f), st->clockTimer, st->clockDuration);
         if (st->clockTimer >= st->clockDuration) {
             st->clockState = 0;
         }
@@ -193,7 +240,7 @@ void fn_801D8E80(s8 *arg0) {
         case 100:
             s->flags |= 1;
             s->state = 105;
-            s->y = (6 - n) * 0x1E + s->index * 0x3C + 0x2D;
+            s->y = 0x2D + (6 - n) * 0x1E + s->index * 0x3C;
             if (s->index % 2 == 0) {
                 s->from = -0x156;
                 s->x = -0x156;
@@ -218,7 +265,7 @@ void fn_801D8E80(s8 *arg0) {
         case 200:
             s->flags |= 1;
             s->state = 205;
-            s->y = (6 - n) * 0x1E + s->index * 0x3C + 0x2D;
+            s->y = 0x2D + (6 - n) * 0x1E + s->index * 0x3C;
             if (s->index % 2 == 0) {
                 s->from = 0x9E;
                 s->x = 0x9E;
@@ -316,50 +363,25 @@ void fn_801D8E80(s8 *arg0) {
     }
 
     fn_8000A258();
-    fn_80009D74(lbl_8036B634, lbl_8036B634, lbl_8036B63C, lbl_8036B630);
+    fn_80009D74((0.0f), (0.0f), (120.0f), (1.0f));
     fn_8000A248();
     if (st->fade != 0) {
-        f32 layer = st->fadeLayer;
-        fn_8000A258();
-        fn_80009C0C(layer);
-        fn_8000A248();
+        SetDepth(st->fadeLayer);
         fn_8000A258();
         fn_8000A174(0, 0x12);
         fn_8000A248();
         fn_80007898(1);
-        fn_800077D8(lbl_8036B634, lbl_8036B634, lbl_8036B640, lbl_8036B644);
+        fn_800077D8((0.0f), (0.0f), (608.0f), (480.0f));
         fn_800076AC(0, 0, 0, st->fade);
         fn_80007884();
     }
 
     fn_8000A258();
-    fn_80009D74(lbl_8036B634, lbl_8036B634, lbl_8036B63C, lbl_8036B630);
+    fn_80009D74((0.0f), (0.0f), (120.0f), (1.0f));
     fn_8000A248();
     if (st->clockFlags & 1) {
-        u8 frame;
-        f32 off;
-        s16 u;
-        s16 v;
-        fn_8000A258();
-        fn_80009C0C(lbl_8036B648);
-        fn_8000A248();
-        fn_8000A258();
-        fn_80009F90(lbl_803682E4, 8, 0x11);
-        fn_80009B80(st->clockAlpha);
-        fn_8000A248();
-        frame = st->clockFrame;
-        off = lbl_8036B64C * (lbl_8036B630 - st->clockScale);
-        u = (frame % 15) * 0x28;
-        v = (frame / 15) * 0x28;
-        fn_80007898(2);
-        fn_80007838(st->clockX + off, st->clockY + off, u, v);
-        fn_80007818((st->clockX + 0x28) - off, (st->clockY + 0x28) - off, u + 0x28, v + 0x28);
-        fn_800075D8();
-        fn_80007370(st->clockX + 0x14, st->clockY + 0x18, st->clockAngle);
-        fn_80007884();
-        fn_8000A258();
-        fn_80009C0C(lbl_8036B650);
-        fn_8000A248();
+        DrawClock(st);
+        SetDepth((5.0f));
         fn_8000A258();
         fn_80009B80(0x80);
         fn_8000A248();
@@ -368,7 +390,7 @@ void fn_801D8E80(s8 *arg0) {
     for (i = 0; i < 6; i++) {
         Slot *s = &st->slot[i];
         fn_8000A258();
-        fn_80009D74(lbl_8036B634, lbl_8036B634, lbl_8036B63C, lbl_8036B630);
+        fn_80009D74((0.0f), (0.0f), (120.0f), (1.0f));
         fn_8000A248();
         if (s->flags & 1) {
             s32 tw;
@@ -383,19 +405,15 @@ void fn_801D8E80(s8 *arg0) {
                 fn_8000A248();
             }
             DrawSprite(0, s->x, s->y);
-            fn_8000A258();
-            fn_80009C0C(lbl_8036B654);
-            fn_8000A248();
+            SetDepth((-1.0f));
             DrawSprite(1, s->x, s->y);
             fn_8000A258();
             fn_8000A174(0, 0x13);
             fn_8000A248();
             name = s->name;
-            tw = fn_80010B78(name, -1, lbl_8036B630);
-            fn_8001003C((f32)(s->x + 0x90) - lbl_8036B658 * (f32)tw, s->y + 4, 1, 1, 0, lbl_8036B630, lbl_8036B634, name);
-            fn_8000A258();
-            fn_80009C0C(lbl_8036B630);
-            fn_8000A248();
+            tw = fn_80010B78(name, -1, (1.0f));
+            fn_8001003C((f32)(s->x + 0x90) - (0.5f) * (f32)tw, s->y + 4, 1, 1, 0, (1.0f), (0.0f), name);
+            SetDepth((1.0f));
             fn_8000A258();
             fn_80009B80(0x80);
             fn_8000A248();
@@ -410,30 +428,22 @@ void fn_801D8E80(s8 *arg0) {
     for (i = 0; i < 2; i++) {
         Marker *m = &st->marker[i];
         fn_8000A258();
-        fn_80009D74(lbl_8036B634, lbl_8036B634, lbl_8036B63C, lbl_8036B630);
+        fn_80009D74((0.0f), (0.0f), (120.0f), (1.0f));
         fn_8000A248();
         if (m->flags & 1) {
             if (m->flags & 2) {
                 f32 t;
                 f32 bob;
-                fn_8000A258();
-                fn_80009C0C(lbl_8036B648);
-                fn_8000A248();
-                t = (f32)(OSGetTime() / ((*(u32 *)0x800000F8 / 4) / 1000) % 2000) / lbl_8036B65C;
-                bob = lbl_8036B668 * (f32)sin(lbl_8036B660 * (lbl_8036B664 * t));
+                SetDepth((-5.0f));
+                t = (f32)(OSGetTime() / ((*(u32 *)0x800000F8 / 4) / 1000) % 2000) / (2000.0f);
+                bob = (4.0f) * (f32)sin((3.141592f) * ((2.0f) * t));
                 DrawSprite(7, m->x - 0x18, (f32)(m->y + 4) + bob);
-                fn_8000A258();
-                fn_80009C0C(lbl_8036B650);
-                fn_8000A248();
+                SetDepth((5.0f));
             } else {
-                fn_8000A258();
-                fn_80009C0C(lbl_8036B66C);
-                fn_8000A248();
+                SetDepth((-20.0f));
                 fn_8008BF68(m->x, m->y, 1);
                 fn_8008AB7C(m->x + 0x1E, m->y + 0x12, 0x6C, 0x18, 0x19, 0x4B, 1);
-                fn_8000A258();
-                fn_80009C0C(lbl_8036B64C);
-                fn_8000A248();
+                SetDepth((20.0f));
             }
         }
     }
