@@ -403,11 +403,11 @@ extern "C" void *fn_8002EB54(void *arg0, u32 arg1) {
     };
     void *obj;
     s32 *base;
-    u32 i;
+    s32 i;
     s32 *walk;
     s32 n;
-    u32 pm;
-    u32 qm;
+    s32 pm;
+    s32 qm;
     u8 *p;
     u8 *q;
     void *found;

@@ -698,6 +698,9 @@ void fn_8004B218(void);
 extern s32 lbl_80367308;
 #pragma use_lmw_stmw on
 s32 fn_8004B3DC(void *obj, s32 atlas);
+typedef struct { f32 x, y, z; } fn_8004B588_Vec;
+typedef struct { fn_8004B588_Vec target, eye, up; } fn_8004B588_Light;
+typedef struct { u8 r, g, b, a; } fn_8004B588_Color;
 #pragma use_lmw_stmw on
 void fn_8004B588(u8 *arg0)
 {
@@ -712,10 +715,10 @@ void fn_8004B588(u8 *arg0)
     void PSMTXTrans(void *, f32, f32, f32);
     void GXLoadTexMtxImm(void *, s32, s32);
     void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
-    void fn_80051564(void *, s32, f32, f32);
+    void fn_80051564(fn_8004B588_Color, s32, f32, f32);
     extern u8 lbl_8026AA98[];
     extern s32 lbl_803672B0;
-    extern u32 lbl_80368FB4;
+    extern fn_8004B588_Color lbl_80368FB4;
     extern f32 lbl_80368FBC;
     extern f32 lbl_80368FC4;
     extern f32 lbl_80368FC8;
@@ -731,24 +734,15 @@ void fn_8004B588(u8 *arg0)
     u8 spCC[0x30];
     u8 sp9C[0x30];
     u8 sp6C[0x30];
-    u8 sp4C[0x50];
-    u32 sp48;
-    f32 sp44;
-    f32 sp40;
-    u32 sp3C;
-    f32 sp38;
-    f32 sp34;
-    u32 sp28[3];
-    f32 sp1C[3];
-    f32 sp10[3];
-    u32 spC;
-    u32 sp8;
+    u8 sp4C[0x20];
+    fn_8004B588_Vec eye;
+    fn_8004B588_Vec target;
+    fn_8004B588_Light cam;
+    fn_8004B588_Color color;
     f32 scale;
     s32 alpha;
     u8 *tbl;
     f32 angle;
-    f32 x;
-    f32 y;
     u8 param;
 
     tbl = lbl_8026AA98;
@@ -772,32 +766,21 @@ void fn_8004B588(u8 *arg0)
     }
     GXLoadTexObj(sp4C, 0);
     angle = (f32)*(s16 *)(arg0 + 2);
-    y = *(f32 *)(arg0 + 8);
-    x = *(f32 *)(arg0 + 4);
-    sp38 = *(f32 *)(tbl + 0x20);
-    sp44 = *(f32 *)(tbl + 0x2C);
-    sp40 = *(f32 *)(tbl + 0x28);
-    sp34 = *(f32 *)(tbl + 0x1C);
-    sp34 = x;
-    sp38 = y;
-    sp44 = y;
-    spC = lbl_80368FB4;
-    sp40 = x;
-    ((u8 *)&spC)[3] = (u8)alpha;
-    sp3C = *(u32 *)(tbl + 0x24);
-    sp10[0] = sp34;
-    sp10[1] = sp38;
-    (*(u32 *)&sp10[2]) = *(u32 *)(tbl + 0x24);
-    sp48 = *(u32 *)(tbl + 0x30);
-    sp1C[0] = sp40;
-    sp1C[1] = sp44;
-    (*(u32 *)&sp1C[2]) = *(u32 *)(tbl + 0x30);
-    sp28[0] = *(u32 *)(tbl + 0x34);
-    sp28[1] = *(u32 *)(tbl + 0x38);
-    sp28[2] = *(u32 *)(tbl + 0x3C);
+    /* light frame from the table: target and eye moved over the effect's position */
+    target = ((fn_8004B588_Light *)(tbl + 0x1C))->target;
+    eye = ((fn_8004B588_Light *)(tbl + 0x1C))->eye;
+    target.x = *(f32 *)(arg0 + 4);
+    target.y = *(f32 *)(arg0 + 8);
+    eye.y = *(f32 *)(arg0 + 8);
+    color = lbl_80368FB4;
+    eye.x = *(f32 *)(arg0 + 4);
+    color.a = alpha;
+    cam.target = target;
+    cam.eye = eye;
+    cam.up = ((fn_8004B588_Light *)(tbl + 0x1C))->up;
     if (lbl_80368FCC != angle) {
         PSMTXRotRad(spCC, 0x5A, lbl_80368FD8 * angle);
-        C_MTXLookAt(sp9C, sp1C, sp28, sp10);
+        C_MTXLookAt(sp9C, &cam.eye, &cam.up, &cam.target);
         C_MTXLightOrtho(sp6C, -scale, scale, -scale, scale, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
         PSMTXConcat(sp6C, sp9C, sp12C);
         PSMTXTrans(spFC, lbl_80368FDC, lbl_80368FDC, lbl_80368FCC);
@@ -806,14 +789,13 @@ void fn_8004B588(u8 *arg0)
         PSMTXConcat(spFC, spCC, spCC);
         PSMTXConcat(spCC, sp12C, sp12C);
     } else {
-        C_MTXLookAt(sp9C, sp1C, sp28, sp10);
+        C_MTXLookAt(sp9C, &cam.eye, &cam.up, &cam.target);
         C_MTXLightOrtho(sp6C, -scale, scale, -scale, scale, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
         PSMTXConcat(sp6C, sp9C, sp12C);
     }
     GXLoadTexMtxImm(sp12C, 0x1E, 0);
     GXSetTexCoordGen2(0, 0, 0, 0x1E, 0, 0x7D);
-    sp8 = spC;
-    fn_80051564(&sp8, 0, *(f32 *)(arg0 + 4), *(f32 *)(arg0 + 8));
+    fn_80051564(color, 0, *(f32 *)(arg0 + 4), *(f32 *)(arg0 + 8));
 }
 
 void fn_8004B8F8(int arg0, int arg1, float arg2, float arg3);
