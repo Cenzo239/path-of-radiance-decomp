@@ -52,6 +52,9 @@ void fn_80083E34(s32 arg0);
 
 void fn_80083E70(void *arg0);
 #pragma use_lmw_stmw on
+#pragma opt_common_subs off
+#pragma opt_loop_invariants off
+#pragma opt_propagation off
 void fn_80083F08(void *arg0) {
     typedef struct { u8 r, g, b, a; } Color;
     void fn_80007340(void *, void *);
@@ -484,4 +487,7 @@ void fn_80083F08(void *arg0) {
     fn_80007884();
     fn_8004DDB8(0x32);
 }
+#pragma opt_propagation reset
+#pragma opt_loop_invariants reset
+#pragma opt_common_subs reset
 #pragma use_lmw_stmw reset
