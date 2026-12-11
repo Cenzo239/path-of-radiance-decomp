@@ -1282,11 +1282,19 @@ void fn_801E7FC0(void *arg0) {
 #pragma opt_common_subs off
 #pragma opt_propagation off
 #pragma opt_loop_unroll off
-static inline void **Advance_E80B4(void **node, s32 n) {
-    if ((s8)n >= 0) {
-        while ((s8)n > 0) { node = (void **)node[1]; n--; }
+static inline void **AdvF_E80B4(void **node, s8 n) {
+    while (n > 0) { node = (void **)node[1]; n--; }
+    return node;
+}
+static inline void **AdvB_E80B4(void **node, s8 n) {
+    while (n < 0) { node = (void **)*node; n++; }
+    return node;
+}
+static inline void **Advance_E80B4(void **node, s8 n) {
+    if (n >= 0) {
+        node = AdvF_E80B4(node, n);
     } else {
-        while ((s8)n < 0) { node = (void **)*node; n++; }
+        node = AdvB_E80B4(node, n);
     }
     return node;
 }
