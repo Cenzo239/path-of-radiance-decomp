@@ -1,28 +1,40 @@
 #include "m2c_prelude.h"
 
-/* wip draft (m2c, compile errors fixed by repair_draft.py; quantised first half rewritten by hand from the asm): fn_80063614.
- * Samples animation channels at a frame. Flag 0x10 in the header: quantised tracks of {s16 frame, s16 value} keys whose
- * values are dequantised with GQR5 = s16 scaled by 2^-shift (psq_l); the original sets GQR5 per channel and switches it to
- * scale 0 for the two key frames of the interpolation. Otherwise float tracks with linear / hermite segments.
- * Not built; does not match. */
+/* fn_80063614 (GAnim.c): samples the channels of one animation key at a frame into xf[].
+ * Header flag 0x10: quantised tracks of {s16 frame, s16 value} keys, values dequantised through GQR5
+ * (s16 scaled by 2^-shift, psq_l); GQR5 is switched to scale 0 to load the two key frames of the
+ * interpolation. Otherwise float tracks with a per-frame key index table and linear or (rotation
+ * channels 0x1B..0x1E, with a tangent below 300000) hermite segments. */
 
-extern f32 lbl_803691E4;
-extern f32 lbl_803691EC;
-extern f32 lbl_803691F0;
-extern f32 lbl_803691F4;
-extern f32 lbl_803691F8;
+typedef struct QKey { s16 frame; s16 value; } QKey;
+typedef struct QChan { u16 out; u8 shift; u8 pad3; u16 pad4; u16 count; s32 keys; } QChan;
+typedef struct FKey { s32 frame; f32 value; f32 tanA; f32 tanB; } FKey;
+typedef struct FChan { s32 out; s32 count; s32 index; s32 keys; f32 value; } FChan;
 
-typedef struct QKey_80063614 { s16 frame; s16 value; } QKey_80063614;
-typedef struct QChan_80063614 { u16 out; u8 shift; u8 pad3; u16 pad4; u16 count; s32 keys; } QChan_80063614;
+typedef struct GAnim {
+    u8 pad0[0xC];
+    u32 flags;      /* 0x0C */
+    u8 pad10[0x14];
+    void *chans;    /* 0x24: QChan or FChan */
+    s16 *index;     /* 0x28: per-frame key index of the float tracks */
+    void *keys;     /* 0x2C: QKey or FKey */
+} GAnim;
 
-static inline void SetGQR5_80063614(register u32 v) {
+typedef struct GAnimKey {
+    s32 bone;
+    u32 flags;
+    s32 chan;       /* 0x08: first channel */
+    s32 numChans;   /* 0x0C */
+} GAnimKey;
+
+static inline void SetGQR5(register u32 v) {
 #ifdef __MWERKS__
     asm { mtspr 0x395, v }
 #endif
 }
 
 /* psq_l with GQR5: (f32)*p * 2^-scale */
-static inline f32 LoadQ5_80063614(register const s16 *p) {
+static inline f32 LoadQ5(register const s16 *p) {
     register f32 r;
 #ifdef __MWERKS__
     asm { psq_l r, 0(p), 1, 5 }
@@ -31,7 +43,7 @@ static inline f32 LoadQ5_80063614(register const s16 *p) {
 }
 
 /* psq_lx with GQR5: (f32)*(s16 *)((u8 *)base + off) * 2^-scale */
-static inline f32 LoadQ5x_80063614(register const void *base, register s32 off) {
+static inline f32 LoadQ5x(register const void *base, register s32 off) {
     register f32 r;
 #ifdef __MWERKS__
     asm { psq_lx r, base, off, 1, 5 }
@@ -40,7 +52,7 @@ static inline f32 LoadQ5x_80063614(register const void *base, register s32 off) 
 }
 
 /* Same search as fn_80064F24: index of the key at or before `key`, -1 if none. */
-static inline s32 Find_80063614(QKey_80063614 *e, s32 key, s32 n) {
+static inline s32 Find(QKey *e, s32 key, s32 n) {
     s32 lo, hi; s32 r;
     if (n == 0) return -1;
     hi = n - 1;
@@ -57,99 +69,97 @@ static inline s32 Find_80063614(QKey_80063614 *e, s32 key, s32 n) {
     return lo - 1;
 }
 
-void fn_80063614(s8 *arg0, s8 *arg1, s16 arg2, f32 *arg3, f32 farg0) {
-    f32 temp_f10;
-    f32 temp_f3;
-    f32 temp_f4_2;
-    f32 temp_f6;
-    f32 temp_f8;
-    f32 temp_f8_2;
-    f32 temp_f9;
-    f32 var_f5;
-    f32 var_f7;
-    s32 temp_r10;
-    s32 temp_r0;
-    s32 temp_r0_2;
-    s32 temp_r31_2;
-    s32 var_r7_2;
-    s8 *temp_r11;
-    s8 *var_r11_2;
-    s8 *var_r5_2;
+/* Hermite segment with the tangents of the end key; a tangent of 300000 or more holds the value. */
+static inline f32 Hermite(FKey *k, f32 tb, f32 v, f32 v1, f32 t0, f32 t1, f32 fframe) {
+    f32 d = t1 - t0;
+    f32 t = (fframe - t0) / d;
+    f32 t2 = t * t;
+    f32 t3 = t * t2;
+    return v + ((t3 - t2) * (d * tb)
+              + ((-2.0f * t3 + 3.0f * t2) * (v1 - v) + (t + (t3 - 2.0f * t2)) * (d * k->tanA)));
+}
 
-    if (M2C_FIELD(arg0, s32 *, 0xC) & 0x10) {
-        s32 frame = arg2;
-        s32 i;
-        QChan_80063614 *c = (QChan_80063614 *)(M2C_FIELD(arg0, s32 *, 0x24)) + M2C_FIELD(arg1, s32 *, 8);
-        for (i = 0; i < M2C_FIELD(arg1, s32 *, 0xC); i++, c++) {
-            QKey_80063614 *keys = (QKey_80063614 *)(M2C_FIELD(arg0, s32 *, 0x2C)) + c->keys;
+/* One float track at the frame: hold, linear or hermite between the key at or before it and the next. */
+static inline f32 EvalF(GAnim *anim, FChan *c, f32 fframe) {
+    s32 count = c->count;
+    s32 n;
+    FKey *k;
+    f32 t0;
+    f32 t1;
+    f32 tb;
+    f32 v1;
+    f32 v;
+
+    if (count == 0) return c->value;
+    n = (anim->index + c->index)[(s32)fframe];
+    k = (FKey *)anim->keys + c->keys;
+    if (n < 0) {
+        t0 = 0.0f;
+        v = c->value;
+    } else {
+        k += n;
+        v = k->value;
+        t0 = (f32)k->frame;
+        k++;
+    }
+    if (n == count - 1) return v;
+    v1 = k->value;
+    t1 = (f32)k->frame;
+    switch (c->out) {
+    case 0x1B:
+    case 0x1C:
+    case 0x1D:
+    case 0x1E:
+        tb = k->tanB;
+        if (tb < 300000.0f) {
+            v = Hermite(k, tb, v, v1, t0, t1, fframe);
+        } else {
+            return v;
+        }
+        break;
+    default:
+        v += (v1 - v) * ((fframe - t0) / (t1 - t0));
+        break;
+    }
+    return v;
+}
+
+static inline void EvalAllF(GAnim *anim, GAnimKey *key, f32 *xf, f32 fframe) {
+    s32 i;
+    FChan *c = (FChan *)anim->chans + key->chan;
+    for (i = 0; i < key->numChans; i++, c++) {
+        xf[c->out] = EvalF(anim, c, fframe);
+    }
+}
+
+void fn_80063614(GAnim *anim, GAnimKey *key, s16 frame, f32 *xf, f32 fframe) {
+    s32 i;
+
+    if (anim->flags & 0x10) {
+        QChan *cc = (QChan *)anim->chans + key->chan;
+        for (i = 0; i < key->numChans; i++) {
+            QChan *c = &cc[i];
+            QKey *keys = (QKey *)anim->keys + c->keys;
             u32 g;
             f32 v;
-            g = (c->shift << 8) | 7;
-            g |= g << 16;
-            SetGQR5_80063614(g);
+            SetGQR5((((c->shift << 8) | 7) << 16) | ((c->shift << 8) | 7));
             if (frame >= keys[c->count - 1].frame) {
-                v = LoadQ5x_80063614(keys, c->count * 4 - 2);
+                v = LoadQ5x(keys, (u16)c->count * 4 - 2);
             } else if (frame < keys[0].frame) {
-                v = LoadQ5_80063614(&keys[0].value);
+                v = LoadQ5(&keys[0].value);
             } else {
-                QKey_80063614 *k = &keys[Find_80063614(keys, frame, c->count)];
-                f32 v0 = LoadQ5_80063614(&k[0].value);
-                f32 v1 = LoadQ5_80063614(&k[1].value);
+                QKey *k = &keys[Find(keys, frame, c->count)];
+                f32 v0 = LoadQ5(&k[0].value);
+                f32 v1 = LoadQ5(&k[1].value);
                 f32 t0, t1;
-                SetGQR5_80063614(0x70007);
-                t0 = LoadQ5_80063614(&k[0].frame);
-                t1 = LoadQ5_80063614(&k[1].frame);
-                v = v0 + ((v1 - v0) * (farg0 - t0)) / (t1 - t0);
+                SetGQR5(0x70007);
+                t0 = LoadQ5(&k[0].frame);
+                t1 = LoadQ5(&k[1].frame);
+                v = v0 + ((v1 - v0) * (fframe - t0)) / (t1 - t0);
             }
-            arg3[c->out] = v;
+            xf[c->out] = v;
         }
-        return;
-    }
-    var_r7_2 = 0;
-    var_r5_2 = (signed char *)(M2C_FIELD(arg0, s32 *, 0x24) + (M2C_FIELD(arg1, s32 *, 8) * 0x14));
-    while (var_r7_2 < (s32) M2C_FIELD(arg1, s32 *, 0xC)) {
-        temp_r31_2 = M2C_FIELD(var_r5_2, s32 *, 4);
-        if (temp_r31_2 == 0) {
-            var_f7 = M2C_FIELD(var_r5_2, f32 *, 0x10);
-        } else {
-            temp_r10 = *(s16 *)(((s32) farg0 * 2) + (M2C_FIELD(arg0, s32 *, 0x28) + (M2C_FIELD(var_r5_2, s32 *, 8) * 2)));
-            var_r11_2 = (signed char *)(M2C_FIELD(arg0, s32 *, 0x2C) + (M2C_FIELD(var_r5_2, s32 *, 0xC) * 0x10));
-            if (temp_r10 < 0) {
-                var_f5 = lbl_803691E4;
-                var_f7 = M2C_FIELD(var_r5_2, f32 *, 0x10);
-            } else {
-                temp_r11 = var_r11_2 + (temp_r10 * 0x10);
-                var_f7 = M2C_FIELD(temp_r11, f32 *, 4);
-                var_r11_2 = temp_r11 + 0x10;
-                var_f5 = (f32) M2C_FIELD(temp_r11, s32 *, 0);
-            }
-            if (temp_r10 == (s32) (temp_r31_2 - 1)) {
-
-            } else {
-                temp_r0 = M2C_FIELD(var_r5_2, s32 *, 0);
-                temp_f3 = M2C_FIELD(var_r11_2, f32 *, 4);
-                temp_f4_2 = (f32) M2C_FIELD(var_r11_2, s32 *, 0);
-                if (temp_r0 < 0x1F) {
-                    if (temp_r0 < 0x1B) {
-                        goto block_40;
-                    }
-                    temp_f8 = M2C_FIELD(var_r11_2, f32 *, 0xC);
-                    if (temp_f8 < lbl_803691EC) {
-                        temp_f6 = temp_f4_2 - var_f5;
-                        temp_f10 = (farg0 - var_f5) / temp_f6;
-                        temp_f9 = temp_f10 * temp_f10;
-                        temp_f8_2 = temp_f10 * temp_f9;
-                        var_f7 += ((temp_f8_2 - temp_f9) * (temp_f6 * temp_f8)) + ((((lbl_803691F0 * temp_f8_2) + (lbl_803691F4 * temp_f9)) * (temp_f3 - var_f7)) + ((temp_f10 + -((lbl_803691F8 * temp_f9) - temp_f8_2)) * (temp_f6 * M2C_FIELD(var_r11_2, f32 *, 8))));
-                    }
-                } else {
-block_40:
-                    var_f7 += (temp_f3 - var_f7) * ((farg0 - var_f5) / (temp_f4_2 - var_f5));
-                }
-            }
-        }
-        temp_r0_2 = M2C_FIELD(var_r5_2, s32 *, 0);
-        var_r7_2 += 1;
-        var_r5_2 += 0x14;
-        arg3[temp_r0_2] = var_f7;
+    } else {
+        EvalAllF(anim, key, xf, fframe);
     }
 }

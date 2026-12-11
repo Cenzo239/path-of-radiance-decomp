@@ -1,175 +1,119 @@
 #include "m2c_prelude.h"
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c): fn_801E0154. Not built; compiles with cflags_game but does not match (180/183). */
+/* System-save backup: takes the first valid system slot (two 0x6000 slots at
+ * +0x1A000) for which a valid game slot with the matching id exists, picks the
+ * system slot to overwrite (the first with a bad header or checksum, else the
+ * one with the smaller save counter), copies the source into it, fixes its
+ * checksum, marks it and starts the card write (fn_800E9B80) with callback
+ * argument `cb`. */
 
-s32 MemAlloc();
-M2C_UNK fn_800062CC();
-M2C_UNK fn_800C4588();
-M2C_UNK fn_800E9B80();
-u32 fn_800EC0A4();
-M2C_UNK fn_800EC1F8();
-M2C_UNK fn_801E3CA8();
-extern u8 lbl_8027E980[0x101];
-extern s32 lbl_803682F0;
+typedef struct SaveSlot {
+    u8 pad0[0x40];
+    u32 magic;      /* 0x40: 'FE8J' */
+    u32 version;    /* 0x44: 0x20050201 */
+    u32 count;      /* 0x48 */
+    u32 size;       /* 0x4C */
+    u32 checksum;   /* 0x50 */
+    u8 pad54[0xC];
+    u8 kind;        /* 0x60 */
+    u8 x61;
+    u8 id;          /* 0x62: game slot id */
+    u8 gameId;      /* 0x63: id of the game slot a system slot belongs to */
+} SaveSlot;
 
-void fn_801E0154(s8 **arg0, s32 arg1) {
-    s32 temp_r0;
-    s32 temp_r0_2;
-    s32 temp_r24;
-    s32 temp_r5;
-    s32 temp_r6_2;
-    s32 temp_r8;
-    s32 temp_r8_2;
-    s32 var_ctr;
-    s32 var_r29;
-    s32 var_r31;
-    s32 var_r4;
-    s32 var_r8;
-    s32 var_r9;
-    u32 temp_r25;
-    u8 temp_r6;
-    u8 var_r0;
-    u8 var_r0_2;
-    u8 var_r0_3;
-    u8 var_r0_4;
-    u8 var_r0_5;
-    u8 var_r0_6;
-    s8 *temp_r10;
-    s8 *temp_r3;
-    s8 *var_r28;
-    s8 *var_r30;
-    s8 *var_r7;
+typedef struct SaveMgr {
+    u8 *buf;        /* 0x0: card image */
+    u8 pad4[4];
+} SaveMgr;
 
-    var_r9 = 0x1A000;
-    var_r4 = 0;
-loop_1:
-    temp_r10 = *arg0;
-    var_r30 = temp_r10 + var_r9;
-    if ((u32) (M2C_FIELD(var_r30, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-        var_r0 = 0;
-    } else if ((u32) (M2C_FIELD(var_r30, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-        var_r0 = 0;
-    } else {
-        var_r0 = 1;
-    }
-    if (var_r0 != 0) {
-        temp_r6 = M2C_FIELD(var_r30, u8 *, 0x63);
-        var_r8 = 0x2000;
-        var_ctr = 2;
-loop_8:
-        var_r7 = temp_r10 + var_r8;
-        if ((u32) (M2C_FIELD(var_r7, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-            var_r0_2 = 0;
-        } else if ((u32) (M2C_FIELD(var_r7, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-            var_r0_2 = 0;
-        } else {
-            var_r0_2 = 1;
-        }
-        if ((var_r0_2 != 0) && ((s32) temp_r6 == (s32) M2C_FIELD(var_r7, u8 *, 0x62))) {
+extern SaveMgr lbl_803682F0;
+extern char lbl_8027E980[];
 
-        } else {
-            temp_r8 = var_r8 + 0x4000;
-            var_r7 = temp_r10 + temp_r8;
-            if ((u32) (M2C_FIELD(var_r7, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-                var_r0_3 = 0;
-            } else if ((u32) (M2C_FIELD(var_r7, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-                var_r0_3 = 0;
-            } else {
-                var_r0_3 = 1;
-            }
-            if ((var_r0_3 != 0) && ((s32) temp_r6 == (s32) M2C_FIELD(var_r7, u8 *, 0x62))) {
+void *MemAlloc(s32 size, char *name, s32 a);
+void fn_800062CC(void *dst, void *src, u32 n);
+void fn_800C4588(void *p);
+void fn_800E9B80(void *data, u32 size, s32 offset, s32 offset2, s32 cb);
+u32 fn_800EC0A4(u32 *table, void *data, s32 size);
+void fn_800EC1F8(u32 *table);
+void fn_801E3CA8(SaveSlot *s);
 
-            } else {
-                temp_r8_2 = temp_r8 + 0x4000;
-                var_r7 = temp_r10 + temp_r8_2;
-                if ((u32) (M2C_FIELD(var_r7, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-                    var_r0_4 = 0;
-                } else if ((u32) (M2C_FIELD(var_r7, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-                    var_r0_4 = 0;
-                } else {
-                    var_r0_4 = 1;
-                }
-                if ((var_r0_4 != 0) && ((s32) temp_r6 == (s32) M2C_FIELD(var_r7, u8 *, 0x62))) {
-
-                } else {
-                    var_r8 = temp_r8_2 + 0x4000;
-                    var_ctr -= 1;
-                    if (var_ctr == 0) {
-                        var_r7 = NULL;
-                    } else {
-                        goto loop_8;
-                    }
-                }
-            }
-        }
-        if (var_r7 != NULL) {
-
-        } else {
-            goto block_36;
-        }
-    } else {
-block_36:
-        var_r4 += 1;
-        var_r9 += 0x6000;
-        if (var_r4 >= 2) {
-            var_r30 = NULL;
-        } else {
-            goto loop_1;
-        }
-    }
-    var_r31 = 0;
-    var_r29 = 0x1A000;
-loop_39:
-    var_r28 = *arg0 + var_r29;
-    if ((u32) (M2C_FIELD(var_r28, s32 *, 0x40) + 0xB9BB0000) != 0x384AU) {
-        var_r0_5 = 0;
-    } else if ((u32) (M2C_FIELD(var_r28, s32 *, 0x44) + 0xDFFB0000) != 0x201U) {
-        var_r0_5 = 0;
-    } else {
-        var_r0_5 = 1;
-    }
-    if (var_r0_5 != 0) {
-        if ((u32) (M2C_FIELD(var_r28, u32 *, 0x50) + 0xEDCC0000) == 0x5678U) {
-            var_r0_6 = 1;
-        } else if ((u8) M2C_FIELD(var_r28, u8 *, 0x60) == 1) {
-            var_r0_6 = 1;
-        } else {
-            temp_r24 = MemAlloc(0x400, lbl_8027E980 + 0x14E, 0);
-            fn_800EC1F8(temp_r24);
-            temp_r25 = fn_800EC0A4(temp_r24, var_r28 + 0x70, M2C_FIELD(var_r28, s32 *, 0x4C) - 0x70);
-            fn_800C4588(temp_r24);
-            if ((u32) M2C_FIELD(var_r28, u32 *, 0x50) != temp_r25) {
-                var_r0_6 = 0;
-            } else {
-                var_r0_6 = 1;
-            }
-        }
-        if (var_r0_6 == 0) {
-
-        } else {
-            var_r31 += 1;
-            var_r29 += 0x6000;
-            if (var_r31 >= 2) {
-                temp_r3 = *arg0;
-                temp_r5 = M2C_FIELD(temp_r3, s32 *, 0x1A048);
-                temp_r6_2 = M2C_FIELD(temp_r3, s32 *, 0x20048);
-                var_r28 = temp_r3 + 0x1A000;
-                temp_r0 = 0x100000 - temp_r5;
-                temp_r0_2 = 0x100000 - temp_r6_2;
-                if ((u32) ((((u32) (temp_r5) <= (u32) (0x100000)) ? (temp_r5) : 0)) < (u32) ((((u32) (temp_r6_2) <= (u32) (0x100000)) ? (temp_r6_2) : 0))) {
-
-                } else {
-                    var_r28 = temp_r3 + 0x20000;
-                }
-            } else {
-                goto loop_39;
-            }
-        }
-    }
-    fn_800062CC(var_r28, var_r30, M2C_FIELD(var_r30, s32 *, 0x4C));
-    fn_801E3CA8(var_r28);
-    M2C_FIELD(var_r28, s8 *, 0x60) = 1;
-    fn_800E9B80(var_r28, 0x2000, var_r28 - lbl_803682F0, -1, arg1);
+static inline u8 IsSlotOk(SaveSlot *s) {
+    if (s->magic != 0x4645384A) return 0;
+    if (s->version != 0x20050201) return 0;
+    return 1;
 }
+
+static inline u8 IsChecksumOk(SaveSlot *s) {
+    u32 *work;
+    u32 sum;
+
+    if (s->checksum == 0x12345678) return 1;
+    if (s->kind == 1) return 1;
+    work = MemAlloc(0x400, lbl_8027E980 + 0x14E, 0);
+    fn_800EC1F8(work);
+    sum = fn_800EC0A4(work, (u8 *)s + 0x70, s->size - 0x70);
+    fn_800C4588(work);
+    if (s->checksum != sum) return 0;
+    return 1;
+}
+
+static inline u32 SlotCount(SaveSlot *s) {
+    return s->count > 0x100000 ? 0 : s->count;
+}
+
+static inline SaveSlot *Slot(SaveMgr *mgr, s32 i) {
+    return (SaveSlot *)(mgr->buf + (i * 0x4000 + 0x2000));
+}
+
+static inline SaveSlot *FindGame(SaveMgr *mgr, s32 id) {
+    s32 i;
+    for (i = 0; i < 6; i++) {
+        SaveSlot *s = Slot(mgr, i);
+        if (IsSlotOk(s) && id == s->id) return s;
+    }
+    return NULL;
+}
+
+static inline SaveSlot *FindSource(SaveMgr *mgr) {
+    s32 i;
+    for (i = 0; i < 2; i++) {
+        SaveSlot *s = (SaveSlot *)(mgr->buf + (i * 0x6000 + 0x1A000));
+        if (IsSlotOk(s)) {
+            if (FindGame(mgr, s->gameId) != NULL) return s;
+        }
+    }
+    return NULL;
+}
+
+static inline SaveSlot *FindDst(SaveMgr *mgr) {
+    SaveSlot *a;
+    SaveSlot *b;
+    s32 off;
+    s32 i;
+    for (i = 0, off = 0x1A000; i < 2; i++, off += 0x6000) {
+        SaveSlot *s = (SaveSlot *)(mgr->buf + off);
+        if (!IsSlotOk(s) || !IsChecksumOk(s)) return s;
+    }
+    a = (SaveSlot *)(mgr->buf + 0x1A000);
+    b = (SaveSlot *)(mgr->buf + 0x20000);
+    {
+        u32 ca = SlotCount(a);
+        u32 cb = SlotCount(b);
+        return ca < cb ? a : b;
+    }
+}
+
+#pragma push
+#pragma opt_loop_invariants off
+void fn_801E0154(SaveMgr *mgr, s32 cb) {
+    SaveSlot *src = FindSource(mgr);
+    SaveSlot *dst = FindDst(mgr);
+
+    fn_800062CC(dst, src, src->size);
+    fn_801E3CA8(dst);
+    dst->kind = 1;
+    fn_800E9B80(dst, 0x2000, (u8 *)dst - lbl_803682F0.buf, -1, cb);
+}
+#pragma pop
 #pragma use_lmw_stmw reset
