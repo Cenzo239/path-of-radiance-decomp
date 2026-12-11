@@ -1,153 +1,188 @@
 #include "m2c_prelude.h"
 
-/* wip draft (m2c with jump tables; compile errors fixed by repair_draft.py where needed): fn_800BD704. Not built; compiles with cflags_game but does not match (152/223). */
+/* fn_800BD704: script query of a unit stat. Unit `id` (1-based slot of the unit table, 0 = none) must exist
+ * and have a class; `what` selects the value (0..48, unknown ones give 0). */
 
-u8 fn_80017318();
-f32 fn_80037904(void *, s32);
-u8 fn_800386B0();
-s8 fn_8003A1C4();
-s8 fn_8003A398(void *);
-s8 fn_8003A5B4();
-s8 fn_8003A778();
-s8 fn_8003AA40();
-s8 fn_8003ACF8();
-s8 fn_8003AEB0();
-s8 fn_8003AF28();
-s8 fn_8003AFA0();
-s8 fn_8003B258(void *);
-s8 fn_8003B2D0(void *);
-s8 fn_8003C114();
-u8 fn_80092ADC();
-u8 fn_80105BC0();
-extern u8 lbl_802B14E4[0x18d80];
-extern f32 lbl_80369D18;
+typedef struct UnitRef {
+    u8 pad0[0x198];
+    u8 id;
+} UnitRef;
+typedef struct ClassData {
+    u8 pad0[0x18];
+    u16 x18;
+} ClassData;
+typedef struct Weapon {
+    u8 pad0[0x38];
+    u16 x38;
+} Weapon;
+typedef struct Faction {
+    u8 pad0[8];
+    u8 id;
+} Faction;
+typedef struct Unit {
+    u8 pad0[0x180];
+    UnitRef *x180;
+    UnitRef *x184;
+    ClassData *cls;
+    Weapon *weapon;
+    Faction *faction;
+    UnitRef *x194;
+    u8 id;
+    u8 x199;
+    s8 level;
+    u8 pad19B[3];
+    s8 x19e;
+    s8 x19f;
+    u8 pad1A0[8];
+    s8 x1a8;
+    u8 pad1A9[0x13];
+    u8 skills[0x6C];
+    u16 x228;
+    u16 x22a;
+    u16 x22c;
+    u16 x22e;
+    u16 x230;
+    u16 x232;
+    u8 x234;
+    u8 x235;
+    u8 x236[0x4A];
+} Unit;
 
-u8 fn_800BD704(u8 arg0, u32 arg1) {
-    s32 temp_r4;
-    u8 temp_r3_4;
-    s8 *temp_r3;
-    s8 *temp_r3_2;
-    s8 *temp_r3_3;
-    s8 *temp_r5;
-    s8 *var_r31;
+u8 fn_80017318(u8 *);
+f32 fn_80037904(Unit *, s32);
+u8 fn_800386B0(Unit *);
+s8 fn_8003A1C4(Unit *);
+s8 fn_8003A398(Unit *);
+s8 fn_8003A5B4(Unit *);
+s8 fn_8003A778(Unit *);
+s8 fn_8003AA40(Unit *);
+s8 fn_8003ACF8(Unit *);
+s8 fn_8003AEB0(Unit *);
+s8 fn_8003AF28(Unit *);
+s8 fn_8003AFA0(Unit *);
+s8 fn_8003B258(Unit *);
+s8 fn_8003B2D0(Unit *);
+s8 fn_8003C114(Unit *);
+u8 fn_80092ADC(Unit *, s32);
+u8 fn_80105BC0(void *, s32);
+extern Unit lbl_802B14E4[];
+extern const f32 lbl_80369D18;
 
-    if (arg0 != 0) {
-        var_r31 = lbl_802B14E4 + ((arg0 - 1) * 0x280);
+s32 fn_800BD704(u8 id, u32 what) {
+    Unit *u;
+    ClassData *cls;
+
+    if (id != 0) {
+        u = &lbl_802B14E4[id - 1];
     } else {
-        var_r31 = NULL;
+        u = NULL;
     }
-    if ((var_r31 == NULL) || (temp_r5 = M2C_FIELD(var_r31, s8 **, 0x188), ((temp_r5 == NULL) != 0))) {
-        return 0U;
+    if (u == NULL || (cls = u->cls) == NULL) {
+        return 0;
     }
-    switch (arg1) {
+    switch (what) {
     case 0:
-        return 0U;
+        return 0;
     case 1:
-        temp_r3 = M2C_FIELD(var_r31, s8 **, 0x184);
-        if (temp_r3 != NULL) {
-            return M2C_FIELD(temp_r3, u8 *, 0x198);
+        if (u->x184 != NULL) {
+            return u->x184->id;
         }
-        return 0U;
+        return 0;
     case 2:
-        temp_r3_2 = M2C_FIELD(var_r31, s8 **, 0x180);
-        if (temp_r3_2 != NULL) {
-            return M2C_FIELD(temp_r3_2, u8 *, 0x198);
+        if (u->x180 != NULL) {
+            return u->x180->id;
         }
-        return 0U;
+        return 0;
     case 3:
-        return M2C_FIELD(M2C_FIELD(var_r31, s8 **, 0x190), u8 *, 8);
+        return u->faction->id;
     case 4:
-        temp_r3_3 = M2C_FIELD(var_r31, s8 **, 0x194);
-        if (temp_r3_3 != NULL) {
-            return M2C_FIELD(temp_r3_3, u8 *, 0x198);
+        if (u->x194 != NULL) {
+            return u->x194->id;
         }
-        return 0U;
+        return 0;
     case 5:
-        return M2C_FIELD(var_r31, u8 *, 0x198);
+        return u->id;
     case 6:
-        return (u8) (s8) M2C_FIELD(var_r31, u8 *, 0x19A);
+        return u->level;
     case 7:
-        return fn_800386B0(var_r31);
+        return fn_800386B0(u);
     case 8:
-        temp_r3_4 = fn_80105BC0(var_r31 + 0x1BC, 9);
-        temp_r4 = (s32) (-(s32) temp_r3_4 | temp_r3_4) >> 0x1F;
-        return fn_8003C114(var_r31, temp_r4, temp_r3_4) + (0x64 & temp_r4);
+        return fn_8003C114(u) + (fn_80105BC0(u->skills, 9) ? 100 : 0);
     case 9:
-        return (u8) (s8) M2C_FIELD(var_r31, u8 *, 0x19E);
+        return u->x19e;
     case 10:
-        return (u8) (s8) M2C_FIELD(var_r31, u8 *, 0x19F);
+        return u->x19f;
     case 11:
-        return (u8) (s32) (lbl_80369D18 * fn_80037904(var_r31, -1));
+        return lbl_80369D18 * fn_80037904(u, -1);
     case 12:
-        return (u8) fn_8003B2D0(var_r31);
+        return fn_8003B2D0(u);
     case 13:
-        return (u8) (s8) M2C_FIELD(var_r31, u8 *, 0x1A8);
+        return u->x1a8;
     case 14:
-        return (u8) fn_8003B258(var_r31);
+        return fn_8003B258(u);
     case 15:
-        return (u8) fn_8003AFA0(var_r31);
+        return fn_8003AFA0(u);
     case 16:
-        return (u8) fn_8003AF28(var_r31);
+        return fn_8003AF28(u);
     case 17:
-        return (u8) fn_8003AEB0(var_r31);
+        return fn_8003AEB0(u);
     case 18:
-        return (u8) fn_8003ACF8(var_r31);
+        return fn_8003ACF8(u);
     case 19:
-        return (u8) fn_8003AA40(var_r31);
+        return fn_8003AA40(u);
     case 20:
-        return (u8) fn_8003A778(var_r31);
+        return fn_8003A778(u);
     case 21:
-        return (u8) fn_8003A5B4(var_r31);
+        return fn_8003A5B4(u);
     case 22:
-        return (u8) fn_8003A398(var_r31);
+        return fn_8003A398(u);
     case 23:
-        return (u8) fn_8003A1C4(var_r31);
+        return fn_8003A1C4(u);
     case 24:
-        return (u8) M2C_FIELD(var_r31, u16 *, 0x228);
+        return u->x228;
     case 25:
-        return (u8) M2C_FIELD(var_r31, u16 *, 0x22A);
+        return u->x22a;
     case 27:
-        return (u8) M2C_FIELD(var_r31, u16 *, 0x22E);
+        return u->x22e;
     case 28:
-        return (u8) M2C_FIELD(var_r31, u16 *, 0x230);
+        return u->x230;
     case 32:
-        return (u8) M2C_FIELD(var_r31, u16 *, 0x232);
+        return u->x232;
     case 33:
-        return M2C_FIELD(var_r31, u8 *, 0x234);
+        return u->x234;
     case 34:
-        return M2C_FIELD(var_r31, u8 *, 0x235);
+        return u->x235;
     case 35:
-        return fn_80017318(var_r31 + 0x236);
+        return fn_80017318(u->x236);
     case 36:
-        return (u8) M2C_FIELD(temp_r5, u16 *, 0x18);
+        return cls->x18;
     case 37:
-        return (u8) M2C_FIELD(M2C_FIELD(var_r31, s8 **, 0x18C), u16 *, 0x38);
+        return u->weapon->x38;
     case 38:
-        return M2C_FIELD(var_r31, u8 *, 0x199);
+        return u->x199;
     case 39:
-        return fn_80092ADC(var_r31, 0);
+        return fn_80092ADC(u, 0);
     case 40:
-        return fn_80092ADC(var_r31, 1);
+        return fn_80092ADC(u, 1);
     case 41:
-        return fn_80092ADC(var_r31, 2);
+        return fn_80092ADC(u, 2);
     case 42:
-        return fn_80092ADC(var_r31, 3);
+        return fn_80092ADC(u, 3);
     case 43:
-        return fn_80092ADC(var_r31, 4);
+        return fn_80092ADC(u, 4);
     case 44:
-        return fn_80092ADC(var_r31, 5);
+        return fn_80092ADC(u, 5);
     case 45:
-        return fn_80092ADC(var_r31, 6);
+        return fn_80092ADC(u, 6);
     case 46:
-        return fn_80092ADC(var_r31, 7);
+        return fn_80092ADC(u, 7);
     case 47:
-        if (fn_80105BC0(var_r31 + 0x1BC, 0x28) != 0) {
-            return fn_80092ADC(var_r31, 7);
+        if (fn_80105BC0(u->skills, 0x28)) {
+            return fn_80092ADC(u, 7);
         }
-        return 0U;
+        return 0;
     case 48:
-        return fn_80105BC0(var_r31 + 0x1BC, 0x22) != 0;
-    default:
-        return 0U;
+        return fn_80105BC0(u->skills, 0x22) != 0;
     }
+    return 0;
 }

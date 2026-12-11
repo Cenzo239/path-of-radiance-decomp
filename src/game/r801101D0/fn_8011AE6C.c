@@ -1,173 +1,145 @@
 #include "m2c_prelude.h"
 
-/* wip draft (m2c with jump tables, compile errors fixed by repair_draft.py and by hand): fn_8011AE6C. Not built; compiles with cflags_game but does not match (157/229). */
+/* fn_8011AE6C: sets up a hop (a quadratic Bezier arc) of a unit's map piece from its current position to the
+ * centre of tile (x58, x59): start = current position, end = tile centre at ground height, the control point
+ * is the midpoint pushed sideways (at most 2 units) and lowered by twice that; the step count grows with the
+ * distance (12 at 0, 48 at 32, capped at 48). fn_8011B204 then steps along it. */
 
-f32 fn_80023430();
-extern f32 __float_nan;
-extern u8 lbl_802CA518[0x24ef0];
+typedef struct Vec3 {
+    f32 x, y, z;
+} Vec3;
+typedef struct HopTarget {
+    u8 pad0[4];
+    f32 x;
+    f32 y;
+    f32 z;
+} HopTarget;
+typedef struct Hop {
+    u8 pad0[0x30];
+    HopTarget *target;
+    Vec3 from;
+    Vec3 ctrl;
+    Vec3 to;
+    s8 tileX;
+    s8 tileY;
+    s16 step;
+    s16 steps;
+} Hop;
 
-void fn_8011AE6C(s8 *arg0) {
-    f32 spC;
-    f32 sp8;
-    f32 temp_f0;
-    f32 temp_f0_2;
-    f32 temp_f10;
-    f32 temp_f1;
-    f32 temp_f1_2;
-    f32 temp_f2;
-    f32 temp_f3;
-    f32 temp_f4_7;
-    f32 temp_f5;
-    f32 temp_f7;
-    f32 temp_f8;
-    f32 temp_f8_2;
-    f32 temp_f9;
-    f32 temp_f9_2;
-    f32 var_f5;
-    f32 var_f7;
-    f32 var_f8;
-    f64 temp_f4;
-    f64 temp_f4_2;
-    f64 temp_f4_3;
-    f64 temp_f4_4;
-    f64 temp_f4_5;
-    f64 temp_f4_6;
-    s32 temp_r3;
-    s32 temp_r3_2;
-    s32 var_r0;
-    s32 var_r0_2;
-    s8 *temp_r4;
+f32 fn_80023430(void *map, f32 x, f32 y);
+extern f32 __float_nan[];
+extern u8 lbl_802CA518[];
 
-    M2C_FIELD(arg0, f32 *, 0x34) = (f32) M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x30), f32 *, 4);
-    temp_r4 = M2C_FIELD(arg0, s8 **, 0x30);
-    M2C_FIELD(arg0, f32 *, 0x38) = (f32) M2C_FIELD(temp_r4, f32 *, 8);
-    M2C_FIELD(arg0, f32 *, 0x3C) = fn_80023430(lbl_802CA518, temp_r4, M2C_FIELD(arg0, f32 *, 0x34), M2C_FIELD(arg0, f32 *, 0x38));
-    M2C_FIELD(arg0, f32 *, 0x4C) = (f32) ((0.5f) + (f32) (s8) M2C_FIELD(arg0, u8 *, 0x58));
-    M2C_FIELD(arg0, f32 *, 0x50) = (f32) ((0.5f) + (f32) (s8) M2C_FIELD(arg0, u8 *, 0x59));
-    M2C_FIELD(arg0, f32 *, 0x54) = fn_80023430(lbl_802CA518, ((f32) (s8) M2C_FIELD(arg0, u8 *, 0x58)), (f32) (s8) M2C_FIELD(arg0, u8 *, 0x59));
-    temp_f0 = M2C_FIELD(arg0, f32 *, 0x38);
-    temp_f3 = M2C_FIELD(arg0, f32 *, 0x50);
-    temp_f1 = M2C_FIELD(arg0, f32 *, 0x34);
-    temp_f2 = M2C_FIELD(arg0, f32 *, 0x4C);
-    temp_f5 = temp_f3 - temp_f0;
-    temp_f7 = M2C_FIELD(arg0, f32 *, 0x3C);
-    temp_f9 = temp_f2 - temp_f1;
-    temp_f8 = M2C_FIELD(arg0, f32 *, 0x54);
-    temp_f10 = temp_f8 - temp_f7;
-    temp_f0_2 = (0.5f) * (temp_f1 + temp_f2);
-    var_f8 = (temp_f10 * temp_f10) + ((temp_f9 * temp_f9) + (temp_f5 * temp_f5));
-    temp_f1_2 = (0.5f) * (temp_f0 + temp_f3);
-    if (var_f8 > (0.0f)) {
-        temp_f4 = __frsqrte(var_f8);
-        temp_f4_2 = (0.5) * temp_f4 * -(((f64) var_f8 * (temp_f4 * temp_f4)) - (3.0));
-        temp_f4_3 = (0.5) * temp_f4_2 * -(((f64) var_f8 * (temp_f4_2 * temp_f4_2)) - (3.0));
-        var_f8 = (f32) ((f64) var_f8 * ((0.5) * temp_f4_3 * -(((f64) var_f8 * (temp_f4_3 * temp_f4_3)) - (3.0))));
-    } else if (var_f8 < (f32) (0.0)) {
-        var_f8 = __float_nan;
-    } else {
-        spC = var_f8;
-        temp_r3 = (*(s32 *)&spC) & 0x7F800000;
-        switch (temp_r3) {                          /* switch 1; irregular */
-        case 0x7F800000:                            /* switch 1 */
-            if ((*(s32 *)&spC) & 0x7FFFFF) {
-                var_r0 = 1;
-            } else {
-                var_r0 = 2;
-            }
-            break;
-        case 0x0:                                   /* switch 1 */
-            if ((*(s32 *)&spC) & 0x7FFFFF) {
-                var_r0 = 5;
-            } else {
-                var_r0 = 3;
-            }
-            break;
-        default:                                    /* switch 1 */
-            var_r0 = 4;
-            break;
+static inline s32 fpclassifyf_(f32 x) {
+    switch ((*(s32 *)&x) & 0x7F800000) {
+    case 0x7F800000:
+        if ((*(s32 *)&x) & 0x7FFFFF) {
+            return 1;
+        } else {
+            return 2;
         }
-        if (var_r0 == 1) {
-            var_f8 = __float_nan;
+        break;
+    case 0:
+        if ((*(s32 *)&x) & 0x7FFFFF) {
+            return 5;
+        } else {
+            return 3;
         }
+        break;
     }
-    M2C_FIELD(arg0, s16 *, 0x5C) = (s16) ((((12.0f) * ((32.0f) - var_f8)) + ((48.0f) * var_f8)) * (0.03125f));
-    M2C_FIELD(arg0, s16 *, 0x5A) = 0;
-    temp_f9_2 = M2C_FIELD(arg0, f32 *, 0x4C) - temp_f0_2;
-    temp_f8_2 = -(M2C_FIELD(arg0, f32 *, 0x50) - temp_f1_2);
-    var_f7 = (temp_f8_2 * temp_f8_2) + (temp_f9_2 * temp_f9_2);
-    if (var_f7 > (0.0f)) {
-        temp_f4_4 = __frsqrte(var_f7);
-        temp_f4_5 = (0.5) * temp_f4_4 * -(((f64) var_f7 * (temp_f4_4 * temp_f4_4)) - (3.0));
-        temp_f4_6 = (0.5) * temp_f4_5 * -(((f64) var_f7 * (temp_f4_5 * temp_f4_5)) - (3.0));
-        var_f7 = (f32) ((f64) var_f7 * ((0.5) * temp_f4_6 * -(((f64) var_f7 * (temp_f4_6 * temp_f4_6)) - (3.0))));
-    } else if (var_f7 < (f32) (0.0)) {
-        var_f7 = __float_nan;
-    } else {
-        sp8 = var_f7;
-        temp_r3_2 = (*(s32 *)&sp8) & 0x7F800000;
-        switch (temp_r3_2) {                        /* switch 2; irregular */
-        case 0x7F800000:                            /* switch 2 */
-            if ((*(s32 *)&sp8) & 0x7FFFFF) {
-                var_r0_2 = 1;
-            } else {
-                var_r0_2 = 2;
-            }
-            break;
-        case 0x0:                                   /* switch 2 */
-            if ((*(s32 *)&sp8) & 0x7FFFFF) {
-                var_r0_2 = 5;
-            } else {
-                var_r0_2 = 3;
-            }
-            break;
-        default:                                    /* switch 2 */
-            var_r0_2 = 4;
-            break;
-        }
-        if (var_r0_2 == 1) {
-            var_f7 = __float_nan;
-        }
+    return 4;
+}
+
+/* MSL sqrtf */
+static inline f32 sqrtf_(f32 x) {
+    static const f64 _half = 0.5;
+    static const f64 _three = 3.0;
+    if (x > 0.0f) {
+        f64 guess = __frsqrte((f64)x);
+        guess = _half * guess * (_three - guess * guess * x);
+        guess = _half * guess * (_three - guess * guess * x);
+        guess = _half * guess * (_three - guess * guess * x);
+        return (f32)(x * guess);
+    } else if (x < 0.0) {
+        return __float_nan[0];
+    } else if (fpclassifyf_(x) == 1) {
+        return __float_nan[0];
     }
-    var_f5 = var_f7;
-    if (var_f7 > (2.0f)) {
-        var_f5 = (2.0f);
+    return x;
+}
+
+void fn_8011AE6C(Hop *o) {
+    f32 midX, midY, midZ;
+    f32 dx, dy, dz;
+    f32 dist;
+    f32 px, py;
+    f32 len, s, lim;
+    f32 drop;
+
+    o->from.x = o->target->x;
+    o->from.y = o->target->y;
+    o->from.z = fn_80023430(lbl_802CA518, o->from.x, o->from.y);
+    o->to.x = 0.5f + o->tileX;
+    o->to.y = 0.5f + o->tileY;
+    o->to.z = fn_80023430(lbl_802CA518, o->tileX, o->tileY);
+
+    midX = 0.5f * (o->from.x + o->to.x);
+    dx = o->to.x - o->from.x;
+    midY = 0.5f * (o->from.y + o->to.y);
+    dy = o->to.y - o->from.y;
+    midZ = 0.5f * (o->from.z + o->to.z);
+    dz = o->to.z - o->from.z;
+    dist = sqrtf_(dx * dx + dy * dy + dz * dz);
+    o->steps = (12.0f * (32.0f - dist) + 48.0f * dist) / 32.0f;
+    o->step = 0;
+
+    px = -(o->to.y - midY);
+    py = o->to.x - midX;
+    len = sqrtf_(px * px + py * py);
+    lim = len;
+    if (len > 2.0f) {
+        lim = 2.0f;
     }
-    temp_f4_7 = var_f5 / var_f7;
-    M2C_FIELD(arg0, f32 *, 0x40) = (f32) (temp_f0_2 + (temp_f8_2 * temp_f4_7));
-    M2C_FIELD(arg0, f32 *, 0x44) = (f32) (temp_f1_2 + (temp_f9_2 * temp_f4_7));
-    M2C_FIELD(arg0, f32 *, 0x48) = (f32) (((0.5f) * (temp_f7 + temp_f8)) - ((2.0f) * var_f5));
-    if ((s16) M2C_FIELD(arg0, s16 *, 0x5C) > 0x30) {
-        M2C_FIELD(arg0, s16 *, 0x5C) = 0x30;
+    s = lim / len;
+    px *= s;
+    py *= s;
+    drop = 2.0f * lim;
+    o->ctrl.x = midX + px;
+    o->ctrl.y = midY + py;
+    o->ctrl.z = midZ - drop;
+    if (o->steps > 0x30) {
+        o->steps = 0x30;
     }
 }
 
-/* wip draft (m2c): fn_8011B204. Not built; compiles with cflags_game but does not match (43/58). */
+/* fn_8011B204: one step along the hop arc set up by fn_8011AE6C; deletes the process after the last step. */
 
-M2C_UNK fn_8000C188();
-extern f32 lbl_8036A1E8;
-extern f32 lbl_8036A230;
+void fn_8000C188(void *);
 
-void fn_8011B204(s8 *arg0) {
-    f32 temp_f10;
-    f32 temp_f10_2;
-    f32 temp_f11;
-    f32 temp_f12;
-    f32 temp_f13;
-    s16 temp_r4_2;
-    s8 *temp_r4;
+void fn_8011B204(Hop *o) {
+    f32 t;
+    f32 u;
+    f32 t2;
+    f32 u2;
+    f32 w;
+    f32 x;
+    f32 y;
+    f32 z;
+    HopTarget *p;
 
-    temp_f13 = (f32) M2C_FIELD(arg0, s16 *, 0x5A) / (f32) M2C_FIELD(arg0, s16 *, 0x5C);
-    temp_r4 = M2C_FIELD(arg0, s8 **, 0x30);
-    temp_f10 = lbl_8036A1E8 - temp_f13;
-    temp_f12 = temp_f13 * temp_f13;
-    temp_f11 = temp_f10 * temp_f10;
-    temp_f10_2 = lbl_8036A230 * temp_f10 * temp_f13;
-    M2C_FIELD(temp_r4, f32 *, 4) = (f32) ((M2C_FIELD(arg0, f32 *, 0x4C) * temp_f12) + ((M2C_FIELD(arg0, f32 *, 0x34) * temp_f11) + (M2C_FIELD(arg0, f32 *, 0x40) * temp_f10_2)));
-    M2C_FIELD(temp_r4, f32 *, 8) = (f32) ((M2C_FIELD(arg0, f32 *, 0x50) * temp_f12) + ((M2C_FIELD(arg0, f32 *, 0x38) * temp_f11) + (M2C_FIELD(arg0, f32 *, 0x44) * temp_f10_2)));
-    M2C_FIELD(temp_r4, f32 *, 0xC) = (f32) ((M2C_FIELD(arg0, f32 *, 0x54) * temp_f12) + ((M2C_FIELD(arg0, f32 *, 0x3C) * temp_f11) + (M2C_FIELD(arg0, f32 *, 0x48) * temp_f10_2)));
-    temp_r4_2 = M2C_FIELD(arg0, s16 *, 0x5A);
-    M2C_FIELD(arg0, s16 *, 0x5A) = (s16) (temp_r4_2 + 1);
-    if (temp_r4_2 == (s16) M2C_FIELD(arg0, s16 *, 0x5C)) {
-        fn_8000C188();
+    t = (f32)o->step / (f32)o->steps;
+    u = 1.0f - t;
+    t2 = t * t;
+    u2 = u * u;
+    w = 2.0f * u * t;
+    x = o->from.x * u2 + o->ctrl.x * w + o->to.x * t2;
+    y = o->from.y * u2 + o->ctrl.y * w + o->to.y * t2;
+    z = o->from.z * u2 + o->ctrl.z * w + o->to.z * t2;
+    p = o->target;
+    p->x = x;
+    p->y = y;
+    p->z = z;
+    if (o->step++ == o->steps) {
+        fn_8000C188(o);
     }
 }

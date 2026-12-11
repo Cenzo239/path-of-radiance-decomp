@@ -1,136 +1,107 @@
 #include "m2c_prelude.h"
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c, compile errors fixed by repair_draft.py): fn_800B1368. Not built; compiles with cflags_game but does not match (222/225). */
-
-M2C_UNK ARQPostRequest();
-M2C_UNK DCInvalidateRange();
-u32 fn_800B49C8();
-M2C_UNK fn_800B49E0();
-extern u8 fn_800B125C[0x10c];
-extern u8 fn_800B16EC[0x34];
-extern u8 fn_800B1720[0x404];
-extern u8 lbl_80317338[0x26e0];
-
-void fn_800B1368(s8 *arg0) {
-    s32 temp_r0;
-    s32 temp_r27;
-    s32 temp_r29;
-    s32 temp_r29_2;
-    s32 temp_r30;
-    s32 temp_r30_2;
-    s32 temp_r3;
-    s32 temp_r5;
-    s32 temp_r5_2;
-    s32 temp_r6;
-    s32 temp_r6_3;
-    s32 temp_r7_3;
-    s32 var_ctr;
-    s32 var_ctr_2;
-    s32 var_r29;
-    s32 var_r29_2;
-    s32 var_r30;
-    s32 var_r4;
-    s32 var_r5_2;
-    u16 temp_r6_2;
-    u16 temp_r8;
-    u32 temp_r3_2;
-    u32 temp_r7;
-    u32 temp_r7_2;
-    u32 var_r5;
-    u32 var_r6;
-    s8 *temp_r28;
-    s8 *temp_r31;
-    s8 *temp_r31_2;
-
-    temp_r28 = (signed char *)(M2C_FIELD(lbl_80317338, s32 *, 0xF8) + ((u8) M2C_FIELD(arg0, s32 *, 4) * 0x13C));
-    if ((u32) M2C_FIELD(temp_r28, u32 *, 0x64) >= fn_800B49C8(M2C_FIELD(temp_r28, s32 *, 0x2C))) {
-        var_r4 = 0x10000;
-        M2C_FIELD(temp_r28, s32 *, 0x60) = 0;
-        temp_r31 = temp_r28 + 0x2C;
-        var_r29 = 0x8000;
-        M2C_FIELD(temp_r28, u32 *, 0x64) = 0U;
-        M2C_FIELD(temp_r28, s32 *, 0xE8) = 0;
-        M2C_FIELD(temp_r28, s32 *, 0xEC) = 0;
-        M2C_FIELD(temp_r28, s16 *, 0x78) = 1;
-        temp_r6 = M2C_FIELD(temp_r28, s32 *, 0x60);
-        temp_r7 = M2C_FIELD(temp_r28, u32 *, 0x8C);
-        if ((u32) (temp_r6 + 0x8000) > temp_r7) {
-            var_r29 = temp_r7 - temp_r6;
-        } else {
-            var_r5 = 2;
-            var_ctr = 4;
-loop_4:
-            if ((u32) (temp_r6 + var_r4) > temp_r7) {
-                temp_r29 = 0x8000 - ((u32) (0x8000 - (temp_r7 - (temp_r6 + ((var_r5 - 1) << 0xF)))) / var_r5);
-                var_r29 = temp_r29 + (0x20 - (temp_r29 & 0x1F));
-            } else {
-                var_r5 += 1;
-                var_r4 += 0x8000;
-                var_ctr -= 1;
-                if (var_ctr != 0) {
-                    goto loop_4;
-                }
+/* fn_800B1368: ARAM/DVD read-done callback of a streamed sound channel (the channel index is in the request's
+ * owner field). At the end of the stream it rewinds both sides and starts reading the first chunk(s) again
+ * (ReadChunk as in fn_800AFF28); otherwise it reads the next chunk of side 0 into its first buffer. */
+typedef struct {
+    void *handle;       /* 0x00 */
+    u8 req[0x20];       /* 0x04 ARQRequest */
+    void *voice;        /* 0x24 */
+    u8 *buf;            /* 0x28 */
+    void *bufs[2];      /* 0x2c */
+    u32 pos;            /* 0x34 */
+    s32 x38;            /* 0x38 */
+    s32 x3c[2];         /* 0x3c */
+    s32 x44;            /* 0x44 */
+    u32 chunk;          /* 0x48 */
+    u16 cur;            /* 0x4c */
+    u8 pad4e[6];
+    s16 x54, x56, x58, x5a, x5c; /* 0x54 */
+    u8 pad5e[2];
+    u32 size;           /* 0x60 */
+    s32 loop;           /* 0x64 */
+    s16 coef[16];       /* 0x68 */
+} Side;
+typedef struct {
+    u16 flags; u16 slot; u16 x4; u16 pan; u16 x8; u8 pad[2];
+    f32 xc; f32 vol; f32 target; f32 step;
+    u16 rate; u16 nch; u32 x20; u32 x24; u8 pad28[4];
+    Side side[2];
+} Ch;
+typedef struct {
+    u8 type; u8 pad1; u16 rate; s32 nch; u32 x8; s32 xc;
+    u32 size0; u32 size1; s32 loop0; s32 loop1;
+    u8 pad20[0x3c]; s16 coef0[16]; u8 pad7c[0x40]; s16 coef1[16];
+} Hdr;
+typedef struct { u8 pad[0xf8]; Ch *ch; u8 pad2[0x38]; u32 x134[4]; } SoundSys;
+extern SoundSys lbl_80317338;
+void DCInvalidateRange(void *, u32);
+void ARQPostRequest(void *, u32, u32, u32, u32, void *, u32, void *);
+u32 fn_800B49C8(void *);
+void fn_800B49E0(void *, void *, u32, u32, void *);
+void fn_800B125C();
+void fn_800B16EC();
+void fn_800B1720();
+typedef struct {
+    u8 pad0[4];
+    u32 owner;
+} Req;
+static inline void ReadChunk(Ch *ch, Side *s, u32 base, u32 *pchunk, u32 *plen) {
+    u32 pos = s->pos;
+    u32 size = s->size;
+    *pchunk = 0x8000;
+    if (pos + 0x8000 > size) {
+        *pchunk = size - pos;
+    } else {
+        s32 n;
+        for (n = 2; n < 6; n++) {
+            if (pos + n * 0x8000 > size) {
+                *pchunk -= (0x8000 - (size - (pos + (n - 1) * 0x8000))) / n;
+                *pchunk += 0x20 - (*pchunk & 0x1f);
+                break;
             }
         }
-        temp_r30 = (var_r29 + 0x1F) & 0xFFFFFFE0;
-        if (!(M2C_FIELD(temp_r28, u16 *, 0) & 0x400)) {
-            fn_800B49E0(M2C_FIELD(temp_r28, s32 *, 0x2C), M2C_FIELD((temp_r31 + ((1 - M2C_FIELD(temp_r31, u16 *, 0x4C)) * 4)), s32 *, 0x2C), temp_r30, M2C_FIELD(temp_r28, u16 *, 4) + temp_r6, fn_800B1720);
-        } else {
-            temp_r5 = M2C_FIELD((lbl_80317338 + (M2C_FIELD(temp_r28, u16 *, 2) * 4)), s32 *, 0x134);
-            temp_r27 = M2C_FIELD(temp_r28, u16 *, 4) + (temp_r6 + temp_r5);
-            DCInvalidateRange(M2C_FIELD((temp_r31 + ((1 - M2C_FIELD(temp_r31, u16 *, 0x4C)) * 4)), s32 *, 0x2C), 0x8000, temp_r5);
-            ARQPostRequest(temp_r31 + 4, temp_r31, 1, 0, temp_r27, M2C_FIELD((temp_r31 + ((1 - M2C_FIELD(temp_r31, u16 *, 0x4C)) * 4)), s32 *, 0x2C), temp_r30, fn_800B16EC);
-        }
-        M2C_FIELD(temp_r31, s32 *, 0x48) = var_r29;
-        if ((u16) M2C_FIELD(temp_r28, u16 *, 0x1E) == 2) {
-            var_r5_2 = 0x10000;
-            M2C_FIELD(temp_r28, s16 *, 0x100) = 1;
-            temp_r31_2 = temp_r28 + 0xB4;
-            var_r30 = 0x8000;
-            temp_r3 = M2C_FIELD(temp_r28, s32 *, 0xE8);
-            temp_r7_2 = M2C_FIELD(temp_r28, u32 *, 0x114);
-            temp_r0 = temp_r7_2 + (0x20 - (temp_r7_2 & 0x1F));
-            if ((u32) (temp_r3 + 0x8000) > temp_r7_2) {
-                var_r30 = temp_r7_2 - temp_r3;
-            } else {
-                var_r6 = 2;
-                var_ctr_2 = 4;
-loop_14:
-                if ((u32) (temp_r3 + var_r5_2) > temp_r7_2) {
-                    temp_r30_2 = 0x8000 - ((u32) (0x8000 - (temp_r7_2 - (temp_r3 + ((var_r6 - 1) << 0xF)))) / var_r6);
-                    var_r30 = temp_r30_2 + (0x20 - (temp_r30_2 & 0x1F));
-                } else {
-                    var_r6 += 1;
-                    var_r5_2 += 0x8000;
-                    var_ctr_2 -= 1;
-                    if (var_ctr_2 != 0) {
-                        goto loop_14;
-                    }
-                }
-            }
-            temp_r29_2 = (var_r30 + 0x1F) & 0xFFFFFFE0;
-            if (!(M2C_FIELD(temp_r28, u16 *, 0) & 0x400)) {
-                temp_r8 = M2C_FIELD(temp_r28, u16 *, 4);
-                fn_800B49E0(M2C_FIELD(temp_r28, s32 *, 0xB4), M2C_FIELD((temp_r31_2 + ((1 - M2C_FIELD(temp_r31_2, u16 *, 0x4C)) * 4)), s32 *, 0x2C), temp_r29_2, temp_r8 + (temp_r3 + temp_r0), fn_800B1720, temp_r8);
-            } else {
-                temp_r5_2 = (1 - M2C_FIELD(temp_r31_2, u16 *, 0x4C)) * 4;
-                temp_r7_3 = M2C_FIELD((lbl_80317338 + (M2C_FIELD(temp_r28, u16 *, 2) * 4)), s32 *, 0x134);
-                temp_r6_2 = M2C_FIELD(temp_r28, u16 *, 4);
-                DCInvalidateRange(M2C_FIELD((temp_r31_2 + temp_r5_2), s32 *, 0x2C), 0x8000, temp_r5_2, temp_r6_2, temp_r7_3);
-                ARQPostRequest(temp_r31_2 + 4, temp_r31_2, 1, 0, temp_r6_2 + (temp_r3 + temp_r0 + temp_r7_3), M2C_FIELD((temp_r31_2 + ((1 - M2C_FIELD(temp_r31_2, u16 *, 0x4C)) * 4)), s32 *, 0x2C), temp_r29_2, fn_800B16EC);
-            }
-            M2C_FIELD(temp_r31_2, s32 *, 0x48) = var_r30;
+    }
+    *plen = (*pchunk + 0x1f) & ~0x1f;
+    if (!(ch->flags & 0x400)) {
+        fn_800B49E0(s->handle, s->bufs[1 - s->cur], *plen, ch->x4 + pos + base, fn_800B1720);
+    } else {
+        u32 src = ch->x4 + pos + base + lbl_80317338.x134[ch->slot];
+        DCInvalidateRange(s->bufs[1 - s->cur], 0x8000);
+        ARQPostRequest(s->req, (u32)s, 1, 0, src, s->bufs[1 - s->cur], *plen, fn_800B16EC);
+    }
+    s->chunk = *pchunk;
+}
+
+void fn_800B1368(Req *req) {
+    Ch *ch = &lbl_80317338.ch[(u8)req->owner];
+    u32 chunk;
+    u32 len;
+    Side *s;
+
+    if (ch->side[0].x38 >= fn_800B49C8(ch->side[0].handle)) {
+        ch->side[0].pos = 0;
+        ch->side[0].x38 = 0;
+        ch->side[1].pos = 0;
+        ch->side[1].x38 = 0;
+        ch->side[0].cur = 1;
+        s = &ch->side[0];
+        ReadChunk(ch, s, 0, &chunk, &len);
+        if (ch->nch == 2) {
+            ch->side[1].cur = 1;
+            s = &ch->side[1];
+            ReadChunk(ch, s, s->size + (0x20 - (s->size & 0x1f)), &chunk, &len);
         }
     } else {
-        temp_r3_2 = fn_800B49C8(M2C_FIELD(temp_r28, s32 *, 0x2C));
-        temp_r6_3 = M2C_FIELD(temp_r28, s32 *, 0x60);
-        var_r29_2 = 0x8000;
-        if ((u32) (temp_r6_3 + 0x8000) >= temp_r3_2) {
-            var_r29_2 = temp_r3_2 - temp_r6_3;
+        u32 size = fn_800B49C8(ch->side[0].handle);
+        u32 pos = ch->side[0].pos;
+        chunk = 0x8000;
+        if (pos + 0x8000 >= size) {
+            chunk = size - pos;
         }
-        fn_800B49E0(M2C_FIELD(temp_r28, s32 *, 0x2C), M2C_FIELD(temp_r28, s32 *, 0x58), (var_r29_2 + 0x1F) & 0xFFFFFFE0, temp_r6_3, fn_800B125C);
-        M2C_FIELD(temp_r28, s32 *, 0x74) = var_r29_2;
+        fn_800B49E0(ch->side[0].handle, ch->side[0].bufs[0], (chunk + 0x1f) & ~0x1f, pos, fn_800B125C);
+        ch->side[0].chunk = chunk;
     }
 }
 #pragma use_lmw_stmw reset
