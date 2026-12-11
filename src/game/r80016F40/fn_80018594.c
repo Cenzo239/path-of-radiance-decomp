@@ -1,146 +1,82 @@
 #include "m2c_prelude.h"
 
-/* wip draft (m2c, compile errors fixed by repair_draft.py): fn_80018594. Not built; compiles with cflags_game but does not match (135/136). */
+/* fn_80018594: sorts the entry list by value, then (stable bubble sort) by
+ * kind, and rebuilds the per-kind first entry / count and the largest value.
+ * The entry's position is a Vec of three f32 (see fn_800180F4); the swap copies it
+ * as raw words (an 8-byte pair plus one word), which is what the original does. */
 
-void fn_80018594(s8 *arg0) {
-    s32 sp2C;
-    s32 sp28;
-    s32 sp24;
-    s32 sp20;
-    s32 sp1C;
-    s32 sp18;
-    s32 sp14;
-    s32 sp10;
-    s32 spC;
-    s32 sp8;
-    s32 temp_r31;
-    s32 temp_r31_2;
-    s32 temp_r4_3;
-    s32 temp_r4_4;
-    s32 temp_r5;
-    s32 temp_r5_2;
-    s32 temp_r6;
-    s32 temp_r6_2;
-    s32 temp_r6_4;
-    s32 temp_r7;
-    s32 temp_r7_2;
-    s32 temp_r8;
-    s32 temp_r8_2;
-    s32 temp_r9;
-    s32 temp_r9_2;
-    s32 var_r11;
-    s32 var_r11_2;
-    s32 var_r29;
-    s32 var_r29_2;
-    s32 var_r30;
-    s32 var_r30_2;
-    s32 var_r7;
-    s32 var_r8;
-    u8 *temp_r5_3;
-    u8 temp_r6_3;
-    s8 *temp_r10;
-    s8 *temp_r10_2;
-    s8 *temp_r12;
-    s8 *temp_r12_2;
-    s8 *temp_r4;
-    s8 *temp_r4_2;
+typedef struct Pair {
+    s32 x;
+    s32 y;
+} Pair;
 
-    var_r29 = 0;
-    M2C_FIELD(arg0, s8 *, 0x45) = 0;
-    M2C_FIELD(arg0, s32 *, 0x48) = 0;
-    M2C_FIELD(arg0, s8 *, 0x46) = 0;
-    M2C_FIELD(arg0, s32 *, 0x4C) = 0;
-    M2C_FIELD(arg0, s8 *, 0x47) = 0;
-    M2C_FIELD(arg0, s32 *, 0x50) = 0;
-    M2C_FIELD(arg0, s32 *, 0x34) = 0;
-    M2C_FIELD(arg0, s32 *, 0x38) = 0;
-    while (var_r29 < (s32) M2C_FIELD(arg0, u8 *, 0x44)) {
-        var_r30 = 0;
-        var_r11 = 0;
-        while (var_r30 < (s32) ((M2C_FIELD(arg0, u8 *, 0x44) - 1) - var_r29)) {
-            temp_r5 = M2C_FIELD(arg0, s32 *, 0x40);
-            temp_r12 = (signed char *)(temp_r5 + var_r11);
-            temp_r9 = M2C_FIELD(temp_r12, s32 *, 4);
-            if (temp_r9 > (s32) M2C_FIELD(temp_r12, s32 *, 0x18)) {
-                temp_r31 = (var_r30 + 1) * 0x14;
-                temp_r8 = M2C_FIELD(temp_r12, s32 *, 8);
-                temp_r7 = M2C_FIELD(temp_r12, s32 *, 0xC);
-                temp_r6 = M2C_FIELD(temp_r12, s32 *, 0x10);
-                temp_r10 = (signed char *)(temp_r5 + temp_r31);
-                sp1C = M2C_FIELD(temp_r12, s32 *, 0);
-                M2C_FIELD(temp_r12, s32 *, 0) = (u8) M2C_FIELD(temp_r10, u8 *, 0);
-                sp20 = temp_r9;
-                M2C_FIELD(temp_r12, s32 *, 4) = (s32) M2C_FIELD(temp_r10, s32 *, 4);
-                sp24 = temp_r8;
-                M2C_FIELD(temp_r12, s32 *, 8) = (s32) M2C_FIELD(temp_r10, s32 *, 8);
-                M2C_FIELD(temp_r12, s32 *, 0xC) = (s32) M2C_FIELD(temp_r10, s32 *, 0xC);
-                sp28 = temp_r7;
-                M2C_FIELD(temp_r12, s32 *, 0x10) = (s32) M2C_FIELD(temp_r10, s32 *, 0x10);
-                sp2C = temp_r6;
-                temp_r4 = (signed char *)(M2C_FIELD(arg0, s32 *, 0x40) + temp_r31);
-                M2C_FIELD(temp_r4, u8 *, 0) = (u8) sp1C;
-                M2C_FIELD(temp_r4, s32 *, 4) = temp_r9;
-                M2C_FIELD(temp_r4, s32 *, 8) = temp_r8;
-                M2C_FIELD(temp_r4, s32 *, 0xC) = temp_r7;
-                M2C_FIELD(temp_r4, s32 *, 0x10) = temp_r6;
-            }
-            var_r11 += 0x14;
-            var_r30 += 1;
-        }
-        var_r29 += 1;
+typedef struct Entry {
+    u8 kind;
+    s32 value;
+    Pair pos;
+    s32 x10;
+} Entry;
+
+typedef struct EntryList {
+    u8 pad0[0x34];
+    s32 x34;
+    s32 maxValue;
+    u8 pad3C[4];
+    Entry *entries;
+    u8 count;
+    u8 kindCount[3];
+    Entry *kindFirst[3];
+} EntryList;
+
+static inline void CopyEntry(Entry *d, Entry *s) {
+    d->kind = s->kind;
+    d->value = s->value;
+    d->pos = s->pos;
+    d->x10 = s->x10;
+}
+
+static inline void AddEntry(EntryList *l, Entry *e) {
+    u8 kind = e->kind;
+    if (l->kindFirst[kind] == NULL) {
+        l->kindFirst[kind] = e;
     }
-    var_r30_2 = 0;
-    while (var_r30_2 < (s32) M2C_FIELD(arg0, u8 *, 0x44)) {
-        var_r29_2 = 0;
-        var_r11_2 = 0;
-        while (var_r29_2 < (s32) ((M2C_FIELD(arg0, u8 *, 0x44) - 1) - var_r30_2)) {
-            temp_r5_2 = M2C_FIELD(arg0, s32 *, 0x40);
-            temp_r12_2 = (signed char *)(temp_r5_2 + var_r11_2);
-            if ((u8) M2C_FIELD(temp_r12_2, u8 *, 0) > (u8) M2C_FIELD(temp_r12_2, u8 *, 0x14)) {
-                temp_r31_2 = (var_r29_2 + 1) * 0x14;
-                temp_r9_2 = M2C_FIELD(temp_r12_2, s32 *, 4);
-                temp_r8_2 = M2C_FIELD(temp_r12_2, s32 *, 8);
-                temp_r7_2 = M2C_FIELD(temp_r12_2, s32 *, 0xC);
-                temp_r10_2 = (signed char *)(temp_r5_2 + temp_r31_2);
-                temp_r6_2 = M2C_FIELD(temp_r12_2, s32 *, 0x10);
-                sp8 = (s32) M2C_FIELD(temp_r12_2, u8 *, 0);
-                M2C_FIELD(temp_r12_2, u8 *, 0) = (u8) M2C_FIELD(temp_r10_2, u8 *, 0);
-                spC = temp_r9_2;
-                M2C_FIELD(temp_r12_2, s32 *, 4) = (s32) M2C_FIELD(temp_r10_2, s32 *, 4);
-                sp10 = temp_r8_2;
-                M2C_FIELD(temp_r12_2, s32 *, 8) = (s32) M2C_FIELD(temp_r10_2, s32 *, 8);
-                M2C_FIELD(temp_r12_2, s32 *, 0xC) = (s32) M2C_FIELD(temp_r10_2, s32 *, 0xC);
-                sp14 = temp_r7_2;
-                M2C_FIELD(temp_r12_2, s32 *, 0x10) = (s32) M2C_FIELD(temp_r10_2, s32 *, 0x10);
-                sp18 = temp_r6_2;
-                temp_r4_2 = (signed char *)(M2C_FIELD(arg0, s32 *, 0x40) + temp_r31_2);
-                M2C_FIELD(temp_r4_2, u8 *, 0) = (u8) sp8;
-                M2C_FIELD(temp_r4_2, s32 *, 4) = temp_r9_2;
-                M2C_FIELD(temp_r4_2, s32 *, 8) = temp_r8_2;
-                M2C_FIELD(temp_r4_2, s32 *, 0xC) = temp_r7_2;
-                M2C_FIELD(temp_r4_2, s32 *, 0x10) = temp_r6_2;
+    l->kindCount[kind]++;
+}
+
+void fn_80018594(EntryList *l) {
+    s32 i;
+    s32 j;
+
+    l->kindCount[0] = 0;
+    l->kindFirst[0] = NULL;
+    l->kindCount[1] = 0;
+    l->kindFirst[1] = NULL;
+    l->kindCount[2] = 0;
+    l->kindFirst[2] = NULL;
+    l->x34 = 0;
+    l->maxValue = 0;
+    for (i = 0; i < l->count; i++) {
+        for (j = 0; j < l->count - 1 - i; j++) {
+            if (l->entries[j].value > l->entries[j + 1].value) {
+                Entry t = l->entries[j];
+                CopyEntry(&l->entries[j], &l->entries[j + 1]);
+                CopyEntry(&l->entries[j + 1], &t);
             }
-            var_r11_2 += 0x14;
-            var_r29_2 += 1;
         }
-        var_r30_2 += 1;
     }
-    var_r8 = 0;
-    var_r7 = 0;
-    while (var_r8 < (s32) M2C_FIELD(arg0, u8 *, 0x44)) {
-        temp_r5_3 = (unsigned char *)(M2C_FIELD(arg0, s32 *, 0x40) + var_r7);
-        temp_r6_3 = *temp_r5_3;
-        temp_r4_3 = (temp_r6_3 * 4) + 0x48;
-        if (*(u32 *)(arg0 + temp_r4_3) == 0U) {
-            *(s32 *)(arg0 + temp_r4_3) = (s32)(temp_r5_3);
+    for (i = 0; i < l->count; i++) {
+        for (j = 0; j < l->count - 1 - i; j++) {
+            if (l->entries[j].kind > l->entries[j + 1].kind) {
+                Entry t = l->entries[j];
+                CopyEntry(&l->entries[j], &l->entries[j + 1]);
+                CopyEntry(&l->entries[j + 1], &t);
+            }
         }
-        temp_r6_4 = temp_r6_3 + 0x45;
-        *(arg0 + temp_r6_4) = *(arg0 + temp_r6_4) + 1;
-        temp_r4_4 = *(s32 *)(M2C_FIELD(arg0, s32 *, 0x40) + (var_r7 + 4));
-        if (temp_r4_4 > (s32) M2C_FIELD(arg0, s32 *, 0x38)) {
-            M2C_FIELD(arg0, s32 *, 0x38) = temp_r4_4;
+    }
+    for (i = 0; i < l->count; i++) {
+        AddEntry(l, &l->entries[i]);
+        if (l->entries[i].value > l->maxValue) {
+            l->maxValue = l->entries[i].value;
         }
-        var_r7 += 0x14;
-        var_r8 += 1;
     }
 }
