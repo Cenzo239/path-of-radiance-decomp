@@ -406,7 +406,7 @@ void fn_80244AE8(s32 arg0) {
  extern SynthVoice *lbl_80368970; extern SynthVoice *lbl_80368974;
  extern SynthVoice lbl_8033F990[]; extern VidList *lbl_80368964;
  void fn_80257224(s32);
- u32 id, vid; SynthVoice *p, *sv; VidList *tail; u32 i; VidList *node; SynthVoice *walk; SynthVoice *walk2;
+ u32 id, vid; SynthVoice *p, *sv; VidList *tail; u32 i; VidList *node; SynthVoice *walk; SynthVoice *walk2; SynthVoice *walk3;
  vid=arg0&0x7FFFFFFF;
  for(p=lbl_80368974;p!=NULL;p=p->next) {
   if(p->vid==vid) {id=p->id|(arg0&0x80000000);goto found;}
@@ -436,12 +436,12 @@ found:
      fn_80257224(((VidList *)walk2)->vid);
      walk2=(SynthVoice *)((VidList *)walk2)->next;
     }
-    for(i=0,walk=sv;i<2;i++,walk=(SynthVoice*)((u8*)walk+4)) {
-     tail=walk->lists[0];
+    for(i=0,walk3=sv;i<2;i++,walk3=(SynthVoice*)((u8*)walk3+4)) {
+     tail=walk3->lists[0];
      if(tail!=NULL) {
       while(tail->next!=NULL) tail=tail->next;
       if(lbl_80368964!=NULL) {tail->next=lbl_80368964;lbl_80368964->prev=tail;}
-      lbl_80368964=walk->lists[0]; walk->lists[0]=NULL;
+      lbl_80368964=walk3->lists[0]; walk3->lists[0]=NULL;
      }
     }
     tail=sv->listE6C;

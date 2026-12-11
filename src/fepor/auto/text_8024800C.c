@@ -442,6 +442,7 @@ s32 fn_8024800C(u8 key, u8 group, u8 channel, s32 isMaster, s32 *status) {
     u8 *last;
     s32 found;
     u64 flags;
+    u64 mask;
 
     keyValue = key;
     voice = (u8 *)lbl_803689A8;
@@ -457,7 +458,7 @@ s32 fn_8024800C(u8 key, u8 group, u8 channel, s32 isMaster, s32 *status) {
                 found = 1;
             }
             if ((flags & 0x10ULL) != 0 && (flags & 0x10000000008ULL) != 8ULL && fn_802616F4(i) != 0) {
-                if (result == 0xFFFFFFFF && 0x20002ULL == (0x20002ULL & *(u64 *)(voice + 0x114))) {
+                if (result == 0xFFFFFFFF && (mask = 0x20002ULL) == (mask & *(u64 *)(voice + 0x114))) {
                     *status = 1;
                     return -1;
                 }
