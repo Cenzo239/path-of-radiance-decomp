@@ -135,6 +135,8 @@ static inline u32 G12_801EB294(const void *p) {
 static inline void * GA3_801EB294(const void *p) {
     return *(void * *)((u8 *)p + 0x184);
 }
+void *fn_800AA794(void);
+static inline void *Cur_EB294(void) { return fn_800AA794(); }
 void fn_801EB294(void *arg0)
 {
     void fn_8000C070(void *, s32);
@@ -217,7 +219,7 @@ void fn_801EB294(void *arg0)
         lbl_80368370 = NULL;
         lbl_80368374 = 1;
     }
-    unit2 = fn_800AA794();
+    unit2 = Cur_EB294();
     if (unit2 == NULL && (lbl_80367110 & 0x400)) {
         fn_8004A1F0();
     }
