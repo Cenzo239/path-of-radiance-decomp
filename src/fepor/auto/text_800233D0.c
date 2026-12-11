@@ -3041,7 +3041,7 @@ s32 fn_800271C8(void *arg0, void *proc) {
             entry = fn_8002F658(lbl_802EF4E0, i);
             b3 = ((u8 *)entry)[3];
             b2 = ((u8 *)entry)[2];
-            mag = fn_8003AFA0(saved_unit);
+            mag = fn_8003AFA0(*(void **)p);
             ((u8 *)entry)[0] = hitKind;
             i += 1;
             ((u8 *)entry)[1] = (u8)mag;

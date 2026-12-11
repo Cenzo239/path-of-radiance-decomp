@@ -451,6 +451,9 @@ void fn_8002FAB0(void *proc);
 
 void fn_8002FBA8(s32 arg0);
 #pragma dont_inline on
+#pragma readonly_strings on
+#pragma pool_strings on
+#pragma use_lmw_stmw on
 void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 * fn_8018D900(u8);
     void fn_8005C8B4(void *);
@@ -490,17 +493,19 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     extern s16 lbl_802695E0[];
     extern f32 lbl_80367270;
     extern u8 lbl_80367274;
+    extern f32 lbl_80368E28;
+    extern f32 lbl_80368E10;
 
-    void *slot;
-    u8 *battle;
+    s16 rectData[2][4];
     u32 color;
-    u32 bgColors[4];
-    u32 altColors[4];
-    u32 indicatorColors[4];
-    u32 indicator2Colors[4];
+    void *slot;
+    u32 bgColors0, bgColors1, bgColors2, bgColors3;
+    u32 indicatorColors0, indicatorColors1, indicatorColors2, indicatorColors3;
+    u32 indicator2Colors0, indicator2Colors1, indicator2Colors2, indicator2Colors3;
+    u32 altColors0, altColors1, altColors2, altColors3;
     u32 arrowColor1, arrowColor2, arrowColor3, arrowColor4;
     u32 arrowColor5, arrowColor6, arrowColor7, arrowColor8;
-    u32 rectData[4];
+    u8 *battle;
     u32 *rectSrc;
     u32 t;
     f32 shift;
@@ -513,24 +518,30 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u16 *meta;
     u8 *ptr;
     s32 len;
+    f32 lenf;
     s32 value;
     s32 icon;
     f32 dx;
     f32 dy;
-    s16 *rect;
+    u8 *opt;
+    void *tex;
 
     color = *fn_8018D900(1);
     battle = lbl_80330EAC;
-    if (arg0 == 0 || ((lbl_80330708[0x9D] >> 6) & 3) == 2) {
+    opt = lbl_80330708;
+    if (arg0 == 0) {
         return;
     }
-    fn_8005C8B4(lbl_802695F0 + 0x11C);
-    if (!fn_8005BA10(lbl_802695F0 + 0x11C)) {
+    if ((u32)((opt[0x9D] >> 6) & 3) == 2) {
         return;
     }
-    fn_8006EEFC(&slot, lbl_802695F0 + 0x11C);
+    fn_8005C8B4("window/btl_mae.cms");
+    if (!fn_8005BA10("window/btl_mae.cms")) {
+        return;
+    }
+    fn_8006EEFC(&slot, "window/btl_mae.cms");
 
-    t = (u32)((OSGetTime()) / ((u32)(((u64)0x10624DD3U * (*(volatile u32 *)0x800000F8 >> 2)) >> 38))) % 500;
+    t = (u32)(OSGetTime() / ((*(volatile u32 *)0x800000F8 >> 2) / 1000)) % 500;
     if (t <= 200) {
         shift = fn_800067BC(4, (0.0f), (5.0f), (f32)t, (200.0f));
     } else {
@@ -541,18 +552,15 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     fn_80009D74((f32)(arg1 + 0x20), (f32)(arg2 + 0x4C), (100.0f), (1.0f));
     fn_80009B8C(arg3 & 0xFF);
     fn_8000A248();
-    if (((lbl_80330708[0x9D] >> 6) & 3) == 0) {
+    if (((opt[0x9D] >> 6) & 3) == 0) {
         fn_8000A258();
         fn_80009F90(slot, 1, 0x11);
         fn_8000A248();
         fn_80007898(1);
         fn_80007838((0.0f), (0.0f), (0.0f), (0.0f));
         fn_80007818((168.0f), (272.0f), (168.0f), (272.0f));
-        bgColors[0] = color;
-        bgColors[1] = color;
-        bgColors[2] = color;
-        bgColors[3] = color;
-        fn_800072B0(&bgColors[0], &bgColors[1], &bgColors[2], &bgColors[3]);
+        bgColors0 = bgColors1 = bgColors2 = bgColors3 = color;
+        fn_800072B0(&bgColors0, &bgColors1, &bgColors2, &bgColors3);
         fn_800075D8();
         fn_80007884();
         fn_8000A258();
@@ -560,52 +568,53 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         fn_8000A174(0, 0x15);
         fn_8000A248();
 
-        fn_8001003C(0x76, 0x4B, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s8 *)(battle + 0x1A8));
+        fn_8001003C(0x76, 0x4B, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s8 *)(battle + 0x1A8));
         value = *(s16 *)(battle + 0x298) - *(s16 *)(battle + 0x57A);
         value &= ~(value >> 31);
-        fn_8001003C(0x76, 0x69, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), value);
-        fn_8001003C(0x76, 0x87, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s16 *)(battle + 0x2A2));
-        fn_8001003C(0x76, 0xA5, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s16 *)(battle + 0x2A8));
-        fn_8001003C(0xC, 0x4B, 1, 0, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s8 *)(battle + 0x488));
-        if (fn_801A44AC(battle, 1) != 0) {
+        fn_8001003C(0x76, 0x69, 1, 1, 0, (1.0f), (0.0f), "%3d", value);
+        fn_8001003C(0x76, 0x87, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s16 *)(battle + 0x2A2));
+        fn_8001003C(0x76, 0xA5, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s16 *)(battle + 0x2A8));
+        fn_8001003C(0xC, 0x4B, 1, 0, 0, (1.0f), (0.0f), "%3d", *(s8 *)(battle + 0x488));
+        if (fn_801A44AC(lbl_80330EAC, 1) != 0) {
             value = *(s16 *)(battle + 0x578) - *(s16 *)(battle + 0x29A);
             value &= ~(value >> 31);
-        fn_8001003C(0xC, 0x69, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), value);
-        fn_8001003C(0xC, 0x87, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s16 *)(battle + 0x582));
-        fn_8001003C(0xC, 0xA5, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s16 *)(battle + 0x588));
+        fn_8001003C(0xC, 0x69, 1, 1, 0, (1.0f), (0.0f), "%3d", value);
+        fn_8001003C(0xC, 0x87, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s16 *)(battle + 0x582));
+        fn_8001003C(0xC, 0xA5, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s16 *)(battle + 0x588));
         } else {
-            fn_8001003C(0xC, 0x69, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x133));
-            fn_8001003C(0xC, 0x87, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x133));
-            fn_8001003C(0xC, 0xA5, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x133));
+            fn_8001003C(0xC, 0x69, 1, 1, 0, (1.0f), (0.0f), "\x81\x7C\x81\x7C");
+            fn_8001003C(0xC, 0x87, 1, 1, 0, (1.0f), (0.0f), "\x81\x7C\x81\x7C");
+            fn_8001003C(0xC, 0xA5, 1, 1, 0, (1.0f), (0.0f), "\x81\x7C\x81\x7C");
         }
-        len = fn_80010B78(fn_800A8A88(*(void **)(battle + 0x188)), -1, (1.0f));
-        fn_8001003C((s16)((84.0f) - (0.5f) * (f32)len), 0xA, 1, 1, 0, (1.0f), (0.0f), (const char *)(fn_800A8A88(*(void **)(battle + 0x188))));
-        len = fn_80010B78(fn_800A8A88(*(void **)(battle + 0x468)), -1, (1.0f));
-        fn_8001003C((s16)((84.0f) - (0.5f) * (f32)len), 0xCE, 1, 1, 0, (1.0f), (0.0f), (const char *)(fn_800A8A88(*(void **)(battle + 0x468))));
+        lenf = fn_80010B78(fn_800A8A88(*(void **)(battle + 0x188)), -1, (1.0f));
+        fn_8001003C((s16)((84.0f) - (0.5f) * lenf), 0xA, 1, 1, 0, (1.0f), (0.0f), (const char *)(fn_800A8A88(*(void **)(battle + 0x188))));
+        lenf = fn_80010B78(fn_800A8A88(*(void **)(battle + 0x468)), -1, (1.0f));
+        fn_8001003C((s16)((84.0f) - (0.5f) * lenf), 0xCE, 1, 1, 0, (1.0f), (0.0f), (const char *)(fn_800A8A88(*(void **)(battle + 0x468))));
 
         nameA = fn_8001D2C8(battle + 0x28C);
         nameB = fn_8001D2C8(battle + 0x56C);
         if (*(void **)(battle + 0x28C) != 0) {
-            fn_8001003C(0x22, 0x24, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x138), nameA);
+            fn_8001003C(0x22, 0x24, 1, 1, 0, (1.0f), (0.0f), "%s", nameA);
         }
         if (*(void **)(battle + 0x56C) != 0) {
-            fn_8001003C(0x22, 0xE8, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x138), nameB);
+            fn_8001003C(0x22, 0xE8, 1, 1, 0, (1.0f), (0.0f), "%s", nameB);
         }
 
         if (*(s16 *)(battle + 0x2C4) > 0) {
             len = fn_80010B78(nameA, -1, (1.0f));
             arrowX = (f32)(len + 0x28);
-            ptr = (u8 *)fn_8006EDD8(slot, 3);
+            tex = slot;
+            ptr = (u8 *)fn_8006EDD8(tex, 3);
             meta = *(u16 **)ptr;
             iconW = (f32)meta[1];
             iconH = (f32)meta[0];
             fn_8000A258();
-            fn_80009F90(slot, 3, 0x11);
+            fn_80009F90(tex, 3, 0x11);
             fn_8000A248();
             fn_80007898(1);
             arrowY = (40.0f) - shift + iconH;
-            fn_80007838(arrowX, arrowY - iconH * (1.0f), (0.0f), (0.0f));
-            fn_80007818(arrowX + iconW * (1.0f), arrowY, iconW, iconH);
+            fn_80007838(arrowX, arrowY - iconH * lbl_80368E28, (0.0f), (0.0f));
+            fn_80007818(arrowX + iconW * lbl_80368E28, arrowY, iconW, iconH);
             arrowColor1 = *fn_8018D900(1);
             fn_80007668(&arrowColor1);
             fn_80007884();
@@ -614,17 +623,18 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         if (*(s16 *)(battle + 0x2C4) < 0) {
             len = fn_80010B78(nameA, -1, (1.0f));
             arrowX = (f32)(len + 0x28);
-            ptr = (u8 *)fn_8006EDD8(slot, 4);
+            arrowY = (40.0f) + shift;
+            tex = slot;
+            ptr = (u8 *)fn_8006EDD8(tex, 4);
             meta = *(u16 **)ptr;
             iconW = (f32)meta[1];
             iconH = (f32)meta[0];
             fn_8000A258();
-            fn_80009F90(slot, 4, 0x11);
+            fn_80009F90(tex, 4, 0x11);
             fn_8000A248();
             fn_80007898(1);
-            arrowY = (40.0f) + shift;
             fn_80007838(arrowX, arrowY, (0.0f), (0.0f));
-            fn_80007818(arrowX + iconW * (1.0f), arrowY + iconH * (1.0f), iconW, iconH);
+            fn_80007818(arrowX + iconW * lbl_80368E28, arrowY + iconH * lbl_80368E28, iconW, iconH);
             arrowColor2 = *fn_8018D900(1);
             fn_80007668(&arrowColor2);
             fn_80007884();
@@ -633,17 +643,18 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         if (*(s16 *)(battle + 0x5A4) > 0) {
             len = fn_80010B78(nameB, -1, (1.0f));
             arrowX = (f32)(len + 0x28);
-            ptr = (u8 *)fn_8006EDD8(slot, 3);
+            tex = slot;
+            ptr = (u8 *)fn_8006EDD8(tex, 3);
             meta = *(u16 **)ptr;
             iconW = (f32)meta[1];
             iconH = (f32)meta[0];
             fn_8000A258();
-            fn_80009F90(slot, 3, 0x11);
+            fn_80009F90(tex, 3, 0x11);
             fn_8000A248();
             fn_80007898(1);
             arrowY = (236.0f) - shift + iconH;
-            fn_80007838(arrowX, arrowY - iconH * (1.0f), (0.0f), (0.0f));
-            fn_80007818(arrowX + iconW * (1.0f), arrowY, iconW, iconH);
+            fn_80007838(arrowX, arrowY - iconH * lbl_80368E28, (0.0f), (0.0f));
+            fn_80007818(arrowX + iconW * lbl_80368E28, arrowY, iconW, iconH);
             arrowColor3 = *fn_8018D900(1);
             fn_80007668(&arrowColor3);
             fn_80007884();
@@ -652,17 +663,18 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         if (*(s16 *)(battle + 0x5A4) < 0) {
             len = fn_80010B78(nameB, -1, (1.0f));
             arrowX = (f32)(len + 0x28);
-            ptr = (u8 *)fn_8006EDD8(slot, 4);
+            arrowY = (236.0f) + shift;
+            tex = slot;
+            ptr = (u8 *)fn_8006EDD8(tex, 4);
             meta = *(u16 **)ptr;
             iconW = (f32)meta[1];
             iconH = (f32)meta[0];
             fn_8000A258();
-            fn_80009F90(slot, 4, 0x11);
+            fn_80009F90(tex, 4, 0x11);
             fn_8000A248();
             fn_80007898(1);
-            arrowY = (236.0f) + shift;
             fn_80007838(arrowX, arrowY, (0.0f), (0.0f));
-            fn_80007818(arrowX + iconW * (1.0f), arrowY + iconH * (1.0f), iconW, iconH);
+            fn_80007818(arrowX + iconW * lbl_80368E28, arrowY + iconH * lbl_80368E28, iconW, iconH);
             arrowColor4 = *fn_8018D900(1);
             fn_80007668(&arrowColor4);
             fn_80007884();
@@ -670,19 +682,19 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
         if (*(void **)(battle + 0x28C) != 0) {
             icon = 0;
-            if (battle[0x296] != 0 && fn_801A44AC(battle, 0) >= 1) {
+            if (battle[0x296] != 0 && fn_801A44AC(lbl_80330EAC, 0) >= 1) {
                 icon = 1;
             }
             ptr = *(u8 **)(battle + 0x28C);
-            fn_8005AABC(lbl_802F0308, 0xA, 0x26, (ptr == 0 ? 0 : ptr[0x15]) + 0x61, icon);
+            fn_8005AABC(lbl_802F0308, 0xA, 0x26, (u8)(ptr != 0 ? ptr[0x15] : 0) + 0x61, icon);
         }
         if (*(void **)(battle + 0x56C) != 0) {
             icon = 0;
-            if (battle[0x576] != 0 && fn_801A44AC(battle, 1) >= 1) {
+            if (battle[0x576] != 0 && fn_801A44AC(lbl_80330EAC, 1) >= 1) {
                 icon = 1;
             }
             ptr = *(u8 **)(battle + 0x56C);
-            fn_8005AABC(lbl_802F0308, 0xA, 0xEB, (ptr == 0 ? 0 : ptr[0x15]) + 0x61, icon);
+            fn_8005AABC(lbl_802F0308, 0xA, 0xEB, (u8)(ptr != 0 ? ptr[0x15] : 0) + 0x61, icon);
         }
 
             if ((s8)lbl_80367274 == 0) {
@@ -690,10 +702,10 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
                 lbl_80367274 = 1;
             }
             rectSrc = (u32 *)lbl_802695E0;
-            rectData[0] = rectSrc[0];
-            rectData[1] = rectSrc[1];
-            rectData[2] = rectSrc[2];
-            rectData[3] = rectSrc[3];
+            ((u32 *)rectData)[0] = rectSrc[0];
+            ((u32 *)rectData)[1] = rectSrc[1];
+            ((u32 *)rectData)[2] = rectSrc[2];
+            ((u32 *)rectData)[3] = rectSrc[3];
             ptr = (u8 *)fn_8018D900(1);
             ((u8 *)&color)[0] = ptr[0];
             ((u8 *)&color)[1] = ptr[1];
@@ -711,43 +723,35 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             fn_8000A248();
             /* Animated indicator for side 0. */
             icon = -1;
-            if (fn_801A44AC(battle, 0) == 2) {
+            if (fn_801A44AC(lbl_80330EAC, 0) == 2) {
                 icon = 0;
             }
-            if (fn_801A44AC(battle, 0) == 4) {
+            if (fn_801A44AC(lbl_80330EAC, 0) == 4) {
                 icon = 1;
             }
             if (icon == 0 || icon == 1) {
                 fn_80007898(1);
-                rect = (s16 *)rectData + icon * 4;
-                fn_80007838((149.0f) + dx, (108.0f) + dy - (0.0f), (f32)rect[0], (f32)rect[1]);
-                fn_80007818((186.0f) + dx, (133.0f) + dy + (0.0f), (f32)rect[2], (f32)rect[3]);
-                indicatorColors[0] = color;
-                indicatorColors[1] = color;
-                indicatorColors[2] = color;
-                indicatorColors[3] = color;
-                fn_800072B0(&indicatorColors[0], &indicatorColors[1], &indicatorColors[2], &indicatorColors[3]);
+                fn_80007838((149.0f) + dx, (108.0f) + dy - lbl_80368E10, (f32)rectData[icon][0], (f32)rectData[icon][1]);
+                fn_80007818((186.0f) + dx, (133.0f) + dy + lbl_80368E10, (f32)rectData[icon][2], (f32)rectData[icon][3]);
+                indicatorColors0 = indicatorColors1 = indicatorColors2 = indicatorColors3 = color;
+                fn_800072B0(&indicatorColors0, &indicatorColors1, &indicatorColors2, &indicatorColors3);
                 fn_800075D8();
                 fn_80007884();
             }
             /* Animated indicator for side 1. */
             icon = -1;
-            if (fn_801A44AC(battle, 1) == 2) {
+            if (fn_801A44AC(lbl_80330EAC, 1) == 2) {
                 icon = 0;
             }
-            if (fn_801A44AC(battle, 1) == 4) {
+            if (fn_801A44AC(lbl_80330EAC, 1) == 4) {
                 icon = 1;
             }
             if (icon == 0 || icon == 1) {
                 fn_80007898(1);
-                rect = (s16 *)rectData + icon * 4;
-                fn_80007838((44.0f) + dx, (108.0f) + dy - (0.0f), (f32)rect[0], (f32)rect[1]);
-                fn_80007818((81.0f) + dx, (133.0f) + dy + (0.0f), (f32)rect[2], (f32)rect[3]);
-                indicator2Colors[0] = color;
-                indicator2Colors[1] = color;
-                indicator2Colors[2] = color;
-                indicator2Colors[3] = color;
-                fn_800072B0(&indicator2Colors[0], &indicator2Colors[1], &indicator2Colors[2], &indicator2Colors[3]);
+                fn_80007838((44.0f) + dx, (108.0f) + dy - lbl_80368E10, (f32)rectData[icon][0], (f32)rectData[icon][1]);
+                fn_80007818((81.0f) + dx, (133.0f) + dy + lbl_80368E10, (f32)rectData[icon][2], (f32)rectData[icon][3]);
+                indicator2Colors0 = indicator2Colors1 = indicator2Colors2 = indicator2Colors3 = color;
+                fn_800072B0(&indicator2Colors0, &indicator2Colors1, &indicator2Colors2, &indicator2Colors3);
                 fn_800075D8();
                 fn_80007884();
             }
@@ -758,61 +762,60 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         fn_80007898(3);
         fn_80007838((0.0f), (0.0f), (0.0f), (0.0f));
         fn_80007818((168.0f), (328.0f), (168.0f), (328.0f));
-        altColors[0] = color;
-        altColors[1] = color;
-        altColors[2] = color;
-        altColors[3] = color;
-        fn_800072B0(&altColors[0], &altColors[1], &altColors[2], &altColors[3]);
+        altColors0 = altColors1 = altColors2 = altColors3 = color;
+        fn_800072B0(&altColors0, &altColors1, &altColors2, &altColors3);
         fn_800075D8();
         fn_80007884();
         fn_8000A258();
         fn_80009C0C((-1.0f));
         fn_8000A174(0, 0x15);
         fn_8000A248();
-        fn_8001003C(0x76, 0x4B, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s8 *)(battle + 0x1A8));
-        fn_8001003C(0x76, 0x69, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s16 *)(battle + 0x298));
-        fn_8001003C(0x76, 0x87, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s16 *)(battle + 0x29A));
-        fn_8001003C(0x76, 0xA5, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s16 *)(battle + 0x2A2));
-        fn_8001003C(0x76, 0xC3, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s16 *)(battle + 0x2A8));
-        fn_8001003C(0x76, 0xE1, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s16 *)(battle + 0x29C));
-        fn_8001003C(0xC, 0x4B, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s8 *)(battle + 0x488));
-        fn_8001003C(0xC, 0x87, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s16 *)(battle + 0x57A));
-        fn_8001003C(0xC, 0xE1, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s16 *)(battle + 0x57C));
-        if (fn_801A44AC(battle, 1) != 0) {
-            fn_8001003C(0xC, 0x69, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s16 *)(battle + 0x578));
-            fn_8001003C(0xC, 0xA5, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s16 *)(battle + 0x582));
-            fn_8001003C(0xC, 0xC3, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x12F), *(s16 *)(battle + 0x588));
+        fn_8001003C(0x76, 0x4B, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s8 *)(battle + 0x1A8));
+        fn_8001003C(0x76, 0x69, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s16 *)(battle + 0x298));
+        fn_8001003C(0x76, 0x87, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s16 *)(battle + 0x29A));
+        fn_8001003C(0x76, 0xA5, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s16 *)(battle + 0x2A2));
+        fn_8001003C(0x76, 0xC3, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s16 *)(battle + 0x2A8));
+        fn_8001003C(0x76, 0xE1, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s16 *)(battle + 0x29C));
+        fn_8001003C(0xC, 0x4B, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s8 *)(battle + 0x488));
+        fn_8001003C(0xC, 0x87, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s16 *)(battle + 0x57A));
+        fn_8001003C(0xC, 0xE1, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s16 *)(battle + 0x57C));
+        if (fn_801A44AC(lbl_80330EAC, 1) != 0) {
+            fn_8001003C(0xC, 0x69, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s16 *)(battle + 0x578));
+            fn_8001003C(0xC, 0xA5, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s16 *)(battle + 0x582));
+            fn_8001003C(0xC, 0xC3, 1, 1, 0, (1.0f), (0.0f), "%3d", *(s16 *)(battle + 0x588));
         } else {
-            fn_8001003C(0xC, 0x69, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x133));
-            fn_8001003C(0xC, 0xA5, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x133));
-            fn_8001003C(0xC, 0xC3, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x133));
+            fn_8001003C(0xC, 0x69, 1, 1, 0, (1.0f), (0.0f), "\x81\x7C\x81\x7C");
+            fn_8001003C(0xC, 0xA5, 1, 1, 0, (1.0f), (0.0f), "\x81\x7C\x81\x7C");
+            fn_8001003C(0xC, 0xC3, 1, 1, 0, (1.0f), (0.0f), "\x81\x7C\x81\x7C");
         }
-        len = fn_80010B78(fn_800A8A88(*(void **)(battle + 0x188)), -1, (1.0f));
-        fn_8001003C((s16)((84.0f) - (0.5f) * (f32)len), 0xA, 1, 1, 0, (1.0f), (0.0f), (const char *)(fn_800A8A88(*(void **)(battle + 0x188))));
-        fn_8001003C((s16)((84.0f) - (0.5f) * (f32)(fn_80010B78(fn_800A8A88(*(void **)(battle + 0x468)), -1, (1.0f)))), 0x106, 1, 1, 0, (1.0f), (0.0f), (const char *)(fn_800A8A88(*(void **)(battle + 0x468))));
+        lenf = fn_80010B78(fn_800A8A88(*(void **)(battle + 0x188)), -1, (1.0f));
+        fn_8001003C((s16)((84.0f) - (0.5f) * lenf), 0xA, 1, 1, 0, (1.0f), (0.0f), (const char *)(fn_800A8A88(*(void **)(battle + 0x188))));
+        lenf = fn_80010B78(fn_800A8A88(*(void **)(battle + 0x468)), -1, (1.0f));
+        fn_8001003C((s16)((84.0f) - (0.5f) * lenf), 0x106, 1, 1, 0, (1.0f), (0.0f), (const char *)(fn_800A8A88(*(void **)(battle + 0x468))));
 
         nameA = fn_8001D2C8(battle + 0x28C);
         nameB = fn_8001D2C8(battle + 0x56C);
         if (*(void **)(battle + 0x28C) != 0) {
-            fn_8001003C(0x22, 0x24, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x138), nameA);
+            fn_8001003C(0x22, 0x24, 1, 1, 0, (1.0f), (0.0f), "%s", nameA);
         }
         if (*(void **)(battle + 0x56C) != 0) {
-            fn_8001003C(0x22, 0x120, 1, 1, 0, (1.0f), (0.0f), (const char *)(lbl_802695F0 + 0x138), nameB);
+            fn_8001003C(0x22, 0x120, 1, 1, 0, (1.0f), (0.0f), "%s", nameB);
         }
 
         if (*(s16 *)(battle + 0x2C4) > 0) {
             arrowX = (f32)((fn_80010B78(nameA, -1, (1.0f))) + 0x28);
-            ptr = (u8 *)fn_8006EDD8(slot, 3);
+            tex = slot;
+            ptr = (u8 *)fn_8006EDD8(tex, 3);
             meta = *(u16 **)ptr;
             iconW = (f32)meta[1];
             iconH = (f32)meta[0];
             fn_8000A258();
-            fn_80009F90(slot, 3, 0x11);
+            fn_80009F90(tex, 3, 0x11);
             fn_8000A248();
             fn_80007898(1);
             arrowY = (40.0f) - shift + iconH;
-            fn_80007838(arrowX, arrowY - iconH * (1.0f), (0.0f), (0.0f));
-            fn_80007818(arrowX + iconW * (1.0f), arrowY, iconW, iconH);
+            fn_80007838(arrowX, arrowY - iconH * lbl_80368E28, (0.0f), (0.0f));
+            fn_80007818(arrowX + iconW * lbl_80368E28, arrowY, iconW, iconH);
             arrowColor5 = *fn_8018D900(1);
             fn_80007668(&arrowColor5);
             fn_80007884();
@@ -820,17 +823,18 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
         if (*(s16 *)(battle + 0x2C4) < 0) {
             arrowX = (f32)((fn_80010B78(nameA, -1, (1.0f))) + 0x28);
-            ptr = (u8 *)fn_8006EDD8(slot, 4);
+            arrowY = (40.0f) + shift;
+            tex = slot;
+            ptr = (u8 *)fn_8006EDD8(tex, 4);
             meta = *(u16 **)ptr;
             iconW = (f32)meta[1];
             iconH = (f32)meta[0];
             fn_8000A258();
-            fn_80009F90(slot, 4, 0x11);
+            fn_80009F90(tex, 4, 0x11);
             fn_8000A248();
             fn_80007898(1);
-            arrowY = (40.0f) + shift;
             fn_80007838(arrowX, arrowY, (0.0f), (0.0f));
-            fn_80007818(arrowX + iconW * (1.0f), arrowY + iconH * (1.0f), iconW, iconH);
+            fn_80007818(arrowX + iconW * lbl_80368E28, arrowY + iconH * lbl_80368E28, iconW, iconH);
             arrowColor6 = *fn_8018D900(1);
             fn_80007668(&arrowColor6);
             fn_80007884();
@@ -838,17 +842,18 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
         if (*(s16 *)(battle + 0x5A4) > 0) {
             arrowX = (f32)((fn_80010B78(nameB, -1, (1.0f))) + 0x28);
-            ptr = (u8 *)fn_8006EDD8(slot, 3);
+            tex = slot;
+            ptr = (u8 *)fn_8006EDD8(tex, 3);
             meta = *(u16 **)ptr;
             iconW = (f32)meta[1];
             iconH = (f32)meta[0];
             fn_8000A258();
-            fn_80009F90(slot, 3, 0x11);
+            fn_80009F90(tex, 3, 0x11);
             fn_8000A248();
             fn_80007898(1);
             arrowY = (292.0f) - shift + iconH;
-            fn_80007838(arrowX, arrowY - iconH * (1.0f), (0.0f), (0.0f));
-            fn_80007818(arrowX + iconW * (1.0f), arrowY, iconW, iconH);
+            fn_80007838(arrowX, arrowY - iconH * lbl_80368E28, (0.0f), (0.0f));
+            fn_80007818(arrowX + iconW * lbl_80368E28, arrowY, iconW, iconH);
             arrowColor7 = *fn_8018D900(1);
             fn_80007668(&arrowColor7);
             fn_80007884();
@@ -856,17 +861,18 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
         if (*(s16 *)(battle + 0x5A4) < 0) {
             arrowX = (f32)((fn_80010B78(nameB, -1, (1.0f))) + 0x28);
-            ptr = (u8 *)fn_8006EDD8(slot, 4);
+            arrowY = (292.0f) + shift;
+            tex = slot;
+            ptr = (u8 *)fn_8006EDD8(tex, 4);
             meta = *(u16 **)ptr;
             iconW = (f32)meta[1];
             iconH = (f32)meta[0];
             fn_8000A258();
-            fn_80009F90(slot, 4, 0x11);
+            fn_80009F90(tex, 4, 0x11);
             fn_8000A248();
             fn_80007898(1);
-            arrowY = (292.0f) + shift;
             fn_80007838(arrowX, arrowY, (0.0f), (0.0f));
-            fn_80007818(arrowX + iconW * (1.0f), arrowY + iconH * (1.0f), iconW, iconH);
+            fn_80007818(arrowX + iconW * lbl_80368E28, arrowY + iconH * lbl_80368E28, iconW, iconH);
             arrowColor8 = *fn_8018D900(1);
             fn_80007668(&arrowColor8);
             fn_80007884();
@@ -874,19 +880,19 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
         if (*(void **)(battle + 0x28C) != 0) {
             icon = 0;
-            if (battle[0x296] != 0 && fn_801A44AC(battle, 0) >= 1) {
+            if (battle[0x296] != 0 && fn_801A44AC(lbl_80330EAC, 0) >= 1) {
                 icon = 1;
             }
             ptr = *(u8 **)(battle + 0x28C);
-            fn_8005AABC(lbl_802F0308, 0xA, 0x26, (ptr == 0 ? 0 : ptr[0x15]) + 0x61, icon);
+            fn_8005AABC(lbl_802F0308, 0xA, 0x26, (u8)(ptr != 0 ? ptr[0x15] : 0) + 0x61, icon);
         }
         if (*(void **)(battle + 0x56C) != 0) {
             icon = 0;
-            if (battle[0x576] != 0 && fn_801A44AC(battle, 1) >= 1) {
+            if (battle[0x576] != 0 && fn_801A44AC(lbl_80330EAC, 1) >= 1) {
                 icon = 1;
             }
             ptr = *(u8 **)(battle + 0x56C);
-            fn_8005AABC(lbl_802F0308, 0xA, 0x123, (ptr == 0 ? 0 : ptr[0x15]) + 0x61, icon);
+            fn_8005AABC(lbl_802F0308, 0xA, 0x123, (u8)(ptr != 0 ? ptr[0x15] : 0) + 0x61, icon);
         }
 
     }
@@ -895,6 +901,9 @@ void fn_8002FC64(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     fn_8000A248();
     fn_8006EDA0(&slot);
 }
+#pragma use_lmw_stmw reset
+#pragma pool_strings reset
+#pragma readonly_strings reset
   #pragma dont_inline reset
   
   void fn_80031508(s32 arg0);
