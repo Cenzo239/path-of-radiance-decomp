@@ -869,6 +869,38 @@ extern "C" void fn_801BD8B4(void *arg0) {
 }
 
 #pragma cplusplus on
+static inline void WidgetBase_DAF8(void *p, s16 x, s16 y, s16 w, s16 h, s16 style) {
+    extern u8 lbl_8028FDB0[];
+    extern u8 lbl_80292230[];
+    extern const f32 lbl_8036B2D8;
+    f32 zero;
+    *(void **)p = lbl_8028FDB0;
+    *(s32 *)((u8 *)p + 4) = 0;
+    *(void **)p = lbl_80292230;
+    *(s16 *)((u8 *)p + 8) = -1;
+    *(s16 *)((u8 *)p + 0xA) = x;
+    *(s16 *)((u8 *)p + 0xC) = y;
+    *(s16 *)((u8 *)p + 0xE) = x + w;
+    *(s16 *)((u8 *)p + 0x10) = y + h;
+    *(s16 *)((u8 *)p + 0x12) = 0;
+    *(s16 *)((u8 *)p + 0x14) = 0;
+    *(s16 *)((u8 *)p + 0x16) = w;
+    *(s16 *)((u8 *)p + 0x18) = h;
+    *(s16 *)((u8 *)p + 0x1A) = 0;
+    *(s16 *)((u8 *)p + 0x1C) = 0;
+    *(u8 *)((u8 *)p + 0x1E) = 0xFF;
+    *(u8 *)((u8 *)p + 0x1F) = 0xFF;
+    *(u8 *)((u8 *)p + 0x20) = 0xFF;
+    *(u8 *)((u8 *)p + 0x21) = 0xFF;
+    *(s16 *)((u8 *)p + 0x22) = style;
+    *(s16 *)((u8 *)p + 0x24) = 0;
+    zero = lbl_8036B2D8;
+    *(f32 *)((u8 *)p + 0x28) = zero;
+    *(f32 *)((u8 *)p + 0x2C) = zero;
+    *(f32 *)((u8 *)p + 0x30) = zero;
+    *(s32 *)((u8 *)p + 0x34) = 0;
+    *(s32 *)((u8 *)p + 0x38) = 0;
+}
 extern "C" void fn_801BDAF8(void *arg0) {
 #pragma opt_common_subs off
     void *fn_800C42D8(s32);
@@ -935,10 +967,10 @@ extern "C" void fn_801BDAF8(void *arg0) {
         entry = *(void **)((u8 *)entry + 0x184);
     }
     hold = *(void **)((u8 *)self + 0x48);
-    entry = *(void **)(lbl_802CA264 + 0x3C);
-    while (entry != NULL) {
-        fn_8013B064(hold, entry);
-        entry = *(void **)((u8 *)entry + 0x184);
+    q = *(void **)(lbl_802CA264 + 0x3C);
+    while (q != NULL) {
+        fn_8013B064(hold, q);
+        q = *(void **)((u8 *)q + 0x184);
     }
     q = *(void **)((u8 *)self + 0x48);
     *(void **)((u8 *)q + 0x7C) = (void *)fn_801BC71C;
@@ -947,32 +979,7 @@ extern "C" void fn_801BDAF8(void *arg0) {
 
     p = fn_800C42D8(0x50);
     if (p != NULL) {
-        *(void **)p = lbl_8028FDB0;
-        *(s32 *)((u8 *)p + 4) = 0;
-        *(void **)p = lbl_80292230;
-        *(s16 *)((u8 *)p + 8) = -1;
-        *(s16 *)((u8 *)p + 0xA) = 0x130;
-        *(s16 *)((u8 *)p + 0xC) = 0xA8;
-        *(s16 *)((u8 *)p + 0xE) = (s16)(0x130 + 0x118);
-        *(s16 *)((u8 *)p + 0x10) = (s16)(0xA8 + 0x40);
-        *(s16 *)((u8 *)p + 0x12) = 0;
-        *(s16 *)((u8 *)p + 0x14) = 0;
-        *(s16 *)((u8 *)p + 0x16) = 0x118;
-        *(s16 *)((u8 *)p + 0x18) = 0x40;
-        *(s16 *)((u8 *)p + 0x1A) = 0;
-        *(s16 *)((u8 *)p + 0x1C) = 0;
-        *(u8 *)((u8 *)p + 0x1E) = 0xFF;
-        *(u8 *)((u8 *)p + 0x1F) = 0xFF;
-        *(u8 *)((u8 *)p + 0x20) = 0xFF;
-        *(u8 *)((u8 *)p + 0x21) = 0xFF;
-        *(s16 *)((u8 *)p + 0x22) = 0x1FE;
-        *(s16 *)((u8 *)p + 0x24) = 0;
-        zero = lbl_8036B2D8;
-        *(f32 *)((u8 *)p + 0x28) = zero;
-        *(f32 *)((u8 *)p + 0x2C) = zero;
-        *(f32 *)((u8 *)p + 0x30) = zero;
-        *(s32 *)((u8 *)p + 0x34) = 0;
-        *(s32 *)((u8 *)p + 0x38) = 0;
+        WidgetBase_DAF8(p, 0x130, 0xA8, 0x118, 0x40, 0x1FE);
         *(void **)p = lbl_80292178;
         *(u8 *)((u8 *)p + 0x3C) = 0xFF;
         *(u8 *)((u8 *)p + 0x3D) = 0xFF;
@@ -1014,32 +1021,7 @@ extern "C" void fn_801BDAF8(void *arg0) {
 
     p = fn_800C42D8(0x54);
     if (p != NULL) {
-        *(void **)p = lbl_8028FDB0;
-        *(s32 *)((u8 *)p + 4) = 0;
-        *(void **)p = lbl_80292230;
-        *(s16 *)((u8 *)p + 8) = -1;
-        *(s16 *)((u8 *)p + 0xA) = 0x20;
-        *(s16 *)((u8 *)p + 0xC) = 0x98;
-        *(s16 *)((u8 *)p + 0xE) = (s16)(0x20 + 0x108);
-        *(s16 *)((u8 *)p + 0x10) = (s16)(0x98 + 0x55);
-        *(s16 *)((u8 *)p + 0x12) = 0;
-        *(s16 *)((u8 *)p + 0x14) = 0;
-        *(s16 *)((u8 *)p + 0x16) = 0x108;
-        *(s16 *)((u8 *)p + 0x18) = 0x55;
-        *(s16 *)((u8 *)p + 0x1A) = 0;
-        *(s16 *)((u8 *)p + 0x1C) = 0;
-        *(u8 *)((u8 *)p + 0x1E) = 0xFF;
-        *(u8 *)((u8 *)p + 0x1F) = 0xFF;
-        *(u8 *)((u8 *)p + 0x20) = 0xFF;
-        *(u8 *)((u8 *)p + 0x21) = 0xFF;
-        *(s16 *)((u8 *)p + 0x22) = 0x1F4;
-        *(s16 *)((u8 *)p + 0x24) = 0;
-        zero = lbl_8036B2D8;
-        *(f32 *)((u8 *)p + 0x28) = zero;
-        *(f32 *)((u8 *)p + 0x2C) = zero;
-        *(f32 *)((u8 *)p + 0x30) = zero;
-        *(s32 *)((u8 *)p + 0x34) = 0;
-        *(s32 *)((u8 *)p + 0x38) = 0;
+        WidgetBase_DAF8(p, 0x20, 0x98, 0x108, 0x55, 0x1F4);
         *(void **)p = lbl_80291A3C;
         *(s32 *)((u8 *)p + 0x3C) = 0;
         *(s32 *)((u8 *)p + 0x40) = 0x1003C;
@@ -1062,32 +1044,7 @@ extern "C" void fn_801BDAF8(void *arg0) {
 
     p = fn_800C42D8(0x4C);
     if (p != NULL) {
-        *(void **)p = lbl_8028FDB0;
-        *(s32 *)((u8 *)p + 4) = 0;
-        *(void **)p = lbl_80292230;
-        *(s16 *)((u8 *)p + 8) = -1;
-        *(s16 *)((u8 *)p + 0xA) = 0x20;
-        *(s16 *)((u8 *)p + 0xC) = 0xF8;
-        *(s16 *)((u8 *)p + 0xE) = (s16)(0x20 + 0x108);
-        *(s16 *)((u8 *)p + 0x10) = (s16)(0xF8 + 0x95);
-        *(s16 *)((u8 *)p + 0x12) = 0;
-        *(s16 *)((u8 *)p + 0x14) = 0;
-        *(s16 *)((u8 *)p + 0x16) = 0x108;
-        *(s16 *)((u8 *)p + 0x18) = 0x95;
-        *(s16 *)((u8 *)p + 0x1A) = 0;
-        *(s16 *)((u8 *)p + 0x1C) = 0;
-        *(u8 *)((u8 *)p + 0x1E) = 0xFF;
-        *(u8 *)((u8 *)p + 0x1F) = 0xFF;
-        *(u8 *)((u8 *)p + 0x20) = 0xFF;
-        *(u8 *)((u8 *)p + 0x21) = 0xFF;
-        *(s16 *)((u8 *)p + 0x22) = 0x1F4;
-        *(s16 *)((u8 *)p + 0x24) = 0;
-        zero = lbl_8036B2D8;
-        *(f32 *)((u8 *)p + 0x28) = zero;
-        *(f32 *)((u8 *)p + 0x2C) = zero;
-        *(f32 *)((u8 *)p + 0x30) = zero;
-        *(s32 *)((u8 *)p + 0x34) = 0;
-        *(s32 *)((u8 *)p + 0x38) = 0;
+        WidgetBase_DAF8(p, 0x20, 0xF8, 0x108, 0x95, 0x1F4);
         *(void **)p = lbl_80291A0C;
         *(s32 *)((u8 *)p + 0x44) = 0;
         *(u8 *)((u8 *)p + 0x48) = 1;
@@ -1107,32 +1064,7 @@ extern "C" void fn_801BDAF8(void *arg0) {
 
     p = fn_800C42D8(0x40);
     if (p != NULL) {
-        *(void **)p = lbl_8028FDB0;
-        *(s32 *)((u8 *)p + 4) = 0;
-        *(void **)p = lbl_80292230;
-        *(s16 *)((u8 *)p + 8) = -1;
-        *(s16 *)((u8 *)p + 0xA) = 0x134;
-        *(s16 *)((u8 *)p + 0xC) = 0x110;
-        *(s16 *)((u8 *)p + 0xE) = (s16)(0x134 + 0x110);
-        *(s16 *)((u8 *)p + 0x10) = (s16)(0x110 + 0x7D);
-        *(s16 *)((u8 *)p + 0x12) = 0;
-        *(s16 *)((u8 *)p + 0x14) = 0;
-        *(s16 *)((u8 *)p + 0x16) = 0x110;
-        *(s16 *)((u8 *)p + 0x18) = 0x7D;
-        *(s16 *)((u8 *)p + 0x1A) = 0;
-        *(s16 *)((u8 *)p + 0x1C) = 0;
-        *(u8 *)((u8 *)p + 0x1E) = 0xFF;
-        *(u8 *)((u8 *)p + 0x1F) = 0xFF;
-        *(u8 *)((u8 *)p + 0x20) = 0xFF;
-        *(u8 *)((u8 *)p + 0x21) = 0xFF;
-        *(s16 *)((u8 *)p + 0x22) = 0x1F4;
-        *(s16 *)((u8 *)p + 0x24) = 0;
-        zero = lbl_8036B2D8;
-        *(f32 *)((u8 *)p + 0x28) = zero;
-        *(f32 *)((u8 *)p + 0x2C) = zero;
-        *(f32 *)((u8 *)p + 0x30) = zero;
-        *(s32 *)((u8 *)p + 0x34) = 0;
-        *(s32 *)((u8 *)p + 0x38) = 0;
+        WidgetBase_DAF8(p, 0x134, 0x110, 0x110, 0x7D, 0x1F4);
         *(void **)p = lbl_802919B0;
         *(s32 *)((u8 *)p + 0x3C) = 0;
         ((Obj *)p)->v8();
