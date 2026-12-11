@@ -4,8 +4,9 @@
    real prototypes, unit struct view, string literals in pool order, the bone-offset probe as an inline): fn_80116988.
    Places a battle unit relative to its target: x from the target's position plus the "_..." motion offsets, optional
    rotation about the target (flag), then caches the abs offset of the S_535 motion. Not built; compiles with cflags_game,
-   right size, 16/383 words differ (float colouring of the saved x/y/z in the Offset expansions only: the original
-   uses f27-f29 in the first and f28/f27/f26 in the others). */
+   right size, 10/383 words differ (float colouring of the saved x/y/z in the Offset expansions only: the original
+   uses f27-f29 in the first and f28/f27/f26 in the others). Round 33: the last probe written out at the call site
+   with function-level save locals sz/sy/sx fixes its colouring (16 -> 10); first and second probe left. */
 
 #pragma cplusplus on
 #include "fe_string.h"
@@ -116,6 +117,9 @@ extern "C" void fn_80116988(Obj *o, u8 rotate, f32 t) {
     f32 d;
     f32 a;
     f32 b;
+    f32 sz;
+    f32 sy;
+    f32 sx;
 
     Vec p = o->x118->GetPosN(0);
     base = o->x128 * t + p.x;
@@ -157,6 +161,27 @@ extern "C" void fn_80116988(Obj *o, u8 rotate, f32 t) {
     o->x1b0 = __fabs(a);
     o->x1a4 = 0;
     name = fn_800CB90C(o->x154, S_53A);
-    Offset(o, name, b);
+    {
+        u32 m;
+        sx = o->x48;
+        sy = o->x4c;
+        sz = o->x50;
+        m = fn_800DDC04(o->xdc, name);
+        if (m != 0) {
+            o->x48 = o->x4c = o->x50 = 0.0f;
+            o->xe0->x44 = m;
+            Motion *mo = o->xe0;
+            mo->x74 = 0;
+            o->SetMotion(mo);
+            fn_8005FEE8(o->xe0, -1.0f);
+            fn_800608AC(o->xe0);
+            b = o->GetPosN(0).x;
+        } else {
+            b = 0.0f;
+        }
+        o->x48 = sx;
+        o->x4c = sy;
+        o->x50 = sz;
+    }
     Set(o->x160, S_1C);
 }
