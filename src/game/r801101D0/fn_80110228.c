@@ -1,3 +1,6 @@
+#include "m2c_prelude.h"
+
+#pragma use_lmw_stmw on
 /* wip draft (m2c, rewritten in round 32 as C++ via #pragma cplusplus: String class from fe_string.h, virtual calls,
    real prototypes, unit struct view, the effect-spawn block of fn_80111AE8 and the hand-attach block of fn_801167BC
    as inline helpers, Lead/Behind position helpers, string literals in pool order): fn_80110228. Animation-event
@@ -6,12 +9,10 @@
    `Vec p` temp in Behind; the x174 block's Lead writes `a` into a caller local through a reference (Lead2),
    which moves it from f31 to f30). */
 #pragma cplusplus on
-#include "m2c_prelude.h"
 extern const f32 lbl_8036A184; /* 0.0f */
 extern const f32 lbl_8036A188; /* 1.2f */
 extern const f32 lbl_8036A18C;
 
-#pragma use_lmw_stmw on
 #include "fe_string.h"
 /* string pool of this translation unit (lbl_80273DF8), literals in first-use order */
 #define S_1C ""
@@ -262,4 +263,5 @@ extern "C" void fn_80110228(Obj *o) {
         o->xac->Add(((p = (Effect *)fn_800C42D8(0xc8)) && (p = fn_80151D50(p, o->xac, String(S_51), lbl_80368278->x1a8, flash, fn_800DBB74(o), 0)), p));
     }
 }
+#pragma use_lmw_stmw reset
 #pragma use_lmw_stmw reset
