@@ -1,41 +1,70 @@
-#include "m2c_prelude.h"
+#include <dolphin/types.h>
+#include <dolphin/gx.h>
 
-/* wip draft (m2c, fixed by hand: GXColor locals instead of invented statics, call prototypes). Not built; compiles with cflags_game but does not match. */
+/* Sets up slot `idx` of obj: marks it active, creates its sprite (name from the TU string pool) at
+ * (x, y), scales it and tints it with half of `rgb`. */
 
-typedef struct { u8 r, g, b, a; } GXColor;
+typedef struct Sub_801D029C {
+    u8 pad0[8];
+    u32 flags;     /* 0x08 */
+    u8 padC[0xC];
+    f32 scale;     /* 0x18 */
+    u8 pad1C[0x1C];
+    GXColor color; /* 0x38 */
+} Sub_801D029C;
 
-void fn_800536B0(s8 *obj, f32 x, f32 y, f32 z);
-s8 * fn_8005397C(const char *name, s32 arg1);
-extern u8 lbl_8027DF20[0x1d];
+typedef struct Sprite_801D029C {
+    u8 pad0[0x30];
+    Sub_801D029C *sub; /* 0x30 */
+} Sprite_801D029C;
+
+typedef struct Slot_801D029C {
+    u8 active;
+    u8 x1;
+    u8 pad2[2];
+    Sprite_801D029C *sprite;
+} Slot_801D029C;
+
+typedef struct Obj_801D029C {
+    u8 pad0[0x28];
+    Slot_801D029C slots[(0x150 - 0x28) / 8]; /* 0x28 */
+    s32 x150;
+} Obj_801D029C;
+
+void fn_800536B0(Sprite_801D029C *obj, f32 x, f32 y, f32 z);
+Sprite_801D029C *fn_8005397C(const char *name, s32 arg1);
+extern u8 lbl_8027DF20[0x1d0];
 extern f32 lbl_8036B570;
 extern f32 lbl_8036B574;
 extern GXColor lbl_8036C530;
 
-void fn_801D029C(s8 *arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, f32 farg0) {
-    GXColor col;
-    GXColor tmp;
-    s8 *temp_r30;
-    s8 *temp_r3;
-    s8 *temp_r4;
-    s8 *temp_r3_2;
+static inline void SetColor_801D029C(Sub_801D029C *s, GXColor c) {
+    s->color.r = c.r;
+    s->color.g = c.g;
+    s->color.b = c.b;
+    s->color.a = c.a;
+}
 
-    temp_r30 = arg0 + (arg1 * 8 + 0x28);
-    M2C_FIELD(temp_r30, s8 *, 0) = 1;
-    M2C_FIELD(temp_r30, s8 *, 1) = 0;
-    temp_r3 = fn_8005397C((const char *) (lbl_8027DF20 + 0x1C9), M2C_FIELD(arg0, s32 *, 0x150));
-    M2C_FIELD(temp_r30, s8 **, 4) = temp_r3;
-    fn_800536B0(temp_r3, (f32) arg2, (f32) arg3, lbl_8036B570);
-    M2C_FIELD(M2C_FIELD(temp_r3, s8 **, 0x30), f32 *, 0x18) = lbl_8036B574 * farg0;
-    temp_r4 = M2C_FIELD(temp_r3, s8 **, 0x30);
+static inline void SetTint_801D029C(Sub_801D029C *s, u8 *rgb) {
+    GXColor col;
     col = lbl_8036C530;
-    col.r = arg4[0] >> 1;
-    col.g = arg4[1] >> 1;
-    col.b = arg4[2] >> 1;
-    tmp = col;
-    M2C_FIELD(temp_r4, u8 *, 0x38) = tmp.r;
-    M2C_FIELD(temp_r4, u8 *, 0x39) = tmp.g;
-    M2C_FIELD(temp_r4, u8 *, 0x3A) = tmp.b;
-    M2C_FIELD(temp_r4, u8 *, 0x3B) = tmp.a;
-    temp_r3_2 = M2C_FIELD(temp_r3, s8 **, 0x30);
-    M2C_FIELD(temp_r3_2, s32 *, 8) = M2C_FIELD(temp_r3_2, s32 *, 8) | 0x1004;
+    col.r = rgb[0] >> 1;
+    col.g = rgb[1] >> 1;
+    col.b = rgb[2] >> 1;
+    SetColor_801D029C(s, col);
+}
+
+void fn_801D029C(Obj_801D029C *obj, s32 idx, s32 x, s32 y, u8 *rgb, f32 scale) {
+    Slot_801D029C *slot;
+    Sprite_801D029C *spr;
+
+    slot = &obj->slots[idx];
+    slot->active = 1;
+    slot->x1 = 0;
+    spr = fn_8005397C((const char *)(lbl_8027DF20 + 0x1C9), obj->x150);
+    slot->sprite = spr;
+    fn_800536B0(spr, x, y, lbl_8036B570);
+    spr->sub->scale = lbl_8036B574 * scale;
+    SetTint_801D029C(spr->sub, rgb);
+    spr->sub->flags |= 0x1004;
 }

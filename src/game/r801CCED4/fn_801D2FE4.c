@@ -1,68 +1,106 @@
 #include "m2c_prelude.h"
 
-#pragma use_lmw_stmw on
-/* wip draft (m2c, compile errors fixed by repair_draft.py; call arguments fixed by hand): fn_801D2FE4. Not built.
- * std::list insert of an Entry {id, handle, data}; the original's extra `bl fn_800C428C` after the last branch is an
- * unreachable exception cleanup pad. */
+/* std::list<Entry>::insert(pos, e): allocates a node, copy-constructs the Entry into it (the handle is
+ * re-created from e->data), links it before pos and bumps the count. The node holder lives on the
+ * stack in the original (a C++ object); `volatile` keeps it in memory here. */
 
 char *fn_800506E0(void *arg0, s32 arg1);
-void fn_8006140C(s8 *h);
-void fn_800616A0(s8 *h);
-s8 *fn_80061870(void);
+void fn_8006140C(void *h);
+void fn_800616A0(void *h);
+void *fn_80061870(void);
 void *fn_800639B4(void *a);
-s8 *fn_800C42D8(u32 size);
+void *fn_800C42D8(u32 size);
 void fn_8022CF78(void);
 void fn_80232058(void *file, void *fmt, ...);
 extern u8 __files[0x140];
 extern u8 lbl_8027E0F8[0x50];
 
-void fn_801D2FE4(s8 **arg0, s32 *arg1, s8 ***arg2, s8 *arg3) {
-    s8 *spC;
-    s32 sp8;
-    u32 temp_r26;
-    s8 **temp_r4_2;
-    s8 *temp_r27;
-    s8 *temp_r3;
-    s8 *temp_r4;
-    s8 *temp_r5;
-    s8 *temp_r5_2;
+typedef struct Handle_801D2FE4 {
+    u32 flags;     /* 0x00 */
+    u32 x4;        /* 0x04 */
+    u8 pad8[0x3C];
+    void *x44;     /* 0x44 */
+    u8 pad48[0x48];
+    u32 data;      /* 0x90 */
+} Handle_801D2FE4;
 
-    temp_r3 = fn_800C42D8(0x14);
-    if (temp_r3 == NULL) {
-        fn_80232058(__files + 0xA0, lbl_8027E0F8 + 0x34, __files);
+typedef struct Entry_801D2FE4 {
+    s32 id;
+    Handle_801D2FE4 *handle;
+    u32 data;
+} Entry_801D2FE4;
+
+typedef struct Node_801D2FE4 {
+    struct Node_801D2FE4 *prev;
+    struct Node_801D2FE4 *next;
+    Entry_801D2FE4 e;
+} Node_801D2FE4;
+
+typedef struct List_801D2FE4 {
+    s32 count;
+    u8 alloc[4];
+} List_801D2FE4;
+
+typedef struct Holder_801D2FE4 {
+    void *alloc;
+    Node_801D2FE4 *node;
+} Holder_801D2FE4;
+
+static inline void Entry_Set(Entry_801D2FE4 *e, u32 data) {
+    void *t;
+    if (e->handle != NULL) {
+        fn_800616A0(e->handle);
+    }
+    e->handle = fn_80061870();
+    e->handle->x4 = data + 0x1C;
+    e->handle->flags |= 0x50028400;
+    t = fn_800639B4(fn_800506E0((void *)data, 0));
+    e->handle->x44 = t;
+    e->data = data;
+    e->handle->data = data;
+    fn_8006140C(e->handle);
+}
+
+#pragma use_lmw_stmw on
+void fn_801D2FE4(Node_801D2FE4 **out, List_801D2FE4 *list, Node_801D2FE4 **pos, Entry_801D2FE4 *src) {
+    volatile Holder_801D2FE4 h;
+    Node_801D2FE4 *n;
+    Node_801D2FE4 *p;
+    Entry_801D2FE4 *e;
+    void *alloc;
+
+    alloc = list->alloc;
+    n = fn_800C42D8(sizeof(Node_801D2FE4));
+    if (n == NULL) {
+        fn_80232058(__files + 0xA0, lbl_8027E0F8 + 0x34);
         fn_8022CF78();
     }
-    temp_r27 = temp_r3 + 8;
-    sp8 = (int)(arg1 + 4);
-    spC = temp_r3;
-    if (temp_r27 != NULL) {
-        temp_r26 = M2C_FIELD(arg3, u32 *, 8);
-        M2C_FIELD(temp_r3, s32 *, 8) = (s32) M2C_FIELD(arg3, s32 *, 0);
-        M2C_FIELD(temp_r27, s8 **, 4) = NULL;
-        M2C_FIELD(temp_r27, u32 *, 8) = 0U;
-        if (temp_r26 != 0U) {
-            if ((s8 *) M2C_FIELD(temp_r27, s8 **, 4) != NULL) {
-                fn_800616A0(M2C_FIELD(temp_r27, s8 **, 4));
-            }
-            M2C_FIELD(temp_r27, s8 **, 4) = fn_80061870();
-            M2C_FIELD(M2C_FIELD(temp_r27, s8 **, 4), s32 *, 4) = (s32) (temp_r26 + 0x1C);
-            temp_r5 = M2C_FIELD(temp_r27, s8 **, 4);
-            M2C_FIELD(temp_r5, s32 *, 0) = (s32) (M2C_FIELD(temp_r5, s32 *, 0) | 0x50020000 | 0x8400);
-            temp_r4 = M2C_FIELD(temp_r27, s8 **, 4);
-            M2C_FIELD(temp_r4, s32 *, 0x44) = (s32)fn_800639B4(fn_800506E0((void *)temp_r26, 0));
-            M2C_FIELD(temp_r27, u32 *, 8) = temp_r26;
-            M2C_FIELD(M2C_FIELD(temp_r27, s8 **, 4), u32 *, 0x90) = temp_r26;
-            fn_8006140C(M2C_FIELD(temp_r27, s8 **, 4));
+    h.alloc = alloc;
+    h.node = n;
+    e = &n->e;
+    if (e != NULL) {
+        u32 data;
+        e->id = src->id;
+        data = src->data;
+        e->handle = NULL;
+        e->data = 0;
+        if (data != 0) {
+            Entry_Set(e, data);
         }
     }
-    temp_r4_2 = *arg2;
-    temp_r5_2 = spC;
-    spC = NULL;
-    M2C_FIELD(*temp_r4_2, s8 **, 4) = temp_r5_2;
-    M2C_FIELD(temp_r5_2, s8 **, 0) = (s8 *) *temp_r4_2;
-    *temp_r4_2 = temp_r5_2;
-    M2C_FIELD(temp_r5_2, s8 ***, 4) = temp_r4_2;
-    *arg1 += 1;
-    *arg0 = temp_r5_2;
+    {
+        Node_801D2FE4 *m;
+        p = *pos;
+        m = h.node;
+        h.node = NULL;
+        p->prev->next = m;
+        m->prev = p->prev;
+        p->prev = m;
+        m->next = p;
+        list->count++;
+        *out = m;
+    }
+    /* the node holder's destructor (fn_800C428C if it still owns the node) is dead here; the original
+     * keeps an unreachable `bl fn_800C428C` after a branch to the epilogue. */
 }
 #pragma use_lmw_stmw reset
