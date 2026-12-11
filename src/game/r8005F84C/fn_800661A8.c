@@ -1,10 +1,11 @@
+#include "m2c_prelude.h"
+
 /* wip draft (round 32 rewrite: real prototypes, struct views, real locals; the inlined callees written as static inlines:
    LoadLights = fn_80067058, SetFog = fog part of fn_80066D00, SetRenderMode = fn_80066D00 with a constant mode): fn_800661A8.
    Renders a scene: loads the lights and fog, then draws the scene's five layers (order 3, 0, 1, 2, 4) each with its
-   render mode, and leaves fog off in render mode 5. Not built; compiles with cflags_game but does not match (31/726 words, right size and frame; only register colouring
-   of the draw loops left: the original keeps the row pointer in r30). Round 32 finisher: the camera load inside the
-   GXSetFog argument, and the layer loop as a macro over function-scope `i`/`node` (66 -> 31). */
-#include "m2c_prelude.h"
+   render mode, and leaves fog off in render mode 5. Compiles with cflags_game and is EXACT (726 words). Round 32 finisher: the camera load inside the
+   GXSetFog argument, and the layer loop as a macro over function-scope `i`/`node` (66 -> 31); the row pointer as a
+   function-scope `GScene *s` stepped one list pointer per i (31 -> 0). */
 
 typedef struct Vec { f32 x, y, z; } Vec;
 typedef struct GXColor { u8 r, g, b, a; } GXColor;
@@ -192,10 +193,12 @@ static inline void SetFogOff(void) {
     GXSetFogRangeAdj(0, 0, NULL);
 }
 
-/* draws the five lists of a layer; i and node are fn_800661A8's locals */
+/* draws the five lists of a layer; i, node and s are fn_800661A8's locals. s walks the scene one list
+   pointer at a time (s->layers[layer][0] == scene->layers[layer][i]): the original's row pointer starts as a
+   plain copy of scene (`mr`) and is a real local, coloured before node. */
 #define DrawLayer(scene, layer) do { \
-    for (i = 0; i < 5; i++) { \
-        for (node = (scene)->layers[layer][i]; node != NULL; node = node->next) { \
+    for (i = 0, s = (scene); i < 5; i++, s = (GScene *)((DrawNode **)s + 1)) { \
+        for (node = s->layers[layer][0]; node != NULL; node = node->next) { \
             node->draw(node->arg); \
         } \
     } \
@@ -204,6 +207,7 @@ static inline void SetFogOff(void) {
 void fn_800661A8(GScene *scene) {
     s32 i;
     DrawNode *node;
+    GScene *s;
     LoadLights();
     SetFog(lbl_80366DD4);
     GXSetCopyClear(lbl_8036C44C, 0xFFFFFF);

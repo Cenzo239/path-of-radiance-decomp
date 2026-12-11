@@ -1524,6 +1524,9 @@ fepor/auto/text_80065F48.c:
 game/r8005F84C/fn_80066124.c:
 	.text       start:0x80066124 end:0x800661A8
 
+game/r8005F84C/fn_800661A8.c:
+	.text       start:0x800661A8 end:0x80066D00
+
 fepor/auto/text_80066D00.c:
 	.text       start:0x80066D00 end:0x80066F64
 
