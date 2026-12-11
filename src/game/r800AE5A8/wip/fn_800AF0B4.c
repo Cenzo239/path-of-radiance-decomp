@@ -1,228 +1,111 @@
-/* wip draft (m2c, compile errors fixed by repair_draft.py): fn_800AF0B4. Not built; compiles with cflags_game but does not match (366/404). */
+/* wip draft: fn_800AF0B4 -- per-frame update of the 3 sound fade channels (fade out/in/to target).
+ * Not built: 62/404 words differ -- only r29/r30 swapped (outer index IV vs inlined channel pointer). */
 #include "m2c_prelude.h"
 
-s32 OSDisableInterrupts();
-M2C_UNK OSRestoreInterrupts();
-M2C_UNK fn_800B49D0();
-M2C_UNK fn_8024CE60();
-M2C_UNK fn_8024DA2C();
-extern u8 lbl_80317338[0x26e0];
-extern f32 lbl_80369CB0;
-extern f32 lbl_80369CB4;
-extern f64 lbl_80369CC0;
+typedef struct {
+    u16 flags; u16 slot; u16 x4; u16 pan; u16 x8; u8 pad[2];
+    f32 xc; f32 vol; f32 target; f32 step;
+    u8 pad1[2]; u16 x1e; u8 pad2[0xc]; void *x2c; u8 pad3[0x20]; void *x50;
+    u8 pad4[0x60]; void *xb4; u8 pad5[0x20]; void *xd8; u8 pad6[0x13c - 0xdc];
+} Fade;
+typedef struct { u8 pad[0xf8]; Fade *fades; s32 xfc; u8 pad2[0x24]; u16 lock; u16 pad3; s32 level; u8 pad4[0x12]; u16 slots[8]; } SoundSys;
+extern SoundSys lbl_80317338;
+extern const f32 lbl_80369CB0;
+extern const f32 lbl_80369CB4;
+s32 OSDisableInterrupts(void);
+s32 OSRestoreInterrupts(s32);
+void fn_800B49D0(void *);
+void fn_8024DA2C(void *);
+void fn_8024CE60(void *, s32, u8, u8, s32);
+
+static inline void SndLock(void) {
+    if (lbl_80317338.lock == 0) lbl_80317338.level = OSDisableInterrupts();
+    lbl_80317338.lock++;
+}
+static inline void SndUnlock(void) {
+    if (lbl_80317338.lock != 0) {
+        if (--lbl_80317338.lock == 0) OSRestoreInterrupts(lbl_80317338.level);
+    }
+}
+/* = fn_800AFE0C (u32 index: makes MWCC keep a separate IV for the inlined copies, as in the asm) */
+static inline void FadeStop(u32 i) {
+    Fade *e = &lbl_80317338.fades[i];
+    if (e->flags) {
+        u16 fl = e->flags;
+        if (!(fl & 8)) {
+            e->flags = fl | 4;
+            return;
+        }
+        if (fl & 0x400) lbl_80317338.slots[e->slot] = 0;
+        e->flags = 0;
+        SndLock();
+        fn_800B49D0(e->x2c);
+        fn_800B49D0(e->xb4);
+        fn_8024DA2C(e->x50);
+        if (e->x1e == 2) fn_8024DA2C(e->xd8);
+        SndUnlock();
+        lbl_80317338.xfc = -1;
+    }
+}
+/* = fn_800AFAFC */
+static inline void FadeSetPan(s32 i, u8 pan) {
+    Fade *e = &lbl_80317338.fades[i];
+    if (e->flags) {
+        e->pan = pan;
+        if (e->flags & 8) {
+            if (e->x1e == 1) {
+                fn_8024CE60(e->x50, e->vol, pan, e->x8, 0);
+            } else {
+                f32 l = e->vol;
+                f32 r = l;
+                if (pan < 0x40) r = (f32)pan * l / lbl_80369CB4;
+                if (!(pan - 0x40 < 0)) l = (f32)(0x7f - pan) * l / lbl_80369CB4;
+                fn_8024CE60(e->x50, l, 0, e->x8, 0);
+                fn_8024CE60(e->xd8, r, 0x7f, e->x8, 0);
+            }
+        }
+    }
+}
 
 #pragma use_lmw_stmw on
 void fn_800AF0B4(void) {
-    f32 temp_f1;
-    f32 temp_f1_2;
-    f32 temp_f1_3;
-    f32 temp_f1_4;
-    f32 var_f2;
-    f32 var_f31;
-    f32 var_f31_2;
-    f32 var_f31_3;
-    f32 var_f3;
-    f32 var_f3_2;
-    f32 var_f3_3;
-    s32 var_r26;
-    s32 var_r28;
-    s32 var_r30;
-    u16 temp_r3;
-    u16 temp_r3_2;
-    u16 temp_r3_3;
-    u16 temp_r3_4;
-    u16 temp_r3_5;
-    u16 temp_r3_6;
-    u16 temp_r3_7;
-    u16 temp_r3_8;
-    u16 temp_r3_9;
-    s8 *temp_r27;
-    s8 *temp_r29;
-    s8 *temp_r29_2;
-    s8 *temp_r29_3;
-    s8 *temp_r29_4;
-    s8 *temp_r29_5;
-
-    var_r26 = 0;
-    var_r30 = 0;
-    var_r28 = 0;
-    do {
-        temp_r27 = (signed char *)(M2C_FIELD(lbl_80317338, s32 *, 0xF8) + var_r30);
-        temp_r3 = M2C_FIELD(temp_r27, u16 *, 0);
-        if ((temp_r3 & 8) && !(temp_r3 & 2)) {
-            if (temp_r3 & 4) {
-                M2C_FIELD(temp_r27, u16 *, 0) = (u16) (temp_r3 & 0xFFFFFFFB);
-                temp_r29 = (signed char *)(M2C_FIELD(lbl_80317338, s32 *, 0xF8) + var_r26);
-                temp_r3_2 = M2C_FIELD(temp_r29, u16 *, 0);
-                if (temp_r3_2 != 0) {
-                    if (!(temp_r3_2 & 8)) {
-                        M2C_FIELD(temp_r29, u16 *, 0) = (u16) (temp_r3_2 | 4);
-                    } else {
-                        if (temp_r3_2 & 0x400) {
-                            M2C_FIELD((lbl_80317338 + (M2C_FIELD(temp_r29, u16 *, 2) * 2)), s16 *, 0x13E) = 0;
-                        }
-                        M2C_FIELD(temp_r29, u16 *, 0) = 0U;
-                        if ((u16) M2C_FIELD(lbl_80317338, u16 *, 0x124) == 0) {
-                            M2C_FIELD(lbl_80317338, s32 *, 0x128) = OSDisableInterrupts();
-                        }
-                        M2C_FIELD(lbl_80317338, u16 *, 0x124) = (u16) (M2C_FIELD(lbl_80317338, u16 *, 0x124) + 1);
-                        fn_800B49D0(M2C_FIELD(temp_r29, s32 *, 0x2C));
-                        fn_800B49D0(M2C_FIELD(temp_r29, s32 *, 0xB4));
-                        fn_8024DA2C(M2C_FIELD(temp_r29, s32 *, 0x50));
-                        if ((u16) M2C_FIELD(temp_r29, u16 *, 0x1E) == 2) {
-                            fn_8024DA2C(M2C_FIELD(temp_r29, s32 *, 0xD8));
-                        }
-                        if ((u16) M2C_FIELD(lbl_80317338, u16 *, 0x124) != 0) {
-                            temp_r3_3 = M2C_FIELD(lbl_80317338, u16 *, 0x124) - 1;
-                            M2C_FIELD(lbl_80317338, u16 *, 0x124) = temp_r3_3;
-                            if (temp_r3_3 == 0) {
-                                OSRestoreInterrupts(M2C_FIELD(lbl_80317338, s32 *, 0x128));
-                            }
-                        }
-                        M2C_FIELD(lbl_80317338, s32 *, 0xFC) = -1;
-                    }
-                }
-            } else if (temp_r3 & 0x40) {
-                temp_f1 = M2C_FIELD(temp_r27, f32 *, 0x10);
-                if (temp_f1 == M2C_FIELD(temp_r27, f32 *, 0x14)) {
-                    if (lbl_80369CB0 == temp_f1) {
-                        M2C_FIELD(temp_r27, u16 *, 0) = (u16) (temp_r3 | 2);
-                    }
-                    M2C_FIELD(temp_r27, u16 *, 0) = (u16) (M2C_FIELD(temp_r27, u16 *, 0) & 0xFFFFFFBF);
-                } else {
-                    M2C_FIELD(temp_r27, f32 *, 0x10) = (f32) (temp_f1 - M2C_FIELD(temp_r27, f32 *, 0x18));
-                    temp_f1_2 = M2C_FIELD(temp_r27, f32 *, 0x14);
-                    if (M2C_FIELD(temp_r27, f32 *, 0x10) <= temp_f1_2) {
-                        M2C_FIELD(temp_r27, f32 *, 0x10) = temp_f1_2;
-                    }
-                    temp_r3_4 = M2C_FIELD(temp_r27, u16 *, 6);
-                    temp_r29_2 = (signed char *)(M2C_FIELD(lbl_80317338, s32 *, 0xF8) + var_r26);
-                    if ((u16) M2C_FIELD(temp_r29_2, u16 *, 0) != 0) {
-                        M2C_FIELD(temp_r29_2, s16 *, 6) = (s16) (u8) temp_r3_4;
-                        if (M2C_FIELD(temp_r29_2, u16 *, 0) & 8) {
-                            if ((u16) M2C_FIELD(temp_r29_2, u16 *, 0x1E) == 1) {
-                                fn_8024CE60(M2C_FIELD(temp_r29_2, s32 *, 0x50), (s32) M2C_FIELD(temp_r29_2, f32 *, 0x10), (u8) temp_r3_4, (u8) M2C_FIELD(temp_r29_2, u16 *, 8), 0U);
-                            } else {
-                                var_f3 = M2C_FIELD(temp_r29_2, f32 *, 0x10);
-                                var_f31 = var_f3;
-                                if ((u8) temp_r3_4 < 0x40U) {
-                                    var_f31 = ((f32) (u8) temp_r3_4 * var_f3) / lbl_80369CB4;
-                                }
-                                if (((u32) ((u8) temp_r3_4 - 0x40) >> 0x1FU) == 0) {
-                                    var_f3 = ((f32) (0x7F - (u8) temp_r3_4) * var_f3) / lbl_80369CB4;
-                                }
-                                fn_8024CE60(M2C_FIELD(temp_r29_2, s32 *, 0x50), (s32) var_f3, 0U, (u8) M2C_FIELD(temp_r29_2, u16 *, 8), 0);
-                                fn_8024CE60(M2C_FIELD(temp_r29_2, s32 *, 0xD8), (s32) var_f31, 0x7FU, (u8) M2C_FIELD(temp_r29_2, u16 *, 8), 0);
-                            }
-                        }
-                    }
-                    goto block_33;
-                }
-            } else {
-block_33:
-                temp_r3_5 = M2C_FIELD(temp_r27, u16 *, 0);
-                if (temp_r3_5 & 0x20) {
-                    var_f2 = lbl_80369CB0;
-                    temp_f1_3 = M2C_FIELD(temp_r27, f32 *, 0x10);
-                    if (var_f2 == temp_f1_3) {
-                        M2C_FIELD(temp_r27, u16 *, 0) = (u16) (temp_r3_5 & 0xFFFFFFDF);
-                        temp_r29_3 = (signed char *)(M2C_FIELD(lbl_80317338, s32 *, 0xF8) + var_r26);
-                        temp_r3_6 = M2C_FIELD(temp_r29_3, u16 *, 0);
-                        if (temp_r3_6 != 0) {
-                            if (!(temp_r3_6 & 8)) {
-                                M2C_FIELD(temp_r29_3, u16 *, 0) = (u16) (temp_r3_6 | 4);
-                            } else {
-                                if (temp_r3_6 & 0x400) {
-                                    M2C_FIELD((lbl_80317338 + (M2C_FIELD(temp_r29_3, u16 *, 2) * 2)), s16 *, 0x13E) = 0;
-                                }
-                                M2C_FIELD(temp_r29_3, u16 *, 0) = 0U;
-                                if ((u16) M2C_FIELD(lbl_80317338, u16 *, 0x124) == 0) {
-                                    M2C_FIELD(lbl_80317338, s32 *, 0x128) = OSDisableInterrupts();
-                                }
-                                M2C_FIELD(lbl_80317338, u16 *, 0x124) = (u16) (M2C_FIELD(lbl_80317338, u16 *, 0x124) + 1);
-                                fn_800B49D0(M2C_FIELD(temp_r29_3, s32 *, 0x2C));
-                                fn_800B49D0(M2C_FIELD(temp_r29_3, s32 *, 0xB4));
-                                fn_8024DA2C(M2C_FIELD(temp_r29_3, s32 *, 0x50));
-                                if ((u16) M2C_FIELD(temp_r29_3, u16 *, 0x1E) == 2) {
-                                    fn_8024DA2C(M2C_FIELD(temp_r29_3, s32 *, 0xD8));
-                                }
-                                if ((u16) M2C_FIELD(lbl_80317338, u16 *, 0x124) != 0) {
-                                    temp_r3_7 = M2C_FIELD(lbl_80317338, u16 *, 0x124) - 1;
-                                    M2C_FIELD(lbl_80317338, u16 *, 0x124) = temp_r3_7;
-                                    if (temp_r3_7 == 0) {
-                                        OSRestoreInterrupts(M2C_FIELD(lbl_80317338, s32 *, 0x128));
-                                    }
-                                }
-                                M2C_FIELD(lbl_80317338, s32 *, 0xFC) = -1;
-                            }
-                        }
-                    } else {
-                        M2C_FIELD(temp_r27, f32 *, 0x10) = (f32) (temp_f1_3 - M2C_FIELD(temp_r27, f32 *, 0x18));
-                        if (M2C_FIELD(temp_r27, f32 *, 0x10) <= var_f2) {
-                            M2C_FIELD(temp_r27, f32 *, 0x10) = var_f2;
-                        }
-                        temp_r3_8 = M2C_FIELD(temp_r27, u16 *, 6);
-                        temp_r29_4 = (signed char *)(M2C_FIELD(lbl_80317338, s32 *, 0xF8) + var_r26);
-                        if ((u16) M2C_FIELD(temp_r29_4, u16 *, 0) != 0) {
-                            M2C_FIELD(temp_r29_4, s16 *, 6) = (s16) (u8) temp_r3_8;
-                            if (M2C_FIELD(temp_r29_4, u16 *, 0) & 8) {
-                                if ((u16) M2C_FIELD(temp_r29_4, u16 *, 0x1E) == 1) {
-                                    fn_8024CE60(M2C_FIELD(temp_r29_4, s32 *, 0x50), (s32) M2C_FIELD(temp_r29_4, f32 *, 0x10), (u8) temp_r3_8, (u8) M2C_FIELD(temp_r29_4, u16 *, 8), 0U);
-                                } else {
-                                    var_f3_2 = M2C_FIELD(temp_r29_4, f32 *, 0x10);
-                                    var_f31_2 = var_f3_2;
-                                    if ((u8) temp_r3_8 < 0x40U) {
-                                        var_f2 = (f32) (4503599627370496.0);
-                                        var_f31_2 = ((f32) (u8) temp_r3_8 * var_f3_2) / lbl_80369CB4;
-                                    }
-                                    if (((u32) ((u8) temp_r3_8 - 0x40) >> 0x1FU) == 0) {
-                                        var_f2 = (f32) lbl_80369CC0;
-                                        var_f3_2 = ((f32) (0x7F - (u8) temp_r3_8) * var_f3_2) / lbl_80369CB4;
-                                    }
-                                    fn_8024CE60(M2C_FIELD(temp_r29_4, s32 *, 0x50), (s32) var_f3_2, 0U, (u8) M2C_FIELD(temp_r29_4, u16 *, 8), 0, (f64) var_f2);
-                                    fn_8024CE60(M2C_FIELD(temp_r29_4, s32 *, 0xD8), (s32) var_f31_2, 0x7FU, (u8) M2C_FIELD(temp_r29_4, u16 *, 8), 0);
-                                }
-                            }
-                        }
-                        goto block_59;
-                    }
-                } else {
-block_59:
-                    if (M2C_FIELD(temp_r27, u16 *, 0) & 0x10) {
-                        M2C_FIELD(temp_r27, f32 *, 0x10) = (f32) (M2C_FIELD(temp_r27, f32 *, 0x10) + M2C_FIELD(temp_r27, f32 *, 0x18));
-                        temp_f1_4 = M2C_FIELD(temp_r27, f32 *, 0xC);
-                        if (M2C_FIELD(temp_r27, f32 *, 0x10) >= temp_f1_4) {
-                            M2C_FIELD(temp_r27, f32 *, 0x10) = temp_f1_4;
-                            M2C_FIELD(temp_r27, f32 *, 0x18) = (f32) lbl_80369CB0;
-                            M2C_FIELD(temp_r27, u16 *, 0) = (u16) (M2C_FIELD(temp_r27, u16 *, 0) & 0xFFFFFFEF);
-                        }
-                        temp_r3_9 = M2C_FIELD(temp_r27, u16 *, 6);
-                        temp_r29_5 = (signed char *)(M2C_FIELD(lbl_80317338, s32 *, 0xF8) + var_r26);
-                        if ((u16) M2C_FIELD(temp_r29_5, u16 *, 0) != 0) {
-                            M2C_FIELD(temp_r29_5, s16 *, 6) = (s16) (u8) temp_r3_9;
-                            if (M2C_FIELD(temp_r29_5, u16 *, 0) & 8) {
-                                if ((u16) M2C_FIELD(temp_r29_5, u16 *, 0x1E) == 1) {
-                                    fn_8024CE60(M2C_FIELD(temp_r29_5, s32 *, 0x50), (s32) M2C_FIELD(temp_r29_5, f32 *, 0x10), (u8) temp_r3_9, (u8) M2C_FIELD(temp_r29_5, u16 *, 8), 0U);
-                                } else {
-                                    var_f3_3 = M2C_FIELD(temp_r29_5, f32 *, 0x10);
-                                    var_f31_3 = var_f3_3;
-                                    if ((u8) temp_r3_9 < 0x40U) {
-                                        var_f31_3 = ((f32) (u8) temp_r3_9 * var_f3_3) / lbl_80369CB4;
-                                    }
-                                    if (((u32) ((u8) temp_r3_9 - 0x40) >> 0x1FU) == 0) {
-                                        var_f3_3 = ((f32) (0x7F - (u8) temp_r3_9) * var_f3_3) / lbl_80369CB4;
-                                    }
-                                    fn_8024CE60(M2C_FIELD(temp_r29_5, s32 *, 0x50), (s32) var_f3_3, 0U, (u8) M2C_FIELD(temp_r29_5, u16 *, 8), 0);
-                                    fn_8024CE60(M2C_FIELD(temp_r29_5, s32 *, 0xD8), (s32) var_f31_3, 0x7FU, (u8) M2C_FIELD(temp_r29_5, u16 *, 8), 0);
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+    s32 i;
+    for (i = 0; i < 3; i++) {
+        Fade *e = &lbl_80317338.fades[i];
+        if (!(e->flags & 8) || (e->flags & 2)) continue;
+        if (e->flags & 4) {
+            e->flags &= ~4;
+            FadeStop(i);
+            continue;
         }
-        var_r28 += 1;
-        var_r26 += 0x13C;
-        var_r30 += 0x13C;
-    } while (var_r28 < 3);
+        if (e->flags & 0x40) {
+            if (e->vol == e->target) {
+                if (lbl_80369CB0 == e->vol) e->flags |= 2;
+                e->flags &= ~0x40;
+                continue;
+            }
+            e->vol -= e->step;
+            if (e->vol <= e->target) e->vol = e->target;
+            FadeSetPan(i, e->pan);
+        }
+        if (e->flags & 0x20) {
+            if (lbl_80369CB0 == e->vol) {
+                e->flags &= ~0x20;
+                FadeStop(i);
+                continue;
+            }
+            e->vol -= e->step;
+            if (e->vol <= lbl_80369CB0) e->vol = lbl_80369CB0;
+            FadeSetPan(i, e->pan);
+        }
+        if (e->flags & 0x10) {
+            e->vol += e->step;
+            if (e->vol >= e->xc) {
+                e->vol = e->xc;
+                e->step = lbl_80369CB0;
+                e->flags &= ~0x10;
+            }
+            FadeSetPan(i, e->pan);
+        }
+    }
 }
