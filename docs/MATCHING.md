@@ -2753,3 +2753,54 @@ family (11–12, shared inline), fn_800DEA50/fn_800D6374/fn_801FC038
 (recursive tree erase, likely self-inlined). Gradient frames
 (fn_8015DE0C, fn_8015F24C, fn_80159898) are 12 bytes short: the original
 keeps `addi rX, base, 0x20/0x10` colour pointers that our C folds.
+
+## Round 34 (clean rewrites, pooled statics, GXColor by value)
+
+Result: exact 8,526 -> 8,543, matched_code 70.22 % -> 70.78 %, fuzzy 97.57 % -> 97.79 %.
+
+New levers:
+- Pooled statics: MWCC creates a `...bss.0` / `...data.0` pooled base register only when the
+  function references >= 4 distinct static objects. Define the unit's statics in the file, in
+  address order (plain storage cast to the class type avoids static ctors), and touch them in
+  address order from a dummy function if needed (fn_80018E0C, fn_80018F08, fn_80147188,
+  fn_8006F09C, fn_8006F020).
+- GXColor by value: a colour parameter that is a 4-byte struct passed by value (EABI: pointer
+  to a caller-made copy). Because the copy is a local object the colour `lbz` loads cannot alias
+  the volatile GX FIFO stores, so the scheduler interleaves them like the original. Use the
+  `PPCWGPipe` union + `volatile PPCWGPipe GXWGFifo : 0xCC008000` with GXPosition3f32 /
+  GXColor4u8 / GXTexCoord2f32 inlines (fn_800113C4, fn_8004A864, fn_80008C24). In callers,
+  `s32 spC = lbl_X; f(&spC)` becomes `f(lbl_X)` with `extern GXColorP lbl_X`.
+- Stack-slot test for by-value args: declared locals get descending addresses in declaration
+  order; compiler temporaries (by-value arg copies, struct-return temps) go below all declared
+  locals, in creation order; inline locals/temps below those. arg1's copy at the highest address
+  means by-value; at the lowest address means explicit locals declared d, c, b, a (pointer form).
+- TU string pools: use literals at verified pool offsets (`tools/poolpad.py`), never
+  `lbl_pool + off` (gets hoisted into a saved register).
+- Mtx locals: MWCC gives later-declared locals lower addresses — declare in reverse stack order.
+- Real local `const u8 *base = lbl_X;` + `#pragma opt_propagation off`/`opt_common_subs off`
+  keeps an address in a saved register (fn_800EFEE0).
+- `#pragma use_lmw_stmw off` per function when the original saves registers one by one.
+- Volatile arrays + post-incremented list pointer when the original keeps every store in
+  source order (fn_8006F09C).
+- Same address form as neighbouring statements (`(s8)*(s16 *)((s32)p + (i << 2) + 6)`).
+- Tiny value-returning inline around a call result (`unit2 = Cur_EB294();`).
+
+Compiler version trap: fepor/auto units without `mw_version=` in configure.py compile with
+GC/1.3.2, but `check_func.py --fepor` defaults to GC/2.6. text_80008C24.c matched in check_func
+and regressed in the build; both its exact functions match with 2.6, so it now has
+`mw_version="GC/2.6"`. Always confirm with the full build's report.json.
+
+Logic bugs fixed in drafts: fn_801CC844 struct missing a 4-byte gap (4 fields 4 bytes too low);
+fn_8004EB14 float stored through a 16-bit-truncated pointer and wrong fn_800688D4 argument;
+fn_80009008 packed scaled instead of raw colour bytes; fn_800AECC0 void, fake args; many fake
+extra args (fn_80142ED0, fn_8006F09C/fn_800C0658, fn_800C221C printf, fn_801D2FE4).
+
+Original-game bugs (kept, for the port): fn_80143784 erases list nodes while iterating and can
+read a freed node's `next`; fn_80060BA4 case 8 calls C_QUATMtx (mtx->quat) on an uninitialised
+matrix and overwrites the actor's translation; fn_801E080C dereferences `m->cur` without a null
+check when no valid save exists.
+
+Near misses left: fn_801CC844 22, fn_80116988 2, fn_8006720C 2, fn_801451BC 5, fn_801E80B4 4,
+fn_8004E178 2, fn_8018F374 2, fn_80166DD0 2, fn_80053F68 3, fn_801D2FE4 9 (dead holder-dtor pad
+`b; bl fn_800C428C` — C++ object with destructor), fn_8011C018/fn_8011C2B8 20+ (dy abs form),
+fn_800F8994 12, fn_80121A98 8, fn_801EFDC8 1, fn_801E4D54 -> fn_8013FCE0 slot order (open lead).
