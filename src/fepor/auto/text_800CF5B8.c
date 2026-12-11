@@ -1192,7 +1192,8 @@ extern "C" void fn_800CF5B8(void *arg0) {
         cur = *stream;
         v21 = (s8)*(s16 *)((s32)stream + (cur << 2) + 6);
         *stream = cur + 1;
-        v20 = (s8)stream[(*stream)++ * 2 + 3];
+        v20 = (s8)stream[*stream * 2 + 3];
+        (*stream)++;
         cur = *stream;
         v19 = (s8)*(s16 *)((s32)stream + (cur << 2) + 6);
         *stream = cur + 1;

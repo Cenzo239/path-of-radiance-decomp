@@ -2869,24 +2869,23 @@ s32 fn_800EE72C(void *arg0, s32 arg1) {
     MapProjectionVec sp10;
     u32 spC;
     u32 sp8;
-    u8 *tbl;
+    s32 alpha;
+    s32 t30;
+    s32 t29, t28, t27, t26, t25;
     void *r24;
     void *r25v;
     void *r26;
+    f32 scaleY;
+    void *cam;
     void *r27;
     s32 arg1s;
     void *self;
-    void *cam;
-    f32 scaleY;
-    void *unk2C;
-    s32 t29, t28, t27, t26, t25;
-    s32 t26b, t27b, t28b, t30;
-    int t29b;
     void *mtx;
-    void *mtx2;
-    s32 alpha;
+    void *unk2C;
+    u8 *tbl;
     f32 tmpf;
     f32 zero, one;
+    void *mtx2;
 
     tbl = lbl_80272C00;
     self = arg0;
@@ -3001,10 +3000,10 @@ s32 fn_800EE72C(void *arg0, s32 arg1) {
     GXInitTexObj(spAC, lbl_803678DC, 4, 0x10, 3, 1, 1, 0);
     GXInitTexObjLOD(spAC, 1, 1, 0, 0, 0, lbl_80369FB8, lbl_80369FB8, lbl_80369FB8);
     t30 = fn_80069E7C();
-    t29b = fn_80069DBC();
-    t28b = fn_80069D58();
-    t27b = fn_80069E18();
-    t26b = fn_80069CFC();
+    t29 = fn_80069DBC();
+    t28 = fn_80069D58();
+    t27 = fn_80069E18();
+    t26 = fn_80069CFC();
     one = lbl_80369FC0;
     zero = lbl_80369FB8;
     sp94[1] = zero;
@@ -3037,12 +3036,12 @@ s32 fn_800EE72C(void *arg0, s32 arg1) {
     C_MTXLightOrtho(spFC, lbl_80369FBC, lbl_80369FC4, lbl_80369FBC, lbl_80369FC4, lbl_80369FC8, lbl_80369FC8, lbl_80369FC8, lbl_80369FC8);
     PSMTXConcat(spCC, sp22C, spCC);
     PSMTXConcat(spFC, spCC, sp25C);
-    GXLoadTexMtxImm(sp25C, t28b, 0);
-    GXSetTexCoordGen2(t29b, 0, 0, t28b, 0, 0x7D);
-    GXLoadTexObj(spAC, t27b);
-    GXSetIndTexOrder(t26b, t29b, t27b);
-    GXSetIndTexCoordScale(t26b, 0, 0);
-    GXSetTevIndWarp(t30, t26b, 1, 0, 1);
+    GXLoadTexMtxImm(sp25C, t28, 0);
+    GXSetTexCoordGen2(t29, 0, 0, t28, 0, 0x7D);
+    GXLoadTexObj(spAC, t27);
+    GXSetIndTexOrder(t26, t29, t27);
+    GXSetIndTexCoordScale(t26, 0, 0);
+    GXSetTevIndWarp(t30, t26, 1, 0, 1);
     return 1;
 }
 #pragma pop
