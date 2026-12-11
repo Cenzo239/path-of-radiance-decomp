@@ -1,5 +1,7 @@
-/* wip draft (m2c, rewritten in round 32: real prototypes, no fake arguments, state struct view, GXColor locals, sprite inline helper, indexed loops): fn_801D8E80. Not built; compiles with cflags_game but does not match (29/1097 words differ, right size; round 33: literal float constants, `0x2D + ...` slot y,
-   SetDepth/DrawClock inlines; left: float register colouring f28-f31 in DrawSprite/clock, `s8 n` load register). */
+/* wip draft (m2c, rewritten in round 32: real prototypes, no fake arguments, state struct view, GXColor locals, sprite inline helper, indexed loops): fn_801D8E80. Not built; compiles with cflags_game EXACT (round 33: literal float constants, `0x2D + ...` slot y,
+   SetDepth/DrawClock inlines, `s8 nSlots` field read into an s32, clock `off` as a function-scope local written through a
+   pointer by DrawClock and an s32 `frame`, DrawSprite w/h through function-scope locals (ha/wa for the first draw,
+   wb/hb shared by the other two), `f32 tw`, the marker sine in its own f32 local before the *4). */
 #include "m2c_prelude.h"
 
 typedef struct GXColor { u8 r; u8 g; u8 b; u8 a; } GXColor;
@@ -91,7 +93,7 @@ typedef struct Marker {        /* 0x14, at 0x51A */
 typedef struct MenuState {
     s32 x0;
     u8 pad4[0x11];
-    u8 nSlots;
+    s8 nSlots;
     s16 card;
     u8 pad18[2];
     s8 help[0x42];
@@ -140,29 +142,8 @@ static inline void SetBlend(s32 a, u16 b) {
     fn_8000A248();
 }
 
-static inline void DrawSprite(s32 id, f32 x, f32 y) {
-    TexSize *size = *fn_8006EDD8(lbl_803682E4, id);
-    f32 h = size->h;
-    f32 w = size->w;
-    GXColor c = *fn_8018D900(1);
-    TexSize *size2 = *fn_8006EDD8(lbl_803682E4, id);
-    u16 w2 = size2->w;
-    u16 h2 = size2->h;
-    fn_8000A258();
-    fn_80009F90(lbl_803682E4, id, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    fn_80007870(0.0f);
-    fn_80007838(x, y, (0.0f), (0.0f));
-    fn_80007818(x + w, y + h, w2, h2);
-    fn_800076AC(c.r, c.g, c.b, 0xFF);
-    fn_800075D8();
-    fn_80007884();
-}
-
-static inline void DrawClock(MenuState *st) {
-    u8 frame;
-    f32 off;
+static inline void DrawClock(MenuState *st, f32 *off) {
+    s32 frame;
     s16 u;
     s16 v;
     SetDepth((-5.0f));
@@ -170,22 +151,50 @@ static inline void DrawClock(MenuState *st) {
     fn_80009F90(lbl_803682E4, 8, 0x11);
     fn_80009B80(st->clockAlpha);
     fn_8000A248();
-    frame = st->clockFrame;
-    off = (20.0f) * ((1.0f) - st->clockScale);
+    frame = (u8)st->clockFrame;
+    *off = (20.0f) * ((1.0f) - st->clockScale);
     u = (frame % 15) * 0x28;
     v = (frame / 15) * 0x28;
     fn_80007898(2);
-    fn_80007838(st->clockX + off, st->clockY + off, u, v);
-    fn_80007818((st->clockX + 0x28) - off, (st->clockY + 0x28) - off, u + 0x28, v + 0x28);
+    fn_80007838(st->clockX + *off, st->clockY + *off, u, v);
+    fn_80007818((st->clockX + 0x28) - *off, (st->clockY + 0x28) - *off, u + 0x28, v + 0x28);
     fn_800075D8();
     fn_80007370(st->clockX + 0x14, st->clockY + 0x18, st->clockAngle);
     fn_80007884();
 }
 
+/* w/h are returned through caller locals (function-scope ha/wa, wb/hb): that is what gives the
+   original f28-f31 colouring of the three sprite draws */
+static inline void DrawSprite(s32 id, f32 x, f32 y, f32 *w, f32 *h) {
+    TexSize *size;
+    GXColor c;
+    TexSize *size2;
+    u16 w2;
+    u16 h2;
+    size = *fn_8006EDD8(lbl_803682E4, id);
+    *h = size->h;
+    *w = size->w;
+    c = *fn_8018D900(1);
+    size2 = *fn_8006EDD8(lbl_803682E4, id);
+    w2 = size2->w;
+    h2 = size2->h;
+    fn_8000A258();
+    fn_80009F90(lbl_803682E4, id, 0x11);
+    fn_8000A248();
+    fn_80007898(1);
+    fn_80007870(0.0f);
+    fn_80007838(x, y, (0.0f), (0.0f));
+    fn_80007818(x + *w, y + *h, w2, h2);
+    fn_800076AC(c.r, c.g, c.b, 0xFF);
+    fn_800075D8();
+    fn_80007884();
+}
 #pragma use_lmw_stmw on
 void fn_801D8E80(s8 *arg0) {
     MenuState *st;
     s32 i;
+    f32 off;
+    f32 ha, wa, wb, hb;
 
     st = *(MenuState **)(arg0 + 0x30);
     if (!(lbl_80367110 & 0x10)) {
@@ -232,7 +241,7 @@ void fn_801D8E80(s8 *arg0) {
 
     for (i = 0; i < 6; i++) {
         Slot *s = &st->slot[i];
-        s8 n = st->nSlots;
+        s32 n = st->nSlots;
         switch (s->state) {
         case 0:
             s->flags = 0;
@@ -380,7 +389,7 @@ void fn_801D8E80(s8 *arg0) {
     fn_80009D74((0.0f), (0.0f), (120.0f), (1.0f));
     fn_8000A248();
     if (st->clockFlags & 1) {
-        DrawClock(st);
+        DrawClock(st, &off);
         SetDepth((5.0f));
         fn_8000A258();
         fn_80009B80(0x80);
@@ -393,7 +402,7 @@ void fn_801D8E80(s8 *arg0) {
         fn_80009D74((0.0f), (0.0f), (120.0f), (1.0f));
         fn_8000A248();
         if (s->flags & 1) {
-            s32 tw;
+            f32 tw;
             char *name;
             if (s->flags & 2) {
                 fn_8000A258();
@@ -404,9 +413,9 @@ void fn_801D8E80(s8 *arg0) {
                 fn_80009B80(0x40);
                 fn_8000A248();
             }
-            DrawSprite(0, s->x, s->y);
+            DrawSprite(0, s->x, s->y, &wa, &ha);
             SetDepth((-1.0f));
-            DrawSprite(1, s->x, s->y);
+            DrawSprite(1, s->x, s->y, &wb, &hb);
             fn_8000A258();
             fn_8000A174(0, 0x13);
             fn_8000A248();
@@ -433,11 +442,13 @@ void fn_801D8E80(s8 *arg0) {
         if (m->flags & 1) {
             if (m->flags & 2) {
                 f32 t;
+                f32 s;
                 f32 bob;
                 SetDepth((-5.0f));
                 t = (f32)(OSGetTime() / ((*(u32 *)0x800000F8 / 4) / 1000) % 2000) / (2000.0f);
-                bob = (4.0f) * (f32)sin((3.141592f) * ((2.0f) * t));
-                DrawSprite(7, m->x - 0x18, (f32)(m->y + 4) + bob);
+                s = sin((3.141592f) * ((2.0f) * t));
+                bob = (4.0f) * s;
+                DrawSprite(7, m->x - 0x18, (f32)(m->y + 4) + bob, &wb, &hb);
                 SetDepth((5.0f));
             } else {
                 SetDepth((-20.0f));

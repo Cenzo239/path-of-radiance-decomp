@@ -2,8 +2,9 @@
    real prototypes, unit struct view, the effect-spawn block of fn_80111AE8 and the hand-attach block of fn_801167BC
    as inline helpers, Lead/Behind position helpers, string literals in pool order): fn_80110228. Animation-event
    handler of a battle unit: each event id that fired this frame (fn_800E5248) triggers a sound, effect or move.
-   Not built; compiles with cflags_game, right size, 2/1350 words differ (round 33: literal 0.0f in the Lead/Behind vectors and a
-   `Vec p` temp in Behind; left: `a` of the last Lead call in f31 instead of f30). */
+   Not built; compiles with cflags_game, EXACT (round 33: literal 0.0f in the Lead/Behind vectors and a
+   `Vec p` temp in Behind; the x174 block's Lead writes `a` into a caller local through a reference (Lead2),
+   which moves it from f31 to f30). */
 #pragma cplusplus on
 #include "m2c_prelude.h"
 extern const f32 lbl_8036A184; /* 0.0f */
@@ -164,6 +165,19 @@ static inline Vec Lead(Obj *o, f32 k) {
     return Vec(x, y, z);
 }
 
+/* Lead variant that also hands the unit's own x back through `a` (the x174 event block) */
+static inline Vec Lead2(Obj *o, f32 k, f32 &a) {
+    f32 x, y, z;
+    if (o->x118 == NULL) { x = o->x48; y = lbl_8036A184; z = o->x50; return Vec(x, y, z); }
+    a = o->GetPosN(0).x;
+    Vec t = o->x118->GetPosN(0);
+    Vec v(t.x - (a - o->x48), 0.0f, 0.0f);
+    Vec d(-o->x60, 0.0f, 0.0f);
+    PSVECScale((VecP *)&d, (VecP *)&d, o->x128 * k);
+    PSVECAdd((VecP *)&v, (VecP *)&d, (VecP *)&v);
+    x = v.x; z = y = lbl_8036A184;
+    return Vec(x, y, z);
+}
 /* point k units behind unit t along its facing (0x60), x only */
 static inline Vec Behind(Obj *t, f32 k) {
     f32 dist = k;
@@ -224,7 +238,8 @@ extern "C" void fn_80110228(Obj *o) {
     }
 
     if (fn_800E5248(o, lbl_80368278->x174)) {
-        pos = Lead(o, lbl_8036A18C);
+        f32 aa;
+        pos = Lead2(o, lbl_8036A18C, aa);
         o->x195 = 0;
         fn_800DB67C(o, pos, fn_800E5200(o, lbl_80368278->x178, o->xcc) - o->xcc);
         fn_80111740(o);
