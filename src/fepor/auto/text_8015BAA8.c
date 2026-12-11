@@ -1511,7 +1511,7 @@ void fn_8015FC7C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
 void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     void fn_800072B0(s32 *, s32 *, s32 *, s32 *);
     void fn_800075D8(void);
-    void fn_80007668(s32 *);
+    void fn_80007668(Color);
     void fn_8000770C(f32, f32, f32, f32, f32, f32);
     void fn_80007790(f32, f32, f32, f32);
     void fn_800077B0(f32, f32, f32, f32);
@@ -1535,10 +1535,6 @@ void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     extern u32 lbl_803680C0;
     extern f64 lbl_8036A868;
 
-    Color sp8;
-    Color spC;
-    Color sp10;
-    Color sp14;
     f32 sp38;
     Color4 corner;
     Color4 fill;
@@ -1624,16 +1620,14 @@ void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     f31 = (0.5f) + (f32)yC;
     fn_80007790((0.5f) + (f32)xL, f30, (0.5f) + (f32)xL, f31);
     colors = &lbl_803680C0;
-    sp14 = ((Color *)colors)[0];
-    fn_80007668((s32 *)&sp14);
+    fn_80007668(((Color *)colors)[0]);
     fn_80007884();
     fn_8000A258();
     fn_8000A174(0, flags2);
     fn_8000A248();
     fn_80007898(4);
     fn_80007790((0.5f) + (f32)xR, f30, (0.5f) + (f32)xR, f31);
-    sp10 = ((Color *)colors)[1];
-    fn_80007668((s32 *)&sp10);
+    fn_80007668(((Color *)colors)[1]);
     fn_80007884();
     c20 = &lbl_80367C20;
     right = rect.f4;
@@ -1651,16 +1645,14 @@ void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     f31 = (0.5f) + (f32)yA;
     f30 = (0.5f) + (f32)yC;
     fn_80007790((0.5f) + (f32)xR, f31, (0.5f) + (f32)xR, f30);
-    spC = ((Color *)colors)[0];
-    fn_80007668((s32 *)&spC);
+    fn_80007668(((Color *)colors)[0]);
     fn_80007884();
     fn_8000A258();
     fn_8000A174(0, flags2);
     fn_8000A248();
     fn_80007898(4);
     fn_80007790((0.5f) + (f32)xL, f31, (0.5f) + (f32)xL, f30);
-    sp8 = ((Color *)colors)[1];
-    fn_80007668((s32 *)&sp8);
+    fn_80007668(((Color *)colors)[1]);
     fn_80007884();
     fn_8000A258();
     fn_80009C0C((2.0f));

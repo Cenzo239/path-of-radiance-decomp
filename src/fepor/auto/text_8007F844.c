@@ -50,7 +50,8 @@ extern f32 lbl_803697E4;
 void fn_8007F844(s32 arg0, f32 fx, f32 fy, f32 fz) {
     typedef struct { f32 v[9]; } Arr9;
     typedef union { u32 w; u8 b[4]; } ColorWord;
-    void fn_800072B0(s32 *, s32 *, s32 *, s32 *);
+    typedef struct { u8 r, g, b, a; } GXColorP;
+    void fn_800072B0(GXColorP, GXColorP, GXColorP, GXColorP);
     void fn_800075D8(void);
     void fn_80007628(f32, f32, f32, f32);
     void fn_80007648(f32, f32, f32, f32);
@@ -102,11 +103,11 @@ void fn_8007F844(s32 arg0, f32 fx, f32 fy, f32 fz) {
     extern f32 lbl_80369550;
     Arr9 arrA;
     Arr9 arrB;
+    ColorWord cw;
     u32 sp24;
     u32 sp20;
-    ColorWord cw;
-    s32 sp1C, sp18, sp14, sp10, sp8;
     u32 col;
+    GXColorP cc;
     s32 iz;
     f32 frac;
     f32 f21, f20;
@@ -243,12 +244,8 @@ void fn_8007F844(s32 arg0, f32 fx, f32 fy, f32 fz) {
                 fn_80007648(c0 * k18 + f21, f20 - s0 * k18, lbl_80369418, lbl_80369418);
                 fn_80007628(c1 * k17 + f21, f20 - s1 * k17, lbl_80369418, lbl_80369418);
                 fn_80007818(c1 * k18 + f21, f20 - s1 * k18, lbl_80369418, lbl_80369418);
-                sp8 = cw.w;
-                sp10 = sp8;
-                sp14 = sp8;
-                sp18 = sp8;
-                sp1C = sp8;
-                fn_800072B0(&sp1C, &sp18, &sp14, &sp10);
+                cc = *(GXColorP *)&cw;
+                fn_800072B0(cc, cc, cc, cc);
                 fn_80007884();
             }
             pA++;
