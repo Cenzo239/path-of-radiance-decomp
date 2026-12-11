@@ -1,7 +1,9 @@
 /* wip draft (round 32 rewrite: real prototypes, struct views, real locals, GUtil.h MTXRotDegOrder and SDK fast-cast inlines): fn_80061A08 (GAnim.c).
    Evaluates the actor's animation into each bone's transform; with a blend chain (actor->next) the keys of all chained
    animations are merged by bone index and the transforms blended by each actor's weight (rotation through quaternions).
-   Not built; compiles with cflags_game but does not match (101/966 words, right size and frame; only register colouring left). */
+   Not built; compiles with cflags_game but does not match (98/966 words, right size and frame; only register colouring left:
+   actor r15 vs r16, the single-path key/i pair, and the blend-count zero, which the original copies from n with `mr`).
+   Round 32 finisher: the single-animation frame in its own block-scoped local (f26 as in the original). */
 #include "m2c_prelude.h"
 
 typedef f32 Mtx[3][4];
@@ -253,8 +255,9 @@ void fn_80061A08(GActor *actor) {
 
     if (actor->next == NULL || 1.0f == actor->weight) {
         /* single animation: copy the animated channels of each key's bone and evaluate */
-        frame = fn_80060468(actor);
-        iframe = F32ToS16(frame);
+        f32 frame1;
+        frame1 = fn_80060468(actor);
+        iframe = F32ToS16(frame1);
         key = anim->keys;
         for (i = 0; i < anim->numKeys; i++, key++) {
             bone = &skel->bones[key->bone];
@@ -289,7 +292,7 @@ void fn_80061A08(GActor *actor) {
                     fn_800062EC(&xf[27], &bone->xf[27], 0x10);
                 }
             }
-            fn_80063614(anim, key, iframe, xf, frame);
+            fn_80063614(anim, key, iframe, xf, frame1);
             fn_80062920(bone, flags, xf, arg3, NULL, anim);
         }
         return;

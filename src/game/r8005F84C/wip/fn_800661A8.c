@@ -1,7 +1,9 @@
 /* wip draft (round 32 rewrite: real prototypes, struct views, real locals; the inlined callees written as static inlines:
    LoadLights = fn_80067058, SetFog = fog part of fn_80066D00, SetRenderMode = fn_80066D00 with a constant mode): fn_800661A8.
    Renders a scene: loads the lights and fog, then draws the scene's five layers (order 3, 0, 1, 2, 4) each with its
-   render mode, and leaves fog off in render mode 5. Not built; compiles with cflags_game but does not match (66/726 words, right size and frame; only register colouring left). */
+   render mode, and leaves fog off in render mode 5. Not built; compiles with cflags_game but does not match (31/726 words, right size and frame; only register colouring
+   of the draw loops left: the original keeps the row pointer in r30). Round 32 finisher: the camera load inside the
+   GXSetFog argument, and the layer loop as a macro over function-scope `i`/`node` (66 -> 31). */
 #include "m2c_prelude.h"
 
 typedef struct Vec { f32 x, y, z; } Vec;
@@ -138,8 +140,7 @@ static inline void SetFog(FogParam *fog) {
         color.r = fog->r;
         color.g = fog->g;
         color.b = fog->b;
-        cam = lbl_803672F8;
-        GXSetFog(lbl_80285E70[type], fog->start, fog->end, cam->nearZ, cam->farZ, color);
+        GXSetFog(lbl_80285E70[type], fog->start, fog->end, (cam = lbl_803672F8)->nearZ, cam->farZ, color);
         GXInitFogAdjTable(&table, 0x280, cam->projection);
         GXSetFogRangeAdj(1, 0x140, &table);
     }
@@ -191,18 +192,18 @@ static inline void SetFogOff(void) {
     GXSetFogRangeAdj(0, 0, NULL);
 }
 
-static inline void DrawLayer(GScene *scene, s32 layer) {
-    DrawNode *node;
-    s32 i;
-
-    for (i = 0; i < 5; i++) {
-        for (node = scene->layers[layer][i]; node != NULL; node = node->next) {
-            node->draw(node->arg);
-        }
-    }
-}
+/* draws the five lists of a layer; i and node are fn_800661A8's locals */
+#define DrawLayer(scene, layer) do { \
+    for (i = 0; i < 5; i++) { \
+        for (node = (scene)->layers[layer][i]; node != NULL; node = node->next) { \
+            node->draw(node->arg); \
+        } \
+    } \
+} while (0)
 
 void fn_800661A8(GScene *scene) {
+    s32 i;
+    DrawNode *node;
     LoadLights();
     SetFog(lbl_80366DD4);
     GXSetCopyClear(lbl_8036C44C, 0xFFFFFF);

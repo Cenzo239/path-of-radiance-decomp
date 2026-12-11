@@ -1,8 +1,11 @@
+#include "m2c_prelude.h"
+
+#pragma use_lmw_stmw on
 /* wip draft (round 32 rewrite: real prototypes, struct views, real locals, GUtil.h GPoseGetMtx and billboard helpers as inlines): fn_8006B39C (GShape.c).
    Loads the position/normal matrices of a shape: without stitching data one pose matrix into all 10 slots; with stitching
    data one matrix per stitched bone (pose * bone matrix), with the shape's billboard mode (flags >> 29) applied.
-   Not built; compiles with cflags_game but does not match (37/857 words, right size and frame; only register colouring left). */
-#include "m2c_prelude.h"
+   Not built; EXACT with cflags_game (round 32 finisher: the stitch header read as bytes through the bone pointer,
+   `format = *bones++; count = *bones++;`, and an s32 bone index give the original's register colouring). */
 
 typedef f32 Mtx[3][4];
 typedef struct Vec { f32 x, y, z; } Vec;
@@ -290,14 +293,14 @@ static inline void BillboardY(Mtx pose, Mtx bone, Mtx out) {
     PSMTXConcat(trans, out, out);
 }
 
-#pragma use_lmw_stmw on
 void fn_8006B39C(GShape *shape, GPoseActor *actor, Mtx *mtxs) {
     Mtx out;
     Mtx poseMtx;
     Mtx boneMtx;
-    u8 b;
+    s32 b;
     GSkel *skel;
     GStitch *stitch;
+    s32 format;
     s32 count;
     u8 *bones;
     GBone *bone;
@@ -316,9 +319,11 @@ void fn_8006B39C(GShape *shape, GPoseActor *actor, Mtx *mtxs) {
         return;
     }
 
-    bones = stitch->bones;
-    count = stitch->count;
-    if ((s32)stitch->format != 0x10) {
+    /* header bytes: format, count, then the bone indices */
+    bones = (u8 *)stitch;
+    format = *bones++;
+    count = *bones++;
+    if (format != 0x10) {
         fn_8006DA64("GShape.c", 0x3D4, "Stitching\x83t\x83H\x81[\x83}\x83" "b\x83g\x82\xaa\x95s\x90\xb3\x82\xc5\x82\xb7"); /* "format is invalid" */
     }
     if (count > 10) {
@@ -356,3 +361,4 @@ void fn_8006B39C(GShape *shape, GPoseActor *actor, Mtx *mtxs) {
         GXLoadNrmMtxImm(out, lbl_80285F40[i]);
     }
 }
+#pragma use_lmw_stmw reset
