@@ -1,11 +1,10 @@
 # function	class	words differing	size	file	(check_regs.py classes; written by tools/classify_equiv.py)
 fn_80007898	regs	11	620	src/fepor/auto/text_80007898.c
+fn_80007B04	remat	2	4240	src/fepor/auto/text_80007898.c
 fn_80008C24	sched	2	996	src/fepor/auto/text_80008C24.c
 fn_80009EB0	sched	2	224	src/fepor/auto/text_80009EB0.c
 fn_8000D3EC	remat	3	428	src/fepor/auto/text_8000D3EC.c
 fn_800113C4	sched	1	812	src/fepor/auto/text_800113C4.c
-fn_80011D20	regs	75	444	src/fepor/auto/text_80011A5C.c
-fn_80013778	sched	6	236	src/fepor/auto/text_80011A5C.c
 fn_800138F4	sched	10	376	src/fepor/auto/text_800138F4.c
 fn_80016628	regs	25	444	src/fepor/auto/text_80016628.c
 fn_8001B134	regs	28	1816	src/fepor/auto/text_8001B134.c
@@ -78,6 +77,7 @@ fn_800810BC	regs	29	1908	src/fepor/auto/text_8007F844.c
 fn_80081830	slots	28	1152	src/fepor/auto/text_8007F844.c
 fn_80081CF4	regs	9	372	src/fepor/auto/text_80081CF4.c
 fn_80082298	regs	35	4064	src/fepor/auto/text_80081CF4.c
+fn_80083F08	sched	89	5044	src/fepor/auto/text_80083DC0.c
 fn_8008563C	slots	140	2532	src/fepor/auto/text_8008563C.c
 fn_80086020	regs	102	3060	src/fepor/auto/text_8008563C.c
 fn_80086C14	regs	104	2464	src/fepor/auto/text_8008563C.c
@@ -152,6 +152,7 @@ fn_800EBACC	sched	24	684	src/fepor/auto/text_800EB884.c
 fn_800EBD78	sched	1	480	src/fepor/auto/text_800EB884.c
 fn_800EE72C	regs	16	1988	src/fepor/auto/text_800EE72C.c
 fn_800F1C24	sched	1	1212	src/fepor/auto/text_800F1C24.c
+fn_800F2174	regs	132	3292	src/fepor/auto/text_800DFAE0.c
 fn_800F30E0	sched	16	452	src/fepor/auto/text_800E81A0.c
 fn_800F32A4	regs	23	780	src/fepor/auto/text_800F2ED8.c
 fn_800F35B0	regs	23	688	src/fepor/auto/text_800F2ED8.c
@@ -228,7 +229,8 @@ fn_8015160C	sched	2	436	src/fepor/auto/text_8015160C.c
 fn_80151D50	sched	1	396	src/fepor/auto/text_80151D50.c
 fn_80152010	regs	23	1028	src/fepor/auto/text_80151D50.c
 fn_8015385C	regs	67	1960	src/fepor/auto/text_80151D50.c
-fn_8015BAA8	regs	40	3020	src/fepor/auto/text_8015BAA8.c
+fn_801569C4	regs	144	3388	src/fepor/auto/text_80154C04.c
+fn_8015D240	regs	121	3020	src/fepor/auto/text_8015BAA8.c
 fn_801610A8	regs	4	700	src/fepor/auto/text_8015BAA8.c
 fn_80163974	sched	7	804	src/fepor/auto/text_80163728.c
 fn_80163C98	sched	1	124	src/fepor/auto/text_8017AACC.c
