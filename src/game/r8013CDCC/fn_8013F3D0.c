@@ -1,42 +1,55 @@
 #include "m2c_prelude.h"
 
-/* wip draft (m2c): fn_8013F3D0. Not built; compiles with cflags_game but does not match (77/89). */
+#pragma cplusplus on
 
-M2C_UNK fn_80009B80();
-M2C_UNK fn_80009B8C();
+struct Pt_8013F3D0 {
+    s16 x;
+    s16 y;
+};
+
+struct Obj_8013F3D0 {
+    u8 pad0[0xA];
+    s16 x0A;
+    s16 x0C;
+    s16 x0E;
+    s16 x10;
+    s16 x12;
+    s16 x14;
+    u8 pad16[0xC];
+    s16 rotZ; /* 0x22 */
+    u8 pad24[0x10];
+    u32 x34;  /* 0x34 */
+};
+
+extern "C" {
+void fn_80009B80(s32);
+void fn_80009B8C(s32);
 void fn_80009C20(f32, f32, f32, f32, f32, f32, f32, f32);
-M2C_UNK fn_8000A174();
-M2C_UNK fn_8000A248();
-M2C_UNK fn_8000A258();
-s32 fn_80138908(void *);
-M2C_UNK fn_8013F748();
-s32 fn_8013FA10(void *);
-f32 fn_8013FA44();
+void fn_8000A174(s32, u16);
+void fn_8000A248(void);
+void fn_8000A258(void);
+s32 fn_80138908(Obj_8013F3D0 *);
+void fn_8013F748(Obj_8013F3D0 *, Pt_8013F3D0 *, Pt_8013F3D0 *);
+s32 fn_8013FA10(Obj_8013F3D0 *);
+f32 fn_8013FA44(Obj_8013F3D0 *);
 extern f32 lbl_8036A718;
+}
 
-void fn_8013F3D0(s8 *arg0) {
-    s16 spA;
-    s16 sp8;
-    f32 temp_f31;
-    s16 temp_r28;
-    s16 temp_r30;
-    s16 temp_r3;
-    s16 temp_r4;
-    s16 temp_r5;
+extern "C" void fn_8013F3D0(Obj_8013F3D0 *self) {
+    Pt_8013F3D0 pt;
+    s16 cx;
+    s16 cy;
 
-    sp8 = 0;
-    spA = 0;
-    fn_8013F748(arg0, &sp8, &sp8);
-    temp_r5 = M2C_FIELD(arg0, s16 *, 0x12);
-    temp_r3 = M2C_FIELD(arg0, s16 *, 0x14);
-    temp_r4 = ((s16) (M2C_FIELD(arg0, s16 *, 0xE) - M2C_FIELD(arg0, s16 *, 0xA)) >> 1) - temp_r5;
-    temp_r28 = ((s16) (M2C_FIELD(arg0, s16 *, 0x10) - M2C_FIELD(arg0, s16 *, 0xC)) >> 1) - temp_r3;
+    pt.x = 0;
+    pt.y = 0;
+    fn_8013F748(self, &pt, &pt);
+    cx = ((s16)(self->x0E - self->x0A) >> 1) - self->x12;
+    cy = ((s16)(self->x10 - self->x0C) >> 1) - self->x14;
     fn_8000A258();
-    temp_r30 = M2C_FIELD(arg0, s16 *, 0x22);
-    temp_f31 = fn_8013FA44(arg0);
-    fn_80009C20((f32) sp8, (f32) spA, (f32) temp_r30, (f32) temp_r4, (f32) temp_r28, fn_8013FA44(arg0), temp_f31, lbl_8036A718);
-    fn_8000A174(0, (u16) (M2C_FIELD(arg0, s32 *, 0x34) | 2));
-    fn_80009B8C(fn_80138908(arg0));
-    fn_80009B80(fn_8013FA10(arg0));
+    fn_80009C20((f32)pt.x, (f32)pt.y, (f32)self->rotZ, (f32)cx, (f32)cy, fn_8013FA44(self), fn_8013FA44(self), lbl_8036A718);
+    fn_8000A174(0, (u16)(self->x34 | 2));
+    fn_80009B8C(fn_80138908(self));
+    fn_80009B80(fn_8013FA10(self));
     fn_8000A248();
 }
+#pragma cplusplus reset
