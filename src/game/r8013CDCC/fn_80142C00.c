@@ -123,8 +123,7 @@ extern "C" void fn_80142C00(ListWin *w, Ctx *ctx) {
     u8 active;
     ColView *c;
     s16 count;
-    s16 x;
-    u8 sel;
+    s32 x;
     void *owner;
 
     Bind2nd b(MemFun(&Child::Draw), ctx);
@@ -137,18 +136,21 @@ extern "C" void fn_80142C00(ListWin *w, Ctx *ctx) {
         c->top = 0;
         c->bottom = 0;
     }
-    x = w->x88;
-    y = ((s16)(c->bottom - c->top) << 5) + w->x8a;
+    x = (s16)w->x88;
+    y = w->x8a + ((s16)(c->bottom - c->top) << 5);
     if (w->curX < 0 || w->curY < 0) {
         w->curX = x;
         w->curY = y;
     } else {
-        w->curX = (w->curX + (x + 1)) >> 1;
-        w->curY = (w->curY + (y + 1)) >> 1;
+        s32 nx = (s16)x + 1;
+        s32 ny = y + 1;
+        w->curX = (w->curX + nx) >> 1;
+        w->curY = (w->curY + ny) >> 1;
     }
     if (w->x4c != 0) {
+        u8 sel;
         active = 0;
-        sel = 0;
+        sel = active;
         if (ctx->x2d == 0 && ctx->x2e == 0) {
             sel = 1;
         }
@@ -178,12 +180,12 @@ extern "C" void fn_80142C00(ListWin *w, Ctx *ctx) {
         fn_8000A258();
         fn_80009C0C(lbl_8036A770);
         fn_8000A248();
-        ty = ((s16)(w->x7a - c->top) << 5) + w->x8a;
+        ty = w->x8a + ((s16)(w->x7a - c->top) << 5);
         dy = (0x20 - fn_800102BC(-1, lbl_8036A758)) >> 1;
         fn_8000A258();
         fn_80009B80(0x40);
         fn_8000A248();
-        fn_8008BF68(x, ty + dy, 0);
+        fn_8008BF68((s16)x, ty + dy, 0);
     }
     fn_8000A258();
     fn_80009B80(0x80);
