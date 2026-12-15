@@ -1,34 +1,46 @@
 #include "m2c_prelude.h"
 
-/* wip draft (m2c, rewritten by hand): fn_8006555C. Not built. Largest entry value below
-   `limit` among the entries of `key` (lists of u16 offsets, 0xFFFF = none). */
+/* Largest entry value below `limit` among the entries of `key`
+   (lists of u16 offsets, 0xFFFF = none). */
 
-u16 fn_8006555C(s8 ***arg0, s32 limit, u16 key) {
-    u8 *tbl;
+typedef struct {
+    u16 count;
+    u16 pad2;
+    u16 *offs;
+} Blk_6555C;
+
+typedef struct {
+    Blk_6555C *blk;
+} Hdr_6555C;
+
+static inline Blk_6555C *GetBlk(Hdr_6555C **h) {
+    if (!h) return 0;
+    if (*h) return (*h)->blk;
+    return 0;
+}
+
+static inline u16 *GetEntry(Blk_6555C *b, s32 i) {
+    u16 o = b->offs[i];
+    return (o == 0xFFFF) ? (u16 *)0 : (u16 *)((u8 *)b + o);
+}
+
+s32 fn_8006555C(Hdr_6555C **h, s32 limit, u16 key) {
+    Blk_6555C *tbl = GetBlk(h);
     u16 *e;
     u16 *p;
     u16 v;
     s32 best;
     s32 i;
-    s32 off;
     s32 j;
 
-    if (arg0 == NULL) {
-        tbl = NULL;
-    } else if (*arg0 != NULL) {
-        tbl = (u8 *)**arg0;
-    } else {
-        tbl = NULL;
-    }
     if (tbl == NULL) {
         return -1;
     }
     best = -1;
-    for (i = 0, off = 0; i < *(u16 *)tbl; i++, off += 2) {
-        u16 o = *(u16 *)(*(u8 **)(tbl + 4) + off);
-        e = (o == 0xFFFF) ? NULL : (u16 *)(tbl + o);
+    for (i = 0; i < tbl->count; i++) {
+        e = GetEntry(tbl, i);
         p = e;
-        for (j = e[1]; j > 0; j--) {
+        for (j = 0; j < e[1]; j++) {
             if (p[2] == key) {
                 v = e[0];
                 if (v < limit && (best < 0 || v >= best)) {
