@@ -121,6 +121,7 @@ fn_800ABE74	regs	1	588	src/fepor/auto/text_800AB75C.c
 fn_800AECC0	sched	64	1012	src/game/r800AE5A8/fn_800AECC0.c
 fn_800B4080	renamed	15	172	src/game/r800AE5A8/fn_800B4080.c
 fn_800B46D8	sched	1	188	src/game/r800AE5A8/fn_800B412C.c
+fn_800B50FC	unplaced	0	1548	src/game/r800AE5A8/fn_800B50FC.c
 fn_800C1360	sched	2	368	src/game/r800AE5A8/fn_800C1360.c
 fn_800C4384	regs	7	368	src/fepor/auto/text_800C4384.c
 fn_800C55B0	sched	17	1176	src/fepor/auto/text_800C55B0.c
@@ -187,7 +188,6 @@ fn_8010DFC0	regs	11	1072	src/fepor/auto/text_8010D384.c
 fn_8010EF74	regs	11	1152	src/fepor/auto/text_8010EF74.c
 fn_8010FAA8	sched	1	212	src/fepor/auto/text_8010FAA8.c
 fn_8010FDB8	sched	3	80	src/fepor/auto/text_8010FDB8.c
-fn_80111740	unplaced	0	936	src/game/r801101D0/fn_80111740.c
 fn_801136EC	sched	1	192	src/game/r801101D0/wip/fn_801136EC.cpp
 fn_801137AC	sched	1	192	src/game/r801101D0/wip/fn_801137AC.cpp
 fn_80115C0C	sched	1	1808	src/game/r801101D0/fn_80115C0C.c
@@ -229,12 +229,11 @@ fn_8013C600	regs	17	532	src/fepor/auto/text_8013C3B4.c
 fn_8013C814	regs	6	536	src/fepor/auto/text_8013C3B4.c
 fn_8013CED0	sched	3	128	src/game/r8013CDCC/fn_8013CED0.c
 fn_8013F748	sched	1	472	src/game/r8013CDCC/fn_8013F748.c
-fn_8014042C	sched	1	436	src/game/r8013CDCC/fn_8014042C.c
+fn_8014042C	unplaced	0	436	src/game/r8013CDCC/fn_8014042C.c
+fn_80140830	unplaced	0	724	src/game/r8013CDCC/fn_80140830.c
 fn_8014127C	regs	12	636	src/game/r8013CDCC/fn_8014127C.c
-fn_80142078	unplaced	0	584	src/game/r8013CDCC/fn_80142078.c
-fn_8014246C	unplaced	0	584	src/game/r8013CDCC/fn_8014246C.c
+fn_80142C00	remat	19	720	src/game/r8013CDCC/fn_80142C00.c
 fn_80143BC8	sched	3	144	src/game/r80143784/fn_80143BC8.c
-fn_8014433C	unplaced	0	584	src/game/r80143784/fn_8014433C.c
 fn_80144B60	regs	24	532	src/game/r80143784/fn_80144B60.c
 fn_801451BC	regs	5	236	src/game/r80143784/fn_801451BC.c
 fn_80146B10	regs	15	212	src/game/r80143784/fn_80146B10.c
