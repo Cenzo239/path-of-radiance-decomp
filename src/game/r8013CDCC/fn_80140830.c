@@ -86,14 +86,14 @@ struct Tween {
 
 extern "C" {
 f32 fn_800067BC(s32 type, f32 from, f32 to, f32 t, f32 dur);
-extern f32 lbl_8036A730;
-extern f32 lbl_8036A740;
 }
 
 /* eased position for the current step: from + (to - from) * ease(t) */
 inline void Tween::Apply() {
-    f32 n = Last()->frames + 1;
-    f32 f = fn_800067BC(5, lbl_8036A740, lbl_8036A730, lbl_8036A730 / n * (n - (step + 1)), lbl_8036A730);
+    s32 total = Last()->frames + 1;
+    s32 cur = step + 1;
+    f32 n = total;
+    f32 f = fn_800067BC(5, 0.0f, 1.0f, 1.0f / n * (n - cur), 1.0f);
     Pt p = to - from;
     p *= f;
     p += from;
@@ -110,8 +110,8 @@ extern u8 lbl_802922B8[];
 extern const SetFn lbl_80282AC0;
 }
 
-static inline void Ins(Tween *o, const Iter &it, Target *const &t) {
-    fn_8013FCE0(&o->count, it, t);
+static inline void PushBack(Tween *o, Target *const &t) {
+    fn_8013FCE0(&o->count, Iter((Node *)&o->end), t);
 }
 
 static inline void AddTarget(Tween *o, Target *t) {
@@ -122,7 +122,7 @@ static inline void AddTarget(Tween *o, Target *t) {
             n = n->next;
         }
         if (n == (Node *)&o->end) {
-            Ins(o, Iter((Node *)&o->end), t);
+            PushBack(o, t);
             if (t) {
                 t->refs++;
             }
