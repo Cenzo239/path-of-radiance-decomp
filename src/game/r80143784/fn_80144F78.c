@@ -1,94 +1,88 @@
 #include "m2c_prelude.h"
 
-/* wip draft (m2c): fn_80144F78. Not built; compiles with cflags_game but does not match (92/101). */
+#pragma cplusplus on
 
-M2C_UNK fn_80145124();
+struct Item_80144F78 {
+    struct Sub {
+        u8 pad00[0x0E];
+        u16 key;
+    } *sub;
+    u8 rank;
+};
 
-void fn_80144F78(s8 *arg0, s8 *arg1, u8 arg5) {
-    s8 **sp8;
-    s32 var_r10;
-    u16 temp_r10;
-    u16 temp_r11_2;
-    u16 temp_r12;
-    u16 temp_r8;
-    u32 var_r11;
-    u32 var_r8_2;
-    u8 temp_r10_2;
-    u8 temp_r11_3;
-    u8 temp_r12_2;
-    u8 temp_r8_2;
-    s8 **var_r5;
-    s8 *temp_r11;
-    s8 *temp_r12_3;
-    s8 *temp_r31;
-    s8 *temp_r7;
-    s8 *temp_r9;
-    s8 *var_r6;
-    s8 *var_r8_3;
+struct Node_80144F78 {
+    Node_80144F78 *prev;
+    Node_80144F78 *next;
+    Item_80144F78 *val;
+};
 
-    if (arg0 != arg1) {
-        var_r5 = M2C_FIELD(arg0, s8 ***, 8);
-        var_r6 = M2C_FIELD(arg1, s8 **, 8);
-        temp_r7 = arg1 + 4;
-        while ((var_r5 != (s8 *) (arg0 + 4)) && (var_r6 != temp_r7)) {
-            temp_r11 = M2C_FIELD(var_r6, s8 **, 8);
-            temp_r9 = M2C_FIELD(var_r5, s8 **, 8);
-            temp_r8 = M2C_FIELD(M2C_FIELD(temp_r11, s8 **, 0), u16 *, 0xE);
-            temp_r10 = M2C_FIELD(M2C_FIELD(temp_r9, s8 **, 0), u16 *, 0xE);
-            if (temp_r8 == temp_r10) {
-                temp_r8_2 = M2C_FIELD(temp_r9, u8 *, 4);
-                temp_r10_2 = M2C_FIELD(temp_r11, u8 *, 4);
-                if (temp_r10_2 != temp_r8_2) {
-                    var_r8_2 = (u32) (temp_r10_2 - temp_r8_2) >> 0x1FU;
-                } else {
-                    var_r8_2 = (u32) temp_r11 < (u32) temp_r9;
-                }
-            } else {
-                var_r8_2 = (u32) (temp_r8 - temp_r10) >> 0x1FU;
+struct NodeBase_80144F78 {
+    Node_80144F78 *prev;
+    Node_80144F78 *next;
+};
+
+struct Iter_80144F78 {
+    Node_80144F78 *node;
+};
+
+struct List_80144F78 {
+    u32 size;
+    NodeBase_80144F78 end_;
+};
+
+extern "C" void fn_80145124(List_80144F78 *self, const Iter_80144F78 &pos, List_80144F78 *other);
+
+struct Comp_80144F78 {
+    bool operator()(Item_80144F78 *a, Item_80144F78 *b) const {
+        if (a->sub->key == b->sub->key) {
+            if (a->rank != b->rank) {
+                return a->rank < b->rank;
             }
-            arg5 = (u8) var_r8_2;
-            if (arg5 != 0) {
-                var_r8_3 = M2C_FIELD(var_r6, s8 **, 4);
-                var_r10 = 1;
-loop_16:
-                if (var_r8_3 != temp_r7) {
-                    temp_r31 = M2C_FIELD(var_r8_3, s8 **, 8);
-                    temp_r12 = M2C_FIELD(M2C_FIELD(temp_r9, s8 **, 0), u16 *, 0xE);
-                    temp_r11_2 = M2C_FIELD(M2C_FIELD(temp_r31, s8 **, 0), u16 *, 0xE);
-                    if (temp_r11_2 == temp_r12) {
-                        temp_r11_3 = M2C_FIELD(temp_r9, u8 *, 4);
-                        temp_r12_2 = M2C_FIELD(temp_r31, u8 *, 4);
-                        if (temp_r12_2 != temp_r11_3) {
-                            var_r11 = (u32) (temp_r12_2 - temp_r11_3) >> 0x1FU;
-                        } else {
-                            var_r11 = (u32) temp_r31 < (u32) temp_r9;
-                        }
-                    } else {
-                        var_r11 = (u32) (temp_r11_2 - temp_r12) >> 0x1FU;
-                    }
-                    if ((u8) var_r11 != 0) {
-                        var_r8_3 = M2C_FIELD(var_r8_3, s8 **, 4);
-                        var_r10 += 1;
-                        goto loop_16;
-                    }
+            return a < b;
+        }
+        return a->sub->key < b->sub->key;
+    }
+};
+
+extern "C" void fn_80144F78(List_80144F78 *self, List_80144F78 *other) {
+    Comp_80144F78 comp;
+    if (self == other) {
+        return;
+    }
+    Node_80144F78 *i1 = self->end_.next;
+    Node_80144F78 *e1 = (Node_80144F78 *)&self->end_;
+    Node_80144F78 *i2 = other->end_.next;
+    Node_80144F78 *e2 = (Node_80144F78 *)&other->end_;
+
+    while (i1 != e1 && i2 != e2) {
+        if (comp(i2->val, i1->val)) {
+            Node_80144F78 *j = i2->next;
+            u32 n = 1;
+            while (j != e2) {
+                if (!comp(j->val, i1->val)) {
+                    break;
                 }
-                temp_r12_3 = M2C_FIELD(var_r8_3, s8 **, 0);
-                M2C_FIELD(M2C_FIELD(var_r6, s8 **, 0), s8 ***, 4) = (s8 **) M2C_FIELD(temp_r12_3, s8 ***, 4);
-                *M2C_FIELD(temp_r12_3, s8 ***, 4) = M2C_FIELD(var_r6, s8 **, 0);
-                M2C_FIELD(M2C_FIELD(var_r5, s8 **, 0), s8 **, 4) = var_r6;
-                M2C_FIELD(var_r6, s8 **, 0) = (s8 *) M2C_FIELD(var_r5, s8 **, 0);
-                var_r6 = var_r8_3;
-                M2C_FIELD(var_r5, s8 **, 0) = temp_r12_3;
-                M2C_FIELD(temp_r12_3, s8 ***, 4) = var_r5;
-                M2C_FIELD(arg1, s32 *, 0) = (s32) (M2C_FIELD(arg1, s32 *, 0) - var_r10);
-                arg5 = M2C_FIELD(arg0, s32 *, 0) + var_r10;
-                M2C_FIELD(arg0, s32 *, 0) = (s32) arg5;
+                j = j->next;
+                n++;
             }
-            var_r5 = M2C_FIELD(var_r5, s8 ***, 4);
+            Node_80144F78 *last = j->prev;
+            i2->prev->next = last->next;
+            last->next->prev = i2->prev;
+            i1->prev->next = i2;
+            i2->prev = i1->prev;
+            i1->prev = last;
+            last->next = i1;
+            i2 = j;
+            other->size -= n;
+            self->size += n;
         }
-        if (var_r6 != temp_r7) {
-            sp8 = var_r5;
-            fn_80145124(&sp8, arg1, (s32) arg5);
-        }
+        i1 = i1->next;
+    }
+    if (i2 != e2) {
+        Iter_80144F78 pos;
+        pos.node = i1;
+        fn_80145124(self, pos, other);
     }
 }
+
+#pragma cplusplus reset
