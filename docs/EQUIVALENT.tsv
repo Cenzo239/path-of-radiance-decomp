@@ -348,6 +348,7 @@ fn_801F9E00	regs	23	524	src/fepor/auto/text_801F196C.c
 fn_801FB5D8	regs	10	1012	src/fepor/auto/text_801F196C.c
 fn_801FC038	renamed	47	968	src/fepor/auto/text_801F196C.c
 fn_801FF6B8	sched	1	1608	src/game/r801FC634/fn_801FF6B8.c
+fn_802013C0	sched	1	372	src/game/r801FC634/fn_802013C0.c
 fn_8020197C	sched	1	1608	src/game/r801FC634/fn_8020197C.c
 fn_8024534C	sched	1	460	src/fepor/auto/text_8024534C.c
 fn_80245518	regs	165	2904	src/fepor/auto/text_8024534C.c
