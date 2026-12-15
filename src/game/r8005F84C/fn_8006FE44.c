@@ -1,68 +1,109 @@
 #include "m2c_prelude.h"
 
+#pragma cplusplus on
 #pragma use_lmw_stmw on
-/* wip draft: fn_8006FE44 (rewritten from the asm in port-prep round 8). Not built; compiles with cflags_game but does not match. */
 
-u8 *fn_8000B908(u8);
+struct Unit_8006FE44;
+struct UnitData_8006FE44 {
+    virtual void v08();
+    virtual void v0C();
+    virtual void v10();
+    virtual void v14();
+    virtual const char *GetName(Unit_8006FE44 *u); /* 0x18 */
+};
+
+struct Unit_8006FE44 {
+    u8 pad00[0x30];
+    s16 x; /* 0x30 */
+    s16 y; /* 0x32 */
+    UnitData_8006FE44 *data; /* 0x34 */
+};
+
+struct UnitList_8006FE44 {
+    u8 pad00[0x40];
+    u8 ids[0x20]; /* 0x40 */
+    s8 count;     /* 0x60 */
+};
+
+struct Base4_8006FE44 {
+    s32 x0;
+};
+
+struct TextWin_8006FE44 : Base4_8006FE44 {
+    virtual char *GetText();  /* 0x08 */
+    virtual void v0C(); virtual void v10(); virtual void v14(); virtual void v18();
+    virtual void v1C(); virtual void v20(); virtual void v24(); virtual void v28();
+    virtual void v2C(); virtual void v30(); virtual void v34(); virtual void v38();
+    virtual void v3C(); virtual void v40(); virtual void v44(); virtual void v48();
+    virtual s16 GetHeight(); /* 0x4C */
+    virtual s16 GetWidth();  /* 0x50 */
+
+    s16 maxTextW; /* 0x08 */
+    u8 pad0A[6];
+    s16 centerX;  /* 0x10 */
+};
+
+extern "C" {
+Unit_8006FE44 *fn_8000B908(u8);
 s32 fn_80010428(char **, s32, f32);
-s16 fn_80010B78(s32, s32, f32);
+s32 fn_80010B78(const char *, s32, f32);
 extern f32 lbl_803692E0;
+}
 
-#define VFN(o, off) (*(void ***)((u8 *)(o) + 4))[(off) / 4]
-void fn_8006FE44(u8 *box, u8 *list) {
+static inline void LayoutUnits_8006FE44(TextWin_8006FE44 *w, UnitList_8006FE44 *l) {
     s32 i;
-    s32 n;
-    s16 h;
-    s16 total;
-    s16 step;
-    s16 y;
+    s8 n;
+    s16 tw;
     s16 width;
-    s16 line;
-    s16 maxw;
-    u8 *item;
-    u8 *obj;
-    char *p;
+    s16 step;
+    s16 x;
+    s16 h;
 
-    i = 0;
-    *(s16 *)(box + 8) = i;
-    for (; i < (s8)list[0x60]; i++) {
-        item = fn_8000B908(list[i + 0x40]);
-        obj = *(u8 **)(fn_8000B908(list[i + 0x40]) + 0x34);
-        h = fn_80010B78(((s32 (*)(void *, void *))(*(void ***)obj)[0x18 / 4])(obj, item), -1, lbl_803692E0);
-        if (h >= *(s16 *)(box + 8)) {
-            *(s16 *)(box + 8) = h;
+    for (w->maxTextW = i = 0; i < (n = l->count); i++) {
+        tw = fn_80010B78(fn_8000B908(l->ids[i])->data->GetName(fn_8000B908(l->ids[i])), -1, lbl_803692E0);
+        if (tw >= w->maxTextW) {
+            w->maxTextW = tw;
         }
     }
-    n = (s8)list[0x60];
-    total = ((s16 (*)(void *))VFN(box, 0x50))(box);
-    step = total / (n + 1);
-    width = ((s16 (*)(void *, s16))VFN(box, 0x4C))(box, total);
-    y = step;
+    width = w->GetWidth();
+    step = width / (n + 1);
+    x = step;
+    h = w->GetHeight();
     for (i = 0; i < n; i++) {
-        *(s16 *)(fn_8000B908(list[i + 0x40]) + 0x30) = y;
-        *(s16 *)(fn_8000B908(list[i + 0x40]) + 0x32) = width;
-        y += step;
+        fn_8000B908(l->ids[i])->x = x;
+        fn_8000B908(l->ids[i])->y = h;
+        x += step;
     }
-    line = 0;
-    maxw = -1;
-    p = ((char *(*)(void *))VFN(box, 0x08))(box);
+}
+
+extern "C" void fn_8006FE44(TextWin_8006FE44 *w, UnitList_8006FE44 *l) {
+    s16 lineW;
+    s16 maxW;
+    char *p;
+
+    LayoutUnits_8006FE44(w, l);
+    lineW = 0;
+    maxW = -1;
+    p = w->GetText();
     while (*p != 0) {
         switch (*p) {
         case '\n':
-            if (line > maxw) {
-                maxw = line;
+            if (lineW > maxW) {
+                maxW = lineW;
             }
-            line = 0;
+            lineW = 0;
             p++;
             break;
         default:
-            line += fn_80010428(&p, -1, lbl_803692E0);
+            lineW += fn_80010428(&p, -1, lbl_803692E0);
             break;
         }
     }
-    if (line > maxw) {
-        maxw = line;
+    if (lineW > maxW) {
+        maxW = lineW;
     }
-    *(s16 *)(box + 0x10) = (((s16 (*)(void *))VFN(box, 0x50))(box) - maxw) >> 1;
+    w->centerX = (w->GetWidth() - maxW) >> 1;
 }
+
 #pragma use_lmw_stmw reset
+#pragma cplusplus reset

@@ -119,21 +119,19 @@ extern "C" void fn_8006F7F0(TextWin *w) {
  * centring offset of each line of the window text. Rewritten from the asm in
  * round 34. */
 extern "C" void fn_8006F9F4(TextWin *w, UnitList *l) {
-    s32 i;
+    s16 h;
     s8 n;
+    s16 x;
+    s16 step;
+    s32 i;
     s16 tw;
     s16 width;
-    s16 step;
-    s16 x;
-    s16 h;
     s16 lineW;
     s16 line;
     char *p;
-    s8 c;
 
     for (w->maxTextW = i = 0; i < (n = l->count); i++) {
-        Unit *u = fn_8000B908(l->ids[i]);
-        tw = fn_80010B78(fn_8000B908(l->ids[i])->data->GetName(u), -1, lbl_803692E0);
+        tw = fn_80010B78(fn_8000B908(l->ids[i])->data->GetName(fn_8000B908(l->ids[i])), -1, lbl_803692E0);
         if (tw >= w->maxTextW) {
             w->maxTextW = tw;
         }
@@ -150,8 +148,8 @@ extern "C" void fn_8006F9F4(TextWin *w, UnitList *l) {
     lineW = 0;
     line = 0;
     p = w->GetText();
-    while ((c = *p) != 0) {
-        switch (c) {
+    while (*p != 0) {
+        switch (*p) {
         case '\n':
             w->lineX[line++] = (w->GetWidth() - lineW) >> 1;
             lineW = 0;
