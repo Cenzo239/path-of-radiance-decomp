@@ -1,81 +1,117 @@
 #include "m2c_prelude.h"
 
+#pragma cplusplus on
 #pragma use_lmw_stmw on
-/* wip draft (m2c, fixed by hand: virtual-call this, PSMTXTransApply src/dst): fn_801D1F28. Not built; compiles with cflags_game but does not match (116/124). */
 
+struct CtxSel_801D1F28 {
+    u8 pad00[8];
+    void *owner;
+};
+
+struct Ctx_801D1F28 {
+    u8 pad00[0x2D];
+    u8 x2d;
+    u8 x2e;
+    u8 pad2F[5];
+    u32 x34;
+    CtxSel_801D1F28 *x38;
+
+    void *GetOwner() { return x34 != 0 ? x38->owner : NULL; }
+};
+
+struct Win_801D1F28 {
+    virtual void v08();
+    virtual void v0C();
+    virtual void v10();
+    virtual void DrawBase();    /* 0x14 */
+    virtual void v18();
+    virtual void v1C();
+    virtual void v20();
+    virtual void v24();
+    virtual void v28();
+    virtual void v2C();
+    virtual s16 GetWidth();     /* 0x30 */
+
+    u8 pad04[0x48];
+    u8 x4c;         /* 0x4C */
+    u8 pad4D;
+    s16 cur;        /* 0x4E */
+    s16 curX;       /* 0x50 */
+    s16 curY;       /* 0x52 */
+    s16 top;        /* 0x54 */
+    s16 rowH;       /* 0x56 */
+    u8 pad58[8];
+    s16 baseX;      /* 0x60 */
+    s16 baseY;      /* 0x62 */
+    u8 pad64[8];
+    u32 count;      /* 0x6C */
+};
+
+extern "C" {
 void PSMTXTransApply(f32 (*src)[4], f32 (*dst)[4], f32 x, f32 y, f32 z);
-M2C_UNK fn_80009B80();
-M2C_UNK fn_80009B98();
+void fn_80009B80(u8);
+void fn_80009B98(void);
 void fn_80009C0C(f32);
 f32 (*fn_80009E44(f32 *out))[4];
-M2C_UNK fn_8000A248();
-M2C_UNK fn_8000A258();
+void fn_8000A248(void);
+void fn_8000A258(void);
 s32 fn_800102BC(s32, f32);
-M2C_UNK fn_8008AB7C();
-M2C_UNK fn_8008BF68();
+void fn_8008AB7C(s32, s32, s32, s32, s32, s32, u8);
+void fn_8008BF68(s32, s32, u8);
 extern f32 lbl_8036B5E0;
 extern f32 lbl_8036B5E4;
 extern f32 lbl_8036B5EC;
 extern f32 lbl_8036B5F0;
 extern f32 lbl_8036B5F4;
+}
 
-void fn_801D1F28(s8 *arg0, s8 *arg1) {
+extern "C" void fn_801D1F28(Win_801D1F28 *self, Ctx_801D1F28 *ctx) {
     f32 sp8;
     f32 (*mtx)[4];
-    s16 temp_r0;
-    s16 temp_r26;
-    s16 temp_r30;
-    s16 temp_r31;
-    s16 temp_r5;
-    s16 temp_r6;
-    u32 var_r0;
-    u8 var_r29;
-    u8 var_r3;
+    s16 rowH;
+    s16 width;
+    s16 x;
+    s16 y;
 
-    M2C_FIELD(M2C_FIELD(arg0, s8 **, 0), M2C_UNK (**)(s8 *), 0x14)(arg0);
+    self->DrawBase();
     mtx = fn_80009E44(&sp8);
     PSMTXTransApply(mtx, mtx, lbl_8036B5E4, lbl_8036B5E4, lbl_8036B5EC);
-    temp_r30 = M2C_FIELD(M2C_FIELD(arg0, s8 **, 0), s16 (**)(s8 *), 0x30)(arg0);
-    temp_r31 = M2C_FIELD(arg0, s16 *, 0x56);
-    temp_r6 = M2C_FIELD(arg0, s16 *, 0x50);
-    temp_r5 = M2C_FIELD(arg0, s16 *, 0x60) - 0x20;
-    temp_r0 = (temp_r31 * (s16) (M2C_FIELD(arg0, s16 *, 0x4E) - M2C_FIELD(arg0, s16 *, 0x54))) + M2C_FIELD(arg0, s16 *, 0x62);
-    if ((temp_r6 < 0) || ((s16) M2C_FIELD(arg0, s16 *, 0x52) < 0)) {
-        M2C_FIELD(arg0, s16 *, 0x50) = temp_r5;
-        M2C_FIELD(arg0, s16 *, 0x52) = temp_r0;
+    width = self->GetWidth();
+    rowH = self->rowH;
+    x = self->baseX - 0x20;
+    y = self->baseY + rowH * (s16)(self->cur - self->top);
+    if (self->curX < 0 || self->curY < 0) {
+        self->curX = x;
+        self->curY = y;
     } else {
-        M2C_FIELD(arg0, s16 *, 0x50) = (s16) ((s32) (temp_r6 + (temp_r5 + 1)) >> 1);
-        M2C_FIELD(arg0, s16 *, 0x52) = (s16) ((s32) (M2C_FIELD(arg0, s16 *, 0x52) + (temp_r0 + 1)) >> 1);
+        self->curX = (self->curX + (x + 1)) >> 1;
+        self->curY = (self->curY + (y + 1)) >> 1;
     }
-    if (((u8) M2C_FIELD(arg0, u8 *, 0x4C) != 0) && ((u32) M2C_FIELD(arg0, u32 *, 0x6C) != 0U)) {
-        var_r29 = 0;
-        var_r3 = 0;
-        if (((u8) M2C_FIELD(arg1, u8 *, 0x2D) == 0) && ((u8) M2C_FIELD(arg1, u8 *, 0x2E) == 0)) {
-            var_r3 = 1;
+    if (self->x4c != 0 && self->count != 0) {
+        u8 active = 0;
+        u8 sel = active;
+        s32 rh;
+        if (ctx->x2d == 0 && ctx->x2e == 0) {
+            sel = 1;
         }
-        if (var_r3 != 0) {
-            if ((u32) M2C_FIELD(arg1, u32 *, 0x34) != 0U) {
-                var_r0 = M2C_FIELD(M2C_FIELD(arg1, s8 **, 0x38), u32 *, 8);
-            } else {
-                var_r0 = 0U;
-            }
-            if ((s32)(var_r0) == (s32)(arg0)) {
-                var_r29 = 1;
-            }
+        if (sel != 0 && ctx->GetOwner() == self) {
+            active = 1;
         }
         fn_8000A258();
         fn_80009C0C(lbl_8036B5F0);
         fn_8000A248();
-        temp_r26 = M2C_FIELD(arg0, s16 *, 0x56);
-        fn_8008BF68(M2C_FIELD(arg0, s16 *, 0x50), M2C_FIELD(arg0, s16 *, 0x52) + (s16) ((s32) (temp_r26 - fn_800102BC(-1, lbl_8036B5E0)) >> 1), var_r29);
+        rh = (s16)self->rowH;
+        fn_8008BF68(self->curX, self->curY + (s16)(((s16)rh - fn_800102BC(-1, lbl_8036B5E0)) >> 1), active);
         fn_8000A258();
         fn_80009C0C(lbl_8036B5F4);
         fn_8000A248();
-        fn_8008AB7C((temp_r5 - M2C_FIELD(arg0, s16 *, 0x60)) + (temp_r30 >> 1) + 0x20, temp_r0 + (temp_r31 >> 1), temp_r30, 0x18, 0x19, 0x33, var_r29);
+        fn_8008AB7C(((x - self->baseX) + (width >> 1)) + 0x20, y + (rowH >> 1), width, 0x18, 0x19, 0x33, active);
     }
     fn_8000A258();
     fn_80009B98();
     fn_80009B80(0x80);
     fn_8000A248();
 }
+
 #pragma use_lmw_stmw reset
+#pragma cplusplus reset
