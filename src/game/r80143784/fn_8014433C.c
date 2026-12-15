@@ -1,48 +1,72 @@
 #include "m2c_prelude.h"
 
+#pragma cplusplus on
 #pragma use_lmw_stmw on
-/* wip draft (m2c, compile errors fixed by repair_draft.py): fn_8014433C. Not built; compiles with cflags_game but does not match (125/141). */
 
-M2C_UNK fn_80007668();
+struct GXColor4 {
+    u8 r, g, b, a;
+};
+
+struct SpriteObj {
+    u8 pad0[4];
+    u8 tex[0x20];
+    u8 tlut[0x1C];
+    u8 hasTlut;
+    u8 pad41[3];
+
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual s32 getCols();   /* 0x38 */
+    virtual void v13();      /* 0x3C */
+    virtual s32 getCellW();  /* 0x40 */
+    virtual s32 getCellH();  /* 0x44 */
+};
+
+extern "C" {
+void fn_8000A258(void);
+void fn_8000A03C(void *, void *, s32, u16);
+void fn_8000A174(void *, u16);
+void fn_8000A248(void);
+void fn_80007898(s32);
 void fn_8000770C(f32, f32, f32, f32, f32, f32);
 void fn_80007870(f32);
-M2C_UNK fn_80007884();
-M2C_UNK fn_80007898();
-M2C_UNK fn_8000A03C();
-M2C_UNK fn_8000A174();
-M2C_UNK fn_8000A248();
-void fn_8000A258(void);
-extern u8 lbl_80276B10[0x2c];
+void fn_80007668(GXColor4);
+void fn_80007884(void);
+extern s32 lbl_80276B10[];
+}
 
-void fn_8014433C(s8 *arg0, s16 arg1, s16 arg2, s16 arg3, s32 *arg4, s32 arg5, s32 arg6) {
-    s32 sp8;
-    f32 temp_f31;
-    s32 temp_r25;
-    s32 temp_r26;
-    s32 temp_r26_2;
-    s32 temp_r3;
-    s32 temp_r3_2;
-    s32 temp_r4;
+extern "C" void fn_8014433C(SpriteObj *self, s16 x, s16 y, s16 z, GXColor4 color, u32 flags, s32 idx) {
+    s32 cell = lbl_80276B10[idx] - 1;
+    f32 u;
+    f32 v;
 
-    temp_r3 = *(s32 *)(lbl_80276B10 + (arg6 * 4));
-    temp_r25 = temp_r3 - 1;
     fn_8000A258();
-    if ((u8) M2C_FIELD(arg0, u8 *, 0x40) != 0) {
-        fn_8000A03C(arg0 + 4, arg0 + 0x24, 0, (u16) (arg5 | 1));
+    if (self->hasTlut != 0) {
+        fn_8000A03C(self->tex, self->tlut, 0, (u16)(flags | 1));
     } else {
-        fn_8000A174(arg0 + 4, (u16) (arg5 | 1));
+        fn_8000A174(self->tex, (u16)(flags | 1));
     }
     fn_8000A248();
-    temp_r26 = M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x44), s32 (**)(), 0x40)(arg0);
-    temp_r3_2 = M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x44), s32 (**)(), 0x38)(arg0);
-    temp_r26_2 = M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x44), s32 (**)(), 0x44)(arg0, temp_r25 / temp_r3_2);
-    temp_r4 = temp_r25 / M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x44), s32 (**)(), 0x38)(arg0);
-    fn_80007898(1, temp_r4);
-    temp_f31 = (f32) M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x44), s32 (**)(), 0x44)(arg0);
-    fn_8000770C((f32) arg1, (f32) arg2, (f32) (((temp_r3 - 1) % temp_r3_2) * temp_r26), (f32) (temp_r4 * temp_r26_2), (f32) M2C_FIELD(M2C_FIELD(arg0, s8 **, 0x44), s32 (**)(), 0x40)(arg0), temp_f31);
-    fn_80007870((f32) arg3);
-    sp8 = *arg4;
-    fn_80007668(&sp8);
+
+    u = (f32)((cell % self->getCols()) * self->getCellW());
+    v = (f32)((cell / self->getCols()) * self->getCellH());
+
+    fn_80007898(1);
+    fn_8000770C((f32)x, (f32)y, u, v, (f32)self->getCellW(), (f32)self->getCellH());
+    fn_80007870((f32)z);
+    fn_80007668(color);
     fn_80007884();
 }
+
 #pragma use_lmw_stmw reset
+#pragma cplusplus reset

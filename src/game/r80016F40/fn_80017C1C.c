@@ -1,230 +1,118 @@
 #include "m2c_prelude.h"
 
+#pragma cplusplus on
 #pragma use_lmw_stmw on
-/* wip draft (m2c): fn_80017C1C. Not built; compiles with cflags_game but does not match (227/228). */
 
-f32 fn_80059500();
-extern u8 lbl_80268318[0xc];
-extern s8 *lbl_803671C4;
-extern f32 lbl_80368C88;
-extern f32 lbl_80368C8C;
+struct Vec3 {
+    f32 x;
+    f32 y;
+    f32 z;
+};
 
-void fn_80017C1C(s8 *arg0, f32 farg0) {
-    f32 sp7C;
-    f32 sp78;
-    f32 sp74;
-    f32 sp70;
-    f32 sp6C;
-    f32 sp68;
-    f32 sp64;
-    f32 sp60;
-    f32 sp5C;
-    f32 sp58;
-    f32 sp54;
-    f32 sp50;
-    f32 sp4C;
-    f32 sp48;
-    f32 sp44;
-    f32 sp40;
-    f32 sp3C;
-    f32 sp38;
-    f32 sp34;
-    f32 sp30;
-    f32 sp2C;
-    f32 sp28;
-    f32 sp24;
-    f32 sp20;
-    f32 sp1C;
-    f32 sp18;
-    f32 sp14;
-    f32 sp10;
-    f32 spC;
-    f32 sp8;
-    f32 temp_f2;
-    f32 temp_f2_2;
-    f32 var_f30;
-    f32 var_f30_2;
-    s32 temp_r0;
-    s32 temp_r0_2;
-    s32 temp_r4;
-    s32 temp_r4_2;
-    s32 var_r5;
-    s32 var_r5_2;
-    u8 temp_r6;
-    u8 temp_r6_2;
-    u8 var_ctr;
-    u8 var_ctr_2;
-    s8 *temp_r31;
-    s8 *temp_r3;
-    s8 *temp_r3_2;
-    s8 *var_r27;
-    s8 *var_r27_2;
-    s8 *var_r28;
-    s8 *var_r28_2;
-    s8 *var_r29;
-    s8 *var_r29_2;
+struct CamKey {
+    s32 unk0;
+    s32 frame;
+    Vec3 pos;
+};
 
-    temp_r6 = M2C_FIELD(arg0, u8 *, 0x45);
-    temp_r31 = lbl_803671C4;
-    if (((u32) (-(s32) temp_r6 | temp_r6) >> 0x1FU) != 0) {
-        sp14 = M2C_FIELD(lbl_80268318, f32 *, 0);
-        sp18 = M2C_FIELD(lbl_80268318, f32 *, 4);
-        sp1C = M2C_FIELD(lbl_80268318, f32 *, 8);
-        sp44 = M2C_FIELD(lbl_80268318, f32 *, 0);
-        sp48 = M2C_FIELD(lbl_80268318, f32 *, 4);
-        sp4C = M2C_FIELD(lbl_80268318, f32 *, 8);
-        sp38 = M2C_FIELD(lbl_80268318, f32 *, 0);
-        sp3C = M2C_FIELD(lbl_80268318, f32 *, 4);
-        sp40 = M2C_FIELD(lbl_80268318, f32 *, 8);
-        if ((s32) temp_r6 == 0) {
-            sp68 = M2C_FIELD(lbl_80268318, f32 *, 0);
-            sp6C = M2C_FIELD(lbl_80268318, f32 *, 4);
-            sp70 = M2C_FIELD(lbl_80268318, f32 *, 8);
-        } else {
-            var_r29 = M2C_FIELD(arg0, s8 **, 0x48);
-            var_r5 = 0;
-            var_ctr = temp_r6;
-            if ((s32) temp_r6 > 0) {
-loop_4:
-                temp_r4 = M2C_FIELD(var_r29, s32 *, 4);
-                if ((f32) temp_r4 >= farg0) {
-                    if (var_r5 == 0) {
-                        sp38 = M2C_FIELD(var_r29, f32 *, 8);
-                        sp3C = M2C_FIELD(var_r29, f32 *, 0xC);
-                        sp40 = M2C_FIELD(var_r29, f32 *, 0x10);
-                    } else {
-                        temp_r0 = M2C_FIELD(var_r29, s32 *, -0x10);
-                        temp_f2 = (f32) (temp_r4 - temp_r0);
-                        if (lbl_80368C88 == temp_f2) {
-                            var_f30 = lbl_80368C8C;
-                        } else {
-                            var_f30 = (farg0 - (f32) temp_r0) / temp_f2;
-                        }
-                        if (var_r5 >= 2) {
-                            var_r28 = var_r29 - 0x28;
-                        } else {
-                            var_r28 = var_r29 - 0x14;
-                        }
-                        if (var_r5 < (s32) (temp_r6 - 1)) {
-                            var_r27 = var_r29 + 0x14;
-                        } else {
-                            var_r27 = var_r29;
-                        }
-                        sp38 = fn_80059500(M2C_FIELD(var_r28, f32 *, 8), M2C_FIELD(var_r29, f32 *, -0xC), M2C_FIELD(var_r29, f32 *, 8), M2C_FIELD(var_r27, f32 *, 8), var_f30);
-                        sp3C = fn_80059500(M2C_FIELD(var_r28, f32 *, 0xC), M2C_FIELD(var_r29, f32 *, -8), M2C_FIELD(var_r29, f32 *, 0xC), M2C_FIELD(var_r27, f32 *, 0xC), var_f30);
-                        sp40 = fn_80059500(M2C_FIELD(var_r28, f32 *, 0x10), M2C_FIELD(var_r29, f32 *, -4), M2C_FIELD(var_r29, f32 *, 0x10), M2C_FIELD(var_r27, f32 *, 0x10), var_f30);
-                    }
-                    sp68 = sp38;
-                    sp6C = sp3C;
-                    sp70 = sp40;
-                } else {
-                    var_r5 += 1;
-                    var_r29 += 0x14;
-                    var_ctr -= 1;
-                    if (var_ctr == 0) {
-                        goto block_19;
-                    }
-                    goto loop_4;
-                }
-            } else {
-block_19:
-                temp_r3 = var_r29 + (((temp_r6 - 1) * 0x14) + 8);
-                sp38 = M2C_FIELD(temp_r3, f32 *, 0);
-                sp3C = M2C_FIELD(temp_r3, f32 *, 4);
-                sp40 = M2C_FIELD(temp_r3, f32 *, 8);
-                sp68 = sp38;
-                sp6C = sp3C;
-                sp70 = sp40;
-            }
-        }
-        sp5C = sp68;
-        sp60 = M2C_FIELD(&sp68, f32 *, 4);
-        sp64 = M2C_FIELD(&sp68, f32 *, 8);
-        M2C_FIELD(temp_r31, f32 *, 0x4C) = sp5C;
-        M2C_FIELD(temp_r31, f32 *, 0x50) = sp60;
-        M2C_FIELD(temp_r31, f32 *, 0x54) = sp64;
-        M2C_FIELD(temp_r31, f32 *, 0x40) = (f32) M2C_FIELD(temp_r31, f32 *, 0x4C);
-        M2C_FIELD(temp_r31, f32 *, 0x44) = (f32) M2C_FIELD(temp_r31, f32 *, 0x50);
-        M2C_FIELD(temp_r31, f32 *, 0x48) = (f32) M2C_FIELD(temp_r31, f32 *, 0x54);
+struct CamTrackData {
+    u8 pad0[0x45];
+    u8 posCount;
+    u8 tgtCount;
+    u8 pad47;
+    CamKey *posKeys;
+    CamKey *tgtKeys;
+};
+
+struct CamState {
+    u8 pad0[0x4];
+    Vec3 target;
+    u8 pad10[0x30];
+    Vec3 pos2;
+    Vec3 pos;
+
+    inline void SetPos(Vec3 p) {
+        pos.x = p.x;
+        pos.y = p.y;
+        pos.z = p.z;
+        pos2.x = pos.x;
+        pos2.y = pos.y;
+        pos2.z = pos.z;
     }
-    temp_r6_2 = M2C_FIELD(arg0, u8 *, 0x46);
-    if (((u32) (-(s32) temp_r6_2 | temp_r6_2) >> 0x1FU) != 0) {
-        sp8 = M2C_FIELD(lbl_80268318, f32 *, 0);
-        spC = M2C_FIELD(lbl_80268318, f32 *, 4);
-        sp10 = M2C_FIELD(lbl_80268318, f32 *, 8);
-        sp2C = M2C_FIELD(lbl_80268318, f32 *, 0);
-        sp30 = M2C_FIELD(lbl_80268318, f32 *, 4);
-        sp34 = M2C_FIELD(lbl_80268318, f32 *, 8);
-        sp20 = M2C_FIELD(lbl_80268318, f32 *, 0);
-        sp24 = M2C_FIELD(lbl_80268318, f32 *, 4);
-        sp28 = M2C_FIELD(lbl_80268318, f32 *, 8);
-        if ((s32) temp_r6_2 == 0) {
-            sp50 = M2C_FIELD(lbl_80268318, f32 *, 0);
-            sp54 = M2C_FIELD(lbl_80268318, f32 *, 4);
-            sp58 = M2C_FIELD(lbl_80268318, f32 *, 8);
-        } else {
-            var_r29_2 = M2C_FIELD(arg0, s8 **, 0x4C);
-            var_r5_2 = 0;
-            var_ctr_2 = temp_r6_2;
-            if ((s32) temp_r6_2 > 0) {
-loop_25:
-                temp_r4_2 = M2C_FIELD(var_r29_2, s32 *, 4);
-                if ((f32) temp_r4_2 >= farg0) {
-                    if (var_r5_2 == 0) {
-                        sp20 = M2C_FIELD(var_r29_2, f32 *, 8);
-                        sp24 = M2C_FIELD(var_r29_2, f32 *, 0xC);
-                        sp28 = M2C_FIELD(var_r29_2, f32 *, 0x10);
-                    } else {
-                        temp_r0_2 = M2C_FIELD(var_r29_2, s32 *, -0x10);
-                        temp_f2_2 = (f32) (temp_r4_2 - temp_r0_2);
-                        if (lbl_80368C88 == temp_f2_2) {
-                            var_f30_2 = lbl_80368C8C;
-                        } else {
-                            var_f30_2 = (farg0 - (f32) temp_r0_2) / temp_f2_2;
-                        }
-                        if (var_r5_2 >= 2) {
-                            var_r27_2 = var_r29_2 - 0x28;
-                        } else {
-                            var_r27_2 = var_r29_2 - 0x14;
-                        }
-                        if (var_r5_2 < (s32) (temp_r6_2 - 1)) {
-                            var_r28_2 = var_r29_2 + 0x14;
-                        } else {
-                            var_r28_2 = var_r29_2;
-                        }
-                        sp20 = fn_80059500(M2C_FIELD(var_r27_2, f32 *, 8), M2C_FIELD(var_r29_2, f32 *, -0xC), M2C_FIELD(var_r29_2, f32 *, 8), M2C_FIELD(var_r28_2, f32 *, 8), var_f30_2);
-                        sp24 = fn_80059500(M2C_FIELD(var_r27_2, f32 *, 0xC), M2C_FIELD(var_r29_2, f32 *, -8), M2C_FIELD(var_r29_2, f32 *, 0xC), M2C_FIELD(var_r28_2, f32 *, 0xC), var_f30_2);
-                        sp28 = fn_80059500(M2C_FIELD(var_r27_2, f32 *, 0x10), M2C_FIELD(var_r29_2, f32 *, -4), M2C_FIELD(var_r29_2, f32 *, 0x10), M2C_FIELD(var_r28_2, f32 *, 0x10), var_f30_2);
-                    }
-                    sp50 = sp20;
-                    sp54 = sp24;
-                    sp58 = sp28;
-                } else {
-                    var_r5_2 += 1;
-                    var_r29_2 += 0x14;
-                    var_ctr_2 -= 1;
-                    if (var_ctr_2 == 0) {
-                        goto block_40;
-                    }
-                    goto loop_25;
-                }
+
+    inline void SetTarget(Vec3 p) {
+        target.x = p.x;
+        target.y = p.y;
+        target.z = p.z;
+    }
+};
+
+extern "C" f32 fn_80059500(f32 p0, f32 p1, f32 p2, f32 p3, f32 t);
+extern const Vec3 lbl_80268318;
+extern CamState *lbl_803671C4;
+
+static inline bool HasKeys(u8 count) {
+    return count ? true : false;
+}
+
+static inline Vec3 EvalTrack(CamKey *const *keysPtr, s32 count, f32 frame) {
+    Vec3 v0 = lbl_80268318;
+    Vec3 v1 = lbl_80268318;
+    Vec3 out = lbl_80268318;
+    CamKey *k;
+    s32 i;
+    Vec3 *last;
+
+    if (count == 0) {
+        return v0;
+    }
+
+    k = *keysPtr;
+    for (i = 0; i < count; i++, k++) {
+        if ((f32)k->frame >= frame) {
+            if (i == 0) {
+                out.x = k->pos.x;
+                out.y = k->pos.y;
+                out.z = k->pos.z;
             } else {
-block_40:
-                temp_r3_2 = var_r29_2 + (((temp_r6_2 - 1) * 0x14) + 8);
-                sp20 = M2C_FIELD(temp_r3_2, f32 *, 0);
-                sp24 = M2C_FIELD(temp_r3_2, f32 *, 4);
-                sp28 = M2C_FIELD(temp_r3_2, f32 *, 8);
-                sp50 = sp20;
-                sp54 = sp24;
-                sp58 = sp28;
+                f32 dt = (f32)(k->frame - k[-1].frame);
+                f32 num = frame - (f32)k[-1].frame;
+                f32 t;
+                CamKey *p0;
+                CamKey *p3;
+                if (0.0f == dt) {
+                    t = 1.0f;
+                } else {
+                    t = num / dt;
+                }
+                p0 = (i >= 2) ? (k - 2) : (k - 1);
+                p3 = (i < count - 1) ? (k + 1) : k;
+                out.x = fn_80059500(p0->pos.x, k[-1].pos.x, k->pos.x, p3->pos.x, t);
+                out.y = fn_80059500(p0->pos.y, k[-1].pos.y, k->pos.y, p3->pos.y, t);
+                out.z = fn_80059500(p0->pos.z, k[-1].pos.z, k->pos.z, p3->pos.z, t);
             }
+            return out;
         }
-        sp74 = sp50;
-        sp78 = M2C_FIELD(&sp50, f32 *, 4);
-        sp7C = M2C_FIELD(&sp50, f32 *, 8);
-        M2C_FIELD(temp_r31, f32 *, 4) = sp74;
-        M2C_FIELD(temp_r31, f32 *, 8) = sp78;
-        M2C_FIELD(temp_r31, f32 *, 0xC) = sp7C;
+    }
+
+    /* PORT NOTE: original indexes k[count - 1] after k has already been advanced by count. */
+    last = &k[count - 1].pos;
+    out.x = last->x;
+    out.y = last->y;
+    out.z = last->z;
+    return out;
+}
+
+extern "C" void fn_80017C1C(CamTrackData *data, f32 frame) {
+    CamState *cam = lbl_803671C4;
+
+    if (HasKeys(data->posCount)) {
+        cam->SetPos(EvalTrack(&data->posKeys, data->posCount, frame));
+    }
+
+    if (HasKeys(data->tgtCount)) {
+        cam->SetTarget(EvalTrack(&data->tgtKeys, data->tgtCount, frame));
     }
 }
 #pragma use_lmw_stmw reset
+#pragma cplusplus reset
