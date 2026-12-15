@@ -2804,3 +2804,59 @@ Near misses left: fn_801CC844 22, fn_80116988 2, fn_8006720C 2, fn_801451BC 5, f
 fn_8004E178 2, fn_8018F374 2, fn_80166DD0 2, fn_80053F68 3, fn_801D2FE4 9 (dead holder-dtor pad
 `b; bl fn_800C428C` — C++ object with destructor), fn_8011C018/fn_8011C2B8 20+ (dy abs form),
 fn_800F8994 12, fn_80121A98 8, fn_801EFDC8 1, fn_801E4D54 -> fn_8013FCE0 slot order (open lead).
+
+
+## Round 35
+
+**Totals:** 9249/9249 C; exact 8551 (92.5 %, +8; +6,444 matched bytes), equiv 364 (3.9 %),
+draft 334 (3.6 %); matched_code 71.04 % (+0.26 %), fuzzy 97.91 % (+0.12 %).
+
+**New exact matches (8):**
+- `fn_8014433C` (584 B, 28.45% -> 100%, `src/game/r80143784/fn_8014433C.c`)
+- `fn_80111740` (936 B, 41.25% -> 100%, `src/game/r801101D0/fn_80111740.c`)
+- `fn_80142078` (584 B, 89.34% -> 100%, `src/game/r8013CDCC/fn_80142078.c`)
+- `fn_8014246C` (584 B, 87.97% -> 100%, `src/game/r8013CDCC/fn_8014246C.c`)
+- `fn_800B50FC` (1,548 B, 91.51% -> 100%, `src/game/r800AE5A8/fn_800B50FC.c`)
+- `fn_80140830` (724 B, 94.04% -> 100%, `src/game/r8013CDCC/fn_80140830.c`)
+- `fn_8014042C` (436 B, 90.23% -> 100%, `src/game/r8013CDCC/fn_8014042C.c`)
+- `fn_8006CF60` (1,048 B, 68.88% -> 100%, `src/game/r8005F84C/fn_8006CF60.c`)
+
+**New / tightened equivalents & rewrites:**
+- `fn_80017C1C` (1,240 B, 50.58% -> 99.83%, `slots` equiv)
+- `fn_80144B60` (532 B, 0.00% -> 98.95%, `regs` equiv)
+- `fn_80069354` (1,212 B, 95.93% -> 99.95%, `regs` equiv, 3/303 words)
+- `fn_80142C00` (720 B, 95.56% -> 96.14%, `remat` equiv)
+- `fn_80201778` (516 B, 69.16% -> 86.02%, clean C++ rewrite)
+
+**New tricks:**
+- **C++ constructed 2-field `Pos(0, 0)` gives zero-copy CSE (`li r6, 0; mr r29, r6`)**:
+  `struct Pos { s32 x, y; Pos(s32 a, s32 b) : x(a), y(b) {} };` causes MWCC to reuse `r6 = 0`
+  for `y = 0`, `mr r4, r6` null fallbacks, and to elide `else { r6 = 0; }` completely in cases
+  that overwrite `x` (`fn_80142078`, `fn_8014246C`). Combined with `s32 total = (s16)p->frames;`
+  and `(s16)total`, both 584 B siblings matched 100%.
+- **OSFastCast `psq_l`/`psq_st` with a single function-scoped `f32 v`**: passing a temporary
+  expression to `static inline u16 StQ3(register f32 v)` allocates a separate non-volatile FPR
+  (`f20..f31`) per call site. Passing a single function-scoped `f32 v;` keeps only `f31`, and
+  splitting `dv = LdQ2(...); v = LdQ3(...); dv *= w; v += dv;` stops `fmadds` contraction and
+  matches `fmuls` + `fadds` (`fn_8006CF60`, 1,048 B).
+- **Separate static arrays in `.data` for `addi r3, r31, 0; lwzx`**: pooling `static s32 sTev[16],
+  sMap[8], sCoord[8], sMtx[10]` (touched in `StringPool_8026B7F8` so no extra symbol is emitted)
+  restores the exact `addi r3, r31, off; lwzx` sequence (`fn_80069354`).
+- **Pre-computing `s32` terms before float conversion in `Tween::Apply`**: `s32 total =
+  Last()->frames + 1; s32 cur = step + 1; f32 n = total;` fixes the `lha`/`xoris`/`lfs`
+  scheduling in both `fn_80140830` and `fn_8014042C`.
+- **Quicksort partition loop & `!(c2 > 0)`**: `for (;;) { while (hi >= lo) { ... if (c < 0)
+  goto found; hi -= step; } break; found: while (lo < hi) { ... } break; }` gives the double
+  `b L` bottom-tested structure, and `if (!(c2 > 0))` gives `neg; andc; srwi.` (`fn_800B50FC`).
+- **Include path in `src/game/`**: always `#include "fe_string.h"` (never `"game/fe_string.h"`),
+  because `build.ninja` passes `-i src/game`.
+
+**Logic bugs fixed in drafts:**
+- `fn_8014433C`: removed invented m2c extra argument `fn_80007898(1, temp_r4)` -> `fn_80007898(1)`
+  and fixed virtual call arguments.
+- `fn_80111740`: removed invented m2c arguments on `strlen`, `fn_800C42D8`, and `fn_800C9ABC`.
+- `fn_800B50FC`: replaced m2c bit-twiddling approximations with real `k = (u32)bits > 32U ? 0 : 32 - bits`
+  and `!(c2 > 0)` checks.
+
+**Original-game bugs (kept, with `PORT NOTE`):**
+- `fn_80017C1C`: indexes `k[count - 1]` after `k` has already been advanced by `count`.
