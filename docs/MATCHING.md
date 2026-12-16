@@ -2860,3 +2860,31 @@ draft 334 (3.6 %); matched_code 71.04 % (+0.26 %), fuzzy 97.91 % (+0.12 %).
 
 **Original-game bugs (kept, with `PORT NOTE`):**
 - `fn_80017C1C`: indexes `k[count - 1]` after `k` has already been advanced by `count`.
+
+## Round 36
+
+Baseline: `main` (`d8c4b08`, 8,551 / 9,251 exact, 1,782,316 / 2,508,828 B matched = 71.04%, 97.91% fuzzy; 364 equiv, 334 draft).
+
+**New exact matches (4 functions, +5,080 B matched code):**
+- `fn_80061A08` (3,864 B, 99.95% -> 100.0%, `src/game/r8005F84C/fn_80061A08.c`): single-anim branch `GAnimKey *key` declared locally while reusing outer `s32 i`, resolving the last `r17`/`r22` register swap.
+- `fn_800B47F0` (472 B, 82.43% -> 100.0%, `src/game/r800AE5A8/fn_800B47F0.c`): clean rewrite of sound thread with `.bss` static pool (`lbl_80312BD0`), removed 3 invented m2c args on `OSYieldThread()`, and `sQueueA[i] = 0;` / `sQueueB[i] = 0;` after `for (i = 0; i < 15; i++)`.
+- `fn_800BE3CC` (432 B, 89.81% -> 100.0%, `src/game/r800AE5A8/fn_800BE3CC.c`): clean rewrite with 16-byte `TalkQuery_800BE3CC lbl_8031FFC0` struct and `MatchEvent` / `HasTalkEvent` inlines.
+- `fn_801414F8` (312 B, 93.10% -> 100.0%, `src/game/r8013CDCC/fn_801414F8.c`): clean C++ `Tween` rewrite (`AddTarget`/`PushBack`), removed invented 3rd arg on `fn_8000CAA0`/`fn_8000CAF0`.
+
+**Clean rewrites & new equivalents (14 functions, all improved):**
+- `fn_80070084` (348 B, 53.29% -> 97.70%, `sched`): C++ virtual methods, `f32 x` computed before `GetH()`, removed invented m2c args on vtable calls `0x58` and `0x4C`.
+- `fn_8006FE44` (468 B, 80.90% -> 98.76%, `regs`): clean C++ rewrite (sibling of `fn_8006F9F4`), removed invented `total` arg on `GetHeight()`.
+- `fn_8006F9F4` (496 B, 97.22% -> 98.95%, `regs`): exact size 124 words, 100% instruction-identical.
+- `fn_801D2FE4` (320 B, 94.93% -> 98.94%, `regs`): C++ `std::list<Entry>::insert` with real RAII `Holder::~Holder()` destructor and placement `new`, eliminating `volatile` hack and reproducing the unreachable `bl fn_800C428C`.
+- `fn_802013C0` (372 B, 81.97% -> 96.49%, `sched`): C++ `MsgWin_802013C0` with real `StringPool_802820B8` strings (`MESS_EURGB60HZ_YES/NO/ASK`), removed 5 invented m2c args on `fn_800C42D8` and 1 on `vtbl+0x50`.
+- `fn_80144F78` (404 B, 84.45% -> 95.20%, `regs`): clean C++ MSL `std::list::merge`, removed fake `arg5` and fixed missing `this` arg on `fn_80145124`.
+- `fn_801E047C` (912 B, 94.89% -> 95.03%, `sched`): replaced `lbl_8027E980 + 0x14E..` with `StringPool_8027E980`, removed `#pragma opt_loop_invariants off`, extracted `PickSlot`.
+- `fn_801D1F28` (496 B, 80.86% -> 91.44%, `remat`): clean C++ rewrite with `Win_801D1F28` virtual calls (`DrawBase`, `GetWidth`).
+- `fn_80146D44` (456 B, 84.01% -> 97.06%): clean `SoundMgr_80146D44` struct (`bgm[4]`, `voice[10]`, `se[28]`), removed redundant `(u8)` casts.
+- `fn_8013F3D0` (380 B, 89.39% -> 94.15%): replaced broken `sp8`/`spA` with `Pt_8013F3D0` struct (fixes m2c constant-folding `spA` to `0.0f`).
+- `fn_801D28A8` (400 B, 55.62% -> 84.13%): clean C++ rewrite with variadic `fn_8001019C`, virtual `GetW()`, removed invented args on `fn_80161AA8` and `fn_80152B4C`.
+- `fn_8006555C` (216 B, 72.37% -> 82.87%): fixed return type `u16` -> `s32` and `GetBlk`/`GetEntry` inlines.
+- `fn_801CF134` (496 B, 71.79% -> 76.64%) & `fn_801CD764` (476 B, 71.53% -> 74.82%): clean C++ rewrites with `DrawHLine`/`DrawVLine` and `Color` struct (exact sizes 124 and 119 words).
+
+**Original-game bugs (kept, with `PORT NOTE`):**
+- `fn_80146D44`: clamps `lbl_80367AF3` against `lbl_80367AF5` but stores the clamped value to `lbl_80367AF0` instead of `lbl_80367AF3`.
