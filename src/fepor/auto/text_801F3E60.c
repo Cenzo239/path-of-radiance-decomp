@@ -399,7 +399,10 @@ void fn_801F3E60(void *arg0) {
             idx = i + (*(s16 *)((u8 *)p + 0x2C) - 1) * 3;
             if (idx >= 0 && idx < *(u8 *)((u8 *)p + 0x29)) {
                 entries = *(void ***)((u8 *)p + 0x34);
-                if (entries[idx * 2] != NULL) {
+                if (entries[idx * 2] == NULL) {
+                    break;
+                }
+                {
                     quot = idx / 3;
                     rem = idx % 3;
                     x = (s16)(rem * 0xA0 + 0x45);

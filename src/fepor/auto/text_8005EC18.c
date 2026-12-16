@@ -348,8 +348,8 @@ void fn_8005EC18(void *arg0, s32 arg1, s32 arg2) {
             if (i < *(s32 *)((u8 *)anim + 8)) {
                 goto copy64_body;
             }
+            fn_8006D378(node);
         }
-        fn_8006D378(node);
         PSMTXCopy((u8 *)self + 0x10, (u8 *)node + 0x10);
         if (*(u32 *)((u8 *)self + 0x54) != 0) {
             fn_801505A8(self, node);
@@ -400,8 +400,8 @@ void fn_8005EC18(void *arg0, s32 arg1, s32 arg2) {
             if (off < *(s32 *)((u8 *)i + 8)) {
                 goto copy64b_body;
             }
+            fn_8006D378((void *)count);
         }
-        fn_8006D378((void *)count);
         PSMTXCopy((u8 *)node + 0x10, (u8 *)count + 0x10);
         if (*(u32 *)((u8 *)node + 0x54) != 0) {
             fn_801505A8(node, (void *)count);

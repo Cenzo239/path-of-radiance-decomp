@@ -469,10 +469,6 @@ cmp1_body:
         match = 1;
         goto done1;
     }
-    sc = (s8)*p;
-    if (sc != 0) {
-        goto cmp1_body;
-    }
     match = 0;
 done1:
     if (match) {
@@ -512,10 +508,6 @@ cmp2_body:
         match = 1;
         goto done2;
     }
-    sc = (s8)*p;
-    if (sc != 0) {
-        goto cmp2_body;
-    }
     match = 0;
 done2:
     if (match) {
@@ -554,9 +546,6 @@ cmp3_body:
         }
         match = 1;
         goto done3;
-    }
-    if (((s8)*p) != 0) {
-        goto cmp3_body;
     }
     match = 0;
 done3:

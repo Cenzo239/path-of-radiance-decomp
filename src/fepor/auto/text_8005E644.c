@@ -411,23 +411,20 @@ void fn_8005E644(void *arg0) {
         r = child;
         for (;;) {
             q = *(void **)((u8 *)r + 4);
-            if (q != 0 && *(u32 *)((u8 *)r + 0x8C) != 0) {
+            if (q != 0 && *(u32 *)((u8 *)q + 0x8C) != 0) {
                 r = q;
             } else {
                 break;
             }
         }
         dist = 0;
-        if (r != child) {
-            for (;;) {
-                r = *(void **)((u8 *)r + 0x8C);
-                if (r != 0) {
-                    dist += 1;
-                } else {
-                    dist = 0;
-                    break;
-                }
+        while (r != child) {
+            r = *(void **)((u8 *)r + 0x8C);
+            if (r == 0) {
+                dist = 0;
+                break;
             }
+            dist += 1;
         }
 
         ub = ((u8 *)p)[0xB];
