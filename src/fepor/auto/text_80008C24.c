@@ -333,7 +333,7 @@ void fn_80008C24(GXColorP arg0, GXColorP arg1, s8 *arg2, f32 farg0, f32 farg1, f
 void fn_80009008(void *list, s32 a, s32 b) {
     void GXBegin(s32, s32, s32);
     void fn_80008C24(GXColorP, GXColorP, void *, f32, f32, f32, f32);
-    void fn_8014B388(GXColorP, void *, f32, f32, f32);
+    void fn_8014B388(GXColorP *clr, void *str, f32 x, f32 y, f32 z);
     void fn_8000E684(s32, s32, s32, void*, void*, void*, f32, f32, f32, f32, f32);
     void fn_8000E50C(s16, s16, s32, void *, void *, void *, f32, f32, f32, f32, f32);
     void fn_8000E394(s16, s16, s32, void *, void *, void *, f32, f32, f32, f32, f32);
@@ -435,7 +435,7 @@ void fn_80009008(void *list, s32 a, s32 b) {
                 break;
             case 10:
                 *(u32 *)&c1 = (cr << 24) + (cg << 16) + (cb << 8) + ca;
-                fn_8014B388(c1, node + 0x28, *(f32 *)(node + 0x10), *(f32 *)(node + 0x14), *(f32 *)(node + 0x8));
+                { GXColorP tmp = c1; fn_8014B388(&tmp, node + 0x28, *(f32 *)(node + 0x10), *(f32 *)(node + 0x14), *(f32 *)(node + 0x8)); }
                 break;
             case 6:
                 *(u32 *)&c1 = (node[0xC] << 24) + (node[0xD] << 16) + (node[0xE] << 8) + ca;

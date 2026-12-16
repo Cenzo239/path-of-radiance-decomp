@@ -445,7 +445,7 @@ static inline void DrawTinted_69C4(s16 w, s16 h, s16 x, s16 y, UiRect_69C4 *r, s
     void fn_800077B0(f32, f32, f32, f32);
     void fn_800077D8(f32, f32, f32, f32);
     void fn_80007358(f32, f32);
-    void fn_80007668(UiColor_69C4);
+    void fn_80007668(u8 *src);
     void fn_80007884(void);
     extern u8 lbl_80330D18[64];
     if (w != 0 && h != 0) {
@@ -456,7 +456,7 @@ static inline void DrawTinted_69C4(s16 w, s16 h, s16 x, s16 y, UiRect_69C4 *r, s
         fn_800077D8((f32)x, (f32)y, (f32)w, (f32)h);
         fn_800077B0((f32)r->f0, (f32)r->f2, (f32)(s16)(r->f4 - r->f0), (f32)(s16)(r->f6 - r->f2));
         fn_80007358(0.0f, 0.0f);
-        fn_80007668(*c);
+        { UiColor_69C4 tmp = *c; fn_80007668((u8 *)&tmp); }
         fn_80007884();
     }
 }
@@ -467,14 +467,14 @@ static inline void DrawFill_69C4(s16 x, s16 y, s16 w, s16 h, s32 flags, UiColor_
     void fn_8000A248(void);
     void fn_80007898(s32);
     void fn_800077D8(f32, f32, f32, f32);
-    void fn_80007668(UiColor_69C4);
+    void fn_80007668(u8 *src);
     void fn_80007884(void);
     fn_8000A258();
     fn_8000A174(NULL, (u16)(flags | 2));
     fn_8000A248();
     fn_80007898(1);
     fn_800077D8((f32)x, (f32)y, (f32)w, (f32)h);
-    fn_80007668(*c);
+    { UiColor_69C4 tmp = *c; fn_80007668((u8 *)&tmp); }
     fn_80007884();
 }
 
@@ -645,7 +645,7 @@ static inline void DrawFillTex_547C(s16 w, s16 h, s16 x, s16 y, UiRect_69C4 *r, 
     void fn_80007898(s32);
     void fn_800077B0(f32, f32, f32, f32);
     void fn_800077D8(f32, f32, f32, f32);
-    void fn_80007668(UiColor_69C4);
+    void fn_80007668(u8 *src);
     void fn_80007884(void);
     extern u8 lbl_80330D18[64];
     if (w != 0 && h != 0) {
@@ -655,7 +655,7 @@ static inline void DrawFillTex_547C(s16 w, s16 h, s16 x, s16 y, UiRect_69C4 *r, 
         fn_80007898(1);
         fn_800077D8((f32)x, (f32)y, (f32)w, (f32)h);
         fn_800077B0((f32)r->f0, (f32)r->f2, (f32)(s16)(r->f4 - r->f0), (f32)(s16)(r->f6 - r->f2));
-        fn_80007668(*c);
+        { UiColor_69C4 tmp = *c; fn_80007668((u8 *)&tmp); }
         fn_80007884();
     }
 }
@@ -846,7 +846,7 @@ void fn_801569C4(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     void fn_8006ECCC(s32, void *, s32);
     void fn_8000A248(void);
     void fn_8000A174(void *, u16);
-    void fn_80007668(UiColor_69C4);
+    void fn_80007668(u8 *src);
     void fn_800077D8(f32, f32, f32, f32);
     void fn_80007898(s32);
     void fn_80007884(void);
@@ -1070,7 +1070,7 @@ static inline void DrawTV_7930(s32 h0, s16 x, s16 y, UiRect_69C4 *r, s32 flags, 
     void fn_800077B0(f32, f32, f32, f32);
     void fn_800077D8(f32, f32, f32, f32);
     void fn_80007358(f32, f32);
-    void fn_80007668(UiColor_69C4);
+    void fn_80007668(u8 *src);
     void fn_80007884(void);
     extern u8 lbl_80330D18[64];
     s16 w;
@@ -1085,7 +1085,7 @@ static inline void DrawTV_7930(s32 h0, s16 x, s16 y, UiRect_69C4 *r, s32 flags, 
         fn_800077D8((f32)x, (f32)y, (f32)w, (f32)h);
         fn_800077B0((f32)r->f0, (f32)r->f2, (f32)(s16)(r->f4 - r->f0), (f32)(s16)(r->f6 - r->f2));
         fn_80007358(0.0f, 0.0f);
-        fn_80007668(*c);
+        { UiColor_69C4 tmp = *c; fn_80007668((u8 *)&tmp); }
         fn_80007884();
     }
 }
@@ -1618,7 +1618,7 @@ static inline void DrawTintedUV_A2D8(s16 w, s16 h, s16 x, s16 y, UiRect_69C4 *r,
     void fn_80007898(s32);
     void fn_800077B0(f32, f32, f32, f32);
     void fn_800077D8(f32, f32, f32, f32);
-    void fn_80007668(UiColor_69C4);
+    void fn_80007668(u8 *src);
     void fn_80007884(void);
     extern u8 lbl_80330D18[64];
     if (w != 0 && h != 0) {
@@ -1628,7 +1628,7 @@ static inline void DrawTintedUV_A2D8(s16 w, s16 h, s16 x, s16 y, UiRect_69C4 *r,
         fn_80007898(1);
         fn_800077D8((f32)x, (f32)y, (f32)w, (f32)h);
         fn_800077B0((f32)r->f0, (f32)r->f2, (f32)(s16)(r->f4 - r->f0), (f32)(s16)(r->f6 - r->f2));
-        fn_80007668(*c);
+        { UiColor_69C4 tmp = *c; fn_80007668((u8 *)&tmp); }
         fn_80007884();
     }
 }

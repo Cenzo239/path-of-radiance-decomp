@@ -40,12 +40,12 @@ void fn_8000A248(void);
 void fn_80007898(s32);
 void fn_8000770C(f32, f32, f32, f32, f32, f32);
 void fn_80007870(f32);
-void fn_80007668(GXColor4);
+void fn_80007668(u8 *src);
 void fn_80007884(void);
 extern s32 lbl_80276B10[];
 }
 
-extern "C" void fn_8014433C(SpriteObj *self, s16 x, s16 y, s16 z, GXColor4 color, u32 flags, s32 idx) {
+extern "C" void fn_8014433C(SpriteObj *self, s16 x, s16 y, s16 z, const GXColor4 *color, u32 flags, s32 idx) {
     s32 cell = lbl_80276B10[idx] - 1;
     f32 u;
     f32 v;
@@ -64,7 +64,7 @@ extern "C" void fn_8014433C(SpriteObj *self, s16 x, s16 y, s16 z, GXColor4 color
     fn_80007898(1);
     fn_8000770C((f32)x, (f32)y, u, v, (f32)self->getCellW(), (f32)self->getCellH());
     fn_80007870((f32)z);
-    fn_80007668(color);
+    { GXColor4 tmp = *color; fn_80007668((u8 *)&tmp); }
     fn_80007884();
 }
 

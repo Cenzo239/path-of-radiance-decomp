@@ -323,7 +323,7 @@ void fn_8000A454(Process *node, s32 *arg1, s32 *arg2) {
     struct ColorA454 {
         u32 rgba;
     };
-    void fn_8014BB58(s32, s32, struct ColorA454, void *);
+    void fn_8014BB58(s32, s32, struct ColorA454 *, void *);
     extern u8 lbl_80267CB0[];
     struct ColorA454 color;
     s32 depth;
@@ -348,13 +348,13 @@ void fn_8000A454(Process *node, s32 *arg1, s32 *arg2) {
         *(u32 *)&color = 0x4040FFFF;
     }
 
-    fn_8014BB58((*arg1) * 8, (*arg2) * 8, color, node->name);
+    { struct ColorA454 tmp = color; fn_8014BB58((*arg1) * 8, (*arg2) * 8, &tmp, node->name); }
     if (node->post != 0) {
         s8 *start = (s8 *)node->name;
         s8 *p = start;
         while (*p++ != 0) {
         }
-        fn_8014BB58(((p - start) + 1 + (*arg1)) * 8, (*arg2) * 8, color, lbl_80267CB0 + 0x76);
+        { struct ColorA454 tmp = color; fn_8014BB58(((p - start) + 1 + (*arg1)) * 8, (*arg2) * 8, &tmp, lbl_80267CB0 + 0x76); }
     }
     (*arg2)++;
 

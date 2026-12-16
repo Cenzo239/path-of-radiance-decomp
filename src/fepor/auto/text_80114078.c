@@ -376,7 +376,7 @@ extern "C" void fn_80116988(void *arg0, s32 arg1, f32 farg0);
 #pragma optimization_level 1
 
 #pragma optimization_level 1
-extern "C" void fn_80116F84(void *arg0, s32 *arg1);
+extern "C" void fn_80116F84(void *arg0, s32 *arg1, f32 speed, f32 farg1);
 #pragma optimization_level reset
 #pragma cplusplus off
 #pragma cplusplus on

@@ -51,7 +51,7 @@ void fn_8007F844(s32 arg0, f32 fx, f32 fy, f32 fz) {
     typedef struct { f32 v[9]; } Arr9;
     typedef union { u32 w; u8 b[4]; } ColorWord;
     typedef struct { u8 r, g, b, a; } GXColorP;
-    void fn_800072B0(GXColorP, GXColorP, GXColorP, GXColorP);
+    void fn_800072B0(const u8 *a, const u8 *b, const u8 *c, const u8 *d);
     void fn_800075D8(void);
     void fn_80007628(f32, f32, f32, f32);
     void fn_80007648(f32, f32, f32, f32);
@@ -245,7 +245,7 @@ void fn_8007F844(s32 arg0, f32 fx, f32 fy, f32 fz) {
                 fn_80007628(c1 * k17 + f21, f20 - s1 * k17, lbl_80369418, lbl_80369418);
                 fn_80007818(c1 * k18 + f21, f20 - s1 * k18, lbl_80369418, lbl_80369418);
                 cc = *(GXColorP *)&cw;
-                fn_800072B0(cc, cc, cc, cc);
+                { GXColorP t3 = cc, t2 = cc, t1 = cc, t0 = cc; fn_800072B0((const u8 *)&t0, (const u8 *)&t1, (const u8 *)&t2, (const u8 *)&t3); }
                 fn_80007884();
             }
             pA++;

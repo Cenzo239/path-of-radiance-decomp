@@ -332,7 +332,7 @@ void fn_801EA018(void *arg0, const u8 *arg1);
 #pragma push
 #pragma optimization_level 3
 struct Key { u8 value; };
-void fn_801EA248(s32 *arg0, struct Key arg1);
+void fn_801EA248(s32 *arg0, const u8 *arg1);
 #pragma pop
 void fn_801EA430(void *arg0);
 #pragma optimization_level reset

@@ -715,7 +715,7 @@ void fn_8004B588(u8 *arg0)
     void PSMTXTrans(void *, f32, f32, f32);
     void GXLoadTexMtxImm(void *, s32, s32);
     void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
-    void fn_80051564(fn_8004B588_Color, s32, f32, f32);
+    void fn_80051564(u32 *arg0, u8 arg1, f32 fx, f32 fy);
     extern u8 lbl_8026AA98[];
     extern s32 lbl_803672B0;
     extern fn_8004B588_Color lbl_80368FB4;
@@ -795,7 +795,7 @@ void fn_8004B588(u8 *arg0)
     }
     GXLoadTexMtxImm(sp12C, 0x1E, 0);
     GXSetTexCoordGen2(0, 0, 0, 0x1E, 0, 0x7D);
-    fn_80051564(color, 0, *(f32 *)(arg0 + 4), *(f32 *)(arg0 + 8));
+    { fn_8004B588_Color tmp = color; fn_80051564((u32 *)&tmp, 0, *(f32 *)(arg0 + 4), *(f32 *)(arg0 + 8)); }
 }
 
 void fn_8004B8F8(int arg0, int arg1, float arg2, float arg3);

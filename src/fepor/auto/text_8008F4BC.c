@@ -49,11 +49,12 @@ extern f32 lbl_803697E4;
 void fn_8008F49C(void *);
 
 
-/* colours are passed by value: fn_800072B0 / fn_80007668 take fn_8008F4BC_Color structs */
+/* fn_800072B0 / fn_80007668 take colour pointers; the original copies each palette entry
+   into a stack temporary first (what MWCC does for a struct passed by value). */
 typedef struct { u8 r, g, b, a; } fn_8008F4BC_Color;
 #define fn_8008F4BC_PAL(arg0) (*(fn_8008F4BC_Color **)((u8 *)(arg0) + 0x30))
-void fn_800072B0(fn_8008F4BC_Color, fn_8008F4BC_Color, fn_8008F4BC_Color, fn_8008F4BC_Color);
-void fn_80007668(fn_8008F4BC_Color);
+void fn_800072B0(const u8 *a, const u8 *b, const u8 *c, const u8 *d);
+void fn_80007668(u8 *src);
 /* palette colour i, cycling with the frame counter */
 static inline fn_8008F4BC_Color fn_8008F4BC_Cycle(void *self, s32 i) {
     s32 fn_800067B4(void);
@@ -61,7 +62,16 @@ static inline fn_8008F4BC_Color fn_8008F4BC_Cycle(void *self, s32 i) {
 }
 
 static inline void fn_8008F4BC_Quad(void *self, s32 a, s32 b, s32 c, s32 d) {
-    fn_800072B0(fn_8008F4BC_Cycle(self, a), fn_8008F4BC_Cycle(self, b), fn_8008F4BC_Cycle(self, c), fn_8008F4BC_Cycle(self, d));
+    fn_8008F4BC_Color cd = fn_8008F4BC_Cycle(self, d);
+    fn_8008F4BC_Color cc = fn_8008F4BC_Cycle(self, c);
+    fn_8008F4BC_Color cb = fn_8008F4BC_Cycle(self, b);
+    fn_8008F4BC_Color ca = fn_8008F4BC_Cycle(self, a);
+    fn_800072B0((const u8 *)&ca, (const u8 *)&cb, (const u8 *)&cc, (const u8 *)&cd);
+}
+
+static inline void fn_8008F4BC_Fill(void *self, s32 i) {
+    fn_8008F4BC_Color c = fn_8008F4BC_Cycle(self, i);
+    fn_80007668((u8 *)&c);
 }
 #pragma use_lmw_stmw on
 void fn_8008F4BC(void *arg0) {
@@ -208,19 +218,19 @@ void fn_8008F4BC(void *arg0) {
         f32 oy = lbl_80369754 + y0;
         fn_80007898(1);
         fn_800077D8(ox, oy, lbl_8036977C, lbl_8036977C);
-        fn_80007668(fn_8008F4BC_Cycle(arg0, 0));
+        fn_8008F4BC_Fill(arg0, 0);
         fn_80007884();
         fn_80007898(1);
         fn_800077D8(x1 - lbl_80369754, oy, lbl_8036977C, lbl_8036977C);
-        fn_80007668(fn_8008F4BC_Cycle(arg0, 0x10));
+        fn_8008F4BC_Fill(arg0, 0x10);
         fn_80007884();
         fn_80007898(1);
         fn_800077D8(x1 - lbl_80369754, y1 - lbl_80369754, lbl_8036977C, lbl_8036977C);
-        fn_80007668(fn_8008F4BC_Cycle(arg0, 0));
+        fn_8008F4BC_Fill(arg0, 0);
         fn_80007884();
         fn_80007898(1);
         fn_800077D8(ox, y1 - lbl_80369754, lbl_8036977C, lbl_8036977C);
-        fn_80007668(fn_8008F4BC_Cycle(arg0, 0x10));
+        fn_8008F4BC_Fill(arg0, 0x10);
         fn_80007884();
     }
 }

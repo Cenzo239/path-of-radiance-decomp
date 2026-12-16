@@ -787,7 +787,7 @@ static inline void DrawTintedUV_T(s16 w, s16 h, s16 x, s16 y, UiRect *r, s32 fla
     void fn_80007898(s32);
     void fn_800077B0(f32, f32, f32, f32);
     void fn_800077D8(f32, f32, f32, f32);
-    void fn_80007668(UiColor_T);
+    void fn_80007668(u8 *src);
     void fn_80007884(void);
     extern u8 lbl_80330D18[64];
     if (w != 0 && h != 0) {
@@ -797,7 +797,7 @@ static inline void DrawTintedUV_T(s16 w, s16 h, s16 x, s16 y, UiRect *r, s32 fla
         fn_80007898(1);
         fn_800077D8((f32)x, (f32)y, (f32)w, (f32)h);
         fn_800077B0((f32)r->f0, (f32)r->f2, (f32)(s16)(r->f4 - r->f0), (f32)(s16)(r->f6 - r->f2));
-        fn_80007668(*c);
+        { UiColor_T tmp = *c; fn_80007668((u8 *)&tmp); }
         fn_80007884();
     }
 }
@@ -1511,7 +1511,7 @@ void fn_8015FC7C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
 void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     void fn_800072B0(s32 *, s32 *, s32 *, s32 *);
     void fn_800075D8(void);
-    void fn_80007668(Color);
+    void fn_80007668(u8 *src);
     void fn_8000770C(f32, f32, f32, f32, f32, f32);
     void fn_80007790(f32, f32, f32, f32);
     void fn_800077B0(f32, f32, f32, f32);
@@ -1620,14 +1620,14 @@ void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     f31 = (0.5f) + (f32)yC;
     fn_80007790((0.5f) + (f32)xL, f30, (0.5f) + (f32)xL, f31);
     colors = &lbl_803680C0;
-    fn_80007668(((Color *)colors)[0]);
+    { Color tmp = ((Color *)colors)[0]; fn_80007668((u8 *)&tmp); }
     fn_80007884();
     fn_8000A258();
     fn_8000A174(0, flags2);
     fn_8000A248();
     fn_80007898(4);
     fn_80007790((0.5f) + (f32)xR, f30, (0.5f) + (f32)xR, f31);
-    fn_80007668(((Color *)colors)[1]);
+    { Color tmp = ((Color *)colors)[1]; fn_80007668((u8 *)&tmp); }
     fn_80007884();
     c20 = &lbl_80367C20;
     right = rect.f4;
@@ -1645,14 +1645,14 @@ void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     f31 = (0.5f) + (f32)yA;
     f30 = (0.5f) + (f32)yC;
     fn_80007790((0.5f) + (f32)xR, f31, (0.5f) + (f32)xR, f30);
-    fn_80007668(((Color *)colors)[0]);
+    { Color tmp = ((Color *)colors)[0]; fn_80007668((u8 *)&tmp); }
     fn_80007884();
     fn_8000A258();
     fn_8000A174(0, flags2);
     fn_8000A248();
     fn_80007898(4);
     fn_80007790((0.5f) + (f32)xL, f31, (0.5f) + (f32)xL, f30);
-    fn_80007668(((Color *)colors)[1]);
+    { Color tmp = ((Color *)colors)[1]; fn_80007668((u8 *)&tmp); }
     fn_80007884();
     fn_8000A258();
     fn_80009C0C((2.0f));

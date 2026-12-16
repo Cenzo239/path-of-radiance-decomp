@@ -5,7 +5,7 @@ typedef struct { u8 r, g, b, a; } GXColor;
 void fn_80009B8C(u8);
 void fn_80007870(f32);
 void fn_800075D8(void);
-void fn_800072B0(GXColor, GXColor, GXColor, GXColor);
+void fn_800072B0(const u8 *a, const u8 *b, const u8 *c, const u8 *d);
 void fn_80009B28(void);
 void fn_800AEA74(u8 *self) {
     s32 alpha = *(s32 *)(self + 0x34);
@@ -23,7 +23,11 @@ void fn_800AEA74(u8 *self) {
         GXColor b = { 0, 0, 0, 0 };
         GXColor c = { 0, 0, 0, 0xff };
         GXColor d = { 0, 0, 0, 0xff };
-        fn_800072B0(a, b, c, d);
+        {
+            GXColor t0, t1, t2, t3;
+            t3 = d; t2 = c; t1 = b; t0 = a;
+            fn_800072B0((const u8 *)&t0, (const u8 *)&t1, (const u8 *)&t2, (const u8 *)&t3);
+        }
     }
     fn_80007884();
     fn_80007898(3);
@@ -35,7 +39,11 @@ void fn_800AEA74(u8 *self) {
         GXColor b = { 0, 0, 0, 0xff };
         GXColor c = { 0, 0, 0, 0 };
         GXColor d = { 0, 0, 0, 0 };
-        fn_800072B0(a, b, c, d);
+        {
+            GXColor t0, t1, t2, t3;
+            t3 = d; t2 = c; t1 = b; t0 = a;
+            fn_800072B0((const u8 *)&t0, (const u8 *)&t1, (const u8 *)&t2, (const u8 *)&t3);
+        }
     }
     fn_80007884();
     fn_80009B28();
