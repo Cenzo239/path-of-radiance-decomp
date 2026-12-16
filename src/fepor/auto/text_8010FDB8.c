@@ -537,31 +537,23 @@ extern u8 lbl_8028F2D0[];
 void fn_8010FBD8(void *arg0);
 #pragma global_optimizer on
 void fn_8010FD70(void *arg0, s8 arg1, s8 arg2, s8 arg3, s8 arg4);
-#pragma global_optimizer off
-#pragma push
-#pragma optimization_level 4
 void fn_8010FDB8(void *arg0, s8 arg1, s8 arg2, s8 arg3, void *arg4) {
-    u16 temp_r9;
-    u8 temp_r10;
-    char *temp_r8;
-    s8 zero;
+    u16 a = *(u16 *)((u8 *)arg4 + 0xE);
+    u8 b = *(u8 *)((u8 *)arg4 + 0x18);
+    u8 *e = (u8 *)arg0 + (*(s32 *)((u8 *)arg0 + 0x200) << 3);
+    u8 z = 0;
 
-    temp_r9 = *(u16 *)((char *)arg4 + 0xE);
-    temp_r10 = *(u8 *)((char *)arg4 + 0x18);
-    zero = (s8)(temp_r9 & ~temp_r9);
-    temp_r8 = (char *)arg0 + (*(s32 *)((char *)arg0 + 0x200) << 3);
-    temp_r8[0] = arg1;
-    temp_r8[1] = arg2;
-    temp_r8[2] = 7;
-    temp_r8[3] = arg3;
-    temp_r8[0xA] = zero;
-    *(s32 *)((char *)arg0 + 0x200) = *(s32 *)((char *)arg0 + 0x200) + 1;
-    temp_r8[4] = temp_r9;
-    temp_r8[5] = temp_r10;
-    temp_r8[6] = zero;
-    temp_r8[7] = zero;
+    e[0] = arg1;
+    e[1] = arg2;
+    e[2] = 7;
+    e[3] = arg3;
+    e[0xA] = z;
+    *(s32 *)((u8 *)arg0 + 0x200) = *(s32 *)((u8 *)arg0 + 0x200) + 1;
+    e[4] = a;
+    e[5] = b;
+    e[6] = z;
+    e[7] = z;
 }
-#pragma pop
 void fn_8010FE08(void *arg0, s8 arg1, s8 arg2, u8 arg3);
 
 

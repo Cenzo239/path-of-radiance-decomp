@@ -13544,26 +13544,21 @@ s32 *fn_800E060C(s32 *arg0, s32 *arg1, s32 *arg2) {
 }
 
 #pragma dont_inline on
-void *fn_800E069C(void *arg0, void *arg1, s32 *arg2) {
+void **fn_800E069C(void **first, void **last, void **value) {
     s32 fn_800DF6B0(void *);
-    s32 count;
-    void **mid_ptr;
-    s32 mid;
-    s32 mid_val;
-
-    count = ((s32)arg1 - (s32)arg0) / 4;
-    while (count > 0) {
-        mid = count / 2;
-        mid_ptr = (void **)((u8 *)arg0 + (mid * 4));
-        mid_val = fn_800DF6B0(*mid_ptr);
-        if (fn_800DF6B0((void *)*arg2) > mid_val) {
-            arg0 = mid_ptr + 1;
-            count -= (u32)mid + 1;
+    s32 len = last - first;
+    void *v = *value;
+    while (len > 0) {
+        s32 half = len / 2;
+        void **i = first + half;
+        if (fn_800DF6B0(v) > fn_800DF6B0(*i)) {
+            first = ++i;
+            len -= half + 1;
         } else {
-            count = mid;
+            len = half;
         }
     }
-    return arg0;
+    return first;
 }
 #pragma dont_inline reset
 #pragma global_optimizer off

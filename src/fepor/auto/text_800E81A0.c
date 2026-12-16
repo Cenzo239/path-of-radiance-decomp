@@ -13533,17 +13533,15 @@ s32 *fn_800E060C(s32 *arg0, s32 *arg1, s32 *arg2) {
 
 #pragma dont_inline on
 /* lower_bound over unit pointers by fn_800DF6B0 key */
-void *fn_800E069C(void *arg0, void *arg1, s32 *arg2) {
+void **fn_800E069C(void **first, void **last, void **value) {
     s32 fn_800DF6B0(void *);
-    void **first = (void **)arg0;
-    void *val = (void *)*arg2;
-    s32 len = (void **)arg1 - first;
+    s32 len = last - first;
+    void *v = *value;
     while (len > 0) {
         s32 half = len / 2;
-        void **mid = first + half;
-        s32 k = fn_800DF6B0(*mid);
-        if (fn_800DF6B0(val) > k) {
-            first = mid + 1;
+        void **i = first + half;
+        if (fn_800DF6B0(v) > fn_800DF6B0(*i)) {
+            first = ++i;
             len -= half + 1;
         } else {
             len = half;
