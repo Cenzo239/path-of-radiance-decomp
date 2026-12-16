@@ -85,6 +85,7 @@ for it in range(8):
         break
     AR = new
 
+SAVEREST = re.compile(r'_(save|rest)[gf]pr_\d+$')
 VOLATILE = {'r0'} | {'r%d' % k for k in range(3, 13)} | {'f%d' % k for k in range(0, 14)}
 ARGREGS = ['r%d' % k for k in range(3, 11)] + ['f%d' % k for k in range(1, 9)]
 
@@ -169,6 +170,8 @@ def flow_arity(ins):
                         used.add(r)
                 d |= VOLATILE
                 continue
+            if mn == 'bl' and SAVEREST.match(tgt):
+                continue  # _savegpr_N/_restgpr_N leave r3-r10 and f1-f8 alone
             if mn in ('bl', 'bctrl', 'blrl'):
                 d |= VOLATILE
                 continue
@@ -272,6 +275,8 @@ def entry_regs_at(ins, target_pc):
 
     def step(d, i):
         mn, _, ops = i.partition(' ')
+        if mn == 'bl' and SAVEREST.match(ops.strip()):
+            return d
         if mn in ('bl', 'bctrl', 'blrl'):
             return d | VOLATILE
         if mn.startswith('b'):

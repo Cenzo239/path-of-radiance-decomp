@@ -600,11 +600,13 @@ void fn_80124E58(void *arg0, f32 *arg1, f32 *arg2) {
     *(f32 *)((u8 *)node + 0x18) = pz;
     ay = (0.0001f) * (f32)sp8;
     *(f32 *)((u8 *)node + 0x1C) = py;
-    gqr = 0x08070007;
+    /* GQR5 = 0x08070807: psq_st through qr5 stores value * 2^8 as s16 (8.8 fixed point, the
+       velocity fn_8012497C dequantises with the same GQR). */
+    gqr = 0x08070807;
     fn_80124E58_SetGQR5(gqr);
-    *(s16 *)((u8 *)node + 0xE) = (s16)ax;
-    *(s16 *)((u8 *)node + 0x10) = (s16)(0.0f);
-    *(s16 *)((u8 *)node + 0x12) = (s16)ay;
+    *(s16 *)((u8 *)node + 0xE) = (s16)(ax * 256.0f);
+    *(s16 *)((u8 *)node + 0x10) = (s16)(0.0f * 256.0f);
+    *(s16 *)((u8 *)node + 0x12) = (s16)(ay * 256.0f);
     *(s16 *)((u8 *)node + 0xA) = scale;
     *(s16 *)((u8 *)node + 0x8) = 0;
 }

@@ -554,13 +554,12 @@ void fn_8025539C(void *arg0);
 
 int fn_80256000(u32 arg0);
 #pragma global_optimizer off
-void fn_80256054(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u16 arg5) {
+void fn_80256054(void *arg0, u8 arg1) {
  extern u8 lbl_80359710[]; extern u16 lbl_80368A4C;
  void fn_8026171C(s32,s32);
  u8 priority; u32 off; u16 previous, current;
  u8 *base, *node, *old, *n2, *heads, *back, *tbl;
  u32 id; u8 next; u8 prev; u16 p; u16 n;
- previous=arg5;
  base=lbl_80359710;
  id=(u8)*(u32*)((u8*)arg0+0xF4);
  off=(u8)id*4;
