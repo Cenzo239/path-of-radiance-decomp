@@ -2910,3 +2910,14 @@ Baseline: `round36` (`af2cb11`, 8,555 / 9,251 exact, 1,787,396 / 2,508,828 B mat
 **Logic bugs fixed in drafts:**
 - `fn_801DE0EC`: replaced undersized `M2C_UNK sp8` stack variable with `char path[0x40]` for `sprintf(path, "window/chapter2/%s", ...)` and removed invented 2nd arg on `fn_8000BF00`.
 - `fn_80017840`, `fn_801FF190`, `fn_801DDE88`, `fn_801CD0D0`, `fn_801D3860`: removed invented m2c arguments on calls (`fn_8000C0C0`, `fn_800C42D8`, `fn_8000A258`, `vtbl+0x50`, `vtbl+0xC`).
+
+## Round 38
+
+Baseline: `main` (`f7dc64d`, 8,555 / 9,251 exact, 1,787,396 / 2,508,828 B matched = 71.24%, 97.96% fuzzy; 375 equiv, 319 draft).
+
+**New equivalents & draft improvements (5 functions improved, +3 new equivs, 0 regressions):**
+- `fn_8002C9A0` (432 B, 80.83% -> 95.97%, `sched`, `src/fepor/auto/text_8002C9A0.c`): `s32 x, y` with `y += dy; x += dx;` and `secondY = (s8)y + dy; secondX = (s8)x + dx;`, hoisted `occupancy`/`terrain` after `fn_800227F8`; exact size 108/108 words.
+- `fn_800C2EF8` (468 B, 98.03% -> 98.85%, `regs`, `src/fepor/auto/text_800C2E3C.c`): direct zero-stores in `if (flag != 0)`, inline `memset(dst = ..., 0, 0xF)`, and `u8 a = src[0]; u8 b = src[1];` replacing anonymous `struct pair`; exact size 117/117 words.
+- `fn_80136320` (164 B, 69.46%, `sched`, `src/fepor/auto/text_80136320.c`): fixed `out`/`in` stack order (`0xc(r1)` / `0x8(r1)`) and removed `#pragma scheduling on`; exact size 41/41 words (`16/41 -> 19/41`).
+- `fn_800951D0` (604 B, 77.04% -> 91.28%, `src/fepor/auto/text_800951D0.c`): removed `#pragma optimization_level 2`, extracted `CanEquipSimple_800951D0` and `CanAutoEquip_800951D0` inlines, restored `flags & 0x40ULL` branch, eliminated `_savegpr_27`/`_restgpr_27` (`44/151 -> 74/151`).
+- `fn_801E4D54` (312 B, 77.10% -> 90.90%, `src/fepor/auto/text_801E4D54.c`): `#pragma global_optimizer off` matching sibling `fn_801E4E8C`, exact stack slot layout `0x8..0x38(r1)`, eliminated `_savegpr_27`/`_restgpr_27` (`28/78 -> 57/79`).
