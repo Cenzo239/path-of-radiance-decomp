@@ -147,38 +147,38 @@ void fn_800588EC(s32 arg0);
 
 void fn_80058910(void *arg0, u8 arg1);
 #pragma scheduling on
-void fn_80058970(void *arg0, u8 *arg1) {
-    volatile u8 *vsrc = arg1;
-    u8 a;
-    u8 chk;
-    u8 b;
-    u8 c;
-    u8 d;
+typedef struct Rgba_80058970 {
+    u8 r, g, b, a;
+} Rgba_80058970;
 
-    a = arg1[0];
-    chk = vsrc[0];
-    ((u8 *)arg0)[0x38] = a;
-    b = arg1[1];
-    c = arg1[2];
-    ((u8 *)arg0)[0x39] = b;
-    d = arg1[3];
-    ((u8 *)arg0)[0x3A] = c;
-    ((u8 *)arg0)[0x3B] = d;
-    ((u8 *)arg0)[0x3C] = ((u8 *)arg0)[0x38];
-    ((u8 *)arg0)[0x3D] = ((u8 *)arg0)[0x39];
-    ((u8 *)arg0)[0x3E] = ((u8 *)arg0)[0x3A];
-    ((u8 *)arg0)[0x3F] = ((u8 *)arg0)[0x3B];
-    if (chk < 0x80) {
-        if (arg1[1] < 0x80) {
-            if (arg1[2] < 0x80) {
-                *(u16 *)((u8 *)arg0 + 0x54) = (u16)(*(u16 *)((u8 *)arg0 + 0x54) & ~1);
-                *(u16 *)((u8 *)arg0 + 0x54) = (u16)(*(u16 *)((u8 *)arg0 + 0x54) | 2);
-                return;
-            }
-        }
+typedef struct Obj_80058970 {
+    u8 pad0[0x38];
+    Rgba_80058970 color;
+    Rgba_80058970 base;
+    u8 pad40[0x54 - 0x40];
+    u16 flags;
+} Obj_80058970;
+
+static inline void SetColor_80058970(Obj_80058970 *obj, const Rgba_80058970 *c) {
+    obj->color.r = c->r;
+    obj->color.g = c->g;
+    obj->color.b = c->b;
+    obj->color.a = c->a;
+    obj->base.r = obj->color.r;
+    obj->base.g = obj->color.g;
+    obj->base.b = obj->color.b;
+    obj->base.a = obj->color.a;
+}
+
+void fn_80058970(Obj_80058970 *obj, Rgba_80058970 c) {
+    SetColor_80058970(obj, &c);
+    if (c.r < 0x80 && c.g < 0x80 && c.b < 0x80) {
+        obj->flags &= ~1;
+        obj->flags |= 2;
+    } else {
+        obj->flags &= ~2;
+        obj->flags |= 1;
     }
-    *(u16 *)((u8 *)arg0 + 0x54) = (u16)(*(u16 *)((u8 *)arg0 + 0x54) & ~2);
-    *(u16 *)((u8 *)arg0 + 0x54) = (u16)(*(u16 *)((u8 *)arg0 + 0x54) | 1);
 }
 #pragma use_lmw_stmw on
 void fn_80058A0C(void *arg0, s32 arg1, s32 arg2, s32 arg3)

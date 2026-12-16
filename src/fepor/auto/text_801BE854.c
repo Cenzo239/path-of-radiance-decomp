@@ -652,25 +652,17 @@ void *fn_801BE7F8(void);
 u8 fn_801BE808(void);
 
 
-static inline s16 G1_801BE854(const void *p) {
-    return *(s16 *)((u8 *)p + 0x30);
-}
 s32 fn_801BE854(s32 unused, void *parent, void *entry) {
-    void fn_80176888(void *, void *, f32, f32);
+    /* Real signature: fn_80176888(name, parent, f32 x, f32 y). Declared floats-first (same
+       registers: r3/r4, f1/f2) like fn_8016B25C, which gives the original's argument order. */
+    void fn_80176888(f32, f32, void *, void *);
     extern u8 lbl_8027C698[];
     extern u32 lbl_802EF4C8[];
-    s16 px, ex, py, ey;
-    f32 x;
-    f32 y;
 
     if (*(u8 *)((u8 *)entry + 0x39) == 2) {
-        px = G1_801BE854(parent);
-        ex = *(s16 *)((u8 *)entry + 0x30);
-        py = *(s16 *)((u8 *)parent + 0x32);
-        ey = *(s16 *)((u8 *)entry + 0x32);
-        x = (f32)(px + ex);
-        y = (f32)(py + ey);
-        fn_80176888(lbl_8027C698 + 0x2AB, parent, x, y);
+        fn_80176888((f32)(*(s16 *)((u8 *)parent + 0x30) + *(s16 *)((u8 *)entry + 0x30)),
+                    (f32)(*(s16 *)((u8 *)parent + 0x32) + *(s16 *)((u8 *)entry + 0x32)),
+                    lbl_8027C698 + 0x2AB, parent);
         return 0;
     }
     *((u8 *)lbl_802EF4C8 + 8) = 0x83;
