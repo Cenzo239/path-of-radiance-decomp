@@ -2258,11 +2258,11 @@ extern "C" void fn_800E7D10(void *arg0, String *arg1);
 #pragma cplusplus reset
 
 #pragma cplusplus on
-extern "C" void fn_800E7DA4(void *arg0, void *arg1);
+extern "C" void *fn_800E7DA4(void *arg0, void *arg1);
 #pragma cplusplus on
-extern "C" void fn_800E7DF8(void *arg0, void *arg1);
+extern "C" void *fn_800E7DF8(void *arg0, void *arg1);
 #pragma cplusplus reset
-extern "C" void fn_800E7E4C(void *arg0, void *arg1);
+extern "C" void *fn_800E7E4C(void *arg0, void *arg1);
 #pragma cplusplus reset
 
 #pragma cplusplus on
@@ -2274,16 +2274,16 @@ extern "C" u8 fn_800E903C(void *);
 extern "C" s32 fn_800E7EA0(void *obj);
 
 
-extern "C" void fn_800E7F60(void *arg0, void *arg1);
+extern "C" void *fn_800E7F60(void *arg0, void *arg1);
 #pragma dont_inline reset
 #pragma cplusplus reset
 
 #pragma cplusplus on
 #pragma dont_inline on
-extern "C" void fn_800E7FB4(void *arg0, String *arg1);
+extern "C" void *fn_800E7FB4(void *arg0, String *arg1);
 
 
-extern "C" void fn_800E8008(void *arg0, void *arg1);
+extern "C" void *fn_800E8008(void *arg0, void *arg1);
 #pragma dont_inline reset
 #pragma cplusplus reset
 #pragma cplusplus on

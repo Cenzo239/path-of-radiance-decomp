@@ -356,7 +356,7 @@ extern "C" void fn_8013406C(void *arg0, s32 arg1);
 #pragma push
 #pragma global_optimizer on
 #pragma scheduling on
-extern "C" void fn_80134280(const void *arg0_c) { void *arg0 = (void *)arg0_c;
+extern "C" s32 fn_80134280(const void *arg0_c) { void *arg0 = (void *)arg0_c;
 s32 fn_80019E04(u32);
 s32 off = *(s32 *)((u8*)arg0+0x4C)*0x48;
 s16 count=0;
@@ -365,8 +365,7 @@ u32 *p=(u32*)(*(u8**)((u8*)arg0+0x50)+off);
 for(u32 i=0;i<9;i++,p+=2) {
 if(*p && count++==(s16)lim) break;
 }
-fn_80019E04(*p);
-}
+return fn_80019E04(*p);}
 #pragma pop
 #pragma cplusplus reset
 #pragma use_lmw_stmw reset

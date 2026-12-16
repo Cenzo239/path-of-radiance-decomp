@@ -2193,43 +2193,43 @@ extern "C" void fn_800E7D10(void *arg0, String *arg1) {
 #pragma cplusplus reset
 
 #pragma cplusplus on
-extern "C" void fn_800E7DA4(void *arg0, void *arg1) {
+extern "C" void *fn_800E7DA4(void *arg0, void *arg1) {
     void *fn_800C93EC(void *);
     struct Obj {
         u8 pad[0x10];
         virtual void v0() = 0;
         virtual void v1() = 0;
-        virtual void v2(char *, void *) = 0;
+        virtual void *v2(char *, void *) = 0;
     };
     extern char lbl_80272230[];
 
-    ((Obj *)arg0)->v2(lbl_80272230 + 0x2E, fn_800C93EC(arg1));
+    return ((Obj *)arg0)->v2(lbl_80272230 + 0x2E, fn_800C93EC(arg1));
 }
 #pragma cplusplus on
-extern "C" void fn_800E7DF8(void *arg0, void *arg1) {
+extern "C" void *fn_800E7DF8(void *arg0, void *arg1) {
     void *fn_800C93EC(void *);
     struct Obj {
         u8 pad[0x10];
         virtual void v0() = 0;
         virtual void v1() = 0;
-        virtual void v2(char *, void *) = 0;
+        virtual void *v2(char *, void *) = 0;
     };
     extern char lbl_80272230[];
 
-    ((Obj *)arg0)->v2(lbl_80272230 + 0x3C, fn_800C93EC(arg1));
+    return ((Obj *)arg0)->v2(lbl_80272230 + 0x3C, fn_800C93EC(arg1));
 }
 #pragma cplusplus reset
-extern "C" void fn_800E7E4C(void *arg0, void *arg1) {
+extern "C" void *fn_800E7E4C(void *arg0, void *arg1) {
     void *fn_800C93EC(void *);
     struct Obj {
         u8 pad[0x10];
         virtual void v0() = 0;
         virtual void v1() = 0;
-        virtual void v2(char *, void *) = 0;
+        virtual void *v2(char *, void *) = 0;
     };
     extern char lbl_80272230[];
 
-    ((Obj *)arg0)->v2(lbl_80272230 + 0x6, fn_800C93EC(arg1));
+    return ((Obj *)arg0)->v2(lbl_80272230 + 0x6, fn_800C93EC(arg1));
 }
 #pragma cplusplus reset
 
@@ -2273,17 +2273,17 @@ extern "C" s32 fn_800E7EA0(void *obj) {
     return 0;
 }
 
-extern "C" void fn_800E7F60(void *arg0, void *arg1) {
+extern "C" void *fn_800E7F60(void *arg0, void *arg1) {
     void *fn_800C93EC(void *);
     struct Obj {
         u8 pad[0x10];
         virtual void v0() = 0;
         virtual void v1() = 0;
-        virtual void v2(char *, void *) = 0;
+        virtual void *v2(char *, void *) = 0;
     };
     extern char lbl_80272230[];
 
-    ((Obj *)arg0)->v2(lbl_80272230 + 0x16, fn_800C93EC(arg1));
+    return ((Obj *)arg0)->v2(lbl_80272230 + 0x16, fn_800C93EC(arg1));
 }
 
 #pragma dont_inline reset
@@ -2291,30 +2291,30 @@ extern "C" void fn_800E7F60(void *arg0, void *arg1) {
 
 #pragma cplusplus on
 #pragma dont_inline on
-extern "C" void fn_800E7FB4(void *arg0, String *arg1) {
+extern "C" void *fn_800E7FB4(void *arg0, String *arg1) {
     struct Obj {
         u8 pad[0x10];
         virtual void v0() = 0;
         virtual void v1() = 0;
-        virtual void v2(char *, M2C_UNK *) = 0;
+        virtual void *v2(char *, M2C_UNK *) = 0;
     };
     extern char lbl_80272230[];
 
-    ((Obj *)arg0)->v2(lbl_80272230 + 0x34, fn_800C93EC(arg1));
+    return ((Obj *)arg0)->v2(lbl_80272230 + 0x34, fn_800C93EC(arg1));
 }
 
-extern "C" void fn_800E8008(void *arg0, void *arg1) {
+extern "C" void *fn_800E8008(void *arg0, void *arg1) {
     void *fn_800C93EC(void *);
     struct Obj {
         u8 pad[0x10];
         virtual void v0() = 0;
         virtual void v1() = 0;
-        virtual void v2(char *, void *) = 0;
-        virtual void v3(char *, void *) = 0;
+        virtual void *v2(char *, void *) = 0;
+        virtual void *v3(char *, void *) = 0;
     };
     extern char lbl_80272230[];
 
-    ((Obj *)arg0)->v3(lbl_80272230 + 0x10, fn_800C93EC(arg1));
+    return ((Obj *)arg0)->v3(lbl_80272230 + 0x10, fn_800C93EC(arg1));
 }
 
 #pragma dont_inline reset

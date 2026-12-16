@@ -1169,7 +1169,7 @@ extern "C" void fn_801743B4(void *arg0) {
 #pragma push
 #pragma global_optimizer on
 #pragma optimization_level 2
-extern "C" void fn_80174998(void *p, s32 x, s32 y, s32 style) {
+extern "C" void *fn_80174998(void *p, s32 x, s32 y, s32 style) {
 extern u16 lbl_802951B8[],lbl_80295160[];
 s16 width,height;
 struct Rect { static void set(void *p,s16 x,s16 y,s16 w,s16 h) {
@@ -1198,6 +1198,7 @@ M2C_FIELD(p,u32 *,0x40)=0;
 Rect::set(p,0x54,4,(s16)(M2C_FIELD(p,s16 *,0xe)-M2C_FIELD(p,s16 *,0xa))-6,(s16)(M2C_FIELD(p,s16 *,0x10)-M2C_FIELD(p,s16 *,0xc))-6);
 M2C_FIELD(p,s16 *,0x3c)=0; M2C_FIELD(p,s16 *,0x3e)=0;
 M2C_FIELD(p,u32 *,0x34)|=0x10;
+    return p;
 }
 #pragma pop
 
@@ -1720,7 +1721,7 @@ static inline void Stream_InitBase(void *self) {
     *(u8 *)((u8 *)self + 0xC) = 0;
 }
 #pragma cplusplus on
-extern "C" void fn_8017A7D4(void *arg0, s32 arg1);
+extern "C" void *fn_8017A7D4(void *arg0, s32 arg1);
 #pragma cplusplus reset
 void fn_8017A810(void *arg0, s32 arg1, s32 arg2);
 

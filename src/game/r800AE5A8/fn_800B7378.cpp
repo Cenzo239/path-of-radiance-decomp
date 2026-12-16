@@ -18,7 +18,7 @@ struct MemBuf {
 struct MemIn : MemBuf {
     ~MemIn() { vt = lbl_802842B8; }
 };
-extern "C" void fn_8017A7D4(MemIn *, void *);
+extern "C" void *fn_8017A7D4(MemIn *, void *);
 extern "C" void fn_80016628(MemIn *);
 extern "C" void fn_800C2930(void *, MemIn *);
 extern "C" s32 fn_800B7378(void) {

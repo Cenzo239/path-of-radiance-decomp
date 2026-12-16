@@ -374,7 +374,7 @@ for it in range(8):
                 RES[tgt] |= got; chg = True
     if not chg:
         break
-DEF=re.compile(r'^[A-Za-z_][\w \*]*?\b(fn_[0-9A-F]{8})\s*\(\s*(void)?\s*\)\s*\{', re.M)
+DEF=re.compile(r'^(?:extern\s+"C"\s+)?[A-Za-z_][\w \*]*?\b(fn_[0-9A-F]{8})\s*\(\s*(void)?\s*\)\s*\{', re.M)
 CALL=re.compile(r'\b(fn_[0-9A-F]{8})\s*\(\s*\)')
 defs=[];calls={}
 for p in sorted(glob.glob('src/**/*.c',recursive=True)+glob.glob('src/**/*.cpp',recursive=True)):
@@ -396,7 +396,7 @@ for p in sorted(glob.glob('src/**/*.c',recursive=True)+glob.glob('src/**/*.cpp',
             calls.setdefault(fn,[]).append(p)
 print("definitions without params whose asm reads int arg regs:",len(defs))
 for d in defs: print(' DEF',*d)
-RDEF = re.compile(r'^(?:static\s+|inline\s+)*(void|[A-Za-z_][\w \*]*?)\s*\b(fn_[0-9A-F]{8})\s*\(([^;{)]*)\)\s*\{', re.M)
+RDEF = re.compile(r'^(?:extern\s+"C"\s+)?(?:static\s+|inline\s+)*(void|[A-Za-z_][\w \*]*?)\s*\b(fn_[0-9A-F]{8})\s*\(([^;{)]*)\)\s*\{', re.M)
 rets = []
 for p in sorted(glob.glob('src/**/*.c', recursive=True) + glob.glob('src/**/*.cpp', recursive=True)):
     s = open(p, errors='replace').read()
@@ -418,7 +418,7 @@ for p in sorted(glob.glob('src/**/*.c', recursive=True) + glob.glob('src/**/*.cp
             rets.append((fn, 'noreturn', sorted(RES[fn]), p))
 print("definitions whose result a caller uses but that are void / don't return a value:", len(rets))
 for r in rets: print(' RET', *r)
-FEWDEF = re.compile(r'^(?:static\s+|inline\s+)*[A-Za-z_][\w \t\*]*?\b(fn_[0-9A-F]{8})\s*\(([^;{}()]*)\)\s*\{', re.M)
+FEWDEF = re.compile(r'^(?:extern\s+"C"\s+)?(?:static\s+|inline\s+)*[A-Za-z_][\w \t\*]*?\b(fn_[0-9A-F]{8})\s*\(([^;{}()]*)\)\s*\{', re.M)
 few = []
 for p in sorted(glob.glob('src/**/*.c', recursive=True) + glob.glob('src/**/*.cpp', recursive=True)):
     s = open(p, errors='replace').read()

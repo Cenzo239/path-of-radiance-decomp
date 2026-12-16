@@ -1109,7 +1109,7 @@ void fn_80174208(void *arg0);
 extern "C" void fn_801743B4(void *arg0);
 
 
-extern "C" void fn_80174998(void *p, s32 x, s32 y, s32 style);
+extern "C" void *fn_80174998(void *p, s32 x, s32 y, s32 style);
 #pragma cplusplus reset
 
 #pragma cplusplus on
@@ -1760,7 +1760,7 @@ static inline void Stream_InitBase(void *self) {
     *(u8 *)((u8 *)self + 0xC) = 0;
 }
 #pragma cplusplus on
-extern "C" void fn_8017A7D4(void *arg0, s32 arg1);
+extern "C" void *fn_8017A7D4(void *arg0, s32 arg1);
 #pragma cplusplus reset
 void fn_8017A810(void *arg0, s32 arg1, s32 arg2);
 
