@@ -662,3 +662,20 @@ What blocks a wider rollout:
   positives (macro arguments, real zero offsets); not reviewed.
 - Section 3 (extra parameters): which of the 162 callees are fake arguments vs. unused real
   parameters is not verified per callee.
+
+## 11. Structs passed by value to pointer parameters (round 41)
+
+On PPC a struct argument is passed as a pointer to a copy the caller makes, so a draft could
+declare `f(GXColor c)` while the definition takes `u8 *`. On a PC ABI that passes the bytes in
+registers or on the stack and the callee reads garbage. Round 41 made the copy explicit at 12
+sites (`T tmp = v; f(&tmp);`, objects identical). Left for the port, because the explicit form
+changes stack slots or register allocation in exact code:
+
+| Caller | Callee | Declared | Port fix |
+|---|---|---|---|
+| `fn_80110228` (4 calls) | `fn_800DB67C` | `(Obj *, Vec, s32)` | pass `&copy` of the Vec |
+| `fn_800D06BC` | `fn_800E9020` | `(s32, Vec3, s32)` | pass `&copy`; the third argument is fake |
+| `fn_800E0728`, `fn_800E0C44` (81 units) | SortIterator methods | iterator class by value | pass a pointer to a copy |
+
+`fn_80116F84` overrides a vtable slot of `fn_800DB7A4` and forwards f1/f2 unchanged; its
+definition now names those float parameters.

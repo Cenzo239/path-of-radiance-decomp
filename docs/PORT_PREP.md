@@ -286,3 +286,32 @@ Still implicit, so a native port built from this C must fix them by hand:
 - Verification pattern for C-only cleanups: dtk disasm of the object (with relocations) must be
   identical, AND a liveness test (a dummy change must alter the object) — unused static inlines
   pass any byte check.
+
+## Round 41 (port round, 2026-12-16)
+
+- Real bug fixed: `fn_80124E58` stored the velocity as plain s16 and set GQR5 to 0x08070007;
+  the original stores 8.8 fixed point (`v * 256`) and uses 0x08070807, which its sibling
+  `fn_8012497C` needs to dequantise the values.
+- Invented parameters removed: `fn_80256054` is `(void *, u8)` (four parameters and a dead
+  `previous = arg5` existed only in the draft; 153 files' declarations updated).
+- Structs passed by value to callees that take a pointer (works on PPC, where a by-value struct
+  is passed as a pointer to a caller-made copy, crashes on a PC ABI): 12 call sites now make the
+  copy explicitly and pass `&tmp` (`fn_80007668`, `fn_800072B0`, `fn_80051564`, `fn_8014B388`,
+  `fn_8014BB58`, `fn_801EA248`, `fn_800DB7A4` via `fn_80116F84`); exact objects identical. The
+  three cases that could not be made identical are listed in docs/PORT_HACKS.md 11.
+- Return values callers read: `fn_800E7DA4`/`DF8`/`E4C`/`F60`/`FB4`/`fn_800E8008` (child lookup
+  through a virtual; callers use the result) now return it, the constructors `fn_80174998`,
+  `fn_8017A7D4` and `fn_8013FBDC` (operator+=) return `this`, `fn_80134280` returns its final
+  call. `tools/implicit_args.py` reports 0 RET cases now; objects identical.
+- Tools: `tools/implicit_args.py` ignores `_savegpr`/`_restgpr` calls when tracking argument
+  registers (61 arities corrected) and recognises `extern "C"` definitions; new
+  `tools/op_check.py` counts semantic instruction classes (signed/unsigned compares, extension
+  widths, loads, float ops) per draft against the original to find wrong types or operators.
+- Reviewed and found equivalent (scheduling, unrolling, induction variables, reloads around
+  volatile stores, fp_contract fusion): fn_8009B900, fn_80264BF0, fn_80264D88, fn_802643C0,
+  fn_80073E70, fn_800C19E8, fn_801D3860, fn_80006B18, fn_80041514, fn_80243FB8, fn_8025A3A4,
+  fn_8003EAE8, fn_8004EB14, fn_80087F50, fn_800D5DB0, fn_800F0F90, fn_8008F4BC, fn_80249E3C,
+  fn_8024946C, fn_8000E7FC, fn_801B3DC8, fn_80051564, fn_80123D1C, fn_80247358, fn_80248D28,
+  fn_80196558.
+- Accepted draft drops (port fixes): fn_80009008, fn_8007F844, fn_8008F4BC, fn_80124E58,
+  fn_80256054. Counts unchanged: exact 8565, equiv 371, draft 313; matched code 71.41 %.
