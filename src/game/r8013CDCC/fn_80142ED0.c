@@ -178,15 +178,14 @@ extern f32 lbl_8036A760;
 extern f32 lbl_8036A770;
 }
 
-static inline void Settle(f32 *v, f32 sc) {
-    if (sc < lbl_8036A75C) {
-        if ((*v += lbl_8036A760) >= -lbl_80367098[0]) {
-            *v = lbl_8036A75C;
+static inline void Settle(f32 &v) {
+    if (v < lbl_8036A75C) {
+        if ((v += lbl_8036A760) >= -lbl_80367098[0]) {
+            v = lbl_8036A75C;
         }
-    } else if (sc > lbl_8036A75C) {
-        *v -= lbl_8036A760;
-        if (*v <= lbl_80367098[0]) {
-            *v = lbl_8036A75C;
+    } else if (v > lbl_8036A75C) {
+        if ((v -= lbl_8036A760) <= lbl_80367098[0]) {
+            v = lbl_8036A75C;
         }
     }
 }
@@ -263,7 +262,7 @@ extern "C" void fn_80142ED0(ItemWin *w, Ctx *ctx) {
     fn_80009C0C(lbl_8036A770);
     fn_8000A248();
     off = w->scroll;
-    Settle(&w->scroll, w->scroll);
+    Settle(w->scroll);
     dir = Sign(off);
     if (dir > 0 && first > 0) {
         first--;
@@ -273,10 +272,7 @@ extern "C" void fn_80142ED0(ItemWin *w, Ctx *ctx) {
     y = w->x8e + (w->x8a + 4);
     x = w->x8c + w->x88;
     i = -(dir > 0);
-    end = rows;
-    if (dir < 0) {
-        end++;
-    }
+    end = (dir < 0) ? (rows + 1) : rows;
     for (; i < end; i++) {
         if (i >= count - first) {
             break;

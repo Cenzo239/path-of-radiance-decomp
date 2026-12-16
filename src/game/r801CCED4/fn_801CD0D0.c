@@ -1,80 +1,139 @@
 #include "m2c_prelude.h"
 
-/* wip draft (m2c): fn_801CD0D0. Not built; compiles with cflags_game but does not match (108/119). */
+#pragma cplusplus on
 
-extern u8 lbl_8028FDB0[0x10];
-extern u8 lbl_80292230[0x28];
-extern u8 lbl_80295478[0x38];
-extern u8 lbl_80298448[0x50];
+extern "C" {
+extern void *lbl_8028FDB0[];
+extern void *lbl_80292230[];
+extern void *lbl_80295478[];
+extern void *lbl_80298448[];
 extern f32 lbl_8036B4D0;
-
-s8 *fn_801CD0D0(s8 *arg0, s16 arg1, s16 arg2, s16 arg3, s32 arg4) {
-    M2C_FIELD(arg0, M2C_UNK **, 0) = lbl_8028FDB0;
-    M2C_FIELD(arg0, s32 *, 4) = 0;
-    M2C_FIELD(arg0, M2C_UNK **, 0) = lbl_80292230;
-    M2C_FIELD(arg0, s16 *, 8) = -1;
-    M2C_FIELD(arg0, s16 *, 0xA) = arg1;
-    M2C_FIELD(arg0, s16 *, 0xC) = arg2;
-    M2C_FIELD(arg0, s16 *, 0xE) = arg1;
-    M2C_FIELD(arg0, s16 *, 0x10) = arg2;
-    M2C_FIELD(arg0, s16 *, 0x12) = 0;
-    M2C_FIELD(arg0, s16 *, 0x14) = 0;
-    M2C_FIELD(arg0, s16 *, 0x16) = 0;
-    M2C_FIELD(arg0, s16 *, 0x18) = 0;
-    M2C_FIELD(arg0, s16 *, 0x1A) = 0;
-    M2C_FIELD(arg0, s16 *, 0x1C) = 0;
-    M2C_FIELD(arg0, s8 *, 0x1E) = 0xFF;
-    M2C_FIELD(arg0, s8 *, 0x1F) = 0xFF;
-    M2C_FIELD(arg0, s8 *, 0x20) = 0xFF;
-    M2C_FIELD(arg0, s8 *, 0x21) = 0xFF;
-    M2C_FIELD(arg0, s16 *, 0x22) = arg3;
-    M2C_FIELD(arg0, s16 *, 0x24) = 0;
-    M2C_FIELD(arg0, f32 *, 0x28) = (f32) (1.0f);
-    M2C_FIELD(arg0, f32 *, 0x2C) = (f32) (1.0f);
-    M2C_FIELD(arg0, f32 *, 0x30) = (f32) (1.0f);
-    M2C_FIELD(arg0, s32 *, 0x34) = 0;
-    M2C_FIELD(arg0, s32 *, 0x38) = 0;
-    M2C_FIELD(arg0, M2C_UNK **, 0) = lbl_80298448;
-    M2C_FIELD(arg0, s32 *, 0x3C) = arg4;
-    M2C_FIELD(arg0, s16 *, 0x40) = 0;
-    M2C_FIELD(arg0, s16 *, 0x42) = 0;
-    M2C_FIELD(arg0, s16 *, 0x44) = 0;
-    M2C_FIELD(arg0, s16 *, 0x46) = 0;
-    M2C_FIELD(arg0, s16 *, 0x48) = 0;
-    M2C_FIELD(arg0, s16 *, 0x4A) = 0;
-    M2C_FIELD(arg0, s16 *, 0x4C) = -1;
-    M2C_FIELD(arg0, s16 *, 0x4E) = -1;
-    M2C_FIELD(arg0, f32 *, 0x58) = (f32) lbl_8036B4D0;
-    M2C_FIELD(arg0, M2C_UNK **, 0x5C) = lbl_80295478;
-    M2C_FIELD(arg0, s32 *, 0x60) = 0;
-    M2C_FIELD(arg0, s32 *, 0x64) = 2;
-    M2C_FIELD(arg0, s8 *, 0x68) = 1;
-    M2C_FIELD(arg0, s8 *, 0x69) = 1;
-    M2C_FIELD(arg0, s16 *, 0x70) = 0;
-    M2C_FIELD(arg0, s16 *, 0x72) = 0;
-    M2C_FIELD(arg0, f32 *, 0x74) = (f32) (1.0f);
-    M2C_FIELD(arg0, f32 *, 0x78) = (f32) (1.0f);
-    M2C_FIELD(arg0, s8 *, 0x7C) = 0xFF;
-    M2C_FIELD(arg0, s8 *, 0x7D) = 0xFF;
-    M2C_FIELD(arg0, s8 *, 0x7E) = 0xFF;
-    M2C_FIELD(arg0, s8 *, 0x7F) = 0xFF;
-    M2C_FIELD(arg0, f32 *, 0x80) = (f32) lbl_8036B4D0;
-    M2C_FIELD(M2C_FIELD(arg0, M2C_UNK **, 0x5C), M2C_UNK (**)(s8 *, M2C_UNK, M2C_UNK *, M2C_UNK *, f32), 0xC)(arg0 + 0x5C, 2, lbl_80295478, lbl_80298448, (1.0f));
-    M2C_FIELD(arg0, M2C_UNK **, 0x84) = lbl_80295478;
-    M2C_FIELD(arg0, s32 *, 0x88) = 0;
-    M2C_FIELD(arg0, s32 *, 0x8C) = 3;
-    M2C_FIELD(arg0, s8 *, 0x90) = 1;
-    M2C_FIELD(arg0, s8 *, 0x91) = 1;
-    M2C_FIELD(arg0, s16 *, 0x98) = 0;
-    M2C_FIELD(arg0, s16 *, 0x9A) = 0;
-    M2C_FIELD(arg0, f32 *, 0x9C) = (f32) (1.0f);
-    M2C_FIELD(arg0, f32 *, 0xA0) = (f32) (1.0f);
-    M2C_FIELD(arg0, s8 *, 0xA4) = 0xFF;
-    M2C_FIELD(arg0, s8 *, 0xA5) = 0xFF;
-    M2C_FIELD(arg0, s8 *, 0xA6) = 0xFF;
-    M2C_FIELD(arg0, s8 *, 0xA7) = 0xFF;
-    M2C_FIELD(arg0, f32 *, 0xA8) = (f32) lbl_8036B4D0;
-    M2C_FIELD(M2C_FIELD(arg0, M2C_UNK **, 0x84), M2C_UNK (**)(s8 *, M2C_UNK, M2C_UNK, M2C_UNK, f32), 0xC)(arg0 + 0x84, 1, 3, 0, (1.0f));
-    M2C_FIELD(M2C_FIELD(arg0, M2C_UNK **, 0), M2C_UNK (**)(s8 *), 0x28)(arg0);
-    return arg0;
 }
+
+struct Base0_1CD0D0 {
+    void **vtbl; /* 0x00 */
+    s32 refs;    /* 0x04 */
+    void Init0() {
+        vtbl = lbl_8028FDB0;
+        refs = 0;
+    }
+};
+
+struct Base1_1CD0D0 : Base0_1CD0D0 {
+    s16 x08;
+    s16 x0A;
+    s16 x0C;
+    s16 x0E;
+    s16 x10;
+    s16 x12;
+    s16 x14;
+    s16 x16;
+    s16 x18;
+    s16 x1A;
+    s16 x1C;
+    u8 r, g, b, a; /* 0x1E */
+    s16 x22;
+    s16 x24;
+    u8 pad26[2];
+    f32 sx;      /* 0x28 */
+    f32 sy;      /* 0x2C */
+    f32 sz;      /* 0x30 */
+    s32 x34;
+    s32 x38;
+
+    void Init1(s16 x, s16 y, s16 rot) {
+        Init0();
+        vtbl = lbl_80292230;
+        x08 = -1;
+        x0A = x;
+        x0C = y;
+        x0E = x;
+        x10 = y;
+        x12 = 0;
+        x14 = 0;
+        x16 = 0;
+        x18 = 0;
+        x1A = 0;
+        x1C = 0;
+        r = 0xFF;
+        g = 0xFF;
+        b = 0xFF;
+        a = 0xFF;
+        x22 = rot;
+        x24 = 0;
+        sx = 1.0f;
+        sy = 1.0f;
+        sz = 1.0f;
+        x34 = 0;
+        x38 = 0;
+    }
+};
+
+struct Sub_1CD0D0 {
+    void **vtbl; /* 0x00 */
+    s32 x04;
+    s32 x08;
+    s8 x0C;
+    s8 x0D;
+    u8 pad0E[6];
+    s16 x14;
+    s16 x16;
+    f32 x18;
+    f32 x1C;
+    u8 r, g, b, a; /* 0x20 */
+    f32 x24;
+
+    void Init(s32 kind, s32 v) {
+        vtbl = lbl_80295478;
+        x04 = 0;
+        x08 = kind;
+        x0C = 1;
+        x0D = 1;
+        x14 = 0;
+        x16 = 0;
+        x18 = 1.0f;
+        x1C = 1.0f;
+        r = 0xFF;
+        g = 0xFF;
+        b = 0xFF;
+        a = 0xFF;
+        x24 = lbl_8036B4D0;
+        ((void (*)(Sub_1CD0D0 *, s32))vtbl[0xC / 4])(this, v);
+    }
+};
+
+struct Obj_1CD0D0 : Base1_1CD0D0 {
+    s32 x3C;
+    s16 x40;
+    s16 x42;
+    s16 x44;
+    s16 x46;
+    s16 x48;
+    s16 x4A;
+    s16 x4C;
+    s16 x4E;
+    u8 pad50[8];
+    f32 x58;
+    Sub_1CD0D0 sub1; /* 0x5C */
+    Sub_1CD0D0 sub2; /* 0x84 */
+};
+
+extern "C" Obj_1CD0D0 *fn_801CD0D0(Obj_1CD0D0 *self, s16 x, s16 y, s16 rot, s32 arg4) {
+    self->Init1(x, y, rot);
+    self->vtbl = lbl_80298448;
+    self->x3C = arg4;
+    self->x40 = 0;
+    self->x42 = 0;
+    self->x44 = 0;
+    self->x46 = 0;
+    self->x48 = 0;
+    self->x4A = 0;
+    self->x4C = -1;
+    self->x4E = -1;
+    self->x58 = lbl_8036B4D0;
+    self->sub1.Init(2, 2);
+    self->sub2.Init(3, 1);
+    ((void (*)(Obj_1CD0D0 *))self->vtbl[0x28 / 4])(self);
+    return self;
+}
+#pragma cplusplus reset

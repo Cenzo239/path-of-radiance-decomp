@@ -1,61 +1,108 @@
 #include "m2c_prelude.h"
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c, compile errors fixed by repair_draft.py): fn_801414F8. Not built; compiles with cflags_game but does not match (73/78). */
+#pragma cplusplus on
 
-s8 * fn_8000CAA0();
-s8 * fn_8000CAF0();
-M2C_UNK fn_8013FCE0();
-s8 * fn_80140B04();
-void fn_8014127C(void *);
-M2C_UNK fn_80142060();
-extern u8 lbl_80292278[0x20];
-
-s8 *fn_801414F8(s32 arg0, s8 *arg1, s8 *arg2, u8 arg3, s32 arg4) {
-    s8 *sp10;
-    s8 *spC;
-    M2C_UNK sp8;
-    s16 temp_r4;
-    s16 temp_r5;
-    s8 *temp_r0;
-    s8 *temp_r27;
-    s8 *var_r3;
-    s8 *var_r4;
-
-    if (arg3 != 0) {
-        var_r4 = fn_8000CAA0(lbl_80292278, arg0, lbl_80292278);
-    } else {
-        var_r4 = fn_8000CAF0(lbl_80292278, arg0, lbl_80292278);
+struct Pt {
+    s16 x;
+    s16 y;
+    Pt &operator=(const Pt &p) {
+        x = p.x;
+        y = p.y;
+        return *this;
     }
-    if (var_r4 != NULL) {
-        M2C_FIELD(var_r4, s8 *, 0x30) = 0;
-        fn_80142060(var_r4 + 0x34);
-    }
-    sp10 = arg1;
-    if (arg1 != NULL) {
-        temp_r27 = fn_80140B04(var_r4 + 0x34);
-        var_r3 = M2C_FIELD(fn_80140B04(var_r4 + 0x34), s8 **, 4);
-        while ((var_r3 != temp_r27) && ((s32)((u32) M2C_FIELD(var_r3, u32 *, 8)) != (s32)(sp10))) {
-            var_r3 = M2C_FIELD(var_r3, s8 **, 4);
+};
+
+struct Target {
+    u32 x0;
+    s32 refs;
+    u8 pad8[2];
+    Pt pos;        /* 0x0A */
+    u8 padE[0x16];
+    s16 frames;    /* 0x24 */
+};
+
+struct Node {
+    Node *prev;
+    Node *next;
+    Target *data;
+};
+
+struct I0 { Node *n; };
+struct Iter : I0 {
+    Iter() {}
+    Iter(Node *x) { n = x; }
+};
+
+struct NodeEnd {
+    Node *prev;
+    Node *next;
+};
+
+struct Tween {
+    u8 pad0[0x28];
+    s16 step;       /* 0x28 */
+    u8 pad2A[6];
+    u8 x30;
+    u8 pad31[3];
+    u32 count;      /* 0x34: target list */
+    NodeEnd end;    /* 0x38 */
+    Pt from;        /* 0x40 */
+    Pt to;          /* 0x44 */
+    s32 x48;        /* 0x48 */
+};
+
+extern "C" {
+void *fn_8000CAA0(void *pool, s32 id);
+void *fn_8000CAF0(void *pool, s32 id);
+void fn_80142060(void *list);
+Node *fn_80140B04(void *list);
+Iter fn_8013FCE0(u32 *, const Iter &, Target *const &);
+void fn_8014127C(Tween *);
+extern u8 lbl_80292278[];
+}
+
+static inline void PushBack(Tween *o, Target *const &t) {
+    fn_8013FCE0(&o->count, Iter((Node *)&o->end), t);
+}
+
+static inline void AddTarget(Tween *o, Target *t) {
+    if (t) {
+        Node *e = fn_80140B04(&o->count);
+        Node *n = fn_80140B04(&o->count)->next;
+        while (n != e && n->data != t) {
+            n = n->next;
         }
-        temp_r0 = var_r4 + 0x38;
-        if (var_r3 == temp_r0) {
-            spC = temp_r0;
-            fn_8013FCE0(&sp8, var_r4 + 0x34, &spC, &sp10);
-            if (sp10 != NULL) {
-                M2C_FIELD(sp10, s32 *, 4) = (s32) (M2C_FIELD(sp10, s32 *, 4) + 1);
+        if (n == (Node *)&o->end) {
+            PushBack(o, t);
+            if (t) {
+                t->refs++;
             }
         }
     }
-    temp_r4 = M2C_FIELD(arg2, s16 *, 0);
-    M2C_FIELD(var_r4, s16 *, 0x28) = (s16) M2C_FIELD(arg1, s16 *, 0x24);
-    M2C_FIELD(var_r4, s16 *, 0x40) = (s16) M2C_FIELD(arg1, s16 *, 0xA);
-    temp_r5 = M2C_FIELD(arg1, s16 *, 0xC);
-    M2C_FIELD(var_r4, s16 *, 0x42) = temp_r5;
-    M2C_FIELD(var_r4, s16 *, 0x44) = temp_r4;
-    M2C_FIELD(var_r4, s16 *, 0x46) = (s16) M2C_FIELD(arg2, s16 *, 2);
-    M2C_FIELD(var_r4, s32 *, 0x48) = arg4;
-    fn_8014127C(var_r4);
-    return var_r4;
 }
+
+extern "C" Tween *fn_801414F8(s32 id, Target *t, const Pt *to, u8 head, s32 arg4) {
+    Tween *o;
+    Tween *mem;
+
+    if (head) {
+        mem = (Tween *)fn_8000CAA0(lbl_80292278, id);
+    } else {
+        mem = (Tween *)fn_8000CAF0(lbl_80292278, id);
+    }
+    o = mem;
+    if (mem) {
+        mem->x30 = 0;
+        fn_80142060(&mem->count);
+    }
+    AddTarget(o, t);
+    o->step = t->frames;
+    o->from = t->pos;
+    o->to = *to;
+    o->x48 = arg4;
+    fn_8014127C(o);
+    return o;
+}
+#pragma cplusplus reset
 #pragma use_lmw_stmw reset
