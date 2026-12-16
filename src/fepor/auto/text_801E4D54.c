@@ -28,6 +28,7 @@ void fn_801E4C48(void *arg0, s8 arg1);
 void fn_801E4CF8(void *arg0);
 
 
+#pragma global_optimizer off
 void fn_801E4D54(void *arg0) {
     void fn_801EA430(void *, void *);
     void fn_801E9E30(void *, void *);
@@ -35,9 +36,14 @@ void fn_801E4D54(void *arg0) {
     void fn_80057898(void *, s32);
     extern u8 lbl_80332020[];
     struct Menu { u8 pad[0x50]; void *list; };
-    struct { void *node; } iter, copy;
-    void *data, *pos, *result;
-    struct { u8 value; } keyCopy, key, initA, initB, aCopy, a, bCopy, b;
+    struct Iter { void *node; };
+    struct Iter iter;
+    void *data;
+    struct Iter copy;
+    void *pos;
+    u16 nextIdx;
+    void *result;
+    struct { u8 value; } initB, initA, key, keyCopy, bCopy, b, aCopy, a;
     u8 *entry;
     void *end;
     s32 index;
@@ -48,11 +54,13 @@ void fn_801E4D54(void *arg0) {
     fn_801EA430(&((struct Menu *)arg0)->list, &b);
     aCopy = initA; a = aCopy;
     fn_801E9E30(&((struct Menu *)arg0)->list, &a);
-    end = (u8*)arg0+0x54; index = 0;
-    iter.node = *(void **)((u8*)arg0+0x58);
+    end = (u8*)arg0+0x54;
     entry = lbl_80332020;
+    index = 0;
+    iter.node = *(void **)((u8*)arg0+0x58);
     for (;;) {
-        keyCopy.value = index + 1; key = keyCopy;
+        nextIdx = index + 1;
+        keyCopy.value = nextIdx; key = keyCopy;
         node = iter.node;
         goto search;
         next: node = *(void **)((u8*)node+4);

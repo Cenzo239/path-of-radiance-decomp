@@ -220,6 +220,7 @@ void fn_8002C8E0(void *, s8, s8);
 void fn_8002C940(void *arg0, void *arg1);
 
 
+#pragma opt_common_subs off
 void fn_8002C9A0(void *arg0, void *arg1) {
     extern u8 lbl_802CA518[];
     extern u8 lbl_802EF4E0[];
@@ -227,23 +228,23 @@ void fn_8002C9A0(void *arg0, void *arg1) {
     s32 fn_8003DD20(void *, void *);
     void fn_800227F8(void *, s32);
     s16 fn_8002134C(void *, s8, s8);
-    u8 fn_8001F85C(void *, s32, s32, s32, s32);
+    u8 fn_8001F85C(void *, s32, s32, s8, s8);
     void fn_8002F6E8(void*, u8, u8, u8, u8);
 
+    s32 y;
+    s32 x;
     s32 nextY;
-    u8 y;
+    s32 nextX;
+    u8 *occupancy;
+    u8 *terrain;
     s32 dx;
     s32 dy;
-    s32 nextX;
     s32 secondX;
     s32 secondY;
     s32 index;
-    u8 x;
     u8 *self = arg0;
     u8 *unit = arg1;
     u8 *other;
-    u8 *occupancy;
-    u8 *terrain;
 
     if ((u8)fn_8003DD20(*(void **)(self + 4), unit) == 0) {
         return;
@@ -262,29 +263,30 @@ void fn_8002C9A0(void *arg0, void *arg1) {
 
     fn_800227F8(lbl_802CA518, *(s32 *)(unit + 0x18C));
 
-    nextX = (s8)x + dx;
     nextY = (s8)y + dy;
-
-    occupancy = lbl_802CA518 + 0xD;
-    terrain = lbl_802CA518 + 0x300D;
+    nextX = (s8)x + dx;
 
     index = (s8)nextX + ((s8)nextY << 6);
+    occupancy = lbl_802CA518 + 0xD;
     if (occupancy[index] != 0) {
         return;
     }
+    terrain = lbl_802CA518 + 0x300D;
     if (terrain[index] != 0) {
         return;
     }
     if (fn_8002134C(lbl_802CA518, nextX, nextY) > 0x7530) {
         return;
     }
-    if (fn_8001F85C(lbl_802CA518, x, y, (s8)nextX, (s8)nextY) == 0) {
+    if (fn_8001F85C(lbl_802CA518, x, y, nextX, nextY) == 0) {
         return;
     }
 
     if (*(s32 *)(self + 8) == 2) {
-        secondX = nextX + dx;
-        secondY = nextY + dy;
+        y += dy;
+        x += dx;
+        secondY = (s8)y + dy;
+        secondX = (s8)x + dx;
         index = (s8)secondX + ((s8)secondY << 6);
         if (occupancy[index] != 0) {
             return;
@@ -295,13 +297,14 @@ void fn_8002C9A0(void *arg0, void *arg1) {
         if (fn_8002134C(lbl_802CA518, secondX, secondY) > 0x7530) {
             return;
         }
-        if (fn_8001F85C(lbl_802CA518, nextX, nextY, (s8)secondX, (s8)secondY) == 0) {
+        if (fn_8001F85C(lbl_802CA518, x, y, secondX, secondY) == 0) {
             return;
         }
     }
 
     fn_8002F6E8(lbl_802EF4E0, unit[0x19E], unit[0x19F], unit[0x198], 0);
 }
+#pragma opt_common_subs reset
 
 void fn_8002CB50(void *arg0, void *arg1);
 #pragma opt_strength_reduction off

@@ -481,8 +481,7 @@ s32 fn_800C2EF8(u8 *slots, s32 index, u8 *str) {
     u32 b1;
 
     src = str;
-    dst = slots + ((index - 1) * 0x18) + 1;
-    memset(dst, 0, 0xF);
+    memset(dst = slots + ((index - 1) * 0x18) + 1, 0, 0xF);
     count = 0;
     goto check;
 body:
@@ -504,12 +503,11 @@ not_sjis:
     is_sjis = 0;
 after_sjis:
     if (is_sjis != 0) {
-        struct { u8 a; u8 b; } pair;
-        pair.a = src[0];
-        pair.b = src[1];
+        u8 a = src[0];
+        u8 b = src[1];
         src += 2;
-        dst[0] = pair.a;
-        dst[1] = pair.b;
+        dst[0] = a;
+        dst[1] = b;
         dst += 2;
     } else {
         register u32 tmp = src[0];
@@ -537,13 +535,12 @@ done:
     }
     if (flag != 0) {
         p = slots + off;
-        flag = 0;
-        p[-0x18] = flag;
-        end[-0x17] = flag;
-        p[-0x5] = flag;
-        p[-0x6] = flag;
-        p[-0x7] = flag;
-        p[-0x8] = flag;
+        p[-0x18] = 0;
+        end[-0x17] = 0;
+        p[-0x5] = 0;
+        p[-0x6] = 0;
+        p[-0x7] = 0;
+        p[-0x8] = 0;
         p[-0x2] = 0x80;
         p[-0x3] = 0x80;
         p[-0x4] = 0x80;
