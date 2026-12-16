@@ -31,7 +31,7 @@ struct Box_80070798 {
     virtual void v05(); virtual void v06(); virtual void v07(); virtual void v08(); virtual void v09();
     virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14();
     virtual void v15(); virtual void v16();
-    virtual s16 GetColumn(s16 height); /* 0x4C */
+    virtual s16 GetColumn(s32 height); /* 0x4C */
     virtual s16 GetHeight();           /* 0x50 */
     s16 width;                  /* 0x08 */
 };
@@ -42,18 +42,15 @@ s32 fn_80010B78(const char *str, s32 arg1, f32 scale);
 extern f32 lbl_803692E0;
 
 void fn_80070798(Box_80070798 *box, MenuList_80070798 *list) {
-    s32 i;
-    s32 n;
+    s8 n;
     s16 height;
     s16 step;
     s16 col;
     s16 y;
 
-    i = 0;
-    box->width = i;
-    for (; i < list->count; i++) {
-        MenuItem_80070798 *item = fn_8000B908(list->ids[i]);
-        s16 w = fn_80010B78(fn_8000B908(list->ids[i])->text->GetLabel(item), -1, lbl_803692E0);
+    box->width = 0;
+    for (s32 i = 0; i < list->count; i++) {
+        s16 w = fn_80010B78(fn_8000B908(list->ids[i])->text->GetLabel(fn_8000B908(list->ids[i])), -1, lbl_803692E0);
         if (w >= box->width) {
             box->width = w;
         }
@@ -63,7 +60,7 @@ void fn_80070798(Box_80070798 *box, MenuList_80070798 *list) {
     step = height / (n + 1);
     y = step;
     col = box->GetColumn(height);
-    for (i = 0; i < n; i++) {
+    for (s32 i = 0; i < n; i++) {
         fn_8000B908(list->ids[i])->x = y;
         fn_8000B908(list->ids[i])->y = col;
         y += step;

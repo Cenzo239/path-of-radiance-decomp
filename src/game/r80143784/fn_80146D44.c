@@ -37,16 +37,16 @@ extern s32 lbl_80367AF8;
 
 void fn_80146D44(void) {
     SoundMgr_80146D44 *mgr = &lbl_8032FF08;
-    SoundSlot_80146D44 *p;
     s32 i;
+    SoundSlot_80146D44 *p;
 
     for (p = mgr->bgm, i = 0; i < 4; i++, p++) {
         fn_801490C8(p);
     }
-    for (i = 0, p = mgr->voice; i < 10; i++, p++) {
+    for (p = mgr->voice, i = 0; i < 10; i++, p++) {
         fn_80148D54(p);
     }
-    for (i = 0, p = mgr->se; i < 28; i++, p++) {
+    for (p = mgr->se, i = 0; i < 28; i++, p++) {
         fn_80148A28(p);
     }
     lbl_80367AE9 = lbl_80367AE8;
