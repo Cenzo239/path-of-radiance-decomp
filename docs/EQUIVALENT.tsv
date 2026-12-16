@@ -62,7 +62,7 @@ fn_8005F230	regs	19	328	src/fepor/auto/text_8005EC18.c
 fn_800606BC	renamed	31	496	src/game/r8005F84C/fn_800606BC.c
 fn_800608AC	renamed	13	304	src/game/r8005F84C/fn_800608AC.c
 fn_800609DC	renamed	31	456	src/game/r8005F84C/fn_800609DC.c
-fn_80061A08	regs	8	3864	src/game/r8005F84C/fn_80061A08.c
+fn_80061A08	unplaced	0	3864	src/game/r8005F84C/fn_80061A08.c
 fn_80063614	regs	18	800	src/game/r8005F84C/fn_80063614.c
 fn_80063C2C	regs	52	668	src/game/r8005F84C/fn_80063C2C.c
 fn_80063EC8	regs	52	668	src/game/r8005F84C/fn_80063C2C.c

@@ -252,8 +252,8 @@ void fn_80061A08(GActor *actor) {
     GAnimKey *cur[4];
     Quaternion q;
     f32 blend[43];
-    GAnimKey *key;
     s32 i;
+    GAnimKey *key;
     Quaternion blendQ;
     BlendSrc *srcs;
     u32 rotFlag;
@@ -280,7 +280,7 @@ void fn_80061A08(GActor *actor) {
         GBone *bone;
         u32 flags;
         f32 frame1;
-        s32 i;
+        GAnimKey *key;
         frame1 = fn_80060468(actor);
         iframe = F32ToS16(frame1);
         key = anim->keys;
