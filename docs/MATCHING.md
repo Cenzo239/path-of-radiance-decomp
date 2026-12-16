@@ -2888,3 +2888,25 @@ Baseline: `main` (`d8c4b08`, 8,551 / 9,251 exact, 1,782,316 / 2,508,828 B matche
 
 **Original-game bugs (kept, with `PORT NOTE`):**
 - `fn_80146D44`: clamps `lbl_80367AF3` against `lbl_80367AF5` but stores the clamped value to `lbl_80367AF0` instead of `lbl_80367AF3`.
+
+## Round 37
+
+Baseline: `round36` (`af2cb11`, 8,555 / 9,251 exact, 1,787,396 / 2,508,828 B matched = 71.24%, 97.94% fuzzy; 371 equiv, 323 draft).
+
+**New equivalents & clean rewrites (14 functions improved, +4 new equivs, 0 regressions):**
+- `fn_80143784` (620 B, 95.09% -> 98.10%, `regs`, `src/game/r80143784/fn_80143784.c`): pass `const Iter &` to `fn_80144E34`/`fn_80144EAC`, extract `Erase`/`RemoveUnit`/`AddUnit` inline methods; exact size 155 words, exact stack frame `0x80`, 0 mnemonic diffs.
+- `fn_80070798` (280 B, 88.41% -> 97.57%, `sched`, `src/game/r8005F84C/fn_80070798.c`): `s8 n = list->count`, `GetColumn(s32)`, separate `for (s32 i = 0; ...)` loops, inline `fn_8000B908` call; exact size 70 words.
+- `fn_801FF190` (320 B, 78.10% -> 95.93%, `sched`, `src/game/r801FC634/fn_801FF190.c`): clean C++ rewrite (twin of `fn_802013C0`), `StringPool_80281F00` (`MESS_PROG_YES/NO/ASK`), removed 5 invented m2c args on `fn_800C42D8` and 1 on `vtbl+0x50`.
+- `fn_80017840` (344 B, 59.74% -> 69.15%, `sched`, `src/game/r80016F40/fn_80017840.c`): clean C++ rewrite with `Vec_80017840::operator=` and `MakeVec(x, y, z)` returning by value, removed fake 2nd arg on `fn_8000C0C0(lbl_802841B0)`, exact size 86 words.
+- `fn_80142ED0` (1,364 B, 95.17% -> 97.68%, `src/game/r8013CDCC/fn_80142ED0.c`): `Settle(f32 &v)` reading `*v` directly with `(*v -= ...) <= ...` and ternary `end = (dir < 0) ? (rows + 1) : rows`.
+- `fn_80146D44` (456 B, 97.06% -> 97.11%, `src/game/r80143784/fn_80146D44.c`): `s32 i; SoundSlot *p;` with uniform `for (p = ..., i = 0; ...)` across all three loops (down to 9/114 words differing).
+- `fn_800B4C20` (984 B, 94.08% -> 96.65%, `src/game/r800AE5A8/fn_800B4C20.c`): `SortBytes` takes `u32 n` (no `clrlwi`) with `i = 0; while (i++ < n)` matching `ApplyOrder`, and `cur = pp` before `if (*cur != p)`.
+- `fn_801DE0EC` (392 B, 68.32% -> 95.54%, `src/game/r801CCED4/fn_801DE0EC.c`): clean rewrite with `ChapTex_801DE0EC[40]` pointer loop (MWCC auto-unrolls 10x), `StringPool_8027E258` (`"window/chapter2/%s"`), fixed real stack buffer bug (`M2C_UNK sp8` -> `char path[0x40]`), removed fake 2nd arg on `fn_8000BF00`, exact size 98 words.
+- `fn_801CF134` (496 B, 76.64% -> 87.88%, `src/game/r801CCED4/fn_801CF044.c`) & `fn_801CD764` (476 B, 74.82% -> 87.83%, `src/game/r801CCED4/fn_801CD764.c`): fixed `DrawHLine(s32, s16, s32, ...)` and `DrawVLine(s16, s32, s32, ...)` signatures matching the rest of `r801CCED4`.
+- `fn_801DDE88` (492 B, 71.45% -> 83.56%, `src/game/r801CCED4/fn_801DDE88.c`): clean rewrite with `FindChapTex` pointer loop (auto-unrolls 10x), removed fake arg on `fn_8000A258()`.
+- `fn_801CD0D0` (476 B, 77.92% -> 78.44%, `src/game/r801CCED4/fn_801CD0D0.c`) & `fn_801D3860` (492 B, 63.73% -> 71.07%, `src/game/r801CCED4/fn_801D3860.c`): clean C++ rewrites with `Base0`/`Base1`/`Sub` inline init methods, removed 3-6 invented m2c args on `vtbl+0xC` calls.
+- `fn_800C19E8` (500 B, 52.10% -> 62.62%, `src/game/r800AE5A8/fn_800C19E8.c`): clean 4-loop 8x8 I4 texture swizzler replacing raw m2c expression tree.
+
+**Logic bugs fixed in drafts:**
+- `fn_801DE0EC`: replaced undersized `M2C_UNK sp8` stack variable with `char path[0x40]` for `sprintf(path, "window/chapter2/%s", ...)` and removed invented 2nd arg on `fn_8000BF00`.
+- `fn_80017840`, `fn_801FF190`, `fn_801DDE88`, `fn_801CD0D0`, `fn_801D3860`: removed invented m2c arguments on calls (`fn_8000C0C0`, `fn_800C42D8`, `fn_8000A258`, `vtbl+0x50`, `vtbl+0xC`).
