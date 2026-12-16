@@ -36,7 +36,7 @@ Generated with grep/regex scripts (scratch `r40/docs/*.py`); expect a few false 
 | Prototype with reordered parameters (floats-first etc.) | 23 callees, ~330 declarations | no on PPC (same registers); yes on any other ABI |
 | Prototype with conflicting parameter types | 4 callees | see table |
 | Declaration with more parameters than the definition | 162 callees, 2,236 declarations (8 are hidden struct-return pointers) | fake args: no (value ignored), but must go for a port |
-| Declaration with fewer parameters than the definition | 471 callees, 3,606 declarations | yes where a call uses it (implicit argument); most such declarations are unused copies |
+| Declaration with fewer parameters than the definition | 471 callees, 3,606 declarations | only where a call uses it: 185 call sites in 142 functions (section 4a); the rest are unused copies |
 | Unprototyped `f()` declaration of a function with parameters | 283 callees, 903 declarations | as above |
 | `volatile` in function bodies, not hardware | ~80 functions (see list) | no (forces load/store order) |
 | `volatile` on a prototype's return type | 4 callees (`fn_8002011C`, `fn_80134988`, `fn_80164E78`, `fn_8014EFB8`), ~300 declarations | no |
@@ -153,6 +153,134 @@ call in the unit uses (the fepor units repeat large declaration blocks); a call 
 declaration is an implicit argument (the value is whatever the register holds). The
 2026-11-28 sweep (PORT_PREP.md) fixed the used ones down to the few listed there. For the port the
 shared header removes the whole class: a call with too few arguments stops compiling.
+
+### 4a. Calls that leave arguments in registers (implicit arguments in exact code)
+
+Round 40 checked every call in the defining file of each function against the callee's
+definition, and kept the calls that pass fewer arguments than the callee's asm reads
+(`tools/implicit_args.py --json`, CFG dataflow). Result: **185 call sites in 142 functions
+(177 in exact code), calling 98 callees.** These compile to the original bytes because the value
+the callee needs is still in r3.. at the call: usually the caller's own parameter (e.g.
+`fn_80117F1C(s8 *arg0) { fn_8013FEC0(); ... }` passes `arg0`, checked in the asm: `mr r31, r3`
+and no write to r3 before `bl fn_8013FEC0`), or the previous call's result
+(`fn_8014C6B8`: `fn_80040854(fn_80040844())`; `Save_FindWritableHeaderIn`: the CRC table
+initialiser `fn_800EC1F8()` gets the buffer `MemAlloc` just returned).
+PORT_PREP.md's sweep ("CALL 378 -> 1") only caught `f()` calls through unprototyped declarations;
+these go through `(void)` or short prototypes and were missed.
+
+For the port each site needs the right value: `tools/ia_show.py CALLEE --calls` shows the
+caller's asm before every `bl`, and `tools/ia_chain.py` folds the "previous call's result"
+case. Many are an inline helper repeated per unit (`Save_FindWritableHeaderIn` appears in 33
+units), so the real number of places to fix in a shared-source port is lower. Changing them in
+the matching source moves registers in most cases (PORT_PREP.md: fn_8016CD1C), which is why they
+are still there.
+
+| callee | asm reads (int, float) | args passed | call sites | callers (file:line) |
+|---|---|---|---|---|
+| `fn_800EC1F8` | 1, 0 | 0 | 38 | `Save_CheckSlotCrc` (text_801E3400.c:15), `Save_FindWritableHeaderIn` (text_801CCF88.c:1553), `Save_FindWritableHeaderIn` (text_801CD318.c:1554), `Save_FindWritableHeaderIn` (text_801CDC54.c:1542), ... (+34) |
+| `fn_8013FEC0` | 1, 0 | 0 | 7 | `fn_80117F1C` (fn_80117F1C.c:7), `fn_80118388` (fn_80118388.c:8), `fn_80118404` (fn_80118404.c:11), `fn_80118470` (fn_80118404.c:22), ... (+3) |
+| `fn_80091A1C` | 1, 0 | 0 | 6 | `fn_80078EFC` (text_80078B6C.c:870), `fn_800AA4F8` (text_800AA134.c:371), `fn_800AA4F8` (text_800AA134.c:376), `fn_801832F8` (text_801832F8.c:796), ... (+2) |
+| `fn_801403F0` | 1, 0 | 0 | 6 | `fn_80169714` (text_80169414.c:550), `fn_8016978C` (text_80169414.c:573), `fn_80169804` (text_80169414.c:595), `fn_801BE6A8` (text_801BE6A8.c:657), ... (+2) |
+| `fn_8000C60C` | 1, 0 | 0 | 5 | `fn_800A3138` (text_800A30D8.c:717), `fn_8011AC44` (fn_8011AC44.c:9), `fn_80120F0C` (text_80120F0C.c:62), `fn_80120F94` (text_80120F94.c:60), ... (+1) |
+| `fn_8001D580` | 1, 0 | 0 | 5 | `fn_801A6FB4` (text_801A6C18.c:319), `fn_801A6FB4` (text_801A6C18.c:333), `fn_801A7218` (text_801A6C18.c:395), `fn_801A7528` (text_801A6C18.c:462), ... (+1) |
+| `fn_8013FED0` | 1, 0 | 0 | 5 | `fn_8011843C` (fn_80118404.c:17), `fn_801184A8` (fn_80118404.c:28), `fn_801EAC4C` (text_801EAA2C.c:185), `fn_801EAFEC` (text_801EAE68.c:171), ... (+1) |
+| `fn_800D7254` | 4, 0 | 0 | 4 | `fn_800D6FF0` (text_800D6FA4.c:1115), `fn_80108718` (text_8010866C.c:286), `fn_801089A8` (text_8010866C.c:401), `fn_80151330` (text_801512D8.c:120) |
+| `fn_800E2CF4` | 3, 0 | 0/1/2 | 4 | `fn_800E2884` (text_800E2884.c:1729), `fn_800E4688` (text_800E4688.c:2142), `fn_801236CC` (text_80123634.c:400), `fn_80198288` (text_80196AD0.c:1816) |
+| `fn_800F8328` | 4, 0 | 2 | 4 | `fn_800F6B10` (text_800F5B14.c:2914), `fn_800F6B10` (text_800F5B14.c:3019), `fn_800F6F94` (text_800F5B14.c:3062), `fn_800F6F94` (text_800F5B14.c:3131) |
+| `fn_80040854` | 1, 0 | 0 | 3 | `fn_8014C6B8` (fn_8014C6B8.c:14), `fn_8014C718` (fn_8014C6B8.c:31), `fn_8014C774` (fn_8014C6B8.c:40) |
+| `fn_800DF7A0` | 3, 0 | 0/1/2 | 3 | `fn_800E2CF4` (text_800E2CF4.c:1986), `fn_800E3838` (text_800E81A0.c:15004), `fn_801CB41C` (text_801CB41C.c:1276) |
+| `fn_8000A3F8` | 1, 0 | 0 | 2 | `fn_80169580` (text_80169414.c:476), `fn_80169604` (text_80169414.c:497) |
+| `fn_8000A408` | 1, 0 | 0 | 2 | `fn_80169514` (text_80169414.c:458), `fn_80169644` (text_80169414.c:514) |
+| `fn_8000C5B8` | 1, 0 | 0 | 2 | `fn_801698EC` (text_80169414.c:643), `fn_80169FC0` (text_80169AF0.c:667) |
+| `fn_80037E88` | 2, 0 | 0 | 2 | `fn_801A9CB8` (text_801A949C.c:369), `fn_801A9CF4` (text_801A949C.c:376) |
+| `fn_80040DA4` | 1, 0 | 0 | 2 | `fn_801A01D8` (text_801A0100.c:1634), `fn_801A0258` (text_801A0100.c:1674) |
+| `fn_800536B0` | 1, 3 | 3 | 2 | `fn_8012AC88` (text_8012AC88.c:209), `fn_8019A820` (text_8019A7E8.c:1325) |
+| `fn_80053AE8` | 2, 0 | 1 | 2 | `fn_800271C8` (text_80027038.c:630), `fn_800271C8` (text_80027038.c:703) |
+| `fn_800BE968` | 3, 0 | 1 | 2 | `fn_80102F18` (text_80102DFC.c:3253), `fn_80102F8C` (text_80102DFC.c:3270) |
+| `fn_800DBBE4` | 3, 0 | 1 | 2 | `fn_800E6058` (text_800E6058.c:2311), `fn_800E9464` (text_800E9464.c:2612) |
+| `fn_8000C6AC` | 1, 0 | 0 | 1 | `fn_8000C60C` (text_8000BF00.c:607) |
+| `fn_80011EDC` | 1, 0 | 0 | 1 | `fn_800138BC` (text_80013864.c:59) |
+| `fn_800177E0` | 1, 0 | 0 | 1 | `fn_8019FE2C` (text_8019FE2C.c:1575) |
+| `fn_8001C4FC` | 2, 0 | 1 | 1 | `fn_80133FBC` (text_80133FBC.c:372) |
+| `fn_8001D2C8` | 1, 0 | 0 | 1 | `fn_8016CD1C` (text_8016C3C8.c:1298) |
+| `fn_80023068` | 1, 2 | 1 | 1 | `fn_8014CAD4` (fn_8014CAD4.c:9) |
+| `fn_80023430` | 1, 2 | 1 | 1 | `fn_80050C50` (text_800508C4.c:1028) |
+| `fn_80029E4C` | 1, 0 | 0 | 1 | `fn_800769EC` (text_8007633C.c:580) |
+| `fn_8002B2E8` | 1, 0 | 0 | 1 | `fn_80077994` (text_800777D4.c:603) |
+| `fn_8002B758` | 1, 0 | 0 | 1 | `fn_80077CEC` (text_800777D4.c:761) |
+| `fn_8002B89C` | 1, 0 | 0 | 1 | `fn_80077E60` (text_800777D4.c:819) |
+| `fn_8003712C` | 1, 0 | 0 | 1 | `fn_8003708C` (text_80036DE0.c:431) |
+| `fn_80037AB8` | 1, 0 | 0 | 1 | `fn_800A1D00` (text_800A1710.c:778) |
+| `fn_8003DFB8` | 1, 0 | 0 | 1 | `fn_800BA8F8` (fn_800BA8F8.c:20) |
+| `fn_8004084C` | 1, 0 | 0 | 1 | `fn_800D38BC` (text_800D38BC.c:1110) |
+| `fn_80042558` | 1, 0 | 0 | 1 | `fn_8014C798` (fn_8014C6B8.c:46) |
+| `fn_80045B9C` | 1, 0 | 0 | 1 | `fn_801A0208` (text_801A0100.c:1657) |
+| `fn_800472D4` | 1, 0 | 0 | 1 | `fn_80165B1C` (text_801658DC.c:386) |
+| `fn_80049D08` | 1, 0 | 0 | 1 | `fn_800A17A8` (text_800A1710.c:545) |
+| `fn_80049D30` | 1, 0 | 0 | 1 | `fn_800A18A4` (text_800A1710.c:581) |
+| `fn_8006F020` | 4, 0 | 0 | 1 | `fn_800B8D54` (fn_800B8A28.c:107) |
+| `fn_8006F09C` | 3, 0 | 0 | 1 | `fn_800B8DE4` (fn_800B8A28.c:122) |
+| `fn_8006F10C` | 2, 0 | 0 | 1 | `fn_800B8E5C` (fn_800B8A28.c:134) |
+| `fn_80070EE0` | 3, 0 | 0 | 1 | `fn_800765BC` (text_8007633C.c:418) |
+| `fn_8007F410` | 1, 0 | 0 | 1 | `fn_8007F7F8` (text_8007F7F8.c:52) |
+| `fn_80081830` | 1, 0 | 0 | 1 | `fn_80081CB0` (text_80081CB0.c:51) |
+| `fn_800927EC` | 2, 0 | 1 | 1 | `fn_801A895C` (text_801A859C.c:103) |
+| `fn_8009339C` | 2, 0 | 1 | 1 | `fn_800F5504` (text_800F4E3C.c:2848) |
+| `fn_800951D0` | 2, 0 | 1 | 1 | `fn_800F5504` (text_800F4E3C.c:2915) |
+| `fn_800956A0` | 1, 0 | 0 | 1 | `fn_80098BAC` (text_80098BAC.c:51) |
+| `fn_8009A61C` | 1, 0 | 0 | 1 | `fn_800A84C8` (text_800A83C8.c:291) |
+| `fn_800A7EC4` | 1, 0 | 0 | 1 | `fn_801AA14C` (text_801AA120.c:129) |
+| `fn_800AA4F8` | 1, 0 | 0 | 1 | `fn_8002887C` (text_8002887C.c:54) |
+| `fn_800DA748` | 1, 0 | 0 | 1 | `fn_80108970` (text_8010866C.c:370) |
+| `fn_800DAA38` | 1, 0 | 0 | 1 | `fn_80108694` (text_8010866C.c:244) |
+| `fn_800DB7A4` | 2, 2 | 2 | 1 | `fn_80116F84` (fn_80116F84.cpp:6) |
+| `fn_800E4688` | 3, 0 | 2 | 1 | `fn_8011D118` (fn_8011D118.cpp:30) |
+| `fn_800E5B68` | 1, 0 | 0 | 1 | `fn_80199484` (text_801993E0.c:1130) |
+| `fn_800E6058` | 3, 0 | 1 | 1 | `fn_80199590` (text_80199590.c:1185) |
+| `fn_800EE124` | 1, 0 | 0 | 1 | `fn_800EE490` (text_800EE490.c:2501) |
+| `fn_800F0A3C` | 1, 0 | 0 | 1 | `fn_80073CA4` (text_800739A8.c:206) |
+| `fn_8010FA2C` | 1, 0 | 0 | 1 | `fn_80076398` (text_8007633C.c:353) |
+| `fn_8011AC78` | 1, 0 | 0 | 1 | `fn_80126D0C` (text_80126C44.c:482) |
+| `fn_80123988` | 1, 0 | 0 | 1 | `fn_80123BA8` (text_80123BA8.c:311) |
+| `fn_8013FE0C` | 1, 0 | 0 | 1 | `fn_801D3810` (fn_801D37CC.c:20) |
+| `fn_801400F4` | 2, 0 | 1 | 1 | `fn_801C0FDC` (text_801C0FDC.c:727) |
+| `fn_8014E864` | 1, 0 | 0 | 1 | `fn_8014E7F8` (text_8014E7F8.c:49) |
+| `fn_801517C0` | 1, 0 | 0 | 1 | `fn_800CD590` (text_800CD53C.c:916) |
+| `fn_801517C8` | 1, 0 | 0 | 1 | `fn_800CD5E4` (text_800CD53C.c:933) |
+| `fn_801519C0` | 1, 0 | 0 | 1 | `fn_800CD53C` (text_800CD53C.c:900) |
+| `fn_8015C674` | 6, 0 | 0 | 1 | `fn_80154A74` (text_80151D50.c:1288) |
+| `fn_8015D240` | 6, 0 | 0 | 1 | `fn_80154C04` (text_80154C04.c:250) |
+| `fn_8016915C` | 5, 0 | 1 | 1 | `fn_80181D88` (text_80181CA4.c:787) |
+| `fn_80169804` | 1, 0 | 0 | 1 | `fn_80126CB4` (text_80126C44.c:469) |
+| `fn_8016A6A4` | 1, 0 | 0 | 1 | `fn_80168E90` (text_80168D3C.c:434) |
+| `fn_8016B6D4` | 1, 0 | 0 | 1 | `fn_800B8198` (fn_800B8108.c:32) |
+| `fn_8018DCC0` | 1, 0 | 0 | 1 | `fn_800A0260` (text_800A022C.c:99) |
+| `fn_801986E0` | 1, 0 | 0 | 1 | `fn_801994B8` (text_801993E0.c:1137) |
+| `fn_80198CA4` | 1, 0 | 0 | 1 | `fn_80199484` (text_801993E0.c:1127) |
+| `fn_80199240` | 1, 0 | 0 | 1 | `fn_800CE214` (text_800CE214.c:1041) |
+| `fn_8019A7E8` | 1, 0 | 0 | 1 | `fn_80098A9C` (text_800981D0.c:394) |
+| `fn_801B61CC` | 1, 0 | 0 | 1 | `fn_80098BD8` (text_80098BAC.c:58) |
+| `fn_801C7FC0` | 1, 0 | 0 | 1 | `fn_801C7F80` (text_801C7F60.c:1009) |
+| `fn_801C7FE8` | 1, 0 | 0 | 1 | `fn_801C7FC0` (text_801C7F60.c:1017) |
+| `fn_801CB280` | 2, 0 | 1 | 1 | `fn_801CA1DC` (text_801C9EE0.c:1191) |
+| `fn_801CFCB4` | 1, 0 | 0 | 1 | `fn_800B90C4` (fn_800B8F98.c:48) |
+| `fn_801CFDD4` | 1, 0 | 0 | 1 | `fn_800B9368` (fn_800B9368.c:16) |
+| `fn_801CFEF4` | 2, 0 | 1 | 1 | `fn_801CFEA4` (fn_801CFEA4.c:4) |
+| `fn_801D0200` | 1, 0 | 0 | 1 | `fn_800B9548` (fn_800B9548.c:16) |
+| `fn_801DC588` | 1, 0 | 0 | 1 | `fn_801DDAC8` (fn_801DDAC8.c:36) |
+| `fn_801E4D54` | 1, 0 | 0 | 1 | `fn_801E4CF8` (text_801E4C48.c:71) |
+| `fn_801E4E8C` | 1, 0 | 0 | 1 | `fn_801E4CF8` (text_801E4C48.c:68) |
+| `fn_801E4FB8` | 1, 0 | 0 | 1 | `fn_801E4CF8` (text_801E4C48.c:65) |
+| `fn_801EB98C` | 1, 0 | 0 | 1 | `fn_801EAF34` (text_801EAE68.c:149) |
+| `fn_8024B420` | 1, 0 | 0 | 1 | `fn_80245518` (text_8024534C.c:729) |
+| `fn_80257998` | 1, 0 | 0 | 1 | `fn_80257C04` (text_80257C04.c:619) |
+| `fn_802649AC` | 1, 0 | 0 | 1 | `fn_80264B7C` (text_80264B7C.c:1142) |
+
+### 4b. Declarations only
+
+Apart from the calls above, the short and `(void)` declarations are copies in a unit's
+declaration block that no call uses. They are harmless for the matching build and vanish with a
+shared header.
 
 Top 20 by number of declaring units:
 
@@ -399,6 +527,7 @@ many places anyway).
 | `new_var*` temporaries (decomp-permuter output: an extra local holding a copy) | 42 functions, e.g. `fn_8005381C` / `fn_8005397C` (45 each, `text_800535B0.c`), `fn_8007DD78` (28), `fn_80081830` (18), `fn_8004B8F8` (18), `fn_800167E4` (17), `fn_80036A24` (14), `fn_80091CD8` (14), `fn_80106F68` (14), `fn_80171218` (13), `Dispos_GetAvgPos_inline` (10 units) | use the original expression | none (MATCHING.md round 11: `fn_80099094`'s `new_var` hid an uninitialised use in a draft; check drafts) |
 | `x - x` / `i - i` zero | `fn_8007EAD8` (`barY - barY`, draft), `fn_801CA814` (`(u32)arg0 + i - i`, draft); `fn_8005A028` / `fn_8005A0E0` / `fn_800C55B0` are false positives (`diff - diff * x / y`) | `0` / drop the term | none |
 | Sign idioms written out | `GoldCost_CanIncreaseInline` (~25 units), `Body_8017CC50`, `fn_8017D6D8`, `fn_8017C4BC`: `(u32)(-diff & ~diff) >> 31`; `fn_801CC844`: `(-sign & ~sign) >> 31`; `fn_80087F50`; `fn_80257998`, `fn_80257EE4`, `fn_802601EC`, `fn_8024866C`: `x & ~(x >> 31)` | `diff > 0`; `x < 0 ? 0 : x` | none (two's complement) |
+| `z++; z--;` on an uninitialised local (forces a register/stack slot) | `fn_80091B38` (`text_80091B38.c`) | delete both lines | none (z is assigned before use) |
 | `register` keyword | 124 functions (953 sites) | drop | none |
 | m2c temporaries `temp_rN`, `var_rN`, `saved_reg_*` | 757 functions (9,635 sites) | rename | none (naming only) |
 
@@ -418,9 +547,55 @@ conversions the original performs (`extsh`/`clrlwi`), some only reproduce a regi
 extension state. Keep them unless the inner cast is a no-op for the value's real type; do not
 remove blindly (narrowing changes results for out-of-range values).
 
+## Shared prototype header (round 40 pilot)
+
+`include/game/protos.h` holds the definition prototypes of 21 widely declared game functions
+(the 2D draw-state calls `fn_8000A258` / `fn_8000A248` / `fn_80009D74` / `fn_800076AC` /
+`fn_800077D8` / ..., declared in 930+ units each; process, text, free/CRC helpers). It expects
+the basic types to be defined already (`m2c_prelude.h` and `dolphin/types.h` define `s32`
+differently, so it includes neither) and is `extern "C"` for C++ units.
+
+Switched over (local declarations of those functions removed, `#include "game/protos.h"`
+added), each checked by compiling before/after with `tools/check_func.py -d` and comparing the
+disassembly of the object (dtk, relocations included: identical) plus the scratch
+`regcheck.sh` (no status change):
+`r8005F84C/fn_8006F7F0.c`, `r800AE5A8/fn_800AEA74.c`, `r801101D0/fn_801126A4.c`,
+`r8014A928/fn_8014BB58.c` (its `M2C_UNK f();` declarations became real prototypes),
+`r801FC634/fn_801FCCA0.c`, `fn_801FD3B4.c`, `fn_801FE84C.c`, `fn_80200A7C.c`.
+
+Tried and left alone:
+- `r80143784/fn_8014433C.c`: declares `fn_8000A174(void *, u16)` (definition `u32`) and passes
+  `(u16)(flags | 1)`; with the u32 prototype MWCC allocates registers differently (r25..r27
+  rotate). A prototype's parameter types feed register allocation even when the ABI is the same.
+- `r801CCED4/fn_801D8E80.c`: passes an `s32` to `fn_8000A174`'s `void *` parameter; MWCC rejects
+  the implicit int-to-pointer conversion. Needs a cast (or a pointer-typed local) at the call.
+
+What blocks a wider rollout:
+1. **Fepor-typed definitions.** Many definitions use `s32` for pointers or `void *` for
+   strings (`fn_800C42D8` is `s32 (s32)` but every caller uses it as `void *alloc(size)`;
+   `fn_800C0658` returns `u32`, callers declare `s32` / `void *`). Including the definition's
+   prototype breaks callers (int/pointer conversions are errors in MWCC) or changes their code;
+   the header should carry the semantic type and the definitions be retyped first, one exact
+   unit at a time.
+2. **Narrow parameter types.** `u8` / `s8` / `u16` vs `s32` in a prototype adds or removes
+   `clrlwi` / `extsb` at call sites with non-constant arguments, or reshuffles registers
+   (fn_8014433C). Callers passing constants are unaffected.
+3. **Reordered / fake / short declarations** (sections 1, 3, 4): a call through a floats-first
+   or fake-argument declaration does not compile against the real prototype; the call must be
+   rewritten, and in exact code that often moves registers.
+4. **Implicit-argument callers** (section 4a): a `(void)` declaration that a caller uses as
+   `f()` while the callee reads r3 cannot take the real prototype without passing the value,
+   which changes the caller's code in most cases.
+5. **Merged fepor units** declare everything in large blocks shared by many functions; one
+   conflicting use anywhere in the unit blocks including the header there. The pilot used only
+   `src/game/r*` units.
+6. Name clashes: units that already declare one of these functions with another type would get
+   a "redeclared" error once both declarations are visible.
+
 ## Not yet covered
 
 - Casts that exist only for codegen (beyond double casts), `(0, expr)` comma tricks and
   `if (0)`/`+ 0` patterns: the scan found ~1,800 candidate sites in 523 functions, mostly false
   positives (macro arguments, real zero offsets); not reviewed.
-- Per-function lists for sections 3 and 4 (which declarations are used by a call).
+- Section 3 (extra parameters): which of the 162 callees are fake arguments vs. unused real
+  parameters is not verified per callee.

@@ -1,17 +1,11 @@
 #include "m2c_prelude.h"
+#include "game/protos.h"
 
 typedef struct { u8 r, g, b, a; } GXColor;
-void fn_8000A258(void);
-void fn_80009D74(f32, f32, f32, f32);
-void fn_8000A174(s32, s32);
 void fn_80009B8C(u8);
-void fn_8000A248(void);
-void fn_80007898(s32);
 void fn_80007870(f32);
-void fn_800077D8(f32, f32, f32, f32);
 void fn_800075D8(void);
 void fn_800072B0(GXColor, GXColor, GXColor, GXColor);
-void fn_80007884(void);
 void fn_80009B28(void);
 void fn_800AEA74(u8 *self) {
     s32 alpha = *(s32 *)(self + 0x34);

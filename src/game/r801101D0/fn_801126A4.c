@@ -1,4 +1,5 @@
 #include "m2c_prelude.h"
+#include "game/protos.h"
 extern const f32 lbl_8036A184;
 extern const f32 lbl_8036A18C;
 extern const f32 lbl_8036A190;
@@ -10,19 +11,13 @@ static void StringPool_80273DF8(const char **p) {
     *p = S_38B;
 }
 
-void fn_8000A258(void);
-void fn_80009D74(f32, f32, f32, f32);
-void fn_8000A174(s32, s32);
-void fn_8000A248(void);
 const char *fn_800C93EC(void *);
 const char *fn_800DDB94(void *, void *);
 int sprintf(char *, const char *, ...);
-void fn_80007898(s32);
 void fn_80007858(f32, f32);
 void fn_80007124(const char *);
 void fn_8000727C(f32);
 void fn_80007290(s32, s32, s32, s32);
-void fn_80007884(void);
 static inline void Draw(const char *s, s32 x, s32 y) {
     fn_80007898(5);
     fn_80007858(x, y);

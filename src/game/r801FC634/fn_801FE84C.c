@@ -1,4 +1,5 @@
 #include "m2c_prelude.h"
+#include "game/protos.h"
 
 #pragma use_lmw_stmw on
 /* m2c, fixed by hand: fn_800077D8 takes 4 floats, texture stack structs; matched in round 33 (left-to-right `a + (b - c) + 4`). */
@@ -12,13 +13,6 @@ typedef struct {
 u16 GXGetTexObjHeight(void *obj);
 u16 GXGetTexObjWidth(void *obj);
 void fn_80007668(void *color);
-void fn_800077D8(f32 x, f32 y, f32 w, f32 h);
-void fn_80007884(void);
-void fn_80007898(s32);
-void fn_80009C0C(f32);
-void fn_8000A174(void *obj, s32);
-void fn_8000A248(void);
-void fn_8000A258(void);
 void fn_8006ECCC(s32, void *obj, s32);
 extern s32 lbl_80368438;
 extern f32 lbl_8036BB58;

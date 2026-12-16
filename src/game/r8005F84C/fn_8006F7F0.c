@@ -1,4 +1,5 @@
 #include "m2c_prelude.h"
+#include "game/protos.h"
 
 #pragma cplusplus on
 #pragma use_lmw_stmw on
@@ -7,15 +8,7 @@
 
 extern "C" {
 void fn_80007124(u8 *str);
-void fn_800076AC(s32 r, s32 g, s32 b, s32 a);
 void fn_80007858(f32 x, f32 y);
-void fn_80007884(void);
-void fn_80007898(s32 mode);
-void fn_80009C0C(f32 scale);
-void fn_8000A174(s32 a, s32 b);
-void fn_8000A248(void);
-void fn_8000A258(void);
-s32 fn_800102BC(s32 a, f32 scale);
 void fn_8008AF9C(s32 a, s32 b);
 void fn_800C426C(void *p);
 u8 *fn_800C42AC(u32 size);

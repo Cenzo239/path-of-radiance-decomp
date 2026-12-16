@@ -1,4 +1,5 @@
 #include "m2c_prelude.h"
+#include "game/protos.h"
 
 #pragma use_lmw_stmw on
 /* wip draft (rewritten from the asm in round 32: real prototypes, Emitter/Particle struct views, FindFree/Spawn/Move/
@@ -11,14 +12,6 @@
 f64 atan(f64 x);
 f64 cos(f64 x);
 f64 sin(f64 x);
-void fn_800076AC(u8 r, u8 g, u8 b, u8 a);
-void fn_800077D8(f32 x, f32 y, f32 w, f32 h);
-void fn_80007884(void);
-void fn_80007898(s32 arg0);
-void fn_80009D74(f32 x, f32 y, f32 z, f32 scale);
-void fn_8000A174(s32 arg0, u16 arg1);
-void fn_8000A248(void);
-void fn_8000A258(void);
 u32 fn_8000CD60(void);
 void *fn_800C42AC(s32 size);
 
