@@ -625,8 +625,8 @@ void fn_80256054(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u16 arg5) {
  }
  heads[priority]=(u8)id;
  ((u8*)arg0)[0x10C]=arg1;
- off=*(u32*)((u8*)arg0+0x110)>>15;
- off=off & 0xFFFFFF00;
+ /* original: srwi + rlwimi -- priority goes into the top byte of the age key */
+ off=(*(u32*)((u8*)arg0+0x110)>>15) | ((u32)arg1<<24);
  fn_8026171C((u8)*(u32*)((u8*)arg0+0xF4),off);
 }
 

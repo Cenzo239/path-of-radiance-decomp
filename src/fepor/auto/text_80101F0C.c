@@ -2044,6 +2044,7 @@ case_int:
     sp198.d[1] = 0;
     sp198.d[2] = 0;
     sp198.d[3] = 0;
+    /* PORT NOTE: the original copies uninitialised stack words into d[4..7] here. */
     sp198.d[4] = spF8.d[4];
     sp198.d[5] = spF8.d[5];
     sp198.d[6] = spF8.d[6];
@@ -2082,6 +2083,7 @@ case_float:
         sp138.d[1] = 0;
         sp138.d[2] = 0;
         sp138.d[3] = 0;
+        /* PORT NOTE: the original copies uninitialised stack words into d[4..7] here. */
         sp138.d[4] = spD8.d[4];
         sp138.d[5] = spD8.d[5];
         sp138.d[6] = spD8.d[6];
