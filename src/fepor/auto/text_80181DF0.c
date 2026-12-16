@@ -741,9 +741,8 @@ void fn_80181DF0(s32 *arg0, void **arg1) {
     u8 fn_80036FC4(void *, s32);
     void fn_800C428C(void *);
     void fn_8018212C(s32 *, s32 *, void **);
-    void *sp1C;
-    void *sp18;
-    s32 sp14;
+    /* temporary std::list {size, sentinel node}: must be one object (the splice writes the sentinel through pointers) */
+    struct { s32 size; void *n0; void *n1; } tmp_list;
     void *sp10;
     void *spC;
     void *sp8;
@@ -846,34 +845,34 @@ split:
             } while (--n);
         }
     }
-    sp14 = 0;
-    sp1C = (void *)&sp18;
-    sp18 = (void *)&sp18;
+    tmp_list.size = 0;
+    tmp_list.n1 = (void *)&tmp_list.n0;
+    tmp_list.n0 = (void *)&tmp_list.n0;
     left = (void **)arg0[1];
     ((void **)it[0])[1] = left[1];
     *(void **)left[1] = it[0];
-    ((void **)sp18)[1] = it;
-    it[0] = sp18;
-    sp18 = (void *)left;
-    left[1] = &sp18;
-    sp14 = *arg0 - (s32)half;
+    ((void **)tmp_list.n0)[1] = it;
+    it[0] = tmp_list.n0;
+    tmp_list.n0 = (void *)left;
+    left[1] = &tmp_list.n0;
+    tmp_list.size = *arg0 - (s32)half;
     *arg0 = (s32)half;
     sp10 = *arg1;
     fn_80181DF0(arg0, &sp10);
     spC = *arg1;
-    fn_80181DF0(&sp14, &spC);
+    fn_80181DF0(&tmp_list.size, &spC);
     sp8 = *arg1;
-    fn_8018212C(arg0, &sp14, &sp8);
-    unitNode2 = sp1C;
-    if (unitNode2 != (void *)&sp18) {
-        ((void **)((void **)unitNode2)[0])[1] = ((void **)sp18)[1];
-        *(void **)((void **)sp18)[1] = ((void **)unitNode2)[0];
+    fn_8018212C(arg0, &tmp_list.size, &sp8);
+    unitNode2 = tmp_list.n1;
+    if (unitNode2 != (void *)&tmp_list.n0) {
+        ((void **)((void **)unitNode2)[0])[1] = ((void **)tmp_list.n0)[1];
+        *(void **)((void **)tmp_list.n0)[1] = ((void **)unitNode2)[0];
         do {
             tmp = unitNode2;
             unitNode2 = ((void **)unitNode2)[1];
             fn_800C428C(tmp);
-            sp14 -= 1;
-        } while (unitNode2 != (void *)&sp18);
+            tmp_list.size -= 1;
+        } while (unitNode2 != (void *)&tmp_list.n0);
     }
 }
 
@@ -998,7 +997,7 @@ void fn_8018212C(s32 *arg0, s32 *arg1, void **arg2) {
                 count += 1;
             }
             link = walk[0];
-            ((void **)((void **)node2[0])[1])[0] = ((void **)link)[1];
+            ((void **)node2[0])[1] = ((void **)link)[1];
             *(void **)((void **)link)[1] = node2[0];
             ((void **)node[0])[1] = node2;
             node2[0] = node[0];
