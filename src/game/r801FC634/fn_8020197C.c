@@ -6,7 +6,7 @@
    locals in frame order, 0.5*dy kept as its own product (no fmadds); round 33: float-to-int conversions straight into
    the u8/s16 locals (no clrlwi/extsh), the arrow and the bar as static inlines (the bar-width param copy is the
    original's extra mr), cos phase reusing one float local, baseX -= width / 2): fn_8020197C.
-   Right size, 24/402 words differ (register colouring in the bar inline). Not built; compiles with cflags_game. */
+   Round 39: Menu struct view for the cursor object. Right size, 21/402 words differ (register colouring in the bar inline). Not built; compiles with cflags_game. */
 #pragma cplusplus on
 
 typedef struct {
@@ -18,6 +18,17 @@ typedef struct {
 struct Label {
     virtual void v0();
     virtual s32 GetWidth();
+};
+struct Menu {
+    u8 pad0[0x2D];
+    u8 x2D;        /* 0x2D */
+    u8 x2E;        /* 0x2E */
+    u8 pad2F[9];
+    s16 x;         /* 0x38 */
+    s16 y;         /* 0x3A */
+    u8 pad3C[4];
+    u8 items[0x22]; /* 0x40 */
+    s8 sel;        /* 0x62 */
 };
 struct Info { u8 pad[0x30]; s16 x, y; Label *label; };
 struct Win {
@@ -128,15 +139,15 @@ static inline void DrawBar(s16 cx, s16 cy, s16 barW, u8 pulse) {
     }
 }
 
-static inline void DrawArrow(s8 *arg1, f32 dy) {
+static inline void DrawArrow(Menu *arg1, f32 dy) {
     s32 x0;
     s16 arrowY;
     TexInfo arrow;
     u32 ms;
     f32 bob;
 
-    x0 = M2C_FIELD(arg1, s16 *, 0x38);
-    arrowY = ((f32)M2C_FIELD(arg1, s16 *, 0x3A) + dy);
+    x0 = arg1->x;
+    arrowY = ((f32)arg1->y + dy);
     fn_8006ECCC(lbl_80368448, &arrow.obj, 0);
     arrow.w = GXGetTexObjWidth(&arrow.obj);
     arrow.h = GXGetTexObjHeight(&arrow.obj);
@@ -152,7 +163,7 @@ static inline void DrawArrow(s8 *arg1, f32 dy) {
     fn_80007884();
 }
 
-extern "C" void fn_8020197C(Win *arg0, s8 *arg1) {
+extern "C" void fn_8020197C(Win *arg0, Menu *arg1) {
     s16 h27;
     s16 barW;
     Info *info;
@@ -164,18 +175,18 @@ extern "C" void fn_8020197C(Win *arg0, s8 *arg1) {
     u8 pulse;
     s32 ref;
 
-    info = fn_8000B908((arg1 + (s8)M2C_FIELD(arg1, u8 *, 0x62))[0x40]);
+    info = fn_8000B908(arg1->items[arg1->sel]);
     baseX = info->x;
     baseY = info->y;
     ref = fn_800102BC(-1, (1.0f));
     width = fn_80010B78(info->label->GetWidth(), -1, (1.0f));
     baseX -= width / 2;
-    if (M2C_FIELD(arg1, s16 *, 0x38) < 0 || M2C_FIELD(arg1, s16 *, 0x3A) < 0) {
-        M2C_FIELD(arg1, s16 *, 0x38) = baseX;
-        M2C_FIELD(arg1, s16 *, 0x3A) = baseY;
+    if (arg1->x < 0 || arg1->y < 0) {
+        arg1->x = baseX;
+        arg1->y = baseY;
     } else {
-        M2C_FIELD(arg1, s16 *, 0x38) = (M2C_FIELD(arg1, s16 *, 0x38) + baseX) / 2;
-        M2C_FIELD(arg1, s16 *, 0x3A) = (M2C_FIELD(arg1, s16 *, 0x3A) + baseY) / 2;
+        arg1->x = (arg1->x + baseX) / 2;
+        arg1->y = (arg1->y + baseY) / 2;
     }
     fn_8000A258();
     fn_80009C0C((-1.0f));
@@ -192,11 +203,11 @@ extern "C" void fn_8020197C(Win *arg0, s8 *arg1) {
         fn_80009C0C((1.5f));
         fn_8000A248();
         pulse = 0;
-        if (M2C_FIELD(arg1, u8 *, 0x2D) == 0 && M2C_FIELD(arg1, u8 *, 0x2E) == 0) {
+        if (arg1->x2D == 0 && arg1->x2E == 0) {
             pulse = 1;
         }
-        cy = M2C_FIELD(arg1, s16 *, 0x3A) + (h27 >> 1);
-        DrawBar(M2C_FIELD(arg1, s16 *, 0x38) + (width >> 1), cy, barW, pulse);
+        cy = arg1->y + (h27 >> 1);
+        DrawBar(arg1->x + (width >> 1), cy, barW, pulse);
         fn_8000A258();
         fn_80009C0C((-1.5f));
         fn_8000A248();
