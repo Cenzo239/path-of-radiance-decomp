@@ -2921,3 +2921,38 @@ Baseline: `main` (`f7dc64d`, 8,555 / 9,251 exact, 1,787,396 / 2,508,828 B matche
 - `fn_80136320` (164 B, 69.46%, `sched`, `src/fepor/auto/text_80136320.c`): fixed `out`/`in` stack order (`0xc(r1)` / `0x8(r1)`) and removed `#pragma scheduling on`; exact size 41/41 words (`16/41 -> 19/41`).
 - `fn_800951D0` (604 B, 77.04% -> 91.28%, `src/fepor/auto/text_800951D0.c`): removed `#pragma optimization_level 2`, extracted `CanEquipSimple_800951D0` and `CanAutoEquip_800951D0` inlines, restored `flags & 0x40ULL` branch, eliminated `_savegpr_27`/`_restgpr_27` (`44/151 -> 74/151`).
 - `fn_801E4D54` (312 B, 77.10% -> 90.90%, `src/fepor/auto/text_801E4D54.c`): `#pragma global_optimizer off` matching sibling `fn_801E4E8C`, exact stack slot layout `0x8..0x38(r1)`, eliminated `_savegpr_27`/`_restgpr_27` (`28/78 -> 57/79`).
+
+## Round 39 (large-first vs small-first comparison)
+
+Result: exact 8,555 -> 8,565, matched_code 71.24 % -> 71.41 %, fuzzy 97.97 % -> 97.99 %.
+Two agents in parallel, kept apart by file:
+- Large first: 4 exact, 3,328 bytes (fn_8015AD7C, fn_80172B74, fn_80260A7C, fn_8006555C).
+  The 95-100 % near misses (1-2 words) did not move; the gains came from a "twin search".
+- Small first: 6 exact, 924 bytes (fn_801F18D4, fn_8013275C, fn_80058970, fn_801BE854,
+  fn_80033080, fn_80108BD0).
+
+New levers:
+- Twin search: mask registers/labels/symbols in every function's asm, compare each non-exact
+  function against exact functions of similar length (ratio >= 0.85). Many drafts are the same
+  recipe as an exact function with other constants/ids/callbacks; copy and parametrise it
+  (fn_8015AD7C = fn_8015A2D8 with fill texture 0x55; fn_80172B74 = fn_8017312C;
+  fn_80260A7C = fn_80260B30; fn_8006555C = fn_80065484 with reversed comparisons).
+- Small static initialisers are chains of inlined constructors, one per class level, each
+  storing its own vtable; the base level (vtable lbl_802845E8) stores the name pointer right
+  after the vtable, so pass the name down as a ctor argument. Address the object through an
+  `extern u8 lbl_X[]` cast (a struct-typed extern goes through small data).
+- Pooled .bss for static initialisers: define the unit's statics in REVERSE address order plus
+  a dummy function touching them in address order (fn_80033080).
+- C++ temporary passed by `const T &` when an argument is built in a stack slot right before a
+  call with interleaved loads (fn_80143BC8).
+- Permuter-hack drafts (`new_var`, fake `sin(void)`): fix the prototypes first, then put loads in
+  source order (fn_80125AE0).
+
+Checks: check_func can disagree with the full build (fn_801CF044 improved in check_func but lost
+matching words in report.json; reverted). Always confirm with the full build.
+Compromise kept: fn_801BE854 declares fn_80176888 floats-first (same registers as the real
+(s32, s32, f32, f32)); no new floats-first prototypes from Round 40 on (Enzo).
+Remaining blockers: halfword spills of s16 locals (fn_8015547C, fn_80155F20, fn_801569C4,
+fn_8015E848, all 2 words or near); fn_8013F748 "map point" family (member function returning a
+point by value); twins not solved: fn_80092ADC/fn_80092C50, fn_80193344/fn_8019477C,
+fn_80070084/fn_801F16EC. Twin-search scripts: scratch twins.py / twins2.py (not in tools/ yet).
