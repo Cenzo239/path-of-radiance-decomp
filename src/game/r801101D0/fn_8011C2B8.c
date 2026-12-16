@@ -1,9 +1,9 @@
 #include <dolphin/types.h>
 
-#pragma use_lmw_stmw on
 /* fn_8011C2B8: map-cursor navigation over the placement tiles: links `cur` (field 0xC) to the nearest tile
  * above it (smaller y) by Manhattan distance; ties go to the tile latest in reading order (larger y, then
- * larger x). Links cur to itself and returns FALSE when there is none. */
+ * larger x). Links cur to itself and returns FALSE when there is none.
+ * Same recipe as fn_8011C164 (right neighbour) with the axes swapped. */
 
 typedef struct Tile {
     s8 x, y;
@@ -17,46 +17,66 @@ extern TileList lbl_802EF4E0; /* placement tiles */
 
 Tile *fn_8002F658(TileList *, s32);
 
-#define ABS(x) ((x) < 0 ? -(x) : (x))
-
-static inline BOOL TileBefore(Tile *a, Tile *b) {
-    if (a->y == b->y) {
-        return a->x < b->x;
-    }
-    return a->y < b->y;
-}
-
-BOOL fn_8011C2B8(Tile *cur) {
-    s16 best = 0x7FFF;
-    Tile *bestTile = NULL;
+#pragma push
+#pragma opt_propagation off
+#pragma use_lmw_stmw on
+BOOL fn_8011C2B8(Tile *self) {
+    s16 bestDist;
+    Tile *best;
     s32 i;
+    Tile *other;
+    u32 oy;
+    u32 ox;
+    u32 sy;
+    u32 sx;
+    s32 dy;
+    s32 dx;
+    s16 dist;
+    u8 prefer;
+    Tile *result;
 
+    bestDist = 0x7FFF;
+    best = NULL;
     for (i = 0; i < lbl_802EF4E0.count; i++) {
-        Tile *t = fn_8002F658(&lbl_802EF4E0, i);
-        if (cur != t && cur->y > t->y) {
-            s32 dy;
-            s32 dx;
-            s16 d;
-            dy = cur->y - t->y;
-            if (dy < 0) {
-                dy = -dy;
+        other = fn_8002F658(&lbl_802EF4E0, i);
+        if (self == other) {
+            continue;
+        }
+        oy = ((u8 *)other)[1];
+        sy = ((u8 *)self)[1];
+        if ((s8)sy <= (s8)oy) {
+            continue;
+        }
+        dy = (s8)sy - (s8)oy;
+        if ((self->y - other->y) < 0) {
+            dy = -dy;
+        }
+        ox = ((u8 *)other)[0];
+        sx = ((u8 *)self)[0];
+        dx = ((s8)sx - (s8)ox) < 0 ? -((s8)sx - (s8)ox) : ((s8)sx - (s8)ox);
+        dist = (s16)(dx + dy);
+        if (bestDist < dist) {
+            continue;
+        }
+        if (best != NULL && bestDist == dist) {
+            if (best->y == (s8)oy) {
+                prefer = best->x < (s8)ox;
+            } else {
+                prefer = best->y < (s8)oy;
             }
-            dx = ABS(cur->x - t->x);
-            d = dx + dy;
-            if (best >= d) {
-                if (bestTile != NULL && best == d) {
-                    if ((u8)TileBefore(bestTile, t)) {
-                        goto take;
-                    }
-                } else {
-                take:
-                    best = d;
-                    bestTile = t;
-                }
+            if (prefer == 0) {
+                continue;
             }
         }
+        bestDist = dist;
+        best = other;
     }
-    cur->xC = bestTile != NULL ? bestTile : cur;
-    return bestTile != NULL;
+    if (best != NULL) {
+        result = best;
+    } else {
+        result = self;
+    }
+    self->xC = result;
+    return best != NULL;
 }
-#pragma use_lmw_stmw reset
+#pragma pop

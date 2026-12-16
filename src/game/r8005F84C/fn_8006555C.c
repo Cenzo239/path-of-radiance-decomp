@@ -1,54 +1,83 @@
 #include "m2c_prelude.h"
 
 /* Largest entry value below `limit` among the entries of `key`
-   (lists of u16 offsets, 0xFFFF = none). */
+   (lists of u16 offsets, 0xFFFF = none).  Mirror of fn_80065484
+   (smallest value above the limit). */
 
-typedef struct {
-    u16 count;
-    u16 pad2;
-    u16 *offs;
-} Blk_6555C;
-
-typedef struct {
-    Blk_6555C *blk;
-} Hdr_6555C;
-
-static inline Blk_6555C *GetBlk(Hdr_6555C **h) {
-    if (!h) return 0;
-    if (*h) return (*h)->blk;
-    return 0;
-}
-
-static inline u16 *GetEntry(Blk_6555C *b, s32 i) {
-    u16 o = b->offs[i];
-    return (o == 0xFFFF) ? (u16 *)0 : (u16 *)((u8 *)b + o);
-}
-
-s32 fn_8006555C(Hdr_6555C **h, s32 limit, u16 key) {
-    Blk_6555C *tbl = GetBlk(h);
-    u16 *e;
-    u16 *p;
-    u16 v;
-    s32 best;
-    s32 i;
-    s32 j;
-
-    if (tbl == NULL) {
-        return -1;
+#pragma global_optimizer off
+s32 fn_8006555C(void ***arg0, s32 arg1, u16 arg2)
+{
+  void **mid;
+  u8 *entry;
+  u16 lim;
+  u16 *table;
+  u8 *base;
+  u8 *walk;
+  s32 tmp;
+  s32 best;
+  s32 j;
+  s32 index;
+  s32 diff1;
+  s32 diff2;
+  u16 offset;
+  s32 mask;
+  u16 n;
+  u16 v;
+  u16 count;
+  s32 i;
+  if (((u32) arg0) == 0)
+  {
+    base = NULL;
+  }
+  else
+  {
+    mid = *arg0;
+    if (((u32) mid) != 0)
+    {
+      base = (u8 *) (*mid);
     }
-    best = -1;
-    for (i = 0; i < tbl->count; i++) {
-        e = GetEntry(tbl, i);
-        p = e;
-        for (j = 0; j < e[1]; j++) {
-            if (p[2] == key) {
-                v = e[0];
-                if (v < limit && (best < 0 || v >= best)) {
-                    best = v;
-                }
-            }
-            p++;
+    else
+    {
+      base = NULL;
+    }
+  }
+  if (((u32) base) == 0)
+  {
+    return -1;
+  }
+  tmp = 0x10000 - 1;
+  count = *((u16 *) base);
+  lim = (u16) tmp;
+  best = -1;
+  i = 0;
+  index = 0;
+  while (i < ((s32) count))
+  {
+    table = *((u16 **) (base + 4));
+    offset = *((u16 *) (((u8 *) table) + index));
+    diff2 = ((s32) offset) - ((s32) lim);
+    diff1 = ((s32) lim) - ((s32) offset);
+    mask = (~(diff2 | diff1)) >> 31;
+    entry = (u8 *) ((((s32) base) + ((s32) offset)) & (~mask));
+    walk = entry;
+    n = *((u16 *) (entry + 2));
+    for (j = 0; j < ((s32) n); j++)
+    {
+      if ((*((u16 *) (walk + 4))) == arg2)
+      {
+        v = *((u16 *) entry);
+        if ((((s32) v) < arg1) && ((best < 0) || (((s32) v) >= best)))
+        {
+          best = v;
         }
+      }
+      walk += 2;
     }
-    return best;
+
+    index += 2;
+    i += 1;
+  }
+
+  return best;
 }
+#pragma global_optimizer reset

@@ -9618,33 +9618,33 @@ cancel:
 
 void fn_80172B74(void *arg0) {
     u8 fn_80105BC0(void *, s32);
-    s16 fn_80164E78(void *, s32, void *);
+    s16 fn_80164E78(void *, s32);
     void fn_8013FF00(void *, void *);
     u32 fn_8013FF94(void *, s32, s32);
     void fn_801658DC(u32, void *);
-    extern void fn_80172C68(void);
+    s32 fn_80172C68(void *);
     extern u16 lbl_80278080[];
     extern u32 lbl_802EF4C8[];
-    void *self;
     void *obj;
     void *p;
+    void *a;
     u32 ret;
+    s32 val;
 
-    self = arg0;
-    obj = *(void **)((u8 *)self + 0x4C);
+    obj = *(void **)((u8 *)arg0 + 0x4C);
     *(u8 *)((u8 *)obj + 0x48) = 1;
     p = *(void **)lbl_802EF4C8;
     if (fn_80105BC0((u8 *)*(void **)((u8 *)p + 0x18C) + 0x1C, 8) != 0) {
         *(s32 *)((u8 *)obj + 0x60) = 2;
         *(u8 *)((u8 *)obj + 0x4B) = 1;
     }
-    *(s16 *)((u8 *)obj + 0x4C) = fn_80164E78(
-        (p, obj), 0,
-        (p = *(void **)lbl_802EF4C8,
-         *(void **)((u8 *)obj + 0x70) = (void *)fn_80172C68,
-         *(void **)((u8 *)obj + 0x74) = p, p));
-    fn_8013FF00(self, obj);
-    ret = fn_8013FF94(self, -0x1000, 0);
+    val = lbl_802EF4C8[0];
+    a = obj;
+    *(void **)((u8 *)obj + 0x70) = (void *)fn_80172C68;
+    *(s32 *)((u8 *)obj + 0x74) = val;
+    *(s16 *)((u8 *)obj + 0x4C) = fn_80164E78(a, 0);
+    fn_8013FF00(arg0, obj);
+    ret = fn_8013FF94(arg0, -0x1000, 0);
     if (ret != 0) {
         fn_801658DC(ret, (u8 *)lbl_80278080 + 0x343);
     }
