@@ -24,6 +24,8 @@ struct NodeBase {
 
 struct Iter {
     Node *n;
+    Iter() {}
+    Iter(Node *p) : n(p) {}
     Entry &operator*() const { return n->val; }
     Iter &operator++() {
         n = n->next;
@@ -32,12 +34,6 @@ struct Iter {
     bool operator!=(const Iter &o) const { return n != o.n; }
     bool operator==(const Iter &o) const { return n == o.n; }
 };
-
-static inline Iter MkIter(Node *n) {
-    Iter i;
-    i.n = n;
-    return i;
-}
 
 /* the list functions return a constructed iterator (through a hidden pointer) */
 struct IterRet : Iter {
@@ -51,8 +47,8 @@ struct List {
     Node *end() { return (Node *)&end_; }
 };
 
-extern "C" IterRet fn_80144E34(List *l, Iter pos);
-extern "C" IterRet fn_80144EAC(List *l, Iter pos, const Entry &v);
+extern "C" IterRet fn_80144E34(List *l, const Iter &pos);
+extern "C" IterRet fn_80144EAC(List *l, const Iter &pos, const Entry &v);
 extern "C" u32 *fn_80037BBC(void *unit, s32 i);
 
 struct ItemEq {
@@ -99,12 +95,55 @@ public:
     u8 pad7A[0x16];
     List lists[11]; /* 0x90 */
 
-    void Insert(s32 slot, u32 *item, void *unit) {
+    void Insert(u32 *item, void *unit) {
+        s32 slot = Slot(item);
         if (slot != 12) {
-            Entry e = { item, unit };
-            Iter pos;
-            pos.n = lists[slot].end();
-            fn_80144EAC(&lists[slot], pos, e);
+            Entry e = { 0, 0 };
+            e.item = item;
+            e.unit = unit;
+            fn_80144EAC(&lists[slot], Iter(lists[slot].end()), e);
+        }
+    }
+
+    void Erase(u32 *key) {
+        ItemEq eq;
+        for (s32 j = 0; j < 11; j++) {
+            List *l = &lists[j];
+            Node *f = FindIf(l->begin(), l->end(), BindItem(eq, key));
+            if (f != l->end()) {
+                fn_80144E34(l, Iter(f));
+                if (cursor[j] >= l->size) {
+                    cursor[j] = l->size - 1;
+                }
+                break;
+            }
+        }
+    }
+
+    void RemoveUnit(u8 *unit) {
+        for (s32 i = 0; i < 11; i++) {
+            for (Node *it = lists[i].begin(); it != lists[i].end(); it = it->next) {
+                if (it->val.unit == unit) {
+                    Erase(it->val.item);
+                }
+            }
+        }
+    }
+
+    void AddUnit(u8 *unit) {
+        for (s32 i = 0; i < 4; i++) {
+            u32 *item = fn_80037BBC(unit, i);
+            if (*item == 0) {
+                break;
+            }
+            Insert(item, unit);
+        }
+        for (s32 i = 0; i < 4; i++) {
+            u32 *item = (u32 *)(unit + 0x1EC + i * 8);
+            if (*item == 0) {
+                break;
+            }
+            Insert(item, unit);
         }
     }
 };
@@ -115,48 +154,12 @@ public:
  * cursors are restored and clamped to the list sizes. */
 extern "C" void fn_80143784(ItemLists *o, u8 *unit) {
     s16 saved[11];
-    s32 i;
-    s32 j;
-    List *l;
-    Node *it;
-    u32 *item;
-    ItemEq eq;
 
     memcpy(saved, o->cursor, sizeof(saved));
-    for (i = 0; i < 11; i++) {
-        for (it = o->lists[i].begin(); it != o->lists[i].end(); it = it->next) {
-            if (it->val.unit == unit) {
-                u32 *key = it->val.item;
-                for (j = 0; j < 11; j++) {
-                    l = &o->lists[j];
-                    Node *f = FindIf(l->begin(), l->end(), BindItem(eq, key));
-                    if (f != l->end()) {
-                        fn_80144E34(l, MkIter(f));
-                        if (o->cursor[j] >= l->size) {
-                            o->cursor[j] = l->size - 1;
-                        }
-                        break;
-                    }
-                }
-            }
-        }
-    }
-    for (i = 0; i < 4; i++) {
-        item = fn_80037BBC(unit, i);
-        if (*item == 0) {
-            break;
-        }
-        o->Insert(o->Slot(item), item, unit);
-    }
-    for (i = 0; i < 4; i++) {
-        item = (u32 *)(unit + 0x1EC + i * 8);
-        if (*item == 0) {
-            break;
-        }
-        o->Insert(o->Slot(item), item, unit);
-    }
+    o->RemoveUnit(unit);
+    o->AddUnit(unit);
     memcpy(o->cursor, saved, sizeof(saved));
-    for (i = 0; i < 11; i++) {
+    for (s32 i = 0; i < 11; i++) {
         if (o->cursor[i] >= o->lists[i].size) {
             o->cursor[i] = o->lists[i].size - 1;
         }
