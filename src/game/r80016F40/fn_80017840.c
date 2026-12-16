@@ -1,38 +1,51 @@
 #include "m2c_prelude.h"
 
-/* wip draft (m2c, compile errors fixed by repair_draft.py): fn_80017840. Not built; compiles with cflags_game but does not match (60/67). */
+#pragma cplusplus on
 
-s8 * fn_8000C0C0();
-extern u8 lbl_80268324[0xc];
-extern u8 lbl_802841B0[0x2c];
+struct Vec_80017840 {
+    f32 x, y, z;
+    Vec_80017840 &operator=(const Vec_80017840 &o) {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+        return *this;
+    }
+};
 
-void fn_80017840(s8 arg0, s32 arg1, f32 farg0, f32 farg1, f32 farg2) {
-    f32 sp1C;
-    f32 sp18;
-    f32 sp14;
-    f32 sp10;
-    f32 spC;
-    f32 sp8;
-    s8 *temp_r3;
-    s8 *temp_r6;
+struct Cmd_80017840 {
+    u8 type;        /* 0x00 */
+    u8 pad1[3];
+    s32 frames;     /* 0x04 */
+    Vec_80017840 v; /* 0x08 */
+};
 
-    temp_r3 = fn_8000C0C0(lbl_802841B0, lbl_802841B0);
-    if (temp_r3 != NULL) {
-        sp8 = M2C_FIELD(lbl_80268324, f32 *, 0);
-        *(u8 *)(M2C_FIELD(temp_r3, s32 *, 0x40) + (M2C_FIELD(temp_r3, u8 *, 0x44) * 0x14)) = arg0;
-        spC = M2C_FIELD(lbl_80268324, f32 *, 4);
-        sp8 = farg0;
-        sp10 = M2C_FIELD(lbl_80268324, f32 *, 8);
-        M2C_FIELD((M2C_FIELD(temp_r3, s32 *, 0x40) + (M2C_FIELD(temp_r3, u8 *, 0x44) * 0x14)), s32 *, 4) = (s32) ((f32) arg1 / (16.666666f));
-        spC = farg1;
-        sp10 = farg2;
-        sp14 = sp8;
-        temp_r6 = (signed char *)(M2C_FIELD(temp_r3, s32 *, 0x40) + ((M2C_FIELD(temp_r3, u8 *, 0x44) * 0x14) + 8));
-        sp18 = spC;
-        sp1C = sp10;
-        M2C_FIELD(temp_r6, f32 *, 0) = sp14;
-        M2C_FIELD(temp_r6, f32 *, 4) = sp18;
-        M2C_FIELD(temp_r6, f32 *, 8) = sp1C;
-        M2C_FIELD(temp_r3, u8 *, 0x44) = (u8) (M2C_FIELD(temp_r3, u8 *, 0x44) + 1);
+struct Queue_80017840 {
+    u8 pad0[0x40];
+    Cmd_80017840 *cmds; /* 0x40 */
+    u8 count;           /* 0x44 */
+};
+
+extern "C" {
+Queue_80017840 *fn_8000C0C0(void *);
+extern Vec_80017840 lbl_80268324;
+extern u8 lbl_802841B0[0x2C];
+}
+
+static inline Vec_80017840 MakeVec(f32 x, f32 y, f32 z) {
+    Vec_80017840 v = lbl_80268324;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    return v;
+}
+
+extern "C" void fn_80017840(s8 type, s32 ms, f32 x, f32 y, f32 z) {
+    Queue_80017840 *q = fn_8000C0C0(lbl_802841B0);
+    if (q != NULL) {
+        q->cmds[q->count].type = type;
+        q->cmds[q->count].frames = (s32)((f32)ms / 16.666666f);
+        q->cmds[q->count].v = MakeVec(x, y, z);
+        q->count++;
     }
 }
+#pragma cplusplus reset

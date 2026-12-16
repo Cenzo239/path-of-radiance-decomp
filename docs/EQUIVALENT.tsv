@@ -5,6 +5,7 @@ fn_80009EB0	sched	2	224	src/fepor/auto/text_80009EB0.c
 fn_8000D3EC	remat	3	428	src/fepor/auto/text_8000D3EC.c
 fn_800138F4	sched	10	376	src/fepor/auto/text_800138F4.c
 fn_80016628	regs	25	444	src/fepor/auto/text_80016628.c
+fn_80017840	sched	1	344	src/game/r80016F40/fn_80017840.c
 fn_80017C1C	slots	54	1240	src/game/r80016F40/fn_80017C1C.c
 fn_8001B134	regs	28	1816	src/fepor/auto/text_8001B134.c
 fn_8001C284	sched	1	632	src/fepor/auto/text_8001C284.c
@@ -62,7 +63,6 @@ fn_8005F230	regs	19	328	src/fepor/auto/text_8005EC18.c
 fn_800606BC	renamed	31	496	src/game/r8005F84C/fn_800606BC.c
 fn_800608AC	renamed	13	304	src/game/r8005F84C/fn_800608AC.c
 fn_800609DC	renamed	31	456	src/game/r8005F84C/fn_800609DC.c
-fn_80061A08	unplaced	0	3864	src/game/r8005F84C/fn_80061A08.c
 fn_80063614	regs	18	800	src/game/r8005F84C/fn_80063614.c
 fn_80063C2C	regs	52	668	src/game/r8005F84C/fn_80063C2C.c
 fn_80063EC8	regs	52	668	src/game/r8005F84C/fn_80063C2C.c
@@ -347,6 +347,7 @@ fn_801F690C	sched	1	2184	src/fepor/auto/text_801F196C.c
 fn_801F9E00	regs	23	524	src/fepor/auto/text_801F196C.c
 fn_801FB5D8	regs	10	1012	src/fepor/auto/text_801F196C.c
 fn_801FC038	renamed	47	968	src/fepor/auto/text_801F196C.c
+fn_801FF190	sched	1	320	src/game/r801FC634/fn_801FF190.c
 fn_801FF6B8	sched	1	1608	src/game/r801FC634/fn_801FF6B8.c
 fn_802013C0	sched	1	372	src/game/r801FC634/fn_802013C0.c
 fn_8020197C	sched	1	1608	src/game/r801FC634/fn_8020197C.c
