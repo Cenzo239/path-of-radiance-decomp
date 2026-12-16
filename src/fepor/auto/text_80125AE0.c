@@ -355,43 +355,42 @@ void fn_80125818(void *arg0);
 void fn_801258E4(void *arg0);
 
 
+/* Advance the phase (x4C) by the speed (x34), wrapping at lbl_8036A398, and set the target's
+   x48 to x30 * (K + sin(curve(phase))) * K2. */
 void fn_80125AE0(void *arg0)
 {
-  u8 fn_800AA188(void);
-  void fn_80059F64(f32, f32, f32, f32);
-  f64 sin(void);
-  void *fn_80040844(void);
-  extern f32 lbl_8036A30C;
-  extern f32 lbl_8036A398;
-  extern f32 lbl_8036A39C;
-  extern f64 lbl_8036A3A0;
-  extern f64 lbl_8036A3A8;
-  f32 b;
-  f32 limit;
-  f32 x;
-  f64 t;
-  f32 temp_f31;
-  double new_var;
-  f32 a;
-  if (fn_800AA188() != 0)
-  {
-    limit = lbl_8036A398;
-    a = *((f32 *) (((char *) arg0) + 0x4C));
-    b = *((f32 *) (((char *) arg0) + 0x34));
-    *((f32 *) (((char *) arg0) + 0x4C)) = a + b;
-    a = *((f32 *) (((char *) arg0) + 0x4C));
-    if (a >= limit)
-    {
-      *((f32 *) (((char *) arg0) + 0x4C)) = a - limit;
+    u8 fn_800AA188(void);
+    f32 fn_80059F64(f32, f32, f32, f32);
+    f64 sin(f64);
+    void *fn_80040844(void);
+    extern f32 lbl_8036A30C;
+    extern f32 lbl_8036A398;
+    extern f32 lbl_8036A39C;
+    extern f64 lbl_8036A3A0;
+    extern f64 lbl_8036A3A8;
+    f32 limit;
+    f32 a;
+    f32 b;
+    f64 t;
+    f64 u;
+    f32 v;
+    f32 s;
+
+    if (fn_800AA188() != 0) {
+        b = *(f32 *)((u8 *)arg0 + 0x34);
+        a = *(f32 *)((u8 *)arg0 + 0x4C);
+        *(f32 *)((u8 *)arg0 + 0x4C) = a + b;
+        limit = lbl_8036A398;
+        a = *(f32 *)((u8 *)arg0 + 0x4C);
+        if (a >= limit) {
+            *(f32 *)((u8 *)arg0 + 0x4C) = a - limit;
+        }
+        s = sin(fn_80059F64(lbl_8036A30C, lbl_8036A39C, lbl_8036A398, *(f32 *)((u8 *)arg0 + 0x4C)));
+        u = lbl_8036A3A0 + s;
+        t = *(f32 *)((u8 *)arg0 + 0x30) * u;
+        v = t * lbl_8036A3A8;
+        *(f32 *)(*(u8 **)((u8 *)fn_80040844() + 0x30) + 0x48) = v;
     }
-    fn_80059F64(lbl_8036A30C, lbl_8036A39C, lbl_8036A398, *((f32 *) (((char *) arg0) + 0x4C)));
-    x = (f32) sin();
-    new_var = lbl_8036A3A0 + x;
-    t = new_var;
-    t = (*((f32 *) (((char *) arg0) + 0x30))) * t;
-    temp_f31 = (f32) (t * lbl_8036A3A8);
-    *((f32 *) (((char *) (*((void **) (((char *) fn_80040844()) + 0x30)))) + 0x48)) = temp_f31;
-  }
 }
 
 #pragma scheduling off

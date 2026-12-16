@@ -244,44 +244,49 @@ extern "C" void fn_801089A8(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 extern "C" void *fn_80108A18(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 #pragma cplusplus reset
 
+typedef struct Rect_80108BD0 {
+    u8 pad0[8];
+    s16 l, t, r, b;
+} Rect_80108BD0;
+
+typedef struct Bar_80108BD0 {
+    u8 pad0[0x14];
+    s16 x0, y0, x1, y1;
+} Bar_80108BD0;
+
+typedef struct Win_80108BD0 {
+    u8 pad0[0x14];
+    Rect_80108BD0 *frame;
+    Bar_80108BD0 *left;
+    Bar_80108BD0 *right;
+    Bar_80108BD0 *mid;
+} Win_80108BD0;
+
+static inline void SetBar_80108BD0(Bar_80108BD0 *b, s32 x0, s32 x1, s32 y) {
+    b->x1 = x1;
+    b->x0 = x0;
+    b->y1 = y;
+    b->y0 = y;
+}
+
+/* Lay out the window parts for a w-wide window at (x, y): frame rect, left/right bars, middle span. */
 void fn_80108BD0(void *arg0, s32 x, s32 y, s32 w) {
-    void *fn_8000D2BC(void *);
-    void *p;
-    s32 a;
-    s32 b;
-    s32 sum;
+    Win_80108BD0 *fn_8000D2BC(void *);
+    Win_80108BD0 *win = fn_8000D2BC(arg0);
+    Rect_80108BD0 *f = win->frame;
+    Bar_80108BD0 *mid;
 
-    arg0 = fn_8000D2BC(arg0);
-    p = *(void **)((u8 *)arg0 + 0x14);
-    a = x + 2;
-    sum = x + w;
-    b = y + 2;
-    *(s16 *)((u8 *)p + 0x8) = a;
-    a = sum - 4;
-    b = y + 0x72;
-    sum -= 0x32;
-    *(s16 *)((u8 *)p + 0xA) = y + 2;
-    *(s16 *)((u8 *)p + 0xC) = a;
-    *(s16 *)((u8 *)p + 0xE) = b;
-    a = x + 0x32;
-
-    p = *(void **)((u8 *)arg0 + 0x18);
-    *(s16 *)((u8 *)p + 0x18) = x;
-    *(s16 *)((u8 *)p + 0x14) = x;
-    *(s16 *)((u8 *)p + 0x1A) = y;
-    *(s16 *)((u8 *)p + 0x16) = y;
-
-    p = *(void **)((u8 *)arg0 + 0x1C);
-    *(s16 *)((u8 *)p + 0x18) = sum;
-    *(s16 *)((u8 *)p + 0x14) = sum;
-    *(s16 *)((u8 *)p + 0x1A) = y;
-    *(s16 *)((u8 *)p + 0x16) = y;
-
-    p = *(void **)((u8 *)arg0 + 0x20);
-    *(s16 *)((u8 *)p + 0x14) = a;
-    *(s16 *)((u8 *)p + 0x18) = sum;
-    *(s16 *)((u8 *)p + 0x1A) = y;
-    *(s16 *)((u8 *)p + 0x16) = y;
+    f->l = x + 2;
+    f->t = y + 2;
+    f->r = x + w - 4;
+    f->b = y + 0x72;
+    SetBar_80108BD0(win->left, x, x, y);
+    SetBar_80108BD0(win->right, x + w - 0x32, x + w - 0x32, y);
+    mid = win->mid;
+    mid->x0 = x + 0x32;
+    mid->x1 = x + w - 0x32;
+    mid->y1 = y;
+    mid->y0 = y;
 }
 
 void fn_80108C80(s32 arg0, s32 arg1);
