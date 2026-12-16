@@ -1,26 +1,18 @@
 #include "m2c_prelude.h"
 
-/* wip draft (hand, from the m2c draft): fn_801CF044, move the selection at 0x3c up/down with the pad (wrapping 0..3 only on a fresh press) and play cue 0x2C when it changed. The original reads sel again (no CSE): round 39 pad struct view and opt_common_subs off for that re-read; registers still differ. */
+/* wip draft (hand, from the m2c draft): fn_801CF044, move the selection at 0x3c up/down with the pad (wrapping 0..3 only on a fresh press) and play cue 0x2C when it changed. Differs by one load: the original reads sel again where this CSEs it. */
 
 void fn_801475FC(void *cue, s32 vol);
 extern u8 lbl_8027DED8[];
 extern s32 lbl_80367110;
-typedef struct Pad_801CF044 {
-    s32 pad0;
-    s32 held;    /* 0x4 */
-    s32 prev;    /* 0x8 */
-    s32 repeat;  /* 0xC */
-} Pad_801CF044;
-extern Pad_801CF044 *lbl_80367240;
+extern s8 *lbl_80367240;
 
 typedef struct Obj_801CF044 { u8 pad[0x3c]; s16 sel; } Obj_801CF044;
 
-#pragma push
-#pragma opt_common_subs off
 void fn_801CF044(Obj_801CF044 *o) {
     u8 busy;
     s16 prev;
-    s32 rep;
+    s32 held;
     s32 trig;
     s32 cur;
 
@@ -31,17 +23,17 @@ void fn_801CF044(Obj_801CF044 *o) {
     }
     if (busy == 0) {
         prev = o->sel;
-        rep = lbl_80367240->repeat;
-        trig = lbl_80367240->held & (lbl_80367240->prev ^ lbl_80367240->held);
-        if (rep & 0x08000008) {
+        held = M2C_FIELD(lbl_80367240, s32 *, 0xC);
+        trig = M2C_FIELD(lbl_80367240, s32 *, 4) & (M2C_FIELD(lbl_80367240, s32 *, 8) ^ M2C_FIELD(lbl_80367240, s32 *, 4));
+        if (held & 0x08000008) {
             if ((s16)cur == 0) {
-                if (rep == trig) o->sel = 3;
+                if (held == trig) o->sel = 3;
             } else {
                 o->sel = prev - 1;
             }
-        } else if (rep & 0x04000004) {
+        } else if (held & 0x04000004) {
             if ((s16)cur == 3) {
-                if (rep == trig) o->sel = 0;
+                if (held == trig) o->sel = 0;
             } else {
                 o->sel = prev + 1;
             }
@@ -51,7 +43,6 @@ void fn_801CF044(Obj_801CF044 *o) {
         }
     }
 }
-#pragma pop
 
 #pragma use_lmw_stmw on
 #pragma cplusplus on
