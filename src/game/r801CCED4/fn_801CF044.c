@@ -84,18 +84,18 @@ void fn_80161AA8(s16, s16, s16, s16, s32, Color_1CF134 *);
 extern f32 lbl_8036B510;
 }
 
-static inline void DrawHLine(s16 x0, s16 x1, s16 y, s32 z, Color_1CF134 *c) {
+static inline void DrawHLine(s32 x0, s16 y, s32 x1, s32 z, Color_1CF134 *c) {
     fn_80161AA8(x0, y, x1, y, z, c);
 }
 
-static inline void DrawVLine(s16 x, s16 y0, s16 y1, s32 z, Color_1CF134 *c) {
+static inline void DrawVLine(s16 x, s32 y0, s32 y1, s32 z, Color_1CF134 *c) {
     fn_80161AA8(x, y0, x, y1, z, c);
 }
 
 extern "C" void fn_801CF134(Win_1CF134 *self, Owner_1CF134 *owner) {
     s16 ty;
-    s32 x;
-    s32 y;
+    s16 x;
+    s16 y;
     void *top;
 
     self->DrawBase();
@@ -113,7 +113,7 @@ extern "C" void fn_801CF134(Win_1CF134 *self, Owner_1CF134 *owner) {
     if (top == self) {
         Color_1CF134 col;
         s16 x2;
-        s32 y2;
+        s16 y2;
 
         fn_8000A258();
         fn_80009C0C(lbl_8036B510);
@@ -123,13 +123,13 @@ extern "C" void fn_801CF134(Win_1CF134 *self, Owner_1CF134 *owner) {
         col.b = 0x12;
         col.a = 0xFF;
         x2 = x + 0x5C;
-        y2 = (s16)(y + 0x1D);
-        DrawHLine(x, x2, y - 1, self->x34, &col);
-        DrawHLine(x, x2, y2, self->x34, &col);
+        y2 = y + 0x1D;
+        DrawHLine(x, y - 1, x2, self->x34, &col);
+        DrawHLine(x, y2, x2, self->x34, &col);
         DrawVLine(x - 1, y, y2, self->x34, &col);
         DrawVLine(x2, y, y2, self->x34, &col);
-        DrawHLine(x, x2, y, self->x34, &col);
-        DrawHLine(x, x2, y2 - 1, self->x34, &col);
+        DrawHLine(x, y, x2, self->x34, &col);
+        DrawHLine(x, y2 - 1, x2, self->x34, &col);
         DrawVLine(x, y, y2, self->x34, &col);
         DrawVLine(x2 - 1, y, y2, self->x34, &col);
     }

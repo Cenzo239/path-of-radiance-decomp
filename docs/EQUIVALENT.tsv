@@ -234,6 +234,7 @@ fn_8013CED0	sched	3	128	src/game/r8013CDCC/fn_8013CED0.c
 fn_8013F748	sched	1	472	src/game/r8013CDCC/fn_8013F748.c
 fn_8014127C	regs	12	636	src/game/r8013CDCC/fn_8014127C.c
 fn_80142C00	remat	19	720	src/game/r8013CDCC/fn_80142C00.c
+fn_80143784	regs	48	620	src/game/r80143784/fn_80143784.c
 fn_80143BC8	sched	3	144	src/game/r80143784/fn_80143BC8.c
 fn_80144B60	regs	24	532	src/game/r80143784/fn_80144B60.c
 fn_80144F78	regs	59	404	src/game/r80143784/fn_80144F78.c

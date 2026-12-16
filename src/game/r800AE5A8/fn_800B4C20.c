@@ -41,18 +41,20 @@ static inline void ApplyOrder(u8 **ptrs, u8 *tmp, u8 *base, u32 n, u32 size) {
     p = base;
     i = 0;
     while (i++ < n) {
-        if (*pp != NULL && *pp != p) {
+        if (*pp != NULL) {
             u8 **cur = pp;
-            u8 *dst = p;
-            memcpy(tmp, p, size);
-            do {
-                memcpy(dst, *cur, size);
-                dst = *cur;
+            if (*cur != p) {
+                u8 *dst = p;
+                memcpy(tmp, p, size);
+                do {
+                    memcpy(dst, *cur, size);
+                    dst = *cur;
+                    *cur = NULL;
+                    cur = &ptrs[(dst - base) / size];
+                } while (*cur != p);
+                memcpy(dst, tmp, size);
                 *cur = NULL;
-                cur = &ptrs[(dst - base) / size];
-            } while (*cur != p);
-            memcpy(dst, tmp, size);
-            *cur = NULL;
+            }
         }
         p += size;
         pp++;
@@ -60,7 +62,7 @@ static inline void ApplyOrder(u8 **ptrs, u8 *tmp, u8 *base, u32 n, u32 size) {
 }
 
 /* n is at most 0x100 (one byte index per stream) */
-static inline void SortBytes(u8 *base, u16 n, u32 size, s32 (*cmp)(u8 *, u8 *)) {
+static inline void SortBytes(u8 *base, u32 n, u32 size, s32 (*cmp)(u8 *, u8 *)) {
     u8 **ptrs;
     u8 *tmp;
     u32 i;
@@ -70,21 +72,23 @@ static inline void SortBytes(u8 *base, u16 n, u32 size, s32 (*cmp)(u8 *, u8 *)) 
     lbl_80367828 = cmp;
     ptrs = lbl_8031DEC0;
     tmp = lbl_8031FEC0;
-    if (n > 1) {
-        pp = ptrs;
-        p = base;
-        for (i = n; i > 0; i--) {
-            *pp++ = p;
-            p += size;
-        }
-        fn_800B50FC(ptrs, n);
-        ApplyOrder(ptrs, tmp, base, n, size);
+    if (n <= 1) {
+        return;
     }
+    p = base;
+    pp = ptrs;
+    i = 0;
+    while (i++ < n) {
+        *pp++ = p;
+        p += size;
+    }
+    fn_800B50FC(ptrs, n);
+    ApplyOrder(ptrs, tmp, base, n, size);
 }
 
 void fn_800B4C20(void) {
     u8 order[0x100];
-    u32 count;
+    s32 count;
     s32 j;
     u8 *q;
     s32 len;
@@ -102,7 +106,7 @@ void fn_800B4C20(void) {
     }
     SortBytes(order, count, 1, fn_800B4FF8);
     q = order;
-    for (j = 0; j < (s32)count; j++, q++) {
+    for (j = 0; j < count; j++, q++) {
         done = 0;
         s = &lbl_80367820[*q];
         if (!(s->flags & 0x80) && (s->flags & 1)) {
