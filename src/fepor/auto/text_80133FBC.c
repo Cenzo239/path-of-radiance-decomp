@@ -365,11 +365,11 @@ void fn_80133EA4(s32 *arg0, void *arg1);
 s32 fn_80133FA4(void *arg0);
 
 
-void fn_8001C4FC(void *);
+void fn_8001C4FC(void *, void *);
 void fn_80133FBC(void *arg0, void *arg1) {
  s32 positive=5; s32 negative=-5;
  u8 *self=(u8*)arg0;
- fn_8001C4FC((u8 *)arg0+0x60);
+ fn_8001C4FC((u8 *)arg0+0x60, (void *)arg1);
  M2C_FIELD(self,s8 *,84)=0;
  M2C_FIELD(self,s8 *,83)=0;
  M2C_FIELD(self,s8 *,82)=0;

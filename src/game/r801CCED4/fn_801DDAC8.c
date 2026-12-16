@@ -1,6 +1,6 @@
 #include "m2c_prelude.h"
 
-M2C_UNK fn_801DC588();
+M2C_UNK fn_801DC588(s8 *);
 
 void fn_801DDAC8(s8 *arg0) {
     s16 temp_r0;
@@ -33,5 +33,5 @@ void fn_801DDAC8(s8 *arg0) {
         }
         break;
     }
-    fn_801DC588();
+    fn_801DC588((s8 *)arg0);
 }

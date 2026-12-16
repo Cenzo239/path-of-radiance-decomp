@@ -36,7 +36,7 @@ Generated with grep/regex scripts (scratch `r40/docs/*.py`); expect a few false 
 | Prototype with reordered parameters (floats-first etc.) | 23 callees, ~330 declarations | no on PPC (same registers); yes on any other ABI |
 | Prototype with conflicting parameter types | 4 callees | see table |
 | Declaration with more parameters than the definition | 162 callees, 2,236 declarations (8 are hidden struct-return pointers) | fake args: no (value ignored), but must go for a port |
-| Declaration with fewer parameters than the definition | 471 callees, 3,606 declarations | only where a call uses it: 185 call sites in 142 functions (section 4a); the rest are unused copies |
+| Declaration with fewer parameters than the definition | 471 callees, 3,606 declarations | only where a call uses it: 185 call sites in 142 functions (section 4a; 99 fixed in round 40); the rest are unused copies |
 | Unprototyped `f()` declaration of a function with parameters | 283 callees, 903 declarations | as above |
 | `volatile` in function bodies, not hardware | ~80 functions (see list) | no (forces load/store order) |
 | `volatile` on a prototype's return type | 4 callees (`fn_8002011C`, `fn_80134988`, `fn_80164E78`, `fn_8014EFB8`), ~300 declarations | no |
@@ -275,6 +275,33 @@ are still there.
 | `fn_8024B420` | 1, 0 | 0 | 1 | `fn_80245518` (text_8024534C.c:729) |
 | `fn_80257998` | 1, 0 | 0 | 1 | `fn_80257C04` (text_80257C04.c:619) |
 | `fn_802649AC` | 1, 0 | 0 | 1 | `fn_80264B7C` (text_80264B7C.c:1142) |
+
+**Round 40 batch 3: 99 of these sites in 92 functions (62 files) now pass the value explicitly**,
+with the callee's declaration in that file given its real parameter list. Each change was kept
+only if the object's disassembly (dtk, relocations included) stayed identical and
+`regcheck.sh` reported no status change. Before keeping a file, a dummy argument at the sites
+had to change the object (proof the call is compiled; see the dead copies below). The value
+passed is one of: the caller's own parameter in the same position (57 sites), the previous
+statement's result folded into the call, `f(g(..))` (23), or the variable the previous
+statement assigned (19). Examples: `fn_80117F1C` -> `fn_8013FEC0(arg0)`,
+`fn_8000C60C` -> `fn_8000C6AC(arg0)`, `fn_801DFBE4` -> `fn_800EC1F8(crcTable)`,
+`fn_8014C6B8` -> `fn_80040854(fn_80040844())`.
+
+Dead copies: `Save_FindWritableHeaderIn` (33 merged units) and `Save_CheckSlotCrc`
+(`text_801E3400.c`) are static inlines that no function in their unit calls, so their bytes
+cannot confirm anything. They were made consistent with the live `fn_801DFBE4`
+(`fn_800EC1F8((u32 *)buf)` after `buf = MemAlloc(0x400, ...)`).
+
+Left as they are (55 sites), by reason:
+
+- **prototype does not compile against the call sites (types)** (12 sites): `fn_800138BC` -> `fn_80011EDC` (text_80013864.c), `fn_80078EFC` -> `fn_80091A1C` (text_80078B6C.c), `fn_800CD53C` -> `fn_801519C0` (text_800CD53C.c), `fn_800CD590` -> `fn_801517C0` (text_800CD53C.c), `fn_800E6058` -> `fn_800DBBE4` (text_800E6058.c), `fn_800E9464` -> `fn_800DBBE4` (text_800E9464.c), `fn_80116F84` -> `fn_800DB7A4` (fn_80116F84.cpp), `fn_8012AC88` -> `fn_800536B0` (text_8012AC88.c), `fn_80198288` -> `fn_800E2CF4` (text_80196AD0.c), `fn_8019A820` -> `fn_800536B0` (text_8019A7E8.c), `fn_801CA1DC` -> `fn_801CB280` (text_801C9EE0.c), `fn_80257C04` -> `fn_80257998` (text_80257C04.c)
+- **every candidate changes the object** (25 sites): `fn_800271C8` -> `fn_80053AE8` (text_80027038.c), `fn_80073CA4` -> `fn_800F0A3C` (text_800739A8.c), `fn_800B90C4` -> `fn_801CFCB4` (fn_800B8F98.c), `fn_800B9368` -> `fn_801CFDD4` (fn_800B9368.c), `fn_800B9548` -> `fn_801D0200` (fn_800B9548.c), `fn_800BA8F8` -> `fn_8003DFB8` (fn_800BA8F8.c), `fn_800CD5E4` -> `fn_801517C8` (text_800CD53C.c), `fn_800F5504` -> `fn_8009339C` (text_800F4E3C.c), `fn_800F5504` -> `fn_800951D0` (text_800F4E3C.c), `fn_800F6B10` -> `fn_800F8328` (text_800F5B14.c), `fn_800F6F94` -> `fn_800F8328` (text_800F5B14.c), `fn_80102F18` -> `fn_800BE968` (text_80102DFC.c), `fn_80102F8C` -> `fn_800BE968` (text_80102DFC.c), `fn_80154A74` -> `fn_8015C674` (text_80151D50.c), `fn_80154C04` -> `fn_8015D240` (text_80154C04.c), `fn_801836D4` -> `fn_80091A1C` (text_80183584.c), `fn_801A6FB4` -> `fn_8001D580` (text_801A6C18.c), `fn_801A7218` -> `fn_8001D580` (text_801A6C18.c), `fn_801A7528` -> `fn_8001D580` (text_801A6C18.c), `fn_801A75DC` -> `fn_8001D580` (text_801A6C18.c), `fn_801C0FDC` -> `fn_801400F4` (text_801C0FDC.c)
+- **candidate does not compile (void callee result / int-pointer)** (10 sites): `fn_80076398` -> `fn_8010FA2C` (text_8007633C.c), `fn_80098BAC` -> `fn_800956A0` (text_80098BAC.c), `fn_800A0260` -> `fn_8018DCC0` (text_800A022C.c), `fn_800D38BC` -> `fn_8004084C` (text_800D38BC.c), `fn_80169514` -> `fn_8000A408` (text_80169414.c), `fn_80169580` -> `fn_8000A3F8` (text_80169414.c), `fn_80169604` -> `fn_8000A3F8` (text_80169414.c), `fn_80169644` -> `fn_8000A408` (text_80169414.c), `fn_8016CD1C` -> `fn_8001D2C8` (text_8016C3C8.c), `fn_80245518` -> `fn_8024B420` (text_8024534C.c)
+- **no candidate (no parameters in scope)** (7 sites): `fn_800769EC` -> `fn_80029E4C` (text_8007633C.c), `fn_80077994` -> `fn_8002B2E8` (text_800777D4.c), `fn_80077CEC` -> `fn_8002B758` (text_800777D4.c), `fn_80077E60` -> `fn_8002B89C` (text_800777D4.c), `fn_8011AC44` -> `fn_8000C60C` (fn_8011AC44.c), `fn_80120F0C` -> `fn_8000C60C` (text_80120F0C.c), `fn_80181D88` -> `fn_8016915C` (text_80181CA4.c)
+
+"Every candidate changes the object" means the value is right but passing it moves registers
+or adds a copy (as fn_8016CD1C); "prototype does not compile" means the definition's parameter
+types (fepor style: `s32` for pointers, struct types) clash with what the callers pass.
 
 ### 4b. Declarations only
 

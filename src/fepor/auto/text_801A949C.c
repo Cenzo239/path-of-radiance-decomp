@@ -365,15 +365,15 @@ void fn_801A9C0C(void *arg0) {
 }
 
 void fn_801A9CB8(void *arg0, s32 arg1) {
-    M2C_UNK fn_80037E88();
-    fn_80037E88();
+    M2C_UNK fn_80037E88(void *, void *);
+    fn_80037E88((void *)arg0, (void *)arg1);
     M2C_FIELD(arg0, s32 *, 0x280) = arg1;
 }
 
 /* Copy a battle unit: base fn_80037E88, then battle items and combat fields. */
 void *fn_801A9CF4(void *dst, void *src) {
     if (src != dst) {
-        fn_80037E88(); /* r3=dst, r4=src still from entry */
+        fn_80037E88((void *)dst, (void *)src); /* r3=dst, r4=src still from entry */
         *(u32 *)(((char *)dst) + 0x280) = *(u32 *)(((char *)src) + 0x280);
         fn_8001C4FC(((char *)dst) + 0x284, ((char *)src) + 0x284);
         fn_8001C4FC(((char *)dst) + 0x28C, ((char *)src) + 0x28C);

@@ -141,12 +141,12 @@ void fn_801EAF34(s32 arg0) {
     void *fn_8013BFFC(s32);
     u32 fn_8013FF94(s32, s32, s32);
     void fn_801658DC(u32, void *);
-    void fn_801EB98C(void);
+    void fn_801EB98C(void *);
     extern char lbl_8027EE08[];
     void *tmp;
     u32 result;
 
-    fn_801EB98C();
+    fn_801EB98C((void *)arg0);
     fn_80018AF4();
     tmp = fn_8013BFFC((s32)fn_8000E0E4(lbl_8027EE08 + 0x12B));
     *((u8 *)tmp + 0x24) = 1;
@@ -160,30 +160,30 @@ void fn_801EAF34(s32 arg0) {
 void fn_801EAFB4(s32 arg0) {
     M2C_UNK fn_8000C188(s32);
     M2C_UNK fn_800A8400();
-    fn_8013FEC0();
+    fn_8013FEC0((s8 *)arg0);
     fn_800A8400();
     fn_8000C188(arg0);
 }
 
 void fn_801EAFEC(s32 arg0) {
-    M2C_UNK fn_8013FED0();
+    M2C_UNK fn_8013FED0(s8 *);
     M2C_UNK fn_801AA120(s32);
-    fn_8013FED0();
+    fn_8013FED0((s8 *)arg0);
     fn_801AA120(arg0);
 }
 
 void fn_801EB020(s32 arg0) {
     M2C_UNK fn_8000C188(s32);
     M2C_UNK fn_800A8400();
-    fn_8013FEC0();
+    fn_8013FEC0((s8 *)arg0);
     fn_800A8400();
     fn_8000C188(arg0);
 }
 
 void fn_801EB058(s32 arg0) {
-    M2C_UNK fn_8013FED0();
+    M2C_UNK fn_8013FED0(s8 *);
     M2C_UNK fn_8016B730(s32);
-    fn_8013FED0();
+    fn_8013FED0((s8 *)arg0);
     fn_8016B730(arg0);
 }
 
@@ -205,7 +205,7 @@ void fn_801EB7A8(s32 arg0);
 void fn_801EB81C(s32 arg0);
 #pragma global_optimizer off
 #pragma opt_common_subs off
-void fn_801EB98C(void *arg0);
+void fn_801EB98C(void *);
 #pragma opt_common_subs reset
 #pragma global_optimizer reset
 void fn_801EBB00(void *arg0);

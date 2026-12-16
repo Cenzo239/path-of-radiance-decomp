@@ -1970,7 +1970,7 @@ void fn_800E2A00(Unit *unit, const s32 *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5
 
 void fn_800E2B10(void *arg0, s32 arg1, s32 arg2, void *arg3, u8 arg4, u8 arg5, f32 arg6);
 #pragma opt_lifetimes off
-void *fn_800E2CF4(u8 *self, void *arg1, void *arg2);
+void *fn_800E2CF4(u8 *, void *, void *);
 #pragma opt_lifetimes on
 s32 fn_800E2E50(void *arg0);
 
@@ -2089,7 +2089,7 @@ extern "C" void *fn_800E45EC(void *arg0, s16 arg1);
 #pragma opt_common_subs off
 #pragma opt_propagation off
 extern "C" void *fn_800E4688(void *arg0, void *arg1, void *arg2) {
-    void fn_800E2CF4(void);
+    void fn_800E2CF4(u8 *, void *, void *);
     void fn_800C9ABC(String *, char *, void *);
     void fn_800C8DCC(void *, void *, String *);
     void fn_800C96F8(String *, char *, u32);
@@ -2139,7 +2139,7 @@ extern "C" void *fn_800E4688(void *arg0, void *arg1, void *arg2) {
     self = arg0;
     path = arg2;
     cb = arg1;
-    fn_800E2CF4();
+    fn_800E2CF4((u8 *)arg0, (void *)arg1, (void *)arg2);
     *(void **)((u8 *)self + 0x40) = lbl_8028E148;
     str50.cap = 0;
     str44.cap = 0;

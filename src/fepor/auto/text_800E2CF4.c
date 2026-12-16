@@ -1766,7 +1766,7 @@ void *fn_800DF724(void *arg0, s16 arg1);
 #pragma cplusplus on
 #pragma optimization_level 4
 #pragma opt_propagation off
-extern "C" void *fn_800DF7A0(void *arg0, void *arg1, void *path);
+extern "C" void *fn_800DF7A0(void *, void *, void *);
 #pragma opt_common_subs off
 #pragma pop
 #pragma cplusplus off
@@ -1975,7 +1975,7 @@ void fn_800E2A00(Unit *unit, const s32 *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5
 void fn_800E2B10(void *arg0, s32 arg1, s32 arg2, void *arg3, u8 arg4, u8 arg5, f32 arg6);
 #pragma opt_lifetimes off
 void *fn_800E2CF4(u8 *self, void *arg1, void *arg2) {
-    void fn_800DF7A0(void *, void *);
+    void fn_800DF7A0(void *, void *, void *);
     void fn_800C8DCC(void *, void *, void *);
     extern u16 lbl_8028E090[];
     extern char lbl_80271DB0[];
@@ -1983,7 +1983,7 @@ void *fn_800E2CF4(u8 *self, void *arg1, void *arg2) {
     String name, name2;
     s32 scratch, scratch2;
 
-    fn_800DF7A0(self, arg1);
+    fn_800DF7A0(self, arg1, (void *)arg2);
     *(void **)(self + 0x40) = lbl_8028E090;
     fn_800C9ABC(&name, lbl_80271DB0, &scratch);
     fn_800C8DCC(&temp, arg2, &name);

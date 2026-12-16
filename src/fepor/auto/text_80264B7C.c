@@ -1133,13 +1133,13 @@ void fn_802643C0(s32 *arg0, u8 *arg1, s32 arg2);
 void fn_802648CC(s32 ch0, s32 ch1, s32 ch2, void *aux);
 
 
-s32 fn_802649AC(void *arg0);
+s32 fn_802649AC(void *);
 
 
 void fn_80264B7C(void *arg0) {
-    M2C_UNK fn_802649AC();
+    M2C_UNK fn_802649AC(void *);
     M2C_FIELD(arg0, s32 *, 0x30) = 0;
-    fn_802649AC();
+    fn_802649AC((void *)arg0);
 }
 
 s32 fn_80264BA4(void *arg0);

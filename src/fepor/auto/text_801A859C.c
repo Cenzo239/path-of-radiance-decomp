@@ -80,7 +80,7 @@ s32 fn_801A8688(s32 unit) {
 
 /* For a non-item/non-kind-9 weapon slot: add wpn exp, OR rank-up into +0x2C6, debug-print the new exp. */
 void fn_801A895C(void *unit, void *slotArg) {
-    s32 fn_800927EC(void *);
+    s32 fn_800927EC(void *, void *);
     u8 fn_80092ADC(void *, u8);
     s32 ConsolePrintf(const char *, ...);
     extern u8 lbl_8027B650[];
@@ -100,7 +100,7 @@ void fn_801A895C(void *unit, void *slotArg) {
     if (kind == 9) {
         return;
     }
-    *(u8 *)((u8 *)unit + 0x2C6) |= fn_800927EC(unit);
+    *(u8 *)((u8 *)unit + 0x2C6) |= fn_800927EC(unit, (void *)slotArg);
     ConsolePrintf((const char *)(lbl_8027B650 + 0x16A),
                 fn_80092ADC(unit, ((item = *(void **)slot) != NULL) ? *(u8 *)((u8 *)item + 0x12) : 0xC));
 }

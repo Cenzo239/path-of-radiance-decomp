@@ -740,14 +740,14 @@ s32 fn_801C13F0(void) {
 
 s32 fn_801C1464(s32 arg0) {
     s32 fn_8000CAA0(void *, s32);
-    void fn_801403F0(void);
+    void fn_801403F0(s8 *);
     extern u8 lbl_80297F28[];
     extern u8 lbl_80297FEC[];
     s32 result;
 
     result = fn_8000CAA0(lbl_80297F28, arg0);
     if (result != 0) {
-        fn_801403F0();
+        fn_801403F0((s8 *)result);
         *(u32 *)(result + 0x40) = (u32)lbl_80297FEC;
     }
     return result;

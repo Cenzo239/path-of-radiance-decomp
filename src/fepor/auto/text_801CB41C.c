@@ -1255,7 +1255,7 @@ void fn_801CB2A4(void *arg0);
 #pragma optimization_level 2
 #pragma opt_common_subs off
 void *fn_801CB41C(u8 *self, void *arg1, void *arg2) {
-void fn_800DF7A0(void *);
+void fn_800DF7A0(void *, void *, void *);
 void fn_800C9ABC(void *,void *,void *); void fn_800C8DCC(void *,void *,void *);
 u32 strlen(void *); void fn_800C96F8(void *,void *,u32); void fn_800C9A60(void *,s32);
 s32 fn_800C9400(void *,s32,u32,void *,u32); u8 *fn_80117CC0(void *,s32);
@@ -1273,7 +1273,7 @@ s32 i;
 u32 len;
 u8 *s60;
 
-fn_800DF7A0(self);
+fn_800DF7A0(self, (void *)arg1, (void *)arg2);
 saved=arg1;
 *(void **)(self+0x40)=lbl_80298428;
 *(u32 *)(self+0x48)=0; *(u32 *)(self+0x4c)=0; *(u32 *)(self+0x50)=0;

@@ -1454,7 +1454,7 @@ s32 fn_801DFBE4(s32 proc) {
     u8 fn_800EB788(void *);
     void *MemAlloc(s32, void *, s32);
     void fn_800C4588(void *);
-    void fn_800EC1F8(void);
+    void fn_800EC1F8(u32 *);
     u32 fn_800EC0A4(void *, void *, s32);
     void fn_800E9B80(void *, s32, s32, s32, s32);
     void *memset(void *, s32, s32);
@@ -1491,7 +1491,7 @@ s32 fn_801DFBE4(s32 proc) {
                 checksumOk = 1;
             } else {
                 crcTable = MemAlloc(0x400, lbl_8027E980 + 0x14E, 0);
-                fn_800EC1F8();
+                fn_800EC1F8((u32 *)crcTable);
                 checksum = fn_800EC0A4(crcTable, slot + SAVE_SLOT_PAYLOAD_OFF, *(s32 *)(slot + 0x4C) - SAVE_SLOT_PAYLOAD_OFF);
                 fn_800C4588(crcTable);
                 if (*(u32 *)(slot + 0x50) != checksum) {
@@ -1528,7 +1528,7 @@ s32 fn_801DFBE4(s32 proc) {
                 checksumOk = 1;
             } else {
                 crcTable = MemAlloc(0x400, lbl_8027E980 + 0x14E, 0);
-                fn_800EC1F8();
+                fn_800EC1F8((u32 *)crcTable);
                 checksum = fn_800EC0A4(crcTable, slot + SAVE_SLOT_PAYLOAD_OFF, *(s32 *)(slot + 0x4C) - SAVE_SLOT_PAYLOAD_OFF);
                 fn_800C4588(crcTable);
                 if (*(u32 *)(slot + 0x50) != checksum) {
@@ -1580,7 +1580,7 @@ static inline u8 *Save_FindWritableHeaderIn(u8 **arg0) {
     void fn_800E9B80(void *, s32, s32, s32, s32);
     void *MemAlloc(s32, void *, s32);
     void fn_800C4588(void *);
-    void fn_800EC1F8(void);
+    void fn_800EC1F8(u32 *);
     u32 fn_800EC0A4(void *, void *, s32);
     extern void *lbl_803682F0;
     extern u8 lbl_8027E980[];
@@ -1607,7 +1607,7 @@ loop2:
         chkOk = 1;
     } else {
         buf = MemAlloc(0x400, lbl_8027E980 + 0x14E, 0);
-        fn_800EC1F8();
+        fn_800EC1F8((u32 *)buf);
         sum = fn_800EC0A4(buf, dst + 0x70, *(s32 *)(dst + 0x4C) - 0x70);
         fn_800C4588(buf);
         if (*(u32 *)(dst + 0x50) != sum) {

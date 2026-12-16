@@ -11,9 +11,9 @@ M2C_UNK fn_801C1BC0();
 M2C_UNK fn_801C1C64();
 M2C_UNK fn_8006F014();
 M2C_UNK fn_80013864();
-M2C_UNK fn_8006F020();
-M2C_UNK fn_8006F09C();
-M2C_UNK fn_8006F10C();
+M2C_UNK fn_8006F020(s32, s32, s32, s32);
+M2C_UNK fn_8006F09C(s32, s32, s32);
+M2C_UNK fn_8006F10C(s32, s32);
 extern s32 lbl_80367110;
 
 s32 fn_800B8A28(u8 arg0, s32 arg1) {
@@ -104,7 +104,7 @@ s32 fn_800B8D54(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
     if ((arg3 < 0x80000000U) || (arg3 >= 0x81800000U)) {
         return 0;
     }
-    fn_8006F020();
+    fn_8006F020(arg0, arg1, arg2, arg3);
     fn_80013864();
     return 1;
 }
@@ -119,7 +119,7 @@ s32 fn_800B8DE4(u32 arg0, u32 arg1, u32 arg2) {
     if ((arg2 < 0x80000000U) || (arg2 >= 0x81800000U)) {
         return 0;
     }
-    fn_8006F09C();
+    fn_8006F09C(arg0, arg1, arg2);
     fn_80013864();
     return 1;
 }
@@ -131,7 +131,7 @@ s32 fn_800B8E5C(u32 arg0, u32 arg1) {
     if ((arg1 < 0x80000000U) || (arg1 >= 0x81800000U)) {
         return 0;
     }
-    fn_8006F10C();
+    fn_8006F10C(arg0, arg1);
     fn_80013864();
     return 1;
 }

@@ -1115,7 +1115,7 @@ void* fn_80199508(void* arg0, s16 arg1);
 #pragma global_optimizer off
 /* Construct a weapon-attach node from XML path attributes (kind, ids, effect names). */
 void *fn_80199590(void *arg0, void *arg1, void *arg2) {
-    void fn_800E6058(void *);
+    void fn_800E6058(void *, void *, void *);
     void fn_800C9758(void *, void *, s32, s32);
     void fn_800C9ABC(void *, char *, void *);
     void fn_800C8DCC(void *, void *, void *);
@@ -1182,7 +1182,7 @@ void *fn_80199590(void *arg0, void *arg1, void *arg2) {
 
     path = (Obj *)arg2;
     self = (Obj *)arg0;
-    fn_800E6058(self);
+    fn_800E6058(self, (void *)arg1, (void *)arg2);
     zero = lbl_8036AEA8;
     self->vtable = lbl_80296840;
     self->name.size = 0;

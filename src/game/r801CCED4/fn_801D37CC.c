@@ -11,13 +11,13 @@ void fn_801D37CC(s8 *arg0) {
 }
 
 M2C_UNK fn_800C0BAC();
-M2C_UNK fn_8013FE0C();
+M2C_UNK fn_8013FE0C(void *);
 extern s8 *lbl_80367240;
 
 void fn_801D3810(s32 arg0) {
     s32 temp_r4;
 
-    fn_8013FE0C();
+    fn_8013FE0C((void *)arg0);
     temp_r4 = M2C_FIELD(lbl_80367240, s32 *, 4);
     if (temp_r4 & (M2C_FIELD(lbl_80367240, s32 *, 8) ^ temp_r4) & 0x1000) {
         fn_800C0BAC(arg0);

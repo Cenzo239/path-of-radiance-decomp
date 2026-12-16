@@ -1570,9 +1570,9 @@ s32 fn_8019FD40(s32 id, s32 x, s32 y, s32 z);
 
 s32 fn_8019FE2C(void) {
     M2C_UNK fn_800C0658();
-    M2C_UNK fn_800177E0();
-    fn_800C0658();
-    fn_800177E0();
+    M2C_UNK fn_800177E0(s32);
+
+    fn_800177E0(fn_800C0658());
     return 1;
 }
 

@@ -14,7 +14,7 @@ struct Obj {
 };
 extern "C" {
 extern char lbl_8028FDD0[];
-void fn_800E4688(Obj *, void *);
+void fn_800E4688(void *, void *, void *);
 bool fn_800C8EFC(void *);
 struct Tok { char s[0x24]; };
 Tok fn_800C8D58(void *);
@@ -27,7 +27,7 @@ static inline void Add(Obj *o, const String &s, s32 v) {
 }
 static inline void Set(Rect *r, s32 x, s32 y, s32 w, s32 h) { r->x = x; r->y = y; r->w = w; r->h = h; }
 extern "C" Obj *fn_8011D118(Obj *o, void *a, void *it) {
-    fn_800E4688(o, a);
+    fn_800E4688(o, a, (void *)it);
     o->vt = lbl_8028FDD0;
     o->xac.x0 = 0; o->xac.n = 0; o->xac.data = 0;
     o->xb8.x0 = 0; o->xb8.n = 0; o->xb8.data = 0;

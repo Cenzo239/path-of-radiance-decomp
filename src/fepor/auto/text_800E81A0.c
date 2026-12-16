@@ -10432,7 +10432,7 @@ void fn_800DBBC8(f32 *arg0, u8 *arg1) {
 }
 
 void *fn_800DBBE4(u8 *self,void *arg1,void *arg2) {
- void *fn_800DF7A0(void *,void *,void *);
+ void *fn_800DF7A0(void *, void *, void *);
  void *fn_800C9ABC(void *,char *,void *);
  void fn_800C8DCC(void *,void *,void *);
  extern u8 lbl_8028DED0[];
@@ -10579,7 +10579,7 @@ extern "C" void fn_800DC020(void *arg0) {
 }
 
 extern "C" void *fn_800DC0BC(u8 *self,void *arg1,void *arg2,void *arg3) {
-void *fn_800DF7A0(void *,void *,void *);
+void *fn_800DF7A0(void *, void *, void *);
 void fn_800CA7F4(void *,u32,s32);
 void *fn_800C9ABC(void *,char *,void *);
 void fn_800C8DCC(void *,void *,void *);
@@ -14648,14 +14648,14 @@ void fn_800E2B10(void *arg0, s32 arg1, s32 arg2, void *arg3, u8 arg4, u8 arg5, f
 }
 
 void *fn_800E2CF4(u8 *self, void *arg1, void *arg2) {
-void fn_800DF7A0(void *,void *);
+void fn_800DF7A0(void *, void *, void *);
 void fn_800C8DCC(void *,void *,void *);
 extern u16 lbl_8028E090[];
 extern char lbl_80271DB0[];
 struct Value { u32 v[8]; } value, temp;
 String name,name2;
 s32 scratch,scratch2;
-fn_800DF7A0(self,arg1);
+fn_800DF7A0(self, arg1, (void *)arg2);
 *(void **)(self+0x40)=lbl_8028E090;
 fn_800C9ABC(&name,lbl_80271DB0,&scratch);
 fn_800C8DCC(&temp,arg2,&name);
@@ -14954,7 +14954,7 @@ void *fn_800E37CC(void *arg0, s16 arg1) {
 
 #pragma global_optimizer off
 void *fn_800E3838(void *arg0, s32 arg1, void *arg2) {
-    void fn_800DF7A0(void);
+    void fn_800DF7A0(void *, void *, void *);
     void fn_800C9ABC(String *, char *, void *);
     void fn_800C8DCC(void *, void *, String *);
     void fn_800C96F8(String *, char *, u32);
@@ -15001,7 +15001,7 @@ void *fn_800E3838(void *arg0, s32 arg1, void *arg2) {
     (void)arg1;
     path = arg2;
     self = arg0;
-    fn_800DF7A0();
+    fn_800DF7A0((void *)arg0, (void *)arg1, (void *)arg2);
     *(void **)((u8 *)self + 0x40) = lbl_8028E0C8;
     str98.cap = 0;
     str8C.cap = 0;

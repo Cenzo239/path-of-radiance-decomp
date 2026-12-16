@@ -2488,17 +2488,17 @@ void fn_800EE090(void *);
 
 void *fn_800EE0B0(void *arg0, void *arg1, void *arg2);
 #pragma cplusplus off
-void fn_800EE124(void *arg0);
+void fn_800EE124(void *);
 #pragma scheduling on
 
 s32 fn_800EE490(void) {
     s32 fn_8000CAF0(void *, s32);
-    void fn_800EE124(void);
+    void fn_800EE124(void *);
     extern u8 lbl_8028E558[];
     s32 result;
 
     result = fn_8000CAF0(lbl_8028E558, 4);
-    fn_800EE124();
+    fn_800EE124((void *)result);
     return result;
 }
 

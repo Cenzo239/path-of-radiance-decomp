@@ -1087,7 +1087,7 @@ void fn_800D6FA4(void *arg0, void *name) {
 
 #pragma cplusplus on
 extern "C" void fn_800D6FF0(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    void fn_800D7254(void);
+    void fn_800D7254(void *, u32, s32, s32);
     struct Obj {
         u8 pad[0x40];
         virtual void v0(s32, s32, s32) = 0;
@@ -1112,7 +1112,7 @@ extern "C" void fn_800D6FF0(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
         virtual void v19(s32, s32, s32) = 0;
         virtual void v20(s32, s32, s32) = 0;
     };
-    fn_800D7254();
+    fn_800D7254((void *)arg0, (u32)arg1, arg2, arg3);
     (*(Obj **)((u8 *)arg0 + 0x424))->v20(arg1, arg2, arg3);
 }
 #pragma cplusplus reset

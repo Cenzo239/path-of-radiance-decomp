@@ -385,13 +385,13 @@ s32 fn_80098670(void *arg0)
     return 0;
 }
 void fn_80098A9C(s32 arg0) {
-    void fn_8019A7E8(void);
+    void fn_8019A7E8(s32);
     void fn_8000CAA0(void *, s32);
     extern u8 lbl_80330EAC[];
     extern u8 lbl_80289C54[];
 
     if (*(u32 *)(lbl_80330EAC + 0xCAC) & 0x200) {
-        fn_8019A7E8();
+        fn_8019A7E8(arg0);
     } else {
         fn_8000CAA0(lbl_80289C54, arg0);
     }

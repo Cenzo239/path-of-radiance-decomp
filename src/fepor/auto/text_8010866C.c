@@ -231,7 +231,7 @@ s32 fn_80108694(void) {
     M2C_UNK **fn_800D758C(s32);
     extern s32 lbl_803679C8;
     M2C_UNK fn_800DC3B0(s32);
-    M2C_UNK fn_800DAA38(void);
+    M2C_UNK fn_800DAA38(void *);
     s32 *global;
     s32 *object;
 
@@ -239,9 +239,9 @@ s32 fn_80108694(void) {
     fn_800D758C(*global);
 
     object = (s32 *)*global;
-    fn_800DC3B0(*(s32 *)((u8 *)object + 0x424));
 
-    fn_800DAA38();
+
+    fn_800DAA38((void *)fn_800DC3B0(*(s32 *)((u8 *)object + 0x424)));
     return 0;
 }
 
@@ -258,7 +258,7 @@ void fn_801086CC(void *arg0, void *name) {
 
 #pragma cplusplus on
 extern "C" void fn_80108718(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    void fn_800D7254(void);
+    void fn_800D7254(void *, u32, s32, s32);
     struct Obj {
         u8 pad[0x40];
         virtual void v0(s32, s32, s32) = 0;
@@ -283,7 +283,7 @@ extern "C" void fn_80108718(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
         virtual void v19(s32, s32, s32) = 0;
         virtual void v20(s32, s32, s32) = 0;
     };
-    fn_800D7254();
+    fn_800D7254((void *)arg0, (u32)arg1, arg2, arg3);
     (*(Obj **)((u8 *)arg0 + 0x424))->v20(arg1, arg2, arg3);
 }
 
@@ -357,7 +357,7 @@ s32 fn_80108970(void) {
     M2C_UNK **fn_800D758C(s32);
     extern s32 lbl_803679D0;
     M2C_UNK fn_800DC3B0(s32);
-    M2C_UNK fn_800DA748(void);
+    M2C_UNK fn_800DA748(s32);
     s32 *global;
     s32 *object;
 
@@ -365,15 +365,15 @@ s32 fn_80108970(void) {
     fn_800D758C(*global);
 
     object = (s32 *)*global;
-    fn_800DC3B0(*(s32 *)((u8 *)object + 0x424));
 
-    fn_800DA748();
+
+    fn_800DA748(fn_800DC3B0(*(s32 *)((u8 *)object + 0x424)));
     return 0;
 }
 
 #pragma cplusplus on
 extern "C" void fn_801089A8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    void fn_800D7254(void);
+    void fn_800D7254(void *, u32, s32, s32);
     struct Obj {
         u8 pad[0x40];
         virtual void v0(s32, s32, s32) = 0;
@@ -398,7 +398,7 @@ extern "C" void fn_801089A8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
         virtual void v19(s32, s32, s32) = 0;
         virtual void v20(s32, s32, s32) = 0;
     };
-    fn_800D7254();
+    fn_800D7254((void *)arg0, (u32)arg1, arg2, arg3);
     (*(Obj **)((u8 *)arg0 + 0x424))->v20(arg1, arg2, arg3);
 }
 

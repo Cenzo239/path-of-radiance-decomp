@@ -124,9 +124,9 @@ void fn_801AA120(s32 arg0) {
 }
 
 void fn_801AA14C(void *arg0) {
-    M2C_UNK fn_800A7EC4();
+    M2C_UNK fn_800A7EC4(void *);
     M2C_FIELD(arg0, u8 *, 0x30) = (u8) (M2C_FIELD(arg0, u8 *, 0x30) & 0xFE);
-    fn_800A7EC4();
+    fn_800A7EC4((void *)arg0);
 }
 
 void fn_801AA178(void *arg0)

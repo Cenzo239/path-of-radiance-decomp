@@ -1719,14 +1719,14 @@ void fn_800E273C(void *win);
 
 
 void *fn_800E2884(u8 *self, void *arg1, void *arg2) {
-    void fn_800E2CF4();
+    void fn_800E2CF4(u8 *, void *, void *);
     void fn_800C8DCC(void *,void *,void *);
     extern u8 lbl_8028E058[];
     extern char lbl_80271D58[];
     struct Value { u32 v[8]; } value, temp, flag;
     String name, name2;
     s32 scratch, scratch2;
-    fn_800E2CF4(self,arg1);
+    fn_800E2CF4(self, arg1, (void *)arg2);
     *(void **)(self+0x40)=lbl_8028E058;
     *(u32 *)(self+0x60)=0;
     *(u32 *)(self+0x5C)=0;
@@ -1783,7 +1783,7 @@ void fn_800E2A00(Unit *unit, void *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5);
 void fn_800E2B10(void *arg0, s32 arg1, s32 arg2, void *arg3, u8 arg4, u8 arg5, f32 arg6);
 
 
-void *fn_800E2CF4(u8 *self, void *arg1, void *arg2);
+void *fn_800E2CF4(u8 *, void *, void *);
 
 
 s32 fn_800E2E50(void *arg0);

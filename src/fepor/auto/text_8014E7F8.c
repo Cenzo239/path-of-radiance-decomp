@@ -44,16 +44,16 @@ extern "C" void fn_8014E568(void *unused, void *arg1, void *arg2);
 #pragma use_lmw_stmw on
 
 void fn_8014E7F8(void *arg0) {
-    M2C_UNK fn_8014E864();
+    M2C_UNK fn_8014E864(void *);
     if ((u32) M2C_FIELD(arg0, u32 *, 0x54) != 0U) {
-        fn_8014E864();
+        fn_8014E864((void *)arg0);
     }
 }
 
 void fn_8014E824(void *arg0)
 {
     void fn_80067708(s32, u32, void *, void *);
-    void fn_8014E864(void);
+    void fn_8014E864(void *);
 
     u8 *ptr;
 
@@ -77,7 +77,7 @@ extern f64 lbl_8036A828;
 extern f64 lbl_8036A830;
 extern u8 lbl_80277320[];
 #pragma use_lmw_stmw on
-void fn_8014E864(void *arg0);
+void fn_8014E864(void *);
 
 volatile unsigned long long fn_8014EFB8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4);
 

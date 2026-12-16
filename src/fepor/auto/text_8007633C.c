@@ -402,7 +402,7 @@ s32 fn_80076574(s32 arg0, s32 arg1, void *arg2) {
 
 /* Show the move-limit overlay for the selected held item's attack range; no-op if menu flag +0x39 is set. */
 s32 fn_800765BC(s32 unused0, s32 unused1, void *menu) {
-    void fn_80070EE0(void);
+    void fn_80070EE0(void *, s32, u8 *);
     void *fn_80037BBC(void *, u8);
     s32 fn_8001DDBC(void *);
     void fn_80022DAC(void *, s32, s32);
@@ -415,7 +415,7 @@ s32 fn_800765BC(s32 unused0, s32 unused1, void *menu) {
     void *unit;
     s32 maxRange;
 
-    fn_80070EE0();
+    fn_80070EE0((void *)unused0, unused1, (u8 *)menu);
     unit = menu;
     if (*(u8 *)((u8 *)unit + 0x39) != 0) {
         return 0;

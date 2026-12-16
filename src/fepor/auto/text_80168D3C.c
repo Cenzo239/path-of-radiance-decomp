@@ -425,13 +425,13 @@ void fn_80168DE0(void) {
 
 s32 fn_80168E90(s32 arg0) {
     s32 fn_8000CAA0(void *, s32);
-    void fn_8016A6A4(void);
+    void fn_8016A6A4(void *);
     extern u8 lbl_80277B10[];
     s32 result;
 
     result = fn_8000CAA0(lbl_80277B10, arg0);
     if (result != 0) {
-        fn_8016A6A4();
+        fn_8016A6A4((void *)result);
     }
     return result;
 }
@@ -670,7 +670,7 @@ void fn_8016A5DC(void *arg0, void *arg1, f32 arg2);
 s32 fn_8016A650(s32 arg0, s16 arg1);
 
 
-void *fn_8016A6A4(void *arg0);
+void *fn_8016A6A4(void *);
 
 
 void *fn_8016A6DC(void *arg0, s16 arg1);

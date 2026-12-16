@@ -930,7 +930,7 @@ extern "C" void fn_800CE214(void *self, void *stat) {
     s32 fn_8011654C(void *);
     s32 fn_80116580(void *);
     void *fn_80116604(void *);
-    void fn_80199240(void);
+    void fn_80199240(void *);
     extern char lbl_802704F8[];
 
     u8 copy[0x58];
@@ -1037,8 +1037,8 @@ extern "C" void fn_800CE214(void *self, void *stat) {
     }
 
     if (fn_80116604(*(void **)stat) != 0) {
-        fn_80116604(*(void **)stat);
-        fn_80199240();
+
+        fn_80199240((void *)fn_80116604(*(void **)stat));
     }
 
     {

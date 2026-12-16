@@ -1627,11 +1627,11 @@ int fn_801A016C(u8 arg0, u8 arg1, u8 arg2) {
 s32 fn_801A01D8(s8 arg0) {
     M2C_UNK fn_80013864();
     M2C_UNK fn_80040844();
-    M2C_UNK fn_80040DA4();
+    M2C_UNK fn_80040DA4(void *);
     extern s8 lbl_8036728A;
     lbl_8036728A = arg0;
-    fn_80040844();
-    fn_80040DA4();
+
+    fn_80040DA4((void *)fn_80040844());
     fn_80013864();
     return 1;
 }
@@ -1641,7 +1641,7 @@ s32 fn_801A0208(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5)
     extern u32 lbl_8036AF64;
     void fn_80048A3C(s32, s32, s32, u32 *);
     s32 fn_80040844(void);
-    void fn_80045B9C(void);
+    void fn_80045B9C(void *);
     void fn_80013864(void);
 
     u32 copy;
@@ -1653,8 +1653,8 @@ s32 fn_801A0208(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5)
     ((u8 *)&value)[2] = arg5;
     copy = value;
     fn_80048A3C(arg0, arg1, arg2, &copy);
-    fn_80040844();
-    fn_80045B9C();
+
+    fn_80045B9C((void *)fn_80040844());
     fn_80013864();
     return 1;
 }
@@ -1663,15 +1663,15 @@ s32 fn_801A0258(void) {
     void fn_80048A70(void);
     void fn_8002297C(void *);
     s32 fn_80040844(void);
-    void fn_80040DA4(void);
+    void fn_80040DA4(void *);
     void fn_80016180(void);
     void fn_80013864(void);
     extern u8 lbl_802CA518[];
 
     fn_80048A70();
     fn_8002297C(lbl_802CA518);
-    fn_80040844();
-    fn_80040DA4();
+
+    fn_80040DA4((void *)fn_80040844());
     fn_80016180();
     fn_80013864();
     return 1;

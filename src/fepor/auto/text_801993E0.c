@@ -1061,7 +1061,7 @@ void fn_801985F8(void *arg0, s32 arg1);
 s32 fn_80198640(void *arg0);
 
 
-void fn_801986E0(u8 *p);
+void fn_801986E0(u8 *);
 
 
 s32 fn_8019906C(void *arg0);
@@ -1121,20 +1121,20 @@ void fn_801993E0(void *arg0) {
 }
 
 void fn_80199484(void *arg0) {
-    M2C_UNK fn_800E5B68();
-    M2C_UNK fn_80198CA4();
+    M2C_UNK fn_800E5B68(u8 *);
+    M2C_UNK fn_80198CA4(void *);
     if ((s32) M2C_FIELD(arg0, s32 *, 0x124) == 3) {
-        fn_80198CA4();
+        fn_80198CA4((void *)arg0);
         return;
     }
-    fn_800E5B68();
+    fn_800E5B68((u8 *)arg0);
 }
 
 void fn_801994B8(void *arg0, s32 arg1) {
     M2C_UNK fn_800E5DEC(void *, s32);
-    M2C_UNK fn_801986E0();
+    M2C_UNK fn_801986E0(u8 *);
     if ((u8) M2C_FIELD(arg0, u8 *, 0x14C) != 0) {
-        fn_801986E0();
+        fn_801986E0((u8 *)arg0);
     }
     fn_800E5DEC(arg0, arg1);
 }
@@ -1940,7 +1940,7 @@ void fn_80198910(void *self, f32 *pos, s32 mode);
 #pragma use_lmw_stmw on
 #pragma global_optimizer off
 /* Sync BW00N weapon-bone matrices from the source unit actor onto this unit and its weapon actor. */
-void fn_80198CA4(void *self);
+void fn_80198CA4(void *);
 #pragma global_optimizer reset
 #pragma use_lmw_stmw reset
 

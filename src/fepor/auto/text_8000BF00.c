@@ -575,7 +575,7 @@ void fn_8000C5E0(void *arg0) {
 
 int fn_8000C60C(void *arg0) {
     extern u32 lbl_802ADADC[8];
-    int fn_8000C6AC(void);
+    int fn_8000C6AC(void *);
     u32 *p = (u32 *)arg0;
     u32 *q;
     u32 idx;
@@ -604,7 +604,7 @@ int fn_8000C60C(void *arg0) {
         }
         p[8] = 0;
         p[9] = 0;
-        fn_8000C6AC();
+        fn_8000C6AC((void *)arg0);
     }
 }
 

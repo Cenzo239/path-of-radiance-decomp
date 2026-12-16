@@ -46,7 +46,7 @@ void fn_80120F0C(void);
 void fn_80120F94(void)
 {
     void *fn_8000C0C0(void *);
-    void fn_8000C60C(void);
+    void fn_8000C60C(void *);
     void fn_8000C188(void);
     extern u16 lbl_80367A58;
     extern u32 lbl_80367110;
@@ -57,7 +57,7 @@ void fn_80120F94(void)
         p = fn_8000C0C0(lbl_80290200);
         if (p != NULL) {
             if ((lbl_80367110 & 3) != 0) {
-                fn_8000C60C();
+                fn_8000C60C((void *)p);
             } else {
                 fn_8000C188();
             }

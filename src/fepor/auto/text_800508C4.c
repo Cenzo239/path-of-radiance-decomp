@@ -1020,12 +1020,12 @@ void fn_80050BF4(void *arg0, s32 arg1)
 }
 
 void fn_80050C50(void *arg0, f32 farg0, f32 farg1) {
-    f32 fn_80023430(void *);
+    f32 fn_80023430(void *, f32, f32);
     extern u8 lbl_802CA518[];
 
     *(f32 *)((u8 *)arg0 + 4) = farg0;
     *(f32 *)((u8 *)arg0 + 8) = farg1;
-    *(f32 *)((u8 *)arg0 + 0xC) = fn_80023430(lbl_802CA518);
+    *(f32 *)((u8 *)arg0 + 0xC) = fn_80023430(lbl_802CA518, (f32)farg0, (f32)farg1);
 }
 
 void fn_80050C90(void *arg0);

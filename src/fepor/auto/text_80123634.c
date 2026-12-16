@@ -326,7 +326,7 @@ extern "C" void fn_80123634(void *arg0) {
 }
 #pragma cplusplus reset
 void *fn_801236CC(void *arg0, void *arg1, void *arg2) {
-    void fn_800E2CF4(void *);
+    void fn_800E2CF4(u8 *, void *, void *);
     void fn_800C9ABC(void *, void *, void *);
     void fn_800C8DCC(void *, void *, void *);
     void fn_800C96F8(void *, void *, u32);
@@ -397,7 +397,7 @@ void *fn_801236CC(void *arg0, void *arg1, void *arg2) {
 
     path = (Obj *)arg2;
     self = (Obj *)arg0;
-    fn_800E2CF4(arg0);
+    fn_800E2CF4(arg0, (void *)arg1, (void *)arg2);
     self->vtable = lbl_802902E8;
 
     self->str54.size = 0;

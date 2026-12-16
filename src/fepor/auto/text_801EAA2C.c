@@ -172,17 +172,17 @@ s32 fn_801EAB90(s32 unused, void *obj) {
 #pragma global_optimizer on
 void fn_801EAC14(void *arg0) {
     M2C_UNK fn_8000C070(void *, u8);
-    fn_8013FEC0();
+    fn_8013FEC0((s8 *)arg0);
     fn_8000C070(arg0, M2C_FIELD(arg0, u8 *, 0x54));
 }
 
 void fn_801EAC4C(s32 arg0) {
     extern s32 lbl_802EF4C8[];
     
-    void fn_8013FED0(void);
+    void fn_8013FED0(s8 *);
     void fn_8007D064(s32, s32, s32);
 
-    fn_8013FED0();
+    fn_8013FED0((s8 *)arg0);
     fn_8007D064(lbl_802EF4C8[0], arg0, 0);
 }
 

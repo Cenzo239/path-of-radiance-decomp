@@ -103,6 +103,11 @@ a one-line summary. `--list none|draft|equiv|exact` prints a class.
   (`fn_X()` calls to functions that take arguments) and, with `--few`, FEW (definitions with
   some but too few parameters). The 2026-11-28 sweep took DEF 167 -> 0, CALL 378 -> 1,
   RET 107 -> 8; what is left is listed under "Implicit arguments left for the port" below.
+  Correction (round 40): CALL only sees `fn_X()` calls whose callee is declared without
+  parameters in the way the tool expects; calls through `(void)` or too-short prototypes are not
+  counted. A call-by-call check against the callee's definition (docs/PORT_HACKS.md section 4a)
+  found 185 implicit-argument call sites in 142 functions; round 40 fixed 98 of them
+  byte-identically, the rest are listed there.
 - Helpers of that sweep: `tools/ia_show.py fn_X [--calls]` (asm, definitions, declarations and
   every call with the caller's asm around `bl fn_X`), `tools/ia_chain.py fn_X... [--apply]`
   (folds `g(..); v = f();` into `v = f(g(..))` where the original passes g's result, and fills

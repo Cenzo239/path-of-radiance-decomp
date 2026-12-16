@@ -296,19 +296,19 @@ void *fn_801236CC(void *arg0, void *arg1, void *arg2);
 void fn_8012391C(void *arg0);
 #pragma global_optimizer on
 #pragma scheduling on
-void fn_80123988(SkyProc *self);
+void fn_80123988(void *);
 #pragma scheduling on
 #pragma optimization_level reset
 #pragma global_optimizer on
 
 s32 fn_80123BA8(void) {
     s32 fn_8000CAF0(void *, s32);
-    void fn_80123988(void);
+    void fn_80123988(void *);
     extern u8 lbl_80290408[];
     s32 result;
 
     result = fn_8000CAF0(lbl_80290408, 4);
-    fn_80123988();
+    fn_80123988((void *)result);
     return result;
 }
 

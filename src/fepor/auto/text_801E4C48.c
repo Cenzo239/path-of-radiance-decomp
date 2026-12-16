@@ -54,33 +54,33 @@ void fn_801E4C48(void *arg0, s8 arg1) {
 }
 #pragma global_optimizer on
 void fn_801E4CF8(void *arg0) {
-    M2C_UNK fn_801E4D54();
-    M2C_UNK fn_801E4E8C();
-    M2C_UNK fn_801E4FB8();
+    M2C_UNK fn_801E4D54(void *);
+    M2C_UNK fn_801E4E8C(void *);
+    M2C_UNK fn_801E4FB8(void *);
     u8 temp_r0;
 
     temp_r0 = M2C_FIELD(arg0, u8 *, 0x30);
     switch ((s8) temp_r0) {                         /* irregular */
     case 0:
-        fn_801E4FB8();
+        fn_801E4FB8((void *)arg0);
         return;
     case 1:
-        fn_801E4E8C();
+        fn_801E4E8C((void *)arg0);
         return;
     case 2:
-        fn_801E4D54();
+        fn_801E4D54((void *)arg0);
         return;
     }
 }
 
-void fn_801E4D54(void *arg0);
+void fn_801E4D54(void *);
 #pragma global_optimizer off
-void fn_801E4E8C(void *arg0);
+void fn_801E4E8C(void *);
 #pragma global_optimizer on
 
 #pragma global_optimizer off
 #pragma use_lmw_stmw on
-void fn_801E4FB8(void *arg0);
+void fn_801E4FB8(void *);
 #pragma use_lmw_stmw reset
 #pragma global_optimizer on
 /* Draw the 3-tab menu frame (header + tabs) and the selected tab's contents. */

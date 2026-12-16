@@ -1634,9 +1634,9 @@ s32 fn_801A0B20(u8 unitId, s32 arg1, s32 arg2);
 
 
 void fn_801A0C3C(void *arg0, u32 arg1) {
-    M2C_UNK fn_8000C60C();
+    M2C_UNK fn_8000C60C(void *);
     if ((u32) M2C_FIELD(arg0, u32 *, 0x54) == arg1) {
-        fn_8000C60C();
+        fn_8000C60C((void *)arg0);
     }
 }
 

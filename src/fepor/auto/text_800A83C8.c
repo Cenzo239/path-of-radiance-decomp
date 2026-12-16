@@ -287,8 +287,8 @@ void fn_800A84A0(void) {
 void fn_800A84C8(s32 arg0) {
     M2C_UNK fn_8018DCC0(s32);
     M2C_UNK fn_800A6B44(s32);
-    M2C_UNK fn_8009A61C();
-    fn_8009A61C();
+    M2C_UNK fn_8009A61C(s32);
+    fn_8009A61C(arg0);
     fn_800A6B44(arg0);
     fn_8018DCC0(arg0);
 }

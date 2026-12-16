@@ -419,7 +419,7 @@ void fn_80037040(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void fn_8003708C(void *arg0, void *arg1) {
-    void fn_8003712C(void);
+    void fn_8003712C(void *);
     M2C_FIELD(arg0,u8*,0x1AB)=(u8)(M2C_FIELD(arg0,u8*,0x1AB)+M2C_FIELD(arg1,u8*,0));
     M2C_FIELD(arg0,u8*,0x1AC)=(u8)(M2C_FIELD(arg0,u8*,0x1AC)+M2C_FIELD(arg1,u8*,1));
     M2C_FIELD(arg0,u8*,0x1AD)=(u8)(M2C_FIELD(arg0,u8*,0x1AD)+M2C_FIELD(arg1,u8*,2));
@@ -428,10 +428,10 @@ void fn_8003708C(void *arg0, void *arg1) {
     M2C_FIELD(arg0,u8*,0x1B0)=(u8)(M2C_FIELD(arg0,u8*,0x1B0)+M2C_FIELD(arg1,u8*,5));
     M2C_FIELD(arg0,u8*,0x1B1)=(u8)(M2C_FIELD(arg0,u8*,0x1B1)+M2C_FIELD(arg1,u8*,6));
     M2C_FIELD(arg0,u8*,0x1B2)=(u8)(M2C_FIELD(arg0,u8*,0x1B2)+M2C_FIELD(arg1,u8*,7));
-    fn_8003712C();
+    fn_8003712C((void *)arg0);
 }
 
-void fn_8003712C(void *arg0);
+void fn_8003712C(void *);
 
 
 /* Return the first deployed unit with the same faction and disposId as unit, and state flags 0x100 set / 8 clear. */

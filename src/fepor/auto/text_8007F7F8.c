@@ -48,8 +48,8 @@ void fn_8007F7F8(s32 arg0) {
     void fn_8007E2C4(s32);
     void fn_8007E764(s32);
     void fn_8007EAD8(s32);
-    void fn_8007F410(void);
-    fn_8007F410();
+    void fn_8007F410(void *);
+    fn_8007F410((void *)arg0);
     fn_8007EAD8(arg0);
     fn_8007E764(arg0);
     fn_8007E2C4(arg0);

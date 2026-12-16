@@ -4,7 +4,7 @@
 static inline u8 Save_CheckSlotCrc(u8 *blk) {
     void *MemAlloc(s32, void *, s32);
     void fn_800C4588(void *);
-    void fn_800EC1F8(void);
+    void fn_800EC1F8(u32 *);
     u32 fn_800EC0A4(void *, void *, s32);
     extern u8 lbl_8027E980[];
     void *buf;
@@ -12,7 +12,7 @@ static inline u8 Save_CheckSlotCrc(u8 *blk) {
     if (*(u32 *)(blk + 0x50) == 0x12345678U) return 1;
     if (blk[0x60] == 1) return 1;
     buf = MemAlloc(0x400, lbl_8027E980 + 0x14E, 0);
-    fn_800EC1F8();
+    fn_800EC1F8((u32 *)buf);
     hash = fn_800EC0A4(buf, blk + 0x70, *(s32 *)(blk + 0x4C) - 0x70);
     fn_800C4588(buf);
     if (*(u32 *)(blk + 0x50) != hash) return 0;

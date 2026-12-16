@@ -1097,7 +1097,7 @@ u32 fn_801E417C(void *arg0) {
 
 s32 fn_801E4194(void *slot) {
     void *MemAlloc(s32, void *, s32);
-    void fn_800EC1F8(void);
+    void fn_800EC1F8(u32 *);
     u32 fn_800EC0A4(void *, void *, s32);
     void fn_800C4588(void *);
     void ConsolePrintf(char *, ...);
@@ -1118,7 +1118,7 @@ s32 fn_801E4194(void *slot) {
         }
     }
     crcTable = MemAlloc(0x400, lbl_8027E980 + 0x14E, 0);
-    fn_800EC1F8();
+    fn_800EC1F8((u32 *)crcTable);
     *(u32 *)((u8 *)slot + 0x50) = fn_800EC0A4(crcTable, payload, *(s32 *)((u8 *)slot + 0x4C) - SAVE_SLOT_PAYLOAD_OFF);
     fn_800C4588(crcTable);
     ConsolePrintf((char *)(lbl_8027E980 + 0x1E9), *(u32 *)((u8 *)slot + 0x50));
@@ -1128,7 +1128,7 @@ s32 fn_801E4194(void *slot) {
 #pragma optimization_level 3
 s32 fn_801E4268(void *slot) {
     void *MemAlloc(s32, void *, s32);
-    void fn_800EC1F8(void);
+    void fn_800EC1F8(u32 *);
     u32 fn_800EC0A4(void *, void *, s32);
     void fn_800C4588(void *);
     extern u8 lbl_8027E980[];
@@ -1146,7 +1146,7 @@ s32 fn_801E4268(void *slot) {
         ok = 1;
     } else {
         crcTable = MemAlloc(0x400, lbl_8027E980 + 0x14E, 0);
-        fn_800EC1F8();
+        fn_800EC1F8((u32 *)crcTable);
         sum = fn_800EC0A4(crcTable, (u8 *)slot + 0x70, *(s32 *)((u8 *)slot + 0x4C) - 0x70);
         fn_800C4588(crcTable);
         if (*(u32 *)((u8 *)slot + 0x50) != sum) {

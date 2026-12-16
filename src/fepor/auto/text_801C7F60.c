@@ -998,7 +998,7 @@ void fn_801C7F60(void *arg0) {s32 fn_801C7F80(void *);fn_801C7F80(arg0);}
 s32 fn_801C7F80(void *arg0)
 {
     s32 fn_8000CAA0(void *, void *);
-    void fn_801C7FC0(void);
+    void fn_801C7FC0(u32);
 
     extern u8 lbl_802983C0[];
 
@@ -1006,20 +1006,20 @@ s32 fn_801C7F80(void *arg0)
 
     result = fn_8000CAA0(lbl_802983C0, arg0);
 
-    fn_801C7FC0();
+    fn_801C7FC0((u32)result);
 
     return result;
 }
 
 void fn_801C7FC0(u32 arg0) {
-    M2C_UNK fn_801C7FE8();
+    M2C_UNK fn_801C7FE8(void *);
     if (arg0 != 0U) {
-        fn_801C7FE8();
+        fn_801C7FE8((void *)arg0);
     }
     return;
 }
 
-void *fn_801C7FE8(void *arg0);
+void *fn_801C7FE8(void *);
 #pragma cplusplus on
 #pragma cplusplus reset
 #pragma cplusplus on

@@ -643,7 +643,7 @@ extern "C" void fn_801BE500(void *arg0);
 #pragma cplusplus reset
 void *fn_801BE6A8(s32 arg0) {
     void *fn_8000CAA0(void *, s32);
-    void fn_801403F0(void);
+    void fn_801403F0(s8 *);
     void fn_8000C070(void *, s32);
     extern u8 lbl_80297C14[];
     extern u8 lbl_80297E78[];
@@ -654,7 +654,7 @@ void *fn_801BE6A8(s32 arg0) {
     lbl_802EF4C8[8] = 0x80;
     temp_r3 = fn_8000CAA0(lbl_80297C14, arg0);
     if (temp_r3 != NULL) {
-        fn_801403F0();
+        fn_801403F0((s8 *)temp_r3);
         *(void **)((char *)temp_r3 + 0x40) = lbl_80297E78;
         *(s32 *)((char *)temp_r3 + 0x48) = 0;
         *(s32 *)((char *)temp_r3 + 0x4C) = 0;
@@ -674,7 +674,7 @@ void *fn_801BE6A8(s32 arg0) {
 
 void *fn_801BE748(s32 arg0) {
     void *fn_8000CAA0(void *, s32);
-    void fn_801403F0(void);
+    void fn_801403F0(s8 *);
     extern u8 lbl_80297C14[];
     extern u8 lbl_80297E78[];
     extern u8 lbl_80368274;
@@ -682,7 +682,7 @@ void *fn_801BE748(s32 arg0) {
 
     temp_r3 = fn_8000CAA0(lbl_80297C14, arg0);
     if (temp_r3 != NULL) {
-        fn_801403F0();
+        fn_801403F0((s8 *)temp_r3);
         *(void **)((char *)temp_r3 + 0x40) = lbl_80297E78;
         *(s32 *)((char *)temp_r3 + 0x48) = 0;
         *(s32 *)((char *)temp_r3 + 0x4C) = 0;

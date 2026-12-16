@@ -783,7 +783,7 @@ void fn_80183184(void *arg0);
 #pragma global_optimizer on
 void fn_801832F8(s32 arg0) {
     u8 *fn_8000E0E4(void *);
-    void fn_80091A1C(void);
+    void fn_80091A1C(void *);
     void fn_80024398(void *, s32, s32);
     extern u8 lbl_803681F0;
     extern u8 lbl_80278BB8[440];
@@ -792,11 +792,11 @@ void fn_801832F8(s32 arg0) {
 
     lbl_803681F0 = val;
     if (val == 0x32) {
-        fn_8000E0E4(&lbl_80278BB8[0xF8]);
-        fn_80091A1C();
+
+        fn_80091A1C((void *)fn_8000E0E4(&lbl_80278BB8[0xF8]));
     } else {
-        fn_8000E0E4(&lbl_80278BB8[0x102]);
-        fn_80091A1C();
+
+        fn_80091A1C((void *)fn_8000E0E4(&lbl_80278BB8[0x102]));
     }
     fn_80024398(lbl_80368208, arg0, 0);
 }
