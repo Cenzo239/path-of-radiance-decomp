@@ -264,3 +264,25 @@ Still implicit, so a native port built from this C must fix them by hand:
   fn_801DE474, fn_801D3D3C, and fn_80109B24 in fn_8011E12C/fn_8011E4B8); their calls pass the
   arguments explicitly.
 
+
+## Round 40 (port round, 2026-12-16)
+
+- Drafts: all tool leads (branch_targets, check_equiv --args/offsets, check_switch, call_check,
+  width_check) and the call/store sequences of all 252 wrong-size drafts compared with the asm.
+  10 real bugs fixed: fn_8005E12C (endless loop on mismatch), fn_8005E644 (parent walk, distance
+  never counted), fn_8005EC18 (fn_8006D378 without matrices), fn_801B484C (block scope),
+  fn_801F3E60 (continue vs break), fn_8018212C (one dereference too many), fn_80181DF0 (temp list
+  as one object; cleanup was dead), fn_800C8328 ('-' parsed as int, 5 copies), fn_8025A3A4
+  (voice-release loop re-read the head), fn_80256054 (priority key lost the top byte).
+  These lower some draft fuzzy scores (accepted: real fixes).
+- Implicit arguments: 99 of 185 call sites now pass the value explicitly (objects identical); the
+  remaining 55 are listed in docs/PORT_HACKS.md 4a.
+- Fake extra arguments: 54 of 151 callees cleaned in 148 files (objects identical); see
+  docs/PORT_HACKS.md 3a for the rest.
+- include/game/protos.h pilot: 21 real prototypes, 8 exact units switched; blockers in
+  docs/PORT_HACKS.md.
+- New docs: docs/PORT_HACKS.md (matching hacks vs natural C), docs/ORIGINAL_BUGS.md (bugs in the
+  original game with port fixes).
+- Verification pattern for C-only cleanups: dtk disasm of the object (with relocations) must be
+  identical, AND a liveness test (a dummy change must alter the object) — unused static inlines
+  pass any byte check.
