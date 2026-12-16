@@ -1871,8 +1871,10 @@ void fn_800C8328(void *unused, void *dest, s32 index, String *str)
                 kind = 2;
                 break;
             }
+            goto next; /* '-': keep scanning, kind unchanged */
         numeric:
             kind = 1;
+        next:
             p += 1;
         }
     }

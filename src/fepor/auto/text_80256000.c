@@ -2929,9 +2929,8 @@ void fn_8025A3A4(void *arg0, u32 arg1)
             }
             voice = next;
         }
-        while ((voice = *(u8 **)(studio + 0x4C)) != 0) {
+        for (voice = *(u8 **)(studio + 0x4C); voice != 0; voice = *(u8 **)(voice + 0x14)) {
             fn_80259E40(studio, voice);
-            voice = *(u8 **)(voice + 0x14);
         }
         *(u32 *)(studio + 0x4C) = 0;
 if ((u32)(lbl_80368A80 + 6) > (u32)(lbl_80368A7C - 8)) {
