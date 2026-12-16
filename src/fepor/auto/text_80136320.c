@@ -483,11 +483,10 @@ s32 fn_80136268(void *arg0, void *arg1);
 
 
 s32 fn_801362C8(void *arg0);
-#pragma scheduling on
 void fn_80136320(s32 *arg0, s16 *arg1) {
     s32 *fn_8013F748(s16 *, s32 *, s16 *);
-    s16 in[2];
     s32 out;
+    s16 in[2];
     s16 v56 = arg1[0x56 / 2];
     s16 *self = arg1;
     s16 v4e = arg1[0x4E / 2];
@@ -510,7 +509,6 @@ void fn_80136320(s32 *arg0, s16 *arg1) {
     }
     *arg0 = *fn_8013F748(self, &out, in);
 }
-#pragma scheduling reset
 void *fn_801363C4(void *arg0, s16 arg1);
 #pragma global_optimizer off
 void fn_80136430(void *arg0);

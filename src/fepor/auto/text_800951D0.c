@@ -147,90 +147,93 @@ s32 fn_80094C10(s32 unit, void *item);
 void *fn_80094CDC(void *arg0, s32 arg1);
 
 void *fn_80095070(void *arg0, s32 arg1);
-#pragma optimization_level 2
+static inline u8 CanEquipSimple_800951D0(void *unit, void *item) {
+    u8 fn_800940B0(void *, void *);
+    if (!(*(u64 *)((u8 *)item + 0x38) & 1ULL)) {
+        return 0;
+    }
+    if (fn_800940B0(unit, item) == 0) {
+        return 0;
+    }
+    return 1;
+}
+
+static inline u8 CanAutoEquip_800951D0(void *unit, void *item) {
+    u8 fn_800940B0(void *, void *);
+    u8 fn_80105BC0(void *, s32);
+    u64 flags = *(u64 *)((u8 *)item + 0x38);
+    u8 ok = 1;
+    if (!(flags & 1ULL)) {
+        return 0;
+    }
+    if (flags & 0x200ULL) {
+        if (fn_80105BC0((u8 *)unit + 0x1BC, 9) != 0) {
+            ok = 1;
+        } else {
+            ok = 0;
+        }
+    } else if (((*(u8 *)((u8 *)unit + 0x1A5) >> 4) & 7) != 0) {
+        if (flags & 2ULL) {
+            ok = 0;
+        } else if (flags & 4ULL) {
+            ok = 0;
+        } else if (flags & 0x40ULL) {
+            ok = 1;
+        }
+    }
+    if (ok == 0) {
+        return 0;
+    }
+    if (fn_800940B0(unit, item) == 0) {
+        return 0;
+    }
+    return 1;
+}
+
+#pragma opt_common_subs off
 void *fn_800951D0(void *arg0, s32 arg1) {
     void **fn_80037BBC(void *, s32);
-    u8 fn_800940B0(void *, void *);
     void *fn_8009542C(void *, s32);
     u8 fn_80105BC0(void *, s32);
     void **slot;
-    u64 flags;
-    u8 result;
-    s32 var_r29;
-    s32 var_r30;
-    u8 ok;
+    s32 i;
+    s32 zero;
     void *obj;
 
     if (fn_80105BC0((u8 *)arg0 + 0x1BC, 8) != 0) {
         return fn_80037BBC(arg0, 0);
     }
-    var_r30 = 0;
-    var_r29 = 0;
+    i = 0;
+    zero = 0;
     do {
-        slot = fn_80037BBC(arg0, var_r30);
+        slot = fn_80037BBC(arg0, i);
         {
             u8 t = *((u8 *)slot + 5);
-            var_r30 += 1;
-            *((u8 *)slot + 5) = (u8)__rlwimi(t, var_r29, 7, 24, 24);
+            i += 1;
+            *((u8 *)slot + 5) = (u8)__rlwimi(t, zero, 7, 24, 24);
         }
-    } while (var_r30 < 4);
+    } while (i < 4);
     if (arg1 >= 0) {
         slot = fn_80037BBC(arg0, arg1);
-        obj = *slot;
-        result = 0;
-        flags = *(u64 *)((u8 *)obj + 0x38);
-        if (flags & 1) {
-            if (fn_800940B0(arg0, obj) == 0) {
-                result = 0;
-            } else {
-                result = 1;
-            }
-        }
-        if (result == 0) {
+        if (!CanEquipSimple_800951D0(arg0, *slot)) {
             return NULL;
         }
     } else {
-        var_r29 = 0;
-        for (;;) {
-            slot = fn_80037BBC(arg0, var_r29);
+        i = 0;
+        do {
+            slot = fn_80037BBC(arg0, i);
             obj = *slot;
             if (obj == NULL) {
-                return NULL;
-            }
-            result = 0;
-            ok = 1;
-            flags = *(u64 *)((u8 *)obj + 0x38);
-            if (flags & 1) {
-                if (flags & 0x200) {
-                    if (fn_80105BC0((u8 *)arg0 + 0x1BC, 9) != 0) {
-                        ok = 1;
-                    } else {
-                        ok = 0;
-                    }
-                } else if (((*(u8 *)((u8 *)arg0 + 0x1A5) >> 4) & 7) == 0) {
-                } else if (flags & 2) {
-                    ok = result;
-                } else if (flags & 4) {
-                    ok = result;
-                } else if (flags & 0x40) {
-                }
-                if (ok == 0) {
-                    result = 0;
-                } else if (fn_800940B0(arg0, obj) == 0) {
-                    result = 0;
-                } else {
-                    result = 1;
-                }
-            }
-            if (result != 0) {
                 break;
             }
-            var_r29 += 1;
-            if (var_r29 >= 4) {
-                return NULL;
+            if (CanAutoEquip_800951D0(arg0, obj)) {
+                goto equip;
             }
-        }
+            i += 1;
+        } while (i < 4);
+        return NULL;
     }
+equip:
     {
         u8 t = *((u8 *)slot + 5);
         s32 one = 1;
@@ -238,6 +241,7 @@ void *fn_800951D0(void *arg0, s32 arg1) {
     }
     return fn_8009542C(arg0, -1);
 }
+#pragma opt_common_subs reset
 
 #pragma use_lmw_stmw on
 void *fn_8009542C(void *unit, s8 slot) {
