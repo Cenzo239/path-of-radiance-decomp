@@ -135,7 +135,7 @@ void fn_800A6450(void) {
 #pragma global_optimizer on
 s32 fn_800A6510(s32 arg0) {
     void fn_80094A08(s32, s32);
-    void fn_8000CAA0(void *, s32, void *);
+    void fn_8000CAA0(void *, s32);
     extern struct {
         s32 unk0;
         s32 unk4;
@@ -149,7 +149,7 @@ s32 fn_800A6510(s32 arg0) {
 
     fn_80094A08(lbl_802EF4C8.unk0, lbl_802EF4C8.unkA);
     *(u32 *)(lbl_80330EAC + 0xCAC) |= 0x2000;
-    fn_8000CAA0(lbl_8028C6D8, arg0, lbl_80330EAC);
+    fn_8000CAA0(lbl_8028C6D8, arg0);
     return 1;
 }
 

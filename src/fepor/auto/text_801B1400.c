@@ -132,7 +132,7 @@ void fn_801B1218(void *self);
 void fn_801B1400(void *arg0) {
     void fn_80024398(void *, void *, s32);
     void *fn_8013BC10(s32, s32);
-    u32 fn_8013FF94(void *, s32, s32, void *);
+    u32 fn_8013FF94(void *, s32, s32);
     void fn_801658DC(u32, s32);
     s32 temp_r31;
     void *temp_r3;
@@ -146,21 +146,21 @@ void fn_801B1400(void *arg0) {
     fn_80024398(temp_r3, arg0, 0);
     temp_r6 = *(void **)((u8 *)arg0 + 0x6C);
     temp_r31 = *(s32 *)((u8 *)temp_r6 + 0x8C);
-    res = fn_8013FF94(arg0, -0x1000, 0, temp_r6);
+    res = fn_8013FF94(arg0, -0x1000, 0);
     if (res != 0U) {
         fn_801658DC(res, temp_r31);
     }
 }
 
 void fn_801B1480(void *arg0) {
-    void fn_8000D8BC(s32, s32, void *);
+    void fn_8000D8BC(s32, s32);
     void fn_8011D79C(s32);
     void *fn_8013FF94(void *, s32, s32);
     void *temp_r5;
 
     temp_r5 = fn_8013FF94(arg0, 2, 0);
     *(s8 *)(*(u8 **)((u8 *)arg0 + 0x48) + 0x3C) = 0;
-    fn_8000D8BC(0, *(s32 *)((u8 *)temp_r5 + 0x3C), temp_r5);
+    fn_8000D8BC(0, *(s32 *)((u8 *)temp_r5 + 0x3C));
     fn_8011D79C(*(s32 *)(*(u8 **)((u8 *)arg0 + 0x6C) + 0x18));
 }
 

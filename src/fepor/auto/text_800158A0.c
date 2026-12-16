@@ -261,7 +261,7 @@ void fn_8001598C(void)
 /* Tick E_DispLoadWhole: clear when all units' display resources are ready, or after timeout. */
 void fn_80015A2C(void *proc) {
     void fn_8000C188(void *);
-    void fn_80015320(s32, u8 *, s32);
+    void fn_80015320(s32, u8 *);
     u8 fn_8004F128(void *);
     extern u8 lbl_802B14E4[];
     u8 allegMask[8];
@@ -273,7 +273,7 @@ void fn_80015A2C(void *proc) {
 
     ticks = *(s32 *)((u8 *)proc + 0x60);
     *(s32 *)((u8 *)proc + 0x60) = ticks + 1;
-    fn_80015320(5, allegMask, ticks);
+    fn_80015320(5, allegMask);
     i = 1;
     do {
         if ((u8)i != 0) {

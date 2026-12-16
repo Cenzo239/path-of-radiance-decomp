@@ -800,7 +800,7 @@ extern "C" void fn_8013AF08(void *arg0, s16 arg1);
 #pragma cplusplus reset
 
 void fn_8013B064(void *arg0, void *arg1) {
-    char *fn_800506E0(void *, s32, void *);
+    char *fn_800506E0(void *, s32);
     void fn_8006140C(void *);
     void fn_800616A0(void *);
     void *fn_80061870(void);
@@ -822,7 +822,7 @@ void fn_8013B064(void *arg0, void *arg1) {
     {
         void *actor = entry.actor;
         *(u32 *)actor |= 0x50028400;
-        *(s32 *)((u8 *)entry.actor + 0x44) = (s32)fn_800639B4(fn_800506E0(arg1, 0, actor));
+        *(s32 *)((u8 *)entry.actor + 0x44) = (s32)fn_800639B4(fn_800506E0(arg1, 0));
     }
     fn_8006140C(entry.actor);
     end = (u8 *)arg0 + 0x74;

@@ -990,7 +990,7 @@ void fn_8007A368(void *arg0) {
 
 #pragma dont_inline on
 void fn_8007A46C(void *p) {
-    u32 fn_8000CD60(s32);
+    u32 fn_8000CD60(void);
     s32 x;
     s32 t;
     s32 v;
@@ -998,7 +998,7 @@ void fn_8007A46C(void *p) {
     x = *(s32 *)((u8 *)p + 0x18);
     *(s32 *)((u8 *)p + 0x30) = x;
     *(s16 *)((u8 *)p + 0x34) = 1;
-    t = fn_8000CD60(x) >> 16;
+    t = fn_8000CD60() >> 16;
     switch (*(s16 *)((u8 *)p + 0x34)) {
     case 3:
         v = (t >> 7) + 0x12c;

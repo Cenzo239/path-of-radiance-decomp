@@ -363,7 +363,7 @@ void fn_801FB220(void **ret, s32 *list, void **start, void **end);
 #pragma use_lmw_stmw on
 extern "C" void *fn_800C42D8(u32);
 extern "C" void fn_800C428C(void *);
-extern "C" char *fn_800506E0(s32, s32, void *);
+extern "C" char *fn_800506E0(s32, s32);
 extern "C" void fn_8006140C(void *);
 extern "C" void fn_800616A0(void *);
 extern "C" void *fn_80061870(void);
@@ -427,7 +427,7 @@ extern "C" void fn_801FB2EC(void **outNode, s32 *listHead, void ***insertBefore,
             value->actor->unk4 = unit + 0x1C;
             actor = value->actor;
             actor->flags |= 0x50028400;
-            value->actor->anim = fn_800639B4(fn_800506E0(unit, 0, actor));
+            value->actor->anim = fn_800639B4(fn_800506E0(unit, 0));
             fn_8006140C(value->actor);
         }
         pos = (Node *)*insertBefore;

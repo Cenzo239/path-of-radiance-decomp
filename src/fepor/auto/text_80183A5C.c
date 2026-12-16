@@ -189,11 +189,11 @@ void fn_80183A90(s32 arg0) {
 }
 
 void fn_80183AB4(s32 arg0, s16 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    void *fn_8000CA64(void *, s32, s32);
+    void *fn_8000CA64(void *, s32);
     extern u8 lbl_80295D1C[];
     void *temp_r3;
 
-    temp_r3 = fn_8000CA64(lbl_80295D1C, arg4, arg2);
+    temp_r3 = fn_8000CA64(lbl_80295D1C, arg4);
     *(s16 *)((u8 *)temp_r3 + 0x38) = arg1;
     *(s32 *)((u8 *)temp_r3 + 0x30) = arg0;
     *(s32 *)((u8 *)temp_r3 + 0x3C) = arg2;

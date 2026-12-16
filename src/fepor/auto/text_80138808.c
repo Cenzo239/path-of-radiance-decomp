@@ -662,7 +662,7 @@ extern "C" void fn_80137F14(void *arg0, s32 arg1);
 #pragma cplusplus reset
 
 void fn_80138808(void *arg0, s32 arg1) {
-    char *fn_800506E0(void *, s32, void *);
+    char *fn_800506E0(void *, s32);
     void fn_8006140C(void *);
     void fn_800616A0(void *);
     void *fn_80061870(void);
@@ -682,7 +682,7 @@ void fn_80138808(void *arg0, s32 arg1) {
     *(s32 *)((u8 *)tmp + 4) = saved + 0x1C;
     tmp = *(void **)((u8 *)arg0 + 0x50);
     *(u32 *)tmp = *(u32 *)tmp | 0x50028400;
-    *(s32 *)((u8 *)*(void **)((u8 *)arg0 + 0x50) + 0x44) = fn_800639B4(fn_800506E0((void *)saved, 0, tmp));
+    *(s32 *)((u8 *)*(void **)((u8 *)arg0 + 0x50) + 0x44) = fn_800639B4(fn_800506E0((void *)saved, 0));
     fn_8006140C(*(void **)((u8 *)arg0 + 0x50));
 }
 

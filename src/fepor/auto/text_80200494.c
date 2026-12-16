@@ -297,7 +297,7 @@ u32 fn_802002F0(void *arg0);
 void fn_802003FC(void);
 
 
-M2C_UNK fn_8000CAF0(s32 *, s32, s16 *, s16 *, s32 *, s32 *);
+M2C_UNK fn_8000CAF0(s32 *, s32);
 void fn_80200494(void) {
     extern s32 lbl_8029B780[];
     s32 i;
@@ -308,7 +308,7 @@ void fn_80200494(void) {
         lbl_80339328[i] = 0;
         lbl_80339338[i] = 0;
     }
-    fn_8000CAF0(lbl_8029B780, 2, lbl_80339338, lbl_80339328, (s32 *)lbl_80339308, (s32 *)lbl_803392E8);
+    fn_8000CAF0(lbl_8029B780, 2);
 }
 
 #pragma use_lmw_stmw reset

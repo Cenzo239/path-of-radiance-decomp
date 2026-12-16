@@ -14,7 +14,7 @@ extern struct {
     u32 *pad8;
     u32 padC;
 } lbl_8029B068;
-extern void* fn_800C08AC(void *, s32, void *);
+extern void* fn_800C08AC(void *, s32);
 
 extern f32 lbl_8036B910;
 extern f32 lbl_8036B914;
@@ -298,7 +298,7 @@ void fn_801F87E0(void) {
 void fn_801F8850(s32 arg0) {
     extern u16 lbl_80281028[];
 
-    fn_800C08AC((u8 *)lbl_80281028 + 0x20E, arg0, lbl_80281028);
+    fn_800C08AC((u8 *)lbl_80281028 + 0x20E, arg0);
 }
 
 #pragma global_optimizer off
@@ -335,7 +335,7 @@ void fn_801F892C(void) {
 void fn_801F894C(s32 arg0) {
     extern u16 lbl_80281028[];
 
-    fn_800C08AC((u8 *)lbl_80281028 + 0x24D, arg0, lbl_80281028);
+    fn_800C08AC((u8 *)lbl_80281028 + 0x24D, arg0);
 }
 
 void fn_801F897C(void) {

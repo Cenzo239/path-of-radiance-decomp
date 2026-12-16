@@ -145,6 +145,42 @@ Top 30 by number of declaring units (162 callees in all):
 | `fn_801FFD6C` | `s32 (void)` | `(void *)` | 8 |  |
 | `fn_8014C798` | `void (void)` | `(void *)` | 8 |  |
 
+### 3a. Classification and round-40 cleanup
+
+Classification of the 162 callees against the callee's asm (`tools/implicit_args.py --json`
+arity):
+
+| class | callees | port |
+|---|---|---|
+| hidden struct-return pointer (definition returns a struct by value) | 7: `fn_800E4E7C`, `fn_8013FC28`, `fn_80142018`, `fn_8013FC68`, `fn_80144E34`, `fn_801134EC`, `fn_801165B4` | call by value, `T r = f(a, b)` |
+| definition too short (the asm reads more than the definition declares) | 2: `fn_8017A4CC` (u64 in r5:r6, see PORT_PREP), `fn_80181D88` | fix the definition |
+| variadic (declaration spells out an argument of `...`) | 2: `fn_8001019C`, `fn_801FFD00` | none |
+| extra parameters the callee never reads | 151 | drop the argument |
+
+For the 151, the original asm around each `bl` (1,200 call sites, merged copies included) shows
+the extra register written in the caller before the call at 924 sites, not written at 60, mixed
+at 26 (190 sites are in inline helpers without their own asm). "Written" does not prove the
+original source passed it: the fake-argument device exists exactly to make MWCC put a value
+that the original computed anyway into that register. The test used instead is the object:
+
+**Round 40 batch 4 removed the extra arguments (and the extra declaration parameters) of 54
+callees in 148 files (223 file/callee pairs) where the object stayed identical** (dtk
+disassembly with relocations, against HEAD, plus `regcheck.sh`; declarations that became
+empty were written `(void)`). There the argument was pure decoration. Examples:
+`fn_800C4604(drive, size, name + off, size)` -> `fn_800C4604(drive, size)`,
+`fn_80040844(lbl_80330708)` -> `fn_80040844()`, `fn_800506E0`'s third argument in 6 units.
+
+Left as they are:
+- 210 file/callee pairs where removing the argument changes the object (register forcing; 89
+  callees, most often `fn_800C45B8` 21 units, `fn_800E0F2C` 16, `fn_800C91EC` 11,
+  `fn_80151D50` 9, `fn_80013864` 9, `fn_800C4604` 8, `fn_800067BC` 7, `fn_80059F64` 7).
+  For the port: drop the argument (the callee does not read it).
+- The three largest merged units (`text_8017AACC.c` partly, `text_80180E2C.c`,
+  `text_80198CA4.c`: about 55 pairs) were not attempted (compile time), and files the other agent
+  was editing were skipped.
+- Declarations with extra parameters in units that never call the function (most of the ~210
+  `fn_800506E0` declarations): no code depends on them; a shared header removes them.
+
 ## 4. Declarations with fewer parameters, and unprototyped declarations
 
 471 callees have a declaration with fewer parameters than the definition (3,606 declarations) and

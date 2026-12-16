@@ -2002,7 +2002,7 @@ static inline void Sort_BufferedHalf(s32 *begin, s32 *end, SortIterator a, SortI
     s32 fn_800DF6B0(void *);
     s32 fn_800E0340(void *, void *, void *);
     void fn_800E2180(s32 *, s32 *);
-    void fn_800E0F2C(s32 *, s32 *, SortCompare);
+    void fn_800E0F2C(s32 *, s32 *);
     s32 fn_800E2168(SortIterator *, SortIterator *);
     SortIterator fn_800E2138(const SortIterator *, s32);
     void fn_800E1340(SortIterator, SortIterator, SortIterator, SortIterator, s32 *, SortCompare);
@@ -2016,7 +2016,7 @@ static inline void Sort_BufferedHalf(s32 *begin, s32 *end, SortIterator a, SortI
                         fn_800E2180(begin, end - 1);
                     }
                 } else if (n <= 20) {
-                    fn_800E0F2C(begin, end, c);
+                    fn_800E0F2C(begin, end);
                 } else {
                     s32 *middle;
                     s32 half = n / 2;

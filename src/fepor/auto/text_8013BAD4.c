@@ -897,7 +897,7 @@ void fn_8013BAD4(void **outNode, s32 *listHead, void ***insertBefore, s32 *unitP
     void fn_8022CF78(void);
     void fn_800616A0(void *);
     void *fn_80061870(void);
-    char *fn_800506E0(s32, s32, void *);
+    char *fn_800506E0(s32, s32);
     s32 fn_800639B4(void *);
     void fn_8006140C(void *);
     extern char __files[];
@@ -952,7 +952,7 @@ void fn_8013BAD4(void **outNode, s32 *listHead, void ***insertBefore, s32 *unitP
         value->actor->unk4 = unit + 0x1C;
         actor = value->actor;
         actor->flags |= 0x50028400;
-        value->actor->anim = fn_800639B4(fn_800506E0(unit, 0, actor));
+        value->actor->anim = fn_800639B4(fn_800506E0(unit, 0));
         fn_8006140C(value->actor);
     }
     pos = (struct Node *)*insertBefore;

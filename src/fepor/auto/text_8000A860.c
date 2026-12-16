@@ -293,7 +293,7 @@ void fn_8000A860(s32 unused0, s32 unused1, s32 unused2) {
     void fn_80009D74(f32, f32, f32, f32);
     void fn_8000A248(void);
     void fn_8014BB58(s32, s32, s32 *, s32);
-    void fn_8000A454(u32, s32 *, s32 *, s32);
+    void fn_8000A454(u32, s32 *, s32 *);
     extern f32 lbl_80368BCC;
     extern f32 lbl_80368BD0;
     extern f32 lbl_80368BD4;
@@ -321,7 +321,7 @@ void fn_8000A860(s32 unused0, s32 unused1, s32 unused2) {
         {
             s32 old = spC;
             spC = old + 1;
-            fn_8000A454(lbl_802ADADC[i], &sp10, &spC, old);
+            fn_8000A454(lbl_802ADADC[i], &sp10, &spC);
         }
     }
 }

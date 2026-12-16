@@ -532,7 +532,7 @@ void fn_801EF6BC(void *arg0) {
 }
 void fn_801EFB2C(void *arg0, char *name) {
     /* Build asset paths from name and load model/tex/anim into a new GActor at +0xD0. */
-    void *fn_80040844(void *);
+    void *fn_80040844(void);
     s32 fn_8005C84C(s32);
     void fn_8006140C(void *);
     void *fn_80061870(void);
@@ -616,7 +616,7 @@ void fn_801EFB2C(void *arg0, char *name) {
     *(u32 *)actor |= 0x01040000;
     actor = *(void **)((u8 *)self + 0xD0);
     *(f32 *)((u8 *)actor + 0x5C) = scale;
-    tmp = fn_80040844(actor);
+    tmp = fn_80040844();
     *(void **)((u8 *)tmp + 0x34) = *(void **)((u8 *)self + 0xD0);
     fn_800C9A60(&dir, -1);
     fn_800C9A60(&path, -1);

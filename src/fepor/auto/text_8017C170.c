@@ -1580,7 +1580,7 @@ void fn_8017C140(void *arg0);
 
 void fn_8017C170(void *arg0) {
     f32 fn_800067BC(s32, s32, f32, f32, f32, f32);
-    void fn_80105CEC(s32, u8, s32);
+    void fn_80105CEC(s32, u8);
     void fn_8000C188(void *);
     extern f32 lbl_8036AB94;
     extern f32 lbl_8036ABA0;
@@ -1598,7 +1598,7 @@ void fn_8017C170(void *arg0) {
         *(s32 *)((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x58) = 1;
         *(f32 *)((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x60) = temp_f0;
         temp_r5 = *(s32 *)((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x4C);
-        fn_80105CEC(temp_r5 + 0x1BC, *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x38) + 0x18), temp_r5);
+        fn_80105CEC(temp_r5 + 0x1BC, *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x38) + 0x18));
         fn_8000C188(arg0);
         return;
     }

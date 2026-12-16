@@ -987,7 +987,7 @@ void fn_80174E0C(s32 arg0);
 /* Handle A/B/X/Y while choosing a trade partner from the unit list. */
 extern "C" void fn_80174E4C(void *arg0) {
     void fn_8000C070(void *, s32);
-    void fn_8000C188(void *, void *);
+    void fn_8000C188(void *);
     void *fn_8000CAA0(void *, void *);
     u8 fn_80093088(u32);
     u32 fn_8013AC54(void *);
@@ -1066,7 +1066,7 @@ extern "C" void fn_80174E4C(void *arg0) {
                 *(void **)((u8 *)popup + 0x54) = (u8 *)lbl_80278080 + 0x3e9;
             } else {
                 lbl_802EF4C8[1] = selected;
-                fn_8000C188(self, lbl_802EF4C8);
+                fn_8000C188(self);
                 fn_801475FC((u8 *)lbl_80278080 + 0x1dd, 0x64);
             }
         } else if ((btn & 0x800) && selected) {

@@ -2281,12 +2281,12 @@ void *fn_800E6418(void *self, void *owner, s32 a2, s32 a3, void *str, s32 a5);
 
 
 static inline void CopyString_800E6554(void *dst, u32 capacity, void *src, void *alloc, u8 *tag, u8 value) {
-    void fn_800CA728(void *, char *, char *, void *, void *);
+    void fn_800CA728(void *, char *, char *);
     char *begin;
     *(u32 *)((u8 *)dst + 4) = capacity;
     begin = *(char **)((u8 *)src + 8);
     *tag = value;
-    fn_800CA728(dst, begin, begin + *(u32 *)src, alloc, tag);
+    fn_800CA728(dst, begin, begin + *(u32 *)src);
 }
 
 static inline void InitVector_800E6554(u32 *v, u32 zero) {

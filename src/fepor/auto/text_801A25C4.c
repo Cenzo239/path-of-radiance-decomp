@@ -1812,7 +1812,7 @@ u8 fn_801A2690(void) {
 void fn_801A26CC(void *arg0) {
 extern u16 lbl_80330708[];
 extern s32 lbl_80367110;
-s32 fn_80040824(void *);
+s32 fn_80040824(void);
 void *fn_80040844(void);
 void fn_8004496C(void *,s32);
 void fn_8004DC54(s32);
@@ -1820,7 +1820,7 @@ u8 *obj=(u8*)arg0;
 ((u8*)lbl_80330708)[0xa0]=obj[0x33];
 if(obj[0x36]==0) {
 lbl_80367110 &= ~0x1000;
-if((u8)fn_80040824(arg0)!=0) {
+if((u8)fn_80040824()!=0) {
 fn_8004496C(fn_80040844(),1);
 }
 }

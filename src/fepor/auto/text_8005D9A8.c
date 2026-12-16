@@ -20,13 +20,13 @@ static inline void FileCache_SetArchiveName(u8 *entry, char *name) {
 }
 static inline u32 FileCache_AllocFromHeap(u32 size, s32 drive, char *name) {
     u32 fn_800C44F4(s32);
-    u32 fn_800C4604(s32, s32, char *, s32);
+    u32 fn_800C4604(s32, s32);
     u32 strlen(char *);
     s32 off;
     if (fn_800C44F4(drive) < size) return 0;
     off = (s32)strlen(name) - 15;
     if (off < 0) off = 0;
-    return fn_800C4604(drive, size, name + off, size);
+    return fn_800C4604(drive, size);
 }
 
 static inline void FileCache_CopyName(u8 *arg0, char *arg1) {

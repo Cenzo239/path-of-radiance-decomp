@@ -70,7 +70,7 @@ void fn_801AF020(void *panel) {
     void fn_801402A0(void *, void *, s16 *, s32);
     void fn_8011D79C(s32);
     void fn_801AFD60(void *);
-    u32 fn_8013FF94(void *, s32, s32, void *);
+    u32 fn_8013FF94(void *, s32, s32);
     void fn_801658DC(u32, s32);
     void fn_8000C070(void *, s32);
 
@@ -102,7 +102,7 @@ void fn_801AF020(void *panel) {
         fn_801AFD60(panel);
         captionSrc = *(void **)((u8 *)panel + 0x6C);
         widget = *(void **)((u8 *)captionSrc + 0x70);
-        caption = fn_8013FF94(panel, -0x1000, 0, captionSrc);
+        caption = fn_8013FF94(panel, -0x1000, 0);
         if (caption != 0U) {
             fn_801658DC(caption, (s32)widget);
         }
@@ -114,7 +114,7 @@ void fn_801AF020(void *panel) {
 void fn_801AF148(void *arg0) {
     void fn_80024398(void *, void *, s32);
     void *fn_8013BC10(s32, s32);
-    u32 fn_8013FF94(void *, s32, s32, void *);
+    u32 fn_8013FF94(void *, s32, s32);
     void fn_801658DC(u32, s32);
     s32 temp_r31;
     void *temp_r3;
@@ -128,7 +128,7 @@ void fn_801AF148(void *arg0) {
     fn_80024398(temp_r3, arg0, 0);
     temp_r6 = *(void **)((u8 *)arg0 + 0x6C);
     temp_r31 = *(s32 *)((u8 *)temp_r6 + 0x8C);
-    res = fn_8013FF94(arg0, -0x1000, 0, temp_r6);
+    res = fn_8013FF94(arg0, -0x1000, 0);
     if (res != 0U) {
         fn_801658DC(res, temp_r31);
     }
@@ -215,7 +215,7 @@ void fn_801AF2E0(void *panel) {
 void fn_801AF40C(void *arg0) {
     void fn_80024398(void *, void *, s32);
     void *fn_8013BC10(s32, s32);
-    u32 fn_8013FF94(void *, s32, s32, void *);
+    u32 fn_8013FF94(void *, s32, s32);
     void fn_801658DC(u32, s32);
     s32 temp_r31;
     void *temp_r3;
@@ -229,7 +229,7 @@ void fn_801AF40C(void *arg0) {
     fn_80024398(temp_r3, arg0, 0);
     temp_r6 = *(void **)((u8 *)arg0 + 0x6C);
     temp_r31 = *(s32 *)((u8 *)temp_r6 + 0x8C);
-    res = fn_8013FF94(arg0, -0x1000, 0, temp_r6);
+    res = fn_8013FF94(arg0, -0x1000, 0);
     if (res != 0U) {
         fn_801658DC(res, temp_r31);
     }

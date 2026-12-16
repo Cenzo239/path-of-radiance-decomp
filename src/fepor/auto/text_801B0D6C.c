@@ -112,7 +112,7 @@ void fn_801B0D6C(void *arg0) {
     void strncpy(void *, s32, s32);
     void fn_801CE11C(void *, s32, s32, void *);
     void fn_8011D79C(s32);
-    u32 fn_8013FF94(void *, s32, s32, void *);
+    u32 fn_8013FF94(void *, s32, s32);
     void fn_801658DC(u32, s32);
     struct Obj48 { u8 pad[0x60]; void *p60; };
     s32 saved;
@@ -131,7 +131,7 @@ void fn_801B0D6C(void *arg0) {
     fn_8011D79C(*(s32 *)((u8 *)*(void **)((u8 *)arg0 + 0x6C) + 0x24));
     obj6c = *(void **)((u8 *)arg0 + 0x6C);
     saved = *(s32 *)((u8 *)obj6c + 0x6C);
-    res = fn_8013FF94(arg0, -0x1000, 0, obj6c);
+    res = fn_8013FF94(arg0, -0x1000, 0);
     if (res != 0U) {
         fn_801658DC(res, saved);
     }
@@ -163,7 +163,7 @@ void fn_801B0E38(void *arg0) {
 void fn_801B0F60(void *arg0) {
     void fn_80024398(void *, void *, s32);
     void *fn_8013BC10(s32, s32);
-    u32 fn_8013FF94(void *, s32, s32, void *);
+    u32 fn_8013FF94(void *, s32, s32);
     void fn_801658DC(u32, s32);
     s32 temp_r31;
     void *temp_r3;
@@ -177,7 +177,7 @@ void fn_801B0F60(void *arg0) {
     fn_80024398(temp_r3, arg0, 0);
     temp_r6 = *(void **)((u8 *)arg0 + 0x6C);
     temp_r31 = *(s32 *)((u8 *)temp_r6 + 0x8C);
-    res = fn_8013FF94(arg0, -0x1000, 0, temp_r6);
+    res = fn_8013FF94(arg0, -0x1000, 0);
     if (res != 0U) {
         fn_801658DC(res, temp_r31);
     }

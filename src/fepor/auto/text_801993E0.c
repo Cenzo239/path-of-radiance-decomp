@@ -1097,11 +1097,11 @@ void fn_8019933C(f32 *arg0, void *arg1);
 
 extern s32 fn_8005F7B0(u32, u8);                         /* extern */
 extern void fn_8006CAD4(u32);                            /* extern */
-extern u8 fn_800E49D0(void *);                           /* extern */
+extern u8 fn_800E49D0(void);                           /* extern */
 extern void fn_800E5A4C(void);                           /* extern */
 void fn_801993E0(void *arg0) {
     void fn_8006CAD4(void *);
-    u8 fn_800E49D0(void *);
+    u8 fn_800E49D0(void);
     void fn_8005F7B0(void *, u8);
     void fn_800E5A4C(void);
     u8 b;
@@ -1112,7 +1112,7 @@ void fn_801993E0(void *arg0) {
         }
         if (*(void **)((u8 *)arg0 + 0xE4) != NULL) {
             b = *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0xE0) + 0xB);
-            fn_8005F7B0(*(void **)((u8 *)arg0 + 0xE4), (u8)((b * fn_800E49D0(*(void **)((u8 *)arg0 + 0xE0))) / 255));
+            fn_8005F7B0(*(void **)((u8 *)arg0 + 0xE4), (u8)((b * fn_800E49D0()) / 255));
             fn_8006CAD4(*(void **)((u8 *)arg0 + 0xE4));
         }
     } else {

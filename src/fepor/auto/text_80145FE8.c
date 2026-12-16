@@ -960,8 +960,8 @@ s32 fn_80145F58(void *arg0, void **arg1);
 #pragma optimization_level 4
 #pragma opt_common_subs off
 void *fn_80145FE8(void) {
-    u8 fn_800BDD08(void *, void *, void *);
-    void *fn_8014D8FC(void *, void *, void *);
+    u8 fn_800BDD08(void *, void *);
+    void *fn_8014D8FC(void *);
     s32 strcmp(void *, void *);
     extern u8 lbl_80276BC8[];
     extern u8 lbl_80330708[];
@@ -978,7 +978,7 @@ void *fn_80145FE8(void) {
     pb = *(void **)(battle + 0x468);
     a = *(void **)pa;
     b = *(void **)pb;
-    state = *(u8 *)((u8 *)fn_8014D8FC(lbl_80330708, *(void **)(battle + 0x468), *(void **)(battle + 0x188)) + 0x3C);
+    state = *(u8 *)((u8 *)fn_8014D8FC(lbl_80330708) + 0x3C);
     var_r28 = state;
     if (var_r28 >= 0x32) {
         var_r28 = var_r28 - 0x32;
@@ -1085,7 +1085,7 @@ void *fn_80145FE8(void) {
         return lbl_80276BC8 + 0x28C;
     }
     if ((strcmp(a, lbl_80276BC8 + 0x2A2) == 0) || (strcmp(b, lbl_80276BC8 + 0x2A2) == 0)) {
-        if (fn_800BDD08(lbl_80330708 + 0xB4, lbl_80276BC8 + 0x2AF, lbl_80330708) == 0) {
+        if (fn_800BDD08(lbl_80330708 + 0xB4, lbl_80276BC8 + 0x2AF) == 0) {
             return lbl_80276BC8 + 0x2C4;
         }
         return lbl_80276BC8 + 0x28C;

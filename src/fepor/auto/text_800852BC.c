@@ -74,7 +74,7 @@ void fn_8008532C(s32 unused, s16 *p) {
 
 /* Draw the unit info panel: child widgets, gradient bar, and status text. */
 void fn_80085360(void *proc) {
-    M2C_UNK fn_800072B0(s32 *, s32 *, s32 *, s32 *, s32, s32, s32);
+    M2C_UNK fn_800072B0(s32 *, s32 *, s32 *, s32 *);
     M2C_UNK fn_800075D8();
     M2C_UNK fn_80007818(f32, f32, f32, f32);
     M2C_UNK fn_80007838(f32, f32, f32, f32);
@@ -145,7 +145,7 @@ void fn_80085360(void *proc) {
         colorA2 = lbl_80369400;
         colorA1 = lbl_8036C464;
         colorA0 = lbl_8036C460;
-        fn_800072B0(&colorA0, &colorA1, &colorA2, &colorA3, lbl_8036C464, lbl_80369400, lbl_80369404);
+        fn_800072B0(&colorA0, &colorA1, &colorA2, &colorA3);
         fn_800075D8();
         fn_80007884();
         fn_80007898(3);
@@ -155,7 +155,7 @@ void fn_80085360(void *proc) {
         colorB2 = lbl_8036C468;
         colorB1 = lbl_8036940C;
         colorB0 = lbl_80369408;
-        fn_800072B0(&colorB0, &colorB1, &colorB2, &colorB3, lbl_8036940C, lbl_8036C468, lbl_8036C46C);
+        fn_800072B0(&colorB0, &colorB1, &colorB2, &colorB3);
         fn_800075D8();
         fn_80007884();
         fn_8000A258();

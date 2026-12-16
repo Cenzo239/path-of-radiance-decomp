@@ -918,7 +918,7 @@ void fn_80194174(void);
 struct BF_80194178 { u8 b0 : 1; u8 rest : 7; };
 extern "C" void fn_80194178(void *arg0) {
     void fn_8000C070(void *, s32);
-    void fn_8000CAA0(void *, void *, void *);
+    void fn_8000CAA0(void *, void *);
     void *fn_8001CB64(void *);
     u32 fn_8001D2A4(void *);
     void fn_8001D580(void *);
@@ -930,7 +930,7 @@ extern "C" void fn_80194178(void *arg0) {
     void fn_80143784(void *, void *);
     void *fn_80143A84(void *);
     void fn_80143C9C(void *);
-    void fn_8014D268(void *, s32, s32);
+    void fn_8014D268(void *, s32);
     void fn_801658DC(u32, s32);
     void fn_80184C7C(void *, s32, s32, s32);
     extern u8 lbl_802966B0[];
@@ -968,7 +968,7 @@ extern "C" void fn_80194178(void *arg0) {
         temp_r31 = *(void **)temp_r3;
         temp_r30 = *(void **)((u8 *)temp_r3 + 4);
         temp_r5 = (s32)((fn_8001D2A4(temp_r31) >> 1) & 0x7FFFu);
-        fn_8014D268(lbl_80330708, *(s32 *)(lbl_80330708 + 0x18) + temp_r5, temp_r5);
+        fn_8014D268(lbl_80330708, *(s32 *)(lbl_80330708 + 0x18) + temp_r5);
         ((Obj *)temp_r29)->v12(temp_r31);
         if (((BF_80194178 *)((u8 *)temp_r31 + 5))->b0) {
             flags = *(u64 *)fn_8001CB64(temp_r31);
@@ -976,7 +976,7 @@ extern "C" void fn_80194178(void *arg0) {
                 && (*(s32 *)((u8 *)temp_r30 + 0x1A0) & 0x800000) != 0) {
                 ((BF_80194178 *)((u8 *)temp_r31 + 5))->b0 = 0;
                 *(void **)(lbl_802EF4C8 + 4) = temp_r30;
-                fn_8000CAA0(lbl_802966B0, arg0, lbl_802EF4C8);
+                fn_8000CAA0(lbl_802966B0, arg0);
             }
         }
         fn_8001D580(temp_r31);

@@ -651,7 +651,7 @@ s32 fn_800A0804(void) {
 
 void *fn_800A0828(void) {
     /* Label for the map object under the battle cursor: hidden, visible, or neither. */
-    s32 fn_80040844(void *);
+    s32 fn_80040844(void);
     s32 fn_8004721C(s32, s32, s32, s32, s32);
     u8 fn_80049D58(s32);
     u8 fn_80049D6C(u8 *);
@@ -664,7 +664,7 @@ void *fn_800A0828(void) {
 
     cy = *(f32 *)(lbl_80330708 + 0x538);
     cx = *(f32 *)(lbl_80330708 + 0x534);
-    map = fn_80040844(lbl_80330708);
+    map = fn_80040844();
     obj = fn_8004721C(map, (s32)cx, (s32)cy, 0x800, 0x10);
     if (obj != 0) {
         if (fn_80049D6C((u8 *)obj) != 0) {
@@ -680,7 +680,7 @@ void *fn_800A0828(void) {
 }
 
 s32 fn_800A08FC(void) {
-    s32 fn_80040844(void *);
+    s32 fn_80040844(void);
     s32 fn_8004721C(s32, s32, s32, s32, s32);
     u8 fn_80049D58(s32);
     u8 fn_80049D6C(u8 *);
@@ -692,7 +692,7 @@ s32 fn_800A08FC(void) {
 
     f31 = *(f32 *)(lbl_80330708 + 0x538);
     f30 = *(f32 *)(lbl_80330708 + 0x534);
-    tmp = fn_80040844(lbl_80330708);
+    tmp = fn_80040844();
     r31 = fn_8004721C(tmp, (s32)f30, (s32)f31, 0x800, 0x10);
     if (r31 != 0) {
         if (fn_80049D6C((u8 *)r31) != 0) {
@@ -728,7 +728,7 @@ s32 fn_800A09B8(s32 unused0, s32 unused1, void *item) {
     }
     cy = *(f32 *)(lbl_80330708 + 0x538);
     cx = *(f32 *)(lbl_80330708 + 0x534);
-    map = fn_80040844(lbl_80330708);
+    map = fn_80040844();
     obj = fn_8004721C(map, (s32)cx, (s32)cy, 0x800, 0x10);
     if (obj != 0) {
         if (fn_80049D6C((u8 *)obj) != 0) {
@@ -824,7 +824,7 @@ s32 fn_800A0BFC(s32 arg0, s32 arg1, void *arg2) {
 
 /* Format the name of the map object under the battle cursor; disable item if none. */
 void *fn_800A0C44(void *unused, void *item) {
-    s32 fn_80040844(void *);
+    s32 fn_80040844(void);
     void *fn_80047178(s32, s32, s32);
     void sprintf(void *, void *, ...);
     extern u8 lbl_80330708[];
@@ -837,7 +837,7 @@ void *fn_800A0C44(void *unused, void *item) {
 
     cursorY = (s32)*(f32 *)(lbl_80330708 + 0x528);
     cursorX = (s32)*(f32 *)(lbl_80330708 + 0x524);
-    map = fn_80040844(lbl_80330708);
+    map = fn_80040844();
     obj = fn_80047178(map, (s8)cursorX, (s8)cursorY);
     *(u8 *)((u8 *)item + 0x39) = 2;
     if (obj == NULL) {

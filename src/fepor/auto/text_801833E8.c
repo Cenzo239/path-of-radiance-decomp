@@ -116,12 +116,12 @@ s32 fn_801833F8(void) {
 
 s32 fn_80183400(void) {
     extern u8 lbl_802EF4C8[];
-    void fn_800919D8(void *);
+    void fn_800919D8(void);
     u8 *p;
 
     p = lbl_802EF4C8;
     p[8] = 0;
-    fn_800919D8(p);
+    fn_800919D8();
     return 9;
 }
 

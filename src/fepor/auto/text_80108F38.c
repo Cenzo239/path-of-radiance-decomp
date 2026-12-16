@@ -259,7 +259,7 @@ void fn_80108F38(void) {
 }
 
 void fn_80108F58(void *arg0) {
-    void fn_800AA1CC(void *);
+    void fn_800AA1CC(void);
     void *fn_80109180(s32, void *);
     extern f32 lbl_8036A130;
     f32 f;
@@ -271,7 +271,7 @@ void fn_80108F58(void *arg0) {
     *(f32 *)((char *)p + 0x38) = f;
     p = *(void **)((char *)arg0 + 0x34);
     *(f32 *)((char *)p + 0x3C) = f;
-    fn_800AA1CC(p);
+    fn_800AA1CC();
 }
 
 void fn_80108FA8(s8 *name) {
@@ -331,10 +331,10 @@ void fn_80109020(u8 *arg0) {
 
 s32 fn_801090C0(s8 *arg0) {
 extern s32 lbl_803679DC; extern s8 *lbl_803679D8; extern u8 lbl_8028F390[];
-s32 fn_8011D484(s8 *); void fn_8010913C(void); void fn_8000BF6C(void *, void (*)(void));
+s32 fn_8011D484(void); void fn_8010913C(void); void fn_8000BF6C(void *, void (*)(void));
 s32 ret;
 if(arg0[0]==0x54 && arg0[1]==0x42 && arg0[2]==0x47 && arg0[3]==0) {
-ret=fn_8011D484(arg0);
+ret=fn_8011D484();
 } else {
 lbl_803679DC=0; lbl_803679D8=arg0;
 fn_8000BF6C(lbl_8028F390,fn_8010913C);

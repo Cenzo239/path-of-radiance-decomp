@@ -1182,7 +1182,7 @@ void fn_8019A0C8(void *arg0) {
 
 void fn_8019A1E0(u8 *self)
 {
-  void *fn_80040844(void *);
+  void *fn_80040844(void);
   void *fn_80046F14(void *, s32, s32, s32, s32);
   void ConsoleSetVisible(s32);
   void fn_8000C070(void *, s32);
@@ -1194,7 +1194,7 @@ void fn_8019A1E0(u8 *self)
   void *map;
   self[0x38] = lbl_802EF4C8[0xD];
   self[0x39] = lbl_802EF4C8[0xE];
-  map = fn_80040844(lbl_802EF4C8);
+  map = fn_80040844();
   *((void **) (self + 0x34)) = fn_80046F14(map, *(s8 *)(self + 0x38), *(s8 *)(self + 0x39), 0x8000, 0);
   if ((*((void **) (self + 0x34))) == NULL)
   {

@@ -241,7 +241,7 @@ void *fn_80184C7C(s32 unit, s32 arg1, s32 hitCount, void *proc) {
     u8 fn_8004C0F0(void *);
     void fn_8004FE90(void *, u8);
     void fn_8004FE98(void *, s32);
-    char *fn_800506E0(void *, s32, void *);
+    char *fn_800506E0(void *, s32);
     void *fn_800508C4(void *);
     f32 fn_80059F64(f32, f32, f32, f32);
     void fn_8005FC74(void *, void *, s32);
@@ -286,7 +286,7 @@ void *fn_80184C7C(s32 unit, s32 arg1, s32 hitCount, void *proc) {
     *(s32 *)((u8 *)proc + 0x38) = arg1;
     *(s32 *)((u8 *)proc + 0x3C) = hitCount;
     *(s32 *)((u8 *)proc + 0x40) = 0;
-    animSrc = fn_800639B4(fn_800506E0(*(void **)((u8 *)proc + 0x30), arg1, (void *)(unit + 0x1C)));
+    animSrc = fn_800639B4(fn_800506E0(*(void **)((u8 *)proc + 0x30), arg1));
     rangeResult = 0;
     switch (arg1) {
     case 0:
@@ -2024,7 +2024,7 @@ void *fn_8000CA64(u32*, s32);
 u8 fn_8004C0F0(s32);
 void *fn_8004FE90(s32, u8);
 void *fn_8004FE98(s32, s32);
-void *fn_800506E0(s32, s32, void*);
+void *fn_800506E0(s32, s32);
 void *fn_800508C4(s32);
 f32 fn_80059F64(f32, f32, f32, f32);
 void *fn_8005FC74(void*, void*, s32);

@@ -1202,7 +1202,7 @@ static inline u8 InPhase_80050C90(u8 one) {
 
 void fn_80050C90(void *arg0)
 {
-    u8 fn_80040824(void *);
+    u8 fn_80040824(void);
     f32 fn_80023430(void *, f32, f32);
     void fn_8005F7B0(void *, s32);
     void *fn_80040844(void);
@@ -1225,7 +1225,7 @@ void fn_80050C90(void *arg0)
 
     unit = (u8 *)arg0;
 
-    if (fn_80040824(unit) != 0) {
+    if (fn_80040824() != 0) {
         x = *(s8 *)(unit + 0x19E);
         y = *(s8 *)(unit + 0x19F);
 

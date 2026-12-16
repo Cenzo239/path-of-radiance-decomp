@@ -518,7 +518,7 @@ void *fn_800A1718(void) {
 
 s32 fn_800A1728(void) {
     extern f32 lbl_80330708[];
-    s32 fn_80040844(void *);
+    s32 fn_80040844(void);
     s32 fn_80047178(s32, s32, s32);
     s32 fn_80049D84(s32);
     s32 temp_r31;
@@ -527,12 +527,12 @@ s32 fn_800A1728(void) {
 
     temp_r31 = (s32) lbl_80330708[0x14A];
     temp_r30 = (s32) lbl_80330708[0x149];
-    temp_r4 = (u8) fn_80049D84(fn_80047178(fn_80040844(lbl_80330708), (s8) temp_r30, (s8) temp_r31));
+    temp_r4 = (u8) fn_80049D84(fn_80047178(fn_80040844(), (s8) temp_r30, (s8) temp_r31));
     return (temp_r4 != 0) ? 0 : 2;
 }
 
 s32 fn_800A17A8(void) {
-    s32 fn_80040844(void *);
+    s32 fn_80040844(void);
     s32 fn_80047178(s32, s32, s32);
     s32 fn_80049D08(s32);
     extern f32 lbl_80330708[];
@@ -542,7 +542,7 @@ s32 fn_800A17A8(void) {
     temp_r31 = (s8)lbl_80330708[0x14A];
     temp_r30 = (s8)lbl_80330708[0x149];
 
-    fn_80049D08(fn_80047178(fn_80040844(lbl_80330708), temp_r30, temp_r31));
+    fn_80049D08(fn_80047178(fn_80040844(), temp_r30, temp_r31));
     return 0;
 }
 
@@ -554,7 +554,7 @@ void *fn_800A1814(void) {
 #pragma dont_inline on
 s32 fn_800A1824(void) {
     extern f32 lbl_80330708[];
-    s32 fn_80040844(void *);
+    s32 fn_80040844(void);
     s32 fn_80047178(s32, s32, s32);
     s32 fn_80049D84(s32);
     s32 temp_r31;
@@ -563,12 +563,12 @@ s32 fn_800A1824(void) {
 
     temp_r31 = (s32) lbl_80330708[0x14A];
     temp_r30 = (s32) lbl_80330708[0x149];
-    temp_r4 = (u8) fn_80049D84(fn_80047178(fn_80040844(lbl_80330708), (s8) temp_r30, (s8) temp_r31));
+    temp_r4 = (u8) fn_80049D84(fn_80047178(fn_80040844(), (s8) temp_r30, (s8) temp_r31));
     return (temp_r4 != 0) ? 0 : 2;
 }
 
 s32 fn_800A18A4(void) {
-    s32 fn_80040844(void *);
+    s32 fn_80040844(void);
     s32 fn_80047178(s32, s32, s32);
     s32 fn_80049D30(s32);
     extern f32 lbl_80330708[];
@@ -578,7 +578,7 @@ s32 fn_800A18A4(void) {
     temp_r31 = (s8)lbl_80330708[0x14A];
     temp_r30 = (s8)lbl_80330708[0x149];
 
-    fn_80049D30(fn_80047178(fn_80040844(lbl_80330708), temp_r30, temp_r31));
+    fn_80049D30(fn_80047178(fn_80040844(), temp_r30, temp_r31));
     return 0;
 }
 

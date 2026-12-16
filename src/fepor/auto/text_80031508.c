@@ -490,7 +490,7 @@ void fn_80031598(s32 arg0) {
 }
 
 void fn_800315F8(void) {
-    void fn_8004A1F0(void *);
+    void fn_8004A1F0(void);
     void fn_8014CB14(void *, void *);
     extern u8 lbl_802EF4C8[];
     extern u8 lbl_80330708[];
@@ -499,7 +499,7 @@ void fn_800315F8(void) {
 
     ctx[0xF] = (u8)(s32)*(f32 *)(base + 0x524);
     ctx[0x10] = (u8)(s32)*(f32 *)(base + 0x528);
-    fn_8004A1F0(ctx);
+    fn_8004A1F0();
     fn_8014CB14(lbl_80330708, *(void **)lbl_802EF4C8);
 }
 
@@ -675,7 +675,7 @@ void fn_80031A70(s32 arg0) {
 
 void fn_80031AEC(s32 arg0) {
     void **fn_800285C0(void *);
-    void fn_8002AA34(void *, void *, void *);
+    void fn_8002AA34(void *, void *);
     void fn_8002EB54(void *, s32);
     extern void *lbl_802EF4C8[6];
     extern u8 lbl_80367268;
@@ -685,7 +685,7 @@ void fn_80031AEC(s32 arg0) {
     void **ret;
 
     ret = fn_800285C0(lbl_802EF4C8);
-    fn_8002AA34(lbl_802EF4C8[0], *ret, lbl_802EF4C8);
+    fn_8002AA34(lbl_802EF4C8[0], *ret);
     if ((s8)lbl_80367268 == 0) {
         *(void **)(lbl_802EFD34 + 4) = lbl_80285050;
         *(void **)(lbl_802EFD34 + 4) = lbl_80285278;
@@ -760,7 +760,7 @@ void fn_80031CA0(s32 arg0) {
 /* Build heal staff targets, store heal amount (item + Mag), open heal info select. */
 void fn_80031D28(s32 parent) {
     void **fn_800285C0(void *);
-    void fn_8002AD04(void *, void *, void *);
+    void fn_8002AD04(void *, void *);
     s32 fn_801A3E24(void *);
     s32 fn_8003AFA0(void *);
     void fn_8002EB54(void *, s32);
@@ -773,7 +773,7 @@ void fn_80031D28(s32 parent) {
     u8 *win;
 
     itemSlot = fn_800285C0(lbl_802EF4C8);
-    fn_8002AD04(lbl_802EF4C8[0], *itemSlot, lbl_802EF4C8);
+    fn_8002AD04(lbl_802EF4C8[0], *itemSlot);
     if ((s8)lbl_80367265 == 0) {
         *(void **)(lbl_802EFD0C + 4) = lbl_80285050;
         *(void **)(lbl_802EFD0C + 4) = lbl_802851A8;

@@ -450,7 +450,7 @@ void fn_80126A98(s32 arg0) {
     extern u8 lbl_80330708[];
     extern u8 lbl_80275048[];
     void fn_8011D79C(void *);
-    void fn_8011D650(void *);
+    void fn_8011D650(void);
     void fn_8000C188(s32);
     struct {
         u8 hi : 6;
@@ -467,7 +467,7 @@ void fn_80126A98(s32 arg0) {
     case 0x80:
         bf = (void *)&lbl_80330708[0x9D];
         bf->mid = 1;
-        fn_8011D650(lbl_80330708);
+        fn_8011D650();
         break;
     }
     fn_8000C188(arg0);

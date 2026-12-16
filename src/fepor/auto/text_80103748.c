@@ -21,11 +21,11 @@ void *fn_80103750(void) {
 }
 
 s32 fn_80103760(void *arg0, s32 arg1) {
-    void fn_80016358(void *);
+    void fn_80016358(void);
     void fn_80024398(void *, s32, s32);
     extern u8 lbl_803679B4[8];
 
-    fn_80016358(arg0);
+    fn_80016358();
     fn_80024398(lbl_803679B4, arg1, 0);
     return 4;
 }

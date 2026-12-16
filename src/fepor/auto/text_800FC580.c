@@ -1878,7 +1878,7 @@ static inline void Sort_BufferedHalf(s32 *begin, s32 *end, SortIterator a, SortI
     s32 fn_800DF6B0(void *);
     s32 fn_800E0340(void *, void *, void *);
     void fn_800E2180(s32 *, s32 *);
-    void fn_800E0F2C(s32 *, s32 *, SortCompare);
+    void fn_800E0F2C(s32 *, s32 *);
     s32 fn_800E2168(SortIterator *, SortIterator *);
     SortIterator fn_800E2138(const SortIterator *, s32);
     void fn_800E1340(SortIterator, SortIterator, SortIterator, SortIterator, s32 *, SortCompare);
@@ -1892,7 +1892,7 @@ static inline void Sort_BufferedHalf(s32 *begin, s32 *end, SortIterator a, SortI
                         fn_800E2180(begin, end - 1);
                     }
                 } else if (n <= 20) {
-                    fn_800E0F2C(begin, end, c);
+                    fn_800E0F2C(begin, end);
                 } else {
                     s32 *middle;
                     s32 half = n / 2;
@@ -2232,12 +2232,12 @@ void *fn_800E6418(void *self, void *owner, s32 a2, s32 a3, void *str, s32 a5);
 
 
 static inline void CopyString_800E6554(void *dst, u32 capacity, void *src, void *alloc, u8 *tag, u8 value) {
-    void fn_800CA728(void *, char *, char *, void *, void *);
+    void fn_800CA728(void *, char *, char *);
     char *begin;
     *(u32 *)((u8 *)dst + 4) = capacity;
     begin = *(char **)((u8 *)src + 8);
     *tag = value;
-    fn_800CA728(dst, begin, begin + *(u32 *)src, alloc, tag);
+    fn_800CA728(dst, begin, begin + *(u32 *)src);
 }
 
 static inline void InitVector_800E6554(u32 *v, u32 zero) {
@@ -3339,7 +3339,7 @@ void fn_800FC580(void)
     extern u8 lbl_802731D0[];
     extern void *lbl_80367904;
 
-    extern void fn_80100B08(void *);
+    extern void fn_80100B08(void);
     extern void *memset(void *, s32, u32);
     extern void *fn_80022FC4(void *);
     extern void *MemAlloc(s32, void *, s32);
@@ -3348,7 +3348,7 @@ void fn_800FC580(void)
     *(volatile u16 *)&lbl_8032B3C0.f4 = val;
     *(volatile u8 *)&lbl_8032B3C0.f6 = 2;
 
-    fn_80100B08(&lbl_8032B3C0);
+    fn_80100B08();
     memset(lbl_8032B3C0.f8, 0, 0x10);
     lbl_80367904 = MemAlloc((s32)fn_80022FC4(lbl_802CA518), lbl_802731D0 + 0x2C, 0);
 }

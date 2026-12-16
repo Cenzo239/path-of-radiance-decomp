@@ -896,7 +896,7 @@ extern "C" void fn_80171F00(void *arg0);
 extern "C" void fn_80172268(void *arg0) {
 #pragma cplusplus off
 void *fn_8013FF94(void *,s32,s32);
-s16 fn_80164E78(void *,s32,void *);
+s16 fn_80164E78(void *, s32);
 void fn_8014027C(void *,void *,s16 *,s32);
 f32 fn_8013893C(void *);
 void fn_80140234(void *,void *,s32);
@@ -920,7 +920,7 @@ M2C_FIELD(inv,u8 *,0x4B)=1;
 unit=(void *)lbl_802EF4C8[0];
 M2C_FIELD(inv,void **,0x70)=(void *)fn_801723A0;
 M2C_FIELD(inv,void **,0x74)=unit;
-M2C_FIELD(inv,s16 *,0x4C)=fn_80164E78(inv,0,unit);
+M2C_FIELD(inv,s16 *,0x4C)=fn_80164E78(inv, 0);
 list=fn_8013FF94(self,0x107,0);
 if(M2C_FIELD(list,s16 *,0xA)>0x138) {
 y=M2C_FIELD(list,s16 *,0xC);

@@ -1285,7 +1285,7 @@ void fn_80052FB0(void *arg0, f32 *arg1, f32 *arg2) {
 #pragma optimization_level 4
 void fn_8005306C(void *arg0) {
     typedef struct { f32 x, y, z; } Triple;
-    f32 fn_80023430(M2C_UNK *, f32, f32, f32);
+    f32 fn_80023430(M2C_UNK *, f32, f32);
     f32 fn_80059440(f32, f32, f32, f32);
     extern u8 lbl_802CA518[];
     extern const f32 lbl_80369098;
@@ -1319,7 +1319,7 @@ void fn_8005306C(void *arg0) {
         temp_r0_2 = M2C_FIELD(temp_r5, u8 *, 0x19F);
         temp_f3 = lbl_80369098 + (f32) (s8) temp_r0_2;
         a.y = temp_f3;
-        a.z = fn_80023430((M2C_UNK *)lbl_802CA518, (f32) (s8) temp_r0, (f32) (s8) temp_r0_2, temp_f3);
+        a.z = fn_80023430((M2C_UNK *)lbl_802CA518, (f32) (s8) temp_r0, (f32) (s8) temp_r0_2);
         var_r31 = &a.x;
     }
     if (temp_r29 != NULL) {
@@ -1328,7 +1328,7 @@ void fn_8005306C(void *arg0) {
         temp_r0_4 = M2C_FIELD(temp_r29, u8 *, 0x19F);
         temp_f3_2 = lbl_80369098 + (f32) (s8) temp_r0_4;
         b.y = temp_f3_2;
-        b.z = fn_80023430((M2C_UNK *)lbl_802CA518, (f32) (s8) temp_r0_3, (f32) (s8) temp_r0_4, temp_f3_2);
+        b.z = fn_80023430((M2C_UNK *)lbl_802CA518, (f32) (s8) temp_r0_3, (f32) (s8) temp_r0_4);
         var_r30 = &b.x;
     }
     if ((var_r31 != NULL) && (var_r30 != NULL)) {

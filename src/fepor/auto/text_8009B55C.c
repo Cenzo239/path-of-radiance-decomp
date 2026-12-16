@@ -1157,13 +1157,13 @@ void fn_8009E588(void) {
 }
 
 void fn_8009E5B4(void) {
-    s32 fn_8006EB9C(void *);
+    s32 fn_8006EB9C(void);
     void GXGetFifoPtrs(s32, void *, void *);
     extern u8 lbl_80312100[];
     s32 sp8;
 
     lbl_80312100[0xC4] = 0;
-    GXGetFifoPtrs(fn_8006EB9C(lbl_80312100), &sp8, lbl_80312100 + 0xB4);
+    GXGetFifoPtrs(fn_8006EB9C(), &sp8, lbl_80312100 + 0xB4);
 }
 
 void fn_8009E5F8(void) {

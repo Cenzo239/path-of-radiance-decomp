@@ -289,7 +289,7 @@ void fn_8002D44C(void) {
 }
 
 s32 fn_800C52C8(void);
-void fn_800C50FC(void *, s32, void *);
+void fn_800C50FC(void *, s32);
 void fn_800C469C(void *);
 void fn_80016498(void);
 void fn_80015D54(void);
@@ -299,7 +299,7 @@ void fn_8002D46C(void)
     s32 tmp;
 
     tmp = fn_800C52C8();
-    fn_800C50FC(lbl_80269210 + 0x16c, tmp, lbl_80269210);
+    fn_800C50FC(lbl_80269210 + 0x16c, tmp);
     fn_800C469C(lbl_80269210 + 0x176);
     fn_80016498();
     fn_80015D54();

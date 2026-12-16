@@ -14,7 +14,7 @@ extern struct {
     u32 *pad8;
     u32 padC;
 } lbl_8029B068;
-extern void* fn_800C08AC(void *, s32, void *);
+extern void* fn_800C08AC(void *, s32);
 
 extern const f32 lbl_8036B910;
 extern f32 lbl_8036B914;
@@ -73,14 +73,14 @@ void fn_801F1DC4(void *arg0) {
 }
 
 void fn_801F1DD8(s32 arg0) {
-    u8 fn_800A5C88(s32, void *);
+    u8 fn_800A5C88(void);
     extern void *lbl_80367240;
     s32 temp_r31;
     s32 temp_r3;
 
     temp_r3 = M2C_FIELD(lbl_80367240, s32 *, 4);
     temp_r31 = temp_r3 & (M2C_FIELD(lbl_80367240, s32 *, 8) ^ temp_r3);
-    if ((fn_800A5C88(temp_r3, lbl_80367240) == 0) || (temp_r31 & 0x1000)) {
+    if ((fn_800A5C88() == 0) || (temp_r31 & 0x1000)) {
         fn_8000C188(arg0);
     }
 }
@@ -3304,7 +3304,7 @@ void fn_801F87E0(void) {
 void fn_801F8850(s32 arg0) {
     extern u16 lbl_80281028[];
 
-    fn_800C08AC((u8 *)lbl_80281028 + 0x20E, arg0, lbl_80281028);
+    fn_800C08AC((u8 *)lbl_80281028 + 0x20E, arg0);
 }
 
 #pragma global_optimizer off
@@ -3341,7 +3341,7 @@ void fn_801F892C(void) {
 void fn_801F894C(s32 arg0) {
     extern u16 lbl_80281028[];
 
-    fn_800C08AC((u8 *)lbl_80281028 + 0x24D, arg0, lbl_80281028);
+    fn_800C08AC((u8 *)lbl_80281028 + 0x24D, arg0);
 }
 
 void fn_801F897C(void) {
@@ -4799,7 +4799,7 @@ extern "C" void fn_801FB220(Iter_801FB220 *ret, s32 *list, Iter_801FB220 start, 
 #pragma cplusplus on
 extern "C" void *fn_800C42D8(u32);
 extern "C" void fn_800C428C(void *);
-extern "C" char *fn_800506E0(s32, s32, void *);
+extern "C" char *fn_800506E0(s32, s32);
 extern "C" void fn_8006140C(void *);
 extern "C" void fn_800616A0(void *);
 extern "C" void *fn_80061870(void);
@@ -4863,7 +4863,7 @@ extern "C" void fn_801FB2EC(void **outNode, s32 *listHead, void ***insertBefore,
             value->actor->unk4 = unit + 0x1C;
             actor = value->actor;
             actor->flags |= 0x50028400;
-            value->actor->anim = fn_800639B4(fn_800506E0(unit, 0, actor));
+            value->actor->anim = fn_800639B4(fn_800506E0(unit, 0));
             fn_8006140C(value->actor);
         }
         pos = (Node *)*insertBefore;

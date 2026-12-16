@@ -803,7 +803,7 @@ extern "C" void fn_8016F8CC(void *arg0);
 
 
 extern "C" void fn_8016FD08(void *arg0) {
-    s16 fn_80164E78(void *, s32, s32);
+    s16 fn_80164E78(void *, s32);
     void fn_8013FF00(void *, void *);
     u32 fn_8013FF94(void *, s32, s32);
     void fn_801658DC(u32, s32);
@@ -819,7 +819,7 @@ extern "C" void fn_8016FD08(void *arg0) {
     val = lbl_802EF4C8[0];
     *(void **)((u8 *)obj + 0x70) = (void *)fn_8016FDA4;
     *(s32 *)((u8 *)obj + 0x74) = val;
-    *(s16 *)((u8 *)obj + 0x4C) = fn_80164E78(obj, 0, val);
+    *(s16 *)((u8 *)obj + 0x4C) = fn_80164E78(obj, 0);
     fn_8013FF00(arg0, obj);
     ret = fn_8013FF94(arg0, -0x1000, 0);
     if (ret != 0) {
