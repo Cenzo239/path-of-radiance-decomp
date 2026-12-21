@@ -1,0 +1,20 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Fire Emblem: Path of Radiance",
+  "wikidata": "Q2463814",
+  "system": "GameCube",
+  "type": "decomp",
+  "original": { "region": "USA", "serial": "GFEE01", "sha1": "9d00d7d407750b82cb1cfccc56f8aa8a89cc8851" },
+  "project": "Path of Radiance Decomp",
+  "status": "in-progress",
+  "targets": ["GameCube"],
+  "toolchain": "decomp-toolkit",
+  "approach": "Matching C decompilation with the original Metrowerks compiler",
+  "started": "2026-11-03",
+  "maintainers": [{ "name": "Cenzo239", "link": "https://github.com/Cenzo239" }],
+  "links": [
+    { "label": "Native PC port", "url": "https://github.com/Cenzo239/fe9-port" },
+    { "label": "Progress (ByteMatch)", "url": "https://bytematch.dev/Cenzo239/path-of-radiance-decomp" }
+  ],
+  "notes": "Every function has C source; about 92% of functions match byte for byte, the rest are equivalent or draft C. Basis of the native PC port fe9-port."
+}
