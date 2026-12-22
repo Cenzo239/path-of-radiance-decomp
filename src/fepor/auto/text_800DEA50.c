@@ -1485,175 +1485,90 @@ void *fn_800DE99C(void *arg0, s16 arg1);
 #pragma peephole off
 void fn_800DE9FC(void **arg0);
 #pragma peephole on
-void fn_800DEA50(s32 arg0, void *node) {
-void fn_800C428C(void *);
-void *fn_800DEEFC(s32);void fn_800DEEC4(void *,void *);
-void *fn_800DEEBC(s32);void fn_800DEE98(void *,void *,s16);
-void fn_800DEE94(s32);void fn_800DEE90(s32);
-void *fn_800DE99C(void *,s32);
-void fn_800C9A60(void *, s32);
-s32 self;
-void *v27,*v28,*v29;
-self=arg0;
+/* The string destructor and the helpers below live in other units; they are defined here as
+ * well because the self-recursive tree teardown inlines them into its first levels. */
+#pragma push
+#pragma auto_inline on
+void *fn_800C9A60(void *arg0, s16 arg1) {
+    void fn_800C428C(void *);
 
-    v29 = M2C_FIELD(node,void **,0x0);
-    if (v29 != NULL) {
-        v28 = M2C_FIELD(v29,void **,0x0);
-        if (v28 != NULL) {
-            v27 = M2C_FIELD(v28,void **,0x0);
-            if (v27 != NULL) {
-                if ((u32) M2C_FIELD(v27,void **,0x0) != 0U) {
-                    fn_800DEA50(self, M2C_FIELD(v27,void **,0));
-                }
-                if (M2C_FIELD(v27,void **,0x4) != 0) {
- fn_800DEA50(self,M2C_FIELD(v27,void **,0x4));
-                }
-                fn_800DEEC4(fn_800DEEFC(self),(u8 *)v27 + 0xC);
-                fn_800DEE98(fn_800DEEBC(self),v27,1);
-            }
-            v27 = M2C_FIELD(v28,void **,0x4);
-            if (v27 != NULL) {
-                if (M2C_FIELD(v27,void **,0x0) != 0) {
- fn_800DEA50(self,M2C_FIELD(v27,void **,0x0));
-                }
-                if (M2C_FIELD(v27,void **,0x4) != 0) {
- fn_800DEA50(self,M2C_FIELD(v27,void **,0x4));
-                }
-                fn_800DEEC4(fn_800DEEFC(self),(u8 *)v27 + 0xC);
-                fn_800DEE98(fn_800DEEBC(self),v27,1);
-            }
-            fn_800DEEFC(self);
-            fn_800DE99C((u8 *)v28 + 0xC, -1);
-            fn_800DEEBC(self);
-            fn_800C428C(v28);
+    if (arg0 != NULL) {
+        if (M2C_FIELD(arg0, void **, 8) != NULL) {
+            fn_800C428C(M2C_FIELD(arg0, void **, 8));
         }
-        v27 = M2C_FIELD(v29,void **,0x4);
-        if (v27 != NULL) {
-            v28 = M2C_FIELD(v27,void **,0x0);
-            if (v28 != NULL) {
-                if (M2C_FIELD(v28,void **,0x0) != 0) {
- fn_800DEA50(self,M2C_FIELD(v28,void **,0x0));
-                }
-                if (M2C_FIELD(v28,void **,0x4) != 0) {
- fn_800DEA50(self,M2C_FIELD(v28,void **,0x4));
-                }
-                fn_800DEEC4(fn_800DEEFC(self),(u8 *)v28 + 0xC);
-                fn_800DEE98(fn_800DEEBC(self),v28,1);
-            }
-            v28 = M2C_FIELD(v27,void **,0x4);
-            if (v28 != NULL) {
-                if (M2C_FIELD(v28,void **,0x0) != 0) {
- fn_800DEA50(self,M2C_FIELD(v28,void **,0x0));
-                }
-                if (M2C_FIELD(v28,void **,0x4) != 0) {
- fn_800DEA50(self,M2C_FIELD(v28,void **,0x4));
-                }
-                fn_800DEEC4(fn_800DEEFC(self),(u8 *)v28 + 0xC);
-                fn_800DEE98(fn_800DEEBC(self),v28,1);
-            }
-            fn_800DEEFC(self);
-            fn_800DE99C((u8 *)v27 + 0xC, -1);
-            fn_800DEEBC(self);
-            fn_800C428C(v27);
+        if (arg1 > 0) {
+            fn_800C428C(arg0);
         }
-        fn_800DEE94(self);
-        if (((s32)v29 + 0xC) != 0) {
-            fn_800C9A60((u8 *)v29 + 0xC, -1);
-        }
-        fn_800DEE90(self + 4);
-        fn_800C428C(v29);
     }
-    v27 = M2C_FIELD(node,void **,0x4);
-    if (v27 != NULL) {
-        v28 = M2C_FIELD(v27,void **,0x0);
-        if (v28 != NULL) {
-            v29 = M2C_FIELD(v28,void **,0x0);
-            if (v29 != NULL) {
-                if (M2C_FIELD(v29,void **,0x0) != 0) {
- fn_800DEA50(self,M2C_FIELD(v29,void **,0x0));
-                }
-                if (M2C_FIELD(v29,void **,0x4) != 0) {
- fn_800DEA50(self,M2C_FIELD(v29,void **,0x4));
-                }
-                fn_800DEEC4(fn_800DEEFC(self),(u8 *)v29 + 0xC);
-                fn_800DEE98(fn_800DEEBC(self),v29,1);
-            }
-            v29 = M2C_FIELD(v28,void **,0x4);
-            if (v29 != NULL) {
-                if (M2C_FIELD(v29,void **,0x0) != 0) {
- fn_800DEA50(self,M2C_FIELD(v29,void **,0x0));
-                }
-                if (M2C_FIELD(v29,void **,0x4) != 0) {
- fn_800DEA50(self,M2C_FIELD(v29,void **,0x4));
-                }
-                fn_800DEEC4(fn_800DEEFC(self),(u8 *)v29 + 0xC);
-                fn_800DEE98(fn_800DEEBC(self),v29,1);
-            }
-            fn_800DEEFC(self);
-            fn_800DE99C((u8 *)v28 + 0xC, -1);
-            fn_800DEEBC(self);
-            fn_800C428C(v28);
-        }
-        v28 = M2C_FIELD(v27,void **,0x4);
-        if (v28 != NULL) {
-            v29 = M2C_FIELD(v28,void **,0x0);
-            if (v29 != NULL) {
-                if (M2C_FIELD(v29,void **,0x0) != 0) {
- fn_800DEA50(self,M2C_FIELD(v29,void **,0x0));
-                }
-                if (M2C_FIELD(v29,void **,0x4) != 0) {
- fn_800DEA50(self,M2C_FIELD(v29,void **,0x4));
-                }
-                fn_800DEEC4(fn_800DEEFC(self),(u8 *)v29 + 0xC);
-                fn_800DEE98(fn_800DEEBC(self),v29,1);
-            }
-            v29 = M2C_FIELD(v28,void **,0x4);
-            if (v29 != NULL) {
-                if (M2C_FIELD(v29,void **,0x0) != 0) {
- fn_800DEA50(self,M2C_FIELD(v29,void **,0x0));
-                }
-                if (M2C_FIELD(v29,void **,0x4) != 0) {
- fn_800DEA50(self,M2C_FIELD(v29,void **,0x4));
-                }
-                fn_800DEEC4(fn_800DEEFC(self),(u8 *)v29 + 0xC);
-                fn_800DEE98(fn_800DEEBC(self),v29,1);
-            }
-            fn_800DEEFC(self);
-            fn_800DE99C((u8 *)v28 + 0xC, -1);
-            fn_800DEEBC(self);
-            fn_800C428C(v28);
-        }
-        fn_800DEE94(self);
-        if (((s32)v27 + 0xC) != 0) {
-            fn_800C9A60((u8 *)v27 + 0xC, -1);
-        }
-        fn_800DEE90(self + 4);
-        fn_800C428C(v27);
-    }
-    if ((((s32)node + 0xC) != 0) && (((u8 *)node + 0xC) != NULL) && ((u32) M2C_FIELD(node,void **,0x14) != 0U)) {
-        fn_800C428C(M2C_FIELD(node,void **,0x14));
-    }
-    fn_800C428C(node);
+    return arg0;
 }
-#pragma use_lmw_stmw reset
-#pragma scheduling reset
+void *fn_800DE99C(void *arg0, s16 arg1) {
+    void fn_800C428C(void *);
+    if (arg0 != NULL) {
+        fn_800C9A60(arg0, -1);
+        if (arg1 > 0) {
+            fn_800C428C(arg0);
+        }
+    }
+    return arg0;
+}
 
-void fn_800DEE90(void);
+void fn_800DEE90(void *arg0) {
+}
+
+void fn_800DEE94(void *arg0) {
+}
+
+void fn_800DEE98(void *arg0, void *arg1, s32 arg2) {
+    void fn_800C428C(void *);
+    fn_800C428C(arg1);
+}
+
+void *fn_800DEEBC(void *arg0) {
+    fn_800DEE90((u8 *)arg0 + 4);
+    return (u8 *)arg0 + 4;
+}
+
+void fn_800DEEC4(void *arg0, void *arg1) {
+    fn_800DE99C(arg1, -1);
+}
+
+void *fn_800DEEFC(void *arg0) {
+    fn_800DEE94(arg0);
+    return arg0;
+}
+
+typedef struct TreeNode_800DEA50 {
+    struct TreeNode_800DEA50 *left;
+    struct TreeNode_800DEA50 *right;
+    s32 unk8;
+    s32 value[3];
+} TreeNode_800DEA50;
+#pragma push
+#pragma inline_depth(3)
+#pragma opt_propagation off
+void fn_800DEA50(void *self, TreeNode_800DEA50 *node) {
+    if (node->left != NULL) {
+        fn_800DEA50(self, node->left);
+    }
+    if (node->right != NULL) {
+        fn_800DEA50(self, node->right);
+    }
+    fn_800DEEC4(fn_800DEEFC(self), node->value);
+    fn_800DEE98(fn_800DEEBC(self), node, 1);
+}
+#pragma pop
+#pragma pop
 
 
-void fn_800DEE94(void);
 
 
-void fn_800DEE98(void *arg0, void *arg1);
 
 
-s32 fn_800DEEBC(s32 arg0);
 
 
-void fn_800DEEC4(void *unused, void *arg1);
 
 
-void fn_800DEEFC(void);
 
 
 void fn_800DEF00(void *arg0);

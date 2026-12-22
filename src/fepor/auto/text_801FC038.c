@@ -407,162 +407,65 @@ void fn_801FBC84(void);
 #pragma opt_common_subs reset
 s32 fn_801FBF98(s32 arg0, s32 arg1, u16 *arg2, u8 (*arg3)(s32, u16));
 #pragma use_lmw_stmw on
-void fn_801FC038(register void *arg0, register void *arg1) {
-    void fn_800C428C(void *);
-    void fn_801FC400(void *);
-    void fn_801FC404(void *);
-    void fn_801FC408(void *, void *, s32);
-    void *fn_801FC42C(void *);
-    void fn_801FC434(void *, void *);
-    void *fn_801FC438(void *);
-    void *v27;
-    void *v28;
-    void *v29;
+void fn_800C428C(void *);
+void fn_801FC400(void *arg0) {
+}
 
-    v29 = *(void **)((u8 *)arg1 + 0);
-    if (v29 != 0) {
-        v28 = *(void **)((u8 *)v29 + 0);
-        if (v28 != 0) {
-            v27 = *(void **)((u8 *)v28 + 0);
-            if (v27 != 0) {
-                if (*(void **)((u8 *)v27 + 0) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v27 + 0));
-                }
-                if (*(void **)((u8 *)v27 + 4) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v27 + 4));
-                }
-                fn_801FC434(fn_801FC438(arg0), (u8 *)v27 + 0xC);
-                fn_801FC408(fn_801FC42C(arg0), v27, 1);
-            }
-            v27 = *(void **)((u8 *)v28 + 4);
-            if (v27 != 0) {
-                if (*(void **)((u8 *)v27 + 0) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v27 + 0));
-                }
-                if (*(void **)((u8 *)v27 + 4) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v27 + 4));
-                }
-                fn_801FC434(fn_801FC438(arg0), (u8 *)v27 + 0xC);
-                fn_801FC408(fn_801FC42C(arg0), v27, 1);
-            }
-            fn_801FC438(arg0);
-            fn_801FC42C(arg0);
-            fn_800C428C(v28);
-        }
-        v27 = *(void **)((u8 *)v29 + 4);
-        if (v27 != 0) {
-            v28 = *(void **)((u8 *)v27 + 0);
-            if (v28 != 0) {
-                if (*(void **)((u8 *)v28 + 0) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v28 + 0));
-                }
-                if (*(void **)((u8 *)v28 + 4) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v28 + 4));
-                }
-                fn_801FC434(fn_801FC438(arg0), (u8 *)v28 + 0xC);
-                fn_801FC408(fn_801FC42C(arg0), v28, 1);
-            }
-            v28 = *(void **)((u8 *)v27 + 4);
-            if (v28 != 0) {
-                if (*(void **)((u8 *)v28 + 0) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v28 + 0));
-                }
-                if (*(void **)((u8 *)v28 + 4) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v28 + 4));
-                }
-                fn_801FC434(fn_801FC438(arg0), (u8 *)v28 + 0xC);
-                fn_801FC408(fn_801FC42C(arg0), v28, 1);
-            }
-            fn_801FC438(arg0);
-            fn_801FC42C(arg0);
-            fn_800C428C(v27);
-        }
-        fn_801FC404(arg0);
-        fn_801FC400((u8 *)arg0 + 4);
-        fn_800C428C(v29);
-    }
-    v27 = *(void **)((u8 *)arg1 + 4);
-    if (v27 != 0) {
-        v28 = *(void **)((u8 *)v27 + 0);
-        if (v28 != 0) {
-            v29 = *(void **)((u8 *)v28 + 0);
-            if (v29 != 0) {
-                if (*(void **)((u8 *)v29 + 0) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v29 + 0));
-                }
-                if (*(void **)((u8 *)v29 + 4) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v29 + 4));
-                }
-                fn_801FC434(fn_801FC438(arg0), (u8 *)v29 + 0xC);
-                fn_801FC408(fn_801FC42C(arg0), v29, 1);
-            }
-            v29 = *(void **)((u8 *)v28 + 4);
-            if (v29 != 0) {
-                if (*(void **)((u8 *)v29 + 0) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v29 + 0));
-                }
-                if (*(void **)((u8 *)v29 + 4) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v29 + 4));
-                }
-                fn_801FC434(fn_801FC438(arg0), (u8 *)v29 + 0xC);
-                fn_801FC408(fn_801FC42C(arg0), v29, 1);
-            }
-            fn_801FC438(arg0);
-            fn_801FC42C(arg0);
-            fn_800C428C(v28);
-        }
-        v28 = *(void **)((u8 *)v27 + 4);
-        if (v28 != 0) {
-            v29 = *(void **)((u8 *)v28 + 0);
-            if (v29 != 0) {
-                if (*(void **)((u8 *)v29 + 0) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v29 + 0));
-                }
-                if (*(void **)((u8 *)v29 + 4) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v29 + 4));
-                }
-                fn_801FC434(fn_801FC438(arg0), (u8 *)v29 + 0xC);
-                fn_801FC408(fn_801FC42C(arg0), v29, 1);
-            }
-            v29 = *(void **)((u8 *)v28 + 4);
-            if (v29 != 0) {
-                if (*(void **)((u8 *)v29 + 0) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v29 + 0));
-                }
-                if (*(void **)((u8 *)v29 + 4) != 0) {
-                    fn_801FC038(arg0, *(void **)((u8 *)v29 + 4));
-                }
-                fn_801FC434(fn_801FC438(arg0), (u8 *)v29 + 0xC);
-                fn_801FC408(fn_801FC42C(arg0), v29, 1);
-            }
-            fn_801FC438(arg0);
-            fn_801FC42C(arg0);
-            fn_800C428C(v28);
-        }
-        fn_801FC404(arg0);
-        fn_801FC400((u8 *)arg0 + 4);
-        fn_800C428C(v27);
-    }
+void fn_801FC404(void *arg0) {
+}
+
+void fn_801FC408(void *arg0, void *arg1, s32 arg2) {
     fn_800C428C(arg1);
 }
+
+void *fn_801FC42C(void *arg0) {
+    fn_801FC400((u8 *)arg0 + 4);
+    return (u8 *)arg0 + 4;
+}
+
+void fn_801FC434(void *arg0, void *arg1) {
+}
+
+void *fn_801FC438(void *arg0) {
+    fn_801FC404(arg0);
+    return arg0;
+}
+
+/* Tree teardown (left subtree, right subtree, value, node). The original is a self-recursive
+ * function that the compiler inlined into itself three levels deep; the small allocator helpers
+ * above are inlined one level less at each depth. */
+typedef struct TreeNode_801FC038 {
+    struct TreeNode_801FC038 *left;
+    struct TreeNode_801FC038 *right;
+    s32 unk8;
+    s32 value;
+} TreeNode_801FC038;
+#pragma push
+#pragma inline_depth(3)
+#pragma opt_propagation off
+void fn_801FC038(void *self, TreeNode_801FC038 *node) {
+    if (node->left != NULL) {
+        fn_801FC038(self, node->left);
+    }
+    if (node->right != NULL) {
+        fn_801FC038(self, node->right);
+    }
+    fn_801FC434(fn_801FC438(self), &node->value);
+    fn_801FC408(fn_801FC42C(self), node, 1);
+}
+#pragma pop
 #pragma use_lmw_stmw reset
 
-void fn_801FC400(void);
 
 
-void fn_801FC404(void);
 
 
-void fn_801FC408(void *arg0, void *arg1);
 
 
-s32 fn_801FC42C(s32 arg0);
 
 
-void fn_801FC434(void);
 
 
-void fn_801FC438(void);
 
 
 void *fn_801FC518(void *arg0, void *arg1, s32 arg2, s32 arg3, u16 *arg4);

@@ -2979,7 +2979,7 @@ Result: exact 8,565 -> 8,572 (+7 exact, +7,056 B), matched_code 71.41% -> 71.69%
 ## Round 43
 
 Baseline: `main` (`9f4cb7b`, 8,572 / 9,251 exact, 1,798,704 / 2,508,828 B matched = 71.69%; 368 equiv, 309 draft).
-Result: 8,586 / 9,251 exact (+14), 1,818,520 B matched = 72.48% (+19,816 B); 359 equiv, 304 draft.
+Result: 8,593 / 9,251 exact (+21), 1,825,780 B matched = 72.77% (+27,076 B); 354 equiv, 302 draft.
 
 **Taken over from an unfinished local session (8 files, all unchanged, confirmed by a full build):**
 `src/fepor/auto/text_800138F4.c`, `text_8004E040.c`, `text_800AB75C.c`, `text_80192F70.c`,
@@ -3060,12 +3060,47 @@ Levers:
   - fn_8005F12C calls the real fn_80060690 and indexes the matrices as an array
     (`(*(M34 **)(src + 0x60))[i]`): the compiler-made offset register then gets the right place.
     fn_8005F7E0 takes `u8` (no `extsb` at the inlined call).
-  - Left in all four: under `global_optimizer on` the info pointer and the offset of
-    fn_8005F12C swap registers (r30/r31), and the colour arithmetic of fn_8005F230 uses other
-    scratch registers (19 words, index r7 / walker r8 in the original). Solving these two small
-    functions should make fn_8005E644 and fn_8005EC18 exact as well.
-- Other self-calling drafts not tried yet: fn_8003DFB8, fn_800D6374, fn_800DEA50, fn_801FC038,
-  fn_80181DF0, fn_800FEC9C.
+  - All four are exact now (fn_8005F12C, fn_8005F230, fn_8005E644, fn_8005EC18). The last two
+    steps:
+    - **fn_8005F230: no named temporaries for the alpha byte.** The root's byte at +0xB is
+      written twice in one expression (`a = root->xB - (root->xB * index) / (count + 1)`) and the
+      compiler merges the loads; with a named `t` local the index/walker registers and the
+      scratch registers of the colour arithmetic were wrong (19 words, in every variant).
+    - **fn_8005F12C: the lever was in the inlined helper, not in the function.** fn_80060690 must
+      not have a local for the result: `if (node->x40 != 0) return node->x40;`. The stand-alone
+      helper stays exact, and inlined the info pointer gets its register before the offset.
+      fn_8005F12C is compiled with `global_optimizer on`. When a small function is stuck on a
+      register swap, vary the helper it inlines.
+    - The pad function of the string pool holds the two real earlier strings ("GUtil.h" and
+      the GPoseGetMtx message), which also fixes the references of fn_80061870.
+- **fn_8003DFB8 (2,340 B) exact** with `inline_depth(3)` + `inline_max_size(1000)` (500..1400
+  work). `text_8003DDF8.c` now holds copies of 13 small getters of other units. Deciding details:
+  `if (fn_8003F1D0(fn_8003F21C(self), 2))` WITHOUT `!= 0` (only then the second level calls
+  fn_8003F21C and inlines fn_8003F1D0); calls written directly as arguments of an inlined call
+  sit one level deeper than the call itself; getters return `s32` / `u32` as the compare
+  instruction asks (`cmplwi` = u32, no `clrlwi` = s32).
+- **fn_8024CE60 94.24 -> 99.68**: fn_8024C808 is `fn_8024C7F8(slot, a1, a4, a5); slot->x5E = a2;
+  slot->x5F = a3; fn_8024C7C4(&a2, &a3); slot->x5A = a2; slot->x5B = a3;` with fn_8024C7C4
+  taking `u8 *` and fn_8024C7F8 a typed slot pointer and `u8` values. A pointer cast between
+  helper and caller (`void *`, `s8 *` against `u8 *`) blocks both the removal of address-taken
+  locals and the folding of field addresses after inlining. Left: 18 words, colouring of three
+  field-address temporaries in the first level (`&x59` r12, `&x5A` r11, `&x5B` r10).
+- Not recursion drafts: fn_80181DF0 (list merge sort), fn_800FEC9C (quicksort); both have two
+  real self calls.
+- **Tree teardowns are a two-way recursion at depth 3** (16 self calls in the draft):
+  fn_801FC038 (968 B, `text_801FC038.c`) and fn_800DEA50 (1,088 B, `text_800DEA50.c`) exact,
+  fn_800D6374 99.08 -> 99.96 (2 words). Body: `if (node->left) f(self, node->left);
+  if (node->right) f(self, node->right); destroy(&node->value); free(node);` with
+  `inline_depth(3)` + `opt_propagation off` (the pragma swaps the r30/r31 assignment of `self`
+  and `node`). The small allocator helpers appear inlined one level less at each depth, so
+  their real bodies can be read off the levels. In the two GC/2.0 units the block starts with
+  `auto_inline on` and a copy of fn_800C9A60; fn_800D6374 also needs `optimization_level 4`.
+  Left in fn_800D6374: `addic. r3,r30,0x18; lwz r3,8(r3)` against `addic. r0,r30,0x18;
+  lwz r3,0x20(r30)` (the fold that `opt_propagation off` blocks).
+- **Pitfalls:** `build/c_coverage.json` may name a merged copy (text_80101F0C.c,
+  text_801F196C.c, text_80249DD0.c) as a function's file. The unit that the report counts is
+  the one in `config/GFEE01/splits.txt`. `check_func.py` does not read `mw_version`: pass
+  `--cc GC/2.0` for the units that configure.py builds with GC/2.0.
 
 Not solved: fn_8015547C / fn_80155F20 (2 words: the s16 edge `t21` is spilled as a word in the
 original, as a halfword here; with other types the compiler spills `y3` instead), fn_801569C4,
