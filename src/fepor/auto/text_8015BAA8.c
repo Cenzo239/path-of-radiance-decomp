@@ -51,6 +51,18 @@ typedef struct { u8 r, g, b, a; } Color;
 typedef struct { s32 c0, c1, c2, c3; } Color4;
 typedef struct { s32 c3, c2, c1, c0; } Color4rev;
 typedef struct UiRect { s16 f0, f2, f4, f6; } UiRect;
+/* The colour tables and the texture slot of this TU; the gradient frames address them from one
+   base register, so they are defined here (see docs/PORT_HACKS.md section 6). */
+static u8 lbl_80330D18[64];
+static u8 lbl_80330D08[0x10];
+static u8 lbl_80330CF8[0x10];
+static u8 lbl_80330CE8[0x10];
+static void StaticPool_80330CE8(void **p) {
+    *p = lbl_80330CE8;
+    *p = lbl_80330CF8;
+    *p = lbl_80330D08;
+    *p = lbl_80330D18;
+}
 
 s32 fn_8014E3A0(void);
 
@@ -1030,6 +1042,41 @@ static inline void DrawGrad_GR(s16 x, s16 y, s16 w, s16 h, s32 flags, GradCol_GR
     fn_800072B0(&d.c[0], &d.c[1], &d.c[2], &d.c[3]);
     fn_80007884();
 }
+typedef struct GCol_GR { u32 v; } GCol_GR;
+static inline void DrawGrad2_GR(s16 x, s16 y, s16 w, s16 h, s32 flags, GCol_GR *src) {
+    void fn_8000A258(void);
+    void fn_8000A174(void *, u16);
+    void fn_8000A248(void);
+    void fn_80007898(s32);
+    void fn_800077D8(f32, f32, f32, f32);
+    void fn_800075D8(void);
+    void fn_800072B0(u32 *, u32 *, u32 *, u32 *);
+    void fn_80007884(void);
+    GCol_GR c0;
+    GCol_GR c1;
+    GCol_GR c2;
+    GCol_GR c3;
+    GCol_GR d0;
+    GCol_GR d1;
+    GCol_GR d2;
+    GCol_GR d3;
+    fn_8000A258();
+    fn_8000A174(NULL, (u16)(flags | 2));
+    fn_8000A248();
+    c0 = src[0];
+    c1 = src[1];
+    c2 = src[2];
+    c3 = src[3];
+    fn_80007898(3);
+    fn_800077D8((f32)x, (f32)y, (f32)w, (f32)h);
+    fn_800075D8();
+    d3 = c3;
+    d2 = c2;
+    d1 = c1;
+    d0 = c0;
+    fn_800072B0(&d0.v, &d1.v, &d2.v, &d3.v);
+    fn_80007884();
+}
 #pragma push
 #pragma use_lmw_stmw on
 void fn_8015DE0C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
@@ -1039,7 +1086,6 @@ void fn_8015DE0C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     void fn_80009C0C(f32);
     s32 fn_80009E44(f32 *);
     void fn_80009E64(s32, f32);
-    extern u8 lbl_80330CE8[0x40];
     extern s32 lbl_803680C8;
     extern UiRect lbl_80367D68;
     extern UiRect lbl_80367D40;
@@ -1049,70 +1095,68 @@ void fn_8015DE0C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     extern UiRect lbl_80367D60;
     extern UiRect lbl_80367D48;
     extern UiRect lbl_80367D50;
-    s32 saved;
     f32 sp28;
-    u8 *base;
     s16 x;
     s16 y;
     s16 x2;
     s16 y2;
-    s16 t19;
     s16 t20;
     s16 t21;
+    s16 t19;
     s16 y3;
     s32 dw;
     s32 dh;
-    s16 yt;
-    s16 yb;
+    s16 xl;
+    s16 xr;
+    s32 saved;
 
     x = arg0;
     y = arg1;
     x2 = Add_GR(x, arg2);
     y2 = Add_GR(y, arg3);
-    base = lbl_80330CE8;
 
     y3 = (s16)(y2 - (s16)(lbl_80367D68.f6 - lbl_80367D68.f2));
     t19 = (s16)(x2 - (s16)(lbl_80367D68.f4 - lbl_80367D68.f0));
     t21 = (s16)(y + (s16)(lbl_80367D40.f6 - lbl_80367D40.f2));
     t20 = (s16)(x + (s16)(lbl_80367D40.f4 - lbl_80367D40.f0));
 
-    saved = Push_GR(&sp28);
+    saved = fn_80009E44(&sp28);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x3E);
-    TileCorner_GR(x, y, &lbl_80367D40, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x3E);
+    TileCorner_GR(x, y, &lbl_80367D40, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x44);
-    TileCornerR_GR(x2, arg1, &lbl_80367D70, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x44);
+    TileCornerR_GR(x2, arg1, &lbl_80367D70, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x3D);
-    TileCornerB_GR(arg0, y2, &lbl_80367D38, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x3D);
+    TileCornerB_GR(arg0, y2, &lbl_80367D38, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x43);
-    TileCornerRB_GR(x2, y2, &lbl_80367D68, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x43);
+    TileCornerRB_GR(x2, y2, &lbl_80367D68, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x41);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x41);
     dw = t19 - t20;
-    TileH_GR(dw, x, arg1, &lbl_80367D58, &lbl_80367D40, arg5, base + 0x30);
+    TileH_GR(dw, x, arg1, &lbl_80367D58, &lbl_80367D40, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x42);
-    TileY_GR(dw, x, y2, &lbl_80367D60, &lbl_80367D38, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x42);
+    TileY_GR(dw, x, y2, &lbl_80367D60, &lbl_80367D38, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x3F);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x3F);
     dh = y3 - t21;
-    TileV_GR(dh, arg0, y, &lbl_80367D48, &lbl_80367D40, arg5, base + 0x30);
+    TileV_GR(dh, arg0, y, &lbl_80367D48, &lbl_80367D40, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x40);
-    TileVR_GR(dh, x2, y, &lbl_80367D50, &lbl_80367D70, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x40);
+    TileVR_GR(dh, x2, y, &lbl_80367D50, &lbl_80367D70, arg5, lbl_80330D18);
 
     fn_8000A258();
     fn_80009C0C(2.0f);
     fn_8000A248();
 
-    yb = (s16)(y2 - 1);
-    yt = (s16)(y + 1);
+    xr = (s16)(x2 - 1);
+    xl = (s16)(x + 1);
     {
-        UiColor_T *p20 = (UiColor_T *)(base + 0x20);
-        UiColor_T *p10 = (UiColor_T *)(base + 0x10);
+        UiColor_T *p20 = (UiColor_T *)lbl_80330D08;
+        UiColor_T *p10 = (UiColor_T *)lbl_80330CF8;
         p20[0].a = arg4;
         p10[0].a = arg4;
         p20[1].a = arg4;
@@ -1122,7 +1166,7 @@ void fn_8015DE0C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
         p20[3].a = arg4;
         p10[3].a = arg4;
     }
-    DrawGrad_GR(arg0, yt, (s16)(x2 - x), (s16)(yb - yt), arg5, (GradCol_GR *)(base + 0x20));
+    DrawGrad2_GR(xl, arg1, (s16)(xr - xl), (s16)(y2 - y), arg5, (GCol_GR *)lbl_80330D08);
 
     fn_80009E64(saved, sp28);
 }
@@ -1236,7 +1280,6 @@ void fn_8015F24C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     void fn_80009C0C(f32);
     s32 fn_80009E44(f32 *);
     void fn_80009E64(s32, f32);
-    extern u8 lbl_80330CE8[0x40];
     extern s32 lbl_803680C8;
     extern UiRect lbl_80367CD8;
     extern UiRect lbl_80367CB0;
@@ -1246,66 +1289,64 @@ void fn_8015F24C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     extern UiRect lbl_80367CD0;
     extern UiRect lbl_80367CB8;
     extern UiRect lbl_80367CC0;
-    s32 saved;
     f32 sp28;
-    u8 *base;
     s16 x;
     s16 y;
     s16 x2;
     s16 y2;
-    s16 t19;
     s16 t20;
     s16 t21;
+    s16 t19;
     s16 y3;
     s32 dw;
     s32 dh;
+    s32 saved;
 
     x = arg0;
     y = arg1;
     x2 = Add_GR(x, arg2);
     y2 = Add_GR(y, arg3);
-    base = lbl_80330CE8;
 
     y3 = (s16)(y2 - (s16)(lbl_80367CD8.f6 - lbl_80367CD8.f2));
     t19 = (s16)(x2 - (s16)(lbl_80367CD8.f4 - lbl_80367CD8.f0));
     t21 = (s16)(y + (s16)(lbl_80367CB0.f6 - lbl_80367CB0.f2));
     t20 = (s16)(x + (s16)(lbl_80367CB0.f4 - lbl_80367CB0.f0));
 
-    saved = Push_GR(&sp28);
+    saved = fn_80009E44(&sp28);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x36);
-    TileCorner_GR(x, y, &lbl_80367CB0, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x36);
+    TileCorner_GR(x, y, &lbl_80367CB0, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x3C);
-    TileCornerR_GR(x2, arg1, &lbl_80367CE0, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x3C);
+    TileCornerR_GR(x2, arg1, &lbl_80367CE0, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x35);
-    TileCornerB_GR(arg0, y2, &lbl_80367CA8, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x35);
+    TileCornerB_GR(arg0, y2, &lbl_80367CA8, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x3B);
-    TileCornerRB_GR(x2, y2, &lbl_80367CD8, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x3B);
+    TileCornerRB_GR(x2, y2, &lbl_80367CD8, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x39);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x39);
     dw = t19 - t20;
-    TileH_GR(dw, x, arg1, &lbl_80367CC8, &lbl_80367CB0, arg5, base + 0x30);
+    TileH_GR(dw, x, arg1, &lbl_80367CC8, &lbl_80367CB0, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x3A);
-    TileY_GR(dw, x, y2, &lbl_80367CD0, &lbl_80367CA8, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x3A);
+    TileY_GR(dw, x, y2, &lbl_80367CD0, &lbl_80367CA8, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x37);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x37);
     dh = y3 - t21;
-    TileV_GR(dh, arg0, y, &lbl_80367CB8, &lbl_80367CB0, arg5, base + 0x30);
+    TileV_GR(dh, arg0, y, &lbl_80367CB8, &lbl_80367CB0, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x38);
-    TileVR_GR(dh, x2, y, &lbl_80367CC0, &lbl_80367CE0, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x38);
+    TileVR_GR(dh, x2, y, &lbl_80367CC0, &lbl_80367CE0, arg5, lbl_80330D18);
 
     fn_8000A258();
     fn_80009C0C(2.0f);
     fn_8000A248();
 
     {
-        UiColor_T *p20 = (UiColor_T *)(base + 0x20);
-        UiColor_T *p10 = (UiColor_T *)(base + 0x10);
+        UiColor_T *p20 = (UiColor_T *)lbl_80330D08;
+        UiColor_T *p10 = (UiColor_T *)lbl_80330CF8;
         p20[0].a = arg4;
         p10[0].a = arg4;
         p20[1].a = arg4;
@@ -1315,7 +1356,7 @@ void fn_8015F24C(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
         p20[3].a = arg4;
         p10[3].a = arg4;
     }
-    DrawGrad_GR(arg0, arg1, (s16)(x2 - x), (s16)(y2 - y), arg5, (GradCol_GR *)(base + 0x20));
+    DrawGrad2_GR(arg0, arg1, (s16)(x2 - x), (s16)(y2 - y), arg5, (GCol_GR *)lbl_80330D08);
 
     fn_80009E64(saved, sp28);
 }
@@ -1431,7 +1472,6 @@ void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     void fn_8000A258(void);
     void fn_8006ECCC(s32, void *, s32);
     void fn_80161778(s32, s32, s32, s32);
-    extern u8 lbl_80330CE8[0x40];
     extern s32 lbl_803680C8;
     extern s16 lbl_80367BC0;
     extern s16 lbl_80367C10;
@@ -1450,7 +1490,6 @@ void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     s16 *c20;
     s16 *c28;
     u32 *colors;
-    u8 *base;
     u8 *p20;
     u8 *p10;
     void *saved;
@@ -1476,13 +1515,12 @@ void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     f32 f31;
     f32 fx, fy, fw, fh;
 
-    base = lbl_80330CE8;
     x = arg0;
     y = arg1;
     w = arg2;
     flags = arg5;
     alpha = arg4;
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0);
     saved = fn_80009E44(&sp38);
     bc0 = &lbl_80367BC0;
     rect.f0 = x;
@@ -1492,7 +1530,7 @@ void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     rect.f6 = (s16)(y + arg3);
     if ((s16)w != 0 && h != 0) {
         fn_8000A258();
-        fn_8000A174(base + 0x30, (u16)(flags | 1));
+        fn_8000A174(lbl_80330D18, (u16)(flags | 1));
         fn_8000A248();
         fn_80007898(1);
         fx = (f32)(s16)x;
@@ -1562,8 +1600,8 @@ void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     fn_8000A258();
     fn_80009C0C((2.0f));
     fn_8000A248();
-    p20 = base + 0x20;
-    p10 = base + 0x10;
+    p20 = lbl_80330D08;
+    p10 = lbl_80330CF8;
     box = rect;
     h = (s16)(bc0[3] - bc0[1]);
     t = (s16)(c10[3] - c10[1]);
@@ -1591,7 +1629,7 @@ void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     corner.c0 = fill.c0;
     fn_800072B0(&corner.c0, &corner.c1, &corner.c2, &corner.c3);
     fn_80007884();
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 1);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 1);
     fn_8000A258();
     fn_80009C0C((-2.0f));
     fn_8000A248();
@@ -1610,7 +1648,7 @@ void fn_8016070C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     midX = (s16)(rect.f0 + (((s16)(right - rect.f0) - w28) >> 1));
     if (w28 != 0 && h28 != 0) {
         fn_8000A258();
-        fn_8000A174(base + 0x30, (u16)(flags | 1));
+        fn_8000A174(lbl_80330D18, (u16)(flags | 1));
         fn_8000A248();
         fn_80007898(1);
         fn_8000770C((f32)midX, (f32)midY,
@@ -1883,7 +1921,6 @@ void fn_80161778(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     M2C_UNK fn_8000770C(f32, f32, f32, f32, f32, f32);
     M2C_UNK fn_80007884(void);
     M2C_UNK fn_80161B98(s32, s32, s32, s16, s32, M2C_UNK *, M2C_UNK *, M2C_UNK);
-    extern u8 lbl_80330CE8[48];
     extern M2C_UNK lbl_80367C10;
     extern M2C_UNK lbl_80367C18;
     extern M2C_UNK lbl_80367C20;
