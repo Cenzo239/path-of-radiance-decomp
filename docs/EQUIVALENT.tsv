@@ -58,8 +58,6 @@ fn_8005B580	regs	9	444	src/fepor/auto/text_8005B580.c
 fn_8005BCF0	regs	50	344	src/fepor/auto/text_8005BCF0.c
 fn_8005CF6C	regs	84	624	src/fepor/auto/text_8005CF6C.c
 fn_8005DB40	regs	22	836	src/fepor/auto/text_8005DB40.c
-fn_8005F12C	remat	12	260	src/fepor/auto/text_8005EC18.c
-fn_8005F230	regs	19	328	src/fepor/auto/text_8005EC18.c
 fn_800606BC	renamed	31	496	src/game/r8005F84C/fn_800606BC.c
 fn_800608AC	renamed	13	304	src/game/r8005F84C/fn_800608AC.c
 fn_800609DC	renamed	31	456	src/game/r8005F84C/fn_800609DC.c

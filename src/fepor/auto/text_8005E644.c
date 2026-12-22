@@ -258,14 +258,14 @@ void fn_8005D690(u8 *);
 /* fn_8005E644 walks the chain by calling itself; the compiler inlines the recursion and the
  * helpers below (real units: text_8005EC18.c, text_8005F378.c, text_8005F780.c, fn_800605E0.c). */
 #pragma push
+#pragma global_optimizer on
 u8 *fn_80060690(u8 *node)
 {
   while (node != 0)
   {
-    u8 *info = *((u8 **) (node + 0x40));
-    if (info != 0)
+    if (*((u8 **) (node + 0x40)) != 0)
     {
-      return info;
+      return *((u8 **) (node + 0x40));
     }
     node = *((u8 **) (node + 4));
   }
@@ -359,18 +359,16 @@ void fn_8005F7E0(void *arg0, u8 arg1, u8 arg2, u8 arg3) {
     M2C_FIELD(arg0, u8 *, 0xA) = arg3;
 }
 void fn_8005F230(void *node) {
-    u8 color[4];
+    MaterialColor color;
     void *root = fn_8005F410(node);
     if (root) {
         s32 count = fn_8005F378(node);
         s32 index = fn_8005F3B8(node);
-        s32 t; s32 alpha;
-        *(u32 *)color = M2C_FIELD(root, u32 *, 0x88);
-        t = M2C_FIELD(root, u8 *, 0xB);
-        alpha = ((t - (t * index) / (count + 1)) * color[3]) / 255;
-        color[3] = alpha;
-        fn_8005F7B0(node, alpha);
-        fn_8005F7E0(node, color[0], color[1], color[2]);
+        s32 a = M2C_FIELD(root, u8 *, 0xB) - (M2C_FIELD(root, u8 *, 0xB) * index) / (count + 1);
+        color = M2C_FIELD(root, MaterialColor *, 0x88);
+        color.a = (a * color.a) / 255;
+        fn_8005F7B0(node, color.a);
+        fn_8005F7E0(node, color.r, color.g, color.b);
     }
 }
 #pragma inline_depth(3)

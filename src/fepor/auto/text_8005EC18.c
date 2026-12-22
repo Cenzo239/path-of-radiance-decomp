@@ -258,7 +258,7 @@ void fn_8005EB80(s32 arg0, s32 arg1);
 
 
 void fn_8005EBCC(s32 arg0, s32 arg1);
-#pragma global_optimizer off
+#pragma global_optimizer on
 void fn_8005EC18(void *arg0, s32 arg1, s32 arg2);
 /* Copy the matrices of model arg0 to model arg1. The bone count comes from the first node
    of arg0's chain (linked through +0x4) that has info at +0x40. (The draft never walked the
@@ -267,10 +267,9 @@ u8 *fn_80060690(u8 *node)
 {
   while (node != 0)
   {
-    u8 *info = *((u8 **) (node + 0x40));
-    if (info != 0)
+    if (*((u8 **) (node + 0x40)) != 0)
     {
-      return info;
+      return *((u8 **) (node + 0x40));
     }
     node = *((u8 **) (node + 4));
   }
@@ -364,18 +363,16 @@ void fn_8005F7E0(void *arg0, u8 arg1, u8 arg2, u8 arg3) {
     M2C_FIELD(arg0, u8 *, 0xA) = arg3;
 }
 void fn_8005F230(void *node) {
-    u8 color[4];
+    MaterialColor color;
     void *root = fn_8005F410(node);
     if (root) {
         s32 count = fn_8005F378(node);
         s32 index = fn_8005F3B8(node);
-        s32 t; s32 alpha;
-        *(u32 *)color = M2C_FIELD(root, u32 *, 0x88);
-        t = M2C_FIELD(root, u8 *, 0xB);
-        alpha = ((t - (t * index) / (count + 1)) * color[3]) / 255;
-        color[3] = alpha;
-        fn_8005F7B0(node, alpha);
-        fn_8005F7E0(node, color[0], color[1], color[2]);
+        s32 a = M2C_FIELD(root, u8 *, 0xB) - (M2C_FIELD(root, u8 *, 0xB) * index) / (count + 1);
+        color = M2C_FIELD(root, MaterialColor *, 0x88);
+        color.a = (a * color.a) / 255;
+        fn_8005F7B0(node, color.a);
+        fn_8005F7E0(node, color.r, color.g, color.b);
     }
 }
 #pragma push
@@ -384,7 +381,11 @@ void fn_8005F230(void *node) {
 #pragma pool_strings on
 /* The unit's strings are pooled; this stands for the 0x27 bytes of earlier strings in the
  * pool ("GUtil.h", the GPoseGetMtx message) so that the offsets below come out right. */
-static const char *fn_8005EC18_Pad(void) { return "01234567890123456789012345678901234567"; }
+static const char *fn_8005EC18_Pad(void) {
+    const char *a = "GUtil.h";
+    const char *b = "GPoseGetMtx():\x88\xd9\x8f\xed\x82\xc8\x83\x5e\x83\x43\x83\x76\x82\xc5\x82\xb7";
+    return a != 0 ? b : a;
+}
 void *fn_80061870(void) {
     void *MemAlloc(s32, void *, s32);
     void fn_8006DA64(void *, s32, void *);
