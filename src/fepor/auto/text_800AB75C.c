@@ -771,6 +771,9 @@ void fn_800AC5DC(void *arg0) {
 }
 #pragma pop
 #pragma pop
+#pragma push
+#pragma optimization_level 4
+#pragma opt_common_subs off
 void fn_800AC810(void *arg0)
 {
   void fn_801475FC(void *, s32);
@@ -800,8 +803,9 @@ void fn_800AC810(void *arg0)
     tmp = *((u8 *) (((u8 *) arg0) + 0x3C));
     if (tmp == 1)
     {
-      var_r7 = (var_r6 = *((s8 *) (((u8 *) arg0) + 0x3D)));
-      var_r5 = (s32) (lbl_80312ACC + (var_r6 * 0x10));
+      s32 start = *((s8 *) (((u8 *) arg0) + 0x3D));
+      var_r6 = start;
+      var_r5 = (s32) (lbl_80312ACC + (start * 0x10));
       loop1:
       if ((var_r6 >= 0) && ((*((u8 *) (var_r5 + 0xC))) == 0))
       {
@@ -813,21 +817,21 @@ void fn_800AC810(void *arg0)
       var_r5 = var_r6;
       if (var_r5 < 0)
       {
-        var_r5 = (s32) (lbl_80312ACC + (var_r7 * 0x10));
+        var_r5 = (s32) (lbl_80312ACC + (start * 0x10));
         loop1b:
-        if (var_r7 >= 8)
+        if (start >= 8)
         {
-          var_r7 = -1;
+          start = -1;
         }
         else
           if ((*((u8 *) (var_r5 + 0xC))) == 0)
         {
           var_r5 += 0x10;
-          var_r7 += 1;
+          start += 1;
           goto loop1b;
         }
 
-        var_r5 = var_r7;
+        var_r5 = start;
       }
       if (var_r5 < 0)
       {
@@ -969,6 +973,7 @@ void fn_800AC810(void *arg0)
     }
   }
 }
+#pragma pop
 #pragma pop
 #pragma optimization_level reset
 void fn_800ACBD8(void *arg0) {

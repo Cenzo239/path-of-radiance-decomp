@@ -127,6 +127,8 @@ extern "C" void fn_801AFF9C(void *arg0);
 
 void fn_801B04F8(void *arg0);
 #pragma cplusplus on
+#pragma push
+#pragma optimization_level 2
 extern "C" void fn_801B0564(void *arg0) {
     void fn_8000C070(void*, u32);
     void fn_8000C188(void *);
@@ -154,6 +156,9 @@ extern "C" void fn_801B0564(void *arg0) {
         Pair &operator=(const Pair &o) { *(u32 *)this = *(u32 *)&o; return *this; }
     };
     void fn_80140258(void *, void *, const Pair &, s32);
+    struct Sld {
+        void go(void *w, const Pair &pt, s32 f) { fn_80140258(this, w, pt, f); }
+    };
     struct Obj {
         virtual void v0() = 0;
         virtual void v1() = 0;
@@ -171,16 +176,15 @@ extern "C" void fn_801B0564(void *arg0) {
         virtual void v0(s32) = 0;
     };
 
-    void *p;
     void *color_arg;
+    void *p;
     void *self;
     s16 saved;
     s16 cur;
     void *tmp;
-    s32 a;
-    register int btn;
-    register u8 gate;
-    register int flags;
+    int btn;
+    u8 gate;
+    int flags;
     u32 pos1;
     u32 color;
     u32 pos2;
@@ -193,9 +197,8 @@ extern "C" void fn_801B0564(void *arg0) {
     *(u8 *)((u8 *)tmp + 0x3C) = 1;
     fn_8013FDA0(self);
     tmp = *(void **)((u8 *)self + 0x58);
-    a = saved;
     cur = *(s16 *)((u8 *)tmp + 0x3E);
-    if ((s16)(u16)a != (s16)(u16)cur) {
+    if (saved != cur) {
         saved = cur;
         if (fn_80166D8C(lbl_80330D68) != 0) {
             *(Pair *)&pos1 = ((Obj *)*(void **)((u8 *)self + 0x58))->v10();
@@ -212,8 +215,8 @@ extern "C" void fn_801B0564(void *arg0) {
         gate = 1;
     }
     if (!gate) {
-        btn = *(s32 *)((u8 *)lbl_80367240 + 4);
-        btn = btn & (*(s32 *)((u8 *)lbl_80367240 + 8) ^ btn);
+        s32 curBtn = *(s32 *)((u8 *)lbl_80367240 + 4);
+        btn = curBtn & (*(s32 *)((u8 *)lbl_80367240 + 8) ^ curBtn);
         if ((btn & 0x100) && fn_80166D8C(lbl_80330D68) == 0) {
             switch (saved) {
             case 0:
@@ -239,26 +242,26 @@ extern "C" void fn_801B0564(void *arg0) {
         } else if ((btn & 0x200) && fn_80166D8C(lbl_80330D68) == 0) {
             void *obj4c;
             void *obj58;
-            s32 n;
             fn_801475FC(lbl_8027BD18 + 0x3A0, 0x64);
             obj4c = *(void **)((u8 *)self + 0x4C);
-            fn_80140258(self, obj4c, Pair(0x260, *(s16 *)((u8 *)obj4c + 0xC)), 0);
+            ((Sld *)self)->go(obj4c, Pair(0x260, *(s16 *)((u8 *)obj4c + 0xC)), 0);
             obj58 = *(void **)((u8 *)self + 0x58);
-            fn_80140258(self, obj58, Pair(0x260, *(s16 *)((u8 *)obj58 + 0xC)), 0);
-            obj58 = *(void **)((u8 *)self + 0x58);
-            if (obj58 != NULL) {
-                n = *(s32 *)((u8 *)obj58 + 4) - 1;
-                *(s32 *)((u8 *)obj58 + 4) = n;
-                if (n == 0 && obj58 != NULL) {
-                    ((RefObj *)obj58)->v0(1);
+            ((Sld *)self)->go(obj58, Pair(0x260, *(s16 *)((u8 *)obj58 + 0xC)), 0);
+            {
+                RefObj *r = *(RefObj **)((u8 *)self + 0x58);
+                if (r != NULL) {
+                    if (--*(s32 *)((u8 *)r + 4) == 0 && r != NULL) {
+                        r->v0(1);
+                    }
+                    *(void **)((u8 *)self + 0x58) = NULL;
                 }
-                *(void **)((u8 *)self + 0x58) = NULL;
             }
-            fn_80140258(self, p, Pair(0x260, *(s16 *)((u8 *)*(void **)((u8 *)self + 0x50) + 0xC)), 0);
+            ((Sld *)self)->go(p, Pair(0x260, *(s16 *)((u8 *)*(void **)((u8 *)self + 0x50) + 0xC)), 0);
             fn_8000C070(self, 0x10);
         }
     }
 }
+#pragma pop
 
 extern "C" void fn_801B0978(void *arg0);
 #pragma cplusplus on

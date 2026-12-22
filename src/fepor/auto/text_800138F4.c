@@ -38,10 +38,7 @@ s32 fn_80013880(void);
 s32 fn_800138BC(void *arg0);
 
 
-#pragma push
-#pragma opt_propagation off
 u32 fn_800138F4(void) {
-#pragma dont_inline on
     void fn_800142B0(s32);
     void fn_80011A5C(void *);
     void fn_80011EDC(void *);
@@ -50,80 +47,63 @@ u32 fn_800138F4(void) {
     extern void *lbl_8036718C;
     extern void *lbl_803671A4;
     extern void *lbl_80367198;
-    void *command;
-    void *inner;
-    s32 *stack;
-    s32 base;
+    u8 *command;
+    u8 *inner;
+    u8 *ctx;
     s32 i;
-    s32 *p;
     s32 zero;
-    void *table;
-    s32 val;
-    void *context;
+    s16 size;
+    u32 *sp;
+    s32 tidx;
+    u32 *table;
+    u32 *p;
+    u32 *base;
 
     fn_800142B0(0);
-    command = lbl_80367184;
+    command = (u8 *)lbl_80367184;
     if (command == NULL) {
         *(void **)((u8 *)lbl_80367180 + 0x18) = lbl_8036718C;
         fn_800142B0(5);
         return 0;
     }
-    inner = *(void **)((u8 *)command + 8);
+    inner = *(u8 **)(command + 8);
     if (inner == NULL) {
         fn_80011A5C(command);
-        context = lbl_80367180;
-        stack = *(s32 **)((u8 *)context + 0x18);
-        stack -= 1;
-        *(s32 **)((u8 *)context + 0x18) = stack;
-        val = *stack;
-        return val;
+        return *--(*(u32 **)((u8 *)lbl_80367180 + 0x18));
     }
-    context = lbl_80367180;
-    if (context == NULL) {
-        context = lbl_803671A4;
+    ctx = (u8 *)lbl_80367180;
+    if (ctx == NULL) {
+        ctx = (u8 *)lbl_803671A4;
     }
+    i = (s8)command[0xD];
     zero = 0;
-    i = (s8)*(u8 *)((u8 *)command + 0xD);
-    base = *(s32 *)((u8 *)context + 0x18) - (i << 2);
-    *(s32 *)((u8 *)context + 0x18) = base + (*(s16 *)((u8 *)command + 0x12) << 2);
-    table = (u8 *)lbl_80367198 + (*(u16 *)((u8 *)inner + 0x20) << 2);
-    i = (s8)*(u8 *)((u8 *)command + 0xD);
-    p = (s32 *)(base + (i << 2));
-    while (i < *(s16 *)((u8 *)command + 0x12)) {
+    size = *(s16 *)(command + 0x12);
+    i = i << 2;
+    sp = *(u32 **)(ctx + 0x18);
+    table = (u32 *)lbl_80367198;
+    tidx = *(u16 *)(inner + 0x20);
+    table = (u32 *)((u8 *)table + (tidx << 2));
+    base = (u32 *)((u8 *)sp - i);
+    *(u32 **)(ctx + 0x18) = base + size;
+    i = *(s8 *)(command + 0xD);
+    p = base + i;
+    while (i < *(s16 *)(command + 0x12)) {
         *p = zero;
-        p += 1;
-        i += 1;
+        p++;
+        i++;
     }
-    lbl_80367180 = context;
-    stack = *(s32 **)((u8 *)context + 0x18);
-    val = *(s32 *)((u8 *)context + 0xC);
-    *(s32 **)((u8 *)context + 0x18) = stack + 1;
-    *stack = val;
-    val = *(s32 *)((u8 *)context + 0x8);
-    stack = *(s32 **)((u8 *)lbl_80367180 + 0x18);
-    *(s32 **)((u8 *)lbl_80367180 + 0x18) = stack + 1;
-    *stack = val;
-    val = *(s32 *)((u8 *)context + 0x10);
-    stack = *(s32 **)((u8 *)lbl_80367180 + 0x18);
-    *(s32 **)((u8 *)lbl_80367180 + 0x18) = stack + 1;
-    *stack = val;
-    val = *(s32 *)((u8 *)context + 0x14);
-    stack = *(s32 **)((u8 *)lbl_80367180 + 0x18);
-    *(s32 **)((u8 *)lbl_80367180 + 0x18) = stack + 1;
-    *stack = val;
-    *(s32 *)((u8 *)context + 0xC) = *(s32 *)((u8 *)command + 4);
-    *(void **)((u8 *)context + 0x8) = command;
-    *(void **)((u8 *)context + 0x10) = table;
-    *(s32 *)((u8 *)context + 0x14) = base;
+    lbl_80367180 = ctx;
+    *(*(u32 **)((u8 *)lbl_80367180 + 0x18))++ = *(u32 *)(ctx + 0xC);
+    *(*(u32 **)((u8 *)lbl_80367180 + 0x18))++ = *(u32 *)(ctx + 8);
+    *(*(u32 **)((u8 *)lbl_80367180 + 0x18))++ = *(u32 *)(ctx + 0x10);
+    *(*(u32 **)((u8 *)lbl_80367180 + 0x18))++ = *(u32 *)(ctx + 0x14);
+    *(u32 *)(ctx + 0xC) = *(u32 *)(command + 4);
+    *(u8 **)(ctx + 8) = command;
+    *(u32 **)(ctx + 0x10) = table;
+    *(u32 **)(ctx + 0x14) = base;
     fn_80011EDC(lbl_80367180);
-    context = lbl_80367180;
-    stack = *(s32 **)((u8 *)context + 0x18);
-    stack -= 1;
-    *(s32 **)((u8 *)context + 0x18) = stack;
-    val = *stack;
-    return val;
+    return *--(*(u32 **)((u8 *)lbl_80367180 + 0x18));
 }
-#pragma pop
 
 #pragma scheduling off
 void fn_80013A6C(s32 arg0);

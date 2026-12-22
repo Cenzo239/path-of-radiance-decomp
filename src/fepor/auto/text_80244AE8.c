@@ -464,159 +464,71 @@ void fn_80244D64(s32 arg0) {
     extern SynthVoice *lbl_8036896C;
     extern SynthVoice lbl_8033F990[];
     extern VidList *lbl_80368964;
-    void fn_80257224(u32);
-    VidList *node;
-    SynthVoice *sv;
-    u32 i;
-    SynthVoice *walk;
-    s32 off;
+    void fn_80257224(s32);
+    u32 id, vid;
+    SynthVoice *p, *sv;
     VidList *tail;
-    VidList **listpp;
-    u32 id;
-    u32 vid;
-    SynthVoice *p;
+    u32 i;
+    VidList *node;
+    SynthVoice *walk;
+    SynthVoice *walk2;
+    SynthVoice *walk3;
 
     vid = arg0 & 0x7FFFFFFF;
-    p = lbl_80368974;
-    goto loop1_test;
-loop1:
-    if (p->vid == vid) {
-        id = p->id | (arg0 & 0x80000000);
-        goto found;
+    for (p = lbl_80368974; p != NULL; p = p->next) {
+        if (p->vid == vid) { id = p->id | (arg0 & 0x80000000); goto found; }
     }
-    p = p->next;
-loop1_test:
-    if (p != NULL) {
-        goto loop1;
-    }
-    p = lbl_80368970;
-    goto loop2_test;
-loop2:
-    if (p->vid == vid) {
-        id = p->id | (arg0 & 0x80000000);
-        goto found;
-    }
-    p = p->next;
-loop2_test:
-    if (p != NULL) {
-        goto loop2;
+    for (p = lbl_80368970; p != NULL; p = p->next) {
+        if (p->vid == vid) { id = p->id | (arg0 & 0x80000000); goto found; }
     }
     id = -1;
 found:
     if ((u32)(id + 0x10000) != 0xFFFF) {
         if (!(id & 0x80000000)) {
-            off = id * 0x1888;
-            sv = (SynthVoice *)((u8 *)lbl_8033F990 + off);
+            sv = &lbl_8033F990[id];
             switch (sv->state) {
             case 1:
-                if (sv->prev != NULL) {
-                    sv->prev->next = sv->next;
-                } else {
-                    lbl_80368974 = sv->next;
+                if (sv->prev != NULL) sv->prev->next = sv->next;
+                else lbl_80368974 = sv->next;
+                for (i = 0, walk = sv; i < 2; i++, walk = (SynthVoice *)((u8 *)walk + 4)) {
+                    for (node = walk->lists[0]; node != NULL; node = node->next) fn_80257224(node->vid);
                 }
-                i = 0;
-                walk = sv;
-            loop_a:
-                node = walk->lists[0];
-                goto loop_a_inner_test;
-            loop_a_inner:
-                fn_80257224(node->vid);
-                node = node->next;
-            loop_a_inner_test:
-                if (node != NULL) {
-                    goto loop_a_inner;
+                walk2 = (SynthVoice *)lbl_8033F990[id].listE6C;
+                while (walk2 != NULL) {
+                    fn_80257224(((VidList *)walk2)->vid);
+                    walk2 = (SynthVoice *)((VidList *)walk2)->next;
                 }
-                i += 1;
-                walk = (SynthVoice *)((u8 *)walk + 4);
-                if (i < 2) {
-                    goto loop_a;
-                }
-                off = (s32)lbl_8033F990 + off;
-                listpp = (VidList **)(off + 0xE6C);
-                node = *listpp;
-                goto loop_b_test;
-            loop_b:
-                fn_80257224(node->vid);
-                node = node->next;
-            loop_b_test:
-                if (node != NULL) {
-                    goto loop_b;
-                }
-                tail = sv->lists[0];
-                if (tail != NULL) {
-                    goto find_tail1_test;
-                find_tail1:
-                    tail = tail->next;
-                find_tail1_test:
-                    if (tail->next != NULL) {
-                        goto find_tail1;
-                    }
-                    if (lbl_80368964 != NULL) {
-                        tail->next = lbl_80368964;
-                        lbl_80368964->prev = tail;
-                    }
-                    lbl_80368964 = sv->lists[0];
-                    sv->lists[0] = NULL;
-                }
-                {
-                    SynthVoice *sv4 = (SynthVoice *)((u8 *)sv + 4);
-                    tail = sv4->lists[0];
+                for (i = 0, walk3 = sv; i < 2; i++, walk3 = (SynthVoice *)((u8 *)walk3 + 4)) {
+                    tail = walk3->lists[0];
                     if (tail != NULL) {
-                        goto find_tail2_test;
-                    find_tail2:
-                        tail = tail->next;
-                    find_tail2_test:
-                        if (tail->next != NULL) {
-                            goto find_tail2;
-                        }
-                        if (lbl_80368964 != NULL) {
-                            tail->next = lbl_80368964;
-                            lbl_80368964->prev = tail;
-                        }
-                        lbl_80368964 = sv4->lists[0];
-                        sv4->lists[0] = NULL;
+                        while (tail->next != NULL) tail = tail->next;
+                        if (lbl_80368964 != NULL) { tail->next = lbl_80368964; lbl_80368964->prev = tail; }
+                        lbl_80368964 = walk3->lists[0];
+                        walk3->lists[0] = NULL;
                     }
                 }
-                tail = *listpp;
+                tail = lbl_8033F990[id].listE6C;
                 if (tail != NULL) {
-                    goto find_tail3_test;
-                find_tail3:
-                    tail = tail->next;
-                find_tail3_test:
-                    if (tail->next != NULL) {
-                        goto find_tail3;
-                    }
-                    if (lbl_80368964 != NULL) {
-                        tail->next = lbl_80368964;
-                        lbl_80368964->prev = tail;
-                    }
-                    lbl_80368964 = *listpp;
-                    *listpp = NULL;
+                    while (tail->next != NULL) tail = tail->next;
+                    if (lbl_80368964 != NULL) { tail->next = lbl_80368964; lbl_80368964->prev = tail; }
+                    lbl_80368964 = lbl_8033F990[id].listE6C;
+                    lbl_8033F990[id].listE6C = NULL;
                 }
                 break;
             case 2:
-                if (sv->prev != NULL) {
-                    sv->prev->next = sv->next;
-                } else {
-                    lbl_80368970 = sv->next;
-                }
+                if (sv->prev != NULL) sv->prev->next = sv->next;
+                else lbl_80368970 = sv->next;
                 break;
             }
-            if (sv->next != NULL) {
-                sv->next->prev = sv->prev;
-            }
+            if (sv->next != NULL) sv->next->prev = sv->prev;
             sv->state = 0;
-            if (lbl_8036896C != NULL) {
-                lbl_8036896C->prev = sv;
-            }
+            if (lbl_8036896C != NULL) lbl_8036896C->prev = sv;
             sv->next = lbl_8036896C;
             sv->prev = NULL;
             lbl_8036896C = sv;
         } else {
             sv = &lbl_8033F990[id & 0x7FFFFFFF];
-            if (sv->state != 0) {
-                *(s32 *)((u8 *)sv + 0xEFC) = 0;
-            }
+            if (sv->state != 0) *(s32 *)((u8 *)sv + 0xEFC) = 0;
         }
     }
 }

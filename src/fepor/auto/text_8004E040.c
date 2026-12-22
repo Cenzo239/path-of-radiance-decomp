@@ -903,8 +903,8 @@ PSMTXScale(scale,*(f32 *)(p+0x44),*(f32 *)(p+0x48),*(f32 *)(p+0x4C));
 PSMTXTrans(trans,*(f32 *)(p+0x2C),*(f32 *)(p+0x30),*(f32 *)(p+0x34));
 PSMTXConcat(rx,scale,out); PSMTXConcat(ry,out,out); PSMTXConcat(rz,out,out); PSMTXConcat(trans,out,out);
 done:
-px=out[3]; depth=lbl_80368FC4;
-*(f32 *)(p+0x170)=px; px=out[7]; *(f32 *)(p+0x174)=px; px=out[11]; *(f32 *)(p+0x178)=px-depth;
+px=out[3];
+*(f32 *)(p+0x170)=px; *(f32 *)(p+0x174)=out[7]; *(f32 *)(p+0x178)=out[11]-0.5f;
 fn_8005A1E8(0,(f32 *)(p+0x170),(f32 *)(p+0x170));
 if(*(f32 *)(p+0x170)>left && *(f32 *)(p+0x170)<right && *(f32 *)(p+0x174)>top && *(f32 *)(p+0x174)<bottom) {
 *(u32 *)(p+0x1A0)&=~0x20;

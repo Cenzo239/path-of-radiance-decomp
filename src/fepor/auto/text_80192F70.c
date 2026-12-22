@@ -964,6 +964,8 @@ extern "C" void fn_80192F70(void *arg0) {
     }
 }
 
+#pragma push
+#pragma optimization_level 2
 extern "C" void fn_80193344(void *arg0) {
     void *fn_8013FF94(void *, s32, s32);
     void fn_801400F4(void *, void *);
@@ -993,7 +995,7 @@ extern "C" void fn_80193344(void *arg0) {
         virtual void v8();
     };
 
-    
+    p = NULL;
     obj = fn_8013FF94(arg0, 0, 0);
     if (obj == NULL) {
         obj = M2C_FIELD(arg0, void **, 0x4C);
@@ -1008,38 +1010,40 @@ extern "C" void fn_80193344(void *arg0) {
     if (fn_8013FF94(arg0, 1, 0) == NULL) {
         p = fn_800C42D8(0x44);
         if (p != NULL) {
+            s32 zero;
+            zero = 0;
             M2C_FIELD(p, void **, 0) = lbl_8028FDB0;
+            M2C_FIELD(p, u32 *, 4) = zero;
             M2C_FIELD(p, void **, 0) = lbl_80292230;
-            M2C_FIELD(p, u32 *, 4) = 0;
             M2C_FIELD(p, s16 *, 8) = -1;
             M2C_FIELD(p, s16 *, 0xA) = 0x260;
             M2C_FIELD(p, s16 *, 0xC) = 0x148;
             M2C_FIELD(p, s16 *, 0xE) = 0x349;
             M2C_FIELD(p, s16 *, 0x10) = 0x18F;
-            M2C_FIELD(p, s16 *, 0x12) = 0;
-            M2C_FIELD(p, s16 *, 0x14) = 0;
+            M2C_FIELD(p, s16 *, 0x12) = zero;
+            M2C_FIELD(p, s16 *, 0x14) = zero;
             M2C_FIELD(p, s16 *, 0x16) = 0xE9;
             M2C_FIELD(p, s16 *, 0x18) = 0x47;
-            M2C_FIELD(p, s16 *, 0x1A) = 0;
-            M2C_FIELD(p, s16 *, 0x1C) = 0;
+            M2C_FIELD(p, s16 *, 0x1A) = zero;
+            M2C_FIELD(p, s16 *, 0x1C) = zero;
             M2C_FIELD(p, u8 *, 0x1E) = 0xFF;
             M2C_FIELD(p, u8 *, 0x1F) = 0xFF;
             M2C_FIELD(p, u8 *, 0x20) = 0xFF;
             M2C_FIELD(p, u8 *, 0x21) = 0xFF;
             M2C_FIELD(p, s16 *, 0x22) = 0x1F4;
-            M2C_FIELD(p, s16 *, 0x24) = 0;
+            M2C_FIELD(p, s16 *, 0x24) = zero;
             M2C_FIELD(p, f32 *, 0x28) = 1.0f;
             M2C_FIELD(p, f32 *, 0x2C) = 1.0f;
             M2C_FIELD(p, f32 *, 0x30) = 1.0f;
-            M2C_FIELD(p, u32 *, 0x34) = 0;
-            M2C_FIELD(p, u32 *, 0x38) = 0;
+            M2C_FIELD(p, u32 *, 0x34) = zero;
+            M2C_FIELD(p, u32 *, 0x38) = zero;
             M2C_FIELD(p, void **, 0) = lbl_802961F4;
-            M2C_FIELD(p, u32 *, 0x3C) = 0;
+            M2C_FIELD(p, u32 *, 0x3C) = zero;
             ((Obj *)p)->v8();
         }
         M2C_FIELD(p, s16 *, 8) = 1;
         M2C_FIELD(p, s16 *, 0x24) = 8;
-            M2C_FIELD(p, u32 *, 0x3C) = *(u32 *)(*(void **)fn_80143A84(obj));
+        M2C_FIELD(p, u32 *, 0x3C) = *(u32 *)(*(void **)fn_80143A84(obj));
         fn_801400F4(arg0, p);
         tmp = M2C_FIELD(p, s16 *, 0xC);
         sp8.x = 0x158;
@@ -1053,6 +1057,8 @@ extern "C" void fn_80193344(void *arg0) {
         fn_801658DC(p, msg);
     }
 }
+#pragma optimization_level reset
+#pragma pop
 
 #pragma use_lmw_stmw reset
 #pragma cplusplus reset

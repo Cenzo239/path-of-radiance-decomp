@@ -303,7 +303,10 @@ extern "C" void fn_801B27B0(void *arg0) {
 }
 #pragma cplusplus off
 
-void fn_801B2A80(void *arg0) {
+#pragma cplusplus on
+#pragma push
+#pragma optimization_level 2
+extern "C" void fn_801B2A80(void *arg0) {
     void *fn_800C42D8(s32);
     void *fn_8013FF94(void *, s32, s32);
     void fn_801400F4(void *, void *);
@@ -311,7 +314,6 @@ void fn_801B2A80(void *arg0) {
     void fn_801658DC(void *, s32);
     void fn_8014027C(void *, void *, s16 *, s32);
     extern u8 lbl_8028FDB0[], lbl_80292230[], lbl_802961C4[];
-#pragma cplusplus on
     s16 firstPos[2];
     s16 secondPos[2];
     u8 *obj;
@@ -324,38 +326,40 @@ void fn_801B2A80(void *arg0) {
         fn_801400F4(arg0, panel);
     }
     if (*(s16 *)(panel + 0xA) != 0x138) {
-        s16 y = *(s16 *)(panel + 0xC);
+        register int y = *(s16 *)(panel + 0xC);
         firstPos[0] = 0x138;
         firstPos[1] = y;
         fn_8014027C(arg0, panel, firstPos, 0);
     }
     obj = (u8 *)fn_800C42D8(0x44);
     if (obj) {
+        s32 zero;
+        zero = 0;
         *(void **)obj = lbl_8028FDB0;
+        *(s32 *)(obj + 4) = zero;
         *(void **)obj = lbl_80292230;
-        *(s32 *)(obj + 4) = 0;
         *(s16 *)(obj + 8) = -1;
         *(s16 *)(obj + 0xA) = 0x260;
         *(s16 *)(obj + 0xC) = 0x148;
         *(s16 *)(obj + 0xE) = 0x349;
         *(s16 *)(obj + 0x10) = 0x18F;
-        *(s16 *)(obj + 0x12) = 0;
-        *(s16 *)(obj + 0x14) = 0;
+        *(s16 *)(obj + 0x12) = zero;
+        *(s16 *)(obj + 0x14) = zero;
         *(s16 *)(obj + 0x16) = 0xE9;
         *(s16 *)(obj + 0x18) = 0x47;
-        *(s16 *)(obj + 0x1A) = 0;
-        *(s16 *)(obj + 0x1C) = 0;
+        *(s16 *)(obj + 0x1A) = zero;
+        *(s16 *)(obj + 0x1C) = zero;
         obj[0x1E] = 0xFF;
         obj[0x1F] = 0xFF;
         obj[0x20] = 0xFF;
         obj[0x21] = 0xFF;
         *(s16 *)(obj + 0x22) = 0x226;
-        *(s16 *)(obj + 0x24) = 0;
+        *(s16 *)(obj + 0x24) = zero;
         *(f32 *)(obj + 0x28) = 1.0f;
         *(f32 *)(obj + 0x2C) = 1.0f;
         *(f32 *)(obj + 0x30) = 1.0f;
-        *(s32 *)(obj + 0x34) = 0;
-        *(s32 *)(obj + 0x38) = 0;
+        *(s32 *)(obj + 0x34) = zero;
+        *(s32 *)(obj + 0x38) = zero;
         *(void **)obj = lbl_802961C4;
         *(s32 *)(obj + 0x3C) = -1;
         ((SetupMenuObj *)obj)->v8();
@@ -373,8 +377,10 @@ void fn_801B2A80(void *arg0) {
     caption = *(s32 *)(*(u8 **)((u8 *)arg0 + 0x6C) + 0x6C);
     child = fn_8013FF94(arg0, -0x1000, 0);
     if (child) fn_801658DC(child, caption);
-#pragma cplusplus reset
 }
+#pragma optimization_level reset
+#pragma pop
+#pragma cplusplus reset
 
 void fn_801B2C58(void *arg0);
 

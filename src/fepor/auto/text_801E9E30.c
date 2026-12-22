@@ -211,106 +211,90 @@ void fn_801E9E30(s32 *arg0, const u8 *arg1) {
 }
 
 static inline void SwapPtr(void **a, void **b) { void *t = *a; *a = *b; *b = t; }
-void fn_801EA018(void *arg0, const u8 *arg1) {
-    typedef struct Node {
-        struct Node *prev;
-        struct Node *next;
-        u8 *data;
-    } Node;
-
-    typedef struct Sentinel {
-        struct Node *prev;
-        struct Node *next;
-    } Sentinel;
-
-    typedef struct List {
-        s32 count;
-        Sentinel sentinel;
-    } List;
-
-    typedef struct Cmp {
-        u8 v;
-        u8 pad[3];
-    } Cmp;
-
+void fn_801EA018(s32 *arg0, const u8 *arg1) {
     void fn_800C428C(void *);
-    void fn_801EA618(void *, void *, u8 *);
+    void fn_801EA618(s32 *, s32 *, u8 *);
+    struct { s32 count; void *prev, *next; } list;
+    struct Key { u8 value; } sp10, spC, sp8;
+    void *temp_r3;
+    void *var_r29;
+    u32 temp_r5;
+    u32 temp_r6;
+    u32 node8;
+    s8 b1;
+    u32 temp_r8;
+    unsigned n;
+    void *tmp;
+    s32 temp_r0;
 
-    List other;
-    Cmp cmp0;
-    Cmp cmp1;
-    Cmp cmp2;
-    Node *first;
-    Node *second;
-    Node *node;
-    u32 half;
-    Node *last;
-    Node *cur;
-    Node *temp;
-    u32 n;
-
-    switch (((List *)arg0)->count) {
-    case 0:
-    case 1:
-        break;
+    temp_r0 = arg0[0];
+    switch (temp_r0) {
+    case 0: case 1: break;
     case 2: {
-        u8 *a;
-        u8 *b;
         u8 lt;
-
-        first = ((List *)arg0)->sentinel.next;
-        second = first->next;
-        a = first->data;
-        b = second->data;
-        if ((s8)b[1] == (s8)a[1]) {
-            lt = (s8)b[3] < (s8)a[3];
+        temp_r6 = (u32)arg0[2];
+        temp_r8 = *(u32 *)(temp_r6 + 4);
+        temp_r5 = *(u32 *)(temp_r6 + 8);
+        node8 = *(u32 *)(temp_r8 + 8);
+        b1 = *(s8 *)(node8 + 1);
+        if (b1 == *(s8 *)(temp_r5 + 1)) {
+            lt = *(s8 *)(node8 + 3) < *(s8 *)(temp_r5 + 3);
         } else {
-            lt = (s8)b[1] < (s8)a[1];
+            lt = b1 < *(s8 *)(temp_r5 + 1);
         }
         if (lt) {
-            SwapPtr((void **)&first->prev, (void **)&first->next);
-            SwapPtr((void **)&second->prev, (void **)&second->next);
-            SwapPtr((void **)&((List *)arg0)->sentinel.prev, (void **)&((List *)arg0)->sentinel.next);
+            tmp = *(void **)temp_r6;
+            *(void **)temp_r6 = *(void **)((u8 *)temp_r6 + 4);
+            *(void **)((u8 *)temp_r6 + 4) = tmp;
+            tmp = *(void **)temp_r8;
+            *(void **)temp_r8 = *(void **)((u8 *)temp_r8 + 4);
+            *(void **)((u8 *)temp_r8 + 4) = tmp;
+            tmp = (void *)arg0[1];
+            arg0[1] = arg0[2];
+            arg0[2] = (s32)tmp;
         }
         break;
     }
-    default:
-        half = (u32)((List *)arg0)->count >> 1;
-        node = ((List *)arg0)->sentinel.next;
-        for (n = half; n != 0; --n) {
-            node = node->next;
-        }
-        other.count = 0;
-        other.sentinel.next = (Node *)&other.sentinel;
-        other.sentinel.prev = (Node *)&other.sentinel;
-        last = ((List *)arg0)->sentinel.prev;
+    default: {
+        typedef struct N9 { struct N9 *prev; struct N9 *next; } N9;
+        typedef struct L9 { s32 count; N9 s; } L9;
+        N9 *node;
+        u32 h;
+        N9 *last;
+        h = (u32)temp_r0 >> 1;
+        node = ((L9 *)arg0)->s.next;
+        for (n = h; n != 0; --n) node = node->next;
+        list.count = 0;
+        list.next = &list.prev;
+        list.prev = &list.prev;
+        last = ((L9 *)arg0)->s.prev;
         node->prev->next = last->next;
         last->next->prev = node->prev;
-        other.sentinel.prev->next = node;
-        node->prev = other.sentinel.prev;
-        other.sentinel.prev = last;
-        last->next = (Node *)&other.sentinel;
-        other.count = ((List *)arg0)->count - half;
-        ((List *)arg0)->count = half;
-        cmp0.v = *arg1;
-        fn_801EA018(arg0, &cmp0.v);
-        cmp1.v = *arg1;
-        fn_801EA018(&other, &cmp1.v);
-        cmp2.v = *arg1;
-        fn_801EA618(arg0, &other, &cmp2.v);
-        first = other.sentinel.next;
-        if (first != (Node *)&other.sentinel) {
-            last = other.sentinel.prev;
-            first->prev->next = last->next;
-            last->next->prev = first->prev;
-            while (first != (Node *)&other.sentinel) {
-                cur = first;
-                first = first->next;
-                fn_800C428C(cur);
-                other.count--;
+        ((N9 *)list.prev)->next = node;
+        node->prev = (N9 *)list.prev;
+        list.prev = last;
+        last->next = (N9 *)&list.prev;
+        list.count = ((L9 *)arg0)->count - h;
+        ((L9 *)arg0)->count = h;
+        sp10.value = *arg1;
+        fn_801EA018(arg0, &sp10.value);
+        spC.value = *arg1;
+        fn_801EA018(&list.count, &spC.value);
+        sp8.value = *arg1;
+        fn_801EA618(arg0, &list.count, &sp8.value);
+        var_r29 = list.next;
+        if (var_r29 != &list.prev) {
+            void *last = list.prev;
+            *(void **)((u8 *)*(void **)var_r29 + 4) = *(void **)((u8 *)last + 4);
+            **(void ***)((u8 *)last + 4) = *(void **)var_r29;
+            while (var_r29 != &list.prev) {
+                temp_r3 = var_r29;
+                var_r29 = *(void **)((u8 *)var_r29 + 4);
+                fn_800C428C(temp_r3);
+                list.count -= 1;
             }
         }
-        break;
+    }
     }
 }
 
