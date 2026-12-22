@@ -352,10 +352,6 @@ fn_80245518	regs	165	2904	src/fepor/auto/text_8024534C.c
 fn_80249C1C	regs	18	336	src/fepor/auto/text_8024866C.c
 fn_8024B94C	regs	10	236	src/fepor/auto/text_8024B94C.c
 fn_8024C97C	regs	90	1184	src/fepor/auto/text_8024C84C.c
-fn_8024D3C4	regs	2	1640	src/fepor/auto/text_80249DD0.c
-fn_8024DA2C	regs	55	1748	src/fepor/auto/text_8024CE60.c
-fn_8024E100	sched	1	1624	src/fepor/auto/text_8024CE60.c
-fn_8024E758	sched	3	1812	src/fepor/auto/text_8024CE60.c
 fn_8025106C	sched	6	396	src/fepor/auto/text_8025106C.c
 fn_8025164C	regs	5	416	src/fepor/auto/text_8025164C.c
 fn_80258488	regs	12	168	src/fepor/auto/text_80258488.c
