@@ -1544,143 +1544,6 @@ void fn_8017B810(void *arg0, s32 arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5,
 #pragma use_lmw_stmw reset
 s32 fn_8017B8F8(s32 unused, s32 arg1);
 #pragma use_lmw_stmw on
-static inline void * W2_fn_80105C5C(void * w0, u8 w1) {
-    void * fn_80105C5C(void *, u8);
-    return fn_80105C5C(w0, w1);
-}
-void *fn_8017B908(void *arg0) {
-    u8 fn_80105BC0(void *, u8);
-    void *fn_80105C5C(void *, u8);
-    void *self;
-    void *p;
-    s32 base;
-    s32 i;
-    u32 count;
-    u8 r;
-    u8 r2;
-    s32 match;
-
-    count = 0;
-    self = arg0;
-    i = (s32)count;
-    base = (s32)*(void **)((u8 *)arg0 + 0x4C);
-    do {
-        p = fn_80105C5C((void *)(base + 0x1BC), (u8)i);
-        if (p != NULL) {
-            if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                    r = fn_80105BC0(
-                        (u8 *)*(void **)((u8 *)*(void **)((u8 *)self + 0x4C) + 0x18C) + 0x1C,
-                        *(u8 *)((u8 *)p + 0x18));
-                } else {
-                    r = 0;
-                }
-                if (r == 0) {
-                    if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                        r2 = 0;
-                        if (*(u8 *)((u8 *)p + 0x19) != 0 && *(u8 *)((u8 *)p + 0x1A) == 0) {
-                            r2 = 1;
-                        }
-                    } else {
-                        r2 = 0;
-                    }
-                    if (r2 == 0) {
-                        count += 1;
-                    }
-                }
-            }
-        }
-        i += 1;
-    } while (i < 0x62);
-    if (count == 0 || (s16)*(s16 *)((u8 *)self + 0x3E) < 0) {
-        return NULL;
-    }
-    match = 0;
-    i = 0;
-    count = (u32)*(void **)((u8 *)self + 0x4C);
-    do {
-        p = W2_fn_80105C5C((void *)(count + 0x1BC), (u8)i);
-        if (p != NULL) {
-            if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                    r = fn_80105BC0(
-                        (u8 *)*(void **)((u8 *)*(void **)((u8 *)self + 0x4C) + 0x18C) + 0x1C,
-                        *(u8 *)((u8 *)p + 0x18));
-                } else {
-                    r = 0;
-                }
-                if (r == 0) {
-                    if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                        r2 = 0;
-                        if (*(u8 *)((u8 *)p + 0x19) != 0 && *(u8 *)((u8 *)p + 0x1A) == 0) {
-                            r2 = 1;
-                        }
-                    } else {
-                        r2 = 0;
-                    }
-                    if (r2 == 0) {
-                        if ((s16)match++ == *(s16 *)((u8 *)self + 0x3E)) {
-                            return p;
-                        }
-                    }
-                }
-            }
-        }
-        i += 1;
-    } while (i < 0x62);
-    return NULL;
-}
-void fn_8017BA98(s32 *arg0, void *arg1) {
-    void *fn_80105C5C(void *, u8);
-    u8 fn_80105BC0(void *, u8);
-    s32 *fn_8013F748(void *, s32 *, s16 *);
-    s32 spC;
-    struct { s16 x; s16 y; } sp8;
-    s16 y;
-    s32 i;
-    s32 base;
-    s32 count;
-    void *p;
-    u8 r;
-    u8 r2;
-
-    count = 0;
-    y = *(s16 *)((u8 *)arg1 + 0x3E);
-    base = (s32)*(void **)((u8 *)arg1 + 0x4C);
-    i = count;
-    do {
-        p = fn_80105C5C((void *)(base + 0x1BC), (u8)i);
-        if (p != NULL) {
-            if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                    r = fn_80105BC0(
-                        (u8 *)*(void **)((u8 *)*(void **)((u8 *)arg1 + 0x4C) + 0x18C) + 0x1C,
-                        *(u8 *)((u8 *)p + 0x18));
-                } else {
-                    r = 0;
-                }
-                if (r == 0) {
-                    if (*(u8 *)((u8 *)p + 0x19) != 0) {
-                        r2 = 0;
-                        if (*(u8 *)((u8 *)p + 0x19) != 0 && *(u8 *)((u8 *)p + 0x1A) == 0) {
-                            r2 = 1;
-                        }
-                    } else {
-                        r2 = 0;
-                    }
-                    if (r2 != 0) {
-                        count += 1;
-                    }
-                }
-            }
-        }
-        i += 1;
-    } while (i < 0x62);
-    sp8.x = 0x8B;
-    sp8.y = (s16)(((s16)(y + count) << 5) + 0x46);
-    *arg0 = *fn_8013F748(arg1, &spC, &sp8.x);
-}
-
 static inline u8 ItOn_J(void *p) { return *(u8 *)((u8 *)p + 0x19); }
 static inline u8 ItB_J(void *self, void *p) {
     u8 fn_80105BC0(void *, u8);
@@ -1708,6 +1571,61 @@ static inline s16 Count_J(void *self) {
         if (p != NULL && ItOn_J(p) && !ItB_J(self, p) && !ItC_J(p)) n++;
     }
     return n;
+}
+static inline u32 Count_U(void *self) {
+    void *fn_80105C5C(void *, u8);
+    u32 n = 0;
+    s32 base = (s32)*(void **)((u8 *)self + 0x4C);
+    s32 i;
+    void *p;
+    for (i = 0; i < 0x62; i++) {
+        p = fn_80105C5C((void *)(base + 0x1BC), (u8)i);
+        if (p != NULL && ItOn_J(p) && !ItB_J(self, p) && !ItC_J(p)) n++;
+    }
+    return n;
+}
+void *fn_8017B908(void *arg0) {
+    void *fn_80105C5C(void *, u8);
+    void *self = arg0;
+    s32 base;
+    s16 match;
+    s32 i;
+    void *p;
+
+    if (Count_U(self) == 0 || (s16)*(s16 *)((u8 *)self + 0x3E) < 0) {
+        return NULL;
+    }
+    base = (s32)*(void **)((u8 *)self + 0x4C);
+    match = 0;
+    for (i = 0; i < 0x62; i++) {
+        p = fn_80105C5C((void *)(base + 0x1BC), (u8)i);
+        if (p != NULL && ItOn_J(p) && !ItB_J(self, p) && !ItC_J(p)) {
+            if (match++ == *(s16 *)((u8 *)self + 0x3E)) return p;
+        }
+    }
+    return NULL;
+}
+static inline s32 Count_K(void *self) {
+    void *fn_80105C5C(void *, u8);
+    s32 n = 0;
+    s32 base = (s32)*(void **)((u8 *)self + 0x4C);
+    s32 i;
+    void *p;
+    for (i = 0; i < 0x62; i++) {
+        p = fn_80105C5C((void *)(base + 0x1BC), (u8)i);
+        if (p != NULL && ItOn_J(p) && !ItB_J(self, p) && ItC_J(p)) n++;
+    }
+    return n;
+}
+void fn_8017BA98(s32 *arg0, void *arg1) {
+    s32 *fn_8013F748(void *, s32 *, s16 *);
+    s32 spC;
+    struct { s16 x; s16 y; } sp8;
+    s32 y = (s16)*(s16 *)((u8 *)arg1 + 0x3E);
+    s32 count = Count_K(arg1);
+    sp8.x = 0x8B;
+    sp8.y = (s16)((((s16)y + count) << 5) + 0x46);
+    *arg0 = *fn_8013F748(arg1, &spC, &sp8.x);
 }
 void fn_8017BB94(void *arg0) {
     void *self;
