@@ -1119,130 +1119,106 @@ void fn_80263C94(u8 arg0, void *arg1, void *arg2);
 void fn_80263CF0(void *arg0);
 
 
-s32 fn_80263D30(
-    void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6
-)
-{
-    extern const f32 lbl_8036C3A8;
-    extern const f32 lbl_8036C3AC;
-    extern const f32 lbl_8036C3B0;
-    extern const f32 lbl_8036C3B4;
-    extern const f32 lbl_8036C3B8;
-    extern const f32 lbl_8036C3BC;
-    extern const f32 lbl_8036C3C8;
-    extern const f32 lbl_8036C3CC;
-    extern const f64 lbl_8036C3C0;
-    extern const f64 lbl_8036C3D0;
-    extern u32 lbl_802A4570[];
+/* MusyX ReverbHICreate with its delay-line helpers (DLcreate / DLsetdelay). */
+typedef struct _SND_REVHI_DELAYLINE { s32 inPoint; s32 outPoint; s32 length; f32 *inputs; f32 lastOutput; } _SND_REVHI_DELAYLINE;
+typedef struct _SND_REVHI_WORK {
+    _SND_REVHI_DELAYLINE AP[9];
+    _SND_REVHI_DELAYLINE C[9];
+    f32 allPassCoeff;
+    f32 combCoef[9];
+    f32 lpLastout[3];
+    f32 level;
+    f32 damping;
+    s32 preDelayTime;
+    f32 crosstalk;
+    f32 *preDelayLine[3];
+    f32 *preDelayPtr[3];
+} _SND_REVHI_WORK;
+extern f64 pow(f64, f64);
+extern void *memset(void *, s32, u32);
+extern s32 lbl_802A4570[];
+
+static inline void DLsetdelay(_SND_REVHI_DELAYLINE *dl, s32 lag) {
+    dl->outPoint = dl->inPoint - (lag * sizeof(f32));
+    while (dl->outPoint < 0) {
+        dl->outPoint += dl->length;
+    }
+}
+
+static inline void DLcreate(_SND_REVHI_DELAYLINE *dl, s32 len) {
     extern void *fn_802637A4(s32);
-    extern f64 pow(f64, f64);
-    extern void *memset(void *, s32, u32);
+    dl->length = (s32)len * sizeof(f32);
+    dl->inputs = (f32 *)fn_802637A4(len * sizeof(f32));
+    memset(dl->inputs, 0, len * sizeof(len));
+    dl->lastOutput = 0.f;
+    DLsetdelay(dl, len >> 1);
+    dl->inPoint = 0;
+    dl->outPoint = 0;
+}
 
-    u8 *data;
-    u8 channel;
-    u8 sub;
-    u32 length;
-    u32 size;
-    f32 frequency;
-    f32 value;
-    u8 *record;
-    u32 index;
+#pragma push
+#pragma global_optimizer on
+#pragma opt_propagation on
+#pragma fp_contract off
+s32 fn_80263D30(_SND_REVHI_WORK *rev, f32 coloration, f32 time, f32 mix, f32 damping, f32 preDelay, f32 crosstalk)
+{
+    extern void *fn_802637A4(s32);
+    u8 k;
+    u8 i;
 
-    data = (u8 *)arg0;
-
-    if (arg1 < lbl_8036C3A8 || arg1 > lbl_8036C3AC ||
-        arg2 < lbl_8036C3B0 || arg2 > lbl_8036C3B4 ||
-        arg3 < lbl_8036C3A8 || arg3 > lbl_8036C3AC ||
-        arg6 < lbl_8036C3A8 || arg6 > lbl_8036C3AC ||
-        arg4 < lbl_8036C3A8 || arg4 > lbl_8036C3AC ||
-        arg5 < lbl_8036C3A8 || arg5 > lbl_8036C3B8) {
+    if (coloration < 0.f || coloration > 1.f || time < 0.01f || time > 10.f || mix < 0.f || mix > 1.f ||
+        crosstalk < 0.f || crosstalk > 1.f || damping < 0.f || damping > 1.f || preDelay < 0.f ||
+        preDelay > 0.1f) {
         return 0;
     }
-    memset(data, 0, 0x1C4);
-    frequency = lbl_8036C3BC * arg2;
 
-    for (channel = 0; channel < 3; channel++) {
-        for (sub = 0; sub < 3; sub++) {
-            index = channel * 3 + sub;
-            record = data + index * 0x14;
-            length = lbl_802A4570[sub] + 2;
-            size = length * 4;
-            *(u32 *)(record + 0xBC) = size;
-            *(void **)(record + 0xC0) = fn_802637A4(size);
-            memset(*(void **)(record + 0xC0), 0, size);
-            *(f32 *)(record + 0xC4) = lbl_8036C3A8;
-            *(s32 *)(record + 0xB8) = *(s32 *)(record + 0xB4) - ((s32)length >> 1) * 4;
-            while (*(s32 *)(record + 0xB8) < 0) *(s32 *)(record + 0xB8) += *(s32 *)(record + 0xBC);
-            *(s32 *)(record + 0xB4) = 0;
-            *(s32 *)(record + 0xB8) = 0;
-            *(s32 *)(record + 0xB8) = *(s32 *)(record + 0xB4) - (s32)(lbl_802A4570[sub] * 4);
-            while (*(s32 *)(record + 0xB8) < 0) *(s32 *)(record + 0xB8) += *(s32 *)(record + 0xBC);
-            value = (f32)pow(lbl_8036C3C0, (f32)((s32)lbl_802A4570[sub] * -3) / frequency);
-            *(f32 *)(data + index * 4 + 0x16C) = value;
+    memset(rev, 0, sizeof(_SND_REVHI_WORK));
+
+    for (i = 0; i < 3; ++i) {
+        for (k = 0; k < 3; ++k) {
+            DLcreate(&rev->C[k + i * 3], lbl_802A4570[k] + 2);
+            DLsetdelay(&rev->C[k + i * 3], lbl_802A4570[k]);
+            rev->combCoef[k + i * 3] = pow(10.f, (lbl_802A4570[k] * -3) / (32000.f * time));
         }
-        { u8 sub2;
-        for (sub2 = 0; sub2 < 2; sub2++) {
-            index = channel * 3 + sub2;
-            length = lbl_802A4570[sub2 + 3] + 2;
-            record = data + index * 0x14;
-            size = length * 4;
-            *(u32 *)(record + 0x08) = size;
-            *(void **)(record + 0x0C) = fn_802637A4(size);
-            memset(*(void **)(record + 0x0C), 0, size);
-            *(f32 *)(record + 0x10) = lbl_8036C3A8;
-            *(s32 *)(record + 0x04) = *(s32 *)(record + 0x00) - ((s32)length >> 1) * 4;
-            while (*(s32 *)(record + 0x04) < 0) *(s32 *)(record + 0x04) += *(s32 *)(record + 0x08);
-            *(s32 *)(record + 0x00) = 0;
-            *(s32 *)(record + 0x04) = 0;
-            *(s32 *)(record + 0x04) = *(s32 *)(record + 0x00) - (s32)(lbl_802A4570[sub2 + 3] * 4);
-            while (*(s32 *)(record + 0x04) < 0) *(s32 *)(record + 0x04) += *(s32 *)(record + 0x08);
+
+        for (k = 0; k < 2; ++k) {
+            DLcreate(&rev->AP[k + i * 3], lbl_802A4570[k + 3] + 2);
+            DLsetdelay(&rev->AP[k + i * 3], lbl_802A4570[k + 3]);
         }
-        }
-        length = lbl_802A4570[channel + 5] + 2;
-        record = data + channel * 0x3C;
-        size = length * 4;
-        *(u32 *)(record + 0x30) = size;
-        *(void **)(record + 0x34) = fn_802637A4(size);
-        memset(*(void **)(record + 0x34), 0, size);
-        *(f32 *)(record + 0x38) = lbl_8036C3A8;
-        *(s32 *)(record + 0x2C) = *(s32 *)(record + 0x28) - ((s32)length >> 1) * 4;
-        while (*(s32 *)(record + 0x2C) < 0) *(s32 *)(record + 0x2C) += *(s32 *)(record + 0x30);
-        *(s32 *)(record + 0x28) = 0;
-            *(s32 *)(record + 0x2C) = 0;
-        *(s32 *)(record + 0x2C) = *(s32 *)(record + 0x28) - (s32)(lbl_802A4570[channel + 5] * 4);
-        while (*(s32 *)(record + 0x2C) < 0) *(s32 *)(record + 0x2C) += *(s32 *)(record + 0x30);
-        *(f32 *)(data + channel * 4 + 0x190) = lbl_8036C3A8;
+
+        DLcreate(&rev->AP[i * 3 + 2], lbl_802A4570[i + 5] + 2);
+        DLsetdelay(&rev->AP[i * 3 + 2], lbl_802A4570[i + 5]);
+        rev->lpLastout[i] = 0.f;
     }
-    *(f32 *)(data + 0x168) = arg1;
-    *(f32 *)(data + 0x19C) = arg3;
-    *(f32 *)(data + 0x1A8) = arg6;
-    *(f32 *)(data + 0x1A0) = arg4;
-    if (*(f32 *)(data + 0x1A0) < lbl_8036C3C8) {
-        *(f32 *)(data + 0x1A0) = lbl_8036C3C8;
+
+    rev->allPassCoeff = coloration;
+    rev->level = mix;
+    rev->crosstalk = crosstalk;
+    rev->damping = damping;
+
+    if (rev->damping < 0.05f) {
+        rev->damping = 0.05f;
     }
-    value = lbl_8036C3C8 + lbl_8036C3CC * *(f32 *)(data + 0x1A0);
-    *(f32 *)(data + 0x1A0) = lbl_8036C3AC - value;
-    if (lbl_8036C3A8 != arg5) {
-        value = lbl_8036C3BC * arg5;
-        *(u32 *)(data + 0x1A4) = (u32)(s32)value;
-        for (channel = 0; channel < 3; channel++) {
-            void *buffer = fn_802637A4(*(u32 *)(data + 0x1A4) * 4);
-            record = data + channel * 4;
-            *(void **)(record + 0x1AC) = buffer;
-            memset(*(void **)(record + 0x1AC), 0, *(u32 *)(data + 0x1A4) * 4);
-            *(void **)(record + 0x1B8) = *(void **)(record + 0x1AC);
+
+    rev->damping = 1.f - (rev->damping * 0.8f + 0.05f);
+
+    if (preDelay != 0.f) {
+        rev->preDelayTime = preDelay * 32000.f;
+        for (i = 0; i < 3; ++i) {
+            rev->preDelayLine[i] = (f32 *)fn_802637A4(rev->preDelayTime * sizeof(f32));
+            memset(rev->preDelayLine[i], 0, rev->preDelayTime * sizeof(f32));
+            rev->preDelayPtr[i] = rev->preDelayLine[i];
         }
     } else {
-        *(u32 *)(data + 0x1A4) = 0;
-        *(u32 *)(data + 0x1B8) = 0;
-        *(u32 *)(data + 0x1AC) = 0;
-        *(u32 *)(data + 0x1BC) = 0;
-        *(u32 *)(data + 0x1B0) = 0;
-        *(u32 *)(data + 0x1C0) = 0;
-        *(u32 *)(data + 0x1B4) = 0;
+        rev->preDelayTime = 0;
+        for (i = 0; i < 3; ++i) {
+            rev->preDelayPtr[i] = NULL;
+            rev->preDelayLine[i] = NULL;
+        }
     }
     return 1;
 }
+#pragma pop
 
 #pragma optimization_level 3
 /* Stereo cross-mix over 160 samples (80 pairs, paired-single loop):

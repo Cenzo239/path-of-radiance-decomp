@@ -193,8 +193,8 @@ extern s32 lbl_803689A8;
 extern u8 lbl_803548B8[1536];
 extern u16 lbl_80368A08;
 extern u16 lbl_8035A510[];
-extern u16 lbl_8035D118[256];
-extern u16 lbl_80361A98[4288];
+
+
 extern f32 lbl_802831BC[];
 extern f64 lbl_8036C348;
 extern u16 lbl_803670C0;
@@ -919,343 +919,268 @@ void fn_8025ED88(f32 *m, f32 *v, f32 *out);
 void fn_8025EE34(f32 *arg0);
 #pragma optimization_level reset
 void fn_8025EEE8(s32 arg0, s32 arg1, s32 arg2);
-void fn_8025EF0C(u8 arg0, u8 arg1, u8 arg2)
+/* MusyX inpSetRPNHi / inpSetRPNDec / inpSetRPNInc / inpSetMidiCtrl (inpSetRPNLo inlined). */
+#pragma push
+#pragma pack(1)
+typedef struct InpChanDefaults { u8 pbRange; u32 rpn7F7D; u32 rpn7F7E; } InpChanDefaults;
+#pragma pop
+typedef struct SynthVoiceRpn {
+    u8 pad0[0x121];
+    u8 midi;
+    u8 midiSet;
+    u8 pad123[0x1DA - 0x123];
+    u8 pbLowerKeyRange;
+    u8 pbUpperKeyRange;
+    u8 pad1DC[4];
+    u32 rpn7F7D;
+    u32 rpn7F7E;
+    u8 pad1E8[0x220 - 0x1E8];
+    u32 midiDirtyFlags;
+    u8 pad224[0x458 - 0x224];
+} SynthVoiceRpn;
+/* MusyX snd_midictrl.c statics (inpGlobalMIDIDirtyFlags, midi_ctrl, inpChannelDefaults, fx_ctrl):
+   fn_8025F534 addresses them from one base register, so they are defined here in reverse
+   address order with a pool dummy (docs/PORT_HACKS.md section 6). */
+static u8 lbl_80361A98[64][0x86];
+static InpChanDefaults lbl_80361618[8][16];
+static u8 lbl_8035D318[8][16][0x86];
+static u32 lbl_8035D118[8][16];
+static void StaticPool_8035D118(void **p) {
+    *p = lbl_8035D118;
+    *p = lbl_8035D318;
+    *p = lbl_80361618;
+    *p = lbl_80361A98;
+}
+#define SYNTH_VOICE_NUM (lbl_8034C110[0x210])
+#define SYNTH_VOICE ((SynthVoiceRpn *)lbl_803689A8)
+void fn_8025EF0C(u8 set, u8 channel, u8 value)
 {
-    extern u8 lbl_8035D318[];
-    extern u8 lbl_80361618[];
-    extern u8 lbl_8034C110[];
-    extern s32 lbl_803689A8;
-
-    u16 code;
-    u8 *p;
+    u16 rpn;
     u32 i;
-    u8 val;
+    u8 range;
+    u32 v;
+    u32 w;
 
-    code = (u16)((lbl_8035D318 + arg0 * 0x860 + arg1 * 0x86)[0x64] |
-                 ((lbl_8035D318 + arg0 * 0x860 + arg1 * 0x86)[0x65] << 8));
-
-    switch (code) {
+    rpn = (lbl_8035D318[set][channel][100]) | (lbl_8035D318[set][channel][101] << 8);
+    switch (rpn) {
     case 0:
-        val = arg2 > 0x18 ? 0x18 : arg2;
-        (lbl_80361618 + arg0 * 0x90 + arg1 * 9)[0] = val;
-
-        for (i = 0; i < lbl_8034C110[0x210]; i++) {
-            u8 *voice = (u8 *)lbl_803689A8 + i * 0x458;
-            if (arg0 == voice[0x122] && arg1 == voice[0x121]) {
-                voice[0x1DB] = val;
-                ((u8 *)lbl_803689A8)[i * 0x458 + 0x1DA] = val;
+        range = value > 24 ? 24 : value;
+        lbl_80361618[set][channel].pbRange = range;
+        for (i = 0; i < SYNTH_VOICE_NUM; ++i) {
+            if (set == SYNTH_VOICE[i].midiSet && channel == SYNTH_VOICE[i].midi) {
+                SYNTH_VOICE[i].pbUpperKeyRange = range;
+                SYNTH_VOICE[i].pbLowerKeyRange = range;
             }
         }
-        return;
+        break;
+    case 0x7F7D:
+        v = ((value << 9) & 0x1FE00) | (lbl_80361618[set][channel].rpn7F7D & 0x1FF); lbl_80361618[set][channel].rpn7F7D = v;
+        for (i = 0; i < SYNTH_VOICE_NUM; ++i) {
+            if (set == SYNTH_VOICE[i].midiSet && channel == SYNTH_VOICE[i].midi) {
+                SYNTH_VOICE[i].rpn7F7D = v;
+            }
+        }
+        break;
+    case 0x7F7E:
+        w = ((value << 9) & 0x1FE00) | (lbl_80361618[set][channel].rpn7F7E & 0x1FF); lbl_80361618[set][channel].rpn7F7E = w;
+        for (i = 0; i < SYNTH_VOICE_NUM; ++i) {
+            if (set == SYNTH_VOICE[i].midiSet && channel == SYNTH_VOICE[i].midi) {
+                SYNTH_VOICE[i].rpn7F7E = w;
+            }
+        }
+        break;
+    }
+}
+void fn_8025F0EC(u8 set, u8 channel)
+{
+    u16 rpn;
+    u32 i;
+    u8 range;
 
+    rpn = (lbl_8035D318[set][channel][100]) | (lbl_8035D318[set][channel][101] << 8);
+    switch (rpn) {
+    case 0:
+        range = lbl_80361618[set][channel].pbRange;
+        if (range != 0) {
+            --range;
+        }
+        lbl_80361618[set][channel].pbRange = range;
+        for (i = 0; i < SYNTH_VOICE_NUM; ++i) {
+            if (set == SYNTH_VOICE[i].midiSet && channel == SYNTH_VOICE[i].midi) {
+                SYNTH_VOICE[i].pbUpperKeyRange = range;
+                SYNTH_VOICE[i].pbLowerKeyRange = range;
+            }
+        }
+        break;
+    case 0x7F7D:
+        if (lbl_80361618[set][channel].rpn7F7D != 0) {
+            --lbl_80361618[set][channel].rpn7F7D;
+        }
+        for (i = 0; i < SYNTH_VOICE_NUM; ++i) {
+            if (set == SYNTH_VOICE[i].midiSet && channel == SYNTH_VOICE[i].midi) {
+                SYNTH_VOICE[i].rpn7F7D = lbl_80361618[set][channel].rpn7F7D;
+            }
+        }
+        break;
+    case 0x7F7E:
+        if (lbl_80361618[set][channel].rpn7F7E != 0) {
+            --lbl_80361618[set][channel].rpn7F7E;
+        }
+        for (i = 0; i < SYNTH_VOICE_NUM; ++i) {
+            if (set == SYNTH_VOICE[i].midiSet && channel == SYNTH_VOICE[i].midi) {
+                SYNTH_VOICE[i].rpn7F7E = lbl_80361618[set][channel].rpn7F7E;
+            }
+        }
+        break;
+    }
+}
+void fn_8025F310(u8 set, u8 channel)
+{
+    u16 rpn;
+    u32 i;
+    u8 range;
+
+    rpn = (lbl_8035D318[set][channel][100]) | (lbl_8035D318[set][channel][101] << 8);
+    switch (rpn) {
+    case 0:
+        range = lbl_80361618[set][channel].pbRange;
+        if (range < 24) {
+            ++range;
+        }
+        lbl_80361618[set][channel].pbRange = range;
+        for (i = 0; i < SYNTH_VOICE_NUM; ++i) {
+            if (set == SYNTH_VOICE[i].midiSet && channel == SYNTH_VOICE[i].midi) {
+                SYNTH_VOICE[i].pbUpperKeyRange = range;
+                SYNTH_VOICE[i].pbLowerKeyRange = range;
+            }
+        }
+        break;
+    case 0x7F7D:
+        if (lbl_80361618[set][channel].rpn7F7D != 0x3FFF) {
+            ++lbl_80361618[set][channel].rpn7F7D;
+        }
+        for (i = 0; i < SYNTH_VOICE_NUM; ++i) {
+            if (set == SYNTH_VOICE[i].midiSet && channel == SYNTH_VOICE[i].midi) {
+                SYNTH_VOICE[i].rpn7F7D = lbl_80361618[set][channel].rpn7F7D;
+            }
+        }
+        break;
+    case 0x7F7E:
+        if (lbl_80361618[set][channel].rpn7F7E != 0x3FFF) {
+            ++lbl_80361618[set][channel].rpn7F7E;
+        }
+        for (i = 0; i < SYNTH_VOICE_NUM; ++i) {
+            if (set == SYNTH_VOICE[i].midiSet && channel == SYNTH_VOICE[i].midi) {
+                SYNTH_VOICE[i].rpn7F7E = lbl_80361618[set][channel].rpn7F7E;
+            }
+        }
+        break;
+    }
+}
+void fn_80249E14(void *);
+
+static inline void inpSetRPNLo(u8 set, u8 channel, u8 value) {
+    u16 rpn;
+    u32 i;
+
+    rpn = (lbl_8035D318[set][channel][100]) | (lbl_8035D318[set][channel][101] << 8);
+    switch (rpn) {
     case 0x7F7D: {
-        u32 value;
-        p = lbl_80361618 + arg0 * 0x90 + arg1 * 9;
-        value = ((arg2 << 9) & 0x1FE00) | (*(u32 *)(p + 1) & 0x1FF);
-        *(u32 *)(p + 1) = value;
-
-        for (i = 0; i < lbl_8034C110[0x210]; i++) {
-            u8 *voice = (u8 *)lbl_803689A8 + i * 0x458;
-            if (arg0 == voice[0x122] && arg1 == voice[0x121]) {
-                *(u32 *)(voice + 0x1E0) = value;
+        u32 v = ((value << 2) & 0x3FC) | (lbl_80361618[set][channel].rpn7F7D & 0xFE00);
+        lbl_80361618[set][channel].rpn7F7D = v;
+        for (i = 0; i < SYNTH_VOICE_NUM; ++i) {
+            if (set == SYNTH_VOICE[i].midiSet && channel == SYNTH_VOICE[i].midi) {
+                SYNTH_VOICE[i].rpn7F7D = v;
             }
         }
-        return;
+        break;
     }
-
     case 0x7F7E: {
-        u32 value;
-        p = lbl_80361618 + arg0 * 0x90 + arg1 * 9;
-        value = ((arg2 << 9) & 0x1FE00) | (*(u32 *)(p + 5) & 0x1FF);
-        *(u32 *)(p + 5) = value;
-
-        for (i = 0; i < lbl_8034C110[0x210]; i++) {
-            u8 *voice = (u8 *)lbl_803689A8 + i * 0x458;
-            if (arg0 == voice[0x122] && arg1 == voice[0x121]) {
-                *(u32 *)(voice + 0x1E4) = value;
+        u32 w = ((value << 2) & 0x3FC) | (lbl_80361618[set][channel].rpn7F7E & 0xFE00);
+        lbl_80361618[set][channel].rpn7F7E = w;
+        for (i = 0; i < SYNTH_VOICE_NUM; ++i) {
+            if (set == SYNTH_VOICE[i].midiSet && channel == SYNTH_VOICE[i].midi) {
+                SYNTH_VOICE[i].rpn7F7E = w;
             }
         }
-        return;
+        break;
     }
     }
 }
-#pragma push
-#pragma optimization_level 3
-#pragma opt_common_subs off
-void fn_8025F0EC(u8 arg0, u8 arg1) {
-    extern u8 lbl_8035D318[];
-    extern u8 lbl_80361618[];
-    extern u8 lbl_8034C110[];
-    extern s32 lbl_803689A8;
 
-    u8 *cell;
-    u16 code;
-    s32 t86;
-    s32 mul9;
-    s32 mul90;
-    u8 *row;
-    u8 *p;
-    u32 i;
-    u8 val;
-    u8 *vp;
-    u32 u1;
-    u32 u0;
-
-    u0 = arg0;
-    u1 = arg1;
-    cell = lbl_8035D318 + u0 * 0x860;
-    t86 = u1 * 0x86;
-    code = (u16)(cell[t86 + 0x64] | (cell[t86 + 0x65] << 8));
-    switch ((s32)code) {
-    case 0:
-        mul9 = u1 * 9;
-        mul90 = u0 * 0x90;
-        row = lbl_80361618 + mul90;
-        val = *(row + mul9);
-        if (val != 0) {
-            val = (u8)(val - 1);
-        }
-        *(row + mul9) = val;
-        for (i = 0; i < lbl_8034C110[0x210]; i++) {
-            vp = (u8 *)lbl_803689A8 + i * 0x458;
-            if (arg0 == vp[0x122] && arg1 == vp[0x121]) {
-                vp[0x1DB] = val;
-                ((u8 *)lbl_803689A8)[i * 0x458 + 0x1DA] = val;
-            }
-        }
-        return;
-    case 0x7F7D:
-        mul9 = u1 * 9;
-        mul90 = u0 * 0x90;
-        p = lbl_80361618 + mul90 + mul9;
-        if (*(u32 *)(p += 1) != 0) {
-            *(u32 *)p = *(u32 *)p - 1;
-        }
-        p = lbl_80361618 + mul90 + mul9 + 1;
-        for (i = 0; i < lbl_8034C110[0x210]; i++) {
-            vp = (u8 *)lbl_803689A8 + i * 0x458;
-            if (arg0 == vp[0x122] && arg1 == vp[0x121]) {
-                *(u32 *)(vp + 0x1E0) = *(u32 *)p;
-            }
-        }
-        return;
-    case 0x7F7E:
-        mul9 = u1 * 9;
-        mul90 = u0 * 0x90;
-        p = lbl_80361618 + mul90 + mul9;
-        if (*(u32 *)(p += 5) != 0) {
-            *(u32 *)p = *(u32 *)p - 1;
-        }
-        p = lbl_80361618 + mul90 + mul9 + 5;
-        for (i = 0; i < lbl_8034C110[0x210]; i++) {
-            vp = (u8 *)lbl_803689A8 + i * 0x458;
-            if (arg0 == vp[0x122] && arg1 == vp[0x121]) {
-                *(u32 *)(vp + 0x1E4) = *(u32 *)p;
-            }
-        }
-        return;
-    }
-}
-#pragma pop
-#pragma push
-#pragma optimization_level 3
-#pragma opt_common_subs off
-void fn_8025F310(u8 arg0, u8 arg1) {
-    extern u8 lbl_8035D318[];
-    extern u8 lbl_80361618[];
-    extern u8 lbl_8034C110[];
-    extern s32 lbl_803689A8;
-
-    u8 *cell;
-    u16 code;
-    s32 t86;
-    s32 mul9;
-    s32 mul90;
-    u8 *row;
-    u8 *p;
-    u32 i;
-    u8 val;
-    u8 *vp;
-    u32 u1;
-    u32 u0;
-
-    u0 = arg0;
-    u1 = arg1;
-    cell = lbl_8035D318 + u0 * 0x860;
-    t86 = u1 * 0x86;
-    code = (u16)(cell[t86 + 0x64] | (cell[t86 + 0x65] << 8));
-    switch ((s32)code) {
-    case 0:
-        mul9 = u1 * 9;
-        mul90 = u0 * 0x90;
-        row = lbl_80361618 + mul90;
-        val = *(row + mul9);
-        if (val < 0x18U) {
-            val = (u8)(val + 1);
-        }
-        *(row + mul9) = val;
-        for (i = 0; i < lbl_8034C110[0x210]; i++) {
-            vp = (u8 *)lbl_803689A8 + i * 0x458;
-            if (arg0 == vp[0x122] && arg1 == vp[0x121]) {
-                vp[0x1DB] = val;
-                ((u8 *)lbl_803689A8)[i * 0x458 + 0x1DA] = val;
-            }
-        }
-        return;
-    case 0x7F7D:
-        mul9 = u1 * 9;
-        mul90 = u0 * 0x90;
-        p = lbl_80361618 + mul90 + mul9;
-        if (*(u32 *)(p += 1) != 0x3FFFU) {
-            *(u32 *)p = *(u32 *)p + 1;
-        }
-        p = lbl_80361618 + mul90 + mul9 + 1;
-        for (i = 0; i < lbl_8034C110[0x210]; i++) {
-            vp = (u8 *)lbl_803689A8 + i * 0x458;
-            if (arg0 == vp[0x122] && arg1 == vp[0x121]) {
-                *(u32 *)(vp + 0x1E0) = *(u32 *)p;
-            }
-        }
-        return;
-    case 0x7F7E:
-        mul9 = u1 * 9;
-        mul90 = u0 * 0x90;
-        p = lbl_80361618 + mul90 + mul9;
-        if (*(u32 *)(p += 5) != 0x3FFFU) {
-            *(u32 *)p = *(u32 *)p + 1;
-        }
-        p = lbl_80361618 + mul90 + mul9 + 5;
-        for (i = 0; i < lbl_8034C110[0x210]; i++) {
-            vp = (u8 *)lbl_803689A8 + i * 0x458;
-            if (arg0 == vp[0x122] && arg1 == vp[0x121]) {
-                *(u32 *)(vp + 0x1E4) = *(u32 *)p;
-            }
-        }
-        return;
-    }
-}
-#pragma pop
-int fn_8025F534(param,channel,bank,value)
-s32 param;
-s32 channel;
-u8 bank;
-s32 value;
+void fn_8025F534(u8 ctrl, u8 channel, u8 set, u8 value)
 {
-    void fn_8025EF0C(u8,s32,s32);
-    void fn_8025F0EC(u8,s32);
-    void fn_8025F310(u8,s32);
-    void fn_80249E14(void *);
-    u8 *base=(u8 *)lbl_8035D118;
+    void fn_8025EF0C(u8, u8, u8);
+    void fn_8025F0EC(u8, u8);
+    void fn_8025F310(u8, u8);
+    u32 i;
     u32 changed;
-    if((u8)channel!=255) {
-        if(bank!=255) {
-switch(param & 255U) {
-        case 6: fn_8025EF0C(bank,channel,value); changed=1; break;
-        case 0x26: {
-            u8 *entry=(base+0x200)+(u8)bank*0x860+(u8)channel*0x86;
-            u16 code=entry[0x64] | (entry[0x65]<<8);
-            switch(code) {
-            case 0x7F7D: {
-                u8 *control=base+0x4500+(u8)bank*0x90+(u8)channel*9;
-                u32 v=(*(u32 *)(control+1)&0xFE00)|(((u32)value<<2)&0x3FC);
-                u32 i=0;
-                u32 offset=0;
-                *(u32 *)(control+1)=v;
-                while(i<lbl_8034C110[0x210]) {
-                    u8 *voice=(u8 *)lbl_803689A8+offset;
-                    if((u8)bank==voice[0x122] && (u8)channel==voice[0x121]) *(u32 *)(voice+0x1E0)=v;
-                    offset+=0x458; i++;
-                }
-                break;
-            }
-            case 0x7F7E: {
-                u8 *control=base+0x4500+(u8)bank*0x90+(u8)channel*9;
-                u32 v=(*(u32 *)(control+5)&0xFE00)|(((u32)value<<2)&0x3FC);
-                u32 i=0;
-                u32 offset=0;
-                *(u32 *)(control+5)=v;
-                while(i<lbl_8034C110[0x210]) {
-                    u8 *voice=(u8 *)lbl_803689A8+offset;
-                    if((u8)bank==voice[0x122] && (u8)channel==voice[0x121]) *(u32 *)(voice+0x1E4)=v;
-                    offset+=0x458; i++;
-                }
-                break;
-            }
-            }
-            changed=1; break;
+
+    if (channel == 0xFF) {
+        return;
+    }
+    if (set != 0xFF) {
+        switch (ctrl) {
+        case 6:
+            fn_8025EF0C(set, channel, value);
+            changed = 1;
+            break;
+        case 0x26:
+            inpSetRPNLo(set, channel, value);
+            changed = 1;
+            break;
+        case 0x60:
+            fn_8025F0EC(set, channel);
+            changed = 1;
+            break;
+        case 0x61:
+            fn_8025F310(set, channel);
+            changed = 1;
+            break;
+        default:
+            changed = (u8)(value & 0x7F) != lbl_8035D318[set][channel][ctrl];
+            break;
         }
-        case 0x60: fn_8025F0EC(bank,channel); changed=1; break;
-        case 0x61: fn_8025F310(bank,channel); changed=1; break;
-        default: changed=(value&0x7F)!=((u8 *)(base+0x200))[(u8)bank*0x860+(u8)channel*0x86+(u8)param]; break;
-        }
-        ((u8 *)(base+0x200))[(u8)bank*0x860+(u8)channel*0x86+(u8)param]=value&0x7F;
-        if(changed) {
-            u32 i=0;
-            u32 offset=0;
-            while(i<lbl_8034C110[0x210]) {
-                u8 *voice=(u8 *)lbl_803689A8+offset;
-                if((u8)bank==voice[0x122] && (u8)channel==voice[0x121]) {
-                    *(u32 *)(voice+0x220)=0x7FFF;
-                    fn_80249E14((u8 *)lbl_803689A8+offset);
+        lbl_8035D318[set][channel][ctrl] = value & 0x7F;
+        if (changed) {
+            for (i = 0; i < SYNTH_VOICE_NUM; ++i) {
+                if (set == SYNTH_VOICE[i].midiSet && channel == SYNTH_VOICE[i].midi) {
+                    SYNTH_VOICE[i].midiDirtyFlags = 0x7FFF;
+                    fn_80249E14(&SYNTH_VOICE[i]);
                 }
-                offset+=0x458; i++;
             }
-            *(u32 *)(base+((u8)bank<<6)+((u8)channel<<2))=255;
+            lbl_8035D118[set][channel] = 0xFF;
         }
-        } else {
-switch(param & 255U) {
-        case 6: fn_8025EF0C(bank,channel,value); changed=1; break;
-        case 0x26: {
-            u8 *entry=(base+0x200)+(u8)bank*0x860+(u8)channel*0x86;
-            u16 code=entry[0x64] | (entry[0x65]<<8);
-            switch(code) {
-            case 0x7F7D: {
-                u8 *control=base+0x4500+(u8)bank*0x90+(u8)channel*9;
-                u32 v=(*(u32 *)(control+1)&0xFE00)|(((u32)value<<2)&0x3FC);
-                u32 i=0;
-                u32 offset=0;
-                *(u32 *)(control+1)=v;
-                while(i<lbl_8034C110[0x210]) {
-                    u8 *voice=(u8 *)lbl_803689A8+offset;
-                    if((u8)bank==voice[0x122] && (u8)channel==voice[0x121]) *(u32 *)(voice+0x1E0)=v;
-                    offset+=0x458; i++;
+    } else {
+        switch (ctrl) {
+        case 6:
+            fn_8025EF0C(set, channel, value);
+            changed = 1;
+            break;
+        case 0x26:
+            inpSetRPNLo(set, channel, value);
+            changed = 1;
+            break;
+        case 0x60:
+            fn_8025F0EC(set, channel);
+            changed = 1;
+            break;
+        case 0x61:
+            fn_8025F310(set, channel);
+            changed = 1;
+            break;
+        default:
+            changed = (u8)(value & 0x7F) != lbl_80361A98[channel][ctrl];
+            break;
+        }
+        lbl_80361A98[channel][ctrl] = value & 0x7F;
+        if (changed) {
+            for (i = 0; i < SYNTH_VOICE_NUM; ++i) {
+                if (set == SYNTH_VOICE[i].midiSet && channel == SYNTH_VOICE[i].midi) {
+                    SYNTH_VOICE[i].midiDirtyFlags = 0x7FFF;
+                    fn_80249E14(&SYNTH_VOICE[i]);
                 }
-                break;
             }
-            case 0x7F7E: {
-                u8 *control=base+0x4500+(u8)bank*0x90+(u8)channel*9;
-                u32 v=(*(u32 *)(control+5)&0xFE00)|(((u32)value<<2)&0x3FC);
-                u32 i=0;
-                u32 offset=0;
-                *(u32 *)(control+5)=v;
-                while(i<lbl_8034C110[0x210]) {
-                    u8 *voice=(u8 *)lbl_803689A8+offset;
-                    if((u8)bank==voice[0x122] && (u8)channel==voice[0x121]) *(u32 *)(voice+0x1E4)=v;
-                    offset+=0x458; i++;
-                }
-                break;
-            }
-            }
-            changed=1; break;
-        }
-        case 0x60: fn_8025F0EC(bank,channel); changed=1; break;
-        case 0x61: fn_8025F310(bank,channel); changed=1; break;
-        default: changed=(value&0x7F)!=((u8 *)(base+0x4980))[(u8)channel*0x86+(u8)param]; break;
-        }
-        ((u8 *)(base+0x4980))[(u8)channel*0x86+(u8)param]=value&0x7F;
-        if(changed) {
-            u32 i=0;
-            u32 offset=0;
-            while(i<lbl_8034C110[0x210]) {
-                u8 *voice=(u8 *)lbl_803689A8+offset;
-                if((u8)bank==voice[0x122] && (u8)channel==voice[0x121]) {
-                    *(u32 *)(voice+0x220)=0x7FFF;
-                    fn_80249E14((u8 *)lbl_803689A8+offset);
-                }
-                offset+=0x458; i++;
-            }
-            
-        }
         }
     }
 }
@@ -1334,7 +1259,7 @@ s32 fn_80260A7C(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 
 static inline u32 Sound_TakeChannelFlag(u32 index, u32 channel, u32 set)
 {
-    extern u16 lbl_8035D118[256];
+
     extern u32 lbl_802A1E10[];
     u32 *row = (u32 *)((u8 *)lbl_8035D118 + ((set & 0xFF) << 6));
     u32 mask = lbl_802A1E10[index & 0xFF];

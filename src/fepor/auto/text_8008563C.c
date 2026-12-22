@@ -392,13 +392,29 @@ void fn_800875B4(s32 arg0, s32 arg1, f32 x, f32 y, f32 w, f32 h) {
 }
 
 #pragma use_lmw_stmw on
-void fn_80087F50(s32 arg0, f32 farg0, f32 farg1) {
+static inline void DrawCell_7F50(s16 x, s16 y, s16 u, s16 v) {
     void fn_800075D8(void);
     void fn_800076AC(u8, u8, u8, u8);
     void fn_80007818(f32, f32, f32, f32);
     void fn_80007838(f32, f32, f32, f32);
     void fn_80007884(void);
     void fn_80007898(s32);
+    fn_80007898(1);
+    fn_80007838((f32)x, (f32)y, (f32)u, (f32)v);
+    fn_80007818((f32)(x + 0xF), (f32)(y + 0x10), (f32)(u + 0xF), (f32)(v + 0x10));
+    fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
+    fn_800075D8();
+    fn_80007884();
+}
+static inline void BindTex_7F50(s32 id, s32 n, s32 m) {
+    void fn_80009F90(s32, s32, s32);
+    void fn_8000A248(void);
+    void fn_8000A258(void);
+    fn_8000A258();
+    fn_80009F90(id, n, m);
+    fn_8000A248();
+}
+void fn_80087F50(s32 arg0, f32 farg0, f32 farg1) {
     void fn_80009F90(s32, s32, s32);
     void fn_8000A248(void);
     void fn_8000A258(void);
@@ -408,27 +424,21 @@ void fn_80087F50(s32 arg0, f32 farg0, f32 farg1) {
     extern s32 lbl_8026C7DC[];
     extern u8 lbl_8026C86C[];
     extern s32 lbl_803674F4;
-    extern f64 lbl_80369470;
     extern f32 lbl_803694A4;
 
-    char buf[8];
-    s32 widths[10];
-    s32 gap[4];
-    s32 x0;
-    s32 y0;
-    s32 abs_val;
-    s32 saved;
-    s32 sign;
-    s16 u0;
-    s16 v0;
     s16 x;
-    s16 y;
-    s16 v_base;
-    s16 u_off;
+    s16 x0;
+    s32 widths[10];
     s32 len;
+    s16 y;
+    s16 v;
+    s16 y0;
+    s16 u0;
+    s8 buf[8];
     s32 i;
-    char *p;
-    s8 ch;
+    s32 abs_val;
+    s16 v0;
+    s8 *p;
 
     widths[0] = lbl_8026C7DC[0];
     widths[1] = lbl_8026C7DC[1];
@@ -440,19 +450,12 @@ void fn_80087F50(s32 arg0, f32 farg0, f32 farg1) {
     widths[7] = lbl_8026C7DC[7];
     widths[8] = lbl_8026C7DC[8];
     widths[9] = lbl_8026C7DC[9];
-    gap[0] = widths[0];
-    gap[1] = widths[1];
-    gap[2] = widths[2];
-    gap[3] = widths[3];
 
     if (arg0 != 0) {
         abs_val = fn_80230BCC(arg0);
-        saved = lbl_803674F4;
-        fn_8000A258();
-        fn_80009F90(saved, 0x29, 0x11);
-        fn_8000A248();
-        x0 = (s32)farg0;
-        y0 = (s32)farg1;
+        BindTex_7F50(lbl_803674F4, 0x29, 0x11);
+        x0 = farg0;
+        y0 = farg1;
         if (arg0 > 0) {
             u0 = 0x96;
             v0 = 0;
@@ -460,29 +463,16 @@ void fn_80087F50(s32 arg0, f32 farg0, f32 farg1) {
             u0 = 0x96;
             v0 = 0x10;
         }
-        fn_80007898(1);
-        fn_80007838((f32)(s16)x0, (f32)(s16)y0, (f32)u0, (f32)v0);
-        fn_80007818((f32)((s16)x0 + 0xF), (f32)((s16)y0 + 0x10), (f32)(u0 + 0xF), (f32)(v0 + 0x10));
-        fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-        fn_800075D8();
-        fn_80007884();
-        sprintf(buf, (char *)(lbl_8026C86C + 0x215), abs_val);
-        len = strlen(buf);
-        y = (s16)(s32)farg1;
-        sign = (-arg0 & ~arg0) >> 31;
-        v_base = (s16)(0x10 & ~sign);
-        x = (s16)(s32)(lbl_803694A4 + farg0);
+        DrawCell_7F50(x0, y0, u0, v0);
+        sprintf((char *)buf, (char *)(lbl_8026C86C + 0x215), abs_val);
+        len = strlen((char *)buf);
+        x = lbl_803694A4 + farg0;
+        y = farg1;
+        if (arg0 > 0) v = 0; else v = 0x10;
         p = buf;
         for (i = 0; i < len; i++, p++) {
-            u_off = (s16)(((s8)*p - 0x30) * 0xF);
-            fn_80007898(1);
-            fn_80007838((f32)x, (f32)y, (f32)u_off, (f32)v_base);
-            fn_80007818((f32)(x + 0xF), (f32)(y + 0x10), (f32)(u_off + 0xF), (f32)(v_base + 0x10));
-            fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_800075D8();
-            fn_80007884();
-            ch = *p;
-            x = (s16)(x + gap[0] - gap[0] + widths[ch - 0x30]);
+            DrawCell_7F50(x, y, (*p - 0x30) * 0xF, v);
+            x += widths[*p - 0x30];
         }
     }
 }
