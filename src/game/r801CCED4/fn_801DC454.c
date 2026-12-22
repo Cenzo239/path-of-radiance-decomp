@@ -54,14 +54,14 @@ static inline void ShowEntry(Entry_801DC454 *e, s16 x, s16 y) {
     e->xa = y;
 }
 
-static inline s32 IsTall(MsgWindow_801DC454 *w) {
+static inline u8 IsTall(MsgWindow_801DC454 *w) {
     return (w->flags >> 2) & 1;
 }
 
 void fn_801DC454(Task_801DC454 *t) {
     State_801DC454 *st = t->state;
     MsgWindow_801DC454 *w = &st->win;
-    s16 dy;
+    s32 dy;
 
     fn_801DDBA8(w, t->msg, t->withTitle, t->withButtons, 0);
     if (t->withTitle == 1) {

@@ -2960,7 +2960,7 @@ fn_80070084/fn_801F16EC. Twin-search scripts: scratch twins.py / twins2.py (not 
 ## Round 42
 
 Baseline: `main` (`cefec6d`, 8,565 / 9,251 exact, 1,791,648 / 2,508,828 B matched = 71.41%, 97.99% fuzzy; 371 equiv, 313 draft).
-Result: exact 8,565 -> 8,572 (+7 exact, +7,056 B), matched_code 71.41% -> 71.69% (Game Code 68.16% -> 68.48%, Game fuzzy 98.22% -> 98.24%), All fuzzy 97.99% -> 98.00%; equiv 366, draft 311; 0 regressions.
+Result: exact 8,565 -> 8,572 (+7 exact, +7,056 B), matched_code 71.41% -> 71.69% (Game Code 68.16% -> 68.48%, Game fuzzy 98.22% -> 98.24%), All fuzzy 97.99% -> 98.00%; equiv 368, draft 309; 0 regressions.
 
 **New 100.0% exact matches (7 functions, +7,056 B):**
 - `fn_801EFDC8` (2,384 B, 99.90% -> 100.0%, `src/fepor/auto/text_801EFDC8.c`): split first `new File` cleanup flag into its own `s8 f0` and changed `flag2` from `s32` to `s8` (`595/596 -> 596/596`).
@@ -2971,6 +2971,7 @@ Result: exact 8,565 -> 8,572 (+7 exact, +7,056 B), matched_code 71.41% -> 71.69%
 - `fn_80093DA8` (776 B, 97.21% -> 100.0%, `src/fepor/auto/text_80093708.c`): aligned with exact twin `fn_80093708` + `Item_HasFlag(arg1, 8)` (`148/194 -> 194/194`).
 - `fn_80147EBC` (236 B, 90.42% -> 100.0%, `src/game/r80143784/fn_80147EBC.cpp`): factored `Chan_80147EBC::Fade` and `Chan_80147EBC::ResumeFade` member methods so `x2a` loads before `x28 = 0` and `this`/`n`/`i` color into `r29`/`r30`/`r28` (unit now 3/3 exact).
 
-**Improved equivalents & drafts (3 functions):**
-- `fn_80075C78` (308 B, 74.32% -> 97.18%, `src/fepor/auto/text_80075C78.c`): removed `#pragma global_optimizer off` and `#pragma scheduling off`, passed `obj->v21() + x`, `obj->v22() + (y - 0x3C)`, `fn_8000E0E4(...)` directly into `fn_80166AE8` for C++ RTL argument evaluation (exact size 77/77 words).
+**Improved equivalents & drafts (4 functions, +2 new equivs):**
+- `fn_80075C78` (308 B, 74.32% -> 96.82%, `sched`, `src/fepor/auto/text_80075C78.c`): removed `#pragma global_optimizer off` and `#pragma scheduling off`, passed `obj->v21() + x`, `obj->v22() + (y -= 0x3C)`, `fn_8000E0E4(...)` directly into `fn_80166AE8` for C++ RTL argument evaluation (`60/77 -> 68/77`, exact size 77/77 words).
+- `fn_801DC454` (308 B, 86.10% -> 91.43%, `sched`, `src/game/r801CCED4/fn_801DC454.c`): changed `IsTall` return type to `u8` and `dy` to `s32` to reproduce `subi; subfic; nor; srawi 31; and` (`68/77 -> 74/77`, exact size 77/77 words).
 - `fn_8011C018` (332 B, 96.57% -> 99.34%, `regs`, `src/game/r801101D0/fn_8011C018.c`) & `fn_8011C2B8` (332 B, 96.57% -> 99.34%, `regs`, `src/game/r801101D0/fn_8011C2B8.c`): aligned `dy`/`dx` abs idioms with exact twin `fn_8011C164` and removed `#pragma opt_propagation off` (`72/83 -> 73/83`).

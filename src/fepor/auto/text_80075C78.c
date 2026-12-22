@@ -309,7 +309,7 @@ s32 fn_80075C78(void *arg0, void *arg1, void *arg2) {
         obj = *(Obj **)((u8 *)arg1 + 0x3C);
         y = *(s16 *)((u8 *)arg2 + 0x32);
         x = *(s16 *)((u8 *)arg2 + 0x30);
-        fn_80166AE8(obj->v21() + x, obj->v22() + (y - 0x3C), fn_8000E0E4(lbl_8026C0B8 + 0x270), arg1);
+        fn_80166AE8(obj->v21() + x, obj->v22() + (y -= 0x3C), fn_8000E0E4(lbl_8026C0B8 + 0x270), arg1);
         return 0;
     }
     fn_801475FC(lbl_8026C0B8 + 0x277, 100);
