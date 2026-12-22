@@ -260,9 +260,6 @@ void fn_80075BD8(void);
 s32 fn_80075C04(void);
 
 
-#pragma push
-#pragma global_optimizer off
-#pragma scheduling off
 s32 fn_80075C78(void *arg0, void *arg1, void *arg2) {
     s32 fn_8000E0E4(void *);
     void fn_80166AE8(s32, s32, s32, void *);
@@ -303,23 +300,16 @@ s32 fn_80075C78(void *arg0, void *arg1, void *arg2) {
     };
 
     u8 saved;
-    register s32 y;
-    register s32 vy;
-    register s32 str;
+    s32 y;
     s16 x;
     Obj *obj;
-    s32 vx;
     u8 *slot;
     u8 *parent;
     if (*((u8 *)arg2 + 0x39)) {
         obj = *(Obj **)((u8 *)arg1 + 0x3C);
         y = *(s16 *)((u8 *)arg2 + 0x32);
         x = *(s16 *)((u8 *)arg2 + 0x30);
-        str = fn_8000E0E4(lbl_8026C0B8 + 0x270);
-        vy = obj->v22();
-        y -= 0x3C;
-        vx = obj->v21();
-        fn_80166AE8(vx + x, vy + y, str, arg1);
+        fn_80166AE8(obj->v21() + x, obj->v22() + (y - 0x3C), fn_8000E0E4(lbl_8026C0B8 + 0x270), arg1);
         return 0;
     }
     fn_801475FC(lbl_8026C0B8 + 0x277, 100);
@@ -336,7 +326,6 @@ s32 fn_80075C78(void *arg0, void *arg1, void *arg2) {
     return 5;
 #pragma cplusplus reset
 }
-#pragma pop
 
 void fn_80075DAC(void);
 

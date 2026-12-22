@@ -3,6 +3,7 @@
 /* Sound/effect channels: two tables of 0x30-byte objects with the vtable at 8.
    fn_80147EBC/fn_80147FA8/fn_801480D8 fade the four entries of lbl_8032FF08,
    fn_801478D0 the ten entries of lbl_8032FFC8 (same layout). */
+extern f32 lbl_8036A7A0;
 struct B0_80147EBC { s32 x0, x4; };
 struct Chan_80147EBC : B0_80147EBC {
     virtual void v0();
@@ -25,25 +26,31 @@ struct Chan_80147EBC : B0_80147EBC {
     u8 pad2b;
     s16 x2c;
     s16 x2e;
+
+    void Fade(u8 a, u8 b, s16 n) {
+        x28 = a;
+        x29 = b;
+        x2e = n;
+        x2c = 0;
+    }
+
+    void ResumeFade(s16 t) {
+        if ((flags & 1) && IsPaused()) {
+            s16 n = (s32)((s32)t / lbl_8036A7A0);
+            if (n <= 0) n = 1;
+            Resume();
+            Fade(0, x2a, n);
+        }
+    }
 };
 extern Chan_80147EBC lbl_8032FF08[4];
 extern Chan_80147EBC lbl_8032FFC8[10];
-extern f32 lbl_8036A7A0;
 
 /* Resume paused channels with a fade of t milliseconds. */
 extern "C" void fn_80147EBC(s32 t) {
     s32 i;
     for (i = 0; i < 4; i++) {
-        Chan_80147EBC *c = &lbl_8032FF08[i];
-        if ((c->flags & 1) && c->IsPaused()) {
-            s16 n = (s32)((s32)(s16)t / lbl_8036A7A0);
-            if (n <= 0) n = 1;
-            c->Resume();
-            c->x28 = 0;
-            c->x29 = c->x2a;
-            c->x2e = n;
-            c->x2c = 0;
-        }
+        lbl_8032FF08[i].ResumeFade((s16)t);
     }
 }
 

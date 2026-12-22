@@ -2960,15 +2960,17 @@ fn_80070084/fn_801F16EC. Twin-search scripts: scratch twins.py / twins2.py (not 
 ## Round 42
 
 Baseline: `main` (`cefec6d`, 8,565 / 9,251 exact, 1,791,648 / 2,508,828 B matched = 71.41%, 97.99% fuzzy; 371 equiv, 313 draft).
-Result: exact 8,565 -> 8,571 (+6 exact, +6,820 B), matched_code 71.41% -> 71.69% (Game Code 68.16% -> 68.47%), fuzzy 97.99% -> 98.00%; equiv 368, draft 310; 0 regressions.
+Result: exact 8,565 -> 8,572 (+7 exact, +7,056 B), matched_code 71.41% -> 71.69% (Game Code 68.16% -> 68.48%, Game fuzzy 98.22% -> 98.24%), All fuzzy 97.99% -> 98.00%; equiv 366, draft 311; 0 regressions.
 
-**New 100.0% exact matches (6 functions, +6,820 B):**
+**New 100.0% exact matches (7 functions, +7,056 B):**
 - `fn_801EFDC8` (2,384 B, 99.90% -> 100.0%, `src/fepor/auto/text_801EFDC8.c`): split first `new File` cleanup flag into its own `s8 f0` and changed `flag2` from `s32` to `s8` (`595/596 -> 596/596`).
 - `fn_800F5504` (984 B, 96.04% -> 100.0%, `src/fepor/auto/text_800F4E3C.c`): aligned with exact twin `fn_800F3860` (`#pragma optimization_level 4`, `#pragma opt_propagation off`, `fn_800FDDBC(s32,...)` with `*(s8 *)(unit + ...)`, `fn_800951D0(void *, s32)`, `u8 r = lbl_8032B3C0[0x21c]; return r;`, and local decl order; `175/246 -> 246/246`).
 - `fn_800939FC` (940 B, 97.69% -> 100.0%, `src/fepor/auto/text_80093708.c`): aligned with exact twin `fn_80093708` using `#pragma optimization_level 3`, `CheckUse_80093708` / `CheckSpecial_80093708`, and `static inline u8 Item_HasFlag(void *item, u64 mask)` so `0` and `8` color into `r5` / `r0` (`189/235 -> 235/235`).
 - `fn_800F4E3C` (868 B, 96.31% -> 100.0%, `src/fepor/auto/text_800F4E3C.c`): aligned with exact twin `fn_800F3860` (`179/217 -> 217/217`).
 - `fn_800F51A0` (868 B, 96.31% -> 100.0%, `src/fepor/auto/text_800F4E3C.c`): aligned with exact twin `fn_800F3860` (`179/217 -> 217/217`).
 - `fn_80093DA8` (776 B, 97.21% -> 100.0%, `src/fepor/auto/text_80093708.c`): aligned with exact twin `fn_80093708` + `Item_HasFlag(arg1, 8)` (`148/194 -> 194/194`).
+- `fn_80147EBC` (236 B, 90.42% -> 100.0%, `src/game/r80143784/fn_80147EBC.cpp`): factored `Chan_80147EBC::Fade` and `Chan_80147EBC::ResumeFade` member methods so `x2a` loads before `x28 = 0` and `this`/`n`/`i` color into `r29`/`r30`/`r28` (unit now 3/3 exact).
 
-**Improved equivalents (2 functions):**
+**Improved equivalents & drafts (3 functions):**
+- `fn_80075C78` (308 B, 74.32% -> 97.18%, `src/fepor/auto/text_80075C78.c`): removed `#pragma global_optimizer off` and `#pragma scheduling off`, passed `obj->v21() + x`, `obj->v22() + (y - 0x3C)`, `fn_8000E0E4(...)` directly into `fn_80166AE8` for C++ RTL argument evaluation (exact size 77/77 words).
 - `fn_8011C018` (332 B, 96.57% -> 99.34%, `regs`, `src/game/r801101D0/fn_8011C018.c`) & `fn_8011C2B8` (332 B, 96.57% -> 99.34%, `regs`, `src/game/r801101D0/fn_8011C2B8.c`): aligned `dy`/`dx` abs idioms with exact twin `fn_8011C164` and removed `#pragma opt_propagation off` (`72/83 -> 73/83`).
