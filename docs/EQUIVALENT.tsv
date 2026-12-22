@@ -28,7 +28,6 @@ fn_8003333C	regs	29	160	src/fepor/auto/text_8003333C.c
 fn_8003CE88	regs	24	360	src/fepor/auto/text_8003CE88.c
 fn_8003D70C	regs	54	952	src/fepor/auto/text_8003D70C.c
 fn_8003DDF8	sched	12	448	src/fepor/auto/text_8003DDF8.c
-fn_8003DFB8	sched	1	2340	src/fepor/auto/text_8003DDF8.c
 fn_8003F224	sched	1	600	src/fepor/auto/text_8003F224.c
 fn_8003FED8	sched	2	184	src/fepor/auto/text_8003FED8.c
 fn_80043A00	sched	1	200	src/fepor/auto/text_80043A00.c

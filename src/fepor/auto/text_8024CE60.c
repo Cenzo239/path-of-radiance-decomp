@@ -598,7 +598,7 @@ s32 fn_8024C664(u32 id)
 }
 
 
-void fn_8024C7C4(s8 *arg0, s8 *arg1) {
+void fn_8024C7C4(u8 *arg0, u8 *arg1) {
     extern s32 lbl_803689A4;
     if (lbl_803689A4 & 1) {
         *arg0 = 0x40;
@@ -611,33 +611,20 @@ void fn_8024C7C4(s8 *arg0, s8 *arg1) {
 }
 
 
-void fn_8024C7F8(void *arg0, s8 arg1, s8 arg2, s8 arg3) {
-    M2C_FIELD(arg0, s8 *, 0x59) = arg1;
-    M2C_FIELD(arg0, s8 *, 0x5C) = arg2;
-    M2C_FIELD(arg0, s8 *, 0x5D) = arg3;
+void fn_8024C7F8(Slot_8024D3C4 *slot, u8 arg1, u8 arg2, u8 arg3) {
+    slot->x59 = arg1;
+    slot->x5C = arg2;
+    slot->x5D = arg3;
 }
 
 
 void fn_8024C808(Slot_8024D3C4 *slot, u8 arg1, u8 arg2, u8 arg3,
                  u8 arg4, u8 arg5)
 {
-    extern u32 lbl_803689A4;
-    u32 flags;
-
-    slot->x59 = arg1;
-    slot->x5C = arg4;
-    slot->x5D = arg5;
+    fn_8024C7F8(slot, arg1, arg4, arg5);
     slot->x5E = arg2;
     slot->x5F = arg3;
-
-    flags = lbl_803689A4;
-    if ((flags & 1) != 0) {
-        arg2 = 0x40;
-        arg3 = 0;
-    } else if ((flags & 2) == 0) {
-        arg3 = 0;
-    }
-
+    fn_8024C7C4(&arg2, &arg3);
     slot->x5A = arg2;
     slot->x5B = arg3;
 }
