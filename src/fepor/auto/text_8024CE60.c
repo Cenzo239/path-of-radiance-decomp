@@ -548,7 +548,33 @@ void fn_8024BA38(u8 arg0, u32 arg1, s32 arg2, u8 arg3, u32 arg4, u32 arg5, s32 a
 
 void fn_8024BB90(void);
 #pragma optimization_level reset
-void fn_8024BC58(void *arg0);
+typedef struct Slot_8024D3C4 {
+    /* 0x00 */ u32 parent;
+    /* 0x04 */ u32 id;
+    /* 0x08 */ u8 pad8[4];
+    /* 0x0C */ u8 state;
+    /* 0x0D */ u8 padD;
+    /* 0x0E */ u8 voice;
+    /* 0x0F */ u8 padF[0x11];
+    /* 0x20 */ s32 x20;
+    /* 0x24 */ u8 pad24[0x28];
+    /* 0x4C */ s32 handle;
+    /* 0x50 */ u8 pad50[4];
+    /* 0x54 */ u32 value;
+    /* 0x58 */ u8 x58;
+    /* 0x59 */ u8 x59;
+    /* 0x5A */ u8 x5A;
+    /* 0x5B */ u8 x5B;
+    /* 0x5C */ u8 x5C;
+    /* 0x5D */ u8 x5D;
+    /* 0x5E */ u8 x5E;
+    /* 0x5F */ u8 x5F;
+    /* 0x60 */ u8 pad60[8];
+} Slot_8024D3C4;
+void fn_8024BC58(Slot_8024D3C4 *slot) {
+    void fn_80261E6C(s32, s32, s32, s32, f32, f32, f32);
+    fn_80261E6C(slot->handle, 0, slot->x5A << 0x10, slot->x5B << 0x10, (0.007874016f) * (f32)slot->x59, (0.007874016f) * (f32)slot->x5C, (0.007874016f) * (f32)slot->x5D);
+}
 
 
 void fn_8024BCE4(void);
@@ -559,17 +585,62 @@ void fn_8024C5C8(void);
 void fn_8024C5CC(u32 arg0);
 #pragma optimization_level reset
 /* Find the index of an active sound slot with the given instance id, or -1. */
-s32 fn_8024C664(u32 id);
+/* Defined here as well (the real unit is text_8024C664.c): the callers below are
+ * self-recursive and the compiler inlines this search into every level but the last. */
+s32 fn_8024C664(u32 id)
+{
+    extern Slot_8024D3C4 lbl_8034D4B8[];
+    u32 i;
+    for (i = 0; i < 64; i++) {
+        if (lbl_8034D4B8[i].state != 0 && id == lbl_8034D4B8[i].id) { return i; }
+    }
+    return -1;
+}
 
 
-void fn_8024C7C4(s8 *arg0, s8 *arg1);
+void fn_8024C7C4(s8 *arg0, s8 *arg1) {
+    extern s32 lbl_803689A4;
+    if (lbl_803689A4 & 1) {
+        *arg0 = 0x40;
+        *arg1 = 0;
+        return;
+    }
+    if (!(lbl_803689A4 & 2)) {
+        *arg1 = 0;
+    }
+}
 
 
-void fn_8024C7F8(void *arg0, s8 arg1, s8 arg2, s8 arg3);
+void fn_8024C7F8(void *arg0, s8 arg1, s8 arg2, s8 arg3) {
+    M2C_FIELD(arg0, s8 *, 0x59) = arg1;
+    M2C_FIELD(arg0, s8 *, 0x5C) = arg2;
+    M2C_FIELD(arg0, s8 *, 0x5D) = arg3;
+}
 
 
-void fn_8024C808(void *arg0, u8 arg1, u8 arg2, u8 arg3,
-                 u8 arg4, u8 arg5);
+void fn_8024C808(Slot_8024D3C4 *slot, u8 arg1, u8 arg2, u8 arg3,
+                 u8 arg4, u8 arg5)
+{
+    extern u32 lbl_803689A4;
+    u32 flags;
+
+    slot->x59 = arg1;
+    slot->x5C = arg4;
+    slot->x5D = arg5;
+    slot->x5E = arg2;
+    slot->x5F = arg3;
+
+    flags = lbl_803689A4;
+    if ((flags & 1) != 0) {
+        arg2 = 0x40;
+        arg3 = 0;
+    } else if ((flags & 2) == 0) {
+        arg3 = 0;
+    }
+
+    slot->x5A = arg2;
+    slot->x5B = arg3;
+}
 
 
 void fn_8024C84C(u32 arg0);
@@ -602,593 +673,138 @@ static inline u32 Sound_FindIdIn(u32 id, u8 *base) {
 u32 fn_8024C97C(s8 a,s32 b,s32 c,s32 d,s8 e,s8 f,s8 g,s8 h,u8 p,u8 q,u32 flags,s32 data,s32 extra,s16 *coef);
 #pragma global_optimizer on
 s32 fn_8024CE1C(s32 arg0, s32 arg1);
+/* The five functions below walk a slot's parent chain by calling themselves. The compiler
+ * inlines the recursion to a fixed depth (and fn_8024C664 into every level but the last). */
 #pragma push
-#pragma optimization_level 4
-#pragma global_optimizer off
+#pragma optimization_level 3
 void fn_8024CE60(u32 arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4)
 {
-    extern u8 lbl_8034D4B8[];
-    extern u32 lbl_803689A4;
-    extern f32 lbl_8036C228;
-    extern f64 lbl_8036C230;
+    extern Slot_8024D3C4 lbl_8034D4B8[];
     void fn_8026372C(void);
     void fn_802636F4(void);
-    void fn_80261E6C(s32, s32, s32, s32, f32, f32, f32);
-    void fn_8024C7F8(void *, u8, u8, u8);
-    void fn_8024C7C4(u8 *, u8 *);
-    s32 fn_8024C664(u32);
-    void fn_8024C808(void *, u8, u8, u8, u8, u8);
-    void fn_8024BC58(void *);
-
-    s32 offset;
-    u8 sp9;
-    u8 sp8;
-    u8 *slot;
-    u8 *scan;
-    u8 *base;
-    s32 index;
-    u32 parent;
-    u8 pan;
-    u8 span;
-    s32 i;
-    u8 *typep;
+    u32 index;
 
     fn_8026372C();
-    base = lbl_8034D4B8;
-    index=Sound_FindMatchingSlot(arg0,base);
-    if ((u32)(index + 0x10000) != 0xFFFFU) {
-        offset = index * 0x68;
-        {
-        u8 *firstSlot;
-        firstSlot = lbl_8034D4B8 + offset;
-        firstSlot[0x59] = arg1;
-        firstSlot[0x5C] = arg4;
-        pan = arg2;
-        span = arg3;
-        firstSlot[0x5D] = 0;
-        firstSlot[0x5E] = arg2;
-        firstSlot[0x5F] = arg3;
-        if (lbl_803689A4 & 1) {
-            span = 0;
-            pan = 0x40;
-        } else if (!(lbl_803689A4 & 2)) {
-            span = 0;
+    index = fn_8024C664(arg0);
+    if (index != 0xFFFFFFFF) {
+        fn_8024C808(&lbl_8034D4B8[index], arg1, arg2, arg3, arg4, 0);
+        if (lbl_8034D4B8[index].state == 2) {
+            fn_8024BC58(&lbl_8034D4B8[index]);
         }
-        firstSlot = lbl_8034D4B8 + offset;
-        firstSlot[0x5A] = pan;
-        typep = lbl_8034D4B8 + 0xC;
-        firstSlot[0x5B] = span;
-        if (typep[offset] == 2) {
-            firstSlot = lbl_8034D4B8 + offset;
-            fn_80261E6C(
-                *(s32 *)(firstSlot + 0x4C),
-                0,
-                firstSlot[0x5A] << 16,
-                firstSlot[0x5B] << 16,
-                lbl_8036C228 * (f32)firstSlot[0x59],
-                lbl_8036C228 * (f32)firstSlot[0x5C],
-                lbl_8036C228 * (f32)firstSlot[0x5D]);
-        }
-        }
-        parent = *(u32 *)(lbl_8034D4B8 + offset);
-        if ((u32)(parent + 0x10000) != 0xFFFFU) {
-            fn_8026372C();
-            index=Sound_FindMatchingSlot(parent,base);
-            if ((u32)(index + 0x10000) != 0xFFFFU) {
-                offset = index * 0x68;
-                sp8 = arg3;
-                slot = lbl_8034D4B8 + offset;
-                sp9 = arg2;
-                fn_8024C7F8(slot, arg1, arg4, 0);
-                slot[0x5E] = sp9;
-                slot[0x5F] = sp8;
-                fn_8024C7C4(&sp9, &sp8);
-                slot[0x5A] = sp9;
-                slot[0x5B] = sp8;
-                if (typep[offset] == 2) {
-                    fn_80261E6C(
-                        *(s32 *)(slot + 0x4C),
-                        0,
-                        slot[0x5A] << 16,
-                        slot[0x5B] << 16,
-                        lbl_8036C228 * (f32)slot[0x59],
-                        lbl_8036C228 * (f32)slot[0x5C],
-                        lbl_8036C228 * (f32)slot[0x5D]);
-                }
-                parent = *(u32 *)slot;
-                if ((u32)(parent + 0x10000) != 0xFFFFU) {
-                    fn_8026372C();
-                    index = fn_8024C664(parent);
-                    if ((u32)(index + 0x10000) != 0xFFFFU) {
-                        offset = index * 0x68;
-                        slot = lbl_8034D4B8 + offset;
-                        fn_8024C808(slot, arg1, arg2, arg3, arg4, 0);
-                        if (typep[offset] == 2) {
-                            fn_8024BC58(slot);
-                        }
-                        if ((u32)(*(u32 *)slot + 0x10000) != 0xFFFFU) {
-                            fn_8024CE60(*(u32 *)slot, arg1, arg2, arg3, arg4);
-                        }
-                    }
-                    fn_802636F4();
-                }
-            }
-            fn_802636F4();
+        if (lbl_8034D4B8[index].parent != 0xFFFFFFFF) {
+            fn_8024CE60(lbl_8034D4B8[index].parent, arg1, arg2, arg3, arg4);
         }
     }
     fn_802636F4();
 }
+#pragma pop
 #pragma push
 #pragma optimization_level 3
+#pragma inline_depth(3)
 void fn_8024D3C4(u32 arg0, u32 arg1) {
-    extern u8 lbl_8034D4B8[];
+    extern Slot_8024D3C4 lbl_8034D4B8[];
     extern u8 lbl_8034C110[];
-    extern f64 lbl_8036C230;
-    extern f32 lbl_8036C238;
     void fn_8026372C(void);
     void fn_802636F4(void);
     void fn_80261BC8(s32, s32);
-    s32 fn_8024C664(u32);
-
-    u8 *base;
-    u8 *scan;
-    u8 *valp;
-    u8 *typep;
-    s32 index;
-    s32 offset;
-    u32 parent;
-    s32 i;
-    f32 f1;
-    s32 index2;
-    u8 *scan2;
+    u32 index;
 
     fn_8026372C();
-    base = lbl_8034D4B8;
-    scan = base;
-    for (i = 0; i < 64; scan += 0x68, i++) {
-        if (scan[0xC] != 0 && arg0 == *(u32 *)(scan + 4)) {
-            index = i;
-            goto found1;
+    index = fn_8024C664(arg0);
+    if (index != 0xFFFFFFFF) {
+        lbl_8034D4B8[index].value = arg1;
+        if (lbl_8034D4B8[index].state == 2) {
+            fn_80261BC8(lbl_8034D4B8[index].handle, (s32)(((4096.0f) * (f32)arg1) / (f32)*(u32 *)lbl_8034C110));
         }
-    }
-    index = -1;
-found1:
-    if ((u32)(index + 0x10000) != 0xFFFFU) {
-        offset = index * 0x68;
-        valp = lbl_8034D4B8 + 0x54;
-        typep = lbl_8034D4B8 + 0xC;
-        *(u32 *)(valp + offset) = arg1;
-        if (typep[offset] == 2) {
-            f1 = lbl_8036C238 * (f32)arg1;
-            fn_80261BC8(*(s32 *)(lbl_8034D4B8 + offset + 0x4C), (s32)(f1 / (f32)*(u32 *)lbl_8034C110));
+        if (lbl_8034D4B8[index].parent != 0xFFFFFFFF) {
+            fn_8024D3C4(lbl_8034D4B8[index].parent, arg1);
         }
-        parent = *(u32 *)(lbl_8034D4B8 + offset);
-        if ((u32)(parent + 0x10000) != 0xFFFFU) {
-            fn_8026372C();
-            scan2 = base;
-            for (i = 0; i < 64; scan2 += 0x68, i++) {
-                if (scan2[0xC] != 0 && parent == *(u32 *)(scan2 + 4)) {
-                    index2 = i;
-                    goto found2;
-                }
-            }
-            index2 = -1;
-found2:
-            if ((u32)(index2 + 0x10000) != 0xFFFFU) {
-                offset = index2 * 0x68;
-                *(u32 *)(valp + offset) = arg1;
-                if (typep[offset] == 2) {
-                    f1 = lbl_8036C238 * (f32)arg1;
-                    fn_80261BC8(*(s32 *)(lbl_8034D4B8 + offset + 0x4C), (s32)(f1 / (f32)*(u32 *)lbl_8034C110));
-                }
-                parent = *(u32 *)(lbl_8034D4B8 + offset);
-                if ((u32)(parent + 0x10000) != 0xFFFFU) {
-                    fn_8026372C();
-                    for (i = 0; i < 64; base += 0x68, i++) {
-                        if (base[0xC] != 0 && parent == *(u32 *)(base + 4)) {
-                            index = i;
-                            goto found3;
-                        }
-                    }
-                    index = -1;
-found3:
-                    if ((u32)(index + 0x10000) != 0xFFFFU) {
-                        parent = index * 0x68;
-                        *(u32 *)(valp + parent) = arg1;
-                        if (typep[parent] == 2) {
-                            f1 = lbl_8036C238 * (f32)arg1;
-                            fn_80261BC8(*(s32 *)(lbl_8034D4B8 + parent + 0x4C), (s32)(f1 / (f32)*(u32 *)lbl_8034C110));
-                        }
-                        parent = *(u32 *)(lbl_8034D4B8 + parent);
-                        if ((u32)(parent + 0x10000) != 0xFFFFU) {
-                            fn_8026372C();
-                            index = fn_8024C664(parent);
-                            if ((u32)(index + 0x10000) != 0xFFFFU) {
-                                parent = index * 0x68;
-                                *(u32 *)(valp + parent) = arg1;
-                                if (typep[parent] == 2) {
-                                    f1 = lbl_8036C238 * (f32)arg1;
-                                    fn_80261BC8(*(s32 *)(lbl_8034D4B8 + parent + 0x4C), (s32)(f1 / (f32)*(u32 *)lbl_8034C110));
-                                }
-                                parent = *(u32 *)(lbl_8034D4B8 + parent);
-                                if ((u32)(parent + 0x10000) != 0xFFFFU) {
-                                    fn_8024D3C4(parent, arg1);
-                                }
-                            }
-                            fn_802636F4();
-                        }
-                    }
-                    fn_802636F4();
-                }
-            }
-            fn_802636F4();
-        }
-    }
-    fn_802636F4();
-}
-#pragma push
-#pragma optimization_level 4
-#pragma global_optimizer off
-void fn_8024DA2C(u32 arg0)
-{
-    extern u8 lbl_8034D4B8[];
-    void fn_8026372C(void);
-    void fn_802636F4(void);
-    void fn_8024E758(u32);
-    void fn_802622B0(s32);
-    s32 fn_8024C664(u32);
-
-    s32 off1;
- u8 *base;
-    u8 *scan;
-    u8 *voicep;
-    s32 index;
-    
-    s32 off2;
-    s32 off3;
-    s32 off4;
-    s32 off5;
-    u32 parent;
-    s32 i;
-
-    fn_8026372C();
-    base = lbl_8034D4B8;
-    index=Sound_FindSlotIn(arg0,lbl_8034D4B8);
-    if ((u32)(index + 0x10000) != 0xFFFFU) {
-        fn_8024E758(arg0);
-        off1 = index * 0x68;
-        voicep = lbl_8034D4B8 + 0xE;
-        fn_802622B0(voicep[off1]);
-        parent = *(u32 *)(lbl_8034D4B8 + off1);
-        if ((u32)(parent + 0x10000) != 0xFFFFU) {
-            fn_8026372C();
-            index=Sound_FindSlotIn(parent,base);
-            if ((u32)(index + 0x10000) != 0xFFFFU) {
-                fn_8024E758(parent);
-                off2 = index * 0x68;
-                fn_802622B0(voicep[off2]);
-                parent = *(u32 *)(lbl_8034D4B8 + off2);
-                if ((u32)(parent + 0x10000) != 0xFFFFU) {
-                    fn_8026372C();
-                    index=Sound_FindSlotIn(parent,base);
-                    if ((u32)(index + 0x10000) != 0xFFFFU) {
-                        fn_8024E758(parent);
-                        off3 = index * 0x68;
-                        fn_802622B0(voicep[off3]);
-                        parent = *(u32 *)(lbl_8034D4B8 + off3);
-                        if ((u32)(parent + 0x10000) != 0xFFFFU) {
-                            fn_8026372C();
-                            index=Sound_FindSlotInAdv(parent,&base);
-                            if ((u32)(index + 0x10000) != 0xFFFFU) {
-                                fn_8024E758(parent);
-                                off4 = index * 0x68;
-                                fn_802622B0(voicep[off4]);
-                                parent = *(u32 *)(lbl_8034D4B8 + off4);
-                                if ((u32)(parent + 0x10000) != 0xFFFFU) {
-                                    fn_8026372C();
-                                    index = fn_8024C664(parent);
-                                    if ((u32)(index + 0x10000) != 0xFFFFU) {
-                                        fn_8024E758(parent);
-                                        off5 = index * 0x68;
-                                        fn_802622B0(voicep[off5]);
-                                        if ((u32)(*(u32 *)(lbl_8034D4B8 + off5) + 0x10000) != 0xFFFFU) {
-                                            fn_8024DA2C(*(u32 *)(lbl_8034D4B8 + off5));
-                                        }
-                                        (lbl_8034D4B8 + off5)[0xC] = 0;
-                                    }
-                                    fn_802636F4();
-                                }
-                                (lbl_8034D4B8 + off4)[0xC] = 0;
-                            }
-                            fn_802636F4();
-                        }
-                        (lbl_8034D4B8 + off3)[0xC] = 0;
-                    }
-                    fn_802636F4();
-                }
-                (lbl_8034D4B8 + off2)[0xC] = 0;
-            }
-            fn_802636F4();
-        }
-        (lbl_8034D4B8 + off1)[0xC] = 0;
     }
     fn_802636F4();
 }
 #pragma pop
 #pragma push
-#pragma global_optimizer off
+#pragma optimization_level 3
+#pragma inline_depth(4)
+void fn_8024E758(u32 arg0);
+void fn_8024DA2C(u32 arg0)
+{
+    extern Slot_8024D3C4 lbl_8034D4B8[];
+    void fn_8026372C(void);
+    void fn_802636F4(void);
+    void fn_802622B0(s32);
+    u32 index;
+
+    fn_8026372C();
+    index = fn_8024C664(arg0);
+    if (index != 0xFFFFFFFF) {
+        fn_8024E758(arg0);
+        fn_802622B0(lbl_8034D4B8[index].voice);
+        if (lbl_8034D4B8[index].parent != 0xFFFFFFFF) {
+            fn_8024DA2C(lbl_8034D4B8[index].parent);
+        }
+        lbl_8034D4B8[index].state = 0;
+    }
+    fn_802636F4();
+}
+#pragma pop
+#pragma push
+#pragma optimization_level 3
 s32 fn_8024E100(u32 arg0) {
-    extern u8 lbl_8034D4B8[];
+    extern Slot_8024D3C4 lbl_8034D4B8[];
     void fn_8026372C(void);
     void fn_802636F4(void);
     s32 fn_80256C14(u8);
-    s32 fn_8024C664(u32);
+    u32 index;
+    s32 ret = 0;
 
-    u8 *base;
-    u8 *scan;
-    u8 *typep;
-    u8 *slot;
-    s32 index;
-    s32 offset;
-    s32 i;
-    s32 voice;
-    u32 parent;
-    u32 id;
-    u32 id0;
-    s32 outerResult;
-    s32 result;
-
-    id0 = arg0;
-    outerResult = 0;
     fn_8026372C();
-    base = lbl_8034D4B8;
- index = Sound_FindMatchingSlot(id0, base);
-    if ((u32)(index + 0x10000) != 0xFFFFU) {
-        offset = index * 0x68;
-        typep = lbl_8034D4B8 + 0xC;
-        if (typep[offset] == 3) {
-            slot = lbl_8034D4B8 + offset;
-            voice = fn_80256C14(slot[0x58]);
-            slot = lbl_8034D4B8 + offset;
-            *(s32 *)(slot + 0x4C) = voice;
-            if ((u32)(voice + 0x10000) == 0xFFFFU) {
+    index = fn_8024C664(arg0);
+    if (index != 0xFFFFFFFF) {
+        if (lbl_8034D4B8[index].state == 3) {
+            if ((lbl_8034D4B8[index].handle = fn_80256C14(lbl_8034D4B8[index].x58)) == 0xFFFFFFFF) {
                 fn_802636F4();
                 return 0;
             }
-            *(s32 *)(slot + 0x20) = 0;
-            typep[offset] = 1;
+            lbl_8034D4B8[index].x20 = 0;
+            lbl_8034D4B8[index].state = 1;
         }
-        parent = *(u32 *)(lbl_8034D4B8 + offset);
-        if ((u32)(parent + 0x10000) != 0xFFFFU) {
-            result = 0;
-            fn_8026372C();
- index = Sound_FindMatchingSlot(parent, base);
-            if ((u32)(index + 0x10000) != 0xFFFFU) {
-                offset = index * 0x68;
-                if (typep[offset] == 3) {
-                    slot = lbl_8034D4B8 + offset;
-                    voice = fn_80256C14(slot[0x58]);
-                    slot = lbl_8034D4B8 + offset;
-                    *(s32 *)(slot + 0x4C) = voice;
-                    if ((u32)(voice + 0x10000) == 0xFFFFU) {
-                        fn_802636F4();
-                        result = 0;
-                        goto done2;
-                    }
-                    *(s32 *)(slot + 0x20) = 0;
-                    typep[offset] = 1;
-                }
-                parent = *(u32 *)(lbl_8034D4B8 + offset);
-                if ((u32)(parent + 0x10000) != 0xFFFFU) {
-                    result = 0;
-                    fn_8026372C();
- 
-                    index = 0;
-                    for (i = 0; i < 64; i++, base += 0x68) {
-                        if (base[0xC] != 0 && parent == *(u32 *)(base + 4)) {
-                            index = i;
-                            goto found3;
-                        }
-                    }
-                    index = -1;
-found3:
-                    if ((u32)(index + 0x10000) != 0xFFFFU) {
-                        offset = index * 0x68;
-                        if (typep[offset] == 3) {
-                            slot = lbl_8034D4B8 + offset;
-                            voice = fn_80256C14(slot[0x58]);
-                            slot = lbl_8034D4B8 + offset;
-                            *(s32 *)(slot + 0x4C) = voice;
-                            if ((u32)(voice + 0x10000) == 0xFFFFU) {
-                                fn_802636F4();
-                                result = 0;
-                                goto done3;
-                            }
-                            *(s32 *)(slot + 0x20) = 0;
-                            typep[offset] = 1;
-                        }
-                        parent = *(u32 *)(lbl_8034D4B8 + offset);
-                        if ((u32)(parent + 0x10000) != 0xFFFFU) {
-                            result = 0;
-                            fn_8026372C();
-                            index = fn_8024C664(parent);
-                            if ((u32)(index + 0x10000) != 0xFFFFU) {
-                                offset = index * 0x68;
-                                if (typep[offset] == 3) {
-                                    slot = lbl_8034D4B8 + offset;
-                                    voice = fn_80256C14(slot[0x58]);
-                                    slot = lbl_8034D4B8 + offset;
-                                    *(s32 *)(slot + 0x4C) = voice;
-                                    if ((u32)(voice + 0x10000) == 0xFFFFU) {
-                                        fn_802636F4();
-                                        result = 0;
-                                        goto done4;
-                                    }
-                                    *(s32 *)(slot + 0x20) = 0;
-                                    typep[offset] = 1;
-                                }
-                                id = *(u32 *)(lbl_8034D4B8 + offset);
-                                if ((u32)(id + 0x10000) != 0xFFFFU) {
-                                    result = fn_8024E100(id);
-                                } else {
-                                    result = 1;
-                                }
-                            }
-                            fn_802636F4();
-                            goto after4;
-done4:
-                            ;
-after4:
-                            ;
-                        } else {
-                            result = 1;
-                        }
-                    }
-                    fn_802636F4();
-done3:
-                    ;
-                } else {
-                    result = 1;
-                }
-            }
-            fn_802636F4();
-done2:
-            ;
-            outerResult = result;
+        if (lbl_8034D4B8[index].parent != 0xFFFFFFFF) {
+            ret = fn_8024E100(lbl_8034D4B8[index].parent);
         } else {
-            outerResult = 1;
+            ret = 1;
         }
     }
     fn_802636F4();
-    return outerResult;
+    return ret;
 }
 #pragma pop
-#pragma pop
+#pragma push
+#pragma optimization_level 3
+#pragma inline_depth(4)
 void fn_8024E758(u32 arg0)
 {
-    extern u8 lbl_8034D4B8[];
+    extern Slot_8024D3C4 lbl_8034D4B8[];
     void fn_8026372C(void);
     void fn_802636F4(void);
     void fn_80256DD8(s32);
-    s32 fn_8024C664(u32);
-
-    u8 *base;
-    u8 *scan;
-    u8 *typep;
-    s32 index;
-    s32 offset;
-    u32 parent;
-    u8 type;
-    s32 i;
+    u32 index;
 
     fn_8026372C();
-    base = lbl_8034D4B8;
-    scan = base;
-    index = 0;
-    for (i = 0; i < 64; i++, scan += 0x68) {
-        if (scan[0xC] != 0 && arg0 == *(u32 *)(scan + 4)) {
-            index = i;
-            goto found1;
+    index = fn_8024C664(arg0);
+    if (index != 0xFFFFFFFF) {
+        if (lbl_8034D4B8[index].state == 1 || lbl_8034D4B8[index].state == 2) {
+            fn_80256DD8(lbl_8034D4B8[index].handle);
+            lbl_8034D4B8[index].state = 3;
         }
-    }
-    index = -1;
-found1:
-    if ((u32)(index + 0x10000) != 0xFFFFU) {
-        offset = index * 0x68;
-        typep = lbl_8034D4B8 + 0xC;
-        type = typep[offset];
-        if (type == 1 || type == 2) {
-            fn_80256DD8(*(s32 *)(lbl_8034D4B8 + offset + 0x4C));
-            typep[offset] = 3;
-        }
-        parent = *(u32 *)(lbl_8034D4B8 + offset);
-        if ((u32)(parent + 0x10000) != 0xFFFFU) {
-            fn_8026372C();
-            scan = base;
-            index = 0;
-            for (i = 0; i < 64; i++, scan += 0x68) {
-                if (scan[0xC] != 0 && parent == *(u32 *)(scan + 4)) {
-                    index = i;
-                    goto found2;
-                }
-            }
-            index = -1;
-found2:
-            if ((u32)(index + 0x10000) != 0xFFFFU) {
-                offset = index * 0x68;
-                type = typep[offset];
-                if (type == 1 || type == 2) {
-                    fn_80256DD8(*(s32 *)(lbl_8034D4B8 + offset + 0x4C));
-                    typep[offset] = 3;
-                }
-                parent = *(u32 *)(lbl_8034D4B8 + offset);
-                if ((u32)(parent + 0x10000) != 0xFFFFU) {
-                    fn_8026372C();
-                    scan = base;
-                    index = 0;
-                    for (i = 0; i < 64; i++, scan += 0x68) {
-                        if (scan[0xC] != 0 && parent == *(u32 *)(scan + 4)) {
-                            index = i;
-                            goto found3;
-                        }
-                    }
-                    index = -1;
-found3:
-                    if ((u32)(index + 0x10000) != 0xFFFFU) {
-                        offset = index * 0x68;
-                        type = typep[offset];
-                        if (type == 1 || type == 2) {
-                            fn_80256DD8(*(s32 *)(lbl_8034D4B8 + offset + 0x4C));
-                            typep[offset] = 3;
-                        }
-                        parent = *(u32 *)(lbl_8034D4B8 + offset);
-                        if ((u32)(parent + 0x10000) != 0xFFFFU) {
-                            fn_8026372C();
-                            index = 0;
-                            for (i = 0; i < 64; i++, base += 0x68) {
-                                if (base[0xC] != 0 && parent == *(u32 *)(base + 4)) {
-                                    index = i;
-                                    goto found4;
-                                }
-                            }
-                            index = -1;
-found4:
-                            if ((u32)(index + 0x10000) != 0xFFFFU) {
-                                offset = index * 0x68;
-                                type = typep[offset];
-                                if (type == 1 || type == 2) {
-                                    fn_80256DD8(*(s32 *)(lbl_8034D4B8 + offset + 0x4C));
-                                    typep[offset] = 3;
-                                }
-                                parent = *(u32 *)(lbl_8034D4B8 + offset);
-                                if ((u32)(parent + 0x10000) != 0xFFFFU) {
-                                    fn_8026372C();
-                                    index = fn_8024C664(parent);
-                                    if ((u32)(index + 0x10000) != 0xFFFFU) {
-                                        offset = index * 0x68;
-                                        type = typep[offset];
-                                        if (type == 1 || type == 2) {
-                                            fn_80256DD8(*(s32 *)(lbl_8034D4B8 + offset + 0x4C));
-                                            typep[offset] = 3;
-                                        }
-                                        if ((u32)(*(u32 *)(lbl_8034D4B8 + offset) + 0x10000) != 0xFFFFU) {
-                                            fn_8024E758(*(u32 *)(lbl_8034D4B8 + offset));
-                                        }
-                                    }
-                                    fn_802636F4();
-                                }
-                            }
-                            fn_802636F4();
-                        }
-                    }
-                    fn_802636F4();
-                }
-            }
-            fn_802636F4();
+        if (lbl_8034D4B8[index].parent != 0xFFFFFFFF) {
+            fn_8024E758(lbl_8034D4B8[index].parent);
         }
     }
     fn_802636F4();
 }
+#pragma pop
+#pragma optimization_level 4
 
 #pragma global_optimizer on
 s32 fn_8024EE6C(u16 id, s32 data);
