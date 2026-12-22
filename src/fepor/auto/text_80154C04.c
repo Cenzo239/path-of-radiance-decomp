@@ -5,6 +5,18 @@ extern u32 *lbl_80367140;
 typedef struct { u8 r, g, b, a; } Color;
 typedef struct { s32 c0, c1, c2, c3; } Color4;
 typedef struct { s32 c3, c2, c1, c0; } Color4rev;
+/* The colour tables and the texture slot of this TU; the gradient frame fn_80159898 addresses them
+   from one base register, so they are defined here (see docs/PORT_HACKS.md section 6). */
+static u8 lbl_80330D18[64];
+static u8 lbl_80330D08[0x10];
+static u8 lbl_80330CF8[0x10];
+static u8 lbl_80330CE8[0x10];
+static void StaticPool_80330CE8(void **p) {
+    *p = lbl_80330CE8;
+    *p = lbl_80330CF8;
+    *p = lbl_80330D08;
+    *p = lbl_80330D18;
+}
 
 s32 fn_8014E3A0(void);
 
@@ -1519,6 +1531,41 @@ static inline void DrawGrad_9898(s16 x, s16 y, s16 w, s16 h, s32 flags, GradCol_
     fn_800072B0(&c0, &c1, &c2, &c3);
     fn_80007884();
 }
+typedef struct GCol_9898 { u32 v; } GCol_9898;
+static inline void DrawGrad2_9898(s16 x, s16 y, s16 w, s16 h, s32 flags, GCol_9898 *src) {
+    void fn_8000A258(void);
+    void fn_8000A174(void *, u16);
+    void fn_8000A248(void);
+    void fn_80007898(s32);
+    void fn_800077D8(f32, f32, f32, f32);
+    void fn_800075D8(void);
+    void fn_800072B0(u32 *, u32 *, u32 *, u32 *);
+    void fn_80007884(void);
+    GCol_9898 c0;
+    GCol_9898 c1;
+    GCol_9898 c2;
+    GCol_9898 c3;
+    GCol_9898 d0;
+    GCol_9898 d1;
+    GCol_9898 d2;
+    GCol_9898 d3;
+    fn_8000A258();
+    fn_8000A174(NULL, (u16)(flags | 2));
+    fn_8000A248();
+    c0 = src[0];
+    c1 = src[1];
+    c2 = src[2];
+    c3 = src[3];
+    fn_80007898(3);
+    fn_800077D8((f32)x, (f32)y, (f32)w, (f32)h);
+    fn_800075D8();
+    d3 = c3;
+    d2 = c2;
+    d1 = c1;
+    d0 = c0;
+    fn_800072B0(&d0.v, &d1.v, &d2.v, &d3.v);
+    fn_80007884();
+}
 void fn_80159898(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     void fn_8006ECCC(s32, void *, s32);
     void fn_8000A258(void);
@@ -1526,7 +1573,6 @@ void fn_80159898(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     void fn_80009C0C(f32);
     s32 fn_80009E44(f32 *);
     void fn_80009E64(s32, f32);
-    extern u8 lbl_80330CE8[0x40];
     extern s32 lbl_803680C8;
     extern UiRect_69C4 lbl_80367E28;
     extern UiRect_69C4 lbl_80367E00;
@@ -1536,17 +1582,16 @@ void fn_80159898(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     extern UiRect_69C4 lbl_80367E20;
     extern UiRect_69C4 lbl_80367E08;
     extern UiRect_69C4 lbl_80367E10;
-    s32 saved;
     f32 sp28;
-    u8 *base;
     s16 x;
     s16 y;
     s16 x2;
     s16 y2;
-    s16 t19;
     s16 t20;
     s16 t21;
+    s16 t19;
     s16 y3;
+    s32 saved;
     s32 dw;
     s32 dh;
     s16 yt;
@@ -1556,40 +1601,39 @@ void fn_80159898(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     y = arg1;
     x2 = Add_9898(x, arg2);
     y2 = Add_9898(y, arg3);
-    base = lbl_80330CE8;
 
     y3 = (s16)(y2 - (s16)(lbl_80367E28.f6 - lbl_80367E28.f2));
     t19 = (s16)(x2 - (s16)(lbl_80367E28.f4 - lbl_80367E28.f0));
-    t20 = (s16)(x + (s16)(lbl_80367E00.f4 - lbl_80367E00.f0));
     t21 = (s16)(y + (s16)(lbl_80367E00.f6 - lbl_80367E00.f2));
+    t20 = (s16)(x + (s16)(lbl_80367E00.f4 - lbl_80367E00.f0));
 
     saved = fn_80009E44(&sp28);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x5F);
-    TileCorner_9898(x, y, &lbl_80367E00, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x5F);
+    TileCorner_9898(x, y, &lbl_80367E00, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x65);
-    TileCornerR_9898(x2, arg1, &lbl_80367E30, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x65);
+    TileCornerR_9898(x2, arg1, &lbl_80367E30, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x5E);
-    TileCornerB_9898(arg0, y2, &lbl_80367DF8, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x5E);
+    TileCornerB_9898(arg0, y2, &lbl_80367DF8, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x64);
-    TileCornerRB_9898(x2, y2, &lbl_80367E28, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x64);
+    TileCornerRB_9898(x2, y2, &lbl_80367E28, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x62);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x62);
     dw = t19 - t20;
-    TileH_9898(dw, x, (s16)(y + 4), &lbl_80367E18, &lbl_80367E00, arg5, base + 0x30);
+    TileH_9898(dw, x, (s16)(y + 4), &lbl_80367E18, &lbl_80367E00, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x63);
-    TileYo_9898(dw, x, y2, &lbl_80367E20, &lbl_80367DF8, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x63);
+    TileYo_9898(dw, x, y2, &lbl_80367E20, &lbl_80367DF8, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x60);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x60);
     dh = y3 - t21;
-    TileV_9898(dh, arg0, y, &lbl_80367E08, &lbl_80367E00, arg5, base + 0x30);
+    TileV_9898(dh, arg0, y, &lbl_80367E08, &lbl_80367E00, arg5, lbl_80330D18);
 
-    fn_8006ECCC(lbl_803680C8, base + 0x30, 0x61);
-    TileVRF_9898(dh, x2, y, &lbl_80367E10, &lbl_80367E30, arg5, base + 0x30);
+    fn_8006ECCC(lbl_803680C8, lbl_80330D18, 0x61);
+    TileVRF_9898(dh, x2, y, &lbl_80367E10, &lbl_80367E30, arg5, lbl_80330D18);
 
     fn_8000A258();
     fn_80009C0C(2.0f);
@@ -1598,15 +1642,18 @@ void fn_80159898(s16 arg0, s16 arg1, s32 arg2, s32 arg3, s8 arg4, s32 arg5) {
     yb = (s16)(y2 - 4);
     yt = (s16)(y + 4);
     {
-        s32 i;
-        UiColor_69C4 *p20 = (UiColor_69C4 *)(base + 0x20);
-        UiColor_69C4 *p10 = (UiColor_69C4 *)(base + 0x10);
-        for (i = 0; i < 4; i++) {
-            p20[i].a = arg4;
-            p10[i].a = arg4;
-        }
+        UiColor_69C4 *p20 = (UiColor_69C4 *)lbl_80330D08;
+        UiColor_69C4 *p10 = (UiColor_69C4 *)lbl_80330CF8;
+        p20[0].a = arg4;
+        p10[0].a = arg4;
+        p20[1].a = arg4;
+        p10[1].a = arg4;
+        p20[2].a = arg4;
+        p10[2].a = arg4;
+        p20[3].a = arg4;
+        p10[3].a = arg4;
     }
-    DrawGrad_9898(arg0, yt, (s16)(x2 - x), (s16)(yb - yt), arg5, (GradCol_9898 *)(base + 0x20));
+    DrawGrad2_9898(arg0, yt, (s16)(x2 - x), (s16)(yb - yt), arg5, (GCol_9898 *)lbl_80330D08);
 
     fn_80009E64(saved, sp28);
 }
