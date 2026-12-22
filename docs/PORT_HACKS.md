@@ -543,6 +543,7 @@ only the strings the code uses.
 | `StaticPool_8032FF08`, `StaticPool_800B47F0`, `StaticPool` | `r80143784/fn_80147188.c`, `r800AE5A8/fn_800B47F0.c`, `r800AE5A8/fn_800B412C.c` |
 | `BssOrder_803392E8` | `r801FC634/fn_802003FC.c`, `fn_80200270.c`, `fepor/auto/text_802002F0.c` |
 | `BssOrder_8006F09C`, `BssOrder_8006F020` | `r8005F84C/fn_8006F09C.c`, `fn_8006F020.c` |
+| `StaticPool_80330CE8` (round 43) | `fepor/auto/text_8015BAA8.c`, `fepor/auto/text_80154C04.c`: both units define the same four frame objects `lbl_80330CE8`, `lbl_80330CF8`, `lbl_80330D08`, `lbl_80330D18` as `static u8[]` so the compiler pools them; in the port they are ONE shared set of objects (declare them once, `extern`) |
 
 Related: `#pragma force_active on` blocks (14 files) keep otherwise unreferenced data alive;
 drop them.

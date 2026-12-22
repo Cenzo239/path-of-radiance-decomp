@@ -2975,3 +2975,103 @@ Result: exact 8,565 -> 8,572 (+7 exact, +7,056 B), matched_code 71.41% -> 71.69%
 - `fn_80075C78` (308 B, 74.32% -> 96.82%, `sched`, `src/fepor/auto/text_80075C78.c`): removed `#pragma global_optimizer off` and `#pragma scheduling off`, passed `obj->v21() + x`, `obj->v22() + (y -= 0x3C)`, `fn_8000E0E4(...)` directly into `fn_80166AE8` for C++ RTL argument evaluation (`60/77 -> 68/77`, exact size 77/77 words).
 - `fn_801DC454` (308 B, 86.10% -> 91.43%, `sched`, `src/game/r801CCED4/fn_801DC454.c`): changed `IsTall` return type to `u8` and `dy` to `s32` to reproduce `subi; subfic; nor; srawi 31; and` (`68/77 -> 74/77`, exact size 77/77 words).
 - `fn_8011C018` (332 B, 96.57% -> 99.34%, `regs`, `src/game/r801101D0/fn_8011C018.c`) & `fn_8011C2B8` (332 B, 96.57% -> 99.34%, `regs`, `src/game/r801101D0/fn_8011C2B8.c`): aligned `dy`/`dx` abs idioms with exact twin `fn_8011C164` and removed `#pragma opt_propagation off` (`72/83 -> 73/83`).
+
+## Round 43
+
+Baseline: `main` (`9f4cb7b`, 8,572 / 9,251 exact, 1,798,704 / 2,508,828 B matched = 71.69%; 368 equiv, 309 draft).
+Result: 8,586 / 9,251 exact (+14), 1,818,520 B matched = 72.48% (+19,816 B); 359 equiv, 304 draft.
+
+**Taken over from an unfinished local session (8 files, all unchanged, confirmed by a full build):**
+`src/fepor/auto/text_800138F4.c`, `text_8004E040.c`, `text_800AB75C.c`, `text_80192F70.c`,
+`text_801B0564.c`, `text_801B27B0.c`, `text_801E9E30.c`, `text_80244AE8.c`. Exact: fn_800138F4,
+fn_8004E178, fn_800AC810, fn_80193344, fn_801B0564, fn_801B2A80, fn_801EA018 (+5,200 B);
+fn_80244D64 96.48 -> 99.24.
+
+**New exact matches in the 9-patch frame family (`src/fepor/auto/text_8015BAA8.c`):**
+fn_8015E848 (2,564 B), fn_8015DE0C (2,620 B), fn_8015F24C (2,608 B).
+
+Levers:
+- **Declaration order of locals decides the spill slots.** The first declared local gets the
+  highest stack slot, and the order also decides WHICH of several candidates is spilled.
+  Declaring the saved matrix handle (`s32 saved;`) last, after the s16 edge values, fixed the
+  slot order of fn_8015E848. The last scheduling word of fn_8015DE0C (`mr r19,r0`) went away
+  with the direct call `saved = fn_80009E44(&sp28)` instead of the Push inline.
+- **s16 vs s32 of the edge temporaries** decides `sth`/`lha` against `stw`/`lwz` spills
+  (fn_8015E848: `s32 t19, t20; s16 t21, y3;`; fn_8015DE0C / fn_8015F24C: all four s16, declared
+  `t20, t21, t19, y3`).
+- **Pooled statics for the gradient frames.** The four frame objects at 0x80330CE8..0x80330D18
+  are statics of the original unit: define them in reverse address order plus a
+  `StaticPool_80330CE8` dummy touching them in address order. Then `addi rX,r29,0x10/0x20/0x30`
+  and the unfolded pointer forms come out by themselves (PORT_HACKS section 6).
+- Colour copies of the gradient call: eight one-word struct locals (`c0..c3, d0..d3`) in ONE
+  flat inline, `d3=c3; d2=c2; d1=c1; d0=c0; fn_800072B0(&d0.v, &d1.v, &d2.v, &d3.v)`. Stack
+  rule: locals of an inline: later declared = higher address; locals of the outer function:
+  first declared = highest.
+- Real draft bug: the gradient rectangle of fn_8015DE0C had x and y swapped (original:
+  `xl = (s16)(x + 1)`, `xr = (s16)(x2 - 1)`, drawn at `(xl, arg1, xr - xl, y2 - y)`).
+- **Tile frames (`text_8008563C.c`): the repeated tile blocks are nested inlines with constant
+  float arguments.** fn_8008563C went from 140 to 32 differing words (98.80 -> 99.75, still
+  `regs`) with `DrawCorner(n, x, y, scale)` -> `DrawEdge(n, x, y, w, h)` ->
+  `DrawTexAt(id, n, x0, y0, x1, y1, Color c)`:
+  - `* scale` with `scale = 1.0f` passed as an inline ARGUMENT is not folded and loads the
+    constant into f1 like the original; the draft's `extern f32 lbl_80369430` trick is not needed.
+  - Coordinates written as plain float LITERAL expressions in the arguments (`(fx + fw) - 24.0f`)
+    are forwarded to their first use and CSE'd across the blocks, so they are computed late (after
+    `fn_80007870`) exactly like the original. An `extern f32 lbl_...` constant in such an
+    expression pins the evaluation before the calls (a global may change), and an assignment
+    in the argument is evaluated early as well.
+  - `x + w` / `y + h` inside the edge inline gives the original operand order of the adds.
+  - The colour passed by value (`*fn_8018D900(1)`) gives the one stack slot per block and the
+    `lwz r31,lbl; mr r3,r31` id load.
+  Left: the callee-saved float registers of the four short-lived values per block (sh/sw/tw/th);
+  the long-lived ones match. Declaration order of `tw`/`th` moves it (declare `th` first, assign
+  `tw` first). Not tried on the siblings fn_80086020, fn_80086C14, fn_800875B4 (same recipe; the
+  first block of fn_80086020 passes the alpha and a colour index).
+
+- **Hand-unrolled drafts that call themselves at the bottom are real recursion.** The compiler
+  inlines a self-recursive function into itself to a fixed depth and inlines its helpers in every
+  level but the last (there they are plain calls: that is how to read off the helper names and the
+  depth). Four exact matches in `text_8024CE60.c` (sound slots walking their parent chain):
+  fn_8024D3C4 (1,640 B), fn_8024DA2C (1,748 B), fn_8024E100 (1,624 B), fn_8024E758 (1,812 B).
+  Recipe:
+  - Write the body ONCE in natural struct-array form (`lbl_8034D4B8[index].field`), index as
+    `u32` compared with `0xFFFFFFFF` (gives the `addis/cmplwi 0xffff` test).
+  - The inlined helper (fn_8024C664) must be DEFINED above in the same file in its natural form
+    (it lives in another unit; the extra copy is harmless while the unit is NonMatching), and the
+    caller must NOT declare it again at block scope: a local prototype blocks auto-inlining.
+  - `#pragma optimization_level 3` plus `#pragma inline_depth(N)` per function (3 for fn_8024D3C4,
+    4 for fn_8024DA2C / fn_8024E758; fn_8024E100 matches at any depth). When the size is off,
+    scan the depth and `#pragma inline_max_size(N)` and compare the size with the original.
+  - fn_8024CE60 (same family, natural now, 127 of 345 words): its second level inlines
+    fn_8024C808 but CALLS fn_8024C7F8 / fn_8024C7C4 with the pan bytes on the stack
+    (`stb r27,8(r1)`), while the stand-alone fn_8024C808 (0x44) keeps them in registers. No source
+    form of fn_8024C808 gave both yet.
+- **Same lever on the model-shadow chain** (`text_8005EC18.c`, `text_8005E644.c`):
+  fn_8005E644 86.29 -> 99.26 as three lines (`fn_8005E644(child); fn_8005F12C(arg0, child);
+  fn_8005F230(child);`), fn_8005EC18 96.88 -> 99.22, fn_8005F12C 97.38 -> 98.40. Details:
+  - Only `count` is a local copy of its parameter (`s32 count = arg1; if (count - 1 < 0) return;
+    ... fn_8005EC18(node, count - 1, arg2)`): then each level materialises `count - 1` like the
+    original instead of folding to `count - 2`.
+  - The allocation is the inlined fn_80061870 with real, POOLED string literals
+    (`#pragma pool_strings on`). With `lbl + 0x27` expressions the address is shared between the
+    levels through a saved register; with pooled literals it is rebuilt each time like the
+    original. A static pad function with a 0x27-byte literal stands for the earlier strings of
+    the pool so the offsets are right.
+  - fn_8005F12C calls the real fn_80060690 and indexes the matrices as an array
+    (`(*(M34 **)(src + 0x60))[i]`): the compiler-made offset register then gets the right place.
+    fn_8005F7E0 takes `u8` (no `extsb` at the inlined call).
+  - Left in all four: under `global_optimizer on` the info pointer and the offset of
+    fn_8005F12C swap registers (r30/r31), and the colour arithmetic of fn_8005F230 uses other
+    scratch registers (19 words, index r7 / walker r8 in the original). Solving these two small
+    functions should make fn_8005E644 and fn_8005EC18 exact as well.
+- Other self-calling drafts not tried yet: fn_8003DFB8, fn_800D6374, fn_800DEA50, fn_801FC038,
+  fn_80181DF0, fn_800FEC9C.
+
+Not solved: fn_8015547C / fn_80155F20 (2 words: the s16 edge `t21` is spilled as a word in the
+original, as a halfword here; with other types the compiler spills `y3` instead), fn_801569C4,
+fn_80159898 (96.13 -> 97.67 with the pooled statics; left: rank of `arg1` against `y3`),
+fn_8002A784 (twin of fn_8002A4F4, prologue order). A pragma sweep over 245 non-exact functions
+and a random declaration-order search over the near misses found nothing new.
+
+Tooling note: `check_func.py -d` writes `build/check_func_last.o`; two diff runs at the same time
+overwrite each other (the word count is safe, the printed diff is not).

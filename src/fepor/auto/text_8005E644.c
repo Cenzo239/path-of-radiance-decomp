@@ -255,190 +255,132 @@ void fn_8005D690(u8 *);
 
 #pragma dont_inline reset
 
+/* fn_8005E644 walks the chain by calling itself; the compiler inlines the recursion and the
+ * helpers below (real units: text_8005EC18.c, text_8005F378.c, text_8005F780.c, fn_800605E0.c). */
+#pragma push
+u8 *fn_80060690(u8 *node)
+{
+  while (node != 0)
+  {
+    u8 *info = *((u8 **) (node + 0x40));
+    if (info != 0)
+    {
+      return info;
+    }
+    node = *((u8 **) (node + 4));
+  }
+  return 0;
+}
+
+void fn_8005F12C(u8 *src, u8 *dst)
+{
+  void PSMTXCopy(void *, void *);
+  void fn_8006D378(void *);
+  void fn_801505A8(void *, void *);
+  typedef f32 M34[3][4];
+  u8 *info;
+  s32 i;
+  if (src == 0) return;
+  if (dst == 0) return;
+  info = fn_80060690(src);
+  for (i = 0; i < *(s32 *)(info + 8); i++) {
+    PSMTXCopy((*(M34 **)(src + 0x60))[i], (*(M34 **)(dst + 0x60))[i]);
+  }
+  if (*(u32 *)(src + 0x64) != 0) {
+    for (i = 0; i < *(s32 *)(info + 8); i++) {
+      PSMTXCopy((*(M34 **)(src + 0x64))[i], (*(M34 **)(dst + 0x64))[i]);
+    }
+    fn_8006D378(dst);
+  }
+  PSMTXCopy(src + 0x10, dst + 0x10);
+  if (*(u32 *)(src + 0x54) != 0) {
+    fn_801505A8(src, dst);
+  }
+  *(f32 *)(dst + 0x58) = *(f32 *)(src + 0x58);
+}
+
+#pragma global_optimizer on
+/* helpers of the chain, defined here too so that they inline (real units: text_8005F378.c, text_8005F780.c) */
+void *fn_8005F410(void *arg0)
+{
+    for (;;) {
+        void *n = M2C_FIELD(arg0, void **, 4);
+        if (n && M2C_FIELD(n, u32 *, 0x8C)) arg0 = n;
+        else return arg0;
+    }
+}
+s32 fn_8005F378(void *node) {
+    s32 count;
+    node = fn_8005F410(node);
+    count = 0;
+    for (;;) {
+        node = M2C_FIELD(node, void **, 0x8C);
+        if (node) count++; else break;
+    }
+    return count;
+}
+s32 fn_8005F3B8(void *arg0) {
+    void *var_r4;
+    void *temp_r0;
+    void *temp_r5;
+    unsigned int var_r5;
+
+    var_r4 = arg0;
+loop_1:
+    temp_r5 = M2C_FIELD(var_r4, void **, 4);
+    if ((temp_r5 != NULL) && (M2C_FIELD(temp_r5, u32 *, 0x8C) != 0U)) {
+        var_r4 = temp_r5;
+        goto loop_1;
+    }
+    var_r5 = 0;
+loop_5:
+    if (var_r4 == arg0) {
+        return var_r5;
+    }
+    temp_r0 = M2C_FIELD(var_r4, void **, 0x8C);
+    if (temp_r0 != NULL) {
+        var_r4 = temp_r0;
+        var_r5 += 1;
+        goto loop_5;
+    }
+    return 0;
+}
+void fn_8005F7B0(void *arg0, u8 arg1) {
+    M2C_FIELD(arg0, u8 *, 0xB) = arg1;
+    if (arg1 != 0xFF) {
+        M2C_FIELD(arg0, s32 *, 0) = (s32) (M2C_FIELD(arg0, s32 *, 0) | 0x20);
+        return;
+    }
+    M2C_FIELD(arg0, s32 *, 0) = (s32) (M2C_FIELD(arg0, s32 *, 0) & 0xFFFFFFDF);
+}
+void fn_8005F7E0(void *arg0, u8 arg1, u8 arg2, u8 arg3) {
+    M2C_FIELD(arg0, u8 *, 8) = arg1;
+    M2C_FIELD(arg0, u8 *, 9) = arg2;
+    M2C_FIELD(arg0, u8 *, 0xA) = arg3;
+}
+void fn_8005F230(void *node) {
+    u8 color[4];
+    void *root = fn_8005F410(node);
+    if (root) {
+        s32 count = fn_8005F378(node);
+        s32 index = fn_8005F3B8(node);
+        s32 t; s32 alpha;
+        *(u32 *)color = M2C_FIELD(root, u32 *, 0x88);
+        t = M2C_FIELD(root, u8 *, 0xB);
+        alpha = ((t - (t * index) / (count + 1)) * color[3]) / 255;
+        color[3] = alpha;
+        fn_8005F7B0(node, alpha);
+        fn_8005F7E0(node, color[0], color[1], color[2]);
+    }
+}
+#pragma inline_depth(3)
 void fn_8005E644(void *arg0) {
-    void fn_8005F12C(void *, void *);
-    void fn_8005F230(void *);
-    s32 fn_8005F378(void *);
-    s32 fn_8005F3B8(void *);
-    void *fn_8005F410(void *);
-    void fn_8005F7B0(void *, u8);
-    void fn_8005F7E0(void *, u8, u8, u8);
-    void *fn_80060690(void *);
-    void fn_8006D378(void *);
-    void fn_801505A8(void *, void *);
-    void PSMTXCopy(void *, void *);
-
-    u32 color;
-    void *p;
-    void *q;
-    void *r;
-    s32 n;
-    s32 depth;
-    s32 dist;
-    s32 b;
-    u8 ub;
-    u8 alpha;
-    u8 t;
-    s32 off;
-    void *great;
-    s32 i;
-    void *info;
-    void *grand;
-    void *child;
-
-    child = *(void **)((u8 *)arg0 + 0x8C);
+    void *child = *(void **)((u8 *)arg0 + 0x8C);
     if (child == 0) {
         return;
     }
-
-    grand = *(void **)((u8 *)child + 0x8C);
-    if (grand != 0) {
-        great = *(void **)((u8 *)grand + 0x8C);
-        if (great != 0) {
-            fn_8005E644(great);
-            fn_8005F12C(grand, great);
-            fn_8005F230(great);
-        }
-
-        if (child != 0 && grand != 0) {
-            info = fn_80060690(child);
-            for (i = 0; i < *(s32 *)((u8 *)info + 8); i++) {
-                    PSMTXCopy((u8 *)*(void **)((u8 *)child + 0x60) + i * 0x30,
-                                (u8 *)*(void **)((u8 *)grand + 0x60) + i * 0x30);
-                }
-            if (*(u32 *)((u8 *)child + 0x64) != 0) {
-                for (i = 0; i < *(s32 *)((u8 *)info + 8); i++) {
-                    PSMTXCopy((u8 *)*(void **)((u8 *)child + 0x64) + i * 0x30,
-                                (u8 *)*(void **)((u8 *)grand + 0x64) + i * 0x30);
-                }
-                fn_8006D378(grand);
-            }
-            PSMTXCopy((u8 *)child + 0x10, (u8 *)grand + 0x10);
-            if (*(u32 *)((u8 *)child + 0x54) != 0) {
-                fn_801505A8(child, grand);
-            }
-            *(f32 *)((u8 *)grand + 0x58) = *(f32 *)((u8 *)child + 0x58);
-        }
-
-        info = fn_8005F410(grand);
-        if (info != 0) {
-            n = fn_8005F378(grand);
-            b = fn_8005F3B8(grand);
-            ub = ((u8 *)info)[0xB];
-            color = *(u32 *)((u8 *)info + 0x88);
-            alpha = (u8)(((ub - (ub * b) / (n + 1)) * ((u8 *)&color)[3]) / 255);
-            ((u8 *)&color)[3] = alpha;
-            fn_8005F7B0(grand, alpha);
-            fn_8005F7E0(grand, ((u8 *)&color)[0], ((u8 *)&color)[1], ((u8 *)&color)[2]);
-        }
-    }
-
-    if (arg0 != 0 && child != 0) {
-        p = arg0;
-        goto loop_2;
-    loop_1:
-        if (*(u32 *)((u8 *)p + 0x40) != 0U) {
-            goto block_7;
-        }
-        p = *(void **)((u8 *)p + 4);
-    loop_2:
-        if (p != 0) {
-            goto loop_1;
-        }
-        i = 0;
-        goto block_8;
-    block_7:
-        i = *(s32 *)((u8 *)p + 0x40);
-    block_8:
-        info = (void *)i;
-
-        i = 0;
-        off = i;
-        while (i < *(s32 *)((u8 *)info + 8)) {
-            PSMTXCopy((u8 *)*(void **)((u8 *)arg0 + 0x60) + off,
-                        (u8 *)*(void **)((u8 *)child + 0x60) + off);
-            off += 0x30;
-            i += 1;
-        }
-        if (*(u32 *)((u8 *)arg0 + 0x64) != 0) {
-            i = 0;
-            off = i;
-            while (i < *(s32 *)((u8 *)info + 8)) {
-                PSMTXCopy((u8 *)*(void **)((u8 *)arg0 + 0x64) + off,
-                            (u8 *)*(void **)((u8 *)child + 0x64) + off);
-                off += 0x30;
-                i += 1;
-            }
-            fn_8006D378(child);
-        }
-        PSMTXCopy((u8 *)arg0 + 0x10, (u8 *)child + 0x10);
-        if (*(u32 *)((u8 *)arg0 + 0x54) != 0) {
-            fn_801505A8(arg0, child);
-        }
-        *(f32 *)((u8 *)child + 0x58) = *(f32 *)((u8 *)arg0 + 0x58);
-    }
-
-    p = child;
-    for (;;) {
-        q = *(void **)((u8 *)p + 4);
-        if (q != 0 && *(u32 *)((u8 *)q + 0x8C) != 0) {
-            p = q;
-        } else {
-            break;
-        }
-    }
-
-    if (p != 0) {
-        q = child;
-        for (;;) {
-            r = *(void **)((u8 *)q + 4);
-            if (r != 0 && *(u32 *)((u8 *)r + 0x8C) != 0) {
-                q = r;
-            } else {
-                break;
-            }
-        }
-        depth = 0;
-        for (;;) {
-            q = *(void **)((u8 *)q + 0x8C);
-            if (q != 0) {
-                depth += 1;
-            } else {
-                break;
-            }
-        }
-
-        r = child;
-        for (;;) {
-            q = *(void **)((u8 *)r + 4);
-            if (q != 0 && *(u32 *)((u8 *)q + 0x8C) != 0) {
-                r = q;
-            } else {
-                break;
-            }
-        }
-        dist = 0;
-        while (r != child) {
-            r = *(void **)((u8 *)r + 0x8C);
-            if (r == 0) {
-                dist = 0;
-                break;
-            }
-            dist += 1;
-        }
-
-        ub = ((u8 *)p)[0xB];
-        color = *(u32 *)((u8 *)p + 0x88);
-        t = (u8)(((ub - (ub * dist) / (depth + 1)) * ((u8 *)&color)[3]) / 255);
-        ((u8 *)&color)[3] = t;
-        ((u8 *)child)[0xB] = t;
-        if (t != 0xFF) {
-            *(u32 *)child |= 0x20;
-        } else {
-            *(u32 *)child &= ~0x20;
-        }
-        ((u8 *)child)[8] = ((u8 *)&color)[0];
-        ((u8 *)child)[9] = ((u8 *)&color)[1];
-        ((u8 *)child)[0xA] = ((u8 *)&color)[2];
-    }
+    fn_8005E644(child);
+    fn_8005F12C(arg0, child);
+    fn_8005F230(child);
 }
+#pragma pop
