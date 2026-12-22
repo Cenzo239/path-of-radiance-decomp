@@ -2956,3 +2956,19 @@ Remaining blockers: halfword spills of s16 locals (fn_8015547C, fn_80155F20, fn_
 fn_8015E848, all 2 words or near); fn_8013F748 "map point" family (member function returning a
 point by value); twins not solved: fn_80092ADC/fn_80092C50, fn_80193344/fn_8019477C,
 fn_80070084/fn_801F16EC. Twin-search scripts: scratch twins.py / twins2.py (not in tools/ yet).
+
+## Round 42
+
+Baseline: `main` (`cefec6d`, 8,565 / 9,251 exact, 1,791,648 / 2,508,828 B matched = 71.41%, 97.99% fuzzy; 371 equiv, 313 draft).
+Result: exact 8,565 -> 8,571 (+6 exact, +6,820 B), matched_code 71.41% -> 71.69% (Game Code 68.16% -> 68.47%), fuzzy 97.99% -> 98.00%; equiv 368, draft 310; 0 regressions.
+
+**New 100.0% exact matches (6 functions, +6,820 B):**
+- `fn_801EFDC8` (2,384 B, 99.90% -> 100.0%, `src/fepor/auto/text_801EFDC8.c`): split first `new File` cleanup flag into its own `s8 f0` and changed `flag2` from `s32` to `s8` (`595/596 -> 596/596`).
+- `fn_800F5504` (984 B, 96.04% -> 100.0%, `src/fepor/auto/text_800F4E3C.c`): aligned with exact twin `fn_800F3860` (`#pragma optimization_level 4`, `#pragma opt_propagation off`, `fn_800FDDBC(s32,...)` with `*(s8 *)(unit + ...)`, `fn_800951D0(void *, s32)`, `u8 r = lbl_8032B3C0[0x21c]; return r;`, and local decl order; `175/246 -> 246/246`).
+- `fn_800939FC` (940 B, 97.69% -> 100.0%, `src/fepor/auto/text_80093708.c`): aligned with exact twin `fn_80093708` using `#pragma optimization_level 3`, `CheckUse_80093708` / `CheckSpecial_80093708`, and `static inline u8 Item_HasFlag(void *item, u64 mask)` so `0` and `8` color into `r5` / `r0` (`189/235 -> 235/235`).
+- `fn_800F4E3C` (868 B, 96.31% -> 100.0%, `src/fepor/auto/text_800F4E3C.c`): aligned with exact twin `fn_800F3860` (`179/217 -> 217/217`).
+- `fn_800F51A0` (868 B, 96.31% -> 100.0%, `src/fepor/auto/text_800F4E3C.c`): aligned with exact twin `fn_800F3860` (`179/217 -> 217/217`).
+- `fn_80093DA8` (776 B, 97.21% -> 100.0%, `src/fepor/auto/text_80093708.c`): aligned with exact twin `fn_80093708` + `Item_HasFlag(arg1, 8)` (`148/194 -> 194/194`).
+
+**Improved equivalents (2 functions):**
+- `fn_8011C018` (332 B, 96.57% -> 99.34%, `regs`, `src/game/r801101D0/fn_8011C018.c`) & `fn_8011C2B8` (332 B, 96.57% -> 99.34%, `regs`, `src/game/r801101D0/fn_8011C2B8.c`): aligned `dy`/`dx` abs idioms with exact twin `fn_8011C164` and removed `#pragma opt_propagation off` (`72/83 -> 73/83`).

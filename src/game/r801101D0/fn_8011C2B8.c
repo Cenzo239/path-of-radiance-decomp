@@ -18,19 +18,18 @@ extern TileList lbl_802EF4E0; /* placement tiles */
 Tile *fn_8002F658(TileList *, s32);
 
 #pragma push
-#pragma opt_propagation off
 #pragma use_lmw_stmw on
 BOOL fn_8011C2B8(Tile *self) {
     s16 bestDist;
     Tile *best;
     s32 i;
     Tile *other;
-    u32 oy;
     u32 ox;
+    u32 oy;
     u32 sy;
     u32 sx;
-    s32 dy;
     s32 dx;
+    s32 dy;
     s16 dist;
     u8 prefer;
     Tile *result;
@@ -47,13 +46,13 @@ BOOL fn_8011C2B8(Tile *self) {
         if ((s8)sy <= (s8)oy) {
             continue;
         }
-        dy = (s8)sy - (s8)oy;
-        if ((self->y - other->y) < 0) {
-            dy = -dy;
-        }
+        dy = ((s8)sy - (s8)oy) < 0 ? -((s8)sy - (s8)oy) : ((s8)sy - (s8)oy);
         ox = ((u8 *)other)[0];
         sx = ((u8 *)self)[0];
-        dx = ((s8)sx - (s8)ox) < 0 ? -((s8)sx - (s8)ox) : ((s8)sx - (s8)ox);
+        dx = (s8)sx - (s8)ox;
+        if ((self->x - other->x) < 0) {
+            dx = -dx;
+        }
         dist = (s16)(dx + dy);
         if (bestDist < dist) {
             continue;

@@ -475,26 +475,27 @@ void fn_801EFDC8(void *arg0) {
     s8 g1;
     s32 kind;
     s32 pos;
+    s8 f0;
     s8 flag0;
     void *file2;
     void *base;
     s32 j;
     s8 g0;
-    s32 flag2;
+    s8 flag2;
     s8 flag1;
 
     self = arg0;
     fn_800D58C0(arg0);
     fn_800C9ABC(&path, lbl_8027F26C + 0x22E, &sp2C);
     fn_800C992C(&path, 0x234 + lbl_8027F26C, strlen(lbl_8027F26C + 0x234));
-    flag0 = 0;
+    f0 = 0;
     file = fn_800C42D8(0x60);
     if (file) {
         fn_800C9ABC(&spF8, 0x1DB + lbl_8027F26C, &sp28);
-        flag0 = 1;
+        f0 = 1;
         file = fn_800C91EC(file, &path, &spF8);
     }
-    if (flag0) {
+    if (f0) {
         fn_800C9A60(&spF8, -1);
     }
 

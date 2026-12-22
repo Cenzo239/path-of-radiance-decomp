@@ -2627,8 +2627,8 @@ s32 fn_800F4D78(void *unit, void *target, void **itemSlot);
 
 
 #pragma push
-#pragma global_optimizer on
 #pragma optimization_level 4
+#pragma opt_propagation off
 u8 fn_800F4E3C(u8 (*filter)(void *), u8 action) {
     extern u8 lbl_8032B3C0[], lbl_802EF4C8[], lbl_802CA518[], lbl_802B14E4[];
     void fn_80022DAC(void *,s32,s32);
@@ -2639,18 +2639,18 @@ u8 fn_800F4E3C(u8 (*filter)(void *), u8 action) {
     s32 fn_80230BCC(s32);
     u8 fn_8001DD54(void *,void *);
     s8 fn_8003A398(void *);
-    void fn_800FDDBC(s8,s8,u8,u8,s32);
+    void fn_800FDDBC(s32,s32,s32,s32,s32);
     u8 fn_800F7F00(void *,void *);
     void fn_800951D0(void *,u16);
     void fn_800FB96C(u8,s8,s8,void *,u8,u8,s8,s32,s32);
     u8 flags[8];
     struct { u8 x,y; u16 item; u8 *unit; s32 score; } result;
     s32 dy;
-    u8 sx, range, outside, maxRange, minRange;
-    u8 *unit;
+    u8 cx, range, outside, maxRange, minRange;
     u8 *self;
+    u8 *unit;
     s32 dist;
-    u8 cx, cy;
+    u8 sx, cy;
     u8 *ctx;
     u8 *map;
     void **slot;
@@ -2679,8 +2679,9 @@ u8 fn_800F4E3C(u8 (*filter)(void *), u8 action) {
             if(!filter(unit))continue;
             cx=unit[0x19e]; sx=self[0x19e];
             dy=fn_80230BCC((s8)self[0x19f]-(s8)unit[0x19f]);
-            dist=dy+fn_80230BCC((s8)sx-(s8)cx);
-            if(dist>(u8)(*slot ? fn_8001DD54(*slot,self) : 0)+(s8)fn_8003A398(self))continue;
+            dist=fn_80230BCC((s8)sx-(s8)cx);
+            dist=dist+dy;
+            if(dist>(s8)fn_8003A398(self)+(u8)(*slot ? fn_8001DD54(*slot,self) : 0))continue;
             if(*(u32 *)(unit+0x1a0)&0x010000dc)continue;
             cx=unit[0x19e]; cy=unit[0x19f]; outside=0;
             if((s8)cx<(s8)map[8] || (s8)map[10]-1<(s8)cx ||
@@ -2688,7 +2689,7 @@ u8 fn_800F4E3C(u8 (*filter)(void *), u8 action) {
             if(outside)continue;
             maxRange=*slot ? fn_8001DD54(*slot,unit) : 0;
             minRange=*slot ? ((u8 *)*slot)[0x1d] : 0;
-            fn_800FDDBC((s8)unit[0x19e],(s8)unit[0x19f],minRange,maxRange,6);
+            fn_800FDDBC(*(s8 *)(unit+0x19e),*(s8 *)(unit+0x19f),minRange,maxRange,6);
             result.unit=unit;
             if(fn_800F7F00(self,&result) && result.score>score) {
                 bx=result.x; score=result.score; by=result.y; item=result.item; best=result.unit;
@@ -2699,13 +2700,13 @@ u8 fn_800F4E3C(u8 (*filter)(void *), u8 action) {
         if(item<4)fn_800951D0(self,item);
         fn_800FB96C(ctx[8],(s8)bx,(s8)by,best,best[0x19e],best[0x19f],(s8)item,0,0);
     }
-    return lbl_8032B3C0[0x21c];
+    { u8 r = lbl_8032B3C0[0x21c]; return r; }
 }
 #pragma pop
 
 #pragma push
-#pragma global_optimizer on
 #pragma optimization_level 4
+#pragma opt_propagation off
 u8 fn_800F51A0(u8 (*filter)(void *), u8 action) {
     extern u8 lbl_8032B3C0[], lbl_802EF4C8[], lbl_802CA518[], lbl_802B14E4[];
     void fn_80022DAC(void *,s32,s32);
@@ -2716,18 +2717,18 @@ u8 fn_800F51A0(u8 (*filter)(void *), u8 action) {
     s32 fn_80230BCC(s32);
     u8 fn_8001DD54(void *,void *);
     s8 fn_8003A398(void *);
-    void fn_800FDDBC(s8,s8,u8,u8,s32);
+    void fn_800FDDBC(s32,s32,s32,s32,s32);
     u8 fn_800F805C(void *,void *);
     void fn_800951D0(void *,u16);
     void fn_800FB96C(u8,s8,s8,void *,u8,u8,s8,s32,s32);
     u8 flags[8];
     struct { u8 x,y; u16 item; u8 *unit; s32 score; } result;
     s32 dy;
-    u8 sx, range, outside, maxRange, minRange;
+    u8 cx, range, outside, maxRange, minRange;
     u8 *self;
     u8 *unit;
     s32 dist;
-    u8 cx, cy;
+    u8 sx, cy;
     u8 *ctx;
     u8 *map;
     void **slot;
@@ -2756,7 +2757,8 @@ u8 fn_800F51A0(u8 (*filter)(void *), u8 action) {
             if(!filter(unit))continue;
             cx=unit[0x19e]; sx=self[0x19e];
             dy=fn_80230BCC((s8)self[0x19f]-(s8)unit[0x19f]);
-            dist=fn_80230BCC((s8)sx-(s8)cx)+dy;
+            dist=fn_80230BCC((s8)sx-(s8)cx);
+            dist=dist+dy;
             if(dist>(s8)fn_8003A398(self)+(u8)(*slot ? fn_8001DD54(*slot,self) : 0))continue;
             if(*(u32 *)(unit+0x1a0)&0x010000dc)continue;
             cx=unit[0x19e]; cy=unit[0x19f]; outside=0;
@@ -2765,7 +2767,7 @@ u8 fn_800F51A0(u8 (*filter)(void *), u8 action) {
             if(outside)continue;
             maxRange=*slot ? fn_8001DD54(*slot,unit) : 0;
             minRange=*slot ? ((u8 *)*slot)[0x1d] : 0;
-            fn_800FDDBC((s8)unit[0x19e],(s8)unit[0x19f],minRange,maxRange,6);
+            fn_800FDDBC(*(s8 *)(unit+0x19e),*(s8 *)(unit+0x19f),minRange,maxRange,6);
             result.unit=unit;
             if(fn_800F805C(self,&result) && result.score>score) {
                 bx=result.x; score=result.score; by=result.y; item=result.item; best=result.unit;
@@ -2776,7 +2778,7 @@ u8 fn_800F51A0(u8 (*filter)(void *), u8 action) {
         if(item<4)fn_800951D0(self,item);
         fn_800FB96C(ctx[8],(s8)bx,(s8)by,best,best[0x19e],best[0x19f],(s8)item,0,0);
     }
-    return lbl_8032B3C0[0x21c];
+    { u8 r = lbl_8032B3C0[0x21c]; return r; }
 }
 #pragma pop
 
@@ -2785,118 +2787,83 @@ u8 fn_800F51A0(u8 (*filter)(void *), u8 action) {
 #pragma opt_loop_invariants reset
 #pragma opt_strength_reduction reset
 
-#pragma use_lmw_stmw on
-u8 fn_800F5504(u8 (*arg0)(void *), u8 arg1) {
-    extern u8 lbl_8032B3C0[];
-    extern u8 lbl_802EF4C8[];
-    extern u8 lbl_802CA518[];
-    extern u8 lbl_802B14E4[];
+#pragma push
+#pragma optimization_level 4
+#pragma opt_propagation off
+u8 fn_800F5504(u8 (*filter)(void *), u8 action) {
+    extern u8 lbl_8032B3C0[], lbl_802EF4C8[], lbl_802CA518[], lbl_802B14E4[];
     extern char lbl_80272DB0[];
+    void fn_80022DAC(void *,s32,s32);
+    void fn_80022FD8(void *,s32);
+    void fn_800FE2A0(void *,s32,s32);
+    void **fn_80037BBC(void *,s32);
+    u8 fn_8009339C(void *,void *);
+    void fn_80015320(s32,u8 *);
     s32 fn_80230BCC(s32);
-    void fn_80022DAC(void*, u32, u32);
-    void fn_80022FD8(void *, s32);
-    void fn_800FE2A0(void *, s32, s32);
-    void **fn_80037BBC(void *, s32);
-    u8 fn_8009339C(void *);
-    void fn_80015320(s32, u8 *);
+    u8 fn_8001DD54(void *,void *);
     s8 fn_8003A398(void *);
-    u8 fn_8001DD54(void *, void *);
-    void fn_800FDDBC(s32, s32, u8, u8, s32);
-    u8 fn_800F81B8(void *, void *);
-    u8 fn_80105BC0(void *, s32);
-    u8 fn_800F35B0(u8 (*)(void *), char *, void *, s32);
-    void fn_800951D0(void *);
-    void fn_800FB96C(u8, s8, s8, void *, u8, u8, s8, s32, s32);
-
-    struct { u8 x, y; u16 item; u8 *unit; s32 score; } result;
+    void fn_800FDDBC(s32,s32,s32,s32,s32);
+    u8 fn_800F81B8(void *,void *);
+    u8 fn_80105BC0(void *,s32);
+    u8 fn_800F35B0(u8 (*)(void *),char *,void *,s32);
+    void fn_800951D0(void *,s32);
+    void fn_800FB96C(u8,s8,s8,void *,u8,u8,s8,s32,s32);
     u8 flags[8];
-    s32 map0;
+    struct { u8 x,y; u16 item; u8 *unit; s32 score; } result;
+    s32 dy;
+    u8 cx, range, outside, maxRange, minRange;
     u8 *unit;
-    u8 outside, cx, cy, r, t, range, a, b;
-    s32 dy, dist;
+    s32 dist;
+    u8 sx, cy;
     u8 *ctx;
     u8 *map;
-    void **list;
-    s32 j;
-    s32 i;
-    u16 item;
-    u8 by;
-    u8 bx;
-    u8 *best;
-    s32 score;
+    void **slot;
     u8 *self;
-
-    ctx = lbl_802EF4C8;
-    map0 = (s32)lbl_802CA518;
-    score = (s32)0x80000000;
-    best = 0;
-    ctx[8] = arg1;
-    self = *(u8 **)ctx;
-    if ((lbl_8032B3C0[1] & 2) || (*(u32 *)(self + 0x254) & 0x03000000)) {
-        fn_80022DAC((void *)map0, 5, -1);
-        fn_80022FD8((void *)map0, 5);
-        (*(u16 **)(map0 + 0x14190))[*(s8 *)(self + 0x19E) + (*(s8 *)(self + 0x19F) << 6)] = 0;
-    } else {
-        fn_800FE2A0(self, 5, -1);
-    }
-    map = lbl_802CA518;
-    for (i = 0; i < 4; i++) {
-        list = fn_80037BBC(self, i);
-        if (*list == 0) {
-            break;
-        }
-        if (!fn_8009339C(self)) {
-            continue;
-        }
-        result.item = (u16)i;
-        fn_80015320(1, flags);
-        for (j = 1; j <= 0x9F; j++) {
-            unit = (u8)j ? lbl_802B14E4 + ((u8)j - 1) * 0x280 : 0;
-            if (!*(u32 *)(unit + 0x188)) {
-                continue;
-            }
-            if (!flags[*(u8 *)(*(u8 **)(unit + 0x190) + 8)]) {
-                continue;
-            }
-            if (!arg0(unit)) {
-                continue;
-            }
-            a = unit[0x19E];
-            b = self[0x19E];
-            dy = fn_80230BCC(*(s8 *)(self + 0x19F) - *(s8 *)(unit + 0x19F));
-            dist = fn_80230BCC((s8)b - (s8)a) + dy;
-            range = *list ? (u8)fn_8001DD54(*list, self) : 0;
-            if (dist > (s8)fn_8003A398(self) + range) {
-                continue;
-            }
-            if (*(u32 *)(unit + 0x1A0) & 0x10000DC) {
-                continue;
-            }
-            outside = 0;
-            cx = unit[0x19E];
-            cy = unit[0x19F];
-            if ((s8)cx < *(s8 *)(map + 8) || *(s8 *)(map + 0xA) - 1 < (s8)cx || (s8)cy < *(s8 *)(map + 9) || *(s8 *)(map + 0xB) - 1 < (s8)cy) {
-                outside = 1;
-            }
-            if (outside) {
-                continue;
-            }
-            r = *list ? (u8)fn_8001DD54(*list, unit) : 0;
-            t = *list ? *((u8 *)*list + 0x1D) : 0;
-            fn_800FDDBC(*(s8 *)(unit + 0x19E), *(s8 *)(unit + 0x19F), t, r, 6);
-            result.unit = unit;
-            if (fn_800F81B8(self, &result) && result.score > score) {
-                bx = result.x;
-                score = result.score;
-                by = result.y;
-                item = result.item;
-                best = result.unit;
+    s32 score;
+    u8 *best;
+    u8 bx,by;
+    u16 item;
+    s32 i,j;
+    ctx=lbl_802EF4C8; map=lbl_802CA518; score=(s32)0x80000000; best=0;
+    ctx[8]=action; self=*(u8 **)ctx;
+    if ((lbl_8032B3C0[1]&2) || (*(u32 *)(self+0x254)&0x03000000)) {
+        fn_80022DAC(map,5,-1); fn_80022FD8(map,5);
+        (*(u16 **)(map+0x14190))[(s8)self[0x19e]+((s8)self[0x19f]<<6)]=0;
+    } else fn_800FE2A0(self,5,-1);
+    map=lbl_802CA518;
+    for(i=0;i<4;i++) {
+        slot=fn_80037BBC(self,i);
+        if(!*slot)break;
+        if(!fn_8009339C(self,*slot))continue;
+        result.item=i;
+        fn_80015320(1,flags);
+        for(j=1;j<=159;j++) {
+            unit=(u8)j ? lbl_802B14E4+((u8)j-1)*0x280 : 0;
+            if(!*(u32 *)(unit+0x188))continue;
+            if(!flags[(*(u8 **)(unit+0x190))[8]])continue;
+            if(!filter(unit))continue;
+            cx=unit[0x19e]; sx=self[0x19e];
+            dy=fn_80230BCC((s8)self[0x19f]-(s8)unit[0x19f]);
+            dist=fn_80230BCC((s8)sx-(s8)cx);
+            dist=dist+dy;
+            if(dist>(s8)fn_8003A398(self)+(u8)(*slot ? fn_8001DD54(*slot,self) : 0))continue;
+            if(*(u32 *)(unit+0x1a0)&0x010000dc)continue;
+            cx=unit[0x19e]; cy=unit[0x19f]; outside=0;
+            if((s8)cx<(s8)map[8] || (s8)map[10]-1<(s8)cx ||
+               (s8)cy<(s8)map[9] || (s8)map[11]-1<(s8)cy)outside=1;
+            if(outside)continue;
+            maxRange=*slot ? fn_8001DD54(*slot,unit) : 0;
+            minRange=*slot ? ((u8 *)*slot)[0x1d] : 0;
+            fn_800FDDBC(*(s8 *)(unit+0x19e),*(s8 *)(unit+0x19f),minRange,maxRange,6);
+            result.unit=unit;
+            if(fn_800F81B8(self,&result) && result.score>score) {
+                bx=result.x; score=result.score; by=result.y; item=result.item; best=result.unit;
             }
         }
     }
     if (fn_80105BC0(self + 0x1BC, 0x43)) {
-        t = ctx[8];
-        if (fn_800F35B0(arg0, lbl_80272DB0 + 0xD9, &result, 0x1D)) {
+        minRange = ctx[8];
+        if (fn_800F35B0(filter, lbl_80272DB0 + 0xD9, &result, 0x1D)) {
             if (result.score > score) {
                 bx = result.x;
                 by = result.y;
@@ -2904,20 +2871,19 @@ u8 fn_800F5504(u8 (*arg0)(void *), u8 arg1) {
                 item = result.item;
                 best = result.unit;
             } else {
-                ctx[8] = t;
+                ctx[8] = minRange;
             }
         } else {
-            ctx[8] = t;
+            ctx[8] = minRange;
         }
     }
-    if (best) {
-        if (item < 4) {
-            fn_800951D0(self);
-        }
-        fn_800FB96C(ctx[8], (s8)bx, (s8)by, best, best[0x19E], best[0x19F], (s8)item, 0, 0);
+    if(best) {
+        if(item<4)fn_800951D0(self,item);
+        fn_800FB96C(ctx[8],(s8)bx,(s8)by,best,best[0x19e],best[0x19f],(s8)item,0,0);
     }
-    return lbl_8032B3C0[0x21C];
+    { u8 r = lbl_8032B3C0[0x21c]; return r; }
 }
+#pragma pop
 void fn_800F58DC(void *arg0, void *arg1);
 
 
