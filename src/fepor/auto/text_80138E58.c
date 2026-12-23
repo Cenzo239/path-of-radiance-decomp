@@ -876,21 +876,44 @@ extern "C" void fn_80139084(void *arg0, s32 arg1) {
     extern f32 lbl_8036A668, lbl_8036A688, lbl_8036A674, lbl_8036A68C;
     extern void fn_80069F04;
     extern void fn_8013B120;
-    u8 sp1C[0x30];
     u8 sp4C[0x30];
-    f32 sp10[2];
+    u8 sp1C[0x30];
+    f32 sp10[3];
     s32 spC;
     s32 sp8;
-    s16 s14, s16v, s18;
-    s16 rows, index, width, scroll, row_h, sign, n, row, endrow, col, y, x, t;
-    s16 *rect;
-    s16 w, h;
-    s32 visible, ypos, xpos, arg;
-    Node *node;
+    s16 s14;
+    s16 s16v;
+    s16 s18;
+    s16 rows;
+    s32 index;
+    s16 col;
+    s16 y;
+    s16 sign;
+    s16 x;
+    s16 width;
+    s16 t;
+    s32 visible;
+    s32 rowH;
+    s16 row;
+    s16 h;
+    s16 scroll;
+    s32 t32;
+    s32 n32;
+    s16 endrow;
     void *spr;
-    f32 fx, fy, baseX, baseY;
+    f32 baseX;
+    s16 *rect;
+    Node *node;
+    s16 w;
+    s32 rows32;
     Obj *self;
-
+    s32 w32;
+    s32 conv;
+    s32 e32;
+    s32 xpos;
+    s32 arg;
+    f32 baseY;
+    s16 rowH16;
     self = (Obj *)arg0;
     arg = arg1;
     sp8 = *(s32 *)((u8 *)self + 0x12);
@@ -917,30 +940,31 @@ extern "C" void fn_80139084(void *arg0, s32 arg1) {
     rect = self->rect + 2;
     fn_8013F748(self, rect, rect);
 
-    rows = self->a58;
+    rows32 = (s16)self->a58;
     visible = self->v13();
     {
         s16 page0 = self->a56;
         index = (s16)(self->a58 * page0);
     }
-    width = (s16)self->v11();
-    scroll = (s16)self->a5c;
-    row_h = self->a5a;
-    if (scroll < 0) {
-        sign = -1;
+    w32 = self->v11();
+    rowH = (s16)self->a5a;
+    conv = (s32)self->a5c;
+    if ((s16)conv < 0) {
+        t32 = -1;
     } else {
-        t = scroll;
-        sign = (s16)((- (s32)t & ~(s32)t) >> 31);
+        t = (s16)conv;
+        t32 = (u32)(-(s32)t & ~(s32)t) >> 31;
     }
-    if (sign > 0 && (s16)(index - rows) >= 0) {
-        index = (s16)(index - rows);
+    sign = (s16)t32;
+    if (sign > 0 && index - (s16)rows32 >= 0) {
+        index -= rows32;
     }
     node = self->list;
-    n = index;
-    if (index >= 0) {
-        while (n > 0) { node = node->next; n = (s16)(n - 1); }
+    n32 = index;
+    if ((s16)index >= 0) {
+        while ((s16)n32 > 0) { node = node->next; --n32; }
     } else {
-        while (n < 0) { node = node->prev; n = (s16)(n + 1); }
+        while ((s16)n32 < 0) { node = node->prev; ++n32; }
     }
 
     PSMTXRotRad(sp1C, 0x79, lbl_8036A67C);
@@ -962,26 +986,30 @@ extern "C" void fn_80139084(void *arg0, s32 arg1) {
     fn_80009C0C(lbl_8036A68C);
     fn_8000A248();
 
-    endrow = (s16)visible;
-    row = (s16)((-(s32)sign & ~(s32)sign) >> 31);
+    e32 = (s16)visible;
+    row = (-sign & ~sign) >> 31;
     if (sign < 0) {
-        endrow = (s16)(endrow + 1);
+        ++e32;
     }
-    ypos = (s32)(s16)row * (s32)row_h;
-    for (; (s16)row < (s16)endrow; ypos += row_h, row = (s16)(row + 1)) {
+    rowH16 = (s16)rowH;
+    endrow = (s16)e32;
+    scroll = (s16)conv;
+    width = (s16)w32;
+    rows = (s16)rows32;
+    for (; row < endrow; ++row) {
         col = 0;
         xpos = 0;
-        y = (s16)((s16)scroll + (s16)ypos + self->a64);
-        while ((s16)col < (s16)rows) {
+        y = (s16)(scroll + self->a5a + self->a64 + row * rowH16);
+        while (col < rows) {
             if ((u32)(s16)index >= self->a70) goto done;
-            x = (s16)((s16)xpos + (self->a62 + 0x10));
-            baseY = (f32)(s16)(y + self->unkC);
-            baseX = (f32)(s16)(x + self->unkA);
+            x = (s16)(xpos + self->a62 + 0x10);
+            baseX = (f32)(x + self->unkA);
+            baseY = (f32)(y + self->unkC);
             spr = node->spr;
             fn_8004BD1C(node->obj, sp10, lbl_8036A684);
-            fx = baseY + sp10[0];
-            fy = baseX + sp10[1];
-            PSMTXTransApply(sp4C, (u8 *)spr + 0x10, fx, fy, (f32)self->a22);
+            baseX += sp10[0];
+            baseY += sp10[1];
+            PSMTXTransApply(sp4C, (u8 *)spr + 0x10, baseX, baseY, (f32)self->a22);
             if (self->v14(node->obj) != 0) {
                 fn_8005F7E0(spr, 0x80, 0x80, 0x80);
             } else {
@@ -996,8 +1024,8 @@ extern "C" void fn_80139084(void *arg0, s32 arg1) {
             fn_80007884();
             node = node->next;
             xpos += width;
-            col = (s16)(col + 1);
-            index = (s16)(index + 1);
+            ++col;
+            ++index;
         }
     }
 done:

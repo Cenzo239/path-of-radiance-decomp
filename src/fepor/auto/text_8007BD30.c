@@ -964,18 +964,64 @@ void *fn_8007BA4C(void *name, s32 flags);
 void *fn_8007BC3C(s32 a, s32 b, s32 c, s32 d, s32 e);
 
 
+/* The nine process scripts at lbl_80288AD8 / lbl_80288B40 belong to this translation unit: the
+   code addresses them from one base register, so the matching build defines them here
+   (docs/PORT_HACKS.md section 6). Other units use lbl_80288AD8 / lbl_80288B40 as extern; in the
+   port they are the shared objects. */
+#ifndef TARGET_PC
+extern u8 lbl_8026C640[];
+extern u8 lbl_8026C64B[];
+extern u8 lbl_8026C652[];
+extern u8 lbl_8026C662[];
+extern u8 lbl_8026C66F[];
+extern u8 lbl_8026C67C[];
+extern u8 lbl_8026C68A[];
+extern u8 lbl_8026C699[];
+extern u8 lbl_8026C6A7[];
+void fn_8007C018(void *arg0);
+void fn_8007C04C(void *arg0);
+static u32 lbl_80288AD8[6] = {0x2003, (u32)lbl_8026C640, 0x2004, (u32)fn_8007C018, 0x100B, 0x0};
+static u32 proc_80288AF0[7] = {0x2003, (u32)lbl_8026C64B, 0x2004, (u32)fn_8007C018, 0x201A, (u32)fn_8007C04C, 0x0};
+static u32 proc_80288B0C[7] = {0x2003, (u32)lbl_8026C652, 0x2004, (u32)fn_8007B9EC, 0x100A, 0x100B, 0x0};
+static u32 proc_80288B28[6] = {0x2003, (u32)lbl_8026C662, 0x100A, 0x201A, (u32)fn_8007B128, 0x0};
+static u32 lbl_80288B40[8] = {0x2003, (u32)lbl_8026C66F, 0x100A, 0x200F, (u32)fn_8007B104, 0x201A, (u32)fn_8007B044, 0x0};
+static u32 proc_80288B60[8] = {0x2003, (u32)lbl_8026C67C, 0x100A, 0x200F, (u32)fn_8007B01C, 0x201A, (u32)fn_8007AF48, 0x0};
+static u32 proc_80288B80[8] = {0x2003, (u32)lbl_8026C68A, 0x100A, 0x200F, (u32)fn_8007AF00, 0x201A, (u32)fn_8007AE18, 0x0};
+static u32 proc_80288BA0[7] = {0x2003, (u32)lbl_8026C699, 0x200F, (u32)fn_8007ACCC, 0x201A, (u32)fn_8007A8D8, 0x0};
+static u32 proc_80288BBC[43] = {0x2003, (u32)lbl_8026C6A7, 0x1001, 0x200F, (u32)fn_8007A46C, 0x11001, 0x201A, (u32)fn_8007A368, 0x21001, 0x201A, (u32)fn_8007A2AC, 0x31001, 0x200F, (u32)fn_8007A2A0, 0x81001, 0x201A, (u32)fn_8007A1A4, 0x201A, (u32)fn_8007A368, 0x41001, 0x200F, (u32)fn_8007A198, 0x91001, 0x201A, (u32)fn_8007A024, 0x201A, (u32)fn_8007A368, 0x51001, 0x201A, (u32)fn_80079F50, 0x201A, (u32)fn_8007A368, 0x61001, 0x200F, (u32)fn_80079F44, 0x201A, (u32)fn_80079E14, 0x71001, 0x200F, (u32)fn_80079E08, 0x201A, (u32)fn_80079CD8, 0x0};
+static void StaticPool_80288AD8(void **p) {
+    *p = lbl_80288AD8;
+    *p = proc_80288AF0;
+    *p = proc_80288B0C;
+    *p = proc_80288B28;
+    *p = lbl_80288B40;
+    *p = proc_80288B60;
+    *p = proc_80288B80;
+    *p = proc_80288BA0;
+    *p = proc_80288BBC;
+}
+#define FACE_SCRIPT_BIG ((u8 *)lbl_80288AD8)
+#define FACE_SCRIPT_SMALL ((u8 *)proc_80288AF0)
+#define FACE_SCRIPT_EYES ((u8 *)proc_80288BA0)
+#define FACE_SCRIPT_MOUTH ((u8 *)proc_80288BBC)
+#else
+extern u8 lbl_80288AD8[];
+#define FACE_SCRIPT_BIG (lbl_80288AD8)
+#define FACE_SCRIPT_SMALL (lbl_80288AD8 + 0x18)
+#define FACE_SCRIPT_EYES (lbl_80288AD8 + 0xC8)
+#define FACE_SCRIPT_MOUTH (lbl_80288AD8 + 0xE4)
+#endif
 void *fn_8007BD30(s32 index, void *name, s32 x, s32 y, u32 flags, s32 unused, void *parent) {
-extern void *lbl_80312040[]; extern u8 lbl_80288AD8[],lbl_8026C640[];
+extern void *lbl_80312040[]; extern u8 lbl_8026C640[];
 extern f32 lbl_803693D8,lbl_803693D4;
 void *fn_8000D354(void *); void *fn_8000CAF0(void *,void *); void fn_8000C070(void *,s32); s32 fn_802002F0(s32);
-u8 *found; u8 *res; u8 *face; u8 *child; s32 mode; u8 *scripts=lbl_80288AD8;
+u8 *found; u8 *res; u8 *face; u8 *child;
 found=fn_8000D354(name);
 if(found) res=found; else res=fn_8000D354(lbl_8026C640+0xef);
 if(lbl_80312040[index]) return 0;
-mode=flags&0x100;
-if(mode) {
+if((s32)(flags&0x100)!=0) {
 if(!parent) parent=(void *)3;
-face=fn_8000CAF0(scripts,parent);
+face=fn_8000CAF0(FACE_SCRIPT_BIG,parent);
 M2C_FIELD(face,void **,0x34)=res; face[0x40]=index;
 M2C_FIELD(face,f32 *,0x38)=x; M2C_FIELD(face,f32 *,0x3c)=y;
 M2C_FIELD(face,u16 *,0x46)=flags; face[0x41]=255; face[0x42]=0;
@@ -985,17 +1031,17 @@ M2C_FIELD(face,void **,0x50)=0; M2C_FIELD(face,void **,0x54)=0;
 lbl_80312040[index]=face; M2C_FIELD(face,s32 *,0x30)=0; return face;
 }
 if(!parent) parent=(void *)3;
-face=fn_8000CAF0(scripts+0x18,parent);
+face=fn_8000CAF0(FACE_SCRIPT_SMALL,parent);
 M2C_FIELD(face,void **,0x34)=res; face[0x40]=index;
 M2C_FIELD(face,f32 *,0x38)=x; M2C_FIELD(face,f32 *,0x3c)=y;
 M2C_FIELD(face,u16 *,0x46)=flags; face[0x41]=255; face[0x42]=0;
 M2C_FIELD(face,f32 *,0x4c)=1.0f; M2C_FIELD(face,f32 *,0x48)=0.0f;
 if(flags&0x200) { M2C_FIELD(face,u16 *,0x46)&=~0x202; if(M2C_FIELD(M2C_FIELD(face,void **,0x34),u8 *,0x1c)==0) M2C_FIELD(face,u16 *,0x46)|=2; }
 M2C_FIELD(face,void **,0x50)=0; M2C_FIELD(face,void **,0x54)=0;
-if(!mode) {
-if(M2C_FIELD(res,u16 *,0x18)&2) M2C_FIELD(face,void **,0x50)=fn_8000CAF0(scripts+0xc8,face);
+if((s32)(flags&0x100)==0) {
+if(M2C_FIELD(res,u16 *,0x18)&2) M2C_FIELD(face,void **,0x50)=fn_8000CAF0(FACE_SCRIPT_EYES,face);
 if(M2C_FIELD(res,u16 *,0x18)&1) {
-M2C_FIELD(face,void **,0x54)=fn_8000CAF0(scripts+0xe4,face);
+M2C_FIELD(face,void **,0x54)=fn_8000CAF0(FACE_SCRIPT_MOUTH,face);
 switch((s32)(flags&12)) {
 case 12: break;
 case 4: child=M2C_FIELD(face,void **,0x54); if(child) { M2C_FIELD(child,u16 *,0x36)=3; M2C_FIELD(child,u16 *,0x38)=5; fn_8000C070(child,8); } break;

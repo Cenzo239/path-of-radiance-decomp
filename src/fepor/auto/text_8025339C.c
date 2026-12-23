@@ -11,14 +11,8 @@ prev=node->prev;
 if(prev) prev->next=node->next;
 else *(SoundBucketNode **)(lbl_8034C964+node->index*12+offset)=node->next;
 }
-extern u64 lbl_8029F3D0[4];
-extern u32 lbl_8029F3F0[4];
-extern u8 lbl_8034D034[];
 extern f32 lbl_802A4590[512];
 extern u32 lbl_803596F0[8];
-extern u32 lbl_8029F400[8];
-extern u32 lbl_8029F420[4];
-extern u8 lbl_8034CBB4[];
 
 typedef struct AudioGroupSlot { void *node; s32 id; void *data; } AudioGroupSlot;
 typedef struct AudioGroupState { u8 pad[8]; s16 count; u16 padA; AudioGroupSlot slots[128]; } AudioGroupState;
@@ -745,108 +739,65 @@ void fn_80253194(void *voice, u32 *step);
 
 
 void fn_80253298(void *voice, u32 *step);
-#pragma optimization_level 3
-#pragma use_lmw_stmw off
-void fn_8025339C(void *voice, u32 *step) {
-    void fn_8025FFC8(void*, u8, s32, u8, u32, u8);
-    void fn_8025EEE8(u8, u8, s32);
-    u32 tableIndex;
-u32 word;
-    u32 word0;
-    s64 flags;
-    s64 mask;
-    u8 slot;
-u8 controller;
-    u32 key;
-    s32 pitch;
-    s32 adj;
-    u32 param;
-    void *dest;
-    word = step[1];
-    mask = *(s64 *)((u8 *)lbl_8029F3D0 + __rlwinm(word,11,21,28));
-    flags = *(s64 *)((u8 *)voice + 0x114);
-    slot = 0;
-    key=word>>24;
-    dest = lbl_8034D034 + *(u8 *)((u8 *)voice + 0x11F) * 0x90 + key * 0x24;
-    tableIndex = __rlwinm(word,10,22,29);
-    key = *(u32 *)((u8 *)lbl_8029F3F0 + tableIndex);
-    if ((flags & mask) == 0) {
-        *(s64 *)((u8 *)voice + 0x114) = flags | mask;
+/* MusyX synthmacros: route a controller into one of the aux send destinations. */
+typedef struct CtrlDest_339C { u8 data[0x24]; } CtrlDest_339C;
+typedef struct MStep_339C { u32 para[2]; } MStep_339C;
+#pragma push
+#pragma pack(4)
+typedef struct SVoice_339C {
+    u8 pad0[0x114];
+    u64 cFlags;
+    u8 pad11C[3];
+    u8 studio;
+    u8 pad120;
+    u8 midi;
+    u8 midiSet;
+    u8 pad123[0x220 - 0x123];
+    u32 midiDirtyFlags;
+} SVoice_339C;
+#pragma pop
+extern CtrlDest_339C lbl_8034D034[8][4];
+extern CtrlDest_339C lbl_8034CBB4[8][4];
+extern u64 lbl_8029F3D0[4];
+extern u32 lbl_8029F3F0[4];
+extern u64 lbl_8029F400[4];
+extern u32 lbl_8029F420[4];
+void fn_8025EEE8(u8, u8, s32);
+
+static inline void SelectSource_339C(SVoice_339C *svoice, CtrlDest_339C *dest, MStep_339C *cstep, u64 tstflag, u32 dirtyFlag)
+{
+    u8 comb;
+    s32 scale;
+
+    if (!(svoice->cFlags & tstflag)) {
+        comb = 0;
+        svoice->cFlags |= tstflag;
     } else {
-        slot = (u8)word;
+        comb = (u8)cstep->para[1];
     }
-    word0 = step[0];
-    pitch = (s32)(word0 & 0xFFFF0000) / 100;
-    if (pitch < 0) {
-        adj = ((s32)((s8)(step[1] >> 16) << 8)) / 100;
-        pitch = pitch - adj;
+    scale = (s32)(cstep->para[0] & 0xFFFF0000) / 100;
+    if (scale < 0) {
+        scale -= ((s8)(cstep->para[1] >> 16) << 8) / 100;
     } else {
-        adj = ((s32)((s8)(step[1] >> 16) << 8)) / 100;
-        pitch = pitch + adj;
+        scale += ((s8)(cstep->para[1] >> 16) << 8) / 100;
     }
-    controller = (u8)(word0 >> 8);
-    param = (step[1] >> 8)&255;
-    fn_8025FFC8(dest, controller, pitch, slot, (u8)(param != 0), param);
-    if (key & 0x80000000) {
-        fn_8025EEE8(*(u8 *)((u8 *)voice + 0x121), *(u8 *)((u8 *)voice + 0x122), key);
+    fn_8025FFC8(dest, cstep->para[0] >> 8, scale, comb, ((cstep->para[1] >> 8) & 0xFF) != 0, (cstep->para[1] >> 8) & 0xFF);
+    if (dirtyFlag & 0x80000000) {
+        fn_8025EEE8(svoice->midi, svoice->midiSet, dirtyFlag);
     } else {
-        *(u32 *)((u8 *)voice + 0x220) |= key;
-    }
-}
-#pragma use_lmw_stmw reset
-#pragma optimization_level reset
-#pragma optimization_level 3
-#pragma global_optimizer off
-#pragma use_lmw_stmw off
-void fn_80253518(void *voice, u32 *step) {
-    void fn_8025FFC8(void*, u8, s32, u8, u32, u8);
-    void fn_8025EEE8(u8, u8, s32);
-    u32 tableIndex;
-u32 word;
-    u32 word0;
-    u64 flags;
-    u64 mask;
-    u8 slot;
-u8 controller;
-    u32 key;
-    s32 pitch;
-    s32 adj;
-    u8 param;
-    void *dest;
-    word = step[1];
-    mask = *(u64 *)((u8 *)lbl_8029F400 + __rlwinm(word,11,21,28));
-    flags = *(u64 *)((u8 *)voice + 0x114);
-    slot = 0;
-    key=word>>24;
-    dest = lbl_8034CBB4 + *(u8 *)((u8 *)voice + 0x11F) * 0x90 + key * 0x24;
-    tableIndex = __rlwinm(word,10,22,29);
-    key = *(u32 *)((u8 *)lbl_8029F420 + tableIndex);
-    if ((flags & mask) == 0) {
-        *(u64 *)((u8 *)voice + 0x114) = flags | mask;
-    } else {
-        slot = (u8)word;
-    }
-    word0 = step[0];
-    pitch = (s32)(word0 & 0xFFFF0000) / 100;
-    if (pitch < 0) {
-        adj = ((s32)((s8)(step[1] >> 16) << 8)) / 100;
-        pitch = pitch - adj;
-    } else {
-        adj = ((s32)((s8)(step[1] >> 16) << 8)) / 100;
-        pitch = pitch + adj;
-    }
-    controller = (u8)(word0 >> 8);
-    param = (u8)(step[1] >> 8);
-    fn_8025FFC8(dest, controller, pitch, slot, (u8)(param != 0), param);
-    if (key & 0x80000000) {
-        fn_8025EEE8(*(u8 *)((u8 *)voice + 0x121), *(u8 *)((u8 *)voice + 0x122), key);
-    } else {
-        *(u32 *)((u8 *)voice + 0x220) |= key;
+        svoice->midiDirtyFlags |= dirtyFlag;
     }
 }
-#pragma use_lmw_stmw reset
-#pragma global_optimizer reset
-#pragma optimization_level reset
+
+void fn_8025339C(SVoice_339C *svoice, MStep_339C *cstep) {
+    SelectSource_339C(svoice, &lbl_8034D034[svoice->studio][cstep->para[1] >> 24], cstep,
+                      lbl_8029F3D0[cstep->para[1] >> 24], lbl_8029F3F0[cstep->para[1] >> 24]);
+}
+
+void fn_80253518(SVoice_339C *svoice, MStep_339C *cstep) {
+    SelectSource_339C(svoice, &lbl_8034CBB4[svoice->studio][cstep->para[1] >> 24], cstep,
+                      lbl_8029F400[cstep->para[1] >> 24], lbl_8029F420[cstep->para[1] >> 24]);
+}
 
 void fn_80253694(void *arg0, u32 *cmd);
 

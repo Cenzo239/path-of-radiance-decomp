@@ -432,6 +432,41 @@ void fn_80040DA4(void *arg0);
 
 /* Decode map header flags at +0x64 into lbl_80367289 and lbl_8036728A. */
 void fn_80040F90(void *map);
+/* The four process scripts at lbl_802856C8 belong to this translation unit: the code addresses
+   them from one base register, so the matching build defines them here (docs/PORT_HACKS.md
+   section 6). text_800498A4.c uses lbl_802856C8 as extern; in the port they are the shared objects. */
+#ifndef TARGET_PC
+extern char lbl_8026A72E[];
+extern char lbl_8026A73A[];
+extern char lbl_8026A74A[];
+extern char lbl_8026A757[];
+void fn_80048ECC(void *arg0);
+void fn_800490F0(void *arg0);
+void fn_80049144(void *arg0);
+void fn_80049238(void *arg0);
+void fn_8004949C(void *arg0);
+void fn_800494F0(void *arg0);
+void fn_80049594(void *self);
+void fn_8004982C(void *arg0);
+void fn_8004983C(void *arg0);
+void fn_80049A3C(void *arg0);
+void fn_80049A98(void *arg0);
+static u32 lbl_802856C8[8] = {0x2003, (u32)lbl_8026A72E, 0x100A, 0x2004, (u32)fn_80049A3C, 0x201A, (u32)fn_80049A98, 0x0};
+static u32 lbl_802856E8[10] = {0x2003, (u32)lbl_8026A73A, 0x100A, 0x2004, (u32)fn_8004982C, 0x200F, (u32)fn_8004983C, 0x201A, (u32)fn_80049594, 0x0};
+static u32 lbl_80285710[10] = {0x2003, (u32)lbl_8026A74A, 0x100A, 0x2004, (u32)fn_8004949C, 0x200F, (u32)fn_800494F0, 0x201A, (u32)fn_80049238, 0x0};
+static u32 lbl_80285738[16] = {0x2003, (u32)lbl_8026A757, 0x100A, 0x2004, (u32)fn_800490F0, 0x200F, (u32)fn_80049144, 0x201A, (u32)fn_80048ECC, 0x0,
+    0x00010102, 0x02030300, 0x04050506, 0x06070704, 0x00040105, 0x02060307};
+static void StaticPool_802856C8(void **p) {
+    *p = lbl_802856C8;
+    *p = lbl_802856E8;
+    *p = lbl_80285710;
+    *p = lbl_80285738;
+}
+#else
+extern u8 lbl_802856C8[];
+extern u8 lbl_802856E8[];
+extern u8 lbl_80285738[];
+#endif
 #pragma optimization_level 3
 void fn_80041254(void *arg0) {
     void fn_8000BF00(void *);
@@ -448,7 +483,6 @@ void fn_80041254(void *arg0) {
     void fn_8005C7E8(void *);
     void fn_8005BCAC(void);
     void fn_8006805C(f32, f32);
-    extern u8 lbl_802856C8[];
     extern u8 lbl_8026A660[];
     extern u8 lbl_80367AF6;
     extern u8 lbl_80367288;
@@ -469,18 +503,16 @@ void fn_80041254(void *arg0) {
 
     union Colors { u8 bytes[12]; u32 words[3]; }; union Colors colors;
     void *self;
-    u8 *keys;
     s32 off;
     s32 i;
     u8 c0, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11;
 
     self = arg0;
-    keys = lbl_802856C8 + 0x70;
     if (M2C_FIELD(self, u32 *, 0x64) & 0x40000000) {
         M2C_FIELD(self, u32 *, 0x64) &= ~0x40000000;
-        fn_8000BF00(keys);
-        fn_8000BF00(keys - 0x50);
-        fn_8000BF00(keys - 0x70);
+        fn_8000BF00(lbl_80285738);
+        fn_8000BF00(lbl_802856E8);
+        fn_8000BF00(lbl_802856C8);
         fn_8000C60C(M2C_FIELD(self, void **, 0x30));
         M2C_FIELD(self, void **, 0x30) = 0;
         fn_8000C60C(M2C_FIELD(self, void **, 0x2C));

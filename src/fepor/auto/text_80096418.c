@@ -178,7 +178,7 @@ scan1done:
 p=buf;for(i=0;i<n;p++,i++)fn_800558D8((void*)fn_80095FF8(*p));
 saved=*idx;ep=ents;*idx=arg0;count=0;*idx=(s16)arg0+1;
 for(;;){
-cur=*idx;offset=cur*4+4;c=((u8*)idx)[offset];
+cur=(s16)*idx;offset=cur*4+4;c=((u8*)idx)[offset];
 switch(c){
 case 0:case 0x20:case 0x21:case 0x22:case 0x24:goto scan2done;
 case 0x56:

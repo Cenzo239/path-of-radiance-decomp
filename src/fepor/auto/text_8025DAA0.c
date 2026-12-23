@@ -140,8 +140,12 @@ extern void _ExitProcess(void);
 extern s16 lbl_802A1E90[];
 extern u8 lbl_80368AAE;
 extern u8 lbl_80368AAD;
-extern u16 lbl_8035BF18[];
-extern u32 lbl_8035C918[];
+struct Emitter_E4E8;
+struct RunList_E4E8;
+typedef struct SL_DAA0 { struct SL_DAA0 *next; f32 vol; f32 xPan; f32 yPan; f32 zPan; f32 doppler; f32 pitch; struct Emitter_E4E8 *em; } SL_DAA0;
+typedef struct SG_DAA0 { u32 id; SL_DAA0 *list; struct RunList_E4E8 *running; u16 numRunning; } SG_DAA0;
+extern SG_DAA0 lbl_8035BF18[64];
+extern SL_DAA0 lbl_8035C918[64];
 
 u32 fn_8026367C(void);
 u16 fn_8025FC64(u8 arg0, u8 arg1, u8 arg2);
@@ -715,22 +719,17 @@ void fn_8025D328(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *ar
 
 void fn_8025D9A4(u16 *arg0, u32 arg1);
 #pragma optimization_level reset
-typedef struct SL_DAA0 { struct SL_DAA0 *next; f32 vol; f32 v2; f32 v3; f32 v4; f32 v5; f32 v6; void *em; } SL_DAA0;
-typedef struct SG_DAA0 { u32 id; SL_DAA0 *list; void *running; u16 numRunning; } SG_DAA0;
-#define startGroup ((SG_DAA0 *)lbl_8035BF18)
-#define startList ((SL_DAA0 *)lbl_8035C918)
+/* MusyX snd3d: queue an emitter in its group's start list, sorted by volume. */
+#define startGroup lbl_8035BF18
+#define startList lbl_8035C918
 #define startGroupNum lbl_80368AAE
 #define startListNum lbl_80368AAD
 #define EM_GROUP(em) (*(u32 *)((u8 *)(em) + 0x3C))
+#define EM_CAST(em) ((struct Emitter_E4E8 *)(em))
 u32 fn_8025DAA0(void *em, f32 vol, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6)
 {
-    SL_DAA0 *sl;
     s32 i;
-    SL_DAA0 *n;
-    SL_DAA0 **head;
-    SG_DAA0 *g;
-    SL_DAA0 *lsl;
-    u32 num;
+    SL_DAA0 *sl;
 
     for (i = 0; i < startGroupNum; i++) {
         if (EM_GROUP(em) == startGroup[i].id) {
@@ -741,43 +740,34 @@ u32 fn_8025DAA0(void *em, f32 vol, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 a
         if (startGroupNum == 64) {
             return 0;
         }
-        g = startGroup;
-        g[i].list = NULL;
-        g[i].running = NULL;
-        g[i].numRunning = 0;
-        g[i].id = EM_GROUP(em);
+        startGroup[i].list = NULL;
+        startGroup[i].running = NULL;
+        startGroup[i].numRunning = 0;
+        startGroup[i].id = EM_GROUP(em);
         startGroupNum++;
     }
-    num = startListNum;
-    if (num == 64) {
+    if (startListNum == 64) {
         return 0;
     }
-    head = (SL_DAA0 **)&startGroup[i];
-    sl = *++head;
-    lsl = sl;
-    if (sl != NULL) {
-        while ((sl = lsl->next) != NULL) {
-            if (lsl->vol < vol) {
+    if ((sl = startGroup[i].list) != NULL) {
+        for (; sl->next != NULL; sl = sl->next) {
+            if (sl->vol < vol) {
                 break;
             }
-            lsl = sl;
         }
-        n = &startList[(u8)num];
-        n->next = sl;
-        lsl->next = n;
+        startList[startListNum].next = sl->next;
+        sl->next = &startList[startListNum];
     } else {
-        n = &startList[(u8)num];
-        n->next = sl;
-        *head = n;
+        startList[startListNum].next = startGroup[i].list;
+        startGroup[i].list = &startList[startListNum];
     }
-    sl = startList;
-    sl[startListNum].em = em;
-    sl[startListNum].v5 = arg5;
-    sl[startListNum].v6 = arg6;
-    sl[startListNum].v2 = arg2;
-    sl[startListNum].v3 = arg3;
-    sl[startListNum].v4 = arg4;
-    sl[startListNum++].vol = vol;
+    startList[startListNum].em = EM_CAST(em);
+    startList[startListNum].doppler = arg5;
+    startList[startListNum].pitch = arg6;
+    startList[startListNum].xPan = arg2;
+    startList[startListNum].yPan = arg3;
+    startList[startListNum].zPan = arg4;
+    startList[startListNum++].vol = vol;
     return 1;
 }
 #undef startGroup
@@ -786,362 +776,6 @@ u32 fn_8025DAA0(void *em, f32 vol, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 a
 #undef startListNum
 #undef EM_GROUP
 
-void fn_8025DBF4(void) {
-    s32 fn_8024A34C(u16, u8, s32, s32, u8, s32);
-    s32 fn_8024A430(u16);
-    void fn_8024A4AC(s32, s32, s32);
-    void fn_8024A590(s32, s32, s32);
-    void fn_80257224(u32);
-    extern u16 lbl_8035BF18[];
-    extern u8 lbl_8035C318[];
-    extern u8 lbl_80368AAC;
-    extern u8 lbl_80368AAE;
-    extern u8 lbl_80368AAF;
-    extern u8 lbl_80368AB0;
-
-    u8 *voice;
-    u8 *node;
-    s32 i;
-    u8 *entry;
-    u8 *p_head;
-    u8 *p_count;
-    u8 *p_list;
-    u8 *other;
-    u8 *cmd;
-    u8 *list;
-    u8 *cur;
-    u8 *slot;
-    f32 fpan;
-    f32 fspan;
-    f32 fvar;
-    f32 ftime;
-    f32 fvol;
-    f32 dt;
-    f32 ft;
-    s32 handle;
-    s32 v;
-    s32 tmp;
-    u8 vel;
-    u8 n;
-    u16 w;
-    u32 flags;
-
-    if (lbl_80368AAF != 0) {
-        i = 0;
-        entry = (u8 *)lbl_8035BF18;
-        while (i < (s32)lbl_80368AAE) {
-            node = *(u8 **)(entry + 4);
-            p_list = entry + 8;
-            p_head = entry + 4;
-            p_count = entry + 0xC;
-            while (node != NULL) {
-                other = *(u8 **)p_list;
-                if (other != NULL && (lbl_80368AB0 == 0 || !(*(u32 *)entry & 0x80000000) ||
-                    (s32)*(u16 *)p_count >= (s32)*(*(u8 **)(*(u8 **)p_head + 0x1C) + 0x43))) {
-                    dt = *(f32 *)(node + 4) - *(f32 *)(other + 4);
-                    if (!(dt <= (0.08f))) {
-                        if (dt <= (0.15f)) {
-                            voice = *(u8 **)(node + 0x1C);
-                            tmp = *(u16 *)(voice + 0x44) + 1;
-                            *(u16 *)(voice + 0x44) = tmp;
-                            if ((u16)tmp < 0x14) {
-                                goto next1;
-                            }
-                        } else {
-                            *(u16 *)(*(u8 **)(node + 0x1C) + 0x44) = 0;
-                        }
-                    } else {
-                        goto next1;
-                    }
-                }
-                voice = *(u8 **)(node + 0x1C);
-                list = *(u8 **)(voice + 8);
-                if (list == NULL) {
-                    vel = 0xFF;
-                } else {
-                    cmd = *(u8 **)(list + 4);
-                    n = 0;
-                    vel = 0xFF;
-                    while (n < *list) {
-                        if (*(u16 *)cmd == 0x8000) {
-                            vel = cmd[2];
-                            break;
-                        }
-                        cmd += 4;
-                        n++;
-                    }
-                }
-                handle = fn_8024A34C(*(u16 *)(voice + 0x40), vel, 0x7F, 0x40, *(u8 *)(voice + 0x42),
-                                     (*(u32 *)(voice + 0xC) >> 4) & 1);
-                *(s32 *)(voice + 0x38) = handle;
-                if (handle == -1) {
-                    flags = *(u32 *)(voice + 0xC);
-                    if (!(flags & 2)) {
-                        *(u32 *)(voice + 0xC) = flags | 0x40000;
-                        *(u32 *)(voice + 0xC) = *(u32 *)(voice + 0xC) & ~0x20000;
-                    }
-                } else {
-                    flags = *(u32 *)(voice + 0xC);
-                    if (!(flags & 0x20)) {
-                        *(u32 *)(voice + 0xC) = flags | 0x100000;
-                        *(f32 *)(voice + 0x48) = (0.0f);
-                    } else {
-                        *(f32 *)(voice + 0x48) = (1.0f);
-                    }
-                    ftime = *(f32 *)(node + 0x18);
-                    fvar = *(f32 *)(node + 0x14);
-                    fspan = *(f32 *)(node + 0x10);
-                    fpan = *(f32 *)(node + 8);
-                    fvol = *(f32 *)(node + 4);
-                    handle = *(s32 *)(voice + 0x38);
-                    if (*(u32 *)(voice + 0xC) & 0x100000) {
-                        v = 0x7F;
-                        tmp = (s32)((127.0f) * (*(f32 *)(voice + 0x48) * fvol));
-                        if ((u8)tmp <= 0x7F) {
-                            v = tmp;
-                        }
-                        fn_8024A4AC(handle, 7, v);
-                    } else {
-                        v = 0x7F;
-                        ft = (127.0f) * fvol;
-                        tmp = (s32)ft;
-                        if ((u8)tmp <= 0x7F) {
-                            v = tmp;
-                        }
-                        fn_8024A4AC(handle, 7, v);
-                    }
-                    v = 0x7F;
-                    ft = (64.0f) * ((1.0f) + fpan);
-                    tmp = (s32)ft;
-                    if ((u8)tmp <= 0x7F) {
-                        v = tmp;
-                    }
-                    fn_8024A4AC(handle, 0xA, v);
-                    v = 0x7F;
-                    ft = (64.0f) * ((1.0f) - fspan);
-                    tmp = (s32)ft;
-                    if ((u8)tmp <= 0x7F) {
-                        v = tmp;
-                    }
-                    fn_8024A4AC(handle, 0x83, v);
-                    ft = (8192.0f) * fvar;
-                    if (ft > (16383.0f)) {
-                        v = 0x3FFF;
-                    } else {
-                        v = (s32)ft;
-                    }
-                    fn_8024A590(handle, 0x84, v);
-                    if (*(u32 *)(voice + 0xC) & 0x180) {
-                        if ((0.0f) != ftime) {
-                            ft = (16383.0f) * ftime;
-                            if (ft > (16383.0f)) {
-                                v = 0x3FFF;
-                            } else {
-                                v = (s32)ft;
-                            }
-                            fn_8024A590(handle, 0x1F, v);
-                            fn_8024A4AC(handle, 0x4F, 0x7F);
-                        } else {
-                            fn_8024A4AC(handle, 0x4F, 0);
-                        }
-                    }
-                    list = *(u8 **)(voice + 8);
-                    if (list != NULL) {
-                        cmd = *(u8 **)(list + 4);
-                        n = 0;
-                        while (n < *list) {
-                            w = *(u16 *)cmd;
-                            if (!(w & 0xFF00)) {
-                                if (w < 0x40 || w == 0x80 || w == 0x84) {
-                                    fn_8024A590(handle, (u8)w, *(u16 *)(cmd + 2));
-                                } else {
-                                    fn_8024A4AC(handle, (u8)w, cmd[2]);
-                                }
-                            }
-                            cmd += 4;
-                            n++;
-                            list = *(u8 **)(voice + 8);
-                        }
-                    }
-                    *(u32 *)(voice + 0xC) = *(u32 *)(voice + 0xC) & ~0x20000;
-                    *(u16 *)p_count = *(u16 *)p_count + 1;
-                    other = *(u8 **)p_list;
-                    if (other != NULL) {
-                        *(u8 **)p_list = *(u8 **)other;
-                    }
-                }
-            next1:
-                node = *(u8 **)node;
-            }
-            entry += 0x10;
-            i++;
-        }
-        return;
-    }
-
-    i = 0;
-    entry = (u8 *)lbl_8035BF18;
-    while (i < (s32)lbl_80368AAE) {
-        node = *(u8 **)(entry + 4);
-        p_list = entry + 8;
-        p_head = entry + 4;
-        p_count = entry + 0xC;
-        while (node != NULL) {
-            if (*(u8 **)p_list != NULL &&
-                (lbl_80368AB0 == 0 || fn_8024A430(*(u16 *)(*(u8 **)(*(u8 **)p_head + 0x1C) + 0x40)) != 0)) {
-                other = *(u8 **)p_list;
-                dt = *(f32 *)(node + 4) - *(f32 *)(other + 4);
-                if (!(dt <= (0.08f))) {
-                    if (dt <= (0.15f)) {
-                        voice = *(u8 **)(node + 0x1C);
-                        tmp = *(u16 *)(voice + 0x44) + 1;
-                        *(u16 *)(voice + 0x44) = tmp;
-                        if ((u16)tmp < 0x14) {
-                            goto next2;
-                        }
-                    } else {
-                        *(u16 *)(*(u8 **)(node + 0x1C) + 0x44) = 0;
-                    }
-                    other = *(u8 **)p_list;
-                    fn_80257224(*(s32 *)(*(u8 **)(other + 8) + 0x38));
-                    *(u8 **)p_list = *(u8 **)other;
-                    *(u16 *)p_count = *(u16 *)p_count - 1;
-                } else {
-                    goto next2;
-                }
-            }
-            voice = *(u8 **)(node + 0x1C);
-            list = *(u8 **)(voice + 8);
-            if (list == NULL) {
-                vel = 0xFF;
-            } else {
-                cmd = *(u8 **)(list + 4);
-                n = 0;
-                vel = 0xFF;
-                while (n < *list) {
-                    if (*(u16 *)cmd == 0x8000) {
-                        vel = cmd[2];
-                        break;
-                    }
-                    cmd += 4;
-                    n++;
-                }
-            }
-            handle = fn_8024A34C(*(u16 *)(voice + 0x40), vel, 0x7F, 0x40, *(u8 *)(voice + 0x42),
-                                 (*(u32 *)(voice + 0xC) >> 4) & 1);
-            *(s32 *)(voice + 0x38) = handle;
-            if (handle == -1) {
-                flags = *(u32 *)(voice + 0xC);
-                if (!(flags & 2)) {
-                    *(u32 *)(voice + 0xC) = flags | 0x40000;
-                    *(u32 *)(voice + 0xC) = *(u32 *)(voice + 0xC) & ~0x20000;
-                }
-            } else {
-                flags = *(u32 *)(voice + 0xC);
-                if (!(flags & 0x20)) {
-                    *(u32 *)(voice + 0xC) = flags | 0x100000;
-                    *(f32 *)(voice + 0x48) = (0.0f);
-                } else {
-                    *(f32 *)(voice + 0x48) = (1.0f);
-                }
-                ftime = *(f32 *)(node + 0x18);
-                fvar = *(f32 *)(node + 0x14);
-                fspan = *(f32 *)(node + 0x10);
-                fpan = *(f32 *)(node + 8);
-                fvol = *(f32 *)(node + 4);
-                handle = *(s32 *)(voice + 0x38);
-                if (*(u32 *)(voice + 0xC) & 0x100000) {
-                    v = 0x7F;
-                    tmp = (s32)((127.0f) * (*(f32 *)(voice + 0x48) * fvol));
-                    if ((u8)tmp <= 0x7F) {
-                        v = tmp;
-                    }
-                    fn_8024A4AC(handle, 7, v);
-                } else {
-                    v = 0x7F;
-                    ft = (127.0f) * fvol;
-                    tmp = (s32)ft;
-                    if ((u8)tmp <= 0x7F) {
-                        v = tmp;
-                    }
-                    fn_8024A4AC(handle, 7, v);
-                }
-                v = 0x7F;
-                ft = (64.0f) * ((1.0f) + fpan);
-                tmp = (s32)ft;
-                if ((u8)tmp <= 0x7F) {
-                    v = tmp;
-                }
-                fn_8024A4AC(handle, 0xA, v);
-                v = 0x7F;
-                ft = (64.0f) * ((1.0f) - fspan);
-                tmp = (s32)ft;
-                if ((u8)tmp <= 0x7F) {
-                    v = tmp;
-                }
-                fn_8024A4AC(handle, 0x83, v);
-                ft = (8192.0f) * fvar;
-                if (ft > (16383.0f)) {
-                    v = 0x3FFF;
-                } else {
-                    v = (s32)ft;
-                }
-                fn_8024A590(handle, 0x84, v);
-                if (*(u32 *)(voice + 0xC) & 0x180) {
-                    if ((0.0f) != ftime) {
-                        ft = (16383.0f) * ftime;
-                        if (ft > (16383.0f)) {
-                            v = 0x3FFF;
-                        } else {
-                            v = (s32)ft;
-                        }
-                        fn_8024A590(handle, 0x1F, v);
-                        fn_8024A4AC(handle, 0x4F, 0x7F);
-                    } else {
-                        fn_8024A4AC(handle, 0x4F, 0);
-                    }
-                }
-                list = *(u8 **)(voice + 8);
-                if (list != NULL) {
-                    cmd = *(u8 **)(list + 4);
-                    n = 0;
-                    while (n < *list) {
-                        w = *(u16 *)cmd;
-                        if (!(w & 0xFF00)) {
-                            if (w < 0x40 || w == 0x80 || w == 0x84) {
-                                fn_8024A590(handle, (u8)w, *(u16 *)(cmd + 2));
-                            } else {
-                                fn_8024A4AC(handle, (u8)w, cmd[2]);
-                            }
-                        }
-                        cmd += 4;
-                        n++;
-                        list = *(u8 **)(voice + 8);
-                    }
-                }
-                *(u32 *)(voice + 0xC) = *(u32 *)(voice + 0xC) & ~0x20000;
-                cur = *(u8 **)p_list;
-                while (cur != NULL) {
-                    if (!(*(f32 *)(cur + 4) < *(f32 *)(node + 4))) {
-                        slot = lbl_8035C318 + lbl_80368AAC * 0xC;
-                        *(void **)(slot + 8) = voice;
-                        *(u8 **)p_list = slot;
-                        *(f32 *)(slot + 4) = *(f32 *)(node + 4);
-                        *(u8 **)slot = cur;
-                        *(u16 *)p_count = *(u16 *)p_count + 1;
-                        lbl_80368AAC += 1;
-                        break;
-                    }
-                    cur = *(u8 **)cur;
-                }
-            }
-        next2:
-            node = *(u8 **)node;
-        }
-        entry += 0x10;
-        i++;
-    }
-}
 
 /* .sdata2 constants of this unit: 0.0f, 1.0f, 16383.0f, 127.0f, 64.0f, 8192.0f, 0.3f */
 extern const f32 lbl_8036C2E0;
@@ -1168,245 +802,352 @@ static inline s32 fn_8025E4E8_Clamp3FFF(f32 x)
     return (s32)x;
 }
 
-void fn_8025E4E8(void) {
-    s32 fn_8024A6F8(u32);
-    void fn_8025D328(void *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *);
-    s32 fn_8024A34C(u16, u8, s32, s32, u8, s32);
-    s32 fn_8024B7DC(s32);
-    s32 fn_8024A4AC(s32 handle, s32 ctrl, s32 value);
-    s32 fn_8024A590(s32 handle, s32 ctrl, s32 value);
-    void fn_8025DBF4(void);
-    extern s32 lbl_80368ABC;
-    extern u8 lbl_80368AC0;
-    extern u8 lbl_80368AAE;
-    extern u8 lbl_80368AAD;
-    extern u8 lbl_80368AAC;
-    extern u16 lbl_8035BF18[];
-    extern u8 lbl_8035C318[];
-
-    f32 sp1C, sp18, sp14, sp10, spC, sp8;
-    u8 *node;
-    u8 *next;
+typedef struct SndPara_E4E8 { u16 ctrl; union { u16 value14; u8 value7; } paraData; } SndPara_E4E8;
+typedef struct SndParaInfo_E4E8 { u8 numPara; SndPara_E4E8 *paraArray; } SndParaInfo_E4E8;
+typedef struct Emitter_E4E8 {
+    struct Emitter_E4E8 *next;
+    struct Emitter_E4E8 *prev;
+    SndParaInfo_E4E8 *paraInfo;
     u32 flags;
-    s32 handle;
+    u8 pad10[0x38 - 0x10];
+    u32 vid;
+    u32 group;
+    u16 fxid;
+    u8 studio;
+    u8 maxVoices;
+    u16 volLevelCnt;
+    u8 pad46[2];
+    f32 fade;
+} Emitter_E4E8;
+typedef struct RunList_E4E8 { struct RunList_E4E8 *next; f32 vol; Emitter_E4E8 *em; } RunList_E4E8;
+extern Emitter_E4E8 *lbl_80368ABC;
+extern u8 lbl_80368AC0;
+extern u8 lbl_80368AAC;
+extern RunList_E4E8 lbl_8035C318[64];
+s32 fn_8024A6F8(u32);
+void fn_8025D328(void *, f32 *, f32 *, f32 *, f32 *, f32 *, f32 *);
+s32 fn_8024A34C(u16, u8, s32, s32, u8, s32);
+s32 fn_8024B7DC(s32);
+s32 fn_8024A4AC(s32 handle, s32 ctrl, s32 value);
+s32 fn_8024A590(s32 handle, s32 ctrl, s32 value);
+void fn_8025DBF4(void);
+
+static inline void EmitterShutdown_E4E8(Emitter_E4E8 *em)
+{
+    if (em->next != NULL) {
+        em->next->prev = em->prev;
+    }
+    if (em->prev != NULL) {
+        em->prev->next = em->next;
+    } else {
+        lbl_80368ABC = em->next;
+    }
+    em->flags &= 0xFFFF;
+    if (em->vid != 0xFFFFFFFF) {
+        fn_8024A6F8(em->vid);
+    }
+}
+
+static inline void AddRunningEmitter_E4E8(Emitter_E4E8 *em, f32 vol)
+{
     s32 i;
-    s32 v;
-    s32 t;
-    u8 *entry;
-    u8 *cur;
-    u8 *prev;
-    u8 *pool;
-    u8 *cmd;
-    u8 idx;
-    u8 n;
-    u8 vel;
-    u16 w;
-    f32 f1;
-    f32 fC, f8, f18, f10;
+    RunList_E4E8 *rl;
+    RunList_E4E8 *lrl;
+
+    for (i = 0; i < lbl_80368AAE; i++) {
+        if (em->group == lbl_8035BF18[i].id) {
+            break;
+        }
+    }
+    if (i == lbl_80368AAE) {
+        lbl_8035BF18[i].list = NULL;
+        lbl_8035BF18[i].running = NULL;
+        lbl_8035BF18[i].numRunning = 0;
+        lbl_8035BF18[i].id = em->group;
+        lbl_80368AAE++;
+    }
+    lbl_8035BF18[i].numRunning++;
+    lrl = NULL;
+    for (rl = (RunList_E4E8 *)lbl_8035BF18[i].running; rl != NULL; rl = rl->next) {
+        if (rl->vol > vol) {
+            break;
+        }
+        lrl = rl;
+    }
+    if (lrl == NULL) {
+        lbl_8035BF18[i].running = &lbl_8035C318[lbl_80368AAC];
+    } else {
+        lrl->next = &lbl_8035C318[lbl_80368AAC];
+    }
+    lbl_8035C318[lbl_80368AAC].next = rl;
+    lbl_8035C318[lbl_80368AAC].em = em;
+    lbl_8035C318[lbl_80368AAC++].vol = vol;
+}
+
+static inline s32 ClampInt7F_E4E8(s32 t)
+{
+    s32 v = 0x7F;
+    if ((u8)t <= 0x7F)
+        v = t;
+    return v;
+}
+
+static inline void SetFXParameters_E4E8(Emitter_E4E8 *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler, f32 pitch)
+{
+    u32 vid = em->vid;
+    u8 i;
+    SndPara_E4E8 *pPtr;
+
+    if (em->flags & 0x100000) {
+        s32 t = (s32)(lbl_8036C314 * (em->fade * vol));
+        fn_8024A4AC(vid, 7, (u8)t <= 0x7F ? t : 0x7F);
+    } else {
+        fn_8024A4AC(vid, 7, fn_8025E4E8_Clamp7F(lbl_8036C314 * vol));
+    }
+    fn_8024A4AC(vid, 0xA, fn_8025E4E8_Clamp7F(lbl_8036C318 * (lbl_8036C2E4 + xPan)));
+    fn_8024A4AC(vid, 0x83, fn_8025E4E8_Clamp7F(lbl_8036C318 * (lbl_8036C2E4 - zPan)));
+    fn_8024A590(vid, 0x84, fn_8025E4E8_Clamp3FFF(lbl_8036C31C * doppler));
+    if (em->flags & 0x180) {
+        if (0.0f != pitch) {
+            fn_8024A590(vid, 0x1F, fn_8025E4E8_Clamp3FFF(lbl_8036C310 * pitch));
+            fn_8024A4AC(vid, 0x4F, 0x7F);
+        } else {
+            fn_8024A4AC(vid, 0x4F, 0);
+        }
+    }
+    if (em->paraInfo != NULL) {
+        pPtr = em->paraInfo->paraArray;
+        for (i = 0; i < em->paraInfo->numPara; pPtr++, i++) {
+            if (!(pPtr->ctrl & 0xFF00)) {
+                if (pPtr->ctrl < 0x40 || pPtr->ctrl == 0x80 || pPtr->ctrl == 0x84) {
+                    fn_8024A590(vid, pPtr->ctrl & 0xFF, pPtr->paraData.value14);
+                } else {
+                    fn_8024A4AC(vid, pPtr->ctrl & 0xFF, pPtr->paraData.value7);
+                }
+            }
+        }
+    }
+}
+
+static inline u8 GetKey_E4E8(SndParaInfo_E4E8 *paraInfo)
+{
+    u8 i;
+    SndPara_E4E8 *pPtr;
+
+    if (paraInfo == NULL) {
+        return 0xFF;
+    }
+    for (pPtr = paraInfo->paraArray, i = 0; i < paraInfo->numPara; pPtr++, i++) {
+        if (pPtr->ctrl == 0x8000) {
+            return pPtr->paraData.value7;
+        }
+    }
+    return 0xFF;
+}
+
+s32 fn_8024A430(u16);
+extern u8 lbl_80368AAF;
+extern u8 lbl_80368AB0;
+
+static inline void StartEmitter_E4E8(Emitter_E4E8 *em)
+{
+    em->vid = fn_8024A34C(em->fxid, GetKey_E4E8(em->paraInfo), 0x7F, 0x40, em->studio, (em->flags >> 4) & 1);
+}
+
+void fn_8025DBF4(void) {
+
+    if (lbl_80368AAF != 0) {
+        SL_DAA0 *sl;
+        Emitter_E4E8 *em;
+        s32 i;
+        f32 dv;
+        for (i = 0; i < lbl_80368AAE; i++) {
+            for (sl = lbl_8035BF18[i].list; sl != NULL; sl = sl->next) {
+                if (lbl_8035BF18[i].running != NULL &&
+                    (lbl_80368AB0 == 0 || !(lbl_8035BF18[i].id & 0x80000000) ||
+                     lbl_8035BF18[i].numRunning >= lbl_8035BF18[i].list->em->maxVoices)) {
+                    dv = sl->vol - lbl_8035BF18[i].running->vol;
+                    if (dv <= 0.08f) {
+                        continue;
+                    }
+                    if (dv <= 0.15f) {
+                        if (++sl->em->volLevelCnt < 20) {
+                            continue;
+                        }
+                    } else {
+                        sl->em->volLevelCnt = 0;
+                    }
+                }
+                em = sl->em;
+                if ((em->vid = fn_8024A34C(em->fxid, GetKey_E4E8(em->paraInfo), 0x7F, 0x40, em->studio, (em->flags >> 4) & 1)) == 0xFFFFFFFF) {
+                    if (!(em->flags & 2)) {
+                        em->flags |= 0x40000;
+                        em->flags &= ~0x20000;
+                    }
+                } else {
+                    if (!(em->flags & 0x20)) {
+                        em->flags |= 0x100000;
+                        em->fade = 0.0f;
+                    } else {
+                        em->fade = 1.0f;
+                    }
+                    SetFXParameters_E4E8(em, sl->vol, sl->xPan, sl->yPan, sl->zPan, sl->doppler, sl->pitch);
+                    em->flags &= ~0x20000;
+                    lbl_8035BF18[i].numRunning++;
+                    if (lbl_8035BF18[i].running != NULL) {
+                        lbl_8035BF18[i].running = lbl_8035BF18[i].running->next;
+                    }
+                }
+            }
+        }
+        return;
+    }
+
+    {
+        s32 i;
+        SL_DAA0 *sl;
+        Emitter_E4E8 *em;
+        RunList_E4E8 *rl;
+        f32 dv;
+        for (i = 0; i < lbl_80368AAE; i++) {
+            for (sl = lbl_8035BF18[i].list; sl != NULL; sl = sl->next) {
+                if (lbl_8035BF18[i].running != NULL &&
+                    (lbl_80368AB0 == 0 || fn_8024A430(lbl_8035BF18[i].list->em->fxid) != 0)) {
+                    dv = sl->vol - lbl_8035BF18[i].running->vol;
+                    if (dv <= 0.08f) {
+                        continue;
+                    }
+                    if (dv <= 0.15f) {
+                        if (++sl->em->volLevelCnt < 20) {
+                            continue;
+                        }
+                    } else {
+                        sl->em->volLevelCnt = 0;
+                    }
+                    fn_80257224(lbl_8035BF18[i].running->em->vid);
+                    lbl_8035BF18[i].running = lbl_8035BF18[i].running->next;
+                    lbl_8035BF18[i].numRunning--;
+                }
+                em = sl->em;
+                if ((em->vid = fn_8024A34C(em->fxid, GetKey_E4E8(em->paraInfo), 0x7F, 0x40, em->studio, (em->flags >> 4) & 1)) == 0xFFFFFFFF) {
+                    if (!(em->flags & 2)) {
+                        em->flags |= 0x40000;
+                        em->flags &= ~0x20000;
+                    }
+                } else {
+                    if (!(em->flags & 0x20)) {
+                        em->flags |= 0x100000;
+                        em->fade = 0.0f;
+                    } else {
+                        em->fade = 1.0f;
+                    }
+                    SetFXParameters_E4E8(em, sl->vol, sl->xPan, sl->yPan, sl->zPan, sl->doppler, sl->pitch);
+                    em->flags &= ~0x20000;
+                    for (rl = lbl_8035BF18[i].running; rl != NULL; rl = rl->next) {
+                        if (rl->vol >= sl->vol) {
+                            lbl_8035C318[lbl_80368AAC].em = em;
+                            lbl_8035BF18[i].running = &lbl_8035C318[lbl_80368AAC];
+                            lbl_8035C318[lbl_80368AAC].vol = sl->vol;
+                            lbl_8035C318[lbl_80368AAC].next = rl;
+                            lbl_8035BF18[i].numRunning++;
+                            lbl_80368AAC++;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+void fn_8025E4E8(void) {
+    Emitter_E4E8 *em;
+    Emitter_E4E8 *nem;
     f32 vol;
-    u8 **head;
+    f32 xPan;
+    f32 yPan;
+    f32 zPan;
+    f32 doppler;
+    f32 pitch;
 
     if (lbl_80368AC0 != 0) {
-        lbl_80368AC0 -= 1;
+        lbl_80368AC0--;
         return;
     }
     lbl_80368AC0 = 3;
-    node = (u8 *)lbl_80368ABC;
     lbl_80368AAE = 0;
     lbl_80368AAD = 0;
     lbl_80368AAC = 0;
 
-    while (node != NULL) {
-        cur = *(u8 **)node;
-        next = cur;
-        flags = *(u32 *)(node + 0xC);
-
-        if (flags & 0x40000) {
-            if (cur != NULL) {
-                *(u8 **)(cur + 4) = *(u8 **)(node + 4);
-            }
-            if (*(u8 **)(node + 4) != NULL) {
-                **(u8 ***)(node + 4) = *(u8 * volatile *)node;
-            } else {
-                lbl_80368ABC = (s32)*(u8 * volatile *)node;
-            }
-            *(u32 *)(node + 0xC) = (u16)*(u32 *)(node + 0xC);
-            handle = *(s32 *)(node + 0x38);
-            if ((u32)(handle + 0x10000) != 0xFFFFU) {
-                fn_8024A6F8(handle);
-            }
-        } else {
-            if (flags & 0x20001) {
-                fn_8025D328(node, &sp1C, &spC, &sp18, &sp14, &sp10, &sp8);
-            }
-            flags = *(u32 *)(node + 0xC);
-            if (!(flags & 0x80000)) {
-                if (flags & 0x20000) {
-                    if (lbl_8036C2E0 == sp1C && (flags & 4)) {
-                        *(u32 *)(node + 0xC) = flags | 0x80000;
-                        *(u32 *)(node + 0xC) &= ~0x20000;
-                        goto apply;
-                    }
-                    if (lbl_8036C2E0 == sp1C && (flags & 0x40)) {
-                        if (*(u8 **)node != NULL) {
-                            *(u8 **)(*(u8 **)node + 4) = *(u8 **)(node + 4);
-                        }
-                        if (*(u8 **)(node + 4) != NULL) {
-                            **(u8 ***)(node + 4) = *(u8 * volatile *)node;
-                        } else {
-                            lbl_80368ABC = (s32)*(u8 * volatile *)node;
-                        }
-                        *(u32 *)(node + 0xC) = (u16)*(u32 *)(node + 0xC);
-                        handle = *(s32 *)(node + 0x38);
-                        if ((u32)(handle + 0x10000) != 0xFFFFU) {
-                            fn_8024A6F8(handle);
-                        }
-                        goto next_node;
-                    }
-                    if (flags & 1) {
-                        if (fn_8025DAA0(node, sp1C, sp18, sp14, sp10, spC, sp8) != 0) {
-                            goto next_node;
-                        }
-                        goto apply;
-                    } else {
-                        if (*(u8 **)(node + 8) == NULL) {
-                            vel = 0xFF;
-                        } else {
-                            cmd = *(u8 **)(*(u8 **)(node + 8) + 4);
-                            for (n = 0; n < **(u8 **)(node + 8); n++, cmd += 4) {
-                                if (*(u16 *)cmd == 0x8000) {
-                                    vel = cmd[2];
-                                    goto have_vel;
-                                }
-                            }
-                            vel = 0xFF;
-                        }
-                    have_vel:
-                        handle = fn_8024A34C(*(u16 *)(node + 0x40), vel, 0x7F, 0x40, *(u8 *)(node + 0x42), (flags >> 4) & 1);
-                        *(s32 *)(node + 0x38) = handle;
-                        if ((u32)(handle + 0x10000) != 0xFFFFU) {
-                            goto apply;
-                        }
-                        flags = *(u32 *)(node + 0xC);
-                        if (flags & 2) {
-                            goto next_node;
-                        }
-                        *(u32 *)(node + 0xC) = flags | 0x40000;
-                        *(u32 *)(node + 0xC) &= ~0x20000;
-                        goto apply;
+    for (em = lbl_80368ABC; em != NULL; em = nem) {
+        nem = em->next;
+        if (em->flags & 0x40000) {
+            EmitterShutdown_E4E8(em);
+            continue;
+        }
+        if (em->flags & 0x20001) {
+            fn_8025D328(em, &vol, &doppler, &xPan, &yPan, &zPan, &pitch);
+        }
+        if (!(em->flags & 0x80000)) {
+            if (em->flags & 0x20000) {
+                if (0.0f == vol && (em->flags & 4)) {
+                    em->flags |= 0x80000;
+                    em->flags &= ~0x20000;
+                    goto apply;
+                }
+                if (0.0f == vol && (em->flags & 0x40)) {
+                    EmitterShutdown_E4E8(em);
+                    continue;
+                }
+                if (em->flags & 1) {
+                    if (fn_8025DAA0(em, vol, xPan, yPan, zPan, doppler, pitch)) {
+                        continue;
                     }
                 } else {
-                    handle = fn_8024B7DC(*(s32 *)(node + 0x38));
-                    *(s32 *)(node + 0x38) = handle;
-                    if ((u32)(handle + 0x10000) == 0xFFFFU) {
-                        flags = *(u32 *)(node + 0xC);
-                        if (flags & 2) {
-                            *(u32 *)(node + 0xC) = flags | 0x20000;
-                        } else {
-                            *(u32 *)(node + 0xC) = flags | 0x40000;
+                    if ((em->vid = fn_8024A34C(em->fxid, GetKey_E4E8(em->paraInfo), 0x7F, 0x40, em->studio, (em->flags >> 4) & 1)) == 0xFFFFFFFF) {
+                        if (em->flags & 2) {
+                            continue;
                         }
-                    }
-                apply:
-                    if ((u32)(*(s32 *)(node + 0x38) + 0x10000) != 0xFFFFU) {
-                        if (*(u32 *)(node + 0xC) & 1) {
-                            n = lbl_80368AAE;
-                            entry = (u8 *)lbl_8035BF18;
-                            vol = sp1C;
-                            for (i = 0; i < n; i++, entry += 0x10) {
-                                if (*(u32 *)(node + 0x3C) == *(u32 *)entry) break;
-                            }
-                            if (i == n) {
-                                entry = (u8 *)lbl_8035BF18 + (i << 4);
-                                *(u32 *)(entry + 4) = 0;
-                                *(u32 *)(entry + 8) = 0;
-                                *(u16 *)(entry + 0xC) = 0;
-                                *(u32 *)entry = *(u32 *)(node + 0x3C);
-                                lbl_80368AAE += 1;
-                            }
-                            entry = (u8 *)lbl_8035BF18 + (i << 4);
-                            prev = NULL;
-                            *(u16 *)(entry + 0xC) += 1;
-                            head = (u8 **)(entry + 8);
-                            for (cur = *head; cur != NULL; cur = *(u8 **)cur) {
-                                if (*(f32 *)(cur + 4) > vol) break;
-                                prev = cur;
-                            }
-                            if (prev == NULL) {
-                                *head = lbl_8035C318 + lbl_80368AAC * 0xC;
-                            } else {
-                                *(u8 **)prev = lbl_8035C318 + lbl_80368AAC * 0xC;
-                            }
-                            pool = lbl_8035C318 + lbl_80368AAC++ * 0xC;
-                            *(u8 **)pool = cur;
-                            *(void **)(pool + 8) = node;
-                            *(f32 *)(pool + 4) = vol;
-                        }
-                        if (lbl_8036C2E0 == sp1C && (*(u32 *)(node + 0xC) & 4)) {
-                            fn_8024A6F8(*(u32 *)(node + 0x38));
-                            *(s32 *)(node + 0x38) = -1;
-                            flags = *(u32 *)(node + 0xC);
-                            if (flags & 2) {
-                                *(u32 *)(node + 0xC) = flags | 0x80000;
-                            } else {
-                                *(u32 *)(node + 0xC) = flags | 0x40000;
-                            }
-                        } else {
-                            fC = spC;
-                            f8 = sp8;
-                            f10 = sp10;
-                            f18 = sp18;
-                            handle = *(s32 *)(node + 0x38);
-                            if (*(u32 *)(node + 0xC) & 0x100000) {
-                                v = 0x7F;
-                                t = (s32)(lbl_8036C314 * (*(f32 *)(node + 0x48) * sp1C));
-                                if ((u8)t <= 0x7F) v = t;
-                                fn_8024A4AC(handle, 7, v);
-                            } else {
-                                fn_8024A4AC(handle, 7, fn_8025E4E8_Clamp7F(lbl_8036C314 * sp1C));
-                            }
-                            fn_8024A4AC(handle, 0xA, fn_8025E4E8_Clamp7F(lbl_8036C318 * (lbl_8036C2E4 + f18)));
-                            fn_8024A4AC(handle, 0x83, fn_8025E4E8_Clamp7F(lbl_8036C318 * (lbl_8036C2E4 - f10)));
-                            fn_8024A590(handle, 0x84, fn_8025E4E8_Clamp3FFF(lbl_8036C31C * fC));
-                            if (*(u32 *)(node + 0xC) & 0x180) {
-                                if (lbl_8036C2E0 != f8) {
-                                    fn_8024A590(handle, 0x1F, fn_8025E4E8_Clamp3FFF(lbl_8036C310 * f8));
-                                    fn_8024A4AC(handle, 0x4F, 0x7F);
-                                } else {
-                                    fn_8024A4AC(handle, 0x4F, 0);
-                                }
-                            }
-                            if (*(u8 **)(node + 8) != NULL) {
-                                cmd = *(u8 **)(*(u8 **)(node + 8) + 4);
-                                idx = 0;
-                                while (idx < **(u8 **)(node + 8)) {
-                                    w = *(u16 *)cmd;
-                                    if (!(w & 0xFF00)) {
-                                        if (w < 0x40 || w == 0x80 || w == 0x84) {
-                                            fn_8024A590(handle, (u8)w, *(u16 *)(cmd + 2));
-                                        } else {
-                                            fn_8024A4AC(handle, (u8)w, cmd[2]);
-                                        }
-                                    }
-                                    cmd += 4;
-                                    idx++;
-                                }
-                            }
-                        }
+                        em->flags |= 0x40000;
+                        em->flags &= ~0x20000;
                     }
                 }
-                if (*(u32 *)(node + 0xC) & 0x100000) {
-                    *(f32 *)(node + 0x48) += lbl_8036C328;
-                    if (*(f32 *)(node + 0x48) >= lbl_8036C2E4) {
-                        *(u32 *)(node + 0xC) &= ~0x100000;
+            } else {
+                if ((em->vid = fn_8024B7DC(em->vid)) == 0xFFFFFFFF) {
+                    if (em->flags & 2) {
+                        em->flags |= 0x20000;
+                    } else {
+                        em->flags |= 0x40000;
                     }
                 }
-            } else if (lbl_8036C2E0 != sp1C) {
-                *(u32 *)(node + 0xC) = flags & ~0x80000;
-                *(u32 *)(node + 0xC) |= 0x20000;
             }
+        apply:
+            if (em->vid != 0xFFFFFFFF) {
+                if (em->flags & 1) {
+                    AddRunningEmitter_E4E8(em, vol);
+                }
+                if (0.0f == vol && (em->flags & 4)) {
+                    fn_8024A6F8(em->vid);
+                    em->vid = 0xFFFFFFFF;
+                    if (em->flags & 2) {
+                        em->flags |= 0x80000;
+                    } else {
+                        em->flags |= 0x40000;
+                    }
+                } else {
+                    SetFXParameters_E4E8(em, vol, xPan, yPan, zPan, doppler, pitch);
+                }
+            }
+            if (em->flags & 0x100000) {
+                em->fade += lbl_8036C328;
+                if (em->fade >= lbl_8036C2E4) {
+                    em->flags &= ~0x100000;
+                }
+            }
+        } else if (0.0f != vol) {
+            em->flags &= ~0x80000;
+            em->flags |= 0x20000;
         }
-    next_node:
-        node = next;
     }
     fn_8025DBF4();
 }

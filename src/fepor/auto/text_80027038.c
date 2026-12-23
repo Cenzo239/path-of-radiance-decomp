@@ -526,7 +526,7 @@ s32 fn_800271C8(void *arg0, void *proc) {
     u8 fn_8000CE68(s32);
     void fn_8003DCDC(void *, void *, s32, u8 *, u8 *);
     void *fn_8010FF24(void *, u8, u8, s32);
-    void fn_80183EAC(void *, void *, s32, s32, void *);
+    void fn_80183EAC(void *, void *, s8, s8, void *);
     void fn_80183DEC(void *, void *, void *);
     void fn_801A7794(void *, void *, void *);
     void fn_801A5268(void *, u8);
@@ -547,7 +547,7 @@ s32 fn_800271C8(void *arg0, void *proc) {
     void *fn_80053AE8(void *);
     void fn_801475FC(void *, s32);
     void fn_800536B0(void *, f32, f32, f32);
-    void fn_8012AA90(s32, s32, void *);
+    void fn_8012AA90(s8, s8, void *);
     void fn_8001C76C(void *);
     void fn_8001C5F8(void *, s32);
     void *fn_80019E24(u8);
@@ -592,7 +592,8 @@ s32 fn_800271C8(void *arg0, void *proc) {
     void fn_8011D908(void *,void *);
     u8 *fn_8014C5A8(void *,s32);
     f64 conv;
-    u8 item[16];
+    u8 item[8];
+    u8 item2[8];
     u8 *base;
     u8 *p;
     u8 *child;
@@ -633,7 +634,7 @@ s32 fn_800271C8(void *arg0, void *proc) {
         break;
     case 0x2d:
         fn_8010FF24(lbl_8032BB58, p[0xd], p[0xe], 9);
-        fn_8012AA90((s8)p[0xd], (s8)p[0xe], proc);
+        fn_8012AA90(p[0xd], p[0xe], proc);
         flag = 1;
         bits = (Bits *)(*(u8 **)lbl_802EF4C8 + 0x1a5);
         bits->flags = flag;
@@ -658,7 +659,7 @@ s32 fn_800271C8(void *arg0, void *proc) {
             }
         }
         fn_8003DCDC(*(void **)p, *(void **)(p + 4), distance, &x13, &y13);
-        fn_80183EAC(*(void **)p, *(void **)(p + 4), (s8)x13, (s8)y13, proc);
+        fn_80183EAC(*(void **)p, *(void **)(p + 4), x13, y13, proc);
         break;
     blocked:
         child = fn_8000CAA0(base + 0x8c, proc);
@@ -685,7 +686,7 @@ s32 fn_800271C8(void *arg0, void *proc) {
             }
         }
         fn_8003DCDC(*(void **)p, *(void **)(p + 4), distance, &x14, &y14);
-        fn_80183EAC(*(void **)p, *(void **)(p + 4), (s8)x14, (s8)y14, proc);
+        fn_80183EAC(*(void **)p, *(void **)(p + 4), x14, y14, proc);
         break;
     blocked2:
         child = fn_8000CAA0(base + 0x8c, proc);
@@ -851,15 +852,15 @@ s32 fn_800271C8(void *arg0, void *proc) {
         break;
     case 0x1d:
         *(u32 *)(*(u8 **)p + 0x1a0) |= 0x2000;
-        fn_8001C76C(item);
-        fn_8001D780(item, lbl_80268E40 + 0x19a);
+        fn_8001C76C(item2);
+        fn_8001D780(item2, lbl_80268E40 + 0x19a);
         fn_801A7794(lbl_80330EAC, *(void **)p, *(void **)(p + 4));
-        fn_801A7528(lbl_80330EAC, item);
+        fn_801A7528(lbl_80330EAC, item2);
         fn_801A5268(lbl_80330EAC, 0xf);
         fn_80036248(lbl_80330EAC);
         fn_80033418(lbl_80330EAC + 0x8a0);
         fn_8000CAA0(base + 0x1a8, proc);
-        fn_8001C5F8(item, -1);
+        fn_8001C5F8(item2, -1);
         break;
     case 9: case 0xd: case 0xe: case 0x25: case 0x29: case 0x2c:
         fn_800BEAC0(proc, p[8], p[0xd], p[0xe]);

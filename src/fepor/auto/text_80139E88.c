@@ -763,29 +763,26 @@ extern "C" void fn_80139E88(void *arg0) {
         virtual void v9() = 0; virtual void v10() = 0; virtual void v11() = 0;
         virtual void v12() = 0; virtual s32 v13() = 0;
     };
-    s32 vret;
-    s32 rows;
-    s32 raw;
-    s32 total;
-    s16 pages;
-    s16 page;
     s16 col;
-    u8 skip;
     s32 trig;
     s32 edge;
-    s16 saved;
-    s16 rows2;
-    s32 held;
     s32 rows_m1;
-    s32 pages_tmp;
-
+    s16 page;
+    s16 saved;
+    s32 rows;
+    s16 rows2;
+    s16 pages;
+    s32 raw;
+    u8 skip;
+    s32 held;
+    s32 total;
+    s32 vret;
     vret = ((Obj *)arg0)->v13();
-    rows = *(s16 *)((u8 *)arg0 + 0x58);
+    rows = (s16)*(s16 *)((u8 *)arg0 + 0x58);
     raw = *(s32 *)((u8 *)arg0 + 0x70);
     rows_m1 = rows - 1;
     total = (s16)raw;
-    pages_tmp = (total + rows_m1) / rows;
-    pages = (s16)pages_tmp;
+    pages = (s16)((total + rows_m1) / rows);
     if ((s16)vret > pages) {
         vret = pages;
     }
@@ -807,18 +804,15 @@ extern "C" void fn_80139E88(void *arg0) {
         trig = (s32)lbl_80367240[3];
         edge = held & ((s32)lbl_80367240[2] ^ held);
         if (rows2 > 1) {
-            held = total - page * rows2;
-            if (held > rows2) {
+            held = total - page * rows;
+            if (held > rows) {
                 held = rows2;
             }
             if ((trig & 0x01000001) != 0) {
                 if (col > 0) {
                     *(s16 *)((u8 *)arg0 + 0x4E) = (s16)(*(s16 *)((u8 *)arg0 + 0x4E) - 1);
                 } else if (trig == edge) {
-                    s16 idx = *(s16 *)((u8 *)arg0 + 0x4E);
-                    idx = (s16)(idx + held);
-                    idx = (s16)(idx - 1);
-                    *(s16 *)((u8 *)arg0 + 0x4E) = idx;
+                    *(s16 *)((u8 *)arg0 + 0x4E) = (s16)(held + *(s16 *)((u8 *)arg0 + 0x4E) - 1);
                 }
             } else if ((trig & 0x02000002) != 0) {
                 s32 lim = held - 1;
@@ -850,10 +844,8 @@ extern "C" void fn_80139E88(void *arg0) {
                     *(s16 *)((u8 *)arg0 + 0x4E) = (s16)(*(s16 *)((u8 *)arg0 + 0x4E) - rows);
                     if (*(s16 *)((u8 *)arg0 + 0x4E) > rows_m1) {
                         if (((s16)(*(s16 *)((u8 *)arg0 + 0x4E) / rows) - *(s16 *)((u8 *)arg0 + 0x56)) == 0) {
-                            s16 ns = (s16)(*(s16 *)((u8 *)arg0 + 0x56) - 1);
-                            s16 step = *(s16 *)((u8 *)arg0 + 0x5A);
-                            *(s16 *)((u8 *)arg0 + 0x56) = ns;
-                            *(f32 *)((u8 *)arg0 + 0x5C) = (f32)(-step);
+                            *(s16 *)((u8 *)arg0 + 0x56) = (s16)(*(s16 *)((u8 *)arg0 + 0x56) - 1);
+                            *(f32 *)((u8 *)arg0 + 0x5C) = (f32)(-*(s16 *)((u8 *)arg0 + 0x5A));
                         }
                     }
                 }
@@ -879,10 +871,8 @@ extern "C" void fn_80139E88(void *arg0) {
                         if (np < pm1) {
                             s16 sc = *(s16 *)((u8 *)arg0 + 0x56);
                             if ((s32)((s16)vret - 1) == (s32)(np - sc)) {
-                                s16 ns = (s16)(sc + 1);
-                                s16 step = *(s16 *)((u8 *)arg0 + 0x5A);
-                                *(s16 *)((u8 *)arg0 + 0x56) = ns;
-                                *(f32 *)((u8 *)arg0 + 0x5C) = (f32)step;
+                                *(s16 *)((u8 *)arg0 + 0x56) = (s16)(sc + 1);
+                                *(f32 *)((u8 *)arg0 + 0x5C) = (f32)*(s16 *)((u8 *)arg0 + 0x5A);
                             }
                         }
                     }
@@ -898,7 +888,7 @@ extern "C" void fn_80139E88(void *arg0) {
         }
     }
     fn_8013ED84(*(void **)((u8 *)arg0 + 0x48),
-                (s16)((*(s16 *)((u8 *)arg0 + 0x5A) * *(s16 *)((u8 *)arg0 + 0x56)) - (s32)*(f32 *)((u8 *)arg0 + 0x5C)));
+                (s16)((*(s16 *)((u8 *)arg0 + 0x56) * *(s16 *)((u8 *)arg0 + 0x5A)) - (s32)*(f32 *)((u8 *)arg0 + 0x5C)));
 }
 
 extern "C" void fn_8013A20C(void *arg0) {
@@ -1095,7 +1085,7 @@ extern "C" void fn_8013A5A0(void *arg0, s32 arg1) {
     extern f32 lbl_8036A668,lbl_8036A6AC,lbl_8036A670;
     extern f32 lbl_80367098[];
     extern PTMF lbl_80291A68;
-    s16 index;
+    s32 index;
     s16 row;
     s16 endrow;
     s16 y;
@@ -1112,6 +1102,8 @@ extern "C" void fn_8013A5A0(void *arg0, s32 arg1) {
     s32 arg;
     s32 visible;
     s16 sign;
+    s32 rows32, w32, rowH, conv, yoff;
+    s16 rowH16;
     self=(u8 *)arg0;
     arg=arg1;
     Pair p[2];
@@ -1126,12 +1118,13 @@ extern "C" void fn_8013A5A0(void *arg0, s32 arg1) {
     rect=(s16 *)(self+0x6a); fn_8013F748(self,rect,rect);
     fn_8000A258();
     fn_80009BC0(fn_8013F920,(s16 *)(self+0x66)); fn_8000A248();
-    rows=((Obj *)self)->a58;
+    rows32=(s16)((Obj *)self)->a58;
     visible=((Obj *)self)->v13();
     s16 page0=((Obj *)self)->a56;
     index=(s16)(((Obj *)self)->a58 * page0);
-    width=(s16)((Obj *)self)->v11();
-    s16 conv=(s16)((Obj *)self)->a5c;
+    w32=((Obj *)self)->v11();
+    rowH=(s16)((Obj *)self)->a5a;
+    conv=(s32)((Obj *)self)->a5c;
     ((Obj *)self)->a60=conv;
     f32 zero=lbl_8036A668;
     f32 fval=((Obj *)self)->a5c;
@@ -1144,41 +1137,43 @@ extern "C" void fn_8013A5A0(void *arg0, s32 arg1) {
         ((Obj *)self)->a5c=value;
         if (value<=lbl_80367098[0]) ((Obj *)self)->a5c=zero;
     }
-    scroll=conv;
-    sign=(s16)scroll<0 ? -1 : ((s16)scroll>0 ? 1 : 0);
-    if((s16)sign>0 && (s16)index-(s16)rows>=0) index-=rows;
+    sign=(s16)conv<0 ? -1 : ((s16)conv>0 ? 1 : 0);
+    if((s16)sign>0 && index-(s16)rows32>=0) index-=rows32;
     node=*(Node **)(self+0x78);
-    s16 n=index;
-    if((s16)index>=0) { while(n>0) {node=node->next; --n;} }
-    else {while(n<0) {node=node->prev; ++n;} }
+    s32 n=index;
+    if((s16)index>=0) { while((s16)n>0) {node=node->next; --n;} }
+    else {while((s16)n<0) {node=node->prev; ++n;} }
     endrow=(s16)visible;
     row=(-((s16)sign) & ~(s16)sign)>>31;
     if((s16)sign<0) ++endrow;
-    ypos=(s16)scroll+row*((Obj *)self)->a5a;
-    for(;row<endrow;ypos+=((Obj *)self)->a5a,++row) {
+    rowH16=(s16)rowH;
+    yoff=row*rowH16;
+    scroll=(s16)conv;
+    for(;row<endrow;yoff+=rowH16,++row) {
         col=0; xpos=0;
-        y=ypos+((Obj *)self)->a64;
-        while(col<(s16)rows) {
+        y=(s16)(scroll+(yoff+((Obj *)self)->a64));
+        while(col<(s16)rows32) {
             if((u32)(s16)index>=((Obj *)self)->a70) goto done;
-            x=xpos+((Obj *)self)->a62;
-            s32 value=((Obj *)self)->v14(node->obj);
-            ((Obj *)self)->v15(x,y,-1,node->obj,value);
-            node=node->next; xpos+=width; ++col; ++index;
+            Sub *obj=node->obj;
+            x=(s16)(xpos+((Obj *)self)->a62);
+            ((Obj *)self)->v15(x,y,-1,obj,((Obj *)self)->v14(obj));
+            node=node->next; xpos+=(s16)w32; ++col; ++index;
         }
     }
 done:
     fn_8000A258(); fn_80009B98(); fn_8000A248();
     fn_8000A258(); fn_80009C0C(lbl_8036A670); fn_8000A248();
-    s32 rm1=(s16)rows-1;
-    s16 pages=(rm1+((Obj *)self)->a70)/(u32)(s16)rows;
+    s16 rows2=(s16)rows32;
+    s32 rm1=rows2-1;
+    s16 pages=(rm1+((Obj *)self)->a70)/(u32)rows2;
     *(u8 *)(self+0x90)=((Obj *)self)->a56>0;
-    s16 page=((Obj *)self)->a56;
+    s32 page=(s16)((Obj *)self)->a56;
     s32 available=pages-(s16)((Obj *)self)->v13();
     *(u8 *)(self+0xb8)=((s16)page)<available;
     ((Sub *)(self+0x84))->v9(16); ((Sub *)(self+0xac))->v9(16);
-    s16 bw=(s16)(((rm1+((Obj *)self)->a70)/(u32)(s16)rows)*((Obj *)self)->a5a);
-    s16 bh=(s16)((s16)visible*((Obj *)self)->a5a);
-    s16 by=(s16)(page*((Obj *)self)->a5a-(s16)scroll);
+    s16 bw=(s16)(rowH16*((rm1+((Obj *)self)->a70)/(u32)rows2));
+    s16 bh=(s16)(visible*rowH16);
+    s16 by=(s16)(rowH16*((Obj *)self)->a56-scroll);
     u8 *bar=*(u8 **)(self+0x48);
     *(s16 *)(bar+0x3c)=bw;
     *(s16 *)(bar+0x3e)=bh;

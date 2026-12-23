@@ -110,6 +110,45 @@ typedef struct SoundAramDmaQueue {
     volatile u8 count;
 } SoundAramDmaQueue;
 
+/* The synth state objects from lbl_8034BED0 on belong to this translation unit: synthInit
+   addresses them from one base register, so the matching build defines them here
+   (docs/PORT_HACKS.md section 6). Other units use them as extern; in the port they are the
+   shared objects. */
+#ifndef TARGET_PC
+static s32 lbl_8034CB74[0x10];
+static u8 lbl_8034CB64[0x10];
+static s32 lbl_8034CB44[8];
+static s32 lbl_8034CB24[8];
+static s32 lbl_8034CB04[8];
+static s32 lbl_8034CAE4[8];
+static s32 lbl_8034C964[0x60];
+static u8 lbl_8034C924[0x40];
+static f32 lbl_8034C324[0x180];
+static u8 lbl_8034C110[0x214];
+static u8 lbl_8034BED0[0x240];
+static void StaticPool_8034BED0(void **p) {
+    *p = lbl_8034BED0;
+    *p = lbl_8034C110;
+    *p = lbl_8034C324;
+    *p = lbl_8034C924;
+    *p = lbl_8034C964;
+    *p = lbl_8034CAE4;
+    *p = lbl_8034CB04;
+    *p = lbl_8034CB24;
+    *p = lbl_8034CB44;
+    *p = lbl_8034CB64;
+    *p = lbl_8034CB74;
+}
+#else
+extern s32 lbl_8034CB74[0x10];
+extern u8 lbl_8034CB64[0x10];
+extern s32 lbl_8034CB44[8];
+extern s32 lbl_8034CB04[8];
+extern s32 lbl_8034C964[0x60];
+extern f32 lbl_8034C324[0x180];
+extern u8 lbl_8034C110[0x214];
+extern u8 lbl_8034BED0[0x240];
+#endif
 extern u16 __OSCurrHeap;
 extern char lbl_80282AE8[];
 extern u8 lbl_80368978;
@@ -481,7 +520,6 @@ void fn_8024ADFC(s32 arg0, s32 arg1) {
     void fn_802576DC(void);
     void fn_80261714(void *);
     s32 fn_8024AD2C(s32, s32);
-    extern u8 lbl_8034BED0[];
     extern s32 lbl_803689BC;
     extern s32 lbl_803689B8;
     extern s32 lbl_803689A4;
@@ -495,7 +533,6 @@ void fn_8024ADFC(s32 arg0, s32 arg1) {
     extern const f32 lbl_8036C208;
     extern const f32 lbl_8036C1E0;
 
-    u8 *bed;
     s32 size;
     s32 off;
     s8 n;
@@ -506,12 +543,11 @@ void fn_8024ADFC(s32 arg0, s32 arg1) {
     u8 j;
     u8 *slot;
 
-    bed = lbl_8034BED0;
     size = arg1 * 0x458;
-    *(s32 *)(bed + 0x240) = arg0;
+    *(s32 *)lbl_8034C110 = arg0;
     lbl_803689BC = 0;
     lbl_803689B8 = 0;
-    *(s32 *)(bed + 0x200) = 0x1800;
+    *(s32 *)(lbl_8034BED0 + 0x200) = 0x1800;
     lbl_803689A4 = 0;
     lbl_803689AC = 0;
     lbl_803689A8 = (s32)fn_802637A4(size);
@@ -521,9 +557,7 @@ void fn_8024ADFC(s32 arg0, s32 arg1) {
     off = 0;
     for (ctr = 0; ctr < arg1; ctr++) {
             *(s32 *)(lbl_803689A8 + off + 0xF4) = -1;
-            t9 = (u8 *)(lbl_803689A8 + off + 0x114);
-            *(s32 *)(t9 + 4) = 0;
-            *(s32 *)t9 = 0;
+            *(u64 *)(lbl_803689A8 + off + 0x114) = 0;
             *(s32 *)(lbl_803689A8 + off + 0x110) = 0;
             *(u8 *)(lbl_803689A8 + off + 0x10C) = 0;
             *(u8 *)(lbl_803689A8 + off + 0x121) = 0xFF;
@@ -562,7 +596,7 @@ void fn_8024ADFC(s32 arg0, s32 arg1) {
             off += 0x458;
     }
 
-    p = bed + 0x454;
+    p = lbl_8034C324;
     for (k = 0; k < 2; k++) {
         *(f32 *)((u8 *)p + 0) = lbl_8036C208;
         *(f32 *)((u8 *)p + 0x14) = lbl_8036C1E0;
@@ -616,51 +650,43 @@ void fn_8024ADFC(s32 arg0, s32 arg1) {
     }
 
     {
-        u8 *t = bed + 0x454;
         lbl_803689A0 = 0;
         lbl_8036899C = 0;
-        t[0x5FD] = 1;
-        t[0x47D] = 0;
-        t[0x4AD] = 0;
-        t[0x4DD] = 0;
-        t[0x50D] = 0;
-        t[0x53D] = 0;
-        t[0x56D] = 0;
-        t[0x59D] = 0;
-        t[0x5CD] = 0;
-        *(f32 *)(t + 0x3F0) = lbl_8036C1E0;
-        *(f32 *)(t + 0x420) = lbl_8036C1E0;
+        ((u8 *)lbl_8034C324)[0x5FD] = 1;
+        ((u8 *)lbl_8034C324)[0x47D] = 0;
+        ((u8 *)lbl_8034C324)[0x4AD] = 0;
+        ((u8 *)lbl_8034C324)[0x4DD] = 0;
+        ((u8 *)lbl_8034C324)[0x50D] = 0;
+        ((u8 *)lbl_8034C324)[0x53D] = 0;
+        ((u8 *)lbl_8034C324)[0x56D] = 0;
+        ((u8 *)lbl_8034C324)[0x59D] = 0;
+        ((u8 *)lbl_8034C324)[0x5CD] = 0;
+        *(f32 *)((u8 *)lbl_8034C324 + 0x3F0) = lbl_8036C1E0;
+        *(f32 *)((u8 *)lbl_8034C324 + 0x420) = lbl_8036C1E0;
         fn_80260BE4(0);
     }
 
     for (k = 0; k < 8; k++) {
-        *(s32 *)(bed + 0xC34 + k * 4) = 0;
+        lbl_8034CB04[k] = 0;
         lbl_80368994[k] = 0xFF;
-        *(s32 *)(bed + 0xC74 + k * 4) = 0;
+        lbl_8034CB44[k] = 0;
         lbl_80368984[k] = 0xFF;
-        bed[0xC94 + k * 2 + 1] = 0;
-        bed[0xC94 + k * 2] = 0;
+        lbl_8034CB64[k * 2 + 1] = 0;
+        lbl_8034CB64[k * 2] = 0;
     }
     fn_802559D8();
     fn_80255A40();
     fn_80256974();
 
     {
-        s32 *w = (s32 *)(bed + 0xCA4);
-        for (k = 0; k < 16; k++) *w++ = 0;
+        for (ctr = 0; ctr < 16; ctr++) lbl_8034CB74[ctr] = 0;
         fn_802576DC();
     }
 
-    for (j = 0; j < 0x20; j += 8) {
-        slot = bed + 0xA94 + j * 0xC;
-        ((s32 *)slot)[0] = 0; ((s32 *)slot)[1] = 0; ((s32 *)slot)[2] = 0;
-        ((s32 *)slot)[3] = 0; ((s32 *)slot)[4] = 0; ((s32 *)slot)[5] = 0;
-        ((s32 *)slot)[6] = 0; ((s32 *)slot)[7] = 0; ((s32 *)slot)[8] = 0;
-        ((s32 *)slot)[9] = 0; ((s32 *)slot)[10] = 0; ((s32 *)slot)[11] = 0;
-        ((s32 *)slot)[12] = 0; ((s32 *)slot)[13] = 0; ((s32 *)slot)[14] = 0;
-        ((s32 *)slot)[15] = 0; ((s32 *)slot)[16] = 0; ((s32 *)slot)[17] = 0;
-        ((s32 *)slot)[18] = 0; ((s32 *)slot)[19] = 0; ((s32 *)slot)[20] = 0;
-        ((s32 *)slot)[21] = 0; ((s32 *)slot)[22] = 0; ((s32 *)slot)[23] = 0;
+    for (j = 0; j < 0x20; j++) {
+        lbl_8034C964[j * 3] = 0;
+        lbl_8034C964[j * 3 + 1] = 0;
+        lbl_8034C964[j * 3 + 2] = 0;
     }
 
     lbl_80368979 = 0;
