@@ -1091,10 +1091,10 @@ void *fn_801CA3C8(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 
 void *fn_801CA77C(void *p, s16 n);
 #pragma use_lmw_stmw on
-#pragma global_optimizer off
-#pragma opt_strength_reduction off
 #pragma cplusplus on
-extern "C" void fn_801CA814(void *arg0, void *arg1) {
+#pragma pool_strings on
+extern "C" {
+    void *fn_800C42D8(s32); void *MemAlloc(s32, char *, s32);
     u32 strlen(const char *);
     void fn_800C96F8(void *, char *, u32);
     void fn_800CBF24(void *, char *, void *);
@@ -1105,109 +1105,106 @@ extern "C" void fn_801CA814(void *arg0, void *arg1) {
     char *fn_800C93EC(void *);
     void sprintf(char *, char *, ...);
     void fn_800DF6DC(void *, void *);
-    void *fn_800C42D8(s32);
-    void *MemAlloc(s32, char *, s32);
     void fn_8017A430(void *, s32, char *);
     void fn_8017A310(void *, char *);
-    extern char lbl_8027DAB0[];
-    extern u8 lbl_802842A4[];
-    extern u8 lbl_80284C98[];
-    struct Str { u32 size; u32 cap; char *data; };
-    struct WObj {
-        u8 pad[0x10];
-        virtual void v0();
-        virtual void v1();
-        virtual void close(s32);
-    };
-    struct Str sp2C;
-    struct Str sp20;
-    struct Str sp14;
-    struct Str sp8;
-    char sp38[0x40];
-    register s32 i;
-    char *base;
-    u32 len;
-    f32 *ent;
-    register s32 off;
-
-    sp2C.cap = 0;
-    sp2C.size = 0;
-    sp2C.data = 0;
-    sp2C.cap = 0;
-    {
-        u32 n = strlen(lbl_8027DAB0);
-        fn_800C96F8(&sp2C, lbl_8027DAB0, n);
-    }
-    fn_800CBF24(&sp20, (char *)lbl_8027DAB0 + 4, (void *)((u8 *)arg0 + 0x54));
-    fn_800CB90C(&sp14, &sp20, (char *)((u8 *)lbl_8027DAB0 + 0x1C));
-    fn_800C99A0(&sp2C, &sp14, 0, -1);
-    fn_800C9A60(&sp14, -1);
-    fn_800C9A60(&sp20, -1);
-    len = strlen(lbl_8027DAB0);
-    fn_800C992C(&sp2C, lbl_8027DAB0, len);
-    len = strlen(&lbl_8027DAB0[0x1C]);
-    fn_800C992C(&sp2C, (char *)lbl_8027DAB0 + 0x1C, len);
-    len = strlen(&lbl_8027DAB0[0x1F]);
-    fn_800C992C(&sp2C, (char *)lbl_8027DAB0 + 0x1F, len);
-    len = strlen(&lbl_8027DAB0[0x23]);
-    fn_800C992C(&sp2C, (char *)lbl_8027DAB0 + 0x23, len);
-    sprintf(sp38, (char *)lbl_8027DAB0 + 0x38, fn_800C93EC((u8 *)arg0 + 0x10));
-    fn_800C992C(&sp2C, sp38, strlen(sp38));
-    sprintf(sp38, (char *)lbl_8027DAB0 + 0x43, fn_800C93EC((u8 *)arg0 + 0x60));
-    fn_800C992C(&sp2C, sp38, strlen(sp38));
-    sprintf(sp38, (char *)lbl_8027DAB0 + 0x50, fn_800C93EC((void *)((s8 *)arg0 + 0x54)));
-    fn_800C992C(&sp2C, sp38, strlen(sp38));
-    fn_800DF6DC(&sp8, *(void **)((u8 *)arg0 + 0x6C));
-    sprintf(sp38, (char *)lbl_8027DAB0 + 0x5E, fn_800C93EC(&sp8));
-    fn_800C9A60(&sp8, -1);
-    fn_800C992C(&sp2C, sp38, strlen(sp38));
-    sprintf(sp38, (char *)lbl_8027DAB0 + 0x6B, *(s32 *)((u8 *)arg0 + 0x70));
-    fn_800C992C(&sp2C, sp38, strlen(sp38));
-    base = lbl_8027DAB0;
-    off = 0;
-    i = 0;
-    while (i < *(s32 *)((u8 *)arg0 + 0x70)) {
-        ent = (f32 *)(*(u8 **)((u8 *)arg0 + 0x50) + off);
-        sprintf(sp38, base + 0x76, *(ent), *(ent + 1), *(ent + 2));
-        fn_800C992C(&sp2C, sp38, strlen(sp38));
-        sprintf(sp38, base + 0x8F, *(ent + 3), *(ent + 4), *(ent + 5));
-        fn_800C992C(&sp2C, sp38, strlen(sp38));
-        sprintf(sp38, base + 0xA8, *(ent + 6));
-        fn_800C992C(&sp2C, sp38, strlen(sp38));
-        sprintf(sp38, base + 0xB5, *(s32 *)(ent + 7));
-        fn_800C992C(&sp2C, sp38, strlen(sp38));
-        off = off + 0x20;
-        i = i + 1;
-    }
-    len = strlen(&lbl_8027DAB0[0xC0]);
-    fn_800C992C(&sp2C, (char *)lbl_8027DAB0 + 0xC0, len);
-    len = strlen(&lbl_8027DAB0[0x1C]);
-    fn_800C992C(&sp2C, (char *)lbl_8027DAB0 + 0x1C, len);
-    len = strlen(&lbl_8027DAB0[0xC4]);
-    fn_800C992C(&sp2C, (char *)lbl_8027DAB0 + 0xC4, len);
-    if ((arg0 = fn_800C42D8(0x14)) != 0) {
-        void *copy = (void *)((u32)arg0 + i - i);
-        *(void **)((u8 *)arg0 + 0x10) = lbl_802842A4;
-        *(u32 *)((u8 *)arg0 + 4) = 0;
-        *(u32 *)arg0 = 0;
-        *(u32 *)((u8 *)arg0 + 8) = 0;
-        *(u8 *)((u8 *)arg0 + 0xC) = 0;
-        *(void **)((u8 *)arg0 + (short)0x10) = lbl_80284C98;
-        *(void **)copy = MemAlloc((short)0x8000, (char *)lbl_8027DAB0 + 0xC8, 0);
-        *(void **)((u8 *)copy + 4) = *(void **)copy;
-        *(u32 *)((u8 *)copy + 8) = 0x8000;
-        *(u8 *)((u8 *)copy + 0xC) = 1;
-    }
-    {
-        char *s = fn_800C93EC(&sp2C);
-        fn_8017A430(arg0, sp2C.size, s);
-    }
-    fn_8017A310(arg0, fn_800C93EC(arg1));
-    if (arg0) {
-        ((WObj *)arg0)->close(1);
-    }
-    fn_800C9A60(&sp2C, -1);
 }
+struct Str_1CA814 { u32 size; u32 cap; char *data; };
+struct WObj_1CA814 { u8 pad[0x10]; virtual void v0(); virtual void v1(); virtual void close(s32); };
+/* Text writer with its own 32 KB buffer. The declared destructors matter: with them MWCC keeps the derived
+   `this` as its own copy. */
+struct TextBufBase_1CA814 {
+    char *buf;
+    char *cur;
+    u32 size;
+    u8 own;
+    void *vtable;
+    ~TextBufBase_1CA814();
+    TextBufBase_1CA814() {
+        extern u8 lbl_802842A4[];
+        vtable = lbl_802842A4;
+        cur = 0;
+        buf = 0;
+        size = 0;
+        own = 0;
+    }
+};
+struct TextBuf_1CA814 : TextBufBase_1CA814 {
+    ~TextBuf_1CA814();
+    void *operator new(unsigned long n) { return fn_800C42D8(n); }
+    TextBuf_1CA814(char *name) {
+        extern u8 lbl_80284C98[];
+        vtable = lbl_80284C98;
+        buf = (char *)MemAlloc(0x8000, name, 0);
+        cur = buf;
+        size = 0x8000;
+        own = 1;
+    }
+};
+struct Rec_1CA814 { f32 x, y, z, x2, y2, z2, w; s32 n; };
+struct Anime_1CA814 { u8 pad0[0x10]; Str_1CA814 name; u8 pad1C[0x34]; Rec_1CA814 *keys; Str_1CA814 caption; Str_1CA814 folder; void *camera; s32 num; };
+static inline void Append_1CA814(Str_1CA814 *d, char *s) { u32 n = strlen(s); fn_800C992C(d, s, n); }
+static inline void Assign_1CA814(Str_1CA814 *d, char *s) { u32 n = strlen(s); fn_800C96F8(d, s, n); }
+extern "C" void fn_801CA814(Anime_1CA814 *arg0, void *arg1) {
+    Str_1CA814 out;
+    TextBuf_1CA814 *w;
+    u32 off;
+    Str_1CA814 title2;
+    Rec_1CA814 *r;
+    Str_1CA814 title;
+    int i;
+    Str_1CA814 cam;
+    char line[0x40];
+
+    out.cap = 0;
+    out.size = 0;
+    out.data = 0;
+    out.cap = 0;
+    Assign_1CA814(&out, "#\r\n");
+    fn_800CBF24(&title2, "# \203J\203\201\203\211\203A\203j\203\201\201[\203V\203\207\203\223 ", &arg0->caption);
+    fn_800CB90C(&title, &title2, "\r\n");
+    fn_800C99A0(&out, &title, 0, -1);
+    fn_800C9A60(&title, -1);
+    fn_800C9A60(&title2, -1);
+    Append_1CA814(&out, "#\r\n");
+    Append_1CA814(&out, "\r\n");
+    Append_1CA814(&out, "{\r\n");
+    Append_1CA814(&out, "\tclass\tCameraAnime\r\n");
+    sprintf(line, "\tname\t%s\r\n", fn_800C93EC(&arg0->name));
+    Append_1CA814(&out, line);
+    sprintf(line, "\tfolder\t%s\r\n", fn_800C93EC(&arg0->folder));
+    Append_1CA814(&out, line);
+    sprintf(line, "\tcaption\t%s\r\n", fn_800C93EC(&arg0->caption));
+    Append_1CA814(&out, line);
+    fn_800DF6DC(&cam, arg0->camera);
+    sprintf(line, "\tcamera\t%s\r\n", fn_800C93EC(&cam));
+    fn_800C9A60(&cam, -1);
+    Append_1CA814(&out, line);
+    sprintf(line, "\tnum\t\t%d\r\n", arg0->num);
+    Append_1CA814(&out, line);
+    for (i = 0, off = 0; i < arg0->num; i++, off += 0x20) {
+        r = (Rec_1CA814 *)((u8 *)arg0->keys + off);
+        sprintf(line, "\tpos\t\t%.2f, %.2f, %.2f\r\n", r->x, r->y, r->z);
+        Append_1CA814(&out, line);
+        sprintf(line, "\trot\t\t%.2f, %.2f, %.2f\r\n", r->x2, r->y2, r->z2);
+        Append_1CA814(&out, line);
+        sprintf(line, "\tdist\t%.2f\r\n", r->w);
+        Append_1CA814(&out, line);
+        sprintf(line, "\ttime\t%d\r\n", r->n);
+        Append_1CA814(&out, line);
+    }
+    Append_1CA814(&out, "}\r\n");
+    Append_1CA814(&out, "\r\n");
+    Append_1CA814(&out, "\\\r\n");
+    w = new TextBuf_1CA814("");
+    fn_8017A430(w, out.size, fn_800C93EC(&out));
+    fn_8017A310(w, fn_800C93EC(arg1));
+    if (w) {
+        ((WObj_1CA814 *)w)->close(1);
+    }
+    fn_800C9A60(&out, -1);
+}
+#pragma pool_strings reset
+
 #pragma cplusplus reset
 #pragma opt_strength_reduction reset
 #pragma global_optimizer reset

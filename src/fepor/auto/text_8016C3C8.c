@@ -1139,10 +1139,7 @@ void fn_8016CD1C(void *arg0, f32 fx, f32 fy) {
     void *fn_8000E0E4(void *);
     void fn_8001003C(s16, s16, u8, u8, u8, f32, f32, const char *, ...);
     s32 fn_80010B78(void *, s32, f32);
-    /* PORT: fn_8001D2C8 takes the slot returned by the second fn_80037D54(unit) call;
-       this draft relies on r3 (see docs/PORT_PREP.md, implicit arguments). Passing it
-       moves registers (99.94 -> 99.78 %); the copies in text_8017AACC/text_80180E2C pass it. */
-    s32 fn_8001D2C8();
+    s32 fn_8001D2C8(void *);
     void **fn_80037D54(void *);
     s8 fn_8003A1E0(void *);
     s8 fn_8003A398(void *);
@@ -1181,6 +1178,7 @@ void fn_8016CD1C(void *arg0, f32 fx, f32 fy) {
     u8 *cls;
     void **tex;
     void *o;
+    void **slot;
     void *node;
     void *self;
     f32 f30;
@@ -1289,28 +1287,24 @@ void fn_8016CD1C(void *arg0, f32 fx, f32 fy) {
                 fn_8001003C((s16)(lbl_8036AAC8 + fx), (s16)(lbl_8036AACC + fy), 1, 1, 0, lbl_8036AAB4, lbl_8036AA34, fn_800A8978(*(void **)((u8 *)unit + 0x18C)));
             }
             if (fn_80037D54(unit) != NULL) {
-                o = *fn_80037D54(unit);
+                slot = fn_80037D54(unit);
+                o = *slot;
                 if (o != NULL) {
                     rank = *((u8 *)o + 0x15);
                 } else {
                     rank = 0;
                 }
-                sprintf(buf, lbl_80277EA0 + 0x125, rank + 0x60, fn_8001D2C8());
+                sprintf(buf, lbl_80277EA0 + 0x125, rank + 0x60, fn_8001D2C8(slot));
                 fn_8001003C((s16)(lbl_8036AA5C + fx), (s16)(lbl_8036AA78 + fy), 1, 1, 0, lbl_8036AAB4, lbl_8036AA34, (const char *)buf);
             }
-            name = fn_8000E0E4(lbl_80277EA0 + 0x12E);
-            left = lbl_8036AAC8 + fx;
-            f31 = lbl_8036AAD0 + fy;
-            fn_8001003C((s16)left, (s16)f31, 6, 1, 0, lbl_8036AAB4, lbl_8036AA34, name);
+            fn_8001003C((s16)(left = lbl_8036AAC8 + fx), (s16)(f31 = lbl_8036AAD0 + fy), 6, 1, 0, lbl_8036AAB4, lbl_8036AA34, fn_8000E0E4(lbl_80277EA0 + 0x12E));
             fn_8001003C((s16)(lbl_8036AA98 + fx), (s16)f31, 1, 1, 0, lbl_8036AAB4, lbl_8036AA34, (const char *)(lbl_80277EA0 + 0x134), *(s8 *)((u8 *)unit + 0x19A));
             fn_8001003C((s16)(lbl_8036AAD4 + fx), (s16)f31, 6, 1, 0, lbl_8036AAB4, lbl_8036AA34, fn_8000E0E4(lbl_80277EA0 + 0x138));
             fn_8001003C((s16)(lbl_8036AAD8 + fx), (s16)f31, 1, 1, 0, lbl_8036AAB4, lbl_8036AA34, (const char *)(lbl_80277EA0 + 0x134), *(s8 *)((u8 *)unit + 0x1A8));
             { s32 maxHp = fn_8003B2D0(unit);
             right = lbl_8036AADC + fx;
             fn_8001003C((s16)right, (s16)f31, 4, 1, 0, lbl_8036AAB4, lbl_8036AA34, (const char *)(lbl_80277EA0 + 0x13E), maxHp); }
-            name = fn_8000E0E4(lbl_80277EA0 + 0x143);
-            bottom = lbl_8036AAE0 + fy;
-            fn_8001003C((s16)left, (s16)bottom, 6, 1, 0, lbl_8036AAB4, lbl_8036AA34, name);
+            fn_8001003C((s16)left, (s16)(bottom = lbl_8036AAE0 + fy), 6, 1, 0, lbl_8036AAB4, lbl_8036AA34, fn_8000E0E4(lbl_80277EA0 + 0x143));
             fn_8001003C((s16)(lbl_8036AAE4 + fx), (s16)bottom, 1, 1, 0, lbl_8036AAB4, lbl_8036AA34, (const char *)(lbl_80277EA0 + 0x134), (s8)fn_8003A398(unit));
             fn_8001003C((s16)(lbl_8036AAE8 + fx), (s16)bottom, 6, 1, 0, lbl_8036AAB4, lbl_8036AA34, fn_8000E0E4(lbl_80277EA0 + 0x14A));
             fn_8001003C((s16)right, (s16)bottom, 1, 1, 0, lbl_8036AAB4, lbl_8036AA34, (const char *)(lbl_80277EA0 + 0x134), (s8)fn_8003A1E0(unit));

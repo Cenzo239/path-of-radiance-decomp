@@ -333,12 +333,93 @@ void fn_801B46FC(void *arg0);
 void fn_801B4810(void);
 
 
+#pragma push
+#pragma pool_strings on
+#pragma readonly_strings on
+/* The file's strings in pool order (0x8027C128); the pads stand for the strings of the other functions. */
+static const char *StringPad_801B484C(s32 i) {
+    const char *names[14];
+    names[0] = "-";
+    names[1] = "C";
+    names[2] = "B";
+    names[3] = "A";
+    names[4] = "MP_HP";
+    names[5] = "MP_STR";
+    names[6] = "MP_MPOW";
+    names[7] = "MP_TECH";
+    names[8] = "MP_QUICK";
+    names[9] = "MP_LUCK";
+    names[10] = "MP_DEF";
+    names[11] = "MP_MDEF";
+    names[12] = "MP_BUILD";
+    names[13] = "MP_IDO";
+    return names[i];
+}
+/* Per-stat tables, in draw order of the level-up window (lbl_80297928 in the original data). */
+extern char lbl_8027C130[];
+extern char lbl_8027C136[];
+extern char lbl_8027C13D[];
+extern char lbl_8027C145[];
+extern char lbl_8027C14D[];
+extern char lbl_8027C156[];
+extern char lbl_8027C15E[];
+extern char lbl_8027C165[];
+extern char lbl_8027C16D[];
+extern char lbl_8027C176[];
+static char *sStatName_801B484C[10] = {
+    lbl_8027C130, lbl_8027C136, lbl_8027C13D, lbl_8027C145, lbl_8027C14D,
+    lbl_8027C156, lbl_8027C15E, lbl_8027C165, lbl_8027C16D, lbl_8027C176,
+};
+static s16 sStatX_801B484C[10] = { 20, 20, 20, 20, 162, 162, 162, 162, 20, 162 };
+static s16 sStatY_801B484C[10] = { 24, 56, 88, 120, 24, 56, 88, 120, 153, 153 };
+static u8 sStatOrder_801B484C[10] = { 0, 1, 2, 3, 8, 4, 5, 6, 7, 9 };
+static const char *StringPad2_801B484C(s32 i) {
+    const char *names[9];
+    names[0] = "E_LevelUp";
+    names[1] = "E_ClsChg";
+    names[2] = "";
+    names[3] = "SFX_SYS_CLASS_CHANGE1";
+    names[4] = "SFX_SYS_PARAMETER_UP1";
+    names[5] = "EID_STATUSUP";
+    names[6] = "SFX_SYS_LV_UP1";
+    names[7] = "EID_LEVELUP";
+    names[8] = "BasesProc";
+    return names[i];
+}
+static const char *StringPad3_801B484C(void) {
+    return "SFX_FF_LEVEL_UP1";
+}
+static void DataPool_801B484C(void **p) {
+    *p = sStatName_801B484C;
+    *p = sStatX_801B484C;
+    *p = sStatY_801B484C;
+    *p = sStatOrder_801B484C;
+}
+
+/* Level-up window state (proc->0x30). */
+typedef struct LvAnim_801B484C { s32 state; u8 pad4[4]; f32 offX; f32 offY; } LvAnim_801B484C;
+typedef struct LvWork_801B484C {
+    /* 0x000 */ u32 flags;
+    /* 0x004 */ s32 state;
+    /* 0x008 */ s32 stat;
+    /* 0x00C */ s32 timer;
+    /* 0x010 */ s32 mode;
+    /* 0x014 */ u8 *unit;
+    /* 0x018 */ void *font;
+    /* 0x01C */ s8 level;
+    /* 0x01D */ s8 base[10];
+    /* 0x027 */ s8 gain[10];
+    /* 0x034 */ f32 levelScale;
+    /* 0x038 */ f32 scale[10];
+    /* 0x060 */ s32 blink;
+    /* 0x064 */ LvAnim_801B484C anim[10];
+    /* 0x104 */ f32 fade;
+    /* 0x108 */ void *info;
+} LvWork_801B484C;
+
 /* Draw texture `id` of self's sheet at (px, py) scaled by (sx, sy) about its
    centre; `flip` mirrors it horizontally. */
-/* Stat table: name text ids, then label x and y offsets. */
-typedef struct StatTable { void *name[10]; s16 x[10]; s16 y[10]; } StatTable;
-
-static inline void DrawPart(f32 px, f32 py, f32 sx, f32 sy, u8 *self, s32 id, s32 colorId, s32 alpha, s32 flip) {
+static inline void DrawPart(f32 px, f32 py, f32 sx, f32 sy, LvWork_801B484C *self, s32 id, s32 colorId, s32 alpha, s32 flip) {
     void fn_8000A258(void);
     void fn_8000A248(void);
     void fn_80009F90(void*, s32, u16);
@@ -356,11 +437,11 @@ static inline void DrawPart(f32 px, f32 py, f32 sx, f32 sy, u8 *self, s32 id, s3
     const u8 *rgb;
 
     color = *fn_8018D900(colorId);
-    tex = *(u16 **)fn_8006EDD8(*(void **)(self + 0x18), id);
+    tex = *(u16 **)fn_8006EDD8(self->font, id);
     tw = (f32)tex[1];
     th = (f32)tex[0];
     fn_8000A258();
-    fn_80009F90(*(void **)(self + 0x18), id, 0x11);
+    fn_80009F90(self->font, id, 0x11);
     fn_8000A248();
     x = px + (1.0f - sx) * (0.5f * tw);
     y = py + (1.0f - sy) * (0.5f * th);
@@ -378,8 +459,33 @@ static inline void DrawPart(f32 px, f32 py, f32 sx, f32 sy, u8 *self, s32 id, s3
     fn_80007884();
 }
 
+/* Unscaled, unflipped part. */
+static inline void DrawPlain(f32 px, f32 py, LvWork_801B484C *self, s32 id, s32 colorId, s32 alpha) {
+    DrawPart(px, py, 1.0f, 1.0f, self, id, colorId, alpha, 0);
+}
+
+/* One 14x20 cell of the bound stat arrow sheet, at column offset u. */
+static inline void DrawArrow(f32 fx, f32 fy, s32 u) {
+    void fn_80007898(s32);
+    void fn_80007838(f32, f32, f32, f32);
+    void fn_80007818(f32, f32, f32, f32);
+    void fn_800076AC(u8, u8, u8, s32);
+    void fn_800075D8(void);
+    void fn_80007884(void);
+
+    s16 x = fx;
+    s16 y = fy;
+    s16 w = u;
+
+    fn_80007898(1);
+    fn_80007838(x, y, w, 0.0f);
+    fn_80007818(x + 14, y + 20, w + 14, 20.0f);
+    fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
+    fn_800075D8();
+    fn_80007884();
+}
+
 #pragma use_lmw_stmw on
-#pragma opt_loop_invariants off
 void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
 {
     void fn_8000A258(void);
@@ -402,13 +508,10 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
     s32 fn_80010B78(void *, s32, f32);
     s32 fn_80010770(void *, s32, f32);
     void *fn_800A8978(void *);
-    void *fn_8000E0E4(void *);
+    void *fn_8000E0E4(const char *);
     s32 sprintf(char *, const char *, ...);
     s64 OSGetTime(void);
     u32 OSGetTick(void);
-    s64 __div2i(s64, s64);
-    s64 __mod2i(s64, s64);
-    f32 __cvt_sll_flt(s64);
     f64 sin(f32);
     f32 fn_800067BC(s32, f32, f32, f32, f32);
 
@@ -416,59 +519,46 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
     extern f32 lbl_8036B0C4;
     extern f32 lbl_8036B0E0;
     extern s16 lbl_80368244[4];
-    extern StatTable lbl_80297928;
-    StatTable *tbl;
-    s16 *xs, *ys;
-    extern u8 lbl_8027C128[];
 
-    u8 *self = (u8 *)arg0;
-    s32 count, i, extra, widthDiff, heightDiff;
+    LvWork_801B484C *self = arg0;
+    s32 count, i1, i2, i3, i4, extra, widthDiff, heightDiff;
     s32 alpha;
     u32 period;
     f32 x, y, x2, y2, scale, pulse;
-    char buf[48];
-    s32 ix, iy;
-    s16 iw;
+    char buf[8];
     void *text;
 
-    tbl = &lbl_80297928;
     if (lbl_80368240 == 0) {
         lbl_80368240 = 1;
     }
-    count = (*(s32 *)(self + 0x10) == 0) ? 8 : 10;
+    count = (self->mode == 0) ? 8 : 10;
 
     fn_8000A258();
     fn_80009C0C((-3.0f));
     fn_8000A248();
 
-    if (*(s32 *)(self + 0x10) == 0) {
-        DrawPart(f1, f2, 1.0f, *(f32 *)(self + 0x104), self, 1, 1, 0xFF, 0);
-        DrawPart(f1 + 144.0f, f2, 1.0f, *(f32 *)(self + 0x104), self, 1, 1, 0xFF, 1);
-        DrawPart(f3, f4, 1.0f, 1.0f, self, 3, 1, 0xFF, 0);
+    if (self->mode == 0) {
+        DrawPart(f1, f2, 1.0f, self->fade, self, 1, 1, 0xFF, 0);
+        DrawPart(f1 + 144.0f, f2, 1.0f, self->fade, self, 1, 1, 0xFF, 1);
+        DrawPlain(f3, f4, self, 3, 1, 0xFF);
     } else {
-        DrawPart(f1, f2, 1.0f, *(f32 *)(self + 0x104), self, 2, 1, 0xFF, 0);
-        DrawPart(f1 + 144.0f, f2, 1.0f, *(f32 *)(self + 0x104), self, 2, 1, 0xFF, 1);
-        DrawPart(f3, f4, 1.0f, 1.0f, self, 4, 1, 0xFF, 0);
+        DrawPart(f1, f2, 1.0f, self->fade, self, 2, 1, 0xFF, 0);
+        DrawPart(f1 + 144.0f, f2, 1.0f, self->fade, self, 2, 1, 0xFF, 1);
+        DrawPlain(f3, f4, self, 4, 1, 0xFF);
     }
 
     fn_8000A258();
     fn_80009C0C((-1.0f));
     fn_8000A248();
 
-    pulse = __cvt_sll_flt(__mod2i(__div2i(OSGetTime(),
-        (s64)((*(u32 *)0x800000F8 >> 2) / 1000)), (s64)1500));
-    pulse = (f32)sin((6.283184f) * (pulse / (1500.0f)));
+    pulse = OSGetTime() / ((*(u32 *)0x800000F8 >> 2) / 1000) % 1500;
+    pulse /= 1500.0f;
+    pulse = (f32)sin(6.283184f * pulse);
     alpha = (s32)((25.0f) + (0.5f) * ((50.0f) * ((1.0f) + pulse)));
 
-    ys = tbl->y;
-    xs = tbl->x;
-    for (i = 0; i < count; i++) {
-        if (*(s32 *)(self + 0x64 + i * 0x10) != 0) {
-            x = f3 + (f32)xs[i];
-            y = f4 + (f32)ys[i];
-            x -= (8.0f);
-            y += (9.0f);
-            DrawPart(x, y, 1.0f, 1.0f, self, 6, 0x18, alpha, 0);
+    for (i1 = 0; i1 < count; i1++) {
+        if (self->anim[i1].state != 0) {
+            DrawPlain(f3 + sStatX_801B484C[i1] - 8.0f, 9.0f + (f4 + sStatY_801B484C[i1]), self, 6, 0x18, alpha);
         }
     }
 
@@ -476,14 +566,14 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
     fn_80009C0C((-1.0f));
     fn_8000A248();
 
-    scale = *(f32 *)(self + 0x104);
+    scale = self->fade;
     if (scale >= (0.15f)) {
         lbl_80368244[0] = (s16)f1;
         lbl_80368244[1] = (s16)(f2 + (16.0f) + (12.0f) * ((1.0f) - scale));
         lbl_80368244[2] = 0x120;
         lbl_80368244[3] = (s16)((22.0f) * scale);
 
-        if (*(s32 *)(self + 0x10) == 1) {
+        if (self->mode == 1) {
             fn_8000A258();
             fn_80009BC0(fn_801B6064, lbl_80368244);
             fn_8000A248();
@@ -493,54 +583,54 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
         fn_8000A174(0, 0x13);
         fn_8000A248();
 
-        sprintf(buf, (char *)lbl_8027C128 + 0xD8, (s8)self[0x1C]);
-        text = fn_800A8978(*(void **)(self + 0x108));
+        sprintf(buf, "%d", self->level);
+        text = fn_800A8978(self->info);
         fn_8001003C((s16)(f1 + (40.0f)), (s16)(f2 + (12.0f)),
                        1, 1, 0, (1.0f), (0.0f), text);
-        text = fn_8000E0E4(lbl_8027C128 + 0xDB);
+        text = fn_8000E0E4("MP_LV");
         fn_8001003C((s16)(f1 + (190.0f)), (s16)(f2 + (12.0f)),
                        6, 1, 0, (1.0f), (0.0f), text);
-        fn_8001003C((s16)(f1 + (225.0f) + (f32)((s8)self[0x1C] < 10 ? 10 : 0)), (s16)(f2 + (12.0f)),
+        fn_8001003C((s16)(f1 + (225.0f) + (f32)(self->level < 10 ? 10 : 0)), (s16)(f2 + (12.0f)),
                        1, 1, 0, (1.0f), (0.0f), buf);
 
         fn_8000A258();
         fn_80009C0C((-10.0f));
         fn_8000A248();
-        widthDiff = (s16)(fn_80010B78(buf, -1, *(f32 *)(self + 0x34)) -
+        widthDiff = (s16)(fn_80010B78(buf, -1, self->levelScale) -
                           fn_80010B78(buf, -1, (1.0f)));
-        heightDiff = (s16)(fn_80010770(buf, -1, *(f32 *)(self + 0x34)) -
+        heightDiff = (s16)(fn_80010770(buf, -1, self->levelScale) -
                            fn_80010770(buf, -1, (1.0f)));
-        fn_8001003C((s16)(f1 + (225.0f) + (f32)((s8)self[0x1C] < 10 ? 10 : 0) - (f32)(widthDiff / 2)),
+        fn_8001003C((s16)(f1 + (225.0f) + (f32)(self->level < 10 ? 10 : 0) - (f32)(widthDiff / 2)),
                        (s16)(f2 + (12.0f) - (f32)(heightDiff / 2)),
-                       1, 1, 0, *(f32 *)(self + 0x34), (0.0f), buf);
-        if (*(f32 *)(self + 0x34) > (1.0f)) {
-            *(f32 *)(self + 0x34) -= (0.05f);
-            if (*(f32 *)(self + 0x34) < (1.0f)) {
-                *(f32 *)(self + 0x34) = (1.0f);
+                       1, 1, 0, self->levelScale, (0.0f), buf);
+        if (self->levelScale > (1.0f)) {
+            self->levelScale -= (0.05f);
+            if (self->levelScale < (1.0f)) {
+                self->levelScale = (1.0f);
             }
         }
         fn_8000A258();
         fn_80009C0C((10.0f));
         fn_8000A248();
 
-        if (*(s32 *)(self + 0x10) == 1) {
+        if (self->mode == 1) {
             fn_8000A258();
             fn_80009B98();
             fn_8000A248();
         }
     }
 
-#define STAT_X ((f32)xs[i])
-#define STAT_Y ((f32)ys[i])
-#define STAT_NAME (tbl->name[i])
-#define STAT_BASE ((s8)self[0x1D + i])
-#define STAT_BONUS ((s8)self[0x27 + i])
-    for (i = 0; i < count; i++) {
-        if (*(s32 *)(self + 0x64 + i * 0x10) == 0) {
+#define STAT_X ((f32)sStatX_801B484C[i2])
+#define STAT_Y ((f32)sStatY_801B484C[i2])
+#define STAT_NAME (sStatName_801B484C[i2])
+#define STAT_BASE (self->base[i2])
+#define STAT_BONUS (self->gain[i2])
+    for (i2 = 0; i2 < count; i2++) {
+        if (self->anim[i2].state == 0) {
             fn_8000A258();
             fn_8000A174(0, 0x13);
             fn_8000A248();
-            sprintf(buf, (char *)lbl_8027C128 + 0xD8, STAT_BASE);
+            sprintf(buf, "%d", STAT_BASE);
             fn_8001003C((s16)(f3 + STAT_X), (s16)(f4 + STAT_Y), 6, 1, 0, (1.0f), (0.0f),
                         fn_8000E0E4(STAT_NAME));
             fn_8001003C((s16)((40.0f) + (f3 + STAT_X) + (f32)(STAT_BASE < 10 ? 10 : 0)),
@@ -549,7 +639,7 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
             fn_8000A258();
             fn_8000A174(0, 0x13);
             fn_8000A248();
-            sprintf(buf, (char *)lbl_8027C128 + 0xD8, STAT_BASE + STAT_BONUS);
+            sprintf(buf, "%d", STAT_BASE + STAT_BONUS);
             fn_8001003C((s16)(f3 + STAT_X), (s16)(f4 + STAT_Y), 6, 1, 0, (1.0f), (0.0f),
                         fn_8000E0E4(STAT_NAME));
             fn_8001003C((s16)((40.0f) + (f3 + STAT_X) + (f32)(STAT_BASE + STAT_BONUS < 10 ? 10 : 0)),
@@ -558,18 +648,18 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
             fn_8000A258();
             fn_80009C0C((-10.0f));
             fn_8000A248();
-            widthDiff = (s16)(fn_80010B78(buf, -1, *(f32 *)(self + 0x38 + i * 4)) -
+            widthDiff = (s16)(fn_80010B78(buf, -1, self->scale[i2]) -
                               fn_80010B78(buf, -1, (1.0f)));
-            heightDiff = (s16)(fn_80010770(buf, -1, *(f32 *)(self + 0x38 + i * 4)) -
+            heightDiff = (s16)(fn_80010770(buf, -1, self->scale[i2]) -
                                fn_80010770(buf, -1, (1.0f)));
             fn_8001003C((s16)((40.0f) + (f3 + STAT_X) + (f32)(STAT_BASE + STAT_BONUS < 10 ? 10 : 0) -
                               (f32)(widthDiff / 2)),
                         (s16)((f4 + STAT_Y) - (f32)(heightDiff / 2)),
-                        1, 1, 0, *(f32 *)(self + 0x38 + i * 4), (0.0f), buf);
-            if (*(f32 *)(self + 0x38 + i * 4) > (1.0f)) {
-                *(f32 *)(self + 0x38 + i * 4) -= (0.05f);
-                if (*(f32 *)(self + 0x38 + i * 4) < (1.0f)) {
-                    *(f32 *)(self + 0x38 + i * 4) = (1.0f);
+                        1, 1, 0, self->scale[i2], (0.0f), buf);
+            if (self->scale[i2] > (1.0f)) {
+                self->scale[i2] -= (0.05f);
+                if (self->scale[i2] < (1.0f)) {
+                    self->scale[i2] = (1.0f);
                 }
             }
             fn_8000A258();
@@ -581,30 +671,10 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
             extra = STAT_BONUS;
             if (extra > 0) {
                 fn_8000A258();
-                fn_80009F90(*(void **)(self + 0x18), 5, 0x11);
+                fn_80009F90(self->font, 5, 0x11);
                 fn_8000A248();
-                ix = (s32)x2;
-                iy = (s32)y2;
-                fn_80007898(1);
-                fn_80007838((f32)(s16)ix, (f32)(s16)iy,
-                                  (0.0f), (0.0f));
-                fn_80007818((f32)((s16)ix + 14), (f32)((s16)iy + 20),
-                            (14.0f), (20.0f));
-                fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-                fn_800075D8();
-                fn_80007884();
-
-                iy = (s32)y2;
-                ix = (s32)(x2 + (14.0f));
-                iw = (s16)((extra + 1) * 14);
-                fn_80007898(1);
-                fn_80007838((f32)(s16)ix, (f32)(s16)iy,
-                                  (f32)iw, (0.0f));
-                fn_80007818((f32)((s16)ix + 14), (f32)((s16)iy + 20),
-                            (f32)(iw + 14), (20.0f));
-                fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-                fn_800075D8();
-                fn_80007884();
+                DrawArrow(x2, y2, 0);
+                DrawArrow(x2 + 14.0f, y2, (extra + 1) * 14);
             }
         }
     }
@@ -616,28 +686,27 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
 #undef STAT_BONUS
 
     period = (OSGetTick() / ((*(u32 *)0x800000F8 >> 2) / 1000)) % 450;
-    for (i = 0; i < count; i++) {
+    for (i3 = 0; i3 < count; i3++) {
         if (period <= 150) {
-            *(f32 *)(self + 0x70 + i * 0x10) = fn_800067BC(
+            self->anim[i3].offY = fn_800067BC(
                 0, (0.0f), (-8.0f), (f32)period, (150.0f));
         } else {
-            *(f32 *)(self + 0x70 + i * 0x10) = fn_800067BC(
+            self->anim[i3].offY = fn_800067BC(
                 0, (-8.0f), (0.0f), (f32)(period - 150), (300.0f));
         }
     }
-    *(s32 *)(self + 0x60) += 1;
-    if (*(s32 *)(self + 0x60) > 16) {
-        *(s32 *)(self + 0x60) = 0;
+    self->blink += 1;
+    if (self->blink > 16) {
+        self->blink = 0;
     }
 
-    for (i = 0; i < count; i++) {
+    for (i4 = 0; i4 < count; i4++) {
         fn_8000A258();
         fn_80009C0C((-1.0f));
         fn_8000A248();
-        if (*(s32 *)(self + 0x64 + i * 0x10) != 0) {
-            x = (100.0f) + (f3 + (f32)xs[i]) + *(f32 *)(self + 0x6C + i * 0x10) - (3.0f);
-            y = (6.0f) + (f4 + (f32)ys[i]) + *(f32 *)(self + 0x70 + i * 0x10);
-            DrawPart(x, y, 1.0f, 1.0f, self, 0, 1, 0xFF, 0);
+        if (self->anim[i4].state != 0) {
+            DrawPart(100.0f + (f3 + sStatX_801B484C[i4]) + self->anim[i4].offX - 3.0f,
+                     6.0f + (f4 + sStatY_801B484C[i4]) + self->anim[i4].offY, 1.0f, 1.0f, self, 0, 1, 0xFF, 0);
         }
     }
 
@@ -648,8 +717,8 @@ void fn_801B484C(void *arg0, f32 f1, f32 f2, f32 f3, f32 f4)
     fn_80009C0C((5.0f));
     fn_8000A248();
 }
-#pragma opt_loop_invariants reset
 #pragma use_lmw_stmw reset
+#pragma pop
 
 #pragma opt_common_subs off
 void fn_801B5DB0(void *arg0);

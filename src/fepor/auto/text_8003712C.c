@@ -339,10 +339,11 @@ static inline s8 Bonus1F_712C(u8 *self) {
     return bonus;
 }
 static inline s8 CappedStat_712C(u8 *self, s32 classOffset, s32 unitOffset, s32 bonusOffset) {
-    s32 cls = (s32)*(void **)(self + 0x18C);
-    s8 value = (*(u8 *)(*(u8 **)(self + 0x188) + unitOffset) + *(u8 *)(cls + classOffset)) + self[bonusOffset];
-    cls = *(s8 *)(cls + classOffset + 8);
-    if (value > (s8)cls) value = (s8)cls;
+    u8 *unit = *(u8 **)(self + 0x188);
+    u8 *cls = *(u8 **)(self + 0x18C);
+    s8 value = cls[classOffset] + (unit[unitOffset] + *(s8 *)(self + bonusOffset));
+    s32 cap = *(s8 *)(cls + classOffset + 8);
+    if (value > cap) value = cap;
     if (value < 0) value = 0;
     return value;
 }
@@ -355,7 +356,8 @@ static inline s8 MaxHP_712C(u8 *self) {
 static inline void TrimBonus_712C(u8 *self, s32 i) {
     u8 *cls = *(u8 **)(self + 0x18C);
     u8 *unit = *(u8 **)(self + 0x188);
-    s8 excess = (s8)(self[0x1AB + i] + (unit[0x1D + i] + cls[0x44 + i])) - cls[0x4C + i];
+    s8 excess = unit[0x1D + i] + (self[0x1AB + i] + cls[0x44 + i]);
+    excess -= cls[0x4C + i];
     if (excess < 0) {
         excess = 0;
     }
@@ -364,7 +366,8 @@ static inline void TrimBonus_712C(u8 *self, s32 i) {
 static inline void TrimBonusTo_712C(u8 *self, s32 unitOffset, s32 classOffset, s32 bonusOffset, s32 cap) {
     u8 *unit = *(u8 **)(self + 0x188);
     u8 *cls = *(u8 **)(self + 0x18C);
-    s8 excess = (s8)(self[bonusOffset] + (cls[classOffset] + unit[unitOffset])) - cap;
+    s8 excess = unit[unitOffset] + (self[bonusOffset] + cls[classOffset]);
+    excess -= cap;
     if (excess < 0) {
         excess = 0;
     }
@@ -385,7 +388,8 @@ void fn_8003712C(void *arg0) {
     TrimBonusTo_712C(self, 0x1B, 0x3C, 0x1A9, 99);
     {
         u8 *cls = *(u8 **)(self + 0x18C);
-        excess = (s8)(self[0x1AA] + cls[0x3E]) - 20;
+        excess = self[0x1AA] + cls[0x3E];
+        excess -= 20;
         if (excess < 0) {
             excess = 0;
         }

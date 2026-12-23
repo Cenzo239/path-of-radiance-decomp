@@ -564,6 +564,13 @@ only the strings the code uses.
 | `LocalState` (round 51) | `fepor/auto/text_80246288.c`: channel table and section time index are now members behind the pointer fields |
 | `Seq*`, `SndEmitter` / `SndListener`, `StepMap` (round 51) | `text_80246EBC.c`, `text_8025CC38.c`, `text_8002011C.c`: real pointers in the sequencer, 3D-sound and path-search records |
 | unit statics in `text_8025CC38.c` (round 51) | volume and pan tables are defined in the unit (values equal to the original at 0x802A1BD8), not `extern` |
+| `StatPanel`, `MenuCtx`, `MenuNode` (round 52) | `fepor/auto/text_80132CFC.c`: widget with a vtable, list head and unit pointer as real members |
+| `Str`, `StrItem`, `StrItemVec` (round 52) | `fepor/auto/text_800E6418.c`: real data pointers; `sizeof(StrItem)` is 0x1C only with 32-bit pointers |
+| `SeqInstance`, `SeqPattern`, `SeqNote`, `SeqEvent` (round 52) | `fepor/auto/text_80246288.c`: replace `LocalState`; real pointers, raw offsets only right with 32-bit pointers |
+| unit statics from 0x80297928 (round 52) | `text_801B3378.c`, `text_801B3DC8.c`, `text_801B484C.c`: tables with real pointers. The scripts and the jump table in them are only fillers for the data pool |
+| `MonitorPart` (round 52) | `fepor/auto/text_801C85E0.c`: real C++ virtual call, slot 0x2C of the original; the slot layout depends on the host ABI |
+| `new` with constructors (round 52) | `text_801CA814.c`, `text_801EE0C8.c`: the size comes from `sizeof`; fn_801CA814 stores its vtable by hand. Clang may drop the null check after an `operator new` without `noexcept` |
+| first digit loop of fn_801C85E0 (round 52) | the draft up to round 51 never ended; the port may still have that version (not checked) |
 
 Related: `#pragma force_active on` blocks (14 files) keep otherwise unreferenced data alive;
 drop them.

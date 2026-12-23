@@ -2018,132 +2018,142 @@ static inline s32 StringEquals_E6E5C(String_E6E5C *s, char *text)
     return StringCompareN_E6E5C(s, 0, (void *)s->f0, text, strlen(text));
 }
 
-void *fn_800E6E5C(void *arg0, void *arg1) {
-    void fn_800C9ABC(void *, void *, void *);
-    void *fn_800C8DCC(void *, void *, void *);
-    void fn_800C9A60(void*, s16);
-    void *fn_800C42D8(u32);
-    void *fn_800DC0BC(void *, void *, void *, s32);
-    void *fn_800DF7A0(void *, void *, void *);
-    void *fn_800DDE28(void *, void *, void *);
-    void *fn_800E9464(void *, void *, void *);
-    void *fn_801CB41C(void *, void *, void *);
-    void *fn_800E2884(void *, void *, void *);
-    void *fn_800E6058(void *, void *, void *);
-    void *fn_800E3838(void *, void *, void *);
-    void *fn_800E2370(void *, void *, void *);
-    void *fn_800E4688(void *, void *, void *);
-    void *fn_800E3DEC(void *, void *, void *);
-    void *fn_800DB338(void *, void *, void *);
-    void *fn_800E88A8(void *, void *, void *);
-    void *fn_800DD3E8(void *, void *, void *);
-    void *fn_800EE0B0(void *, void *, void *);
-    void *fn_8011D118(void *, void *, void *);
-    void *fn_801236CC(void *, void *, void *);
-    void *fn_80165BAC(void *, void *, void *);
-    void *fn_80199590(void *, void *, void *);
-    void *fn_801669B0(void *, void *, void *);
-    void *fn_80198288(void *, void *, void *);
-    extern char lbl_80272230[];
-    u32 spC, sp8;
-    u32 sp28[8]; /* the name record fn_800C8DCC copies out is 0x20 bytes */
-    String_E6E5C sp1C, sp10;
-    void *result;
+#pragma push
+#pragma cplusplus on
+extern "C" {
+extern char lbl_80272230[];
+extern "C" void *fn_800E9464(void *arg0, void *arg1, void *arg2);
+void *fn_801CB41C(void *, void *, void *);
+void *fn_800E88A8(u8 *self, void *owner, void *xml);
+void *fn_800EE0B0(void *arg0, void *arg1, void *arg2);
+void *fn_8011D118(void *, void *, void *);
+void *fn_801236CC(void *, void *, void *);
+void *fn_80165BAC(void *, void *, void *);
+void *fn_80199590(void *, void *, void *);
+void *fn_801669B0(void *, void *, void *);
+void *fn_80198288(void *, void *, void *);
+/* fn_800C8DCC returns the 0x20 byte attribute record by value (hidden result pointer in r3). */
+typedef struct Name_E6E5C { char text[0x20]; } Name_E6E5C;
+typedef Name_E6E5C (*GetAttribute_E6E5C)(void *, void *);
+typedef void (*StringInit_E6E5C)(void *, const char *, const void *);
+typedef void *(*Malloc_E6E5C)(u32);
+typedef void *(*Create_E6E5C)(void *, void *, void *);
+typedef void (*StringFree_E6E5C)(void *, s16);
+}
+struct Alloc_E6E5C { u8 b; Alloc_E6E5C() {} };
+/* String with its allocator as a defaulted temporary. */
+struct Str_E6E5C {
+    String_E6E5C s;
+    Str_E6E5C(const char *text, const Alloc_E6E5C &alloc = Alloc_E6E5C()) {
+        ((StringInit_E6E5C)fn_800C9ABC)(this, text, &alloc);
+    }
+    ~Str_E6E5C() { ((StringFree_E6E5C)fn_800C9A60)(this, -1); }
+};
 
-    fn_800C9ABC(&sp10, lbl_80272230, &spC);
-    fn_800C8DCC(sp28, arg1, &sp10);
-    fn_800C9ABC(&sp1C, sp28, &sp8);
-    fn_800C9A60(&sp10, -1);
+extern "C" void *fn_800E6E5C(void *arg0, void *arg1) {
+    void *result;
+#ifndef TARGET_PC
+    Str_E6E5C name(((GetAttribute_E6E5C)fn_800C8DCC)(arg1, &Str_E6E5C(lbl_80272230)).text);
+#else
+    /* The PC build passes the result buffer itself (other struct-return ABI). */
+    Name_E6E5C attr;
+    {
+        Str_E6E5C key(lbl_80272230);
+        fn_800C8DCC(&attr, arg1, (String_ *)&key);
+    }
+    Str_E6E5C name(attr.text);
+#endif
+
     result = 0;
 
-    if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x6) == 0) {
-        void *p = fn_800C42D8(0x78), *q = p;
-        if (p != 0) q = fn_800DC0BC(p, arg0, arg1, -1);
+    if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x6) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x78), *q = p;
+        if (p != 0) q = fn_800DC0BC((u8 *)p, arg0, arg1, (void *)-1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0xC) == 0) {
-        void *p = fn_800C42D8(0x48), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0xC) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x48), *q = p;
         if (p != 0) q = fn_800DF7A0(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x10) == 0) {
-        void *p = fn_800C42D8(0x78), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x10) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x78), *q = p;
         if (p != 0) q = fn_800DDE28(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x16) == 0) {
-        void *p = fn_800C42D8(0x2B8), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x16) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x2B8), *q = p;
         if (p != 0) q = fn_800E9464(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x1D) == 0) {
-        void *p = fn_800C42D8(0x7C), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x1D) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x7C), *q = p;
         if (p != 0) q = fn_801CB41C(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x29) == 0) {
-        void *p = fn_800C42D8(0x68), *q = p;
-        if (p != 0) q = fn_800E2884(p, arg0, arg1);
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x29) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x68), *q = p;
+        if (p != 0) q = fn_800E2884((u8 *)p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x2E) == 0) {
-        void *p = fn_800C42D8(0x118), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x2E) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x118), *q = p;
         if (p != 0) q = fn_800E6058(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x34) == 0) {
-        void *p = fn_800C42D8(0x70), *q = p;
-        if (p != 0) q = fn_800E3838(p, arg0, arg1);
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x34) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x70), *q = p;
+        if (p != 0) q = ((Create_E6E5C)fn_800E3838)(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x3C) == 0) {
-        void *p = fn_800C42D8(0x7C), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x3C) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x7C), *q = p;
         if (p != 0) q = fn_800E2370(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x44) == 0) {
-        void *p = fn_800C42D8(0xAC), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x44) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0xAC), *q = p;
         if (p != 0) q = fn_800E4688(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x4C) == 0) {
-        void *p = fn_800C42D8(0xC0), *q = p;
-        if (p != 0) q = fn_800E3DEC(p, arg0, arg1);
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x4C) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0xC0), *q = p;
+        if (p != 0) q = fn_800E3DEC((u8 *)p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x53) == 0) {
-        void *p = fn_800C42D8(0xC0), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x53) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0xC0), *q = p;
         if (p != 0) q = fn_800DB338(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x5B) == 0) {
-        void *p = fn_800C42D8(0xBC), *q = p;
-        if (p != 0) q = fn_800E88A8(p, arg0, arg1);
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x5B) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0xBC), *q = p;
+        if (p != 0) q = fn_800E88A8((u8 *)p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x62) == 0) {
-        void *p = fn_800C42D8(0x11C), *q = p;
-        if (p != 0) q = fn_800DD3E8(p, arg0, arg1);
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x62) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x11C), *q = p;
+        if (p != 0) q = fn_800DD3E8((u8 *)p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x6A) == 0) {
-        void *p = fn_800C42D8(0xB8), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x6A) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0xB8), *q = p;
         if (p != 0) q = fn_800EE0B0(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x71) == 0) {
-        void *p = fn_800C42D8(0x100), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x71) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x100), *q = p;
         if (p != 0) q = fn_8011D118(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x7A) == 0) {
-        void *p = fn_800C42D8(0x98), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x7A) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x98), *q = p;
         if (p != 0) q = fn_801236CC(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x81) == 0) {
-        void *p = fn_800C42D8(0x54), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x81) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x54), *q = p;
         if (p != 0) q = fn_80165BAC(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x89) == 0) {
-        void *p = fn_800C42D8(0x18C), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x89) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x18C), *q = p;
         if (p != 0) q = fn_80199590(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x90) == 0) {
-        void *p = fn_800C42D8(0x150), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x90) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0x150), *q = p;
         if (p != 0) q = fn_801669B0(p, arg0, arg1);
         result = q;
-    } else if (StringEquals_E6E5C(&sp1C, lbl_80272230 + 0x9A) == 0) {
-        void *p = fn_800C42D8(0xA0), *q = p;
+    } else if (StringEquals_E6E5C(&name.s, lbl_80272230 + 0x9A) == 0) {
+        void *p = ((Malloc_E6E5C)fn_800C42D8)(0xA0), *q = p;
         if (p != 0) q = fn_80198288(p, arg0, arg1);
         result = q;
     }
-    fn_800C9A60(&sp1C, -1);
     return result;
 }
+#pragma pop
 
 void fn_800E76D0(void *arg0, s8 arg1);
 

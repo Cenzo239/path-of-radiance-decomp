@@ -224,7 +224,6 @@ typedef struct StreamState {
     StreamVoice voiceFlags[1];
 } StreamState;
 
-extern StreamState *lbl_80368968;
 
 typedef struct Voice {
     u8 pad0[0x110];
@@ -431,11 +430,123 @@ void fn_80245518(void *arg0, s32 *arg1, u8 arg2);
 
 void *fn_80246070(u8 arg0);
 #pragma opt_strength_reduction off
+/* Sequencer types as this function sees them (see also text_80246EBC.c). */
+typedef struct SeqNote {
+    struct SeqNote *next; /* 0x00 */
+    struct SeqNote *prev; /* 0x04 */
+    u32 id;               /* 0x08 */
+    s32 endTime;          /* 0x0C */
+    u8 section;           /* 0x10 */
+    u8 timeIndex;         /* 0x11 */
+} SeqNote;
+
+typedef struct SeqPage {
+    u16 macro;
+    u8 maxVoices;
+    u8 prio;
+    u8 program;
+    u8 pad;
+} SeqPage;
+
+typedef struct SeqTrackEntry {
+    u32 time;     /* 0x0 */
+    u8 prgChange; /* 0x4 */
+    u8 velocity;  /* 0x5 */
+    u8 pad6[2];
+    u16 pattern;  /* 0x8 */
+    s8 transpose; /* 0xA */
+    s8 velOffset; /* 0xB */
+} SeqTrackEntry;
+
+typedef struct SeqNoteData {
+    u16 time;
+    u8 key;
+    u8 velocity;
+    u16 length;
+} SeqNoteData;
+
+typedef struct SeqCtrlStream {
+    u8 *nextAddr;
+    u16 value;
+    s16 nextDelta;
+    u32 nextTime;
+} SeqCtrlStream;
+
+typedef struct SeqPattern {
+    u32 lTime;                /* 0x00 */
+    u32 baseTime;             /* 0x04 */
+    u8 *addr;                 /* 0x08 */
+    SeqTrackEntry *info;      /* 0x0C */
+    SeqCtrlStream pitchBend;  /* 0x10 */
+    SeqCtrlStream modulation; /* 0x1C */
+    u8 midi;                  /* 0x28 */
+} SeqPattern;                 /* 0x2C */
+
+typedef struct SeqEvent {
+    struct SeqEvent *next; /* 0x00 */
+    struct SeqEvent *prev; /* 0x04 */
+    u32 time;              /* 0x08 */
+    void *data;            /* 0x0C */
+    SeqPattern *pattern;   /* 0x10 */
+    u8 type;               /* 0x14 */
+    u8 trackId;            /* 0x15 */
+} SeqEvent;
+
+typedef struct SeqPatternData {
+    u32 headerLen;
+    u32 pitchBend;
+    u32 modulation;
+} SeqPatternData;
+
+typedef struct SeqArr {
+    u32 tTab;
+    u32 pTab;
+    u32 tmTab;
+} SeqArr;
+
+typedef struct SeqSection {
+    u8 pad0[0x30];
+    u8 timeIndex;
+    u8 pad31[7];
+} SeqSection;
+
+typedef struct SeqInstance {
+    u8 pad0[0xA];
+    u16 groupId;             /* 0x00A */
+    u8 padC[4];
+    SeqPage *normtab;        /* 0x010 */
+    u8 normTrans[0x80];      /* 0x014 */
+    SeqPage *drumtab;        /* 0x094 */
+    u8 drumTrans[0x80];      /* 0x098 */
+    u8 *arrbase;             /* 0x118 */
+    u32 trackMute[2];        /* 0x11C */
+    u8 pad124[0x200];
+    u8 trackVolGroup[0x40];  /* 0x324 */
+    SeqPattern pattern[64];  /* 0x364 */
+    SeqNote *noteUsed[2];    /* 0xE64 */
+    SeqNote *noteKeyOff;     /* 0xE6C */
+    SeqPage prgState[16];    /* 0xE70 */
+    u8 padED0[4];
+    u8 syncCrossInfo[0x28];  /* 0xED4 */
+    s32 *syncSeqIdPtr;       /* 0xEFC */
+    u8 syncActive;           /* 0xF00 */
+    u8 defStudio;            /* 0xF01 */
+    u8 padF02[0x606];
+    SeqSection section[16];  /* 0x1508 */
+} SeqInstance;
+
+extern SeqInstance *lbl_80368968;
+extern u32 lbl_80368960;
+extern SeqNote *lbl_80368964;
+extern u8 lbl_8036895C;
+extern u16 lbl_8034BDD0[][16];
+extern u8 lbl_8034CB64[][2];
+
 /* Reads one step of a controller stream: a time delta and a value change. Returns NULL at the end mark (0x80 0x00). */
 static inline u8 *ReadDelta(u8 *p, u16 *time, s16 *change) {
     u8 first = p[0];
     u8 second = p[1];
-    s32 v;
+    s16 v;
     if (first == 0x80 && second == 0) {
         return 0;
     }
@@ -461,339 +572,241 @@ static inline u8 *ReadDelta(u8 *p, u16 *time, s16 *change) {
     return p;
 }
 
-StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
+/* Apply a program change to one MIDI channel. */
+static inline void SeqDoPrgChange(SeqInstance *seq, u8 prg, u8 midi)
+{
+    lbl_8034BDD0[lbl_80368960][midi] = 0xFFFF;
+    if (midi != 9) {
+        if ((prg = seq->normTrans[prg]) != 0xFF) {
+            seq->prgState[midi].macro = seq->normtab[prg].macro;
+            seq->prgState[midi].maxVoices = seq->normtab[prg].maxVoices;
+            seq->prgState[midi].prio = seq->normtab[prg].prio;
+            seq->prgState[midi].program = prg;
+        }
+    } else {
+        if ((prg = seq->drumTrans[prg]) != 0xFF) {
+            seq->prgState[midi].macro = seq->drumtab[prg].macro;
+            seq->prgState[midi].maxVoices = seq->drumtab[prg].maxVoices;
+            seq->prgState[midi].prio = seq->drumtab[prg].prio;
+            seq->prgState[midi].program = prg;
+        }
+    }
+}
+
+/* Take a note from the free list and sort it into the active list by end time. */
+static inline SeqNote *SeqAllocNote(u32 endTime, u8 section)
+{
+    SeqNote *cur;
+    SeqNote *note;
+    SeqNote *prev;
+
+    if ((note = lbl_80368964) != NULL) {
+        if ((lbl_80368964 = note->next) != NULL) {
+            lbl_80368964->prev = NULL;
+        }
+        note->endTime = endTime;
+        note->section = section;
+        note->timeIndex = lbl_80368968->section[section].timeIndex;
+        prev = NULL;
+        cur = lbl_80368968->noteUsed[note->timeIndex];
+        while (cur != NULL) {
+            if (cur->endTime > note->endTime) {
+                note->next = cur;
+                if ((note->prev = prev) != NULL) {
+                    prev->next = note;
+                } else {
+                    lbl_80368968->noteUsed[note->timeIndex] = note;
+                }
+                cur->prev = note;
+                return note;
+            }
+            prev = cur;
+            cur = cur->next;
+        }
+        if ((note->prev = prev) != NULL) {
+            prev->next = note;
+        } else {
+            lbl_80368968->noteUsed[note->timeIndex] = note;
+        }
+        note->next = NULL;
+    }
+    return note;
+}
+
+/* Take a note out of the active list and put it back on the free list. */
+static inline void SeqFreeNote(SeqNote *note)
+{
+    if (note->next != NULL) {
+        note->next->prev = note->prev;
+    }
+    if (note->prev != NULL) {
+        note->prev->next = note->next;
+    } else {
+        lbl_80368968->noteUsed[note->timeIndex] = note->next;
+    }
+    if ((note->next = lbl_80368964) != NULL) {
+        lbl_80368964->prev = note;
+    }
+    note->prev = NULL;
+    lbl_80368964 = note;
+}
+
+/* Key off every active note and move it to the key-off list. */
+static inline void SeqKeyOffNotes(void)
+{
+    s32 fn_8024A6F8(u32);
+    SeqNote *note;
+    SeqNote *next;
+    u32 i;
+
+    for (i = 0; i < 2; i++) {
+        for (note = lbl_80368968->noteUsed[i]; note != NULL; note = next) {
+            next = note->next;
+            fn_8024A6F8(note->id);
+            if ((lbl_80368968->noteUsed[i] = note->next) != NULL) {
+                lbl_80368968->noteUsed[i]->prev = NULL;
+            }
+            if ((note->next = lbl_80368968->noteKeyOff) != NULL) {
+                lbl_80368968->noteKeyOff->prev = note;
+            }
+            lbl_80368968->noteKeyOff = note;
+        }
+    }
+}
+
+static inline void SeqInitCtrl(SeqCtrlStream *ctrl, u32 offset, u16 value)
+{
+    u16 time;
+
+    if (offset != 0) {
+        if ((ctrl->nextAddr = ReadDelta((u8 *)(offset + (u32)lbl_80368968->arrbase), &time, &ctrl->nextDelta)) != NULL) {
+            ctrl->nextTime = time;
+        } else {
+            ctrl->nextTime = 0x7FFFFFFF;
+        }
+    } else {
+        ctrl->nextTime = 0x7FFFFFFF;
+    }
+    ctrl->value = value;
+}
+
+static inline void SeqStepCtrl(SeqCtrlStream *ctrl)
+{
+    u16 time;
+
+    ctrl->value += ctrl->nextDelta;
+    if (ctrl->nextAddr != NULL) {
+        if ((ctrl->nextAddr = ReadDelta(ctrl->nextAddr, &time, &ctrl->nextDelta)) != NULL) {
+            ctrl->nextTime += time;
+        } else {
+            ctrl->nextTime = 0x7FFFFFFF;
+        }
+    } else {
+        ctrl->nextTime = 0x7FFFFFFF;
+    }
+}
+
+StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 secIndex, u32 *loopFlag)
 {
     void fn_80245518(void *, s32 *, u8);
-    s32 fn_8024A6F8(u32);
     void fn_8025FA50(u8, u8, u8, u16);
     void fn_8025FB74(u8, u8, u8);
     void fn_8025F534(s32, s32, u8, u8);
-    void *fn_80246070(u8);
-    u32 fn_802488C8(u16, u8, u8, s32, u8, s32, s32, u8,
-                    s32, u8, s32, s32, s32, s32, s32, s32);
+    u32 fn_802488C8(u16, u8, u8, u32, u8, u8, u8, u8,
+                    u8, u8, u16, u8, u8, s16, u8, u8);
 
-    extern StreamState *lbl_80368968;
-    extern u32 lbl_80368960;
-    extern u32 lbl_80368964;
-    extern u8 lbl_8036895C;
-    extern u8 lbl_8034BDD0[];
-    extern u8 lbl_8034CB64[];
+    SeqEvent *event = (SeqEvent *)arg0;
+    SeqTrackEntry *info;
+    SeqPattern *pattern;
+    SeqPatternData *pat;
+    u8 midi;
+    u8 key;
+    SeqNote *note;
+    u8 *arr;
+    s32 v;
+    u8 velocity;
+    u16 macro;
+    s32 k;
+    SeqNoteData *data;
 
-    struct LocalInst {
-        u16 progId;
-        u8 vol;
-        u8 prio;
-        u8 idx;
-        u8 pad;
-    };
-    struct LocalState {
-        u8 pad0[0xA];
-        u16 unkA;
-        u8 padC[4];
-        struct LocalInst *instTable;
-        u8 instMap[0x80];
-        struct LocalInst *drumTable;
-        u8 drumMap[0x80];
-        u8 *bank;
-        u32 trackMask[2];
-        u8 pad124[0x200];
-        u8 trackPrio[0x40];
-        struct LocalPattern { u8 raw[0x2C]; } channels[0x40];
-        u8 *activeList[2];
-        u8 *freeList;
-        struct LocalInst chanInst[16];
-        u8 padED0[4];
-        u8 unkED4[0x28];
-        s32 *unkEFC;
-        u8 unkF00;
-        u8 unkF01;
-        u8 padF02[0x606];
-        struct LocalSection { u8 pad0[0x30]; u8 timeIndex; u8 pad31[7]; } section[16];
-    };
-
-    u32 command;
-    u8 *node;
-    u8 *data;
-    u8 *bankTbl;
-    u8 bankIndex;
-    u8 *cursor;
-    s32 key;
-    u32 offset;
-    struct LocalState *state;
-    u8 *channel;
-    u32 instrument;
-    u32 index;
-    u8 *sequence;
-    u8 *prev;
-    u8 *seqOff;
-    u32 i;
-    u8 *bank;
-    u8 *cur;
-    u8 *msg;
-    u8 *next;
-    u16 value;
-    u16 time;
-    s32 vel;
-
-    msg = (u8 *)arg0;
-
-    switch (msg[0x14]) {
+    switch (event->type) {
     case 4:
-        data = *(u8 **)(msg + 0xC);
-        index = *(u16 *)(data + 8);
-        state = (struct LocalState *)lbl_80368968;
-        bank = state->bank;
-        seqOff = (u8 *)(u32)*(u32 *)(bank + 4);
-        sequence = bank + *(u32 *)(seqOff + (u32)bank + (index << 2));
-        channel = (u8 *)&state->channels[msg[0x15]];
-
-        *(u32 *)(channel + 8) = (u32)(sequence + 0xC);
-        *(u32 *)(channel + 0) = 0;
-        *(u32 *)(channel + 4) = *(u32 *)data;
-        *(u32 *)(channel + 0xC) = (u32)data;
-
-        offset = *(u32 *)(sequence + 4);
-        if (offset != 0) {
-            cursor = ((struct LocalState *)lbl_80368968)->bank + offset;
-            cursor = ReadDelta((u8 *)cursor, &time, (s16 *)(channel + 0x16));
-            *(u32 *)(channel + 0x10) = (u32)cursor;
-            if (cursor != 0) {
-                *(u32 *)(channel + 0x18) = time;
-            } else {
-                *(u32 *)(channel + 0x18) = 0x7FFFFFFF;
-            }
-        } else {
-            *(u32 *)(channel + 0x18) = 0x7FFFFFFF;
+        info = event->data;
+        arr = lbl_80368968->arrbase;
+        pat = (SeqPatternData *)(arr + *(u32 *)(((SeqArr *)arr)->pTab + (u32)arr + info->pattern * 4));
+        pattern = &lbl_80368968->pattern[event->trackId];
+        pattern->addr = (u8 *)(pat + 1);
+        pattern->lTime = 0;
+        pattern->baseTime = info->time;
+        pattern->info = info;
+        SeqInitCtrl(&pattern->pitchBend, pat->pitchBend, 0x2000);
+        SeqInitCtrl(&pattern->modulation, pat->modulation, 0);
+        arr = lbl_80368968->arrbase;
+        pattern->midi = *(u8 *)(((SeqArr *)arr)->tmTab + (u32)arr + event->trackId);
+        if (info->prgChange != 0xFF) {
+            SeqDoPrgChange(lbl_80368968, info->prgChange, pattern->midi);
         }
-        *(u16 *)(channel + 0x14) = 0x2000;
-
-        offset = *(u32 *)(sequence + 8);
-        if (offset != 0) {
-            cursor = ((struct LocalState *)lbl_80368968)->bank + offset;
-            cursor = ReadDelta((u8 *)cursor, &time, (s16 *)(channel + 0x22));
-            *(u32 *)(channel + 0x1C) = (u32)cursor;
-            if (cursor != 0) {
-                *(u32 *)(channel + 0x24) = time;
-            } else {
-                *(u32 *)(channel + 0x24) = 0x7FFFFFFF;
-            }
-        } else {
-            *(u32 *)(channel + 0x24) = 0x7FFFFFFF;
-        }
-        *(u16 *)(channel + 0x20) = 0;
-
-        bank = ((struct LocalState *)lbl_80368968)->bank;
-        bankTbl = (u8 *)(u32)*(u32 *)(bank + 8);
-        channel[0x28] = *(u8 *)(bankTbl + (u32)bank + msg[0x15]);
-
-        instrument = data[4];
-        if (instrument != 0xFF) {
-            bankIndex = channel[0x28];
-            *(u16 *)(lbl_8034BDD0 + (lbl_80368960 << 5) + bankIndex * 2) = 0xFFFF;
-            state = (struct LocalState *)lbl_80368968;
-            if (bankIndex != 9) {
-                instrument = state->instMap[instrument];
-                if (instrument != 0xFF) {
-                    state->chanInst[bankIndex].progId = state->instTable[instrument].progId;
-                    state->chanInst[bankIndex].vol = state->instTable[instrument].vol;
-                    state->chanInst[bankIndex].prio = state->instTable[instrument].prio;
-                    state->chanInst[bankIndex].idx = instrument;
-                }
-            } else {
-                instrument = state->drumMap[instrument];
-                if (instrument != 0xFF) {
-                    state->chanInst[bankIndex].progId = state->drumTable[instrument].progId;
-                    state->chanInst[bankIndex].vol = state->drumTable[instrument].vol;
-                    state->chanInst[bankIndex].prio = state->drumTable[instrument].prio;
-                    state->chanInst[bankIndex].idx = instrument;
-                }
-            }
-        }
-
-        if (data[5] != 0xFF) {
-            fn_8025F534(7, channel[0x28], (u8)lbl_80368960, data[5]);
+        if (info->velocity != 0xFF) {
+            fn_8025F534(7, pattern->midi, lbl_80368960, info->velocity);
         }
         break;
 
     case 0:
-        data = *(u8 **)(msg + 0xC);
-        channel = *(u8 **)(msg + 0x10);
-        value = data[2];
-        command = data[3];
-        bankIndex = channel[0x28];
-
-        if (value & 0x80) {
-            switch (command) {
+        data = event->data;
+        pattern = event->pattern;
+        key = data->key;
+        velocity = data->velocity;
+        midi = pattern->midi;
+        if (key & 0x80) {
+            switch (velocity) {
             case 0:
-                *(u16 *)(lbl_8034BDD0 + (lbl_80368960 << 5) + bankIndex * 2) = 0xFFFF;
-                instrument = value & 0x7F;
-                state = (struct LocalState *)lbl_80368968;
-                if (bankIndex != 9) {
-                    instrument = state->instMap[instrument];
-                    if (instrument != 0xFF) {
-                        state->chanInst[bankIndex].progId = state->instTable[instrument].progId;
-                        state->chanInst[bankIndex].vol = state->instTable[instrument].vol;
-                        state->chanInst[bankIndex].prio = state->instTable[instrument].prio;
-                        state->chanInst[bankIndex].idx = instrument;
-                    }
-                } else {
-                    instrument = state->drumMap[instrument];
-                    if (instrument != 0xFF) {
-                        state->chanInst[bankIndex].progId = state->drumTable[instrument].progId;
-                        state->chanInst[bankIndex].vol = state->drumTable[instrument].vol;
-                        state->chanInst[bankIndex].prio = state->drumTable[instrument].prio;
-                        state->chanInst[bankIndex].idx = instrument;
-                    }
-                }
+                SeqDoPrgChange(lbl_80368968, key & 0x7F, midi);
                 break;
-
             case 1:
-                fn_8025F534(0x82, bankIndex, (u8)lbl_80368960, value & 0x7F);
+                fn_8025F534(0x82, midi, lbl_80368960, key & 0x7F);
                 break;
-
             default:
-                if ((s32)(command & 0x80) == 0x80) {
-                    u32 cc = command & 0x7F;
-                    switch (cc) {
+                if ((velocity & 0x80) == 0x80) {
+                    switch ((u8)(velocity & 0x7F)) {
                     case 0x68:
-                        if (((struct LocalState *)lbl_80368968)->unkF00 != 0) {
-                            fn_80245518(((struct LocalState *)lbl_80368968)->unkED4, ((struct LocalState *)lbl_80368968)->unkEFC, 1);
-                            ((struct LocalState *)lbl_80368968)->unkF00 = 0;
+                        if (lbl_80368968->syncActive) {
+                            fn_80245518(lbl_80368968->syncCrossInfo, lbl_80368968->syncSeqIdPtr, 1);
+                            lbl_80368968->syncActive = 0;
                         }
                         break;
-
                     case 0x69:
-                        *(u16 *)(lbl_8034BDD0 + (lbl_80368960 << 5) + bankIndex * 2) = value & 0x7F;
+                        lbl_8034BDD0[lbl_80368960][midi] = key & 0x7F;
                         break;
-
                     case 0x6A:
-                        *(u16 *)(lbl_8034BDD0 + (lbl_80368960 << 5) + bankIndex * 2) = (value & 0x7F) + 0x80;
+                        lbl_8034BDD0[lbl_80368960][midi] = (key & 0x7F) + 0x80;
                         break;
-
                     case 0x79:
-                        fn_8025FB74(bankIndex, (u8)lbl_80368960, 0);
+                        fn_8025FB74(midi, lbl_80368960, 0);
                         break;
-
                     case 0x7B:
-                        for (i = 0; i < 2; i++) {
-                            node = ((struct LocalState *)lbl_80368968)->activeList[i];
-                            while (node != 0) {
-                                u8 *n;
-                                next = *(u8 **)(node + 0);
-                                fn_8024A6F8(*(u32 *)(node + 8));
-                                n = *(u8 **)(node + 0);
-                                ((struct LocalState *)lbl_80368968)->activeList[i] = n;
-                                if (n != 0) {
-                                    *(u32 *)(((struct LocalState *)lbl_80368968)->activeList[i] + 4) = 0;
-                                }
-                                n = ((struct LocalState *)lbl_80368968)->freeList;
-                                *(u8 **)(node + 0) = n;
-                                if (n != 0) {
-                                    *(u8 **)(((struct LocalState *)lbl_80368968)->freeList + 4) = node;
-                                }
-                                ((struct LocalState *)lbl_80368968)->freeList = node;
-                                node = next;
-                            }
-                        }
+                        SeqKeyOffNotes();
                         break;
-
                     default:
-                        fn_8025F534(cc, bankIndex, (u8)lbl_80368960, value & 0x7F);
+                        fn_8025F534(velocity & 0x7F, midi, lbl_80368960, key & 0x7F);
                         break;
                     }
                 }
                 break;
             }
-        } else {
-            state = (struct LocalState *)lbl_80368968;
-            if ((state->trackMask[(u32)msg[0x15] >> 5] & (1 << (msg[0x15] & 0x1F))) != 0) {
-                u16 progId = state->chanInst[bankIndex].progId;
-                if (progId != 0xFFFF) {
-                    u8 *chanData = *(u8 **)(channel + 0xC);
-                    u32 endTime;
-                    key = (s32)value + (s8)chanData[0xA];
-                    if (key > 0x7F) {
-                        key = 0x7F;
-                    } else {
-                        key = key < 0 ? 0 : key;
-                    }
-                    vel = (s32)command + (s8)chanData[0xB];
-                    if (vel > 0x7F) {
-                        vel = 0x7F;
-                    } else {
-                        vel = vel < 0 ? 0 : vel;
-                    }
-                    node = (u8 *)lbl_80368964;
-                    endTime = *(u32 *)(msg + 8) + *(u16 *)(data + 4);
-                    if (node != 0) {
-                        lbl_80368964 = *(u32 *)(node + 0);
-                        if (lbl_80368964 != 0) {
-                            *(u32 *)((u8 *)lbl_80368964 + 4) = 0;
-                        }
-                        *(u32 *)(node + 0xC) = endTime;
-                        node[0x10] = arg1;
-                        node[0x11] = ((struct LocalState *)lbl_80368968)->section[arg1].timeIndex;
-                        prev = 0;
-                        cur = *(u8 **)((u8 *)lbl_80368968 + (node[0x11] * 4 + 0xE64));
-                        while (cur != 0) {
-                            if (*(s32 *)(cur + 0xC) > *(s32 *)(node + 0xC)) {
-                                *(u8 **)(node + 0) = cur;
-                                *(u8 **)(node + 4) = prev;
-                                if (prev != 0) {
-                                    *(u8 **)(prev + 0) = node;
-                                } else {
-                                    *(u8 **)((u8 *)lbl_80368968 + (node[0x11] * 4 + 0xE64)) = node;
-                                }
-                                *(u8 **)(cur + 4) = node;
-                                goto inserted;
-                            }
-                            prev = cur;
-                            cur = *(u8 **)(cur + 0);
-                        }
-                        *(u8 **)(node + 4) = prev;
-                        if (prev != 0) {
-                            *(u8 **)(prev + 0) = node;
-                        } else {
-                            *(u8 **)((u8 *)lbl_80368968 + (node[0x11] * 4 + 0xE64)) = node;
-                        }
-                        *(u32 *)(node + 0) = 0;
-                    }
-                inserted:
-                    if (node != 0) {
-                        u8 track = msg[0x15];
-                        u32 handle = fn_802488C8(
-                            progId,
-                            ((struct LocalState *)lbl_80368968)->chanInst[bankIndex].vol,
-                            ((struct LocalState *)lbl_80368968)->chanInst[bankIndex].prio,
-                            ((struct LocalState *)lbl_80368968)->unkA | ((u32)((struct LocalState *)lbl_80368968)->chanInst[bankIndex].idx << 16) | ((u32)(bankIndex == 9) << 24),
-                            (u8)key,
-                            (u8)vel,
-                            0x40,
-                            bankIndex,
-                            (u8)lbl_80368960,
-                            arg1,
-                            0,
-                            track,
-                            ((struct LocalState *)lbl_80368968)->trackPrio[track],
-                            (s16)(lbl_8036895C != 0 ? -1 : 0),
-                            ((struct LocalState *)lbl_80368968)->unkF01,
-                            lbl_8034CB64[((struct LocalState *)lbl_80368968)->unkF01 * 2]);
-                        *(u32 *)(node + 8) = handle;
-                        if (handle == 0xFFFFFFFF) {
-                            if (*(u8 **)(node + 0) != 0) {
-                                *(u8 **)(*(u8 **)(node + 0) + 4) = *(u8 **)(node + 4);
-                            }
-                            if (*(u8 **)(node + 4) != 0) {
-                                *(u8 **)(*(u8 **)(node + 4) + 0) = *(u8 **)(node + 0);
-                            } else {
-                                *(u8 **)((u8 *)lbl_80368968 + (node[0x11] * 4 + 0xE64)) = *(u8 **)(node + 0);
-                            }
-                            if ((*(u32 *)(node + 0) = lbl_80368964) != 0) {
-                                *(u8 **)((u8 *)lbl_80368964 + 4) = node;
-                            }
-                            *(u32 *)(node + 4) = 0;
-                            lbl_80368964 = (u32)node;
-                        }
+        } else if (lbl_80368968->trackMute[event->trackId / 32] & (1 << (event->trackId & 0x1F))) {
+            if ((macro = lbl_80368968->prgState[midi].macro) != 0xFFFF) {
+                k = key + pattern->info->transpose;
+                k = k > 0x7F ? 0x7F : k < 0 ? 0 : k;
+                v = velocity + pattern->info->velOffset;
+                v = v > 0x7F ? 0x7F : v < 0 ? 0 : v;
+                if ((note = SeqAllocNote(event->time + data->length, secIndex)) != NULL) {
+                    if ((note->id = fn_802488C8(
+                             macro, lbl_80368968->prgState[midi].maxVoices, lbl_80368968->prgState[midi].prio,
+                             lbl_80368968->groupId | (lbl_80368968->prgState[midi].program << 16) | ((midi == 9) << 24),
+                             k, v, 0x40, midi, lbl_80368960, secIndex, 0, event->trackId,
+                             lbl_80368968->trackVolGroup[event->trackId], lbl_8036895C != 0 ? -1 : 0,
+                             lbl_80368968->defStudio, lbl_8034CB64[lbl_80368968->defStudio][0])) == 0xFFFFFFFF) {
+                        SeqFreeNote(note);
                     }
                 }
             }
@@ -801,47 +814,23 @@ StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
         break;
 
     case 2:
-        channel = *(u8 **)(msg + 0x10);
-        *(u16 *)(channel + 0x14) += *(s16 *)(channel + 0x16);
-        cursor = *(u8 **)(channel + 0x10);
-        if (cursor != 0) {
-            cursor = ReadDelta((u8 *)cursor, &time, (s16 *)(channel + 0x16));
-            *(u32 *)(channel + 0x10) = (u32)cursor;
-            if (cursor != 0) {
-                *(u32 *)(channel + 0x18) += time;
-            } else {
-                *(u32 *)(channel + 0x18) = 0x7FFFFFFF;
-            }
-        } else {
-            *(u32 *)(channel + 0x18) = 0x7FFFFFFF;
-        }
-        fn_8025FA50(0x80, channel[0x28], (u8)lbl_80368960, *(u16 *)(channel + 0x14));
+        pattern = event->pattern;
+        SeqStepCtrl(&pattern->pitchBend);
+        fn_8025FA50(0x80, pattern->midi, lbl_80368960, pattern->pitchBend.value);
         break;
 
     case 1:
-        channel = *(u8 **)(msg + 0x10);
-        *(u16 *)(channel + 0x20) += *(s16 *)(channel + 0x22);
-        cursor = *(u8 **)(channel + 0x1C);
-        if (cursor != 0) {
-            cursor = ReadDelta((u8 *)cursor, &time, (s16 *)(channel + 0x22));
-            *(u32 *)(channel + 0x1C) = (u32)cursor;
-            if (cursor != 0) {
-                *(u32 *)(channel + 0x24) += time;
-            } else {
-                *(u32 *)(channel + 0x24) = 0x7FFFFFFF;
-            }
-        } else {
-            *(u32 *)(channel + 0x24) = 0x7FFFFFFF;
-        }
-        fn_8025FA50(1, channel[0x28], (u8)lbl_80368960, *(u16 *)(channel + 0x20));
+        pattern = event->pattern;
+        SeqStepCtrl(&pattern->modulation);
+        fn_8025FA50(1, pattern->midi, lbl_80368960, pattern->modulation.value);
         break;
 
     case 3:
-        *arg2 |= 1;
-        return 0;
+        *loopFlag |= 1;
+        return NULL;
     }
 
-    return (StreamQueueNode *)fn_80246070(msg[0x15]);
+    return fn_80246070(event->trackId);
 }
 #pragma opt_strength_reduction reset
 #pragma push

@@ -923,8 +923,132 @@ void fn_8018931C(void *anim, f32 scaleArg) {
     }
 }
 
-#pragma dont_inline on
 #pragma global_optimizer off
+static inline void StartRun(void *obj, s32 count) {
+    void fn_8000A388(void *, void *, void *);
+    void *fn_8000CA64(void *, void *);
+    void fn_8000C070(void*, u32);
+    u8 fn_8004C0F0(void *);
+    u8 fn_8004C00C(void *);
+    void fn_8004FE90(void *, u8);
+    void fn_8004FE98(void *, s32);
+    char *fn_800506E0(void *, s32);
+    void *fn_800508C4(void *);
+    f32 fn_80059F64(f32, f32, f32, f32);
+    void fn_8005FC74(void *, void *, s32);
+    void fn_8005FEE8(void *, f32);
+    s32 fn_80060440(void *);
+    void *fn_800639B4(void *);
+    f32 fn_80023430(void *, f32, f32);
+    void fn_8012B3C0(s32, s32, s32);
+    void fn_80185078(void *, void *);
+    extern u8 lbl_80330708[];
+    extern u8 lbl_802CA518[];
+    extern u8 lbl_802B14E4[];
+    extern u8 lbl_80367289;
+    extern void *lbl_80367240;
+    extern f32 lbl_8036ACEC, lbl_8036ACF0, lbl_8036ACF4, lbl_8036ACF8, lbl_8036ACE8, lbl_8036ACD8;
+
+    u8 keyB[0x38];
+    u8 keyA[0x38];
+    void *end;
+    void *old;
+    void *model;
+    s32 frame;
+    s32 lvl;
+    f32 start;
+    void *proc;
+    if (fn_8004C0F0(obj)) {
+        M2C_FIELD(keyA, void **, 0x30) = obj;
+        fn_8000A388(Proc_80295A00, fn_80185078, keyA);
+        M2C_FIELD(keyB, void **, 0x30) = obj;
+        fn_8000A388(Proc_80295A20, fn_80185078, keyB);
+        lvl = M2C_FIELD(fn_800508C4(obj), u8 *, 9);
+        if (lvl > 0x14) {
+            if (lvl > 0x28)
+                count <<= 1;
+            else
+                count = (s32)((f32)count + fn_80059F64((0.0f), lbl_8036ACF4, lbl_8036ACF0, (f32)(lvl - 0x14)));
+        }
+        if (count == 0 || fn_80060440((u8 *)obj + 0x1C) >= 4) {
+            fn_8004FE98(obj, 0);
+        } else {
+            proc = fn_8000CA64(Proc_80295A00, 0);
+            M2C_FIELD(proc, void **, 0x30) = obj;
+            M2C_FIELD(proc, void **, 0x34) = (u8 *)obj + 0x1C;
+            M2C_FIELD(proc, s32 *, 0x38) = 0;
+            M2C_FIELD(proc, s32 *, 0x3C) = count;
+            M2C_FIELD(proc, s32 *, 0x40) = 0;
+            end = fn_800639B4(fn_800506E0(M2C_FIELD(proc, void **, 0x30), 0));
+            model = M2C_FIELD(proc, void **, 0x34);
+            frame = 0;
+            old = M2C_FIELD(model, void **, 0x44);
+            if (old) {
+                start = (f32)M2C_FIELD(old, s32 *, 0x14);
+                frame = (s32)fn_80059F64((f32)M2C_FIELD(end, s32 *, 0x14), (f32)M2C_FIELD(end, s32 *, 0x18),
+                                       (f32)M2C_FIELD(old, s32 *, 0x18) - start,
+                                       M2C_FIELD(model, f32 *, 0x58) - start);
+            }
+            fn_8005FC74(M2C_FIELD(proc, void **, 0x34), end, 1);
+            fn_8005FEE8(M2C_FIELD(proc, void **, 0x34), (f32)frame);
+            fn_8004FE90(M2C_FIELD(proc, void **, 0x30), (u8)M2C_FIELD(proc, s32 *, 0x38));
+        }
+    }
+}
+static inline void StartTurn(void *obj, s8 dir, s32 frames) {
+    void fn_8000A388(void *, void *, void *);
+    void *fn_8000CA64(void *, void *);
+    void fn_8000C070(void*, u32);
+    u8 fn_8004C0F0(void *);
+    u8 fn_8004C00C(void *);
+    void fn_8004FE90(void *, u8);
+    void fn_8004FE98(void *, s32);
+    char *fn_800506E0(void *, s32);
+    void *fn_800508C4(void *);
+    f32 fn_80059F64(f32, f32, f32, f32);
+    void fn_8005FC74(void *, void *, s32);
+    void fn_8005FEE8(void *, f32);
+    s32 fn_80060440(void *);
+    void *fn_800639B4(void *);
+    f32 fn_80023430(void *, f32, f32);
+    void fn_8012B3C0(s32, s32, s32);
+    void fn_80185078(void *, void *);
+    extern u8 lbl_80330708[];
+    extern u8 lbl_802CA518[];
+    extern u8 lbl_802B14E4[];
+    extern u8 lbl_80367289;
+    extern void *lbl_80367240;
+    extern f32 lbl_8036ACEC, lbl_8036ACF0, lbl_8036ACF4, lbl_8036ACF8, lbl_8036ACE8, lbl_8036ACD8;
+
+    u8 keyAng[0x38];
+    s16 angle;
+    f32 degrees;
+    void *proc;
+    switch ((u8)dir) {
+    case 4: angle = 0; break;
+    case 6: angle = 0x2D; break;
+    case 2: angle = 0x5A; break;
+    case 10: angle = 0x87; break;
+    case 8: angle = 0xB4; break;
+    case 9: angle = 0xE1; break;
+    case 1: angle = 0x10E; break;
+    case 5: angle = 0x13B; break;
+    default: angle = 0; break;
+    }
+    degrees = (f32)angle;
+    M2C_FIELD(keyAng, void **, 0x30) = obj;
+    fn_8000A388(Proc_80295A78, fn_80185078, keyAng);
+    if (degrees != (f32)M2C_FIELD(obj, s16 *, 0x15C) / lbl_8036ACE8) {
+        if (frames <= 0) {
+            M2C_FIELD(obj, s16 *, 0x15C) = (s16)(s32)(lbl_8036ACE8 * degrees);
+        } else {
+            proc = fn_8000CA64(Proc_80295A78, 0);
+            M2C_FIELD(proc, void **, 0x30) = obj;
+            M2C_FIELD(proc, f32 *, 0x34) = degrees;
+            M2C_FIELD(proc, s32 *, 0x38) = frames;
+        }
+    }
+}
 void fn_80189698(void *self) {
     void fn_8000A388(void *, void *, void *);
     void *fn_8000CA64(void *, void *);
@@ -950,19 +1074,15 @@ void fn_80189698(void *self) {
     extern void *lbl_80367240;
     extern f32 lbl_8036ACEC, lbl_8036ACF0, lbl_8036ACF4, lbl_8036ACF8, lbl_8036ACE8, lbl_8036ACD8;
 
-    u8 key1a[0x38];
-    u8 key1b[0x38];
-    u8 key2a[0x38];
-    u8 key2b[0x38];
-    u8 keyAng[0x38];
-    u32 dir;
+    u8 speedUp;
     void *unit;
-    u32 bump;
     s32 yShift;
+    u32 dir;
     s32 ox;
     s32 oy;
     s32 x;
     s32 y;
+    u32 bump;
     s32 frames;
 
     M2C_FIELD(self, f32 *, 0x3C) = (0.0f);
@@ -974,15 +1094,6 @@ void fn_80189698(void *self) {
     case 16: {
         u8 fast;
         u32 padFlags;
-        void *end;
-        void *old;
-        void *model;
-        s32 frame;
-        s32 lvl;
-        f32 start;
-        void *obj;
-        void *proc;
-        s32 count;
         M2C_FIELD(M2C_FIELD(self, void **, 0x30), f32 *, 0x78) = (1.0f);
         padFlags = M2C_FIELD(lbl_80367240, u32 *, 4);
         if (M2C_FIELD(self, u16 *, 0x52) & 0x80)
@@ -994,83 +1105,9 @@ void fn_80189698(void *self) {
         else
             fast = 0;
         if (fast) {
-            obj = M2C_FIELD(self, void **, 0x30);
-            count = 0x10;
-            if (fn_8004C0F0(obj)) {
-                M2C_FIELD(key1a, void **, 0x30) = obj;
-                fn_8000A388(Proc_80295A00, fn_80185078, key1a);
-                M2C_FIELD(key1b, void **, 0x30) = obj;
-                fn_8000A388(Proc_80295A20, fn_80185078, key1b);
-                lvl = M2C_FIELD(fn_800508C4(obj), u8 *, 9);
-                if (lvl > 0x14) {
-                    if (lvl > 0x28)
-                        count <<= 1;
-                    else
-                        count = (s32)((f32)count + fn_80059F64((0.0f), lbl_8036ACF4, lbl_8036ACF0, (f32)(lvl - 0x14)));
-                }
-                if (count == 0 || fn_80060440((u8 *)obj + 0x1C) >= 4) {
-                    fn_8004FE98(obj, 0);
-                } else {
-                    proc = fn_8000CA64(Proc_80295A00, 0);
-                    M2C_FIELD(proc, void **, 0x30) = obj;
-                    M2C_FIELD(proc, void **, 0x34) = (u8 *)obj + 0x1C;
-                    M2C_FIELD(proc, s32 *, 0x38) = 0;
-                    M2C_FIELD(proc, s32 *, 0x3C) = count;
-                    M2C_FIELD(proc, s32 *, 0x40) = 0;
-                    end = fn_800639B4(fn_800506E0(M2C_FIELD(proc, void **, 0x30), 0));
-                    model = M2C_FIELD(proc, void **, 0x34);
-                    frame = 0;
-                    old = M2C_FIELD(model, void **, 0x44);
-                    if (old) {
-                        start = (f32)M2C_FIELD(old, s32 *, 0x14);
-                        frame = (s32)fn_80059F64((f32)M2C_FIELD(end, s32 *, 0x14), (f32)M2C_FIELD(end, s32 *, 0x18),
-                                               (f32)M2C_FIELD(old, s32 *, 0x18) - start,
-                                               M2C_FIELD(model, f32 *, 0x58) - start);
-                    }
-                    fn_8005FC74(M2C_FIELD(proc, void **, 0x34), end, 1);
-                    fn_8005FEE8(M2C_FIELD(proc, void **, 0x34), (f32)frame);
-                    fn_8004FE90(M2C_FIELD(proc, void **, 0x30), (u8)M2C_FIELD(proc, s32 *, 0x38));
-                }
-            }
+            StartRun(M2C_FIELD(self, void **, 0x30), 0x10);
         } else {
-            obj = M2C_FIELD(self, void **, 0x30);
-            count = 0x10;
-            if (fn_8004C0F0(obj)) {
-                M2C_FIELD(key2a, void **, 0x30) = obj;
-                fn_8000A388(Proc_80295A00, fn_80185078, key2a);
-                M2C_FIELD(key2b, void **, 0x30) = obj;
-                fn_8000A388(Proc_80295A20, fn_80185078, key2b);
-                lvl = M2C_FIELD(fn_800508C4(obj), u8 *, 9);
-                if (lvl > 0x14) {
-                    if (lvl > 0x28)
-                        count <<= 1;
-                    else
-                        count = (s32)((f32)count + fn_80059F64((0.0f), lbl_8036ACF4, lbl_8036ACF0, (f32)(lvl - 0x14)));
-                }
-                if (count == 0 || fn_80060440((u8 *)obj + 0x1C) >= 4) {
-                    fn_8004FE98(obj, 0);
-                } else {
-                    proc = fn_8000CA64(Proc_80295A00, 0);
-                    M2C_FIELD(proc, void **, 0x30) = obj;
-                    M2C_FIELD(proc, void **, 0x34) = (u8 *)obj + 0x1C;
-                    M2C_FIELD(proc, s32 *, 0x38) = 0;
-                    M2C_FIELD(proc, s32 *, 0x3C) = count;
-                    M2C_FIELD(proc, s32 *, 0x40) = 0;
-                    end = fn_800639B4(fn_800506E0(M2C_FIELD(proc, void **, 0x30), 0));
-                    model = M2C_FIELD(proc, void **, 0x34);
-                    frame = 0;
-                    old = M2C_FIELD(model, void **, 0x44);
-                    if (old) {
-                        start = (f32)M2C_FIELD(old, s32 *, 0x14);
-                        frame = (s32)fn_80059F64((f32)M2C_FIELD(end, s32 *, 0x14), (f32)M2C_FIELD(end, s32 *, 0x18),
-                                               (f32)M2C_FIELD(old, s32 *, 0x18) - start,
-                                               M2C_FIELD(model, f32 *, 0x58) - start);
-                    }
-                    fn_8005FC74(M2C_FIELD(proc, void **, 0x34), end, 1);
-                    fn_8005FEE8(M2C_FIELD(proc, void **, 0x34), (f32)frame);
-                    fn_8004FE90(M2C_FIELD(proc, void **, 0x30), (u8)M2C_FIELD(proc, s32 *, 0x38));
-                }
-            }
+            StartRun(M2C_FIELD(self, void **, 0x30), 0x10);
         }
         {
             void *u = M2C_FIELD(self, void **, 0x30);
@@ -1108,8 +1145,9 @@ void fn_80189698(void *self) {
     ox = M2C_FIELD(self, s8 *, 0x40);
     oy = M2C_FIELD(self, s8 *, 0x41);
     {
-        u8 mapId = (lbl_802CA518 + x + (yShift = y << 6))[0xD];
+        u8 mapId;
         bump = M2C_FIELD(self, u8 **, 0x54)[M2C_FIELD(self, u8 *, 0x58) + 1];
+        mapId = (lbl_802CA518 + x + (yShift = y << 6))[0xD];
         if (mapId != 0)
             unit = lbl_802B14E4 + (mapId - 1) * 0x280;
         else
@@ -1117,18 +1155,17 @@ void fn_80189698(void *self) {
     }
 
     if (!(M2C_FIELD(self, u16 *, 0x52) & 0x200) && unit != 0 && unit != M2C_FIELD(self, void **, 0x30) && fn_8004C00C(unit) == 0) {
-        u8 fast;
         u32 padFlags = M2C_FIELD(lbl_80367240, u32 *, 4);
         void *proc;
         s32 bit80 = M2C_FIELD(self, u16 *, 0x52) & 0x80;
         if (bit80)
-            fast = 0;
+            speedUp = 0;
         else if ((((u32)lbl_80330708[0x9C] >> 5U) & 1U) == 1U)
-            fast = 1;
+            speedUp = 1;
         else if (lbl_80330708[0x57] >= 2 && (padFlags & 0x100))
-            fast = 1;
+            speedUp = 1;
         else
-            fast = 0;
+            speedUp = 0;
         if (bit80 != 0) {
             void *parent = M2C_FIELD(self, void **, 0x18);
             if (!(M2C_FIELD(unit, u32 *, 0x1A0) & 0x10000DC)) {
@@ -1136,14 +1173,14 @@ void fn_80189698(void *self) {
                 M2C_FIELD(proc, void **, 0x30) = unit;
                 M2C_FIELD(proc, s32 *, 0x38) = dir;
                 M2C_FIELD(proc, s32 *, 0x3C) = bump;
-                M2C_FIELD(proc, u8 *, 0x64) = fast;
+                M2C_FIELD(proc, u8 *, 0x64) = speedUp;
             }
         } else if (!(M2C_FIELD(unit, u32 *, 0x1A0) & 0x10000DC)) {
             proc = fn_8000CA64(Proc_80295B84, 0);
             M2C_FIELD(proc, void **, 0x30) = unit;
             M2C_FIELD(proc, s32 *, 0x38) = dir;
             M2C_FIELD(proc, s32 *, 0x3C) = bump;
-            M2C_FIELD(proc, u8 *, 0x64) = fast;
+            M2C_FIELD(proc, u8 *, 0x64) = speedUp;
         }
     }
 
@@ -1191,9 +1228,9 @@ void fn_80189698(void *self) {
             obj = M2C_FIELD(self, void **, 0x30);
             if (M2C_FIELD(obj, u8 **, 0x190)[8] == 1) {
                 u8 *mapTile = lbl_802CA518 + 0x200D;
-                if (mapTile[ox + (oy << 6)] == 0)
+                if ((mapTile + ox)[oy << 6] == 0)
                     M2C_FIELD(self, u8 *, 0x50) = 0;
-                if (mapTile[yShift + x] == 0)
+                if ((mapTile + x)[yShift] == 0)
                     M2C_FIELD(self, u8 *, 0x51) = 0;
             }
         }
@@ -1216,39 +1253,7 @@ void fn_80189698(void *self) {
             frames = frames / 2;
     }
 
-    {
-        s16 angle;
-        f32 degrees;
-        f32 scale;
-        void *obj;
-        void *proc;
-        obj = M2C_FIELD(self, void **, 0x30);
-        switch (dir & 0xFF) {
-        case 4: angle = 0; break;
-        case 6: angle = 0x2D; break;
-        case 2: angle = 0x5A; break;
-        case 10: angle = 0x87; break;
-        case 8: angle = 0xB4; break;
-        case 9: angle = 0xE1; break;
-        case 1: angle = 0x10E; break;
-        case 5: angle = 0x13B; break;
-        default: angle = 0; break;
-        }
-        degrees = (f32)angle;
-        M2C_FIELD(keyAng, void **, 0x30) = obj;
-        fn_8000A388(Proc_80295A78, fn_80185078, keyAng);
-        scale = lbl_8036ACE8;
-        if (degrees != (f32)M2C_FIELD(obj, s16 *, 0x15C) / scale) {
-            if (frames <= 0) {
-                M2C_FIELD(obj, s16 *, 0x15C) = (s16)(s32)(scale * degrees);
-            } else {
-                proc = fn_8000CA64(Proc_80295A78, 0);
-                M2C_FIELD(proc, void **, 0x30) = obj;
-                M2C_FIELD(proc, f32 *, 0x34) = degrees;
-                M2C_FIELD(proc, s32 *, 0x38) = frames;
-            }
-        }
-    }
+    StartTurn(M2C_FIELD(self, void **, 0x30), dir, frames);
 }
 #pragma global_optimizer reset
 #pragma dont_inline reset

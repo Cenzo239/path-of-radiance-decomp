@@ -224,7 +224,6 @@ fn_801645D8	sched	1	872	src/fepor/auto/text_8017AACC.c
 fn_80166DD0	remat	1	960	src/fepor/auto/text_80166DD0.c
 fn_8016ACA8	sched	2	260	src/fepor/auto/text_8017AACC.c
 fn_8016C3C8	regs	167	2388	src/fepor/auto/text_8016C3C8.c
-fn_8016CD1C	regs	7	2188	src/fepor/auto/text_8016C3C8.c
 fn_8016D5A8	regs	51	1532	src/fepor/auto/text_8016C3C8.c
 fn_80171218	sched	3	348	src/fepor/auto/text_8017AACC.c
 fn_80171374	sched	1	1956	src/fepor/auto/text_8017AACC.c

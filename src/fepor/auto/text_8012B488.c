@@ -18,7 +18,6 @@ extern u8 lbl_80290AA0[0x40];
 extern u8 lbl_8032BB58[0x200];
 extern u8 lbl_80330708[0x578];
 
-extern s32 lbl_80367A88;
 
 extern const f32 lbl_8036A3C0;
 extern const f32 lbl_8036A3C4;
@@ -297,6 +296,78 @@ extern "C" void fn_8012B554(void *arg0) {
 
 
 #pragma use_lmw_stmw on
+/* Controller state: raw stick bytes plus the button words. */
+typedef struct Pad_8012B7DC {
+    u8 *raw;     /* 0x0: stick x/y at 2/3, C stick at 4/5, triggers at 6/7 */
+    s32 held;    /* 0x4 */
+    s32 prev;    /* 0x8 */
+    s32 repeat;  /* 0xC */
+} Pad_8012B7DC;
+typedef struct Cam_8012B7DC {
+    u8 pad0[0x40];
+    f32 x, y, z; /* 0x40 */
+    u8 pad4C[8];
+    f32 scaleX;  /* 0x54 */
+    f32 scaleY;  /* 0x58 */
+    f32 angle;   /* 0x5C */
+} Cam_8012B7DC;
+typedef struct Proc_8012B7DC {
+    u8 pad0[0x30];
+    s32 cur;     /* 0x30 */
+    s32 next;    /* 0x34 */
+    s32 count;   /* 0x38 */
+    u8 **names;  /* 0x3C */
+    u8 hideList; /* 0x40 */
+    u8 showUnits; /* 0x41 */
+    void *left;  /* 0x44 */
+    void *right; /* 0x48 */
+    s16 fade;    /* 0x4C */
+} Proc_8012B7DC;
+
+/* List index of visible row i; the current entry sits on row 8. */
+static inline s32 Row_8012B7DC(Proc_8012B7DC *self, s32 i) {
+    s32 n = self->cur - 8;
+    s32 count = self->count;
+    n += i;
+    return (count + n) % count;
+}
+
+static inline s32 Pressed_8012B7DC(Pad_8012B7DC *pad, s32 mask) {
+    return pad->held & (pad->prev ^ pad->held) & mask;
+}
+
+#pragma push
+#pragma cplusplus on
+static inline void ToggleUnits_8012B7DC(Proc_8012B7DC *self) {
+    self->showUnits = (self->showUnits == 0);
+    if (self->showUnits != 0) {
+        self->left = fn_8007BD30(0, PickRandom_8012B554(), 0xCC, 0x128, 0x81, 0, self);
+        self->right = fn_8007BD30(1, PickRandom_8012B554(), 0x194, 0x128, 0x80, 0, self);
+        *((u8 *)self->left + 0x42) = 0xFF;
+        *((u8 *)self->right + 0x42) = 0xFF;
+    } else {
+        fn_8007ADC8(0);
+        fn_8007ADC8(1);
+        self->right = NULL;
+        self->left = NULL;
+    }
+}
+#pragma pop
+
+#pragma push
+#pragma pool_strings on
+/* The unit's strings are pooled; this stands for the earlier strings of the pool so that the
+ * offsets below come out right. */
+static const char *fn_8012B7DC_Pad(s32 i) {
+    const char *names[5];
+    names[0] = "\x82\xc8\x82\xb5";
+    names[1] = "\x83\x76\x83\x8c\x83\x43\x83\x84\x81\x5b";
+    names[2] = "\x82\x62\x82\x6f";
+    names[3] = "E_SceViewer";
+    names[4] = "s/rect.bin";
+    return names[i];
+}
+/* Background viewer: move the camera with the sticks, step through the list, draw list and help. */
 void fn_8012B7DC(void *arg0) {
     void fn_80007124(void *);
     void fn_80007698(u8);
@@ -311,323 +382,145 @@ void fn_8012B7DC(void *arg0) {
     void fn_8000A248(void);
     void fn_8000A258(void);
     void fn_8000C188(void *);
-    s32 fn_8000CEE4(s32);
     void fn_8001003C(s16, s16, u8, u8, u8, f32, f32, const char *, ...);
     void fn_80024398(void *, void *, s32);
-    void fn_8007ADC8(s32);
-    void *fn_8007BD30(s32, void *, s32, s32, s32, s32, void *);
-    void **fn_8007C3F8(void);
-    s32 fn_8007C400(void);
     void fn_80109EEC(void *);
     void sprintf(void *, void *, ...);
-    extern char lbl_802758F8[];
-    extern s32 lbl_80367240;
-    extern s32 lbl_80367A88;
+    extern Pad_8012B7DC *lbl_80367240;
+    extern Cam_8012B7DC *lbl_80367A88;
     extern s32 lbl_80367A9C;
 
+    Proc_8012B7DC *self = arg0;
     char buf[0x40];
-    void **list;
-    u8 *p;
-    s32 count;
-    s32 i;
-    void *sel;
-    void *item;
-    u8 flag;
-    s32 n;
-    s32 idx;
-    s32 *table;
-    s16 y;
-    void *cam;
-    void *pad;
-    u8 *stick;
-    s32 buttons;
-    s32 prev;
-    s32 held;
     f32 scale;
-    f32 t;
+    s32 i;
+    s32 idx;
+    s32 n;
 
-    scale = (1.0f);
-    pad = (void *)lbl_80367240;
-    /* only the speed depends on button 0x10; the camera always follows the sticks (the
-       draft moved it only while the button was held) */
-    if (*(s32 *)((u8 *)pad + 4) & 0x10) {
-        scale = (0.1f);
+    scale = 1.0f;
+    /* only the speed depends on button 0x10; the camera always follows the sticks */
+    if (lbl_80367240->held & 0x10) {
+        scale = 0.1f;
     }
-    {
-        f32 f488 = (0.125f);
-        f32 f48C = (5000.0f);
-        f32 f490 = (0.2f);
-        f32 f494 = (0.0625f);
-        f64 conv_s;
-        f64 conv_u;
-        stick = *(u8 **)pad;
-        cam = (void *)lbl_80367A88;
-        t = *(f32 *)((u8 *)cam + 0x40);
-        *(f32 *)((u8 *)cam + 0x40) = t - (scale * (f32)(s8)stick[2] * f488);
-        pad = (void *)lbl_80367240;
-        cam = (void *)lbl_80367A88;
-        stick = *(u8 **)pad;
-        t = *(f32 *)((u8 *)cam + 0x44);
-        *(f32 *)((u8 *)cam + 0x44) = t + (scale * (f32)(s8)stick[3] * f488);
-        pad = (void *)lbl_80367240;
-        cam = (void *)lbl_80367A88;
-        stick = *(u8 **)pad;
-        t = *(f32 *)((u8 *)cam + 0x54);
-        *(f32 *)((u8 *)cam + 0x54) = t - ((scale * (f32)stick[6]) / f48C);
-        pad = (void *)lbl_80367240;
-        cam = (void *)lbl_80367A88;
-        stick = *(u8 **)pad;
-        t = *(f32 *)((u8 *)cam + 0x54);
-        *(f32 *)((u8 *)cam + 0x54) = t + ((scale * (f32)stick[7]) / f48C);
-        cam = (void *)lbl_80367A88;
-        if (*(f32 *)((u8 *)cam + 0x54) < f490) {
-            *(f32 *)((u8 *)cam + 0x54) = f490;
-        }
-        cam = (void *)lbl_80367A88;
-        *(f32 *)((u8 *)cam + 0x58) = *(f32 *)((u8 *)cam + 0x54);
-        pad = (void *)lbl_80367240;
-        cam = (void *)lbl_80367A88;
-        stick = *(u8 **)pad;
-        *(f32 *)((u8 *)cam + 0x5C) = (*(f32 *)((u8 *)cam + 0x5C)) + (scale * (f32)(s8)stick[4] * f494);
-        (void)conv_s;
-        (void)conv_u;
+    lbl_80367A88->x -= scale * (f32)(s8)lbl_80367240->raw[2] / 8.0f;
+    lbl_80367A88->y += scale * (f32)(s8)lbl_80367240->raw[3] / 8.0f;
+    lbl_80367A88->scaleX -= scale * (f32)lbl_80367240->raw[6] / 5000.0f;
+    lbl_80367A88->scaleX += scale * (f32)lbl_80367240->raw[7] / 5000.0f;
+    if (lbl_80367A88->scaleX < 0.2f) {
+        lbl_80367A88->scaleX = 0.2f;
+    }
+    lbl_80367A88->scaleY = lbl_80367A88->scaleX;
+    lbl_80367A88->angle += scale * (f32)(s8)lbl_80367240->raw[4] / 16.0f;
+
+    if (Pressed_8012B7DC(lbl_80367240, 0x1000)) {
+        lbl_80367A88->z = 0.0f;
+        lbl_80367A88->y = 0.0f;
+        lbl_80367A88->x = 0.0f;
+        lbl_80367A88->scaleY = 1.0f;
+        lbl_80367A88->scaleX = 1.0f;
+        lbl_80367A88->angle = 0.0f;
+        fn_80109EEC(lbl_80367A88);
     }
 
-    pad = (void *)lbl_80367240;
-    buttons = *(s32 *)((u8 *)pad + 4);
-    prev = *(s32 *)((u8 *)pad + 8);
-    if (buttons & (prev ^ buttons) & 0x1000) {
-        cam = (void *)lbl_80367A88;
-        *(f32 *)((u8 *)cam + 0x48) = (0.0f);
-        cam = (void *)lbl_80367A88;
-        *(f32 *)((u8 *)cam + 0x44) = (0.0f);
-        cam = (void *)lbl_80367A88;
-        *(f32 *)((u8 *)cam + 0x40) = (0.0f);
-        cam = (void *)lbl_80367A88;
-        *(f32 *)((u8 *)cam + 0x58) = (1.0f);
-        cam = (void *)lbl_80367A88;
-        *(f32 *)((u8 *)cam + 0x54) = (1.0f);
-        cam = (void *)lbl_80367A88;
-        *(f32 *)((u8 *)cam + 0x5C) = (0.0f);
-        fn_80109EEC((void *)lbl_80367A88);
+    self->fade--;
+    if (self->fade < 0) {
+        self->fade = 0;
+    }
+    if (lbl_80367240->held & 0x10) {
+        self->fade = 0xFF;
     }
 
-    *(s16 *)((u8 *)arg0 + 0x4C) = *(s16 *)((u8 *)arg0 + 0x4C) - 1;
-    if (*(s16 *)((u8 *)arg0 + 0x4C) < 0) {
-        *(s16 *)((u8 *)arg0 + 0x4C) = 0;
-    }
-    if (*(s32 *)((u8 *)(void *)lbl_80367240 + 4) & 0x10) {
-        *(s16 *)((u8 *)arg0 + 0x4C) = 0xFF;
-    }
-
-    if (*(s16 *)((u8 *)arg0 + 0x4C) != 0) {
+    if (self->fade != 0) {
         fn_8000A258();
-        fn_80009D74((0.0f), (0.0f), (0.0f), (1.0f));
+        fn_80009D74(0.0f, 0.0f, 0.0f, 1.0f);
         fn_8000A174(0, 0x13);
         fn_8000A248();
-        cam = (void *)lbl_80367A88;
-        sprintf(buf, lbl_802758F8 + 0x2C,
-                    (s32)*(f32 *)((u8 *)cam + 0x40),
-                    (s32)*(f32 *)((u8 *)cam + 0x44));
+        sprintf(buf, "X=%4d  Y=%4d", (s32)lbl_80367A88->x, (s32)lbl_80367A88->y);
         fn_80007898(7);
-        fn_80007698((u8)*(s16 *)((u8 *)arg0 + 0x4C));
-        fn_80007858((16.0f), (16.0f));
+        fn_80007698(self->fade);
+        fn_80007858(16.0f, 16.0f);
         fn_80007124(buf);
         fn_80007884();
-        cam = (void *)lbl_80367A88;
-        sprintf(buf, lbl_802758F8 + 0x39,
-                    (s32)((100.0f) * *(f32 *)((u8 *)cam + 0x54)));
+        sprintf(buf, "Scale=%3d%%", (s32)(100.0f * lbl_80367A88->scaleX));
         fn_80007898(7);
-        fn_80007698((u8)*(s16 *)((u8 *)arg0 + 0x4C));
-        fn_80007858((16.0f), (40.0f));
+        fn_80007698(self->fade);
+        fn_80007858(16.0f, 40.0f);
         fn_80007124(buf);
         fn_80007884();
-        sprintf(buf, lbl_802758F8 + 0x45,
-                    (s32)*(f32 *)((u8 *)((void *)lbl_80367A88) + 0x5C));
+        sprintf(buf, "RZ=%3d", (s32)lbl_80367A88->angle);
         fn_80007898(7);
-        fn_80007698((u8)*(s16 *)((u8 *)arg0 + 0x4C));
-        fn_80007858((16.0f), (64.0f));
+        fn_80007698(self->fade);
+        fn_80007858(16.0f, 64.0f);
         fn_80007124(buf);
         fn_80007884();
         fn_8000A258();
-        fn_80009D74((0.0f), (0.0f), (10.0f), (1.0f));
+        fn_80009D74(0.0f, 0.0f, 10.0f, 1.0f);
         fn_8000A174(0, 0x10);
         fn_8000A248();
         fn_80007898(1);
-        fn_800077D8((16.0f), (16.0f), (144.0f), (72.0f));
-        fn_800076AC(0, 0, 0, (u8)*(s16 *)((u8 *)arg0 + 0x4C));
+        fn_800077D8(16.0f, 16.0f, 144.0f, 72.0f);
+        fn_800076AC(0, 0, 0, self->fade);
         fn_80007884();
     }
 
-    pad = (void *)lbl_80367240;
-    held = *(s32 *)((u8 *)pad + 0xC);
-    if (held & 9) {
-        *(s32 *)((u8 *)arg0 + 0x34) =
-            *(s32 *)((u8 *)arg0 + 0x30) + (*(s32 *)((u8 *)arg0 + 0x38) - 1);
-        *(s32 *)((u8 *)arg0 + 0x34) %=
-            *(s32 *)((u8 *)arg0 + 0x38);
-        fn_8000C188(arg0);
-    } else if (held & 6) {
-        *(s32 *)((u8 *)arg0 + 0x34) = *(s32 *)((u8 *)arg0 + 0x30) + 1;
-        *(s32 *)((u8 *)arg0 + 0x34) %=
-            *(s32 *)((u8 *)arg0 + 0x38);
-        fn_8000C188(arg0);
+    if (lbl_80367240->repeat & 9) {
+        n = self->count - 1;
+        n = self->cur + n;
+        self->next = n;
+        self->next %= self->count;
+        fn_8000C188(self);
+    } else if (lbl_80367240->repeat & 6) {
+        self->next = self->cur + 1;
+        self->next %= self->count;
+        fn_8000C188(self);
+    } else if ((u32)(lbl_80367240->held & 0x210) == 0x210U) {
+        self->next = 9999;
+        fn_8000C188(self);
     } else {
-        buttons = *(s32 *)((u8 *)pad + 4);
-        if ((u32)(buttons & 0x210) == 0x210U) {
-            *(s32 *)((u8 *)arg0 + 0x34) = 0x270F;
-            fn_8000C188(arg0);
-        } else {
-            prev = *(s32 *)((u8 *)pad + 8);
-            if (buttons & (prev ^ buttons) & 0x400) {
-                *(u8 *)((u8 *)arg0 + 0x40) =
-                    *(u8 *)((u8 *)arg0 + 0x40) + 1;
-            }
-            pad = (void *)lbl_80367240;
-            buttons = *(s32 *)((u8 *)pad + 4);
-            prev = *(s32 *)((u8 *)pad + 8);
-            if (buttons & (prev ^ buttons) & 0x800) {
-                *(u8 *)((u8 *)arg0 + 0x41) =
-                    (*(u8 *)((u8 *)arg0 + 0x41) == 0);
-                if (*(u8 *)((u8 *)arg0 + 0x41) != 0) {
-                    list = fn_8007C3F8();
-                    count = 0;
-                    i = count;
-                    p = (u8 *)list;
-                    for (; fn_8007C400() > i; ) {
-                        item = *(void **)p;
-                        flag = 0;
-                        if ((s8)*(u8 *)((u8 *)item + 3) == (s8)*(u8 *)((u8 *)item + 5)
-                            && (s32)*(u8 *)((u8 *)item + 4) == 0x4C) {
-                            flag = 1;
-                        }
-                        if (flag != 0) {
-                            count += 1;
-                        }
-                        p += 0x20;
-                        i += 1;
-                    }
-                    count = fn_8000CEE4(count);
-                    p = (u8 *)list;
-                    i = 0;
-                    for (; fn_8007C400() > i; ) {
-                        item = *(void **)p;
-                        flag = 0;
-                        if ((s8)*(u8 *)((u8 *)item + 3) == (s8)*(u8 *)((u8 *)item + 5)
-                            && (s32)*(u8 *)((u8 *)item + 4) == 0x4C) {
-                            flag = 1;
-                        }
-                        if (flag != 0) {
-                            count -= 1;
-                            if (count == 0) {
-                                sel = *(void **)((u8 *)list + (i << 5));
-                                goto found1;
-                            }
-                        }
-                        p += 0x20;
-                        i += 1;
-                    }
-                    sel = NULL;
-                found1:
-                    *(void **)((u8 *)arg0 + 0x44) =
-                        fn_8007BD30(0, sel, 0xCC, 0x128, 0x81, 0, arg0);
-                    list = fn_8007C3F8();
-                    count = 0;
-                    i = count;
-                    p = (u8 *)list;
-                    for (; fn_8007C400() > i; ) {
-                        item = *(void **)p;
-                        flag = 0;
-                        if ((s8)*(u8 *)((u8 *)item + 3) == (s8)*(u8 *)((u8 *)item + 5)
-                            && (s32)*(u8 *)((u8 *)item + 4) == 0x4C) {
-                            flag = 1;
-                        }
-                        if (flag != 0) {
-                            count += 1;
-                        }
-                        p += 0x20;
-                        i += 1;
-                    }
-                    count = fn_8000CEE4(count);
-                    p = (u8 *)list;
-                    i = 0;
-                    for (; fn_8007C400() > i; ) {
-                        item = *(void **)p;
-                        flag = 0;
-                        if ((s8)*(u8 *)((u8 *)item + 3) == (s8)*(u8 *)((u8 *)item + 5)
-                            && (s32)*(u8 *)((u8 *)item + 4) == 0x4C) {
-                            flag = 1;
-                        }
-                        if (flag != 0) {
-                            count -= 1;
-                            if (count == 0) {
-                                sel = *(void **)((u8 *)list + (i << 5));
-                                goto found2;
-                            }
-                        }
-                        p += 0x20;
-                        i += 1;
-                    }
-                    sel = NULL;
-                found2:
-                    *(void **)((u8 *)arg0 + 0x48) =
-                        fn_8007BD30(1, sel, 0x194, 0x128, 0x80, 0, arg0);
-                    *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x44) + 0x42) = 0xFF;
-                    *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x48) + 0x42) = 0xFF;
-                } else {
-                    fn_8007ADC8(0);
-                    fn_8007ADC8(1);
-                    *(void **)((u8 *)arg0 + 0x48) = NULL;
-                    *(void **)((u8 *)arg0 + 0x44) = NULL;
-                }
-            }
-            pad = (void *)lbl_80367240;
-            buttons = *(s32 *)((u8 *)pad + 4);
-            prev = *(s32 *)((u8 *)pad + 8);
-            if (buttons & (prev ^ buttons) & 0x100) {
-                fn_80024398(&lbl_80367A9C, arg0, 0);
-                return;
-            }
+        if (Pressed_8012B7DC(lbl_80367240, 0x400)) {
+            self->hideList++;
+        }
+        if (Pressed_8012B7DC(lbl_80367240, 0x800)) {
+            ToggleUnits_8012B7DC(self);
+        }
+        if (Pressed_8012B7DC(lbl_80367240, 0x100)) {
+            fn_80024398(&lbl_80367A9C, self, 0);
+            return;
         }
     }
 
-    if (!(*(u8 *)((u8 *)arg0 + 0x40) & 1)) {
+    if (!(self->hideList & 1)) {
         fn_8000A258();
-        fn_80009D74((0.0f), (0.0f), (0.0f), (1.0f));
+        fn_80009D74(0.0f, 0.0f, 0.0f, 1.0f);
         fn_8000A174(0, 0x13);
         fn_8000A248();
-        i = 0;
-        y = 0x10;
-        do {
-            n = *(s32 *)((u8 *)arg0 + 0x38);
-            table = *(s32 **)((u8 *)arg0 + 0x3C);
-            idx = (*(s32 *)((u8 *)arg0 + 0x30) - 8 + i + n) % n;
-            fn_8001003C(0x168, y, (u8)(i == 8), 0, 1, (1.0f),
-                        (0.0f), lbl_802758F8 + 0x4C, idx + 1, n, table[idx] + 4);
-            i += 1;
-            y += 0x18;
-        } while (i < 0x12);
-        fn_8001003C(0xE0, 0x140, 1, 0, 1, (1.0f), (0.0f), lbl_802758F8 + 0x5A);
-        fn_8001003C(0xE0, 0x158, 1, 0, 1, (1.0f), (0.0f), lbl_802758F8 + 0x64);
-        fn_8001003C(0xE0, 0x170, 1, 0, 1, (1.0f), (0.0f), lbl_802758F8 + 0x6E);
-        fn_8001003C(0xE0, 0x188, 1, 0, 1, (1.0f), (0.0f), lbl_802758F8 + 0x7E);
-        fn_8001003C(0xC8, 0x1A0, 1, 0, 1, (1.0f), (0.0f), lbl_802758F8 + 0x90);
-        fn_8001003C(0x50, 0x140, 1, 0, 1, (1.0f), (0.0f), lbl_802758F8 + 0xA4);
-        fn_8001003C(0x38, 0x158, 1, 0, 1, (1.0f), (0.0f), lbl_802758F8 + 0xAE);
-        fn_8001003C(0x38, 0x170, 1, 0, 1, (1.0f), (0.0f), lbl_802758F8 + 0xC0);
-        fn_8001003C(0x50, 0x188, 1, 0, 1, (1.0f), (0.0f), lbl_802758F8 + 0xD1);
-        fn_8001003C(0x38, 0x1A0, 1, 0, 1, (1.0f), (0.0f), lbl_802758F8 + 0xDD);
+        for (i = 0; i < 18; i++) {
+            idx = Row_8012B7DC(self, i);
+            fn_8001003C(0x168, 0x10 + i * 0x18, i == 8, 0, 1, 1.0f, 0.0f, "(%03d/%03d)%s", idx + 1,
+                        self->count, self->names[idx] + 4);
+        }
+        fn_8001003C(0xE0, 0x140, 1, 0, 1, 1.0f, 0.0f, "#P027Menu");
+        fn_8001003C(0xE0, 0x158, 1, 0, 1, 1.0f, 0.0f, "#P02AFace");
+        fn_8001003C(0xE0, 0x170, 1, 0, 1, 1.0f, 0.0f, "#P02BTglDisplay");
+        fn_8001003C(0xE0, 0x188, 1, 0, 1, 1.0f, 0.0f, "#P032InitPosition");
+        fn_8001003C(0xC8, 0x1A0, 1, 0, 1, 1.0f, 0.0f, "#P033#P034+#P028End");
+        fn_8001003C(0x50, 0x140, 1, 0, 1, 1.0f, 0.0f, "#P02CMove");
+        fn_8001003C(0x38, 0x158, 1, 0, 1, 1.0f, 0.0f, "#P02F#P030Enlarge");
+        fn_8001003C(0x38, 0x170, 1, 0, 1, 1.0f, 0.0f, "#P02D#P02EShrink");
+        fn_8001003C(0x50, 0x188, 1, 0, 1, 1.0f, 0.0f, "#P029Rotate");
+        fn_8001003C(0x38, 0x1A0, 1, 0, 1, 1.0f, 0.0f, "#P033#P034Adjust");
         fn_8000A258();
-        fn_80009D74((0.0f), (0.0f), (10.0f), (1.0f));
+        fn_80009D74(0.0f, 0.0f, 10.0f, 1.0f);
         fn_8000A174(0, 0x10);
         fn_8000A248();
         fn_80007898(1);
-        fn_800077D8((352.0f), (0.0f), (608.0f), (480.0f));
+        fn_800077D8(352.0f, 0.0f, 608.0f, 480.0f);
         fn_800076AC(0, 0, 0, 0xB4);
-        fn_80007870((8.0f));
+        fn_80007870(8.0f);
         fn_80007884();
     }
 }
+#pragma pop
 
 void fn_8012C21C(void *arg0);
 
@@ -639,5 +532,4 @@ void fn_8012C330(void *arg0);
 #include "common.h"
 #include "structs.h"
 
-extern s32 lbl_80367A88;
 

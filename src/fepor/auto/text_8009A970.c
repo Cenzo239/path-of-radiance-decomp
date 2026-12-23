@@ -424,8 +424,7 @@ block_22:
     {
     s32 red, green, blue;
     p = *(u8 **)((u8 *)unit + 8);
-    red = p[0]; green = p[1]; blue = p[2];
-    red=(s8)red;green=(s8)green;blue=(s8)blue;
+    red = ((s8 *)p)[0]; green = ((s8 *)p)[1]; blue = ((s8 *)p)[2];
     fn_8009B55C(tex, 0, farg0, farg1);
     fn_8000A258();
     fn_80009D74(farg0, farg1, lbl_80369808, lbl_8036980C);

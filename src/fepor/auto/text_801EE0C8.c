@@ -566,6 +566,10 @@ extern "C" void fn_801EE0C8(u8 *self) {
 #pragma use_lmw_stmw reset
 
 
+static inline void *GetMgr_1EE76C(void) {
+    void *fn_80040844(void);
+    return fn_80040844();
+}
 static inline u8 IsReady_1EE76C(void) {
     void *fn_8000C0C0(void *);
     extern u8 lbl_8029A5FC[];
@@ -581,10 +585,41 @@ static inline u8 IsReady_1EE76C(void) {
     return 0;
 }
 #pragma use_lmw_stmw on
+/* The declared destructors matter: with them MWCC keeps the derived `this` as its own copy. */
+#pragma cplusplus on
+extern "C" {
+void *fn_800C42D8(s32);
+void fn_800D6878(void *, void *, void *);
+void __construct_array(void *, void *, void *, s32, s32);
+void fn_800E99CC(void *);
+void fn_800C9A60(void *, s32);
+}
+struct ActorBase_1EE76C {
+    u8 pad0[4];
+    u8 map[0x10];
+    ~ActorBase_1EE76C();
+    ActorBase_1EE76C() {
+        void *a, *b;
+        fn_800D6878(map, &a, &b);
+    }
+};
+struct Actor_1EE76C : ActorBase_1EE76C {
+    u8 strings[0xC4];
+    void *operator new(unsigned long n) { return fn_800C42D8(n); }
+    ~Actor_1EE76C();
+    Actor_1EE76C() {
+        __construct_array((u8 *)this + 0x14, (void *)fn_800E99CC, (void *)fn_800C9A60, 0xC, 2);
+        __construct_array((u8 *)this + 0x2C, (void *)fn_800E99CC, (void *)fn_800C9A60, 0xC, 2);
+        __construct_array((u8 *)this + 0x44, (void *)fn_800E99CC, (void *)fn_800C9A60, 0xC, 2);
+        __construct_array((u8 *)this + 0x5C, (void *)fn_800E99CC, (void *)fn_800C9A60, 0xC, 2);
+        __construct_array((u8 *)this + 0x74, (void *)fn_800E99CC, (void *)fn_800C9A60, 0xC, 2);
+        __construct_array((u8 *)this + 0x8C, (void *)fn_800E99CC, (void *)fn_800C9A60, 0xC, 2);
+    }
+};
+extern "C" { static inline void *NewActor_1EE76C(void) { return new Actor_1EE76C; } }
+#pragma cplusplus reset
 void fn_801EE76C(void *arg0) {
     void *fn_800C42D8(s32);
-    void fn_800D6878(void *, void *, void *);
-    void __construct_array(void *, void *, void *, s32, s32);
     void *fn_80068548(void);
     void fn_801C77A4(void);
     void fn_801EFDC8(void *);
@@ -610,7 +645,6 @@ void fn_801EE76C(void *arg0) {
     void *fn_8000CAF0(void *, void *);
     void *fn_80059208(void *, void *);
     void fn_8000C070(void *, s32);
-    void fn_800E99CC(void *);
     void fn_801EEDB4(void);
     s32 strlen(char *);
     extern char lbl_8027F26C[];
@@ -619,45 +653,36 @@ void fn_801EE76C(void *arg0) {
     extern u8 lbl_80330EAC[];
     extern u8 lbl_8029A5BC[];
 
+    void *mgr;
     char bufAC[0x20];
-    char buf8C[0x20];
-    char buf6C[0x20];
-    String sp60;
-    String sp54;
-    String sp48;
-    String sp3C;
-    String sp30;
-    String sp24;
     void *sp20;
-    void *sp1C;
-    void *sp18;
-    void *sp14;
-    void *sp10;
-    void *spC;
-    void *sp8;
-    s32 n;
-    char *str;
-    void *cam;
-    s8 flag27;
-    s8 flag26;
-    char *path;
-    void *r29;
+    String sp60;
     void *obj;
+    String sp54;
+    s32 n;
+    char buf8C[0x20];
+    char *name;
+    void *sp1C;
+    String sp48;
+    void *proc;
+    char *key;
     void *self;
+    void *cam;
+    void *sp18;
+    String sp3C;
+    void *font;
+    char *path;
+    char buf6C[0x20];
+    s8 flag27;
+    void *sp14;
+    String sp30;
+    void *sp10;
+    char *str;
+    s8 flag26;
+    String sp24;
 
     self = arg0;
-    obj = fn_800C42D8(0xD8);
-    r29 = obj;
-    path = (char *)obj;
-    if (obj != NULL) {
-        fn_800D6878((char *)obj + 4, &sp8, &spC);
-        __construct_array(path + 0x14, (void *)fn_800E99CC, (void *)fn_800C9A60, 0xC, 2);
-        __construct_array(path + 0x2C, (void *)fn_800E99CC, (void *)fn_800C9A60, 0xC, 2);
-        __construct_array(path + 0x44, (void *)fn_800E99CC, (void *)fn_800C9A60, 0xC, 2);
-        __construct_array(path + 0x5C, (void *)fn_800E99CC, (void *)fn_800C9A60, 0xC, 2);
-        __construct_array(path + 0x74, (void *)fn_800E99CC, (void *)fn_800C9A60, 0xC, 2);
-        __construct_array(path + 0x8C, (void *)fn_800E99CC, (void *)fn_800C9A60, 0xC, 2);
-    }
+    obj = NewActor_1EE76C();
     *(void **)((char *)self + 0x48) = obj;
 
     cam = fn_80068548();
@@ -674,43 +699,42 @@ void fn_801EE76C(void *arg0) {
 
     fn_801EFDC8(*(void **)((char *)self + 0x48));
 
-    path = (char *)*(void **)((char *)self + 0x48) + 0x5C;
+    key = (char *)*(void **)((char *)self + 0x48) + 0x5C;
     str = lbl_8027F26C;
     str += 0x1CE;
     n = strlen(str);
     str = lbl_8027F26C;
-    if (fn_800C9400(path, 0, *(void **)path, str + 0x1CE, n) == 0 || IsReady_1EE76C()) {
-        r29 = fn_8014D8FC(lbl_80330708);
-        obj = r29;
-        r29 = *(void **)((char *)obj + 0x48);
-        path = *(char **)((char *)obj + 0x4C);
+    if (fn_800C9400(key, 0, *(void **)key, str + 0x1CE, n) == 0 || IsReady_1EE76C()) {
+        void *info = fn_8014D8FC(lbl_80330708);
+        name = *(char **)((char *)info + 0x48);
+        path = *(char **)((char *)info + 0x4C);
     } else {
-        r29 = *(void **)(lbl_80330EAC + 0xCB0);
+        name = *(char **)(lbl_80330EAC + 0xCB0);
         path = *(char **)(lbl_80330EAC + 0xCB4);
     }
 
     obj = *(void **)((char *)self + 0x48);
     fn_800C9ABC(&sp24, lbl_8027F26C + 0x1D6, &sp10);
-    n = strlen((char *)r29);
-    fn_800C992C(&sp24, (char *)r29, n);
+    n = strlen(name);
+    fn_800C992C(&sp24, name, n);
     str = lbl_8027F26C;
     str += 0x1BF;
     n = strlen(str);
     str = lbl_8027F26C;
     fn_800C992C(&sp24, str + 0x1BF, n);
     fn_8004084C((s32)fn_800408A8(1));
-    r29 = fn_80040844();
-    fn_80041514(r29, fn_800C93EC(&sp24));
+    mgr = GetMgr_1EE76C();
+    fn_80041514(mgr, fn_800C93EC(&sp24));
 
     flag27 = 0;
     flag26 = 0;
-    r29 = fn_800C42D8(0x60);
-    if (r29 != NULL) {
+    font = fn_800C42D8(0x60);
+    if (font != NULL) {
         fn_800C9ABC(&sp30, lbl_8027F26C + 0x1DB, &sp14);
         flag27 = 1;
         fn_800CB90C(&sp3C, &sp24, lbl_8027F26C + 0x1E0);
         flag26 = 1;
-        r29 = fn_800C91EC(r29, &sp3C, &sp30);
+        font = fn_800C91EC(font, &sp3C, &sp30);
     }
     if (flag26 != 0) {
         fn_800C9A60(&sp3C, -1);
@@ -720,21 +744,21 @@ void fn_801EE76C(void *arg0) {
     }
 
     fn_800C9ABC(&sp48, lbl_8027F26C + 0x1EA, &sp18);
-    fn_800C8DCC(buf6C, r29, &sp48);
+    fn_800C8DCC(buf6C, font, &sp48);
     *(s32 *)((char *)obj + 0xA8) = *(s32 *)buf6C;
     fn_800C9A60(&sp48, -1);
 
     fn_800C9ABC(&sp54, lbl_8027F26C + 0x1F3, &sp1C);
-    fn_800C8DCC(buf8C, r29, &sp54);
+    fn_800C8DCC(buf8C, font, &sp54);
     *(s32 *)((char *)obj + 0xAC) = *(s32 *)buf8C;
     fn_800C9A60(&sp54, -1);
 
     fn_800C9ABC(&sp60, lbl_8027F26C + 0x1FE, &sp20);
-    fn_800C8DCC(bufAC, r29, &sp60);
+    fn_800C8DCC(bufAC, font, &sp60);
     *(s32 *)((char *)obj + 0xB0) = *(s32 *)bufAC;
     fn_800C9A60(&sp60, -1);
 
-    fn_800C9120(r29, 1);
+    fn_800C9120(font, 1);
     fn_800C9A60(&sp24, -1);
 
     fn_801EFB2C(*(void **)((char *)self + 0x48), path);
@@ -745,9 +769,9 @@ void fn_801EE76C(void *arg0) {
     *(void **)((char *)self + 0x40) = fn_80059208((void *)fn_801EEDB4, self);
     *(s16 *)((char *)self + 0x3E) = 0;
     *(s16 *)((char *)self + 0x3C) = 0;
-    r29 = *(void **)((char *)self + 0x44);
-    fn_8000C070(r29, 0xA);
-    *(s16 *)((char *)r29 + 0x48) = 0;
+    proc = *(void **)((char *)self + 0x44);
+    fn_8000C070(proc, 0xA);
+    *(s16 *)((char *)proc + 0x48) = 0;
 }
 void fn_801EEBC0(void *arg0);
 

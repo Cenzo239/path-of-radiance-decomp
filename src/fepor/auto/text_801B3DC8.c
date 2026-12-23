@@ -325,13 +325,90 @@ void fn_801B3D30(void *arg0);
 void fn_801B3D68(void *arg0);
 
 
-static inline void * W35_fn_8007BA4C(void * w0, s32 w1) {
-    void * fn_8007BA4C(void *,s32);
-    return fn_8007BA4C(w0, w1);
+/* Per-stat tables, in draw order of the level-up window (lbl_80297928 in the original data). */
+extern char lbl_8027C130[];
+extern char lbl_8027C136[];
+extern char lbl_8027C13D[];
+extern char lbl_8027C145[];
+extern char lbl_8027C14D[];
+extern char lbl_8027C156[];
+extern char lbl_8027C15E[];
+extern char lbl_8027C165[];
+extern char lbl_8027C16D[];
+extern char lbl_8027C176[];
+static char *sStatName_801B3DC8[10] = {
+    lbl_8027C130, lbl_8027C136, lbl_8027C13D, lbl_8027C145, lbl_8027C14D,
+    lbl_8027C156, lbl_8027C15E, lbl_8027C165, lbl_8027C16D, lbl_8027C176,
+};
+static s16 sStatX_801B3DC8[10] = { 20, 20, 20, 20, 162, 162, 162, 162, 20, 162 };
+static s16 sStatY_801B3DC8[10] = { 24, 56, 88, 120, 24, 56, 88, 120, 153, 153 };
+static u8 sStatOrder_801B3DC8[10] = { 0, 1, 2, 3, 8, 4, 5, 6, 7, 9 };
+/* ProcCmd scripts of this file (0x80297984, 0x802979C8): between the tables and the jump tables. */
+void fn_8005BB2C();
+void fn_801B46FC(void *arg0);
+void fn_801B4810(void);
+void fn_801B3D68(void *arg0);
+void fn_801B5DB0(void *arg0);
+void fn_801B3DC8(void *proc);
+void fn_801B3D30(void *arg0);
+void fn_801B3378(void *proc);
+extern char lbl_8027C17D[];
+extern char lbl_8027C187[];
+static void *sScript80297984_801B3DC8[17] = {
+    (void *)0x2003, lbl_8027C17D, (void *)0x100A, (void *)0x200F, fn_801B4810, (void *)0x2015,
+    fn_8005BB2C, (void *)0x200F, fn_801B46FC, (void *)0x2004, fn_801B3D68, (void *)0x201A,
+    fn_801B5DB0, (void *)0x78100A, (void *)0x201A, fn_801B3DC8, 0,
+};
+static void *sScript802979C8_801B3DC8[12] = {
+    (void *)0x2003, lbl_8027C187, (void *)0x100A, (void *)0x200F, fn_801B3D30, (void *)0x2004,
+    fn_801B3338, (void *)0x201A, fn_801B5DB0, (void *)0x201A, fn_801B3378, 0,
+};
+/* 0x802979F8: the jump table of fn_801B3378 (own file here) lies in the same data pool. */
+#define J(off) ((u8 *)fn_801B3378 + (off))
+static void *sJumps801B3378_801B3DC8[26] = {
+    J(0xB0), J(0xC0), J(0x140), J(0x6C0), J(0x6C0), J(0x218), J(0x258),
+    J(0x2BC), J(0x2F8), J(0x35C), J(0x388), J(0x6C0), J(0x6C0), J(0x6C0),
+    J(0x6C0), J(0x3E4), J(0x4F4), J(0x6C0), J(0x6C0), J(0x538), J(0x574),
+    J(0x6C0), J(0x6C0), J(0x6C0), J(0x6C0), J(0x64C),
+};
+#undef J
+static void DataPool_801B3DC8(void **p) {
+    *p = sStatName_801B3DC8;
+    *p = sStatX_801B3DC8;
+    *p = sStatY_801B3DC8;
+    *p = sStatOrder_801B3DC8;
+    *p = sScript80297984_801B3DC8;
+    *p = sScript802979C8_801B3DC8;
+    *p = sJumps801B3378_801B3DC8;
 }
+
+#define LvMin(a, b) ((a) < (b) ? (a) : (b))
+/* Level-up window state (proc->0x30). */
+typedef struct LvAnim_801B3DC8 { s32 state; u8 pad4[0xC]; } LvAnim_801B3DC8;
+typedef struct LvWork_801B3DC8 {
+    /* 0x000 */ u32 flags;
+    /* 0x004 */ s32 state;
+    /* 0x008 */ s32 stat;
+    /* 0x00C */ s32 timer;
+    /* 0x010 */ u8 pad10[4];
+    /* 0x014 */ u8 *unit;
+    /* 0x018 */ void *font;
+    /* 0x01C */ u8 shown;
+    /* 0x01D */ u8 pad1D[0xA];
+    /* 0x027 */ s8 gain[0xD];
+    /* 0x034 */ f32 levelScale;
+    /* 0x038 */ f32 scale[11];
+    /* 0x064 */ LvAnim_801B3DC8 anim[10];
+    /* 0x104 */ f32 fade;
+    /* 0x108 */ u32 *info;
+    /* 0x10C */ u8 se;
+    /* 0x10D */ u8 pad10D[3];
+    /* 0x110 */ void *face;
+} LvWork_801B3DC8;
+#pragma use_lmw_stmw on
 void fn_801B3DC8(void *proc) {
 extern u32 *lbl_80367240;
-extern u8 lbl_80297928[], lbl_8027C128[];
+extern u8 lbl_8027C128[];
 extern f32 lbl_8036B0C0,lbl_8036B0C4,lbl_8036B0C8,lbl_8036B0CC,lbl_8036B0D0,lbl_8036B0D4,lbl_8036B0E0,lbl_8036B0E4,lbl_8036B0E8,lbl_8036B0EC,lbl_8036B0F0,lbl_8036B0F4,lbl_8036B0F8,lbl_8036B0FC,lbl_8036B100,lbl_8036B104,lbl_8036B108,lbl_8036B10C,lbl_8036B110,lbl_8036B114,lbl_8036B118,lbl_8036B138,lbl_8036B13C,lbl_8036B140,lbl_8036B144;
 f32 fn_800067BC(s32,f32,f32,f32,f32);
 void fn_8014876C(void*, u8, s16);
@@ -350,78 +427,77 @@ void *fn_8007BA4C(void *,s32); void fn_8007B4D8(s32,s32,s32,void *); void fn_800
 u32 *fn_8018D900(s32); void *fn_8006EDD8(void *,s32); void fn_80009F90(void *,s32,s32);
 extern f32 lbl_8036B11C,lbl_8036B120,lbl_8036B124;
 void *fn_800A8A88(void *); s16 fn_80010B78(void *,s32,f32); void fn_8001003C(s16, s16, u8, u8, u8, f32, f32, const char *, ...); void fn_801B484C(void *,f32,f32,f32,f32);
-typedef struct { u8 pad[0x64]; s32 state; u8 rest[8]; } Anim;
-u32 color; void *name; s16 width; s32 timer; s32 tick;
+u32 color; void *name; s16 width;
 f32 y,x,w,h,faceX;
-u8 *p;
+LvWork_801B3DC8 *p;
 s32 alpha,backAlpha,skipped,stat;
-u8 *table=lbl_80297928;
 u32 pressed=lbl_80367240[1] & (lbl_80367240[2]^lbl_80367240[1]);
 void *effect,*face; u16 *tex;
-p=*(u8 **)((u8 *)proc+0x30);alpha=255;backAlpha=255;skipped=0;
+p=*(LvWork_801B3DC8 **)((u8 *)proc+0x30);alpha=255;backAlpha=255;skipped=0;
 faceX=445.0f;
-if(*(s32 *)(p+4)>=9 && (pressed&0x1000)) *(u32 *)p|=1;
-switch(*(s32 *)(p+4)) {
-case 0: *(s32 *)(p+4)=1; *(s32 *)(p+12)=0;
+if(p->state>=9 && (pressed&0x1000)) p->flags|=1;
+switch(p->state) {
+case 0: p->state=1; p->timer=0;
 case 1:
-++*(s32 *)(p+12); alpha=0; tick=*(s32 *)(p+12); timer=15; if(tick<=15)timer=tick;
-backAlpha=(s32)fn_800067BC(0,lbl_8036B0C4,lbl_8036B0C8,(f32)timer,lbl_8036B0CC);
-if(*(s32 *)(p+12)==15) fn_8014876C(lbl_8032FF08+p[0x10C]*0x30,100,1000);
-if(*(s32 *)(p+12)>=20) {*(s32 *)(p+4)=2;*(s32 *)(p+12)=0;} break;
+++p->timer; alpha=0; 
+backAlpha=(s32)fn_800067BC(0,lbl_8036B0C4,lbl_8036B0C8,LvMin(15,p->timer),lbl_8036B0CC);
+if(p->timer==15) fn_8014876C(lbl_8032FF08+p->se*0x30,100,1000);
+if(p->timer>=20) {p->state=2;p->timer=0;} break;
 case 2:
-++*(s32 *)(p+12);
-faceX=fn_800067BC(4,465.0f,445.0f,(f32)*(s32 *)(p+12),10.0f);
-fn_800067BC(4,lbl_8036B138,lbl_8036B13C,(f32)*(s32 *)(p+12),10.0f);
-alpha=(s32)fn_800067BC(0,lbl_8036B0C4,lbl_8036B0C8,(f32)*(s32 *)(p+12),10.0f);
-if(*(s32 *)(p+12)>=10) {*(s32 *)(p+4)=5;*(s32 *)(p+12)=0;} break;
+++p->timer;
+faceX=fn_800067BC(4,465.0f,445.0f,(f32)p->timer,10.0f);
+fn_800067BC(4,lbl_8036B138,lbl_8036B13C,(f32)p->timer,10.0f);
+alpha=(s32)fn_800067BC(0,lbl_8036B0C4,lbl_8036B0C8,(f32)p->timer,10.0f);
+if(p->timer>=10) {p->state=5;p->timer=0;} break;
 case 5:
-++*(s32 *)(p+12);
-if(*(s32 *)(p+12)>=30) {*(s32 *)(p+4)=8;*(s32 *)(p+12)=0;} break;
+++p->timer;
+if(p->timer>=30) {p->state=8;p->timer=0;} break;
 case 8:
 fn_801475FC(lbl_8027C128+0xA2,100);
 effect=fn_8005397C(lbl_8027C128+0x95,proc);
 fn_800536B0(effect,lbl_8036B140,lbl_8036B144,lbl_8036B0C4);
-*(f32 *)(p+0x34)=2.0f; *(s32 *)(p+4)=9;*(s32 *)(p+12)=0;++p[0x1C];
+p->levelScale=2.0f; p->state=9;p->timer=0;++p->shown;
 case 9:
-++*(s32 *)(p+12);
-if(*(s32 *)(p+12)>=35) {*(s32 *)(p+4)=10;*(s32 *)(p+12)=0;} break;
+++p->timer;
+if(p->timer>=35) {p->state=10;p->timer=0;} break;
 case 10:
 scan:
 for(;;) {
-stat=(table+0x50)[*(s32 *)(p+8)];
-if(*(s32 *)(p+8)>=10) {*(s32 *)(p+4)=19; goto draw;}
-if(stat<8 && *(s8 *)(p+0x27+stat)) {
-*(s32 *)(p+4)=15;*(s32 *)(p+12)=0;
-if(*(u32 *)p&1) goto animate;
+stat=sStatOrder_801B3DC8[p->stat];
+if(p->stat>=10) {p->state=19; goto draw;}
+if(stat<8 && p->gain[stat]) {
+p->state=15;p->timer=0;
+if(p->flags&1) goto animate;
 goto draw;
 }
-++*(s32 *)(p+8);
+++p->stat;
 }
 case 15:
 animate:
-stat=(table+0x50)[*(s32 *)(p+8)];
+stat=sStatOrder_801B3DC8[p->stat];
 if(!skipped) fn_801475FC(lbl_8027C128+0x7F,100);
-if(*(u32 *)p&1) skipped=1;
-fn_800536B0(fn_8005397C(lbl_8027C128+0x95,proc),lbl_8036B0E4+(lbl_8036B0E8+(f32)((s16 *)(table+0x28))[stat]),lbl_8036B0EC+(lbl_8036B0F0+(f32)((s16 *)(table+0x3C))[stat]),lbl_8036B0C4);
-((Anim *)(p+stat*16))->state=5;
-*(s32 *)(p+4)=16; *(s32 *)(p+12)=0; ((f32 *)(p+stat*4))[14]=2.0f;
-if(*(u32 *)p&1) {*(s32 *)(p+4)=10;++*(s32 *)(p+8);*(s32 *)(p+12)=0;goto scan;} break;
+if(p->flags&1) skipped=1;
+effect=fn_8005397C(lbl_8027C128+0x95,proc);
+fn_800536B0(effect,lbl_8036B0E4+(lbl_8036B0E8+(f32)sStatX_801B3DC8[stat]),lbl_8036B0EC+(lbl_8036B0F0+(f32)sStatY_801B3DC8[stat]),lbl_8036B0C4);
+p->anim[stat].state=5;
+p->state=16; p->timer=0; p->scale[stat]=2.0f;
+if(p->flags&1) {p->state=10;++p->stat;p->timer=0;goto scan;} break;
 case 16:
-++*(s32 *)(p+12);
-if(*(s32 *)(p+12)>=20 || (*(u32 *)p&1)) {*(s32 *)(p+4)=10;++*(s32 *)(p+8);*(s32 *)(p+12)=0;} break;
+++p->timer;
+if(p->timer>=20 || (p->flags&1)) {p->state=10;++p->stat;p->timer=0;} break;
 case 19:
-++*(s32 *)(p+12);
-if(*(s32 *)(p+12)>=160 || (*(s32 *)(p+12)>=20 && (pressed&0x1000))) {*(s32 *)(p+4)=20;*(s32 *)(p+12)=0;} break;
+++p->timer;
+if(p->timer>=160 || (p->timer>=20 && (pressed&0x1000))) {p->state=20;p->timer=0;} break;
 case 20:
-++*(s32 *)(p+12);
-faceX=fn_800067BC(4,445.0f,465.0f,(f32)*(s32 *)(p+12),10.0f);
-fn_800067BC(4,lbl_8036B13C,lbl_8036B138,(f32)*(s32 *)(p+12),10.0f);
-alpha=(s32)fn_800067BC(0,lbl_8036B0C8,lbl_8036B0C4,(f32)*(s32 *)(p+12),10.0f);
-if(*(s32 *)(p+12)>=10) {*(s32 *)(p+4)=25;*(s32 *)(p+12)=0;} break;
+++p->timer;
+faceX=fn_800067BC(4,445.0f,465.0f,(f32)p->timer,10.0f);
+fn_800067BC(4,lbl_8036B13C,lbl_8036B138,(f32)p->timer,10.0f);
+alpha=(s32)fn_800067BC(0,lbl_8036B0C8,lbl_8036B0C4,(f32)p->timer,10.0f);
+if(p->timer>=10) {p->state=25;p->timer=0;} break;
 case 25:
-++*(s32 *)(p+12); alpha=0; tick=*(s32 *)(p+12); timer=15; if(tick<=15)timer=tick;
-backAlpha=(s32)fn_800067BC(0,lbl_8036B0C8,lbl_8036B0C4,(f32)timer,lbl_8036B0CC);
-if(*(s32 *)(p+12)>=20) fn_8000C188(proc);
+++p->timer; alpha=0; 
+backAlpha=(s32)fn_800067BC(0,lbl_8036B0C8,lbl_8036B0C4,LvMin(15,p->timer),lbl_8036B0CC);
+if(p->timer>=20) fn_8000C188(proc);
 break;
 }
 draw:
@@ -431,25 +507,26 @@ fn_80007838(lbl_8036B0C4,lbl_8036B0C4,lbl_8036B0C4,lbl_8036B0C4);
 fn_80007818(lbl_8036B0FC,lbl_8036B100,lbl_8036B0C4,lbl_8036B0C4);
 fn_800076AC(0,0,0,128);fn_800075D8();fn_80007884();
 fn_8000A258();fn_80009B8C(alpha);fn_8000A248();fn_8000A258();fn_80009C0C(lbl_8036B104);fn_8000A248();
-face=W35_fn_8007BA4C(*(void **)(p+0x110),0);
+face=fn_8007BA4C(p->face,0);
 fn_8007B4D8((s32)faceX,(s32)lbl_8036B108,255,face);fn_8007AD6C(face);
 fn_8000A258();fn_80009C0C(lbl_8036B10C);fn_8000A248();color=*fn_8018D900(1);
-tex=*(u16 **)fn_8006EDD8(*(void **)(p+0x18),7);
+tex=*(u16 **)fn_8006EDD8(p->font,7);
 h=tex[1];w=tex[0];
-fn_8000A258();fn_80009F90(*(void **)(p+0x18),7,17);fn_8000A248();
+fn_8000A258();fn_80009F90(p->font,7,17);fn_8000A248();
 x=lbl_8036B0C4*(lbl_8036B114*h)+(faceX-lbl_8036B110);
 y=lbl_8036B0C4*(lbl_8036B114*w)+lbl_8036B118;
 fn_80007898(1);fn_80007838(x,y,lbl_8036B0C4,lbl_8036B0C4);
 
-fn_80007818(h*(1.0f)+x,w*(1.0f)+y,h,w);
+fn_80007818(h*lbl_8036B0E0+x,w*lbl_8036B0E0+y,h,w);
 fn_800076AC(((u8 *)&color)[0],((u8 *)&color)[1],((u8 *)&color)[2],255);fn_800075D8();fn_80007884();
 fn_8000A258();fn_80009C0C(lbl_8036B104);fn_8000A248();fn_8000A258();fn_8000A174(0,19);fn_8000A248();
-name=fn_800A8A88(*(void **)(*(u8 **)(p+0x14)+0x188));
+name=fn_800A8A88(*(void **)(p->unit+0x188));
 width=fn_80010B78(name,-1,(1.0f));
 fn_8001003C((s16)((faceX-2.0f)-(width/2)),(s16)lbl_8036B108,1,1,0,(1.0f),lbl_8036B0C4,name);
 fn_8000A258();fn_80009C0C(lbl_8036B11C);fn_8000A248();fn_8000A258();fn_80009B8C(backAlpha);fn_8000A248();
 fn_801B484C(p,lbl_8036B120,lbl_8036B124,35.0f,160.0f);
 }
+#pragma use_lmw_stmw reset
 
 void fn_801B46FC(void *arg0);
 

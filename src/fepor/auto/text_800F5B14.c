@@ -2647,6 +2647,49 @@ extern "C" void fn_800F59D8(void *arg0, s8 arg1, s8 arg2);
 #pragma cplusplus reset
 
 void fn_800F5A8C(void *arg0, void *arg1);
+extern u32 lbl_80330EAC[];
+extern u8 lbl_80272F44[], lbl_802CA518[], lbl_802B14E4[], lbl_80330708[];
+/* Score helpers shared by the three AI evaluators below. */
+static inline s32 AiWeight(s8 w, s32 v) { return (s32)(0.03125f * ((f32)v * (f32)w)); }
+static inline u8 AiOutside(s16 x, s16 y) {
+    u8 outside = 0;
+    if (x < (s8)lbl_802CA518[8] || (s8)lbl_802CA518[10] - 1 < x || y < (s8)lbl_802CA518[9] || (s8)lbl_802CA518[11] - 1 < y)
+        outside = 1;
+    return outside;
+}
+static inline u8 *AiUnitById(u8 id) { return id != 0 ? lbl_802B14E4 + (id - 1) * 0x280 : 0; }
+static inline u8 AiUnitAt(s8 x, s8 y) { return lbl_802CA518[x + (y << 6) + 0xD]; }
+static inline u8 AiSameSide(u8 *a, u8 *b) { return relation_is_one(*(void **)(*(u8 **)(a + 0x280) + 0x190), *(void **)(b + 0x190)); }
+static inline s32 AiNearby(u8 *battle) {
+    s32 total = 0;
+    u8 *p;
+    for (p = lbl_80272F44; (s32)p[0] != 0x7F; p += 3) {
+        s16 x = (s8)p[0] + (s8)battle[0x19E];
+        s16 y = (s8)p[1] + (s8)battle[0x19F];
+        if (!AiOutside(x, y)) {
+            u8 id = AiUnitAt(x, y);
+            if (id != 0) {
+                if (AiSameSide(battle, AiUnitById(id)) == 0)
+                    total += (s8)p[2];
+            }
+        }
+    }
+    return total;
+}
+static inline s32 AiJobBonus(const u8 *cfg, u32 flags) {
+    s32 bonus = 0;
+    if (flags & 1) bonus = (s8)cfg[0xE];
+    if (flags & 2) bonus += (s8)cfg[0xF];
+    if (flags & 4) bonus += (s8)cfg[0x10];
+    if (flags & 8) bonus += (s8)cfg[0x11];
+    if (flags & 0x10) bonus += (s8)cfg[0x12];
+    if (flags & 0x20) bonus += (s8)cfg[0x13];
+    if (flags & 0x40) bonus += (s8)cfg[0x14];
+    if (flags & 0x80) bonus += (s8)cfg[0x15];
+    if (flags & 0x100) bonus += (s8)cfg[0x16];
+    if (flags & 0x400) bonus += (s8)cfg[0x17];
+    return bonus;
+}
 #pragma optimization_level 3
 void fn_800F5B14(s32 arg0, void *arg1) {
     void *fn_8000D354(void *);
@@ -2655,155 +2698,56 @@ void fn_800F5B14(s32 arg0, void *arg1) {
     s8 fn_800386E0(void *);
     s32 fn_800F6B10(void *, s32);
     u16 fn_800FCF48(s32, s32);
-    extern u32 lbl_80330EAC[];
-    extern u8 lbl_80272F44[], lbl_802CA518[], lbl_802B14E4[], lbl_80330708[];
-    void *out = arg1;
-    u8 *cfg;
-    u8 id;
-    u8 outside;
-    u32 flags;
-    f32 maxhp;
-    u8 *other;
-    u8 *map;
-    s32 x;
-    u8 *p;
-    s32 y;
-    s32 percent;
-    s32 bonus;
-    u8 saved_hp;
-    f32 amount;
-    s32 score;
-    s32 remaining;
-    s32 total;
     u8 *unit;
+    u8 *cfg;
+    s32 score;
+    u8 hp;
+    f32 maxhp;
     u8 *battle;
 
     cfg = fn_8000D354(*(void **)((u8 *)arg0 + 0x244));
     score = fn_800F6F94(cfg, 1);
     unit = (u8 *)lbl_80330EAC + 0x2E0;
     maxhp = (f32)fn_8003B2D0(unit);
-    remaining = fn_8003B2D0(unit) - (s8)unit[0x1A8];
-    p = lbl_80272F44;
+    score += AiWeight((s8)cfg[6], (s32)((10.0f * (f32)(fn_8003B2D0(unit) - (s8)unit[0x1A8])) / maxhp));
     battle = (u8 *)lbl_80330EAC;
-    map = lbl_802CA518;
-    total = 0;
-    percent = (s32)((10.0f * (f32)remaining) / maxhp);
-    score += (s32)(0.03125f * ((f32)percent * (f32)(s8)cfg[6]));
-    for (; (s32)p[0] != 0x7F; p += 3) {
-        outside = 0;
-        x = (s16)((s8)p[0] + (s8)battle[0x19E]);
-        y = (s16)((s8)p[1] + (s8)battle[0x19F]);
-        if (x < (s8)map[8] || (s8)map[10] - 1 < x || y < (s8)map[9] || (s8)map[11] - 1 < y)
-            outside = 1;
-        if (outside == 0) {
-            id = lbl_802CA518[(s8)x + ((s8)y << 6) + 0xD];
-            if (id != 0) {
-                if (id != 0)
-                    other = lbl_802B14E4 + (id - 1) * 0x280;
-                else
-                    other = 0;
-                if (relation_is_one(*(void **)(*(u8 **)(battle + 0x280) + 0x190),
-                                    *(void **)(other + 0x190)) == 0)
-                    total += (s8)p[2];
-            }
-        }
-    }
-    flags = *(u16 *)(*(u8 **)(*(u8 **)(unit + 0x280) + 0x18C) + 0x3A);
-    score += (s32)(0.03125f * ((f32)total * (f32)(s8)cfg[7]));
-    bonus = 0;
-    if (flags & 1)
-        bonus = (s8)cfg[0xE];
-    if (flags & 2)
-        bonus += (s8)cfg[0xF];
-    if (flags & 4)
-        bonus += (s8)cfg[0x10];
-    if (flags & 8)
-        bonus += (s8)cfg[0x11];
-    if (flags & 0x10)
-        bonus += (s8)cfg[0x12];
-    if (flags & 0x20)
-        bonus += (s8)cfg[0x13];
-    if (flags & 0x40)
-        bonus += (s8)cfg[0x14];
-    if (flags & 0x80)
-        bonus += (s8)cfg[0x15];
-    if (flags & 0x100)
-        bonus += (s8)cfg[0x16];
-    if (flags & 0x400)
-        bonus += (s8)cfg[0x17];
-    amount = (f32)*(s16 *)(lbl_80330708 + 0x12);
-    score += (s32)(0.03125f * ((f32)bonus * (f32)(s8)cfg[8]));
-    score += (s32)(0.03125f * (amount * (f32)(s8)cfg[9]));
-    score += (s32)(0.03125f * ((f32)fn_800386E0(unit) * (f32)(s8)cfg[10]));
+    score += AiWeight((s8)cfg[7], AiNearby(battle));
+    score += AiWeight((s8)cfg[8], AiJobBonus(cfg, *(u16 *)(*(u8 **)(*(u8 **)(unit + 0x280) + 0x18C) + 0x3A)));
+    score += AiWeight((s8)cfg[9], *(s16 *)(lbl_80330708 + 0x12));
+    score += AiWeight((s8)cfg[10], fn_800386E0(unit));
     score -= fn_800F6B10(cfg, 1);
-    score -= (s32)(0.03125f * ((f32)((fn_800FCF48(((u8 *)lbl_80330EAC)[0x19E], ((u8 *)lbl_80330EAC)[0x19F]) >> 4) & 0xFFF) * (f32)(s8)cfg[0xC]));
-    saved_hp = ((u8 *)lbl_80330EAC)[0x1A8];
+    score -= AiWeight((s8)cfg[0xC], (fn_800FCF48(((u8 *)lbl_80330EAC)[0x19E], ((u8 *)lbl_80330EAC)[0x19F]) >> 4) & 0xFFF);
+    hp = ((u8 *)lbl_80330EAC)[0x1A8];
     maxhp = (f32)fn_8003B2D0(lbl_80330EAC);
-    percent = (s32)((10.0f * (f32)(fn_8003B2D0(lbl_80330EAC) - (s8)saved_hp)) / maxhp);
-    score -= (s32)(0.03125f * ((f32)percent * (f32)(s8)cfg[0xD]));
-    *(s32 *)((u8 *)out + 8) = score;
+    score -= AiWeight((s8)cfg[0xD], (s32)((10.0f * (f32)(fn_8003B2D0(lbl_80330EAC) - (s8)hp)) / maxhp));
+    *(s32 *)((u8 *)arg1 + 8) = score;
 }
 #pragma optimization_level reset
 
 #pragma cplusplus off
 #pragma use_lmw_stmw on
-void fn_800F60D4(void *arg0,void *arg1){
-void *fn_8000D354(void *);s32 fn_800F6F94(void *,s32);
-s8 fn_8003B2D0(void *);s8 fn_800386E0(void *);
-s32 fn_80015610(void*, void*);
-extern u32 lbl_80330EAC[];
-extern u8 lbl_80272F44[],lbl_802CA518[],lbl_802B14E4[],lbl_80330708[];
-extern f32 lbl_8036A068,lbl_8036A06C;
-f32 maxhp,amount;
-s32 x,y;
-s32 score,bonus,remaining,percent;
-u32 flags;
-u8 outside,id,equal;
-u8 *cfg,*other,*p;
-s32 total;
-u8 *unit;
-cfg=fn_8000D354(M2C_FIELD(arg0,void **,0x244));
-score=fn_800F6F94(cfg,1);
-unit=(u8 *)lbl_80330EAC+0x2E0;
-maxhp=(f32)fn_8003B2D0(unit);
-remaining=fn_8003B2D0(unit)-(s8)unit[0x1A8];
-amount=(f32)remaining;
-amount=lbl_8036A068*amount;
-percent=(s32)(amount/maxhp);
-score+=(s32)(lbl_8036A06C*((f32)percent*(f32)(s8)cfg[6]));
-p=lbl_80272F44;
-total=0;
-for(;(s32)p[0]!=0x7F;p+=3){
-outside=0;
-x=(s16)((s8)p[0]+(s8)((u8 *)lbl_80330EAC)[0x19E]);
-y=(s16)((s8)p[1]+(s8)((u8 *)lbl_80330EAC)[0x19F]);
-if(x<(s8)lbl_802CA518[8] || (s8)lbl_802CA518[10]-1<x || y<(s8)lbl_802CA518[9] || (s8)lbl_802CA518[11]-1<y)outside=1;
-if(!outside){
-id=lbl_802CA518[(s8)x+((s8)y<<6)+0xD];
-if(id){
-if(id)other=lbl_802B14E4+(id-1)*0x280;else other=0;
-if(relation_is_one(M2C_FIELD(M2C_FIELD(lbl_80330EAC,void **,0x280),void **,0x190),M2C_FIELD(other,void **,0x190))==0)total+=(s8)p[2];
-}
-}
-}
-flags=M2C_FIELD(M2C_FIELD(M2C_FIELD(unit,void **,0x280),void **,0x18C),u16 *,0x3A);
-score+=(s32)(lbl_8036A06C*((f32)total*(f32)(s8)cfg[7]));
-bonus=0;
-if(flags&1)bonus=(s8)cfg[0xE];
-if(flags&2)bonus+=(s8)cfg[0xF];
-if(flags&4)bonus+=(s8)cfg[0x10];
-if(flags&8)bonus+=(s8)cfg[0x11];
-if(flags&0x10)bonus+=(s8)cfg[0x12];
-if(flags&0x20)bonus+=(s8)cfg[0x13];
-if(flags&0x40)bonus+=(s8)cfg[0x14];
-if(flags&0x80)bonus+=(s8)cfg[0x15];
-if(flags&0x100)bonus+=(s8)cfg[0x16];
-if(flags&0x400)bonus+=(s8)cfg[0x17];
-amount=(f32)M2C_FIELD(lbl_80330708,s16 *,0x12);
-score+=(s32)(lbl_8036A06C*((f32)bonus*(f32)(s8)cfg[8]));
-score+=(s32)(lbl_8036A06C*(amount*(f32)(s8)cfg[9]));
-score+=(s32)(lbl_8036A06C*((f32)fn_800386E0(unit)*(f32)(s8)cfg[10]));
-M2C_FIELD(arg1,s32 *,8)=score;
+void fn_800F60D4(void *arg0, void *arg1) {
+    void *fn_8000D354(void *);
+    s32 fn_800F6F94(void *, s32);
+    s8 fn_8003B2D0(void *);
+    s8 fn_800386E0(void *);
+    u8 *unit;
+    u8 *cfg;
+    s32 score;
+    f32 maxhp;
+    u8 *battle;
+
+    cfg = fn_8000D354(*(void **)((u8 *)arg0 + 0x244));
+    score = fn_800F6F94(cfg, 1);
+    unit = (u8 *)lbl_80330EAC + 0x2E0;
+    maxhp = (f32)fn_8003B2D0(unit);
+    score += AiWeight((s8)cfg[6], (s32)((10.0f * (f32)(fn_8003B2D0(unit) - (s8)unit[0x1A8])) / maxhp));
+    battle = (u8 *)lbl_80330EAC;
+    score += AiWeight((s8)cfg[7], AiNearby(battle));
+    score += AiWeight((s8)cfg[8], AiJobBonus(cfg, *(u16 *)(*(u8 **)(*(u8 **)(unit + 0x280) + 0x18C) + 0x3A)));
+    score += AiWeight((s8)cfg[9], *(s16 *)(lbl_80330708 + 0x12));
+    score += AiWeight((s8)cfg[10], fn_800386E0(unit));
+    *(s32 *)((u8 *)arg1 + 8) = score;
 }
 
 #pragma optimization_level 3
@@ -2814,93 +2758,29 @@ void fn_800F6550(s32 arg0, void *arg1) {
     s8 fn_800386E0(void *);
     s32 fn_800F6B10(void *, s32);
     u16 fn_800FCF48(s32, s32);
-    extern u32 lbl_80330EAC[];
-    extern u8 lbl_80272F44[], lbl_802CA518[], lbl_802B14E4[], lbl_80330708[];
-    void *out = arg1;
-    u8 *cfg;
-    u8 id;
-    u8 outside;
-    u32 flags;
-    f32 maxhp;
-    u8 *other;
-    u8 *map;
-    s32 x;
-    u8 *p;
-    s32 y;
-    s32 percent;
-    s32 bonus;
-    u8 saved_hp;
-    f32 amount;
-    s32 score;
-    s32 remaining;
-    s32 total;
     u8 *unit;
+    u8 *cfg;
+    s32 score;
+    u8 hp;
+    f32 maxhp;
     u8 *battle;
 
     cfg = fn_8000D354(*(void **)((u8 *)arg0 + 0x244));
     score = fn_800F6F94(cfg, 1);
     unit = (u8 *)lbl_80330EAC + 0x2E0;
     maxhp = (f32)fn_8003B2D0(unit);
-    remaining = fn_8003B2D0(unit) - (s8)unit[0x1A8];
-    p = lbl_80272F44;
+    score += AiWeight((s8)cfg[6], (s32)((10.0f * (f32)(fn_8003B2D0(unit) - (s8)unit[0x1A8])) / maxhp));
     battle = (u8 *)lbl_80330EAC;
-    map = lbl_802CA518;
-    total = 0;
-    percent = (s32)((10.0f * (f32)remaining) / maxhp);
-    score += (s32)(0.03125f * ((f32)percent * (f32)(s8)cfg[6]));
-    for (; (s32)p[0] != 0x7F; p += 3) {
-        outside = 0;
-        x = (s16)((s8)p[0] + (s8)battle[0x19E]);
-        y = (s16)((s8)p[1] + (s8)battle[0x19F]);
-        if (x < (s8)map[8] || (s8)map[10] - 1 < x || y < (s8)map[9] || (s8)map[11] - 1 < y)
-            outside = 1;
-        if (outside == 0) {
-            id = lbl_802CA518[(s8)x + ((s8)y << 6) + 0xD];
-            if (id != 0) {
-                if (id != 0)
-                    other = lbl_802B14E4 + (id - 1) * 0x280;
-                else
-                    other = 0;
-                if (relation_is_one(*(void **)(*(u8 **)(battle + 0x280) + 0x190),
-                                    *(void **)(other + 0x190)) == 0)
-                    total += (s8)p[2];
-            }
-        }
-    }
-    flags = *(u16 *)(*(u8 **)(*(u8 **)(unit + 0x280) + 0x18C) + 0x3A);
-    score += (s32)(0.03125f * ((f32)total * (f32)(s8)cfg[7]));
-    bonus = 0;
-    if (flags & 1)
-        bonus = (s8)cfg[0xE];
-    if (flags & 2)
-        bonus += (s8)cfg[0xF];
-    if (flags & 4)
-        bonus += (s8)cfg[0x10];
-    if (flags & 8)
-        bonus += (s8)cfg[0x11];
-    if (flags & 0x10)
-        bonus += (s8)cfg[0x12];
-    if (flags & 0x20)
-        bonus += (s8)cfg[0x13];
-    if (flags & 0x40)
-        bonus += (s8)cfg[0x14];
-    if (flags & 0x80)
-        bonus += (s8)cfg[0x15];
-    if (flags & 0x100)
-        bonus += (s8)cfg[0x16];
-    if (flags & 0x400)
-        bonus += (s8)cfg[0x17];
-    amount = (f32)*(s16 *)(lbl_80330708 + 0x12);
-    score += (s32)(0.03125f * ((f32)bonus * (f32)(s8)cfg[8]));
-    score += (s32)(0.03125f * (amount * (f32)(s8)cfg[9]));
-    score += (s32)(0.03125f * ((f32)fn_800386E0(unit) * (f32)(s8)cfg[10]));
+    score += AiWeight((s8)cfg[7], AiNearby(battle));
+    score += AiWeight((s8)cfg[8], AiJobBonus(cfg, *(u16 *)(*(u8 **)(*(u8 **)(unit + 0x280) + 0x18C) + 0x3A)));
+    score += AiWeight((s8)cfg[9], *(s16 *)(lbl_80330708 + 0x12));
+    score += AiWeight((s8)cfg[10], fn_800386E0(unit));
     score -= fn_800F6B10(cfg, 1);
-    score -= (s32)(0.03125f * ((f32)((fn_800FCF48(((u8 *)lbl_80330EAC)[0x19E], ((u8 *)lbl_80330EAC)[0x19F]) >> 4) & 0xFFF) * (f32)(s8)cfg[0xC]));
-    saved_hp = ((u8 *)lbl_80330EAC)[0x1A8];
+    score -= AiWeight((s8)cfg[0xC], (fn_800FCF48(((u8 *)lbl_80330EAC)[0x19E], ((u8 *)lbl_80330EAC)[0x19F]) >> 4) & 0xFFF);
+    hp = ((u8 *)lbl_80330EAC)[0x1A8];
     maxhp = (f32)fn_8003B2D0(lbl_80330EAC);
-    percent = (s32)((10.0f * (f32)(fn_8003B2D0(lbl_80330EAC) - (s8)saved_hp)) / maxhp);
-    score -= (s32)(0.03125f * ((f32)percent * (f32)(s8)cfg[0xD]));
-    *(s32 *)((u8 *)out + 8) = score;
+    score -= AiWeight((s8)cfg[0xD], (s32)((10.0f * (f32)(fn_8003B2D0(lbl_80330EAC) - (s8)hp)) / maxhp));
+    *(s32 *)((u8 *)arg1 + 8) = score;
 }
 #pragma optimization_level reset
 #pragma push
@@ -3167,645 +3047,3 @@ extern f64 lbl_8036A070,lbl_8036A098;
     return var_r30;
 }
 #pragma pop
-#pragma scheduling on
-f32 fn_800F738C(u8 arg0, f32 farg0);
-
-
-s32 fn_800F73EC(void *arg0, void *arg1, void **arg2);
-#pragma scheduling reset
-s32 fn_800F74C0(s32 attacker, void *target);
-
-
-s32 fn_800F75F8(s32 attacker, void *target);
-#pragma cplusplus on
-#pragma auto_inline off
-extern "C" u8 fn_80037E00(void *);
-extern "C" void fn_801A7A68(void *, void *, void *);
-extern "C" void fn_801A6F34(void *, u8);
-extern "C" void fn_800F6550(s32, void *);
-typedef struct Param {
-    void *p;
-    u8 b4[4];
-    s32 x8;
-    u8 bC[4];
-} Param;
-static const Param lbl_80272EE4 = {0, {0, 0, 0, 1}, 0, {1}};
-extern "C" s32 fn_800F773C(s32 attacker, void *target);
-
-
-  #pragma auto_inline reset
-  #pragma cplusplus reset
-
-#pragma use_lmw_stmw on
-s32 fn_800F7838(void *arg0, s32 arg1, s32 arg2);
-#pragma use_lmw_stmw reset
-s32 fn_800F7994(s32 arg0, s8 arg1, s8 arg2);
-#pragma use_lmw_stmw on
-s32 fn_800F7A60(void *arg0, s32 arg1, s32 arg2, void *arg3);
-
-
-u8 fn_800F7D28(u8 *self,u8 *target);
-#pragma use_lmw_stmw reset
-s32 fn_800F7E78(s32, void *);
-
-
-s32 fn_800F7E9C(s32 arg0, s8 arg1, s8 arg2, void *arg3);
-
-
-s32 fn_800F7F00(u8 *self,u8 *target);
-
-
-s32 fn_800F805C(u8 *self,u8 *target);
-
-
-u8 fn_800F81B8(u8 *self,u8 *target);
-
-
-u8 fn_800F8308(void *arg0);
-
-
-s16 fn_800F8310(void *arg0);
-
-
-s16 fn_800F8318(void *arg0);
-
-
-s16 fn_800F8320(void *arg0);
-
-
-u64 fn_800F8328(u32 *arg0, s32 unused, u32 mask0, u32 mask1);
-
-
-s16 fn_800F833C(void *arg0);
-
-
-s32 fn_800F8344(s32 arg0);
-
-
-void *fn_800F834C(void *);
-
-
-s32 fn_800F8350(s32 *arg0);
-
-
-void fn_800F8364(void *arg0);
-
-
-void fn_800F8390(void *unit);
-
-
-void fn_800F8464(void *unit);
-
-
-void fn_800F8538(void *arg0);
-
-
-void fn_800F85C8(void *arg0);
-
-
-void fn_800F86D4(void *arg0);
-#pragma optimization_level 3
-void fn_800F8780(void *arg0);
-#pragma optimization_level reset
-u8 fn_801021F0(void *name, s16 *outX, s16 *outY);
-#pragma cplusplus on
-extern "C" void fn_800F8868(u8 *self);
-#pragma cplusplus reset
-void fn_800F8994(void *arg0);
-#pragma dont_inline on
-#pragma global_optimizer off
-void fn_800F8C3C(void *unit);
-#pragma global_optimizer reset
-#pragma dont_inline reset
-
-#pragma cplusplus on
-void fn_800F8E5C(void *arg0);
-#pragma cplusplus reset
-void fn_800F8FF4(void *arg0);
-
-
-void fn_800F9020(void *arg0);
-
-
-void fn_800F904C(void *arg0, s32 arg1);
-#pragma use_lmw_stmw on
-s32 fn_800F9178(void *arg0, s16 arg1, s16 arg2, s16 *arg3, s16 *arg4, s8 *arg5);
-
-
-void fn_800F94D4(void *arg0);
-
-
-void fn_800F9574(void *arg0);
-
-
-void fn_800F977C(void *arg0);
-#pragma use_lmw_stmw reset
-
-void fn_800F9924(void *arg0);
-#pragma global_optimizer off
-void fn_800F9950(void *arg0);
-#pragma global_optimizer on
-void fn_800F9A54(void *arg0);
-
-
-void fn_800F9B58(void *arg0);
-
-
-void fn_800F9C14(void *arg0);
-
-
-void fn_800F9DAC(void *arg0);
-
-
-void fn_800F9E64(void *arg0);
-
-
-void fn_800F9E90(void *arg0);
-#pragma global_optimizer off
-void fn_800F9FC4(void *arg0);
-#pragma global_optimizer reset
-/* On chance: try attack AI with cmd unit filter (primary then alternate scorer); advance AI PC. */
-void fn_800FA0E4(void *unit);
-
-
-void fn_800FA1A8(void *arg0);
-
-
-void fn_800FA254(void *arg0);
-
-
-void fn_800FA2B4(void *arg0);
-
-
-void fn_800FA360(void *unit);
-
-
-void fn_800FA424(void *unit);
-
-
-void fn_800FA510(void *unit);
-
-
-void fn_800FA5D4(void *arg0);
-
-
-void fn_800FA600(void *unit);
-
-
-void fn_800FA6CC(void *arg0);
-
-
-void fn_800FA778(void *unit);
-
-
-void fn_800FA844(void *arg0);
-#pragma peephole on
-void fn_800FA8F0(void *arg0);
-
-
-void fn_800FA984(void *unit);
-#pragma peephole reset
-void fn_800FAA50(void *arg0);
-
-
-void fn_800FAA7C(void *arg0);
-
-
-void fn_800FAB28(void *arg0);
-
-
-void fn_800FAC30(void *arg0);
-
-
-void fn_800FAC6C(void *unit);
-#pragma use_lmw_stmw on
-void fn_800FAD94(void *arg0);
-
-/* Find AI table label (opcode 0, id == lbl_803678F8+0x10) and store its index as the unit's AI PC; does not set lbl_803678F0. */
-void fn_800FAEA4(void *unit);
-
-
-void fn_800FAF70(void *arg0);
-
-
-void fn_800FB074(void *arg0);
-
-
-void fn_800FB0F0(void *arg0);
-
-
-void fn_800FB2DC(void *arg0);
-
-
-void fn_800FB308(void *arg0);
-
-
-s32 fn_800FB334(void *arg0);
-
-
-s32 fn_800FB3AC(void *arg0);
-
-
-s32 fn_800FB3E4(void *arg0);
-
-
-s32 fn_800FB45C(void *arg0);
-
-
-s32 fn_800FB494(void *arg0);
-
-
-s32 fn_800FB548(void *arg0);
-
-
-s32 fn_800FB5C8(void *arg0);
-
-
-s32 fn_800FB60C(void *arg0);
-
-
-u8 fn_800FB64C(void);
-
-
-u8 fn_800FB6FC(void);
-
-
-u8 fn_800FB7A8(void);
-#pragma optimization_level 3
-u8 fn_800FB868(void);
-#pragma optimization_level reset
-void *fn_800FB918(void *arg0, void *arg1, s32 *arg2);
-
-
-void fn_800FB96C(s8 arg0, s8 arg1, s8 arg2, s32 arg3, s8 arg4, s8 arg5, s8 arg6, s8 arg7, u8 arg_sp8);
-
-
-void fn_800FB9C0(s8 arg0, s32 arg1, s8 arg2, s8 arg3, s8 arg4, s8 arg5, s8 arg6);
-
-
-/* Run one unit's AI: refresh low-HP state, then dispatch by faction behavior. */
-s32 fn_800FB9F8(void *unit);
-
-
-s32 fn_800FBAB8(void *arg0);
-
-
-s32 fn_800FBAF8(void);
-
-
-s32 fn_800FBB68(void);
-
-
-/* When a unit is in low-HP AI mode, try heal item, seek healer, escape, or approach safety. */
-s32 fn_800FBBD8(void *unit);
-#pragma dont_inline on
-#pragma global_optimizer on
-s32 fn_800FBD38(void *arg0);
-#pragma global_optimizer reset
-#pragma dont_inline reset
-void fn_800FBF54(void);
-
-
-/* Find best move tile for the UI unit, confirm the action, and queue the AI move. */
-void fn_800FBF70(s32 proc);
-
-
-u8 fn_800FC040(void *arg0);
-
-
-void fn_800FC150(s32);
-#pragma use_lmw_stmw on
-void fn_800FC170(u8 *arg0);
-#pragma use_lmw_stmw reset
-void fn_800FC2C4(s32 arg0);
-
-
-void fn_800FC310(void);
-
-
-void fn_800FC33C(u8 *self);
-
-
-void fn_800FC490(void *arg0);
-
-
-extern u8 lbl_8028E758[16];
-void fn_800FC49C(s32 arg0);
-
-
-void fn_800FC4C8(void *unused, void *arg1);
-
-
-void fn_800FC504(void);
-
-
-void fn_800FC540(s32);
-
-
-void fn_800FC560(void);
-
-
-void fn_800FC580(void);
-
-
-s32 fn_800FC5F8(void);
-
-
-void fn_800FC600(s32 arg0);
-
-
-void fn_800FC63C(s32 arg0);
-
-
-void fn_800FC678(void);
-
-
-void fn_800FC6B0(void *arg0);
-
-
-u16 fn_800FCF48(s8 arg0, s8 arg1);
-#pragma dont_inline on
-#pragma global_optimizer off
-s32 fn_800FCF74(void *arg0, s32 arg1);
-#pragma global_optimizer reset
-#pragma dont_inline reset
-void fn_800FD774(void *arg0);
-#pragma use_lmw_stmw on
-void fn_800FDDBC(s32 x, s32 y, s32 min, s32 max, s32 layer);
-#pragma use_lmw_stmw reset
-void fn_800FDF38(s32 x,s32 y,u8 *path,s32 mode,s32 value);
-
-
-void fn_800FE074(u8 *unit, s32 arg1, s32 arg2);
-
-
-void fn_800FE180(u8 *unit, s32 arg1, s32 arg2);
-#pragma use_lmw_stmw on
-#pragma dont_inline on
-#pragma global_optimizer off
-void fn_800FE2A0(void *unit, s32 mode, s32 arg2);
-#pragma global_optimizer reset
-#pragma dont_inline reset
-#pragma use_lmw_stmw reset
-
-#pragma dont_inline on
-#pragma global_optimizer off
-void fn_800FE398(u8 *unit, s32 arg1, s32 arg2);
-#pragma global_optimizer reset
-#pragma dont_inline reset
-void fn_800FE490(s32 arg0, s32 arg1, u8 *unit, s32 arg3, s32 arg4);
-#pragma use_lmw_stmw reset
-
-#pragma dont_inline on
-#pragma global_optimizer off
-void fn_800FE590(s32 arg0, s32 arg1, u8 *unit, s32 arg3, s32 arg4);
-#pragma global_optimizer reset
-#pragma dont_inline reset
-
-#pragma use_lmw_stmw reset
-
-#pragma optimization_level 2
-void fn_800FE690(s32 arg0, s32 arg1, void *arg2, s32 arg3, s32 arg4, s32 arg5);
-#pragma optimization_level reset
-void fn_800FE770(s32 arg0, s32 arg1, void *arg2, s32 arg3, u32 arg4);
-#pragma optimization_level reset
-u8 fn_800FE84C(s8 arg0, s8 arg1);
-#pragma optimization_level reset
-s32 fn_800FE8E8(void *arg0, void *arg1);
-#pragma use_lmw_stmw on
-#pragma opt_strength_reduction off
-s32 fn_800FE904(void);
-#pragma opt_common_subs off
-void fn_800FEC0C(void);
-
-
-void fn_800FEC9C(s32 *begin, s32 *end, u8 (*cmp)(s32, s32));
-#pragma opt_common_subs reset
-
-void fn_800FEFD4(s32 *left, s32 *mid, s32 *right, u8 (*less)(s32, s32));
-
-
-void fn_800FF0D4(s32 *arg0, s32 *arg1, u8 (*arg2)(s32, s32));
-
-
-/* If auto-equip is allowed, pick the highest-scored usable held weapon with range > 1. */
-void fn_800FF178(void);
-
-
-void fn_800FF2EC(void);
-
-
-void fn_800FF36C(void *arg0);
-
-
-void fn_800FF3C4(void *arg0);
-
-
-void fn_800FF424(void *parent);
-
-
-void fn_800FF564(void *arg0);
-#pragma global_optimizer off
-void fn_800FF75C(void *arg0);
-#pragma global_optimizer reset
-void fn_800FF918(s32 arg0);
-
-
-void fn_800FF948(void *arg0);
-#pragma optimization_level 3
-void fn_800FF9A8(void *arg0);
-#pragma optimization_level 1
-void fn_800FFA78(void *arg0);
-#pragma optimization_level reset
-void fn_800FFB4C(void *arg0, s16 arg1, s16 arg2);
-#pragma use_lmw_stmw reset
-
-void fn_800FFC00(s32 arg0, s32 arg1);
-
-
-s32 fn_800FFC58(u8 (*arg0)(void *), void *unit, u8 arg2, float farg0);
-#pragma dont_inline on
-#pragma global_optimizer off
-s32 fn_800FFEFC(void *arg0, s32 flags, s16 *arg2, s16 *arg3);
-#pragma global_optimizer reset
-#pragma dont_inline reset
-s32 fn_80100104(s32 a0, s32 a1, s32 a2, s32 a3);
-
-
-s32 fn_80100130(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-
-
-s32 fn_801001B8(s32 a0, s32 a1, s32 a2, s32 a3);
-
-
-s32 fn_801001F0(void *arg0);
-#pragma use_lmw_stmw on
-s32 fn_80100284(void *arg0, u8 arg1, u32 arg2, s16 *arg3, s16 *arg4);
-
-
-s32 fn_8010067C(s16 arg0,s16 arg1,u8 (*arg2)(void *));
-#pragma use_lmw_stmw reset
-
-#pragma opt_loop_invariants off
-#pragma use_lmw_stmw on
-void fn_801007A0(void *arg0);
-
-
-void fn_80100B08(void);
-
-
-s32 fn_80100BA4(s16 x, s16 y, s16 x2, s16 y2);
-#pragma opt_loop_invariants reset
-#pragma use_lmw_stmw reset
-s32 fn_80100CC8(const char *name);
-#pragma optimization_level 3
-#pragma dont_inline on
-#pragma global_optimizer off
-void fn_80100D18(void *arg0, void **arg1, s32 arg2);
-#pragma global_optimizer reset
-#pragma dont_inline reset
-#pragma optimization_level reset
-s32 fn_80100F10(void *arg0, void *arg1, void **arg2);
-#pragma global_optimizer off
-s32 fn_80100FD0(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
-#pragma global_optimizer reset
-void fn_80101014(int arg0, int arg1, void *arg2, int arg3, int arg4, u8 arg5, int arg6, u8 arg7, u8 arg_sp8, int arg_spC);
-
-void fn_80101448(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
-
-
-void fn_801014BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
-#pragma opt_strength_reduction off
-#pragma use_lmw_stmw on
-int fn_80101530(int arg0, int a1, int a2, int a3, int a4, int a5, int a6, int a7);
-#pragma opt_common_subs off
-#pragma opt_strength_reduction off
-#pragma use_lmw_stmw on
-int fn_80101960(int arg0, int a1, int a2, int a3, int a4, int a5, int a6, int a7);
-#pragma opt_common_subs off
-
-s32 fn_80101D8C(u8 (*filter)(void *), void *arg1, s16 *outX, s16 *outY);
-#pragma optimization_level reset
-s32 fn_80101F0C(u8 (*filter)(void *), void *arg1, s16 *outX, s16 *outY);
-
-/* Find the reachable same-faction occupied tile with lowest AI move cost; write x/y. */
-s32 fn_8010207C(s32 arg0, s16 *outX, s16 *outY);
-#pragma use_lmw_stmw reset
-s32 fn_80102334(s32 a0, s32 a1, s32 a2, s32 a3);
-#pragma opt_strength_reduction off
-#pragma dont_inline on
-#pragma global_optimizer off
-s32 fn_80102360(void *arg0, s16 *arg1, s16 *arg2, s32 arg3);
-#pragma global_optimizer reset
-#pragma dont_inline reset
-#pragma opt_strength_reduction reset
-s32 fn_801025BC(void *arg0, s16 *arg1, s16 *arg2);
-#pragma use_lmw_stmw on
-s32 fn_80102810(void *arg0, s32 flags, s32 arg2, s16 *outX, s16 *outY);
-#pragma use_lmw_stmw reset
-s32 fn_80102ACC(void *arg0, s32 arg1, s32 arg2, s16 *arg3, s16 *arg4);
-#pragma use_lmw_stmw reset
-
-s32 fn_80102DFC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-
-
-s32 fn_80102EA8(void *arg0);
-
-
-void fn_80102F18(void *arg0, s32 arg1, s32 arg2);
-
-
-void fn_80102F8C(u8 *self,s32 x,s32 y);
-
-
-void fn_801030F0(void *arg0,void *arg1);
-
-
-void fn_80103200(void *arg0, s8 arg1, s8 arg2);
-
-
-void fn_8010329C(void *arg0, void *arg1);
-
-
-s32 fn_801032F8(void);
-#pragma global_optimizer off
-s32 fn_80103320(void);
-#pragma global_optimizer on
-void *fn_80103428(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-
-
-extern s32 lbl_80320C20;
-extern u16 lbl_803678F4;
-extern u8 lbl_8032B3C0[];
-extern u8 lbl_8032B3C0[544];
-extern u16 *lbl_803678A8;
-extern u16 *lbl_803678C8;
-extern u16 *lbl_80367918;
-extern u16 lbl_80273420[];
-#include "global.h"
-
-extern f32 lbl_80369E70;
-extern f32 lbl_80369E74;
-#include "structs.h"
-#include "unit.h"
-
-extern f32 PSVECSubtract(f32*, f32*, f32*);
-extern f32 PSVECScale(f32*, f32*, f32);
-extern f32 PSVECNormalize(f32*, f32*);
-
-extern u16 lbl_802CA518;
-extern u8 lbl_802723E8[136]; // Size determined from assembly
-#include "common.h"
-#include "structs.h"
-extern u32 lbl_803678DC;
-extern u32 lbl_803678E0;
-extern f64 lbl_80369FB0;
-extern f32 lbl_80369F90;
-extern f64 lbl_80369F98;
-extern f32 lbl_80369FA0;
-extern f32 lbl_80369FA4;
-extern f32 lbl_80369FA8;
-extern f32 lbl_80369FAC;
-#include "common.h"
-
-extern u32 lbl_803678DC;
-extern u32 lbl_803678E0;
-extern f64 lbl_80369FB0;
-extern f32 lbl_80369F90;
-extern f64 lbl_80369F98;
-extern f32 lbl_80369FA0;
-extern f32 lbl_80369FA4;
-extern f32 lbl_80369FA8;
-extern f32 lbl_80369FAC;
-#include "common.h"
-#include "structs.h"
-
-extern s32 lbl_8036A0C8;
-extern s32 lbl_8036A0CC;
-extern s32 lbl_8036A0D0;
-extern s32 lbl_8036A0D4;
-extern s32 lbl_8036A0D8;
-extern s32 lbl_8036A0DC;
-extern s32 lbl_8036A0E0;
-extern s32 lbl_8036A0E4;
-extern s32 lbl_8036A0E8;
-extern s32 lbl_8036A0EC;
-extern s32 lbl_8036A0F0;
-extern s32 lbl_8036A0F4;
-extern s32 lbl_8036A0F8;
-extern s32 lbl_8036A0FC;
-extern s32 lbl_8036A100;
-extern s32 lbl_8036A104;
-extern s32 lbl_8036A108;
-extern s32 lbl_8036A10C;
-extern s32 lbl_8036A110;
-
-// Need to look at how other functions in the file define this struct
-// Let's just use a minimal definition for now as we don't know the full layout yet
-
-extern void *D_8036A150; // The struct 0E60 is likely a pointer to data, or a large structure with many members
-#include "global.h"
-
-extern char lbl_802704F8[];
-extern f32 lbl_80369E30, lbl_80369E34, lbl_80369E38, lbl_80369E3C, lbl_80369E40, lbl_80369E44, lbl_80369E48, lbl_80369E4C;
-

@@ -792,33 +792,7 @@ static inline void ShadowSpotMtx(const ShadowConsts *tbl, f32 out[3][4], ShadowV
     eye = eyePos;
     up = tbl->up;
     C_MTXLookAt(view, &eye, &up, &target);
-    C_MTXLightOrtho(proj, t, b, l, r, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
-    PSMTXConcat(proj, view, out);
-}
-
-/* Fixed-size shadow spot under one anchor point. */
-static inline void ShadowAnchorMtx(const ShadowConsts *tbl, f32 out[3][4], ShadowVec *pos) {
-    extern f32 lbl_80369010;
-    extern f32 lbl_80369018;
-    ShadowVec target;
-    ShadowVec eye;
-    ShadowVec up;
-    ShadowVec targetPos;
-    ShadowVec eyePos;
-    f32 proj[3][4];
-    f32 view[3][4];
-
-    targetPos = tbl->target;
-    targetPos.x = pos->x;
-    targetPos.y = pos->y;
-    target = targetPos;
-    eyePos = tbl->eye;
-    eyePos.x = pos->x;
-    eyePos.y = pos->y;
-    eye = eyePos;
-    up = tbl->up;
-    C_MTXLookAt(view, &eye, &up, &target);
-    C_MTXLightOrtho(proj, lbl_80369018, lbl_80369010, lbl_80369018, lbl_80369010, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
+    C_MTXLightOrtho(proj, t, b, l, r, 0.5f, 0.5f, 0.5f, 0.5f);
     PSMTXConcat(proj, view, out);
 }
 
@@ -842,69 +816,59 @@ void fn_8004CACC(u8 *arg0, s32 arg1) {
     f32 PSVECDotProduct(ShadowVec *, ShadowVec *);
     void GXSetTexCoordGen2(s32, s32, s32, s32, s32, s32);
     void GXLoadTexMtxImm(void *, s32, s32);
-    f64 fn_80238788(f32);
     extern u8 lbl_802CA518[];
     extern ShadowColor lbl_80368FA8;
     extern ShadowColor lbl_80368FAC;
-    extern f32 lbl_80368FBC;
-    extern f32 lbl_80368FC0; /* 1.0f */
-    extern f32 lbl_80368FCC; /* 0.0f */
     extern f32 lbl_80368FD8;
     extern f32 lbl_80368FDC;
-    extern f32 lbl_80368FFC; /* -1.0f */
-    extern f32 lbl_80369004;
-    extern f32 lbl_80369008;
-    extern f32 lbl_8036900C;
-    extern f32 lbl_80369010;
-    extern f32 lbl_80369014;
-    extern f32 lbl_80369018;
     f32 mtx[3][4];
+    ShadowVec p1;
     f32 trans[3][4];
     f32 rot[3][4];
-    f32 view[3][4];
-    f32 proj[3][4];
-    ShadowVec p1;
+    f32 height;
+    ShadowColor color;
     ShadowVec p0;
     ShadowVec axis;
-    ShadowVec dir;
-    ShadowVec center;
-    ShadowColor color;
     ShadowColor color2;
     ShadowColor tmp0;
-    ShadowColor tmp1;
-    ShadowColor tmp2;
+    ShadowVec dir;
+    u8 *model;
+    s32 alpha;
     f32 x;
     f32 y;
-    f32 z;
+    s32 anchor0;
+    f32 cosA;
+    s32 anchor1;
+    f32 spin;
     f32 minW;
     f32 minH;
+    f32 z;
+    ShadowColor tmp1;
+    f32 view[3][4];
     f32 w;
-    f32 h;
     f32 scale;
+    ShadowColor tmp2;
     f32 angle;
-    f32 spin;
-    f32 cosA;
-    s8 anchor0;
-    s8 anchor1;
-    s32 alpha;
-    u8 *model;
+    ShadowVec center;
     const ShadowConsts *tbl;
+    f32 h;
+    f32 proj[3][4];
 
     tbl = &lbl_8026AA98;
     x = *(f32 *)(arg0 + 4);
     y = *(f32 *)(arg0 + 8);
     model = arg0 + 0x1C;
-    minW = lbl_80369004 * ((f32)*(s16 *)(arg0 + 0x15E) / 1e+03f);
-    z = *(f32 *)(arg0 + 0xC);
-    anchor0 = (s8)arg0[0x168];
-    anchor1 = (s8)arg0[0x169];
-    minH = lbl_80369004 * ((f32)*(s16 *)(arg0 + 0x162) / 1e+03f);
     alpha = arg1 * arg0[0x27] / 255;
-    h = -(z - fn_80023068(lbl_802CA518, *(f32 *)(arg0 + 4), *(f32 *)(arg0 + 8)));
-    if (h > 5.0f) {
-        h = 5.0f;
+    minW = 4.0f * ((f32)*(s16 *)(arg0 + 0x15E) / 1e+03f);
+    z = *(f32 *)(arg0 + 0xC);
+    anchor0 = *(s8 *)(arg0 + 0x168);
+    anchor1 = *(s8 *)(arg0 + 0x169);
+    minH = 4.0f * ((f32)*(s16 *)(arg0 + 0x162) / 1e+03f);
+    height = -(z - fn_80023068(lbl_802CA518, *(f32 *)(arg0 + 4), *(f32 *)(arg0 + 8)));
+    if (height > 5.0f) {
+        height = 5.0f;
     }
-    scale = fn_80059F64(lbl_80368FC0, lbl_80368FBC, 5.0f, h);
+    scale = fn_80059F64(1.0f, 0.1f, 5.0f, height);
 
     if (anchor0 >= 0 && anchor1 >= 0) {
         fn_80060F70(model, anchor0, &p0);
@@ -915,8 +879,8 @@ void fn_8004CACC(u8 *arg0, s32 arg1) {
         y *= 0.5f;
         w = x - p0.x;
         h = y - p0.y;
-        spin = lbl_80368FCC;
-        if (lbl_80368FCC != w || lbl_80368FCC != h) {
+        spin = 0.0f;
+        if (0.0f != w || 0.0f != h) {
             ShadowVec v;
             ShadowVec e;
 
@@ -927,15 +891,15 @@ void fn_8004CACC(u8 *arg0, s32 arg1) {
             dir = v;
             PSVECNormalize(&dir, &dir);
             cosA = PSVECDotProduct(&axis, &dir);
-            if (cosA > lbl_80368FC0) {
-                cosA = lbl_80368FC0;
+            if (cosA > 1.0f) {
+                cosA = 1.0f;
             }
-            if (cosA < lbl_80368FFC) {
-                cosA = lbl_80368FFC;
+            if (cosA < -1.0f) {
+                cosA = -1.0f;
             }
             angle = ShadowAcos(cosA); /* acos */
-            if (h < lbl_80368FCC) {
-                angle *= lbl_80368FFC;
+            if (h < 0.0f) {
+                angle *= -1.0f;
             }
             e = tbl->zero1;
             e.x = w;
@@ -945,9 +909,9 @@ void fn_8004CACC(u8 *arg0, s32 arg1) {
             dir.z = e.z;
             PSMTXRotRad(mtx, 'z', -angle);
             PSMTXMultVec(mtx, &dir, &dir);
-            w = lbl_80369010 + dir.x;
-            h = lbl_80369010 + dir.y;
-            spin = lbl_80369014 * angle;
+            w = 0.2f + dir.x;
+            h = 0.2f + dir.y;
+            spin = 57.29578f * angle;
         }
         if (w < minW) {
             w = minW;
@@ -971,22 +935,22 @@ void fn_8004CACC(u8 *arg0, s32 arg1) {
             eyePos.y = y;
             eye = eyePos;
             up = tbl->up;
-            if (lbl_80368FCC != spin) {
+            if (0.0f != spin) {
                 PSMTXRotRad(rot, 'Z', lbl_80368FD8 * spin);
                 PSMTXMultVec(rot, &up, &up);
                 C_MTXLookAt(view, &eye, &up, &target);
                 C_MTXLightOrtho(proj, -(h * scale), h * scale, -(w * scale), w * scale,
-                                lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
+                                0.5f, 0.5f, 0.5f, 0.5f);
                 PSMTXConcat(proj, view, mtx);
-                PSMTXTrans(trans, lbl_80368FDC, lbl_80368FDC, lbl_80368FCC);
+                PSMTXTrans(trans, lbl_80368FDC, lbl_80368FDC, 0.0f);
                 PSMTXConcat(rot, trans, rot);
-                PSMTXTrans(trans, lbl_80368FC4, lbl_80368FC4, lbl_80368FCC);
+                PSMTXTrans(trans, 0.5f, 0.5f, 0.0f);
                 PSMTXConcat(trans, rot, rot);
                 PSMTXConcat(rot, mtx, mtx);
             } else {
                 C_MTXLookAt(view, &eye, &up, &target);
                 C_MTXLightOrtho(proj, -(h * scale), h * scale, -(w * scale), w * scale,
-                                lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
+                                0.5f, 0.5f, 0.5f, 0.5f);
                 PSMTXConcat(proj, view, mtx);
             }
         }
@@ -994,12 +958,12 @@ void fn_8004CACC(u8 *arg0, s32 arg1) {
             /* draw a small shadow under each anchor point instead */
             color = lbl_80368FA8;
             color.a = alpha;
-            ShadowAnchorMtx(tbl, mtx, &p0);
+            ShadowSpotMtx(tbl, mtx, &p0, -0.2f, 0.2f, -0.2f, 0.2f);
             GXLoadTexMtxImm(mtx, 0x1E, 0);
             GXSetTexCoordGen2(0, 0, 0, 0x1E, 0, 0x7D);
             tmp0 = color;
             fn_80051564((u32 *)&tmp0, 1, x, y);
-            ShadowAnchorMtx(tbl, mtx, &p1);
+            ShadowSpotMtx(tbl, mtx, &p1, -0.2f, 0.2f, -0.2f, 0.2f);
             GXLoadTexMtxImm(mtx, 0x1E, 0);
             GXSetTexCoordGen2(0, 0, 0, 0x1E, 0, 0x7D);
             tmp1 = color;

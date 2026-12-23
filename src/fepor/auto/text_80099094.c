@@ -266,7 +266,7 @@ M2C_FIELD(self,u8 *,0x41)--;
 }
 {u8 advance;
 if(input) {
-s8 old=M2C_FIELD(self,s8 *,0x43);
+s32 old=M2C_FIELD(self,s8 *,0x43);
 if(fn_8005F9B8(input,1)) M2C_FIELD(self,u8 *,0x43)--;
 if(fn_8005F9B8(input,0)) M2C_FIELD(self,u8 *,0x43)++;
 if(old!=M2C_FIELD(self,s8 *,0x43) && M2C_FIELD(self,s8 *,0x43)==0 && M2C_FIELD(self,s8 *,0x41)>0) advance=1; else goto noAdvance;

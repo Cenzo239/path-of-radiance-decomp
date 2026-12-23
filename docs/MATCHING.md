@@ -3510,3 +3510,51 @@ Open ends: fn_801E3CA8 (the original unrolls the 7-slot loop by 3), fn_801DCD3C 
 fn_8012B7DC, fn_801C36E8, fn_8009D95C, fn_801B484C, fn_800A70DC, fn_800271C8, fn_801BDAF8,
 fn_80133230. text_80246EBC and text_801F676C match completely and could be linked after a hash
 check; text_8025CC38 needs a .data split first.
+
+## Round 52
+
+Baseline: Round 51 (`8bddc92`, 8,699 / 9,251 exact, 1,916,188 B = 76.38%; 313 equiv, 237 draft).
+Result: 8,705 / 9,251 exact (+6), 1,927,792 B matched = 76.84% (+11,604 B); 312 equiv, 232 draft.
+Three agents on file-disjoint lists of large functions, full build against the round baseline: no
+exact function lost, main.dol hash OK. Every diff of a function that stays non-exact was read.
+
+**New exact:** fn_801B3378 (2,488 B), fn_801B3DC8 (2,356), fn_8016CD1C (2,188),
+fn_800E6E5C (2,164), fn_80133760 (1,300), fn_801EE76C (1,108).
+
+**Improved:** 19 functions, among them fn_80133230 87.1 -> 98.6, fn_800F60D4 90.9 -> 99.5,
+fn_800F5B14 and fn_800F6550 92.9 -> 99.6, fn_8012B7DC 96.0 -> 99.5, fn_800E6554 96.9 -> 99.4,
+fn_801C85E0 97.2 -> 99.8, fn_801B484C 97.7 -> 99.6, fn_800271C8 98.3 -> 99.8,
+fn_80189698 98.8 -> 99.9, fn_8009933C 99.4 -> 99.95.
+
+Levers:
+- **Repeated blocks are inlines** (fn_80189698, fn_800271C8, fn_800F5B14 family, fn_80133760). One
+  helper with a constant argument replaces the copies; `dont_inline on` had to go for that.
+- **Tables and strings as unit statics** (0x80297928, 0x8027C128) give the pooled `base+offset`
+  addressing. Filler functions stand for the strings and tables of the neighbouring functions.
+- **Real base and derived class** with inline constructors and declared destructors keep the extra
+  `this` copy. Candidates: fn_801F9D50, fn_80179BC8, fn_80193950, fn_801C14B4, fn_801BDAF8, fn_801BEB9C.
+- **String class temporaries** with empty tag structs that have a constructor (fn_800E6554, fn_800E6E5C).
+- **`s32 x = *(s8 *)p`** instead of `s8 x`; reading through `const s8 *` in the loop body and
+  through `char *` in the condition stops the load from being shared (fn_801C85E0).
+- **`excess = sum; excess -= cap;`** as two statements (fn_8003712C).
+- **Literals instead of extern constants**, and `/ 8.0f` instead of `* 0.125f`.
+
+Behaviour corrected in drafts (checked against the original assembly):
+- fn_801C85E0: the first digit loop reset its pointer on every pass and never ended; the original
+  advances it.
+- fn_800271C8: cases 0x13 and 0x14 always store the distance at +0x14, not only when it becomes 0.
+- fn_8016CD1C passes the slot to `fn_8001D2C8` explicitly.
+- Buffers have the original size: fn_801B484C 8 bytes (was 48), fn_80081830 4 bytes.
+
+Pragmas on functions that are not exact: `pool_strings` in fn_801CA814 and fn_8012B7DC,
+`pool_strings` and `readonly_strings` in fn_801B484C (the pools equal the original bytes),
+`use_lmw_stmw on` in fn_800E6554 and fn_80133230. Removed: `opt_loop_invariants off` (fn_801B484C),
+`opt_propagation off` and `opt_lifetimes off` (fn_800271C8).
+
+Open ends: fn_801C85E0 (rotation of r22/r24/r25), fn_80096418 (`cur` shares r25 with the argument),
+fn_8004CACC (midpoint of the two anchors), fn_8003712C (operand order), fn_801B484C (registers).
+fn_801CA814 has more differing words than before (30 instead of 10) but a higher score, because an
+`arg0 + i - i` hack and two pragmas are gone. Tried without gain: fn_80009008, fn_8015547C,
+fn_80041514, fn_802601EC, fn_800C9BC4, fn_800D6374, fn_8010CACC, fn_801CC844, fn_8004F128,
+fn_80054C14, fn_801E554C, fn_801E601C, fn_801E6694, fn_8003EAE8. Not started: fn_801E3CA8,
+fn_800EF364, fn_8009D95C, fn_8002FC64, fn_800A70DC, fn_800DC9E0, fn_8008F4BC, fn_801BBDA0.

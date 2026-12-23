@@ -538,7 +538,56 @@ extern "C" void fn_80132FD0(void *arg0) {
 #pragma global_optimizer reset
 #pragma cplusplus on
 #pragma use_lmw_stmw on
-extern "C" void fn_80133230(void *self, void *other) {
+extern "C" s32 fn_800102BC(s32, f32);
+struct StatUnit { u8 pad0[0x19]; u8 x19, x1A, x1B, x1C; };
+struct MenuCtx {
+    u8 pad0[0x2D]; u8 busy, locked; u8 pad2F[5]; u32 count; struct MenuNode *top;
+    u8 Idle() const { u8 r = 0; if (busy == 0 && locked == 0) r = 1; return r; }
+    inline void *Top() const;
+    inline u8 IsTop(const void *w) const;
+};
+struct MenuNode { MenuNode *prev, *next; void *value; };
+inline void *MenuCtx::Top() const { return count != 0 ? top->value : 0; }
+inline u8 MenuCtx::IsTop(const void *w) const { u8 r = 0; if (Idle() && Top() == w) r = 1; return r; }
+struct StatPanel {
+    /* vtable at +0 */
+    virtual void v0() = 0;
+    virtual void v1() = 0;
+    virtual void v2() = 0;
+    virtual void draw(MenuCtx *) = 0;
+    virtual void v4() = 0;
+    virtual void v5() = 0;
+    virtual void v6() = 0;
+    virtual void v7() = 0;
+    virtual void v8() = 0;
+    virtual void v9() = 0;
+    virtual void v10() = 0;
+    virtual void drawCursor(s16, s16, s16, s16, u8) = 0;
+    virtual void refresh() = 0;
+    u8 pad4[6];
+    s16 xA, yC, xE, y10;
+    s16 x0, y0, x1, y1;
+    u8 pad1A[0x1A];
+    u32 layer;
+    u8 pad38[4];
+    u8 visible, x3D;
+    s16 sel, curX, curY, cols, rowH, padX, padY;
+    s32 mode;
+    u8 x50;
+    s8 delta[4], max[4], min[4];
+    u8 pad5D[3];
+    StatUnit *unit;
+    s32 RowH() const { return rowH; }
+    s16 W() const { return x1 - x0; }
+    s16 H() const { return y1 - y0; }
+    s16 Row() const { return sel / cols; }
+    s16 Col() const { return sel % cols; }
+    s16 ColW() const { return W() / cols; }
+};
+static inline f64 StatAbs(f32 v) { return __fabs(v); }
+static inline s16 StatStep(s16 cur, s16 to) { s32 n = to + 1; n = cur + n; return n >> 1; }
+static inline s16 StatTextOffset(s16 h) { return (h - fn_800102BC(-1, 1.0f)) >> 1; }
+extern "C" void fn_80133230(StatPanel *self, MenuCtx *ctx) {
     void fn_80009C0C(f32);
     void fn_8000A248(void);
     void fn_8000A258(void);
@@ -547,188 +596,98 @@ extern "C" void fn_80133230(void *self, void *other) {
     void fn_801552D4(s16, s32, s32, s32);
     f64 cos(f64);
     u32 OSGetTick(void);
-    extern f32 lbl_8036A5A8;
-    extern f32 lbl_8036A5AC;
-    extern f64 lbl_8036A5C0;
-    extern f32 lbl_8036A5B0;
-    extern f32 lbl_8036A5B4;
-    extern f32 lbl_8036A5B8;
-    extern f32 lbl_8036A5BC;
-    extern f64 lbl_8036A5C8;
-    struct Obj {
-        virtual void v0() = 0;
-        virtual void v1() = 0;
-        virtual void v2() = 0;
-        virtual void draw(s32) = 0;
-        virtual void v4() = 0;
-        virtual void v5() = 0;
-        virtual void v6() = 0;
-        virtual void v7() = 0;
-        virtual void v8() = 0;
-        virtual void v9() = 0;
-        virtual void v10() = 0;
-        virtual void v11(s16, s16, s32, s16, u8) = 0;
-    };
-    u8 r29;
-    u8 r26;
-    u8 r25;
-    s16 r28;
-    s16 r27;
-    s16 t46;
-    s16 divv;
-    f32 f31;
+    s16 rowH;
+    s16 colW;
+    s16 x;
+    u8 focus;
+    s16 y;
+    bool raise;
+    u8 lower;
 
-    ((Obj *)self)->draw((s32)other);
-    {
-        s16 t3e = *(s16 *)((u8 *)self + 0x3E);
-        s16 t44 = *(s16 *)((u8 *)self + 0x44);
-        s16 w = (s16)(*(s16 *)((u8 *)self + 0x16) - *(s16 *)((u8 *)self + 0x12));
-        s16 q = (s16)(t3e / t44);
-        s16 t48 = *(s16 *)((u8 *)self + 0x48);
-        s16 t4a;
-        t46 = *(s16 *)((u8 *)self + 0x46);
-        t4a = *(s16 *)((u8 *)self + 0x4A);
-        divv = (s16)(w / t44);
-        r28 = (s16)(divv * (s16)(t3e - q * t44) + t48);
-        r27 = (s16)(t46 * q + t4a);
-        if (t3e == 4) {
-            r28 = (s16)(w - 0x50);
-            r27 = (s16)((s16)(*(s16 *)((u8 *)self + 0x18) - *(s16 *)((u8 *)self + 0x14)) - 0x10);
-        }
+    self->draw(ctx);
+    colW = self->ColW();
+    rowH = self->rowH;
+    x = colW * self->Col() + self->padX;
+    y = rowH * self->Row() + self->padY;
+    if (self->sel == 4) {
+        x = self->W() - 0x50;
+        y = self->H() - 0x10;
     }
-    {
-        s16 t40 = *(s16 *)((u8 *)self + 0x40);
-        if ((s16)t40 < 0 || *(s16 *)((u8 *)self + 0x42) < 0) {
-            *(s16 *)((u8 *)self + 0x40) = r28;
-            *(s16 *)((u8 *)self + 0x42) = r27;
-        } else {
-            *(s16 *)((u8 *)self + 0x40) = (s16)((s32)(t40 + r28 + 1) >> 1);
-            *(s16 *)((u8 *)self + 0x42) = (s16)((s32)(*(s16 *)((u8 *)self + 0x42) + r27 + 1) >> 1);
-        }
+    if (self->curX < 0 || self->curY < 0) {
+        self->curX = x;
+        self->curY = y;
+    } else {
+        self->curX = StatStep(self->curX, x);
+        self->curY = StatStep(self->curY, y);
     }
-    if (*(u8 *)((u8 *)self + 0x3C) != 0) {
-        u8 flag;
-        void *ptr;
-        s32 mode;
-        r29 = 0;
-        flag = r29;
-        if (*(u8 *)((u8 *)other + 0x2D) == 0) {
-            if (*(u8 *)((u8 *)other + 0x2E) == 0) {
-                flag = 1;
-            }
-        }
-        if (flag) {
-            if (*(u32 *)((u8 *)other + 0x34) != 0) {
-                ptr = (*(void ***)((u8 *)other + 0x38))[2];
-            } else {
-                ptr = 0;
-            }
-            if (ptr == self) {
-                r29 = 1;
-            }
-        }
+    if (self->visible != 0) {
+        focus = ctx->IsTop(self);
         fn_8000A258();
-        fn_80009C0C(lbl_8036A5A8);
+        fn_80009C0C(-2.0f);
         fn_8000A248();
-        mode = *(s32 *)((u8 *)self + 0x4C);
-        if (mode == 0) {
-            s16 t = *(s16 *)((u8 *)self + 0x46);
-            fn_8008BF68(*(s16 *)((u8 *)self + 0x40),
-                *(s16 *)((u8 *)self + 0x42) + (s16)((t - fn_800102BC(-1, lbl_8036A5AC)) >> 1),
-                r29);
-        } else if (mode == 1) {
-            u32 tick = OSGetTick();
-            u32 bus = *(u32 *)0x800000F8 >> 2;
-            u32 tpm = ((u32)(((u64)0x10624DD3 * bus) >> 32)) >> 6;
-            u32 ms = tick / tpm;
-            ms = ms % 1000;
-            {
-                f32 f1 = (f32)ms / lbl_8036A5B0;
-                if (r29) {
-                    f31 = (f32)__fabs((f64)(lbl_8036A5B8 * (f32)(cos((f64)(lbl_8036A5B4 * f1)))));
-                } else {
-                    f31 = lbl_8036A5BC;
-                }
+        if (self->mode == 0) {
+            fn_8008BF68(self->curX, self->curY + StatTextOffset(self->RowH()), focus);
+        } else if (self->mode == 1) {
+            f32 bob;
+            u8 ok;
+            s8 cur, lo, hi;
+            s16 ty;
+            u32 ms = OSGetTick() / ((*(u32 *)0x800000F8 >> 2) / 1000) % 1000;
+            f32 t = (f32)ms / 1000.0f;
+            if (focus) {
+                bob = StatAbs(3.0f * (f32)cos(6.2831855f * t));
+            } else {
+                bob = 0.0f;
+            }
+            ty = StatTextOffset(self->RowH());
+            switch (self->sel) {
+            case 0:
+                cur = self->delta[0]; lo = self->min[0]; hi = self->max[0];
+                ok = 0;
+                if (lo < cur && self->unit->x19 + cur > 1) ok = 1;
+                lower = ok;
+                raise = cur < hi;
+                break;
+            case 1:
+                cur = self->delta[1]; lo = self->min[1]; hi = self->max[1];
+                ok = 0;
+                if (lo < cur && self->unit->x1A + (s8)(cur * 5) > 1) ok = 1;
+                lower = ok;
+                raise = cur < hi;
+                break;
+            case 2:
+                cur = self->delta[2]; lo = self->min[2]; hi = self->max[2];
+                ok = 0;
+                if (lo < cur && self->unit->x1C + (s8)(cur * 3) > 0) ok = 1;
+                lower = ok;
+                raise = cur < hi;
+                break;
+            case 3:
+                cur = self->delta[3]; hi = self->max[3]; lo = self->min[3];
+                ok = 0;
+                if (cur < hi && self->unit->x1B - cur > 1) ok = 1;
+                lower = ok;
+                raise = lo < cur;
+                break;
             }
             {
-                s16 t = *(s16 *)((u8 *)self + 0x46);
-                s16 kind = *(s16 *)((u8 *)self + 0x3E);
-                s16 half = (s16)((t - fn_800102BC(-1, lbl_8036A5AC)) >> 1);
-                s16 x, y;
-                u8 b, c, d;
-                u8 *unit;
-                switch (kind) {
-                case 0:
-                    b = ((u8 *)self)[0x51];
-                    r25 = 0;
-                    c = ((u8 *)self)[0x59];
-                    d = ((u8 *)self)[0x55];
-                    if ((s8)c < (s8)b) {
-                        unit = *(u8 **)((u8 *)self + 0x60);
-                        if ((s32)(unit[0x19] + (s8)b) > 1) {
-                            r25 = 1;
-                        }
-                    }
-                    r26 = (s8)b < (s8)d;
-                    break;
-                case 1:
-                    b = ((u8 *)self)[0x52];
-                    r25 = 0;
-                    c = ((u8 *)self)[0x5A];
-                    d = ((u8 *)self)[0x56];
-                    if ((s8)c < (s8)b) {
-                        unit = *(u8 **)((u8 *)self + 0x60);
-                        if ((s32)(unit[0x1A] + (s8)(b * 5)) > 1) {
-                            r25 = 1;
-                        }
-                    }
-                    r26 = (s8)b < (s8)d;
-                    break;
-                case 2:
-                    b = ((u8 *)self)[0x53];
-                    r25 = 0;
-                    c = ((u8 *)self)[0x5B];
-                    d = ((u8 *)self)[0x57];
-                    if ((s8)c < (s8)b) {
-                        unit = *(u8 **)((u8 *)self + 0x60);
-                        if ((unit[0x1C] + (s8)(b * 3)) > 0) {
-                            r25 = 1;
-                        }
-                    }
-                    r26 = (s8)b < (s8)d;
-                    break;
-                case 3:
-                    b = ((u8 *)self)[0x54];
-                    r25 = 0;
-                    c = ((u8 *)self)[0x58];
-                    d = ((u8 *)self)[0x5C];
-                    if ((s8)b < (s8)c) {
-                        unit = *(u8 **)((u8 *)self + 0x60);
-                        if ((s32)(unit[0x1B] - (s8)b) > 1) {
-                            r25 = 1;
-                        }
-                    }
-                    r26 = (s8)d < (s8)b;
-                    break;
+                s32 by = y + ty;
+                s16 bx = x + ((colW - 0xF) - (self->padX << 1));
+                s16 top = by - 0x17;
+                if (raise) {
+                    fn_801552D4(bx, (s32)((f32)top - bob), 1, 0x10);
                 }
-                y = (s16)(r27 + half);
-                x = (s16)(r28 + ((divv - 0xF) - (*(s16 *)((u8 *)self + 0x48) << 1)));
-                if (r26) {
-                    fn_801552D4(x, (s32)((f32)(s16)(y - 0x17) - f31), 1, 0x10);
-                }
-                {
-                    s16 t2 = (s16)(y + fn_800102BC(-1, lbl_8036A5AC));
-                    if (r25) {
-                        fn_801552D4(x, (s32)((f32)t2 + f31), 0, 0x10);
-                    }
+                ty = by + fn_800102BC(-1, 1.0f);
+                if (lower) {
+                    fn_801552D4(bx, (s32)((f32)ty + bob), 0, 0x10);
                 }
             }
         }
-        if (*(s16 *)((u8 *)self + 0x3E) != 4) {
+        if (self->sel != 4) {
             fn_8000A258();
-            fn_80009C0C(lbl_8036A5B8);
+            fn_80009C0C(3.0f);
             fn_8000A248();
-            ((Obj *)self)->v11((s16)(r28 - *(s16 *)((u8 *)self + 0x48)), r27, divv, t46, r29);
+            self->drawCursor(x - self->padX, y, colW, rowH, focus);
         }
     }
 }
@@ -738,7 +697,7 @@ extern "C" void fn_80133230(void *self, void *other) {
 #pragma cplusplus on
 #pragma use_lmw_stmw on
 #pragma global_optimizer off
-extern "C" void fn_80133760(void *arg0, s32 arg1) {
+extern "C" {
     void fn_80006B18(s32, s32, s32, s32, s32);
     void fn_80007124(void *);
     void fn_80007668(void *);
@@ -751,7 +710,6 @@ extern "C" void fn_80133760(void *arg0, s32 arg1) {
     void fn_8000A248(void);
     void fn_8000A258(void);
     void *fn_8000E0E4(void *);
-    s32 fn_800102BC(s32, f32);
     s8 fn_8001BFB8(void *);
     s8 fn_8001BFFC(void *);
     s8 fn_8001C040(void *);
@@ -762,127 +720,99 @@ extern "C" void fn_80133760(void *arg0, s32 arg1) {
     u8 fn_8001D500(void *);
     u32 *fn_8018D900(s32);
     extern u8 lbl_802764BC[];
-    extern f32 lbl_8036A5AC;
-    extern f64 lbl_8036A5C8;
-    extern f32 lbl_8036A5D0;
-    struct Obj {
-        virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0;
-        virtual void draw(s32) = 0; virtual void v4() = 0; virtual void v5() = 0;
-        virtual void v6() = 0; virtual void v7() = 0; virtual void v8() = 0;
-        virtual void v9() = 0; virtual void v10() = 0; virtual void v11() = 0;
-        virtual void v12() = 0;
-    };
-    u32 sp24, sp20, sp1C, sp18, sp14, sp10, spC, sp8;
-    s32 t48;
-    s32 t46;
-    s32 divv;
-    s16 x0;
-    s32 y0;
-    s32 bar;
-    s32 t4a;
-    Obj *self;
-    s32 arg;
-    s32 arg2;
-    s32 arg3;
-    s32 arg4;
+}
+struct GColor { u32 v; };
+static inline void StatLabel(s16 x, s16 y, u32 ofs) {
+    fn_80007898(6);
+    fn_80007858((f32)x, (f32)y);
+    fn_800076AC(0xFF, 0x80, 0, 0xFF);
+    fn_80007124(fn_8000E0E4(lbl_802764BC + ofs));
+    fn_80007884();
+}
+static inline void StatColor(s32 id) {
+    u32 c = *fn_8018D900(id);
+    fn_80007668(&c);
+}
+extern "C" void fn_80133760(StatPanel *panel, MenuCtx *menu) {
+    s16 y;
+    s32 right;
+    s32 padX;
+    s32 rowH;
+    s16 colW;
+    s32 x;
+    s16 inset;
+    StatPanel *self;
+    s32 value2;
+    s32 base;
+    MenuCtx *ctx;
+    s32 y2;
 
-    self = (Obj *)arg0;
-    arg = arg1;
-    self->v12();
-    self->draw(arg);
-    t46 = (s16)*(s16 *)((u8 *)self + 0x46);
-    t48 = (s16)*(s16 *)((u8 *)self + 0x48);
-    t4a = (s16)*(s16 *)((u8 *)self + 0x4A);
-    divv = (s16)((s16)(*(s16 *)((u8 *)self + 0x16) - *(s16 *)((u8 *)self + 0x12)) / *(s16 *)((u8 *)self + 0x44));
-    {
-        s32 d = fn_800102BC(-1, lbl_8036A5AC);
-        x0 = (s16)(t4a + (((s32)(s16)t46 - d) >> 1));
-        t4a = (s16)(*(s16 *)((u8 *)self + 0x48) << 1);
-    }
+    self = panel;
+    ctx = menu;
+    self->refresh();
+    self->draw(ctx);
+    colW = self->ColW();
+    rowH = (s16)self->rowH;
+    padX = (s16)self->padX;
+    inset = self->padY;
+    y = inset + (((s16)rowH - fn_800102BC(-1, 1.0f)) >> 1);
+    inset = self->padX << 1;
     fn_8000A258();
-    fn_80009C0C(lbl_8036A5D0);
-    fn_8000A174(0, (u16)(*(u32 *)((u8 *)self + 0x34) | 0x13));
+    fn_80009C0C(-1.0f);
+    fn_8000A174(0, (u16)(self->layer | 0x13));
     fn_8000A248();
+    StatLabel((s16)padX, y, 0x1FB);
     fn_80007898(6);
-    fn_80007858((f32)(s16)t48, (f32)x0);
-    fn_800076AC(0xFF, 0x80, 0, 0xFF);
-    fn_80007124(fn_8000E0E4(lbl_802764BC + 0x1FB));
-    fn_80007884();
-    fn_80007898(6);
-    bar = (u8)fn_8001D500((u8 *)self + 0x60) + (s8)((u8 *)self)[0x51];
-    if (bar < 1) {
-        bar = 1;
-    }
-    if ((s8)((u8 *)self)[0x51] != 0 || (s8)fn_8001C084((u8 *)self + 0x60) != 0) {
-        sp24 = *fn_8018D900(6);
-        fn_80007668(&sp24);
+    base = fn_8001D500(&self->unit);
+    x = base + self->delta[0];
+    if (x < 1) x = 1;
+    if (self->delta[0] != 0 || fn_8001C084(&self->unit) != 0) {
+        StatColor(6);
     } else {
-        sp20 = *fn_8018D900(1);
-        fn_80007668(&sp20);
+        StatColor(1);
     }
-    y0 = ((s32)(s16)t48 + divv) - t4a;
-    fn_80006B18(y0, x0, 0, 0, bar);
+    right = ((s16)padX + colW) - inset;
+    fn_80006B18(right, y, 0, 0, x);
     fn_80007884();
-    bar = (s32)(s16)t48 + divv;
+    x = padX + colW;
+    StatLabel(x, y, 0x202);
     fn_80007898(6);
-    fn_80007858((f32)(s16)bar, (f32)x0);
-    fn_800076AC(0xFF, 0x80, 0, 0xFF);
-    fn_80007124(fn_8000E0E4(lbl_802764BC + 0x202));
-    fn_80007884();
-    fn_80007898(6);
-    arg2 = (u8)fn_8001D47C((u8 *)self + 0x60) + (s8)(((u8 *)self)[0x52] * 5);
-    if (arg2 < 1) {
-        arg2 = 1;
-    }
-    if ((s8)((u8 *)self)[0x52] != 0 || (s8)fn_8001C040((u8 *)self + 0x60) != 0) {
-        sp1C = *fn_8018D900(6);
-        fn_80007668(&sp1C);
+    base = fn_8001D47C(&self->unit);
+    value2 = base + (s8)(self->delta[1] * 5);
+    if (value2 < 1) value2 = 1;
+    if (self->delta[1] != 0 || fn_8001C040(&self->unit) != 0) {
+        StatColor(6);
     } else {
-        sp18 = *fn_8018D900(1);
-        fn_80007668(&sp18);
+        StatColor(1);
     }
-    fn_80006B18((bar + divv) - t4a, x0, 0, 0, arg2);
+    fn_80006B18(((s16)x + colW) - inset, y, 0, 0, value2);
     fn_80007884();
-    bar = x0 + t46;
+    y2 = y + rowH;
+    StatLabel((s16)padX, y2, 0x209);
     fn_80007898(6);
-    fn_80007858((f32)(s16)t48, (f32)(s16)bar);
-    fn_800076AC(0xFF, 0x80, 0, 0xFF);
-    fn_80007124(fn_8000E0E4(lbl_802764BC + 0x209));
-    fn_80007884();
-    fn_80007898(6);
-    arg3 = (u8)fn_8001D3FC((u8 *)self + 0x60) + (s8)(((u8 *)self)[0x53] * 3);
-    if (arg3 < 0) {
-        arg3 = 0;
-    }
-    if ((s8)((u8 *)self)[0x53] != 0 || (s8)fn_8001BFFC((u8 *)self + 0x60) != 0) {
-        sp14 = *fn_8018D900(6);
-        fn_80007668(&sp14);
+    base = fn_8001D3FC(&self->unit);
+    value2 = base + (s8)(self->delta[2] * 3);
+    if (value2 < 0) value2 = 0;
+    if (self->delta[2] != 0 || fn_8001BFFC(&self->unit) != 0) {
+        StatColor(6);
     } else {
-        sp10 = *fn_8018D900(1);
-        fn_80007668(&sp10);
+        StatColor(1);
     }
-    x0 = (s16)bar;
-    fn_80006B18(y0, x0, 0, 0, arg3);
+    y = y2;
+    fn_80006B18(right, y, 0, 0, value2);
     fn_80007884();
-    y0 = (s32)(s16)t48 + divv;
+    right = padX + colW;
+    StatLabel(right, y2, 0x211);
     fn_80007898(6);
-    fn_80007858((f32)(s16)y0, (f32)x0);
-    fn_800076AC(0xFF, 0x80, 0, 0xFF);
-    fn_80007124(fn_8000E0E4(lbl_802764BC + 0x211));
-    fn_80007884();
-    fn_80007898(6);
-    arg4 = (u8)fn_8001D37C((u8 *)self + 0x60) - (s8)((u8 *)self)[0x54];
-    if (arg4 < 1) {
-        arg4 = 1;
-    }
-    if ((s8)((u8 *)self)[0x54] != 0 || (s8)fn_8001BFB8((u8 *)self + 0x60) != 0) {
-        spC = *fn_8018D900(6);
-        fn_80007668(&spC);
+    base = fn_8001D37C(&self->unit);
+    value2 = base - self->delta[3];
+    if (value2 < 1) value2 = 1;
+    if (self->delta[3] != 0 || fn_8001BFB8(&self->unit) != 0) {
+        StatColor(6);
     } else {
-        sp8 = *fn_8018D900(1);
-        fn_80007668(&sp8);
+        StatColor(1);
     }
-    fn_80006B18((y0 + divv) - t4a, x0, 0, 0, arg4);
+    fn_80006B18(((s16)right + colW) - inset, y, 0, 0, value2);
     fn_80007884();
 }
 
@@ -1007,611 +937,3 @@ extern "C" void fn_80133C74(void *arg0)
 #pragma global_optimizer reset
 #pragma use_lmw_stmw reset
 #pragma cplusplus reset
-
-#pragma cplusplus reset
-
-void fn_80133E50(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5);
-#pragma use_lmw_stmw on
-#pragma scheduling on
-#pragma opt_lifetimes off
-void fn_80133EA4(s32 *arg0, void *arg1);
-#pragma opt_lifetimes reset
-#pragma scheduling reset
-#pragma use_lmw_stmw reset
-s32 fn_80133FA4(void *arg0);
-
-
-void fn_8001C4FC(void *);
-void fn_80133FBC(void *arg0, void *arg1);
-#pragma use_lmw_stmw on
-#pragma cplusplus on
-extern "C" void fn_8013406C(void *arg0, s32 arg1);
-#pragma push
-#pragma global_optimizer on
-#pragma scheduling on
-extern "C" void fn_80134280(const void *arg0_c);
-#pragma pop
-#pragma cplusplus reset
-#pragma use_lmw_stmw reset
-
-s16 fn_8013432C(void *panel);
-
-
-void *fn_801343F8(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6);
-#pragma use_lmw_stmw on
-#pragma cplusplus on
-extern "C" void fn_801344AC(void *arg0, s32 arg1);
-#pragma cplusplus reset
-#pragma use_lmw_stmw reset
-
-s32 fn_80134718(void *arg0);
-#pragma cplusplus on
-extern "C" void fn_80134730(void *arg0);
-#pragma global_optimizer off
-extern "C" void fn_8013475C(void *arg0);
-#pragma global_optimizer reset
-#pragma cplusplus on
-#pragma use_lmw_stmw on
-#pragma optimization_level 2
-#pragma global_optimizer off
-extern "C" volatile unsigned char fn_80134988(void *arg0, void *arg1);
-#pragma optimization_level reset
-#pragma global_optimizer reset
-#pragma use_lmw_stmw reset
-#pragma cplusplus reset
-extern "C" void fn_80134B58(void *arg0);
-#pragma cplusplus reset
-void fn_80134BD0(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5);
-#pragma use_lmw_stmw on
-#pragma scheduling on
-#pragma global_optimizer off
-#pragma optimization_level 3
-#pragma peephole off
-void fn_80134C24(s32 *arg0, void *arg1);
-#pragma peephole reset
-#pragma optimization_level reset
-#pragma global_optimizer reset
-#pragma scheduling reset
-#pragma use_lmw_stmw reset
-
-#pragma cplusplus on
-extern "C" void fn_80134CE8(void *arg0);
-#pragma cplusplus reset
-void *fn_80134DA8(void *arg0, s16 arg1);
-
-
-s32 fn_80134E40(void);
-#pragma use_lmw_stmw on
-void fn_80134E48(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-#pragma use_lmw_stmw reset
-void *fn_80134F74(void *arg0, s16 arg1);
-
-
-s32 fn_80134FF0(void);
-
-
-void *fn_80134FF8(void *arg0, s16 arg1);
-
-
-s32 fn_80135074(void);
-
-
-s32 fn_8013507C(void);
-#pragma use_lmw_stmw on
-#pragma cplusplus on
-extern "C" void fn_80135084(void *arg0, s32 arg1);
-
-
-extern "C" void fn_801352F0(void *arg0);
-
-
-extern "C" void fn_8013535C(void *self, s32 argX, s32 argY, void *argItem);
-#pragma cplusplus reset
-#pragma use_lmw_stmw on
-#pragma cplusplus on
-#pragma cplusplus reset
-#pragma use_lmw_stmw reset
-
-#pragma cplusplus on
-extern "C" void fn_8013547C(void *arg0);
-
-
-extern "C" void fn_801354E8(void *arg0, s16 arg1, s16 arg2, s32 unused, void *arg4, u8 arg5);
-#pragma cplusplus reset
-
-
-s32 fn_80135664(void *arg0, void *arg1);
-#pragma cplusplus on
-extern "C" void fn_801356D0(void *arg0, s32 arg1);
-#pragma cplusplus reset
-
-#pragma cplusplus reset
-#pragma global_optimizer off
-#pragma cplusplus on
-extern "C" void fn_8013577C(void *arg0);
-#pragma cplusplus reset
-#pragma global_optimizer reset
-
-#pragma cplusplus on
-#pragma use_lmw_stmw on
-extern "C" void fn_80135AC0(void *self, void *other);
-#pragma global_optimizer off
-#pragma cplusplus on
-#pragma use_lmw_stmw on
-extern "C" void fn_80135CE8(void *arg0, s32 arg1);
-#pragma cplusplus reset
-#pragma global_optimizer reset
-
-#pragma use_lmw_stmw reset
-#pragma cplusplus reset
-
-#pragma cplusplus on
-extern "C" void fn_801360FC(void *arg0);
-#pragma cplusplus reset
-
-void fn_80136168(void *arg0, s16 arg1, s16 arg2, s32 unused, void *arg4, u8 arg5);
-
-
-s32 fn_80136268(void *arg0, void *arg1);
-
-
-s32 fn_801362C8(void *arg0);
-#pragma scheduling on
-void fn_80136320(s32 *arg0, s16 *arg1);
-#pragma scheduling reset
-void *fn_801363C4(void *arg0, s16 arg1);
-#pragma global_optimizer off
-void fn_80136430(void *arg0);
-#pragma global_optimizer reset
-s16 fn_80136474(void *arg0);
-#pragma cplusplus on
-/* C++ destructor for a unit-panel widget (lbl_802918A0): destroy embeds, clear list, base dtor, optional free. */
-extern "C" void *fn_801364A0(void *self, s16 doFree);
-
-
-extern "C" void fn_801365A0(void *arg0);
-#pragma cplusplus reset
-#pragma cplusplus on
-#pragma cplusplus reset
-#pragma cplusplus reset
-s16 fn_801366E4(void *arg0);
-#pragma cplusplus on
-/* C++ destructor for a mid unit-panel widget (lbl_80291944): destroy embeds, clear list, base dtor, optional free. */
-extern "C" void *fn_8013670C(void *self, s16 doFree);
-
-
-struct Rect367FC {
-s16 left,top,right,bottom;
-s16 width() { return right-left; }
-s16 height() { return bottom-top; }
-void set(s16 l,s16 t,s16 r,s16 b) { left=l; top=t; right=r; bottom=b; }
-};
-extern "C" void fn_801367FC(void *arg0);
-#pragma cplusplus reset
-#pragma cplusplus on
-
-
-extern "C" void fn_8013692C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5);
-#pragma cplusplus reset
-
-#pragma use_lmw_stmw on
-#pragma cplusplus on
-extern "C" void *fn_80136AC4(void *arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6);
-#pragma cplusplus reset
-#pragma use_lmw_stmw reset
-
-#pragma cplusplus on
-#pragma cplusplus on
-#pragma global_optimizer on
-#pragma optimization_level 4
-#pragma scheduling on
-#pragma peephole on
-#pragma opt_strength_reduction on
-#pragma opt_common_subs on
-#pragma opt_loop_invariants on
-#pragma opt_propagation on
-#pragma opt_lifetimes on
-#pragma dont_inline off
-#pragma use_lmw_stmw off
-struct Obj_80136CD4 {
- virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
- virtual s16 v4() const; virtual s16 v5() const;
- u8 pad[4]; s32 kind; u8 pad2[0xC]; f32 scale;
-};
-extern "C" s32 fn_80136CD4(const Obj_80136CD4 *self);
-#pragma use_lmw_stmw reset
-#pragma dont_inline reset
-#pragma opt_lifetimes reset
-#pragma opt_propagation reset
-#pragma opt_loop_invariants reset
-#pragma opt_common_subs reset
-#pragma opt_strength_reduction reset
-#pragma peephole reset
-#pragma scheduling reset
-#pragma optimization_level reset
-#pragma global_optimizer reset
-#pragma cplusplus reset
-#pragma cplusplus reset
-s32 fn_80136D78(void);
-
-
-s32 fn_80136D80(void);
-#pragma cplusplus on
-extern "C" void *fn_80136D88(void *arg0, s16 arg1);
-#pragma cplusplus reset
-
-#pragma cplusplus on
-extern "C" void *fn_80136E00(void *arg0, s16 arg1);
-#pragma cplusplus reset
-
-s32 fn_80136E68(void);
-
-
-s32 fn_80136E70(void);
-
-
-s32 fn_80136E78(void);
-#pragma cplusplus on
-#pragma cplusplus on
-#pragma global_optimizer on
-#pragma optimization_level 4
-#pragma scheduling on
-#pragma peephole on
-#pragma opt_strength_reduction on
-#pragma opt_common_subs on
-#pragma opt_loop_invariants on
-#pragma opt_propagation on
-#pragma opt_lifetimes on
-#pragma dont_inline off
-#pragma use_lmw_stmw off
-struct Obj_80136E80 {
- virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3();
- virtual s16 v4() const; virtual s16 v5() const;
- u8 pad[4]; s32 kind; u8 pad2[0xC]; f32 scale;
-};
-extern "C" s32 fn_80136E80(const Obj_80136E80 *self);
-#pragma use_lmw_stmw reset
-#pragma dont_inline reset
-#pragma opt_lifetimes reset
-#pragma opt_propagation reset
-#pragma opt_loop_invariants reset
-#pragma opt_common_subs reset
-#pragma opt_strength_reduction reset
-#pragma peephole reset
-#pragma scheduling reset
-#pragma optimization_level reset
-#pragma global_optimizer reset
-#pragma cplusplus reset
-#pragma cplusplus reset
-
-s32 fn_80136F24(void);
-
-
-void fn_80136F2C(ListIter *ret, List *list, ListIter *start, ListIter *end);
-#pragma cplusplus on
-extern "C" void fn_80136FDC(void *arg0);
-
-extern "C" void fn_80137024(void *arg0, s32 arg1);
-#pragma cplusplus on
-#pragma use_lmw_stmw on
-extern "C" void fn_8013729C(void *arg0, s32 arg1);
-#pragma cplusplus reset
-#pragma use_lmw_stmw reset
-
-#pragma cplusplus reset
-#pragma use_lmw_stmw reset
-
-extern f32 lbl_8036A620;
-extern f32 lbl_8036A628;
-extern f64 lbl_8036A630;
-extern u8 lbl_802767E0[192];
-extern void fn_8000A258(void);
-extern s32 fn_8000A174(s32, u16);
-extern void fn_8000A248(void);
-extern void *fn_8000E0E4(s32);
-extern void fn_8001003C(s16, s16, u8, u8, u8, f32, f32, const char *, ...);
-extern s32 fn_8007CCE8(s32, f32, f32);
-void fn_801377BC(void *self,s16 x,s16 y,s32 message,s8 current,s8 maximum,s8 threshold);
-
-
-void fn_801378E8(void *arg0, s32 arg1);
-
-
-void *fn_801378F0(void *arg0, s16 arg1);
-#pragma cplusplus on
-#pragma use_lmw_stmw on
-extern "C" void fn_8013795C(void *arg0, s32 arg1);
-#pragma cplusplus reset
-#pragma peephole off
-void fn_80137D74(void *self,s16 x,s16 y,s32 message,s8 current,s8 maximum,s8 threshold);
-#pragma peephole on
-void fn_80137EA0(void *arg0, s32 arg1);
-
-
-void *fn_80137EA8(void *arg0, s16 arg1);
-#pragma use_lmw_stmw on
-#pragma cplusplus on
-extern "C" void fn_80137F14(void *arg0, s32 arg1);
-#pragma cplusplus reset
-
-void fn_80138808(void *arg0, s32 arg1);
-
-
-void fn_80138898(void *arg0);
-
-
-void fn_801388D4(void);
-
-
-s32 fn_80138908(void *);
-
-
-extern s32 fn_80138AB8(void *);
-f32 fn_8013893C(void *arg0);
-#pragma cplusplus on
-#pragma cplusplus reset
-#pragma dont_inline on
-s32 fn_80138AB8(void *arg0);
-#pragma dont_inline reset
-
-f32 fn_80138AC0(void *arg0);
-#pragma cplusplus on
-#pragma cplusplus reset
-
-
-void *fn_80138C3C(void *arg0, s16 arg1);
-
-
-void *fn_80138CA8(void *arg0, s16 arg1);
-
-
-void fn_80138D14(void *arg0);
-
-
-void fn_80138D44(void *arg0);
-
-
-void fn_80138D88(void *arg0);
-
-
-void *fn_80138DCC(void *arg0, s16 arg1);
-#pragma use_lmw_stmw on
-#pragma cplusplus on
-extern "C" void fn_80138E58(void *self, void *other);
-#pragma cplusplus on
-#pragma use_lmw_stmw on
-extern "C" void fn_80139084(void *arg0, s32 arg1);
-
-
-extern "C" void fn_80139538(void *arg0, s32 arg1);
-
-
-extern "C" void fn_801396C4(void *self, void *other);
-#pragma cplusplus reset
-#pragma use_lmw_stmw reset
-
-#pragma cplusplus reset
-#pragma use_lmw_stmw reset
-
-#pragma cplusplus on
-extern "C" void fn_80009C0C(f32);
-extern "C" void fn_8001019C(s16, s16, u8, char *, ...);
-extern "C" s32 fn_800102BC(s32, f32);
-extern "C" s32 fn_800C3D48(void *);
-extern "C" u8 fn_8014D8DC(void *);
-extern "C" void fn_80155F20(s32, s32, s16, s16, s32, s32);
-extern "C" void fn_80161AA8(s16, s16, s16, s16, s32, u8 *);
-extern "C" void fn_80139884(void *arg0, s32 arg1);
-#pragma cplusplus reset
-
-#pragma cplusplus on
-extern "C" void fn_80139A50(s32 *arg0, void *arg1);
-#pragma cplusplus reset
-
-#pragma use_lmw_stmw on
-#pragma cplusplus on
-#pragma global_optimizer off
-extern "C" void fn_80139B3C(void *self, void *other);
-#pragma global_optimizer on
-#pragma cplusplus reset
-#pragma use_lmw_stmw reset
-
-#pragma cplusplus on
-extern "C" void fn_80139D60(void *arg0, void *arg1);
-
-extern "C" void fn_80139E5C(void *arg0);
-#pragma global_optimizer off
-#pragma cplusplus on
-extern "C" void fn_80139E88(void *arg0);
-
-
-extern "C" void fn_8013A20C(void *arg0);
-#pragma cplusplus reset
-#pragma global_optimizer reset
-
-#pragma use_lmw_stmw on
-#pragma cplusplus on
-#pragma global_optimizer off
-extern "C" void fn_8013A39C(void *self, void *other);
-#pragma cplusplus on
-#pragma use_lmw_stmw on
-extern "C" void fn_8013A5A0(void *arg0, s32 arg1);
-#pragma cplusplus reset
-#pragma use_lmw_stmw reset
-
-#pragma global_optimizer on
-#pragma cplusplus reset
-#pragma use_lmw_stmw reset
-
-#pragma cplusplus reset
-
-#pragma cplusplus on
-extern "C" void fn_8013A9F4(void *arg0);
-#pragma cplusplus reset
-void fn_8013AA60(s32 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5);
-
-
-void fn_8013AAB4(void *arg0, s32 arg1, s16 arg2, s32 arg3, void *arg4, u8 arg5);
-#pragma cplusplus on
-#pragma optimization_level 3
-#pragma optimization_level reset
-#pragma cplusplus reset
-
-
-s32 fn_8013AC00(void *arg0, s32 arg1);
-
-
-void *fn_8013AC54(void *arg0);
-#pragma cplusplus on
-extern "C" void fn_8013ACC4(s32 *arg0, void *arg1);
-
-
-extern "C" void fn_8013AD70(void *arg0, void *arg1);
-
-
-extern "C" void fn_8013AF08(void *arg0, s16 arg1);
-#pragma cplusplus reset
-
-void fn_8013B064(void *arg0, void *arg1);
-
-
-void fn_8013B120(void);
-#pragma cplusplus on
-extern "C" void *fn_8013B154(void *self, s16 doFree);
-#pragma cplusplus reset
-
-void fn_8013B254(void *arg0);
-
-
-void fn_8013B308(void);
-
-
-s16 fn_8013B30C(void *arg0);
-
-
-void fn_8013B32C(void);
-
-
-s16 fn_8013B330(void *arg0);
-
-
-s16 fn_8013B35C(void *arg0);
-#pragma cplusplus on
-/* C++ destructor for a UI panel (lbl_80291AC8): destroy embeds, clear list, run base dtor, optional free. */
-extern "C" void *fn_8013B364(void *self, s16 doFree);
-
-
-extern "C" void fn_8013B464(void *arg0);
-#pragma cplusplus reset
-#pragma cplusplus on
-#pragma cplusplus reset
-#pragma cplusplus reset
-
-void fn_8013B594(void *arg0, s16 arg1);
-#pragma cplusplus on
-/* C++ destructor for a UI panel (lbl_80291B1C): destroy embeds, clear list, run base dtor, optional free. */
-extern "C" void *fn_8013B59C(void *self, s16 doFree);
-#pragma cplusplus reset
-
-void fn_8013B69C(void *arg0, s16 arg1);
-
-
-s16 fn_8013B6A4(void *arg0);
-
-
-void fn_8013B6AC(void *arg0);
-#pragma cplusplus reset
-#pragma cplusplus on
-#pragma cplusplus reset
-#pragma cplusplus on
-extern "C" void *fn_8013B7E8(void *self, s16 doFree);
-
-
-extern "C" void fn_8013B8D8(void *arg0);
-#pragma cplusplus reset
-#pragma cplusplus on
-#pragma cplusplus reset
-#pragma cplusplus reset
-
-#pragma cplusplus off
-#pragma global_optimizer on
-#pragma optimization_level 4
-#pragma scheduling on
-#pragma peephole on
-#pragma opt_strength_reduction on
-#pragma opt_common_subs on
-#pragma opt_loop_invariants on
-#pragma opt_propagation on
-#pragma opt_lifetimes on
-#pragma dont_inline off
-#pragma use_lmw_stmw off
-typedef struct N_8013BA08 { struct N_8013BA08 *prev, *next; s32 owner; void *obj; } N_8013BA08;
-typedef struct { N_8013BA08 *n; } I_8013BA08;
-void fn_8013BA08(I_8013BA08 *ret, s32 *list, I_8013BA08 start, I_8013BA08 end);
-#pragma use_lmw_stmw reset
-#pragma dont_inline reset
-#pragma opt_lifetimes reset
-#pragma opt_propagation reset
-#pragma opt_loop_invariants reset
-#pragma opt_common_subs reset
-#pragma opt_strength_reduction reset
-#pragma peephole reset
-#pragma scheduling reset
-#pragma optimization_level reset
-#pragma global_optimizer reset
-#pragma cplusplus reset
-
-#pragma use_lmw_stmw on
-void fn_8013BAD4(void **outNode, s32 *listHead, void ***insertBefore, s32 *unitPtr);
-#pragma use_lmw_stmw reset
-int fn_8013BBF8(void *arg0);
-
-
-void *fn_8013BC10(void *arg0, void *arg1);
-
-
-void *fn_8013BE3C(s32 arg0);
-
-
-void *fn_8013BFFC(s32 arg0);
-#pragma cplusplus on
-extern "C" void fn_8013C194(void *self, void *arg1, void *slot);
-#pragma cplusplus reset
-void fn_8013C388(void *arg0);
-
-
-s32 fn_8013C3AC(void);
-#pragma cplusplus on
-extern "C" void fn_8013C3B4(void *unused, void *arg1);
-#pragma cplusplus reset
-
-#pragma use_lmw_stmw on
-#pragma cplusplus on
-extern "C" void fn_8013C600(void *arg0, void *arg1);
-#pragma cplusplus on
-extern "C" void fn_8013C814(void *arg0);
-#pragma cplusplus reset
-
-#pragma cplusplus reset
-#pragma use_lmw_stmw reset
-
-#pragma cplusplus on
-struct RefObj {
-    virtual ~RefObj();
-    s32 refCount;
-};
-extern "C" void fn_8015B954(s32, s32, s32);
-extern "C" void fn_8013692C(s32, s32, s32, s32, s32, s32);
-extern "C" void fn_8013CA2C(void *arg0);
-
-
-extern "C" void fn_8013CA68(void *arg0, void *arg1);
-#pragma cplusplus on
-/* Space each child gfx ent evenly across parent width (v18); y = panel v37-v38. */
-extern "C" void fn_8013CCA0(void *panel, void *group);
-#pragma cplusplus reset
-
-#pragma cplusplus reset
-void fn_8013CD7C(void);
-#pragma optimization_level 2
-#pragma scheduling on

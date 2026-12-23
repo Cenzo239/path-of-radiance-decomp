@@ -24,7 +24,7 @@ static inline u32 Event_ScanCommandFlagsInline(s16 *idx,s32 cur) {
 extern u8 lbl_80330EAC[];
 void fn_800973F0(void *,s32);
 s16 saved=(s16)cur;
-s32 flagb,cursor,offset;
+s32 flagb,cursor,offset,cursor2;
 u8 ok;
 *idx=cur;flagb=0;*idx=(s16)cur+1;
 for(;;){
@@ -42,11 +42,11 @@ scan3done:
 if(flagb&0x10000004){
 *idx=cur;*idx=(s16)cur+1;ok=0;
 for(;;){
-cursor=*idx;offset=cursor*4+4;
+cursor2=*idx;offset=cursor2*4+4;
 switch((s32)((u8*)idx)[offset]){
 case 0:case 0x20:case 0x21:case 0x22:case 0x24:case 0x50:case 0x51:case 0x52:goto scan4done;
 case 9:case 0x15:
-if((s8)*(s16*)((u8*)idx+cursor*4+6)>0)ok=1;break;
+if((s8)*(s16*)((u8*)idx+cursor2*4+6)>0)ok=1;break;
 default:break;
 }
 (*idx)++;
@@ -143,26 +143,37 @@ s32 fn_80096EEC(s32 *,u32);
 void fn_800973F0(void *,s32);
 extern u8 lbl_80330EAC[],lbl_8026D030[];
 extern void **lbl_80367500,**lbl_80367504;
-EventResourceRequest ents[20];s32 buf[20];s32 flaga,flagb;
-u8 *battle;
-void **g0;
-s32 arg_save;
-EventResourceRequest *ep;
-s32 i;
-s32 count;
-s32 *p;
-s32 n;
-s32 cur;
-s16 saved;
-register s16 *idx;
-s32 cursor,offset,c,kind;
-u8 ok;
-u32 flags;
-void *item,*str,*unit;
+    s32 unitObj;
+    EventResourceRequest *ep;
+    s32 flaga;
+    s32 j;
+    s32 count;
+    EventResourceRequest *req;
+    void *unit;
+    s32 *p;
+    s32 code;
+    s32 c;
+    u32 flags;
+    s32 cursor;
+    s32 offset;
+    s16 saved;
+    s32 buf[20];
+    void **g0;
+    s32 n;
+    u32 bits;
+    s32 kind;
+    void *str;
+    EventResourceRequest ents[20];
+    s16 saved2;
+    s16 cur;
+    void *item;
+    u8 *battle;
+    s16 *idx;
+    s32 i;
 g0=lbl_80367500;
-if(!lbl_80367504)arg_save=0;
-else if(*lbl_80367504)arg_save=M2C_FIELD(*lbl_80367504,s32 *,0x280);
-else arg_save=0;
+if(!lbl_80367504)unitObj=0;
+else if(*lbl_80367504)unitObj=M2C_FIELD(*lbl_80367504,s32 *,0x280);
+else unitObj=0;
 idx=(s16 *)(lbl_80330EAC+0x8A0);
 saved=*idx;flaga=0;*idx=arg0;*idx=(s16)arg0+1;
 for(;;){
@@ -176,7 +187,7 @@ default:offset=cursor*4+4;fn_800973F0(&flaga,((u8*)idx)[offset]);break;
 scan1done:
 *idx=saved;n=fn_80096EEC(buf,flaga);
 p=buf;for(i=0;i<n;p++,i++)fn_800558D8((void*)fn_80095FF8(*p));
-saved=*idx;ep=ents;*idx=arg0;count=0;*idx=(s16)arg0+1;
+saved2=*idx;ep=ents;*idx=arg0;count=0;*idx=(s16)arg0+1;
 for(;;){
 cur=(s16)*idx;offset=cur*4+4;c=((u8*)idx)[offset];
 switch(c){
@@ -190,9 +201,9 @@ default:break;
 (*idx)++;
 }
 scan2done:
-*idx=saved;ep=ents;battle=lbl_80330EAC;
-for(i=0;i<count;ep++,i++){
-unit=*lbl_80367500;flags=ep->flags;cur=ep->code;
+*idx=saved2;req=ents;battle=lbl_80330EAC;
+for(j=0;j<count;req++,j++){
+unit=*lbl_80367500;flags=req->flags;code=req->code;
 if(!unit)item=0;
 else {item=(u8*)unit+0x28C;if(!*(u32*)item)item=0;}
 if(item){
@@ -206,19 +217,19 @@ if(*(u64*)fn_8001CB64(item)&0x4000000000ULL){kind=3;goto kindDone;}
 }
 kind=0;
 kindDone:
-str=Event_SelectCommandResource(g0,flags,cur,kind);
+str=Event_SelectCommandResource(g0,flags,code,kind);
 if(str)fn_800558D8(str);
-flags=ep->flags;
-if(flags&0x80)str=(void*)fn_80095FF8(0x80);
-else if(flags&0x20)str=(void*)fn_80095FF8(0x20);
-else if(flags&8)str=(void*)fn_80095FF8(8);
-else if(flags&0x10)str=(void*)fn_80095FF8(0x10);
+bits=req->flags;
+if(bits&0x80)str=(void*)fn_80095FF8(0x80);
+else if(bits&0x20)str=(void*)fn_80095FF8(0x20);
+else if(bits&8)str=(void*)fn_80095FF8(8);
+else if(bits&0x10)str=(void*)fn_80095FF8(0x10);
 else str=0;
 if(str)fn_800558D8(str);
 if(!(*(u32*)(battle+0xCAC)&0x100)){
-switch(ep->code){
-case 0x50:case 0x51:if(!(ep->flags&0x20000))fn_8004FC70(arg_save,9);break;
-case 0x52:fn_8004FC70(arg_save,7);break;
+switch(req->code){
+case 0x50:case 0x51:if(!(req->flags&0x20000))fn_8004FC70(unitObj,9);break;
+case 0x52:fn_8004FC70(unitObj,7);break;
 }
 }
 }
