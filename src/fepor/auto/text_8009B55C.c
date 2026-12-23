@@ -161,541 +161,294 @@ void fn_8009B738(s32 arg0, s32 arg1) {
 
 #pragma push
 #pragma optimization_level 4
-#pragma opt_common_subs off
-#pragma opt_strength_reduction off
 #pragma use_lmw_stmw on
-#pragma opt_propagation off
-void fn_8009B900(s32 arg0, s32 arg1) {
+#pragma opt_strength_reduction off
+#pragma gcc_extensions on
+#pragma push
+#pragma always_inline on
+#pragma inline_max_size(3000)
+#define WHITE_9B900 (&(HudColor){ 0xFF, 0xFF, 0xFF, 0xFF })
+
+static inline void BeginDraw_9B900(void) {
     void fn_8000A258(void);
-    void fn_80009D74(f32, f32, f32, f32);
     void fn_8000A248(void);
     void fn_8000A174(s32, u32);
+    fn_8000A258();
+    fn_8000A174(0, 0);
+    fn_8000A248();
+}
+static inline void DrawBox_9B900(f32 x, f32 y, f32 w, f32 h, u8 r, u8 g, u8 b, u8 a) {
+    void fn_80007898(s32);
+    void fn_800076AC(u8, u8, u8, u8);
+    void fn_80007884(void);
+    void fn_800077D8(f32, f32, f32, f32);
+    fn_80007898(1);
+    fn_800077D8(x, y, w, h);
+    fn_800076AC(r, g, b, a);
+    fn_80007884();
+}
+static inline void DrawLine_9B900(f32 x0, f32 y0, f32 x1, f32 y1, s32 r, s32 g, s32 b, s32 a) {
     void fn_80007898(s32);
     void fn_80007790(f32, f32, f32, f32);
     void fn_800076AC(u8, u8, u8, u8);
     void fn_80007884(void);
-    void fn_800077D8(f32, f32, f32, f32);
+    fn_80007898(4);
+    fn_80007790(x0, y0, x1, y1);
+    fn_800076AC(r, g, b, a);
+    fn_80007884();
+}
+/* A lamp of 5x5 in the given colour on a black 7x7 box. */
+static inline void DrawLamp_9B900(s32 x, s32 y, u8 r, u8 g, u8 b) {
+    BeginDraw_9B900();
+    DrawBox_9B900(x + 1, y + 1, 5.0f, 5.0f, r, g, b, 0xFF);
+    DrawBox_9B900(x, y, 7.0f, 7.0f, 0, 0, 0, 0xFF);
+}
+/* The moving cable from a channel to the voice it plays on. */
+static inline void DrawCable_9B900(s32 x0, s32 y0, s32 x1, s32 y1) {
     u32 fn_800067B4(void);
-    u32 strlen(const char *);
-    void fn_8014BB58(s32, s32, u32 *, char *);
-    extern u8 lbl_8026D568[];
-    extern u8 lbl_8032FF08[];
-    extern u8 lbl_803301A8[];
-    extern u8 lbl_8032FFC8[];
-    extern f32 lbl_803698FC;
-    extern const f32 lbl_80369900;
-    extern f32 lbl_80369918;
-    extern f32 lbl_8036991C;
-    extern f32 lbl_80369920;
-    extern f32 lbl_80369924;
-    extern f32 lbl_80369928;
-    extern f32 lbl_8036992C;
-    extern u32 lbl_803698B8;
-    extern u32 lbl_803698BC;
-    extern u32 lbl_803698C0;
-    extern u32 lbl_803698C4;
-    extern u32 lbl_803698C8;
-    extern u32 lbl_803698CC;
-    extern u32 lbl_803698D0;
-    extern u32 lbl_803698D4;
-    extern u32 lbl_803698D8;
-    extern u32 lbl_803698DC;
-    extern u32 lbl_803698E0;
-    extern u32 lbl_803698E4;
-    u8 groupA[3];
-    u32 headerColor0, headerColor1, headerColor2, headerColor3, headerColor4, headerColor5;
-    u32 textColor0, textColor1, textColor2, textColor3, textColor4, textColor5;
-    u8 groupB[8];
-    u8 groupC[40];
-    u8 *groupAPtr, *groupBPtr;
-    u8 * groupCPtr;
-    u8 * fxChannelsBase;
-    s32 i, j, groupY, barY, targetY, span, cumulative, baseId, kind, channelId;
-    s32 brightness, phase;
-    u8 active;
-    u32 len;
-    u8 *channel, *record;
-    char *label;
-    void *virtualTable;
-    u32 (*check)(void *);
-    f32 xLeft, xRight, yLeft, yRight;
+    s32 y;
+    s32 x;
+    s32 phase;
+    s32 dx;
+    s32 dy;
+    s32 i;
 
-    fn_8000A258();
-    fn_80009D74((f32)arg0, (f32)arg1, lbl_803698FC, lbl_80369900);
-    fn_8000A248();
-    headerColor0 = lbl_803698B8;
-    fn_8014BB58(0x13A, 0x20, &headerColor0, (char *)(lbl_8026D568 + 0x2F));
-    headerColor1 = lbl_803698BC;
-    fn_8014BB58(0x13A, 0x38, &headerColor1, (char *)(lbl_8026D568 + 0x32));
-    headerColor2 = lbl_803698C0;
-    fn_8014BB58(0x13A, 0x78, &headerColor2, (char *)(lbl_8026D568 + 0x37));
-    headerColor3 = lbl_803698C4;
-    fn_8014BB58(0x10A, 0x20, &headerColor3, (char *)(lbl_8026D568 + 0x3B));
-    headerColor4 = lbl_803698C8;
-    fn_8014BB58(0x10A, 0x90, &headerColor4, (char *)(lbl_8026D568 + 0x3F));
-    headerColor5 = lbl_803698CC;
-    fn_8014BB58(0x10A, 0x40, &headerColor5, (char *)(lbl_8026D568 + 0x43));
+    BeginDraw_9B900();
+    phase = 7 - (fn_800067B4() & 7);
+    dx = (x1 - x0) / 8;
+    dy = (y1 - y0) / 8;
+    for (i = 0, x = 0, y = 0; i < 8; i++, x += dx, y += dy) {
+        f32 xLeft;
+        f32 yLeft;
+        f32 xRight;
+        s32 brightness;
+        f32 yRight;
 
-    groupA[0] = 0;
-    groupA[1] = 0;
-    groupA[2] = 0;
-    groupB[0] = 0;
-    groupB[1] = 0;
-    groupB[2] = 0;
-    groupB[3] = 0;
-    groupB[4] = 0;
-    groupB[5] = 0;
-    groupB[6] = 0;
-    groupB[7] = 0;
-    groupC[0] = 0;
-    groupC[1] = 0;
-    groupC[2] = 0;
-    groupC[3] = 0;
-    groupC[4] = 0;
-    groupC[5] = 0;
-    groupC[6] = 0;
-    groupC[7] = 0;
-    groupC[8] = 0;
-    groupC[9] = 0;
-    groupC[10] = 0;
-    groupC[11] = 0;
-    groupC[12] = 0;
-    groupC[13] = 0;
-    groupC[14] = 0;
-    groupC[15] = 0;
-    groupC[16] = 0;
-    groupC[17] = 0;
-    groupC[18] = 0;
-    groupC[19] = 0;
-    groupC[20] = 0;
-    groupC[21] = 0;
-    groupC[22] = 0;
-    groupC[23] = 0;
-    groupC[24] = 0;
-    groupC[25] = 0;
-    groupC[26] = 0;
-    groupC[27] = 0;
-    groupC[28] = 0;
-    groupC[29] = 0;
-    groupC[30] = 0;
-    groupC[31] = 0;
-    groupC[32] = 0;
-    groupC[33] = 0;
-    groupC[34] = 0;
-    groupC[35] = 0;
-    groupC[36] = 0;
-    groupC[37] = 0;
-    groupC[38] = 0;
-    groupC[39] = 0;
-    groupAPtr = groupA;
-    groupBPtr = groupB;
-    groupCPtr = groupC;
-    fn_8000A258();
-    fn_8000A174(0, 0);
-    fn_8000A248();
-
-    fxChannelsBase = lbl_8032FF08;
-    /* Channel group 1: lbl_8032FF08, 4 slots. */
-    for (i = 0; i < 4; i++) {
-        channel = fxChannelsBase + (u8)i * 0x30;
-        active = 0;
-        if ((channel[0x0C] & 1) != 0) {
-            virtualTable = *(void **)(channel + 8);
-            check = *(u32 (**)(void *))((u8 *)virtualTable + 8);
-            if ((u8)check(channel) != 0) {
-                active = 1;
-            }
-        }
-        if ((u8)active != 0) {
-            record = *(u8 **)channel;
-            channelId = channel[4];
-            kind = record[5] & 3;
-            switch (kind) {
-                case 0: baseId = 0xB; break;
-                case 1: baseId = 3; break;
-                case 2: baseId = 0; break;
-                
-            }
-            groupY = (i + 0) << 3;
-            barY = groupY + 0x23;
-            targetY = ((baseId + (u8)channelId) << 3) + 0x20;
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            phase = 7 - (fn_800067B4() & 7);
-            span = (targetY + 3 - barY) / 8;
-            cumulative = 0;
-            for (j = 0; j < 8; j++) {
-                xLeft = (f32)((j * 6) + 0x103);
-                yLeft = (f32)(barY + cumulative);
-                xRight = (f32)(((j + 1) * 6) + 0x103);
-                yRight = (f32)(barY + ((j + 1) * span));
-                brightness = (u8)(((phase + j) & 7) << 5);
-                fn_80007898(4);
-                fn_80007790(xLeft, yLeft, xRight, yRight);
-                fn_800076AC(0xFF, brightness, brightness, 0xFF);
-                fn_80007884();
-                fn_80007898(4);
-                fn_80007790(xLeft, lbl_80369900 + yLeft, xRight, lbl_80369900 + yRight);
-                fn_800076AC(0xFF, brightness, brightness, 0xFF);
-                fn_80007884();
-                cumulative += span;
-            }
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369918, (f32)(groupY + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369920, (f32)(groupY + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-            label = **(char ***)channel;
-            len = strlen(label);
-            textColor0 = lbl_803698D0;
-            fn_8014BB58(0x100 - (len << 3), groupY + 0x20, &textColor0, label);
-            switch (kind) {
-                case 0:
-                    groupC[channelId] = 1;
-                    break;
-                case 1:
-                    groupB[channelId] = 1;
-                    break;
-                case 2:
-                    groupA[channelId] = 1;
-                    break;
-            }
-        } else if ((channel[0xC] & 1) != 0) {
-            record = *(u8 **)channel;
-            label = **(char ***)channel;
-            len = strlen(label);
-            groupY = (i + 0) << 3;
-            textColor1 = lbl_803698D4;
-            fn_8014BB58(0x100 - (len << 3), groupY + 0x20, &textColor1, label);
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369918, (f32)(groupY + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369920, (f32)(groupY + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-        } else {
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369918, (f32)(((i + 0) << 3) + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0xC0, 0xA0, 0x40, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369920, (f32)(((i + 0) << 3) + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-        }
-    }
-
-    /* Channel group 2: lbl_803301A8, 28 slots. */
-    for (i = 0; i < 28; i++) {
-        channel = lbl_803301A8 + (u8)i * 0x30;
-        active = 0;
-        if ((channel[0x0C] & 1) != 0) {
-            virtualTable = *(void **)(channel + 8);
-            check = *(u32 (**)(void *))((u8 *)virtualTable + 8);
-            if ((u8)check(channel) != 0) {
-                active = 1;
-            }
-        }
-        if ((u8)active != 0) {
-            record = *(u8 **)channel;
-            channelId = channel[4];
-            kind = record[5] & 3;
-            switch (kind) {
-                case 0: baseId = 0xB; break;
-                case 1: baseId = 3; break;
-                case 2: baseId = 0; break;
-                
-            }
-            groupY = (i + 14) << 3;
-            barY = groupY + 0x23;
-            targetY = ((baseId + (u8)channelId) << 3) + 0x20;
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            phase = 7 - (fn_800067B4() & 7);
-            span = (targetY + 3 - barY) / 8;
-            cumulative = 0;
-            for (j = 0; j < 8; j++) {
-                xLeft = (f32)((j * 6) + 0x103);
-                yLeft = (f32)(barY + cumulative);
-                xRight = (f32)(((j + 1) * 6) + 0x103);
-                yRight = (f32)(barY + ((j + 1) * span));
-                brightness = (u8)(((phase + j) & 7) << 5);
-                fn_80007898(4);
-                fn_80007790(xLeft, yLeft, xRight, yRight);
-                fn_800076AC(0xFF, brightness, brightness, 0xFF);
-                fn_80007884();
-                fn_80007898(4);
-                fn_80007790(xLeft, lbl_80369900 + yLeft, xRight, lbl_80369900 + yRight);
-                fn_800076AC(0xFF, brightness, brightness, 0xFF);
-                fn_80007884();
-                cumulative += span;
-            }
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369918, (f32)(groupY + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369920, (f32)(groupY + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-            label = **(char ***)channel;
-            len = strlen(label);
-            textColor2 = lbl_803698D8;
-            fn_8014BB58(0x100 - (len << 3), groupY + 0x20, &textColor2, label);
-            switch (kind) {
-                case 0:
-                    groupC[channelId] = 1;
-                    break;
-                case 1:
-                    groupB[channelId] = 1;
-                    break;
-                case 2:
-                    groupA[channelId] = 1;
-                    break;
-            }
-        } else if ((channel[0xC] & 1) != 0) {
-            record = *(u8 **)channel;
-            label = **(char ***)channel;
-            len = strlen(label);
-            groupY = (i + 14) << 3;
-            textColor3 = lbl_803698DC;
-            fn_8014BB58(0x100 - (len << 3), groupY + 0x20, &textColor3, label);
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369918, (f32)(groupY + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369920, (f32)(groupY + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-        } else {
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369918, (f32)(((i + 14) << 3) + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0x40, 0x80, 0xC0, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369920, (f32)(((i + 14) << 3) + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-        }
-    }
-
-    /* Channel group 3: lbl_8032FFC8, 10 slots. */
-    for (i = 0; i < 10; i++) {
-        channel = lbl_8032FFC8 + (u8)i * 0x30;
-        active = 0;
-        if ((channel[0x0C] & 1) != 0) {
-            virtualTable = *(void **)(channel + 8);
-            check = *(u32 (**)(void *))((u8 *)virtualTable + 8);
-            if ((u8)check(channel) != 0) {
-                active = 1;
-            }
-        }
-        if ((u8)active != 0) {
-            record = *(u8 **)channel;
-            channelId = channel[4];
-            kind = record[5] & 3;
-            switch (kind) {
-                case 0: baseId = 0xB; break;
-                case 1: baseId = 3; break;
-                case 2: baseId = 0; break;
-                
-            }
-            groupY = (i + 4) << 3;
-            barY = groupY + 0x23;
-            targetY = ((baseId + (u8)channelId) << 3) + 0x20;
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            phase = 7 - (fn_800067B4() & 7);
-            span = (targetY + 3 - barY) / 8;
-            cumulative = 0;
-            for (j = 0; j < 8; j++) {
-                xLeft = (f32)((j * 6) + 0x103);
-                yLeft = (f32)(barY + cumulative);
-                xRight = (f32)(((j + 1) * 6) + 0x103);
-                yRight = (f32)(barY + ((j + 1) * span));
-                brightness = (u8)(((j + phase) & 7) << 5);
-                fn_80007898(4);
-                fn_80007790(xLeft, yLeft, xRight, yRight);
-                fn_800076AC(0xFF, brightness, brightness, 0xFF);
-                fn_80007884();
-                fn_80007898(4);
-                fn_80007790(xLeft, lbl_80369900 + yLeft, xRight, lbl_80369900 + yRight);
-                fn_800076AC(0xFF, brightness, brightness, 0xFF);
-                fn_80007884();
-                cumulative += span;
-            }
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369918, (f32)(groupY + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369920, (f32)(groupY + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-            label = **(char ***)channel;
-            len = strlen(label);
-            textColor4 = lbl_803698E0;
-            fn_8014BB58(0x100 - (len << 3), groupY + 0x20, &textColor4, label);
-            switch (kind) {
-                case 0:
-                    groupC[channelId] = 1;
-                    break;
-                case 1:
-                    groupB[channelId] = 1;
-                    break;
-                case 2:
-                    groupA[channelId] = 1;
-                    break;
-            }
-        } else if ((channel[0xC] & 1) != 0) {
-            record = *(u8 **)channel;
-            label = **(char ***)channel;
-            len = strlen(label);
-            groupY = (i + 4) << 3;
-            textColor5 = lbl_803698E4;
-            fn_8014BB58(0x100 - (len << 3), groupY + 0x20, &textColor5, label);
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369918, (f32)(groupY + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369920, (f32)(groupY + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-        } else {
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369918, (f32)(((i + 4) << 3) + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0xC8, 0x0A, 0x0A, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369920, (f32)(((i + 4) << 3) + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-        }
-    }
-
-    /* Three final status tables. */
-    for (i = 0; i < 3; i++) {
-        if (*groupAPtr) {
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369928, (f32)((i << 3) + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_8036992C, (f32)((i << 3) + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-        } else {
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369928, (f32)((i << 3) + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0xC8, 0x80, 0x80, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_8036992C, (f32)((i << 3) + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-        }
-        groupAPtr++;
-    }
-    for (i = 0; i < 8; i++) {
-        if (*groupBPtr) {
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369928, (f32)(((i + 3) << 3) + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_8036992C, (f32)(((i + 3) << 3) + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-        } else {
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369928, (f32)(((i + 3) << 3) + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0x80, 0xC0, 0x80, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_8036992C, (f32)(((i + 3) << 3) + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-        }
-        groupBPtr++;
-    }
-    for (i = 0; i < 40; i++) {
-        if (*groupCPtr) {
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369928, (f32)(((i + 0xB) << 3) + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0xFF, 0xFF, 0xFF, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_8036992C, (f32)(((i + 0xB) << 3) + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-        } else {
-            fn_8000A258();
-            fn_8000A174(0, 0);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_800077D8(lbl_80369928, (f32)(((i + 0xB) << 3) + 0x21), lbl_8036991C, lbl_8036991C);
-            fn_800076AC(0x80, 0x80, 0xFF, 0xFF);
-            fn_80007884();
-            fn_80007898(1);
-            fn_800077D8(lbl_8036992C, (f32)(((i + 0xB) << 3) + 0x20), lbl_80369924, lbl_80369924);
-            fn_800076AC(0, 0, 0, 0xFF);
-            fn_80007884();
-        }
-        groupCPtr++;
+        brightness = ((phase + i) & 7) << 5;
+        xLeft = x0 + x;
+        xRight = x0 + (i + 1) * dx;
+        yLeft = y0 + y;
+        yRight = y0 + (i + 1) * dy;
+        DrawLine_9B900(xLeft, yLeft, xRight, yRight, 0xFF, brightness, brightness, 0xFF);
+        DrawLine_9B900(xLeft, yLeft + 1.0f, xRight, yRight + 1.0f, 0xFF, brightness, brightness, 0xFF);
     }
 }
+typedef struct Channel_9B900 {
+    char **sound; /* first entry: the name */
+    s8 voice;
+    u8 pad5[3];
+    void *vptr;
+    u8 flags;
+    u8 padD[0x23];
+} Channel_9B900;
+#pragma cplusplus on
+class ChannelBase_9B900 {
+public:
+    u8 pad0[8];
+    virtual u8 IsPlaying() = 0;
+};
+extern "C" {
+static inline u8 IsPlaying_9B900(Channel_9B900 *channel) {
+    u8 playing = 0;
+    if ((channel->flags & 1) && ((ChannelBase_9B900 *)channel)->IsPlaying()) {
+        playing = 1;
+    }
+    return playing;
+}
+}
+#pragma cplusplus reset
+static inline void DrawName_9B900(Channel_9B900 *channel, s32 y) {
+    void fn_8014BB58(s32, s32, HudColor *, char *);
+    u32 strlen(const char *);
+    char *name;
+    u32 length;
+
+    name = *channel->sound;
+    length = strlen(name);
+    fn_8014BB58(0x100 - length * 8, y, WHITE_9B900, name);
+}
+static inline void DrawChannel_9B900(Channel_9B900 *channel, s32 line, s32 nameFirst, u8 *ss, u8 *song, u8 *efx, u8 r, u8 g, u8 b) {
+    if (IsPlaying_9B900(channel)) {
+        s32 y0;
+        u8 voice;
+        s32 kind;
+        s32 y;
+
+        voice = channel->voice;
+        kind = ((u8 *)channel->sound)[5] & 3;
+        switch (kind) {
+            case 2: y = 0; break;
+            case 1: y = 3; break;
+            case 0: y = 0xB; break;
+        }
+        y += voice;
+        y = y * 8 + 0x20;
+        y0 = line * 8 + 0x23;
+        DrawCable_9B900(0x100 + 3, y0, 0x130 + 3, y + 3);
+        DrawLamp_9B900(0x100, line * 8 + 0x20, 0xFF, 0xFF, 0xFF);
+        DrawName_9B900(channel, line * 8 + 0x20);
+        switch (kind) {
+            case 0: efx[voice] = 1; break;
+            case 2: ss[voice] = 1; break;
+            case 1: song[voice] = 1; break;
+        }
+    } else if (channel->flags & 1) {
+        if (nameFirst) {
+            DrawName_9B900(channel, line * 8 + 0x20);
+            DrawLamp_9B900(0x100, line * 8 + 0x20, 0xFF, 0xFF, 0xFF);
+        } else {
+            DrawLamp_9B900(0x100, line * 8 + 0x20, 0xFF, 0xFF, 0xFF);
+            DrawName_9B900(channel, line * 8 + 0x20);
+        }
+    } else {
+        DrawLamp_9B900(0x100, line * 8 + 0x20, r, g, b);
+    }
+}
+
+void fn_8009B900(s32 arg0, s32 arg1) {
+    void fn_8000A258(void);
+    void fn_8000A248(void);
+    void fn_8014BB58(s32, s32, HudColor *, char *);
+    void fn_80009D74(f32, f32, f32, f32);
+    extern u8 lbl_8026D568[];
+    extern Channel_9B900 lbl_8032FF08[];
+    extern Channel_9B900 lbl_803301A8[];
+    extern Channel_9B900 lbl_8032FFC8[];
+    u8 *efxOn;
+    u8 *songOn;
+    u8 *ssOn;
+    s32 i;
+
+    fn_8000A258();
+    fn_80009D74(arg0, arg1, 0.0f, 1.0f);
+    fn_8000A248();
+    fn_8014BB58(0x13A, 0x20, WHITE_9B900, (char *)(lbl_8026D568 + 0x2F));
+    fn_8014BB58(0x13A, 0x38, WHITE_9B900, (char *)(lbl_8026D568 + 0x32));
+    fn_8014BB58(0x13A, 0x78, WHITE_9B900, (char *)(lbl_8026D568 + 0x37));
+    fn_8014BB58(0x10A, 0x20, WHITE_9B900, (char *)(lbl_8026D568 + 0x3B));
+    fn_8014BB58(0x10A, 0x90, WHITE_9B900, (char *)(lbl_8026D568 + 0x3F));
+    fn_8014BB58(0x10A, 0x40, WHITE_9B900, (char *)(lbl_8026D568 + 0x43));
+    {
+        u8 efx[40];
+        u8 ss[3];
+        u8 song[8];
+
+        ss[0] = 0;
+        ss[1] = 0;
+        ss[2] = 0;
+        song[0] = 0;
+        song[1] = 0;
+        song[2] = 0;
+        song[3] = 0;
+        song[4] = 0;
+        song[5] = 0;
+        song[6] = 0;
+        song[7] = 0;
+        efx[0] = 0;
+        efx[1] = 0;
+        efx[2] = 0;
+        efx[3] = 0;
+        efx[4] = 0;
+        efx[5] = 0;
+        efx[6] = 0;
+        efx[7] = 0;
+        efx[8] = 0;
+        efx[9] = 0;
+        efx[10] = 0;
+        efx[11] = 0;
+        efx[12] = 0;
+        efx[13] = 0;
+        efx[14] = 0;
+        efx[15] = 0;
+        efx[16] = 0;
+        efx[17] = 0;
+        efx[18] = 0;
+        efx[19] = 0;
+        efx[20] = 0;
+        efx[21] = 0;
+        efx[22] = 0;
+        efx[23] = 0;
+        efx[24] = 0;
+        efx[25] = 0;
+        efx[26] = 0;
+        efx[27] = 0;
+        efx[28] = 0;
+        efx[29] = 0;
+        efx[30] = 0;
+        efx[31] = 0;
+        efx[32] = 0;
+        efx[33] = 0;
+        efx[34] = 0;
+        efx[35] = 0;
+        efx[36] = 0;
+        efx[37] = 0;
+        efx[38] = 0;
+        efx[39] = 0;
+        ssOn = ss;
+        songOn = song;
+        efxOn = efx;
+        BeginDraw_9B900();
+        for (i = 0; i < 4; i++) {
+            Channel_9B900 *channel;
+            s32 line;
+
+            channel = &lbl_8032FF08[(u8)i];
+            line = 0;
+            line += i;
+            DrawChannel_9B900(channel, line, 1, ss, song, efx, 0xC0, 0xA0, 0x40);
+        }
+        for (i = 0; i < 28; i++) {
+            Channel_9B900 *channel;
+            s32 line;
+
+            channel = &lbl_803301A8[(u8)i];
+            line = 14;
+            line += i;
+            DrawChannel_9B900(channel, line, 0, ss, song, efx, 0x40, 0x80, 0xC0);
+        }
+        for (i = 0; i < 10; i++) {
+            Channel_9B900 *channel;
+            s32 line;
+
+            channel = &lbl_8032FFC8[(u8)i];
+            line = 4;
+            line += i;
+            DrawChannel_9B900(channel, line, 0, ss, song, efx, 0xC8, 0x0A, 0x0A);
+        }
+        for (i = 0; i < 3; i++) {
+            s32 line = 0;
+            line += i;
+            if (*ssOn) {
+                DrawLamp_9B900(0x130, line * 8 + 0x20, 0xFF, 0xFF, 0xFF);
+            } else {
+                DrawLamp_9B900(0x130, line * 8 + 0x20, 0xC8, 0x80, 0x80);
+            }
+            ssOn++;
+        }
+        for (i = 0; i < 8; i++) {
+            s32 line = 3;
+            line += i;
+            if (*songOn) {
+                DrawLamp_9B900(0x130, line * 8 + 0x20, 0xFF, 0xFF, 0xFF);
+            } else {
+                DrawLamp_9B900(0x130, line * 8 + 0x20, 0x80, 0xC0, 0x80);
+            }
+            songOn++;
+        }
+        for (i = 0; i < 40; i++) {
+            s32 line = 0xB;
+            line += i;
+            if (*efxOn) {
+                DrawLamp_9B900(0x130, line * 8 + 0x20, 0xFF, 0xFF, 0xFF);
+            } else {
+                DrawLamp_9B900(0x130, line * 8 + 0x20, 0x80, 0x80, 0xFF);
+            }
+            efxOn++;
+        }
+    }
+}
+#pragma pop
+#pragma gcc_extensions reset
 #pragma pop
 /* Draw the debug guide rectangle and optional T/E markers from lbl_80367110. */
 void fn_8009CF28(void) {
@@ -875,6 +628,7 @@ void fn_8009D0E8(s32 arg0, s32 arg1) {
 #pragma push
 #pragma optimization_level 4
 #pragma use_lmw_stmw on
+#pragma opt_strength_reduction off
 #pragma opt_loop_invariants off
 void fn_8009D95C(s32 arg0, s32 arg1) {
     void fn_80007124(void *);

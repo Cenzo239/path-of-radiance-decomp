@@ -214,100 +214,98 @@ void fn_80036998(void *arg0, s32 arg1);
 #pragma global_optimizer reset
 s32 fn_80036A24(u8 *arg0);
 #pragma opt_strength_reduction off
-s32 fn_80036B20(void *arg0, s32 arg1) {
-    void * fn_80016B7C(u32);
-    u8 rank;
-    u8 *base2;
-    s32 cnt2;
-    u8 *p;
-    u8 *elem;
-    u8 *base;
-    u8 value;
-    void *unit;
+typedef struct BondEnt_80036B20 { u32 unit; u8 lv[3]; u8 pad; } BondEnt_80036B20;
+typedef struct BondTbl_80036B20 { u32 unk0; u32 num; BondEnt_80036B20 e[1]; } BondTbl_80036B20;
+typedef struct Person_80036B20 { u8 pad[0x50]; BondTbl_80036B20 *bond; } Person_80036B20;
+typedef struct Unit_80036B20 { u8 pad[0x188]; Person_80036B20 *person; u8 pad2[0x88]; u8 points[1]; } Unit_80036B20;
+static inline u8 Num_80036B20(const Person_80036B20 *p) {
+    return p->bond == NULL ? 0 : (u8)p->bond->num;
+}
+static inline u8 Rank_80036B20(BondEnt_80036B20 *b, Unit_80036B20 *u, s32 i) {
+    u8 v;
+    if (b == NULL) return 0;
+    v = u->points[i];
+    if (v <= b->lv[0]) return 0;
+    if (v <= b->lv[1]) return 1;
+    if (v <= b->lv[2]) return 2;
+    return 3;
+}
+static inline BondTbl_80036B20 *Tbl_80036B20(const Unit_80036B20 *u) { return ((const Person_80036B20 *)u->person)->bond; }
+static inline s32 CountA_80036B20(Unit_80036B20 *u, BondTbl_80036B20 *t) {
+    s32 n;
+    BondTbl_80036B20 *q;
     s32 i;
-    s32 cnt;
-    u8 *e;
     s32 off;
-    u8 *person;
-    u8 *person2;
-    s32 off2;
-    s32 j;
+    Person_80036B20 *p;
+    p = u->person;
+    if (t == NULL) return 0;
+    n = 0;
+    i = n;
+    off = n;
+    for (; i < Num_80036B20(p); off += 8, i++) {
+        q = (BondTbl_80036B20 *)((u8 *)t + off);
+        if (q->e[0].unit != 0) {
+            switch (Rank_80036B20(&q->e[0], u, i)) {
+            case 3: n++;
+            case 2: n++;
+            case 1: n++;
+                break;
+            }
+        }
+    }
+    return n;
+}
+static inline s32 CountB_80036B20(Unit_80036B20 *u) {
+    u8 *q;
+    Person_80036B20 *p;
+    s32 off;
+    s32 n;
+    s32 i;
+    s32 o;
+    p = u->person;
+    if (p->bond == NULL) return 0;
+    n = 0;
+    i = n;
+    off = n;
+    for (; i < Num_80036B20(p); off += 8, i++) {
+        o = off + 8;
+        q = (u8 *)Tbl_80036B20(u);
+        if (*(u32 *)(q + o) != 0) {
+            q += o;
+            switch (Rank_80036B20((BondEnt_80036B20 *)q, u, i)) {
+            case 3: n++;
+            case 2: n++;
+            case 1: n++;
+                break;
+            }
+        }
+    }
+    return n;
+}
+static inline s32 IsRankUp_80036B20(Unit_80036B20 *u, s32 k) {
+    u8 v;
+    BondEnt_80036B20 *b;
+    s32 r;
+    b = &u->person->bond->e[k];
+    if (b == NULL) return 0;
+    v = u->points[k];
+    r = 0;
+    if (v == b->lv[0] || v == b->lv[1] || v == b->lv[2]) r = 1;
+    return r;
+}
+s32 fn_80036B20(void *arg0, s32 arg1) {
+    void *fn_80016B7C(u32);
+    Unit_80036B20 *u = arg0;
+    BondTbl_80036B20 *t;
+    Unit_80036B20 *o;
 
-    p = (u8 *)arg0;
-    person = *(u8 **)(p + 0x188);
-    base = *(u8 **)(person + 0x50);
-    if (base == 0) return 0;
-    if (base == 0) { cnt = 0; } else {
-        cnt = 0;
-        i = cnt;
-        off = cnt;
-        while (i < (u8)(*(u8 **)(person + 0x50) == 0 ? 0 : (u8)*(u32 *)(*(u8 **)(person + 0x50) + 4))) {
-            elem = base + off;
-            if (*(u32 *)(elem + 8) != 0) {
-                e = elem + 8;
-                if (e == 0) {
-                    rank = 0;
-                } else {
-                    value = p[i + 0x214];
-                    if (value <= *(u8 *)(e + 4)) rank = 0;
-                    else if (value <= *(u8 *)(e + 5)) rank = 1;
-                    else if (value <= *(u8 *)(e + 6)) rank = 2;
-                    else rank = 3;
-                }
-                switch (rank) {
-                case 3: cnt++;
-                case 2: cnt++;
-                case 1: cnt++;
-                    break;
-                }
-            }
-            off += 8;
-            i++;
-        }
-    }
-    if (cnt >= 5) return 0;
-    elem = base + arg1 * 8;
-    unit = fn_80016B7C(*(s32 *)(elem + 8));
-    if (unit == 0) return 0;
-    person2 = *(u8 **)((u8 *)unit + 0x188);
-    base2 = *(u8 **)(person2 + 0x50);
-    if (base2 == 0) {
-        cnt2 = 0;
-    } else {
-        cnt2 = 0;
-        j = cnt2;
-        off2 = cnt2;
-        while (j < (u8)(*(u8 **)(person2 + 0x50) == 0 ? 0 : (u8)*(u32 *)(*(u8 **)(person2 + 0x50) + 4))) {
-            base2 = *(u8 **)(*(u8 **)((u8 *)unit + 0x188) + 0x50);
-            elem = base2 + off2 + 8;
-            if (*(u32 *)elem != 0) {
-                e = elem;
-                if (e == 0) {
-                    rank = 0;
-                } else {
-                    value = ((u8 *)unit)[j + 0x214];
-                    if (value <= *(u8 *)(e + 4)) rank = 0;
-                    else if (value <= *(u8 *)(e + 5)) rank = 1;
-                    else if (value <= *(u8 *)(e + 6)) rank = 2;
-                    else rank = 3;
-                }
-                switch (rank) {
-                case 3: cnt2++;
-                case 2: cnt2++;
-                case 1: cnt2++;
-                    break;
-                }
-            }
-            off2 += 8;
-            j++;
-        }
-    }
-    if (cnt2 >= 5) return 0;
-    e = *(u8 **)(*(u8 **)(p + 0x188) + 0x50) + (arg1 * 8 + 8);
-    if (e == 0) return 0;
-    value = p[arg1 + 0x214];
-    if (value == *(u8 *)(e + 4) || value == *(u8 *)(e + 5) || value == *(u8 *)(e + 6)) return 1;
-    return 0;
+    t = u->person->bond;
+    if (t == NULL) return 0;
+    if (CountA_80036B20(u, u->person->bond) >= 5) return 0;
+    o = fn_80016B7C(t->e[arg1].unit);
+    if (o == NULL) return 0;
+    if (CountB_80036B20(o) >= 5) return 0;
+    return IsRankUp_80036B20(u, arg1);
 }
 #pragma global_optimizer off
 #pragma scheduling off

@@ -132,55 +132,68 @@ extern "C" void fn_801B0564(void *arg0);
 
 extern "C" void fn_801B0978(void *arg0);
 #pragma cplusplus on
+/* Widgets: every constructor level stores its own vtable. The declared root destructor
+   matters: with it MWCC keeps the constructor's `this` as its own copy, which delays the
+   derived vtable's address in the schedule. */
+extern "C" {
+void *fn_800C42D8(s32);
+extern u8 lbl_8028FDB0[]; extern u8 lbl_80292230[]; extern const u8 lbl_8029759C[];
+}
+struct WidgetVirt {
+    virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0; virtual void v3() = 0;
+    virtual void v4() = 0; virtual void v5() = 0; virtual void v6() = 0; virtual void v7() = 0;
+    virtual void v8() = 0; virtual void v9() = 0; virtual void v10() = 0; virtual void v11(void *) = 0;
+    virtual void v12(s32) = 0;
+};
+struct WidgetRoot {
+    void *vtable;
+    s32 refCount;
+    ~WidgetRoot();
+    WidgetRoot() { *(void **)this = lbl_8028FDB0; refCount = 0; }
+    void *operator new(unsigned long n) { return fn_800C42D8(n); }
+};
+struct Widget : WidgetRoot {
+    s16 id;
+    s16 left, top, right, bottom;
+    s16 x12, x14, w, h, x1A, x1C;
+    u8 c1E, c1F, c20, c21;
+    s16 pri;
+    s16 x24;
+    f32 x28, x2C, x30;
+    s32 x34, x38;
+    ~Widget();
+    s16 GetW() const { return right - left; }
+    s16 GetH() const { return bottom - top; }
+    s16 GetTop() const { return top; }
+    void SetPos(s16 x, s16 y) { SetX(x); SetY(y); }
+    void SetX(s16 x) { right = x + GetW(); left = x; }
+    void SetY(s16 y) { bottom = y + GetH(); top = y; }
+    Widget(s16 x, s16 y, s16 ww, s16 hh, s16 p) {
+        *(void **)this = lbl_80292230; id = -1;
+        left = x; top = y; right = x + ww; bottom = y + hh;
+        x12 = 0; x14 = 0; w = ww; h = hh; x1A = 0; x1C = 0;
+        c1E = 0xFF; c1F = 0xFF; c20 = 0xFF; c21 = 0xFF;
+        pri = p; x24 = 0;
+        x28 = 1.0f; x2C = 1.0f; x30 = 1.0f;
+        x34 = 0; x38 = 0;
+    }
+};
+struct Cursor48 : Widget {
+    u8 x3C; s16 x3E, x40, x42, x44;
+    Cursor48(s16 x, s16 y, s16 ww, s16 hh) : Widget(x, y, ww, hh, 0x1F4) {
+        *(const void **)this = lbl_8029759C; x3C = 1; x3E = 2; x40 = -1; x42 = -1; x44 = -1;
+        ((WidgetVirt *)this)->v8();
+    }
+};
 extern "C" void fn_801B0AEC(void *arg0) {
 #pragma cplusplus on
-    void *fn_800C42D8(s32);
     void *fn_8013FF94(void *, s32, s32);
     void fn_801658DC(void *, s32);
-    extern u8 lbl_8028FDB0[], lbl_80292230[];
-    extern const u8 lbl_8029759C[];
-    extern const f32 lbl_8036B0A8;
     u8 *obj;
     s32 caption;
     void *child;
-    f32 zf;
 
-    obj = (u8 *)fn_800C42D8(0x48);
-    if (obj) {
-        *(void **)obj = lbl_8028FDB0;
-        *(s32 *)(obj + 4) = 0;
-        *(void **)obj = lbl_80292230;
-        *(s16 *)(obj + 8) = -1;
-        *(s16 *)(obj + 0xA) = 0x260;
-        *(s16 *)(obj + 0xC) = 0x108;
-        *(s16 *)(obj + 0xE) = 0x368;
-        *(s16 *)(obj + 0x10) = 0x180;
-        *(s16 *)(obj + 0x12) = 0;
-        *(s16 *)(obj + 0x14) = 0;
-        *(s16 *)(obj + 0x16) = 0x108;
-        *(s16 *)(obj + 0x18) = 0x78;
-        *(s16 *)(obj + 0x1A) = 0;
-        *(s16 *)(obj + 0x1C) = 0;
-        obj[0x1E] = 0xFF;
-        obj[0x1F] = 0xFF;
-        obj[0x20] = 0xFF;
-        obj[0x21] = 0xFF;
-        *(s16 *)(obj + 0x22) = 0x1F4;
-        *(s16 *)(obj + 0x24) = 0;
-        zf = lbl_8036B0A8;
-        *(f32 *)(obj + 0x28) = zf;
-        *(f32 *)(obj + 0x2C) = zf;
-        *(f32 *)(obj + 0x30) = zf;
-        *(s32 *)(obj + 0x34) = 0;
-        *(s32 *)(obj + 0x38) = 0;
-        *(const void **)obj = lbl_8029759C;
-        obj[0x3C] = 1;
-        *(s16 *)(obj + 0x3E) = 2;
-        *(s16 *)(obj + 0x40) = -1;
-        *(s16 *)(obj + 0x42) = -1;
-        *(s16 *)(obj + 0x44) = -1;
-        ((SetupMenuObj *)obj)->v8();
-    }
+    obj = (u8 *)new Cursor48(0x260, 0x108, 0x108, 0x78);
     *(u8 **)((u8 *)arg0 + 0x58) = obj;
     obj = *(u8 **)((u8 *)arg0 + 0x58);
     if (obj) (*(s32 *)(obj + 4))++;

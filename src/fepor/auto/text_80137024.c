@@ -720,6 +720,7 @@ extern "C" void fn_80137024(void *arg0, s32 arg1) {
 }
 
 #pragma cplusplus on
+static inline s32 WidthOf(s16 a, s16 b) { return (s16)(b - a); }
 extern "C" void fn_8013729C(void *arg0, s32 arg1) {
     struct Obj {
         virtual void v0() = 0;
@@ -837,8 +838,8 @@ extern "C" void fn_8013729C(void *arg0, s32 arg1) {
     idx = fn_8003AF28(unit);
     self->v9(0xC, 0x82, lbl_802767E0 + 0x5D, fn_8003B58C(unit), idx,
              (s8)(*(u8 **)((u8 *)unit + 0x18C))[0x4F]);
-    pair[0] = fn_8003A398(unit);
     pair[1] = fn_8003A398(unit);
+    pair[0] = fn_8003A398(unit);
     self->v9(0xC, 0xA2, lbl_802767E0 + 0x65, (s8)(pair[0] - fn_80038748(unit)), pair[1], 0x14);
     idx = fn_8003AEB0(unit);
     self->v9(0x8C, 0x22, lbl_802767E0 + 0x6C, fn_8003B548(unit), idx,
@@ -862,7 +863,7 @@ extern "C" void fn_8013729C(void *arg0, s32 arg1) {
         fn_8000A248();
         obj = fn_8007BA4C(fn_8003A114(unit), 0x100);
         lim = 0x130;
-        register mid = (s16)(self->unkA + ((s16)(self->unkE - self->unkA) >> 1));
+        register mid = (s16)(self->unkA + (WidthOf(self->unkA, self->unkE) >> 1));
         *(u16 *)((u8 *)obj + 0x46) &= (u16)~1;
         *(u16 *)((u8 *)obj + 0x46) |= (u16)(lim > mid);
         x0 = self->unk12;

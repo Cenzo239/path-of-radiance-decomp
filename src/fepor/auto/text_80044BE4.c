@@ -492,6 +492,88 @@ void fn_8004496C(void *arg0, u8 arg1);
 void fn_800449C8(void *arg0);
 
 
+#pragma push
+#pragma pool_strings on
+/* Never called: holds the strings that stand before these two in the pool at 0x8026A660. */
+static const char *fn_80044BE4_Pad(s32 i) {
+    switch (i) {
+    case 0x000: return "\x82\xc8\x82\xb5";
+    case 0x005: return "\x83v\x83\x8c\x83""C\x83\x84\x81[";
+    case 0x010: return "\x82""b\x82o";
+    case 0x015: return "Terminate";
+    case 0x01F: return "Skip";
+    case 0x024: return "Opened";
+    case 0x02B: return "Mine";
+    case 0x030: return "Fragile";
+    case 0x038: return "Unused";
+    case 0x03F: return "Torch";
+    case 0x045: return "Shooter";
+    case 0x04D: return "Unused2";
+    case 0x055: return "Pit";
+    case 0x059: return "Rock";
+    case 0x05E: return "Tmp";
+    case 0x062: return "DoorOpened";
+    case 0x06D: return "RoofOpened";
+    case 0x078: return "TBoxOpened";
+    case 0x083: return "VillageVisited";
+    case 0x092: return "VillageDestroyed";
+    case 0x0A3: return "FalledPit";
+    case 0x0AD: return "FalledRock";
+    case 0x0B8: return "Animated";
+    case 0x0C1: return "Hide";
+    case 0x0C6: return "-";
+    case 0x0C8: return "C";
+    case 0x0CA: return "B";
+    case 0x0CC: return "A";
+    case 0x0CE: return "E_BuildAnim";
+    case 0x0DA: return "E_BuildRotation";
+    case 0x0EA: return "E_BuildColor";
+    case 0x0F7: return "E_BuildFlash";
+    case 0x104: return "E_MapRoofProc";
+    case 0x112: return "zmap/common.cmp";
+    case 0x122: return "dispos.cmp";
+    case 0x12D: return "dispos_c.bin";
+    case 0x13A: return "dispos_n.bin";
+    case 0x147: return "dispos_h.bin";
+    case 0x154: return "dispos_m.bin";
+    case 0x161: return "map.cmp";
+    case 0x169: return "map.bin";
+    case 0x171: return "mapcapacity";
+    case 0x17D: return "mapextra";
+    case 0x186: return "mapbuilddesc";
+    case 0x193: return ".g";
+    case 0x196: return ".gs";
+    case 0x19A: return "texpack";
+    case 0x1A2: return ".tpl";
+    case 0x1A7: return ".ga";
+    case 0x1AB: return "mapbuildinst";
+    case 0x1B8: return "maplight";
+    case 0x1C1: return "mapfog";
+    case 0x1C8: return "mapgrid";
+    case 0x1D0: return "bf.cmp";
+    case 0x1D7: return "mapcapacityB";
+    case 0x1E4: return "mapextraB";
+    case 0x1EE: return "mapbuilddescB";
+    case 0x1FC: return "mapbuildinstB";
+    case 0x20A: return "maplightB";
+    case 0x214: return "mapfogB";
+    case 0x21C: return "zmap/common.tpl";
+    case 0x22C: return "\x83}\x83""b\x83v\x93\xc7\x82\xdd\x8d\x9e\x82\xdd\x8e\x9e\x8a\xd4:%dms\n";
+    case 0x245: return "";
+    case 0x246: return "%s";
+    case 0x249: return "pan  = %3d";
+    case 0x254: return "span = %3d";
+    case 0x25F: return "dist = %3d";
+    case 0x26A: return "uniquepanelRoof";
+    case 0x27A: return "panelindexRoof";
+    case 0x289: return "uniquepanel";
+    case 0x295: return "panelindex";
+    case 0x2A0: return "uniquepanelBase";
+    case 0x2B0: return "panelindexBase";
+    case 0x2BF: return "\x83O\x83\x8a\x83""b\x83h\x83T\x83""C\x83Y\x82\xcd%d\n";
+    }
+    return 0;
+}
 void fn_80044BE4(void *arg0) {
     f32 fn_8002300C(void *, s8, s8, u8);
     void *fn_800C45B8(s32, void *, s32);
@@ -500,42 +582,43 @@ void fn_80044BE4(void *arg0) {
     void DCInvalidateRange(void *, u32);
     void DCFlushRange(void *, u32);
     void *GXBeginDisplayList(void *, u32);
-    s32 GXEndDisplayList(void *);
+    s32 GXEndDisplayList(void);
     void GXBegin(s32, s32, s32);
-    void ConsolePrintf(void *, s32);
+    void ConsolePrintf(const char *, ...);
     void *memcpy(void *, void *, s32);
-    extern u8 lbl_8026A660[];
     extern u8 lbl_802CA518[];
     extern f32 lbl_80368F58;
     s32 size;
-    u8 *above;
-    u8 *cell;
+    s32 tile;
     u8 *base;
+    f32 dy;
+    s32 margin;
+    f32 a;
+    u8 *cell;
+    u8 *above;
+    void *buf;
+    u8 *tiles;
     u8 *row;
+    s32 x;
+    void *out;
+    f32 dx;
+    s32 y;
     void *disp;
     volatile f32 *wgpipe;
-    void *buf;
-    s32 x;
-    f32 a;
-    void *out;
-    s32 y;
-    s32 tile;
-    f32 dx;
-    s32 margin;
-    f32 dy;
 
     margin = M2C_FIELD(arg0, u8 *, 0x61);
-    buf = fn_800C45B8(-0x4000, lbl_8026A660 + 0x245, 0);
+    buf = fn_800C45B8(-0x4000, "", 0);
     y = margin;
-    row = (u8 *)buf + (margin << 7);
-    base = row;
+    base = (u8 *)buf + (margin << 7);
+    row = base;
     while (y < M2C_FIELD(arg0, s16 *, 2) - margin) {
         x = margin;
         cell = row + margin;
-        above = (u8 *)buf + (((y - 1) << 7) + margin);
+        above = (u8 *)buf + (y - 1) * 0x80 + margin;
+        tiles = lbl_802CA518 + ((s8)y << 6);
         while (x < M2C_FIELD(arg0, s16 *, 0) - margin) {
             *cell = 0;
-            tile = lbl_802CA518[((s8)y << 6) + ((s8)x + 0x100D)];
+            tile = tiles[(s8)x + 0x100D];
             if (tile == 0xB) goto next_cell;
             if (tile < 0xB) {
                 if (tile == 4) goto next_cell;
@@ -582,15 +665,14 @@ void fn_80044BE4(void *arg0) {
         y += 1;
     }
 
-    disp = fn_800C45B8(0xFFFC0000, lbl_8026A660 + 0x245, 0);
+    disp = fn_800C45B8(0xFFFC0000, "", 0);
     DCInvalidateRange(disp, 0x40000);
     GXBeginDisplayList(disp, 0x40000);
     wgpipe = (volatile f32 *)0xCC008000;
-    row = base;
     y = margin;
     while (y < M2C_FIELD(arg0, s16 *, 2) - margin) {
         x = margin;
-        cell = row + margin;
+        cell = base + margin;
         while (x < M2C_FIELD(arg0, s16 *, 0) - margin) {
             tile = *cell;
             if ((u32)tile != 0) {
@@ -686,25 +768,26 @@ void fn_80044BE4(void *arg0) {
             cell += 1;
             x += 1;
         }
-        row += 0x80;
+        base += 0x80;
         y += 1;
     }
 
-    size = GXEndDisplayList(disp);
+    size = GXEndDisplayList();
     out = M2C_FIELD(arg0, void **, 0xA4);
     if (out != 0) {
         fn_800C4588(out);
         M2C_FIELD(arg0, void **, 0xA4) = 0;
     }
-    M2C_FIELD(arg0, void **, 0xA4) = MemAlloc(size, lbl_8026A660 + 0x245, 0);
+    M2C_FIELD(arg0, void **, 0xA4) = MemAlloc(size, "", 0);
     M2C_FIELD(arg0, s32 *, 0xA8) = size;
     DCFlushRange(M2C_FIELD(arg0, void **, 0xA4), size);
     memcpy(M2C_FIELD(arg0, void **, 0xA4), disp, size);
     DCFlushRange(M2C_FIELD(arg0, void **, 0xA4), size);
     fn_800C4588(disp);
     fn_800C4588(buf);
-    ConsolePrintf(lbl_8026A660 + 0x2BF, M2C_FIELD(arg0, s32 *, 0xA8));
+    ConsolePrintf("\x83O\x83\x8a\x83""b\x83h\x83T\x83""C\x83Y\x82\xcd%d\n", M2C_FIELD(arg0, s32 *, 0xA8));
 }
+#pragma pop
 
 #pragma opt_common_subs off
 void fn_80045604(s32 unused) {
@@ -714,20 +797,22 @@ void fn_80045604(s32 unused) {
     extern u8 lbl_802CA518[];
 
     typedef struct { u8 pad[0x408E]; u16 flags; } FlagTile;
-
     u16 *fp;
-    s32 v;
-    const u8 *entry;
-    s16 count;
-    const u8 *cell;
-    int left;
-    const s16 *entries;
-    const s16 *data;
+    s32 x2;
     s32 x;
-    int y;
-    s16 entryCount;
+    s16 count;
+    const s16 *highData;
     const u8 *p;
+    const s16 *pairData;
+    int left;
+    const u8 *entry;
     int i;
+    int y;
+    const s16 *data;
+    s32 high;
+    int j;
+    s32 v;
+    int y2;
 
     if (fn_8000D354(lbl_8026A660 + 0x2D3) != 0) {
         data = fn_8000D2BC(lbl_8026A660 + 0x2D3);
@@ -743,34 +828,34 @@ void fn_80045604(s32 unused) {
     }
 
     if (fn_8000D354(lbl_8026A660 + 0x2DB) != 0) {
-        data = fn_8000D2BC(lbl_8026A660 + 0x2DB);
-        left = *data++;
-        cell = (u8 *)data;
+        highData = fn_8000D2BC(lbl_8026A660 + 0x2DB);
+        left = *highData++;
+        p = (u8 *)highData;
         for (; left > 0; left--) {
-            x = (s8)cell[0];
-            v = cell[2];
-            y = (s8)cell[1];
-            cell += 3;
-            fp = &((FlagTile *)(lbl_802CA518 + ((x + (y << 6)) * 2)))->flags;
+            x2 = (s8)p[0];
+            high = p[2];
+            y2 = (s8)p[1];
+            p += 3;
+            fp = &((FlagTile *)(lbl_802CA518 + ((x2 + (y2 << 6)) * 2)))->flags;
             {
                 u32 t = *fp;
                 t &= ~0x0F00;
-                t |= v << 8;
+                t |= (u8)high << 8;
                 *fp = t;
             }
         }
     }
 
     if (fn_8000D354(lbl_8026A660 + 0x2E5) != 0) {
-        entries = fn_8000D2BC(lbl_8026A660 + 0x2E5);
-        entry = (u8 *)(entries + 1);
-        entryCount = *entries;
-        for (i = 0; i < entryCount; i++) {
+        pairData = fn_8000D2BC(lbl_8026A660 + 0x2E5);
+        count = *pairData++;
+        entry = (u8 *)pairData;
+        for (j = 0; j < count; j++) {
             v = entry[2];
-            x = (s8)entry[0];
+            x2 = (s8)entry[0];
             y = (s8)entry[1];
             entry += 3;
-            ((FlagTile *)(lbl_802CA518 + ((x + (y << 6)) * 2)))->flags =
+            ((FlagTile *)(lbl_802CA518 + ((x2 + (y << 6)) * 2)))->flags =
                 (u16)(v + (((~v) << 4) & 0xF0));
         }
     }

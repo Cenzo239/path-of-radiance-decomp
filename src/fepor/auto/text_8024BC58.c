@@ -630,13 +630,13 @@ void fn_8024BCE4(void)
     extern u8 lbl_803689CC;
     extern u8 lbl_803689CD;
 
-    StreamInfo_BCE4 *si;
-    u32 cpos;
+    u32 off;
     u32 len;
     u32 i;
-    u32 off;
-    u32 newLast;
+    StreamInfo_BCE4 *si;
     u32 type;
+    u32 offWrap;
+    u32 cpos;
     SampleInfo_BCE4 newsmp;
 
     if (lbl_803689CD != 0) {
@@ -695,30 +695,30 @@ void fn_8024BCE4(void)
                     case 0:
                         if ((len = si->updateFunction(si->data + si->last, cpos - si->last, NULL, 0, si->user)) != 0 &&
                             si->state == 2) {
-                            newLast = (si->last + len) % si->size;
+                            cpos = (si->last + len) % si->size;
                             if (!(si->flags & 0x20000)) {
-                                if (newLast != 0) {
-                                    fn_80262200(si->data, si->last * 2, (newLast - si->last) * 2, si->hwStreamHandle, 0, 0);
+                                if (cpos != 0) {
+                                    fn_80262200(si->data, si->last * 2, (cpos - si->last) * 2, si->hwStreamHandle, 0, 0);
                                 } else {
                                     fn_80262200(si->data, si->last * 2, (si->size - si->last) * 2, si->hwStreamHandle, 0, 0);
                                 }
                             }
-                            si->last = newLast;
+                            si->last = cpos;
                         }
                         break;
                     case 1:
                         off = (si->last / 14) * 8;
                         if ((len = si->updateFunction((u8 *)si->data + off, cpos - si->last, NULL, 0, si->user)) != 0 &&
                             si->state == 2) {
-                            newLast = (si->last + len) % si->size;
+                            cpos = (si->last + len) % si->size;
                             if (!(si->flags & 0x20000)) {
-                                if (newLast != 0) {
-                                    fn_80262200(si->data, off, ((newLast + 13) / 14) * 8 - off, si->hwStreamHandle, 0, 0);
+                                if (cpos != 0) {
+                                    fn_80262200(si->data, off, ((cpos + 13) / 14) * 8 - off, si->hwStreamHandle, 0, 0);
                                 } else {
                                     fn_80262200(si->data, off, si->bytes - off, si->hwStreamHandle, 0, 0);
                                 }
                             }
-                            si->last = newLast;
+                            si->last = cpos;
                         }
                         break;
                     }
@@ -727,30 +727,30 @@ void fn_8024BCE4(void)
                     case 0:
                         if ((len = si->updateFunction(si->data + si->last, si->size - si->last, NULL, 0, si->user)) != 0 &&
                             si->state == 2) {
-                            newLast = (si->last + len) % si->size;
+                            cpos = (si->last + len) % si->size;
                             if (!(si->flags & 0x20000)) {
-                                if (newLast == 0) {
+                                if (cpos == 0) {
                                     fn_80262200(si->data, si->last * 2, si->bytes - si->last * 2, si->hwStreamHandle, 0, 0);
                                 } else {
-                                    fn_80262200(si->data, si->last * 2, (newLast - si->last) * 2, si->hwStreamHandle, 0, 0);
+                                    fn_80262200(si->data, si->last * 2, (cpos - si->last) * 2, si->hwStreamHandle, 0, 0);
                                 }
                             }
-                            si->last = newLast;
+                            si->last = cpos;
                         }
                         break;
                     case 1:
                         off = (si->last / 14) * 8;
                         if ((len = si->updateFunction((u8 *)si->data + off, si->size - si->last, NULL, 0, si->user)) != 0 &&
                             si->state == 2) {
-                            newLast = (si->last + len) % si->size;
+                            cpos = (si->last + len) % si->size;
                             if (!(si->flags & 0x20000)) {
-                                if (newLast == 0) {
+                                if (cpos == 0) {
                                     fn_80262200(si->data, off, si->bytes - off, si->hwStreamHandle, 0, 0);
                                 } else {
-                                    fn_80262200(si->data, off, ((newLast + 13) / 14) * 8 - off, si->hwStreamHandle, 0, 0);
+                                    fn_80262200(si->data, off, ((cpos + 13) / 14) * 8 - off, si->hwStreamHandle, 0, 0);
                                 }
                             }
-                            si->last = newLast;
+                            si->last = cpos;
                         }
                         break;
                     }
@@ -759,36 +759,36 @@ void fn_8024BCE4(void)
                     case 0:
                         if ((len = si->updateFunction(si->data + si->last, si->size - si->last, si->data, cpos, si->user)) != 0 &&
                             si->state == 2) {
-                            newLast = (si->last + len) % si->size;
+                            cpos = (si->last + len) % si->size;
                             if (!(si->flags & 0x20000)) {
                                 if (len > si->size - si->last) {
                                     fn_80262200(si->data, si->last * 2, si->bytes - si->last * 2, si->hwStreamHandle, 0, 0);
-                                    fn_80262200(si->data, 0, newLast * 2, si->hwStreamHandle, 0, 0);
-                                } else if (newLast == 0) {
+                                    fn_80262200(si->data, 0, cpos * 2, si->hwStreamHandle, 0, 0);
+                                } else if (cpos == 0) {
                                     fn_80262200(si->data, si->last * 2, si->bytes - si->last * 2, si->hwStreamHandle, 0, 0);
                                 } else {
-                                    fn_80262200(si->data, si->last * 2, (newLast - si->last) * 2, si->hwStreamHandle, 0, 0);
+                                    fn_80262200(si->data, si->last * 2, (cpos - si->last) * 2, si->hwStreamHandle, 0, 0);
                                 }
                             }
-                            si->last = newLast;
+                            si->last = cpos;
                         }
                         break;
                     case 1:
-                        off = (si->last / 14) * 8;
-                        if ((len = si->updateFunction((u8 *)si->data + off, si->size - si->last, si->data, cpos, si->user)) != 0 &&
+                        offWrap = (si->last / 14) * 8;
+                        if ((len = si->updateFunction((u8 *)si->data + offWrap, si->size - si->last, si->data, cpos, si->user)) != 0 &&
                             si->state == 2) {
-                            newLast = (si->last + len) % si->size;
+                            cpos = (si->last + len) % si->size;
                             if (!(si->flags & 0x20000)) {
                                 if (len > si->size - si->last) {
-                                    fn_80262200(si->data, off, si->bytes - off, si->hwStreamHandle, 0, 0);
-                                    fn_80262200(si->data, 0, (newLast / 14) * 8, si->hwStreamHandle, 0, 0);
-                                } else if (newLast == 0) {
-                                    fn_80262200(si->data, off, si->bytes - off, si->hwStreamHandle, 0, 0);
+                                    fn_80262200(si->data, offWrap, si->bytes - offWrap, si->hwStreamHandle, 0, 0);
+                                    fn_80262200(si->data, 0, (cpos / 14) * 8, si->hwStreamHandle, 0, 0);
+                                } else if (cpos == 0) {
+                                    fn_80262200(si->data, offWrap, si->bytes - offWrap, si->hwStreamHandle, 0, 0);
                                 } else {
-                                    fn_80262200(si->data, off, ((newLast + 13) / 14) * 8 - off, si->hwStreamHandle, 0, 0);
+                                    fn_80262200(si->data, offWrap, ((cpos + 13) / 14) * 8 - offWrap, si->hwStreamHandle, 0, 0);
                                 }
                             }
-                            si->last = newLast;
+                            si->last = cpos;
                         }
                         break;
                     }

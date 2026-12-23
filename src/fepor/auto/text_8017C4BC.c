@@ -1820,6 +1820,18 @@ extern "C" void fn_8017CC50(void *arg0, void *arg1) {
 #pragma global_optimizer reset
 #pragma dont_inline reset
 
+#pragma cplusplus on
+struct Window_8017CE1C {
+    virtual void v08();
+    virtual void v0C();
+    virtual void v10();
+    virtual void v14(void *);
+};
+extern "C" {
+static inline void DrawFrame_8017CE1C(void *w) { ((Window_8017CE1C *)w)->v10(); }
+static inline void DrawBody_8017CE1C(void *w, void *ctx) { ((Window_8017CE1C *)w)->v14(ctx); }
+}
+#pragma cplusplus reset
 static inline s16 GetS16_8017CE1C(const void *p) { return *(const s16 *)p; }
 static inline u8 CtxIdle_8017CE1C(void *c) {
     u8 r = 0;
@@ -1837,6 +1849,18 @@ static inline u8 CtxIsTop_8017CE1C(void *c, void *w) {
         r = 1;
     }
     return r;
+}
+static inline u8 NextLevel_8017CE1C(void *unit) {
+    s8 level = *(s8 *)((u8 *)unit + 0x19A);
+    s32 next = 1;
+    if (level < 0x14) {
+        next = level + 1;
+    }
+    return next;
+}
+static inline f32 Abs_8017CE1C(f32 v) {
+    f64 a = __fabs(v);
+    return a;
 }
 void fn_8017CE1C(void *self, void *arg1) {
     u32 OSGetTick(void);
@@ -1868,27 +1892,27 @@ void fn_8017CE1C(void *self, void *arg1) {
     extern f32 lbl_8036ABF0;
     extern f32 lbl_8036ABF4;
     extern f64 lbl_8036ABF8;
-    void *str;
-    s16 t26;
-    void *a1;
-    u8 dig;
-    s16 halfW;
-    s16 t30;
+    u8 flag;
+    void *unit;
     s16 t29;
-    s16 x;
-    f32 ftmp;
-    u32 tick;
     u32 tpm;
-    u32 bus;
+    f32 f2;
+    s16 t26;
     u32 ms;
     s32 t31;
-    u8 flag;
-    f32 f2;
-    void *unit;
+    u32 bus;
+    u32 tick;
+    s16 x;
+    s16 y;
+    f32 ftmp;
+    s16 t30;
+    s16 h;
+    void *str;
+    void *title;
     u8 v;
+    s16 halfW;
 
-    a1 = arg1;
-    (*(void (**)(void *))(*(u32 *)self + 0x10))(self);
+    DrawFrame_8017CE1C(self);
     fn_80154C04(0, 0,
         (s16)(*(s16 *)((u8 *)self + 0xE) - *(s16 *)((u8 *)self + 0xA)),
         (s16)(*(s16 *)((u8 *)self + 0x10) - *(s16 *)((u8 *)self + 0xC)),
@@ -1897,50 +1921,45 @@ void fn_8017CE1C(void *self, void *arg1) {
     fn_80009C0C(lbl_8036ABDC);
     fn_8000A174(0, (u16)(*(u32 *)((u8 *)self + 0x34) | 3));
     fn_8000A248();
-    str = fn_8000E0E4((u8 *)lbl_80278838 + 0x36);
-    fn_8001019C(0x2A, (s16)(((0x20 - fn_800102BC(-1, lbl_8036ABE0)) >> 1) + 0x10), 0x10, str);
+    title = fn_8000E0E4((u8 *)lbl_80278838 + 0x36);
+    fn_8001019C(0x2A, (s16)(((0x20 - fn_800102BC(-1, lbl_8036ABE0)) >> 1) + 0x10), 0x10, title);
     x = (s16)((s16)(*(s16 *)((u8 *)self + 0xE) - *(s16 *)((u8 *)self + 0xA)) - 0x34);
-    t29 = (s16)(((0x20 - fn_800102BC(-1, lbl_8036ABE0)) >> 1) + 0x10);
+    y = (s16)(((0x20 - fn_800102BC(-1, lbl_8036ABE0)) >> 1) + 0x10);
     fn_80007898(6);
-    fn_80006B18(x, t29, 0, 0, *(s16 *)((u8 *)self + 0x3C));
+    fn_80006B18(x, y, 0, 0, *(s16 *)((u8 *)self + 0x3C));
     fn_80007884();
-    fn_8001019C(x, t29, 0x10, (u8 *)lbl_80278838 + 0x49);
-    (*(void (**)(void *, void *))(*(u32 *)self + 0x14))(self, a1);
+    fn_8001019C(x, y, 0x10, (u8 *)lbl_80278838 + 0x49);
+    DrawBody_8017CE1C(self, arg1);
     fn_8000A258();
     fn_80009C0C(lbl_8036ABDC);
     fn_8000A174(0, (u16)(*(u32 *)((u8 *)self + 0x34) | 3));
     fn_8000A248();
     t30 = (s16)((s16)(*(s16 *)((u8 *)self + 0x16) - *(s16 *)((u8 *)self + 0x12)) >> 2);
-    t26 = (s16)(*(s16 *)((u8 *)self + 0x18) - *(s16 *)((u8 *)self + 0x14));
+    h = (s16)(*(s16 *)((u8 *)self + 0x18) - *(s16 *)((u8 *)self + 0x14));
     ftmp = (f32)(fn_800102BC(-1, lbl_8036ABE0) >> 1);
-    t29 = (s16)((0.6666667f) * (f32)t26 - ftmp);
+    t29 = (s16)((0.6666667f) * (f32)h - ftmp);
     t26 = (s16)((0.6666667f) * (f32)(s16)(*(s16 *)((u8 *)self + 0x18) - *(s16 *)((u8 *)self + 0x14)) - lbl_8036ABE4);
     fn_8001019C((s16)(t30 - 0x20), t29, 0x10, (u8 *)lbl_80278838 + 0x4B);
     fn_80154F1C((s16)(t30 + 0x20), (s16)(t26 + 2), 2, GetS16_8017CE1C((u8 *)self + 0x3E), 0x10);
-    flag = CtxIsTop_8017CE1C(a1, self);
+    flag = CtxIsTop_8017CE1C(arg1, self);
     unit = *(void **)((u8 *)self + 0x40);
     halfW = (s16)((s16)(*(s16 *)((u8 *)self + 0x16) - *(s16 *)((u8 *)self + 0x12)) >> 1);
     fn_8000A258();
     fn_8000A174(0, (u16)(*(u32 *)((u8 *)self + 0x34) | 3));
     fn_8000A248();
     str = fn_8000E0E4((u8 *)lbl_80278838 + 0x4D);
-    t26 = (s16)fn_80010B78(str, -1, lbl_8036ABE0);
+    t31 = fn_80010B78(str, -1, lbl_8036ABE0);
     fn_8001003C(halfW, t29, 0x10, 1, 0, lbl_8036ABE0, lbl_8036ABE8, str);
-    halfW = (s16)(t26 + halfW + 4);
+    halfW += t31 + 4;
     if (fn_800386B0(unit) != 0xFF && (s32)(fn_800386B0(unit) + GetS16_8017CE1C((u8 *)self + 0x3E)) >= 0x64) {
-        v = *(u8 *)((u8 *)unit + 0x19A);
-        dig = 1;
-        if ((s8)v < 0x14) {
-            dig = (u8)((s8)v + 1);
-        }
-        fn_8001003C(halfW, t29, 6, 1, 0, lbl_8036ABE0, lbl_8036ABE8, (const char *)((u8 *)lbl_80278838 + 0x54), dig);
+        fn_8001003C(halfW, t29, 6, 1, 0, lbl_8036ABE0, lbl_8036ABE8, (const char *)((u8 *)lbl_80278838 + 0x54), NextLevel_8017CE1C(unit));
         tick = OSGetTick();
         bus = *(u32 *)0x800000F8 >> 2;
         tpm = bus / 1000;
         ms = tick / tpm;
         ftmp = (f32)(ms % 1000) / lbl_8036ABEC;
         if (flag != 0) {
-            f2 = (f32)__fabs((f64)(lbl_8036ABF4 * (f32)cos((f64)(lbl_8036ABF0 * ftmp))));
+            f2 = Abs_8017CE1C(lbl_8036ABF4 * (f32)cos((f64)(lbl_8036ABF0 * ftmp)));
         } else {
             f2 = lbl_8036ABE8;
         }
@@ -1948,7 +1967,7 @@ void fn_8017CE1C(void *self, void *arg1) {
     } else {
         fn_8001003C(halfW, t29, 1, 1, 0, lbl_8036ABE0, lbl_8036ABE8, (const char *)((u8 *)lbl_80278838 + 0x54), *(s8 *)((u8 *)unit + 0x19A));
     }
-    halfW = (s16)(halfW + 0x30);
+    halfW += 0x30;
     fn_8000A258();
     fn_8000A174(0, (u16)(*(u32 *)((u8 *)self + 0x34) | 3));
     fn_8000A248();
@@ -1956,14 +1975,14 @@ void fn_8017CE1C(void *self, void *arg1) {
     t31 = fn_80010B78(str, -1, lbl_8036ABE0);
     fn_8001003C(halfW, t29, 0x10, 1, 0, lbl_8036ABE0, lbl_8036ABE8, str);
     t26 = *(s16 *)((u8 *)self + 0x3E);
-    halfW = (s16)(t31 + halfW + 4);
+    halfW += t31 + 4;
     if (t26 != 0) {
         v = (u8)(fn_800386B0(unit) + t26);
         if (v >= 0x64) {
             if (fn_8003863C(unit) == 0x27) {
                 v = 0xFF;
             } else {
-                v = (u8)(v - 0x64);
+                v -= 0x64;
             }
         }
         if (v != 0xFF) {

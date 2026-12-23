@@ -3,7 +3,7 @@
 #pragma use_lmw_stmw on
 /* Draws a scrolling list window: scrolls the row offset towards 0, draws each visible row's text, then each row's model
    (rotated, scaled, placed beside the row), then the arrow buttons, the scroll bar extents and the child items.
-   Not exact yet: what is left is register numbering and the place of two sign extensions. */
+   Not exact yet: what is left is register numbering and the order of one sign extension. */
 #pragma cplusplus on
 
 typedef f32 Mtx[3][4];
@@ -104,9 +104,9 @@ struct BoundCall {
 };
 
 static inline void ForEach(CNode *first, CNode *last, BoundCall f) {
-    for (; first != last; first = first->next) {
-        f(first->val);
-    }
+    CNode *e = last;
+    CNode *p = first;
+    for (; p != e; p = p->next) f(p->val);
 }
 
 struct Button {
@@ -189,7 +189,7 @@ extern "C" void fn_801D2118(ListWin *w, s32 arg1) {
     s16 top;
     s16 x;
     f32 fx;
-    s16 end;
+    s32 end;
     s16 n;
     s16 row;
     s16 row2;
@@ -233,11 +233,11 @@ extern "C" void fn_801D2118(ListWin *w, s32 arg1) {
     h = w->RowH();
     scroll = w->scroll;
     if (w->scroll < 0.0f) {
-        if ((*(volatile f32 *)&w->scroll += h * 0.25f) >= -lbl_80367098[0]) {
+        if ((*(volatile f32 *)&w->scroll += h / 4.0f) >= -lbl_80367098[0]) {
             w->scroll = 0.0f;
         }
     } else if (w->scroll > 0.0f) {
-        if ((*(volatile f32 *)&w->scroll -= h * 0.25f) <= lbl_80367098[0]) {
+        if ((*(volatile f32 *)&w->scroll -= h / 4.0f) <= lbl_80367098[0]) {
             w->scroll = 0.0f;
         }
     }
@@ -255,11 +255,9 @@ extern "C" void fn_801D2118(ListWin *w, s32 arg1) {
         Advance(it, row);
         x = (s16)w->x;
         i = (dir > 0) ? -1 : 0;
-        end = (s16)rows;
-        if (dir < 0) {
-            end++;
-        }
-        for (; i < end; i++, row++) {
+        end = (dir < 0) ? (s16)rows + 1 : (s16)rows;
+        s16 last = end;
+        for (; i < last; i++, row++) {
             if ((u32)row >= w->count) {
                 break;
             }
@@ -306,7 +304,7 @@ extern "C" void fn_801D2118(ListWin *w, s32 arg1) {
             if ((u32)row2 >= w->count) {
                 break;
             }
-            ry = (s16)scroll + i2 * h + w->y + w->rowH;
+            ry = (s16)scroll + i2 * h + w->y + w->RowH();
             model = it.n->val.model;
             if (model != NULL) {
                 fx = x2 + w->xA;

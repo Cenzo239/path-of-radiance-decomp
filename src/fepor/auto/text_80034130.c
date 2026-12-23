@@ -199,27 +199,27 @@ void fn_800340F0(void *arg0);
 
 void fn_80034120(void *arg0);
 u8 fn_8000CE68(s32);
-static inline u8 Roll_80034130(s32 v, u8 flag) {
+static inline u8 Roll_80034130(s16 v, u8 flag) {
     u8 n = 0;
     if (v >= 0x64) {
-        n = 1;
         v -= 0x64;
+        n++;
     }
-    if ((s16)v >= 0x64) {
+    if (v >= 0x64) {
         v -= 0x64;
         n++;
     }
     if (flag != 0) {
-        if (fn_8000CE68((s16)v) || fn_8000CE68((s16)v)) {
+        if (fn_8000CE68(v) || fn_8000CE68(v)) {
             n++;
         }
-    } else if (fn_8000CE68((s16)v)) {
+    } else if (fn_8000CE68(v)) {
         n++;
     }
     return n;
 }
 #pragma use_lmw_stmw on
-void fn_80034130(void *arg0, void *arg1) {
+void fn_80034130(u8 *arg0, void *arg1) {
     u8 fn_80105BC0(void *, s32);
     void *fn_80037C20(void *);
     u8 fn_8000CE68(s32);
@@ -233,18 +233,18 @@ void fn_80034130(void *arg0, void *arg1) {
     s32 fn_8003B490(void *);
     void fn_80034068(void *, s32, u8);
 
-    s16 gr[8];
-    s16 *p;
     u8 flag;
-    u8 *cls;
-    void **slot;
     u8 *bonus;
+    void **slot;
+    u8 *cls;
     s8 excess;
     u8 g;
+    s16 *p;
+    s16 gr[8];
 
+    flag = fn_80105BC0(arg0 + 0x1BC, 0x4B);
     p = gr;
-    flag = fn_80105BC0((u8 *)arg0 + 0x1BC, 0x4B);
-    cls = *(u8 **)((u8 *)arg0 + 0x188);
+    cls = *(u8 **)(arg0 + 0x188);
     p[0] = cls[0x25];
     p[1] = cls[0x26];
     p[2] = cls[0x27];
@@ -268,85 +268,88 @@ void fn_80034130(void *arg0, void *arg1) {
         }
     }
 
-    *(u8 *)((u8 *)arg0 + 0x2DE) = 0;
-    *(u8 *)((u8 *)arg0 + 0x2DD) = 0;
-    *(u8 *)((u8 *)arg0 + 0x2DC) = 0;
-    *(u8 *)((u8 *)arg0 + 0x2DB) = 0;
-    *(u8 *)((u8 *)arg0 + 0x2DA) = 0;
-    *(u8 *)((u8 *)arg0 + 0x2D9) = 0;
-    *(u8 *)((u8 *)arg0 + 0x2D8) = 0;
-    *(u8 *)((u8 *)arg0 + 0x2D7) = 0;
-    *(u8 *)((u8 *)arg0 + 0x2D7) = Roll_80034130(p[0], flag);
-    *(u8 *)((u8 *)arg0 + 0x2D8) = Roll_80034130(p[1], flag);
-    *(u8 *)((u8 *)arg0 + 0x2D9) = Roll_80034130(p[2], flag);
-    *(u8 *)((u8 *)arg0 + 0x2DA) = Roll_80034130(p[3], flag);
-    *(u8 *)((u8 *)arg0 + 0x2DB) = Roll_80034130(p[4], flag);
-    *(u8 *)((u8 *)arg0 + 0x2DC) = Roll_80034130(p[5], flag);
-    *(u8 *)((u8 *)arg0 + 0x2DD) = Roll_80034130(p[6], flag);
-    *(u8 *)((u8 *)arg0 + 0x2DE) = Roll_80034130(p[7], flag);
+    arg0[0x2DE] = 0;
+    arg0[0x2DD] = 0;
+    arg0[0x2DC] = 0;
+    arg0[0x2DB] = 0;
+    arg0[0x2DA] = 0;
+    arg0[0x2D9] = 0;
+    arg0[0x2D8] = 0;
+    arg0[0x2D7] = 0;
+    {
+        s16 v = p[0];
+        arg0[0x2D7] = Roll_80034130(v, flag);
+    }
+    arg0[0x2D8] = Roll_80034130(p[1], flag);
+    arg0[0x2D9] = Roll_80034130(p[2], flag);
+    arg0[0x2DA] = Roll_80034130(p[3], flag);
+    arg0[0x2DB] = Roll_80034130(p[4], flag);
+    arg0[0x2DC] = Roll_80034130(p[5], flag);
+    arg0[0x2DD] = Roll_80034130(p[6], flag);
+    arg0[0x2DE] = Roll_80034130(p[7], flag);
 
-    excess = (s8)(*(u8 *)((u8 *)arg0 + 0x2D7) + fn_8003B658(arg0) - (*(u8 **)((u8 *)arg0 + 0x18C))[0x4C]);
+    excess = (s8)(arg0[0x2D7] + fn_8003B658(arg0) - (*(u8 **)(arg0 + 0x18C))[0x4C]);
     if (excess >= 0) {
-        *(u8 *)((u8 *)arg0 + 0x2D7) -= excess;
+        arg0[0x2D7] -= excess;
     }
-    excess = (s8)(*(u8 *)((u8 *)arg0 + 0x2D8) + fn_8003B614(arg0) - (*(u8 **)((u8 *)arg0 + 0x18C))[0x4D]);
+    excess = (s8)(arg0[0x2D8] + fn_8003B614(arg0) - (*(u8 **)(arg0 + 0x18C))[0x4D]);
     if (excess >= 0) {
-        *(u8 *)((u8 *)arg0 + 0x2D8) -= excess;
+        arg0[0x2D8] -= excess;
     }
-    excess = (s8)(*(u8 *)((u8 *)arg0 + 0x2D9) + fn_8003B5D0(arg0) - (*(u8 **)((u8 *)arg0 + 0x18C))[0x4E]);
+    excess = (s8)(arg0[0x2D9] + fn_8003B5D0(arg0) - (*(u8 **)(arg0 + 0x18C))[0x4E]);
     if (excess >= 0) {
-        *(u8 *)((u8 *)arg0 + 0x2D9) -= excess;
+        arg0[0x2D9] -= excess;
     }
-    excess = (s8)(*(u8 *)((u8 *)arg0 + 0x2DA) + fn_8003B58C(arg0) - (*(u8 **)((u8 *)arg0 + 0x18C))[0x4F]);
+    excess = (s8)(arg0[0x2DA] + fn_8003B58C(arg0) - (*(u8 **)(arg0 + 0x18C))[0x4F]);
     if (excess >= 0) {
-        *(u8 *)((u8 *)arg0 + 0x2DA) -= excess;
+        arg0[0x2DA] -= excess;
     }
-    excess = (s8)(*(u8 *)((u8 *)arg0 + 0x2DB) + fn_8003B548(arg0) - (*(u8 **)((u8 *)arg0 + 0x18C))[0x50]);
+    excess = (s8)(arg0[0x2DB] + fn_8003B548(arg0) - (*(u8 **)(arg0 + 0x18C))[0x50]);
     if (excess >= 0) {
-        *(u8 *)((u8 *)arg0 + 0x2DB) -= excess;
+        arg0[0x2DB] -= excess;
     }
-    excess = (s8)(*(u8 *)((u8 *)arg0 + 0x2DC) + fn_8003B518(arg0) - 0x28);
+    excess = (s8)(arg0[0x2DC] + fn_8003B518(arg0) - 0x28);
     if (excess >= 0) {
-        *(u8 *)((u8 *)arg0 + 0x2DC) -= excess;
+        arg0[0x2DC] -= excess;
     }
-    excess = (s8)(*(u8 *)((u8 *)arg0 + 0x2DD) + fn_8003B4D4(arg0) - (*(u8 **)((u8 *)arg0 + 0x18C))[0x52]);
+    excess = (s8)(arg0[0x2DD] + fn_8003B4D4(arg0) - (*(u8 **)(arg0 + 0x18C))[0x52]);
     if (excess >= 0) {
-        *(u8 *)((u8 *)arg0 + 0x2DD) -= excess;
+        arg0[0x2DD] -= excess;
     }
-    excess = (s8)(*(u8 *)((u8 *)arg0 + 0x2DE) + fn_8003B490(arg0) - (*(u8 **)((u8 *)arg0 + 0x18C))[0x53]);
+    excess = (s8)(arg0[0x2DE] + fn_8003B490(arg0) - (*(u8 **)(arg0 + 0x18C))[0x53]);
     if (excess >= 0) {
-        *(u8 *)((u8 *)arg0 + 0x2DE) -= excess;
+        arg0[0x2DE] -= excess;
     }
 
-    g = *(u8 *)((u8 *)arg0 + 0x2D7);
+    g = arg0[0x2D7];
     if ((s8)g != 0) {
         fn_80034068(arg1, 0x2A, g);
     }
-    g = *(u8 *)((u8 *)arg0 + 0x2D8);
+    g = arg0[0x2D8];
     if ((s8)g != 0) {
         fn_80034068(arg1, 0x2B, g);
     }
-    g = *(u8 *)((u8 *)arg0 + 0x2D9);
+    g = arg0[0x2D9];
     if ((s8)g != 0) {
         fn_80034068(arg1, 0x2C, g);
     }
-    g = *(u8 *)((u8 *)arg0 + 0x2DA);
+    g = arg0[0x2DA];
     if ((s8)g != 0) {
         fn_80034068(arg1, 0x2D, g);
     }
-    g = *(u8 *)((u8 *)arg0 + 0x2DB);
+    g = arg0[0x2DB];
     if ((s8)g != 0) {
         fn_80034068(arg1, 0x2E, g);
     }
-    g = *(u8 *)((u8 *)arg0 + 0x2DC);
+    g = arg0[0x2DC];
     if ((s8)g != 0) {
         fn_80034068(arg1, 0x2F, g);
     }
-    g = *(u8 *)((u8 *)arg0 + 0x2DD);
+    g = arg0[0x2DD];
     if ((s8)g != 0) {
         fn_80034068(arg1, 0x30, g);
     }
-    g = *(u8 *)((u8 *)arg0 + 0x2DE);
+    g = arg0[0x2DE];
     if ((s8)g != 0) {
         fn_80034068(arg1, 0x31, g);
     }

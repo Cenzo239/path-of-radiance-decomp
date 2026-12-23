@@ -3555,282 +3555,227 @@ void fn_80101448(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32
 void fn_801014BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7);
 #pragma push
 #pragma optimization_level 4
-int fn_80101530(int arg0, int a1, int a2, int a3, int a4, int a5, int a6, int a7) {
-#pragma opt_common_subs off
-s8 fn_8003A398(void *);
-void fn_800FB96C(u8,s8,s8,s32,s8,s8,s8,s8,u8);
-u16 fn_800FCF48(s8,s8);
-void fn_800FE690(s16,s16,s32,void *,s32,s32);
-void fn_800FE770(s16,s16,s32,s32,s32);
-u8 fn_800FE84C(s8,s8);
-extern u8 lbl_802CA518[];
+typedef struct AiMap_80101530 {
+    s32 width;
+    s32 height;
+    s8 x0;
+    s8 y0;
+    s8 x1;
+    s8 y1;
+    u8 padC;
+    u8 unit[0x6101];
+    s16 move[0x1040];
+    s16 range[0x2000];
+    u16 attack[0x1000];
+    s8 hidden[0x6002];
+    s16 *current;
+} AiMap_80101530;
+typedef struct AiUnit_80101530 {
+    u8 pad0[0x198];
+    u8 id;
+    u8 pad199[5];
+    s8 x;
+    s8 y;
+    u8 pad1A0[0xB4];
+    u32 flags;
+} AiUnit_80101530;
 
-    s16 sp1C;
-    s32 sp18;
-    s32 sp14;
-    u8 sp11;
-    u8 sp10;
-    s32 sp8;
-    u8 *base;
-    s32 var_r0;
-    s16 var_r14;
-    s16 var_r20;
-    s16 var_r21;
-    s16 var_r22;
-    s16 var_r23;
-    s16 var_r25;
-    u16 var_r24;
-    s16 var_r26;
-    s32 temp_r3;
-    s32 temp_r4;
-    s32 var_r17;
-    s32 var_r0_2;
-    s32 var_r18;
-    s32 var_r5;
-    s32 temp_r30;
-    u8 temp_r3_3;
-    s32 var_r19;
-    s16 temp_r3_4;
-    void *temp_r27;
-    void *temp_r28;
+#define MAP_80101530 ((AiMap_80101530 *)lbl_802CA518)
+#define MOVE_80101530 ((s16 *)(lbl_802CA518 + 0x610E))  /* move[] and range[] of the map */
+#define RANGE_80101530 ((s16 *)(lbl_802CA518 + 0x818E))
+/* Order: go to the best free tile around (x, y) that the unit can reach. Tiles where
+ * fn_800FCF48 gives more than `limit`, and tiles further away than now, are only fallbacks. */
+void fn_80101530(AiUnit_80101530 *unit, s16 x, s16 y, u8 order, u16 limit, u8 mode, u8 fallback, s32 range) {
+    s8 fn_8003A398(void *);
+    void fn_800FB96C(u8, s8, s8, s32, s8, s8, s8, s8, u8);
+    u16 fn_800FCF48(s8, s8);
+    void fn_800FE690(s32, s32, s32, void *, s32, s32);
+    void fn_800FE770(s32, s32, s32, s32, s32);
+    u8 fn_800FE84C(s8, s8);
+    extern u8 lbl_802CA518[];
+    s16 bestY;
+    s16 bestCost;
+    s32 xMin;
+    s32 yMax;
+    s16 bestX;
+    s32 reach;
+    s16 riskX;
+    u16 risk;
+    s16 riskY;
+    s16 farCost;
+    s32 unitX;
+    s16 farX;
+    s16 farY;
+    s32 xMax;
+    s32 yCur;
+    s32 yMin;
+    s32 unitY;
+    s32 xCur;
 
-    *(u8 *)&sp10 = a3;
-    *(u8 *)&sp11 = a6;
-    if ((((s16)a1) == (s8)*(s8 *)((u8 *)arg0+0x19e)) && (((s16)a2) == (s8)*(s8 *)((u8 *)arg0+0x19f))) {
-        u8 t = a3;
-        sp8 = 0;
-        fn_800FB96C(t, (s8)a1, (s8)a2, 0, (s8)a1, (s8)a2, -1, 0, 0);
+    if (x == unit->x && y == unit->y) {
+        fn_800FB96C(order, x, y, 0, x, y, -1, 0, 0);
         return;
     }
-    if (((u8)a5) != 0) {
-        fn_800FE770(((s16)a1), ((s16)a2), 0, 6, *(s32 *)(lbl_802CA518) * *(s32 *)(lbl_802CA518+4));
+    if (mode) {
+        fn_800FE770(x, y, 0, 6, MAP_80101530->width * MAP_80101530->height);
     } else {
-        fn_800FE690(((s16)a1), ((s16)a2), 0, *(void **)((u8 *)arg0+0x190), 6, *(s32 *)(lbl_802CA518) * *(s32 *)(lbl_802CA518+4));
+        fn_800FE690(x, y, 0, *(void **)((u8 *)unit + 0x190), 6, MAP_80101530->width * MAP_80101530->height);
     }
-    base = lbl_802CA518;
-    if (*(s16 *)(base + (((s8)a1 + ((s8)a2 << 6)) * 2) + 0x610e) < 0) {
-        var_r0 = 0x7FFF;
-    } else {
-        base += 0x10000;
-        base += (*(s8 *)((u8 *)arg0+0x19e) + (*(s8 *)((u8 *)arg0+0x19f) << 6)) * 2;
-        var_r0 = *(s16 *)(base - 0x7e72);
+    bestCost = MOVE_80101530[(s8)x + ((s8)y << 6)] < 0 ? 0x7FFF : RANGE_80101530[unit->x + (unit->y << 6)];
+    unitX = unit->x;
+    risk = 0xFFFF;
+    unitY = unit->y;
+    bestX = -1;
+    farCost = 0x7FFF;
+    reach = range < 0 ? fn_8003A398(unit) : range;
+    xMin = unitX - reach;
+    if (xMin < MAP_80101530->x0) {
+        xMin = MAP_80101530->x0;
     }
-    var_r26 = (s16)var_r0;
-    a1 = (s8)*(s8 *)((u8 *)arg0+0x19e);
-    var_r24 = 0xFFFF;
-    a2 = (s8)*(s8 *)((u8 *)arg0+0x19f);
-    var_r25 = -1;
-    var_r22 = 0x7FFF;
-    if (a7 < 0) {
-        var_r5 = fn_8003A398((void *)arg0);
-    } else {
-        var_r5 = a7;
+    yMin = unitY - reach;
+    if (yMin < MAP_80101530->y0) {
+        yMin = MAP_80101530->y0;
     }
-    sp18 = a1 - var_r5;
-    if (sp18 < (s8)*(s8 *)(lbl_802CA518+0x8)) {
-        sp18 = (s32)(s8)*(s8 *)(lbl_802CA518+0x8);
+    xMax = unitX + reach;
+    if (xMax > MAP_80101530->x1 - 1) {
+        xMax = MAP_80101530->x1 - 1;
     }
-    var_r0_2 = a2 - var_r5;
-    if (var_r0_2 < (s8)*(s8 *)(lbl_802CA518+0x9)) {
-        var_r0_2 = (s8)*(s8 *)(lbl_802CA518+0x9);
+    yMax = unitY + reach;
+    if (yMax > MAP_80101530->y1 - 1) {
+        yMax = MAP_80101530->y1 - 1;
     }
-    var_r19 = a1 + var_r5;
-    temp_r3 = (s8)*(s8 *)(lbl_802CA518+0xA) - 1;
-    if (var_r19 > temp_r3) {
-        var_r19 = temp_r3;
-    }
-    sp14 = a2 + var_r5;
-    temp_r4 = (s8)*(s8 *)(lbl_802CA518+0xB) - 1;
-    if (sp14 > temp_r4) {
-        sp14 = temp_r4;
-    }
-    var_r18 = var_r0_2;
-    for (; var_r18 <= sp14; var_r18++) {
-        var_r17 = sp18;
-        temp_r30 = (s8)var_r18 << 6;
-        for (; var_r17 <= var_r19; var_r17++) {
-            temp_r27 = lbl_802CA518 + (((s8)var_r17 + temp_r30) * 2);
-            if (*(s16 *)((u8 *)temp_r27+0x610e) >= 0) {
-                temp_r28 = lbl_802CA518 + temp_r30 + (s8)var_r17;
-                if ((*(s8 *)((u8 *)temp_r28+0xe18e) == 0) && (fn_800FE84C((s8)var_r17,(s8)var_r18) == 0) && ((temp_r3_3 = *(u8 *)((u8 *)temp_r28+13), ((temp_r3_3 == 0) != 0)) || (temp_r3_3 == (u8)*(u8 *)((u8 *)arg0+0x198))) && ((temp_r27=(u8 *)temp_r27+0x818e), *(s16 *)temp_r27 >= 0)) {
-                    if (((u16)a4) < fn_800FCF48((s8)var_r17, (s8)var_r18)) {
-                        if (var_r24 > fn_800FCF48((s8)var_r17, (s8)var_r18)) {
-                            var_r14 = (s16)var_r17;
-                            var_r24 = fn_800FCF48((s8)var_r17, (s8)var_r18);
-                            var_r23 = (s16)var_r18;
-                        }
-                    } else {
-                        temp_r3_4 = *(s16 *)temp_r27;
-                        if (var_r26 < temp_r3_4) {
-                            if (var_r22 > temp_r3_4) {
-                                var_r22 = temp_r3_4;
-                                var_r21 = (s16)var_r17;
-                                var_r20 = (s16)var_r18;
-                            }
-                        } else {
-                            var_r26 = temp_r3_4;
-                            sp1C = (s16)var_r18;
-                            var_r25 = (s16)var_r17;
-                        }
+    for (yCur = yMin; yCur <= yMax; yCur++) {
+        for (xCur = xMin; xCur <= xMax; xCur++) {
+            if (MAP_80101530->move[(s8)xCur + ((s8)yCur << 6)] >= 0 && MAP_80101530->hidden[(s8)xCur + ((s8)yCur << 6)] == 0
+                && !fn_800FE84C(xCur, yCur)
+                && (MAP_80101530->unit[(s8)xCur + ((s8)yCur << 6)] == 0 || MAP_80101530->unit[(s8)xCur + ((s8)yCur << 6)] == unit->id)
+                && MAP_80101530->range[(s8)xCur + ((s8)yCur << 6)] >= 0) {
+                if (limit < fn_800FCF48(xCur, yCur)) {
+                    if (risk > fn_800FCF48(xCur, yCur)) {
+                        risk = fn_800FCF48(xCur, yCur);
+                        riskX = xCur;
+                        riskY = yCur;
                     }
+                } else if (bestCost < MAP_80101530->range[(s8)xCur + ((s8)yCur << 6)]) {
+                    if (farCost > MAP_80101530->range[(s8)xCur + ((s8)yCur << 6)]) {
+                        farCost = MAP_80101530->range[(s8)xCur + ((s8)yCur << 6)];
+                        farX = xCur;
+                        farY = yCur;
+                    }
+                } else {
+                    bestCost = MAP_80101530->range[(s8)xCur + ((s8)yCur << 6)];
+                    bestX = xCur;
+                    bestY = yCur;
                 }
             }
         }
     }
-    if (var_r25 != -1) {
-        sp8 = 0;
-        fn_800FB96C(sp10, (s8)var_r25, (s8)sp1C, 0, (s8)var_r25, (s8)sp1C, -1, 0, 0);
+    if (bestX != -1) {
+        fn_800FB96C(order, bestX, bestY, 0, bestX, bestY, -1, 0, 0);
+    } else if (fallback && farCost != 0x7FFF) {
+        fn_800FB96C(order, farX, farY, 0, farX, farY, -1, 0, 0);
+    } else if (fallback && risk != 0xFFFF) {
+        fn_800FB96C(order, riskX, riskY, 0, riskX, riskY, -1, 0, 0);
+    }
+}
+
+/* Order: go to the best free tile around (x, y) that the unit can reach. Tiles where
+ * fn_800FCF48 gives more than `limit`, and tiles further away than now, are only fallbacks. */
+void fn_80101960(AiUnit_80101530 *unit, s16 x, s16 y, u8 order, u16 limit, u8 mode, u8 fallback, s32 range) {
+    s8 fn_8003A398(void *);
+    void fn_800FB96C(u8, s8, s8, s32, s8, s8, s8, s8, u8);
+    u16 fn_800FCF48(s8, s8);
+    void fn_800FE490(s32, s32, void *, s32, s32);
+    void fn_800FE590(s32, s32, void *, s32, s32);
+    u8 fn_800FE84C(s8, s8);
+    extern u8 lbl_802CA518[];
+    s16 bestY;
+    s16 bestCost;
+    s32 xMin;
+    s32 yMax;
+    s16 bestX;
+    s32 reach;
+    s16 riskX;
+    u16 risk;
+    s16 riskY;
+    s16 farCost;
+    s32 unitX;
+    s16 farX;
+    s16 farY;
+    s32 xMax;
+    s32 yCur;
+    s32 yMin;
+    s32 unitY;
+    s32 xCur;
+
+    if (x == unit->x && y == unit->y) {
+        fn_800FB96C(order, x, y, 0, x, y, -1, 0, 0);
         return;
     }
-    if (((u32)sp11 != 0) && (var_r22 != 0x7FFF)) {
-        sp8 = 0;
-        fn_800FB96C(sp10, (s8)var_r21, (s8)var_r20, 0, (s8)var_r21, (s8)var_r20, -1, 0, 0);
-        return;
+    if (mode) {
+        fn_800FE590(x, y, unit, 6, MAP_80101530->width * MAP_80101530->height);
+    } else {
+        fn_800FE490(x, y, unit, 6, MAP_80101530->width * MAP_80101530->height);
     }
-    if (((u32)sp11 != 0) && (var_r24 != 0xFFFF)) {
-        sp8 = 0;
-        fn_800FB96C(sp10, (s8)var_r14, (s8)var_r23, 0, (s8)var_r14, (s8)var_r23, -1, 0, 0);
+    bestCost = MOVE_80101530[(s8)x + ((s8)y << 6)] < 0 ? 0x7FFF : RANGE_80101530[unit->x + (unit->y << 6)];
+    unitX = unit->x;
+    risk = 0xFFFF;
+    unitY = unit->y;
+    bestX = -1;
+    farCost = 0x7FFF;
+    reach = range < 0 ? fn_8003A398(unit) : range;
+    xMin = unitX - reach;
+    if (xMin < MAP_80101530->x0) {
+        xMin = MAP_80101530->x0;
+    }
+    yMin = unitY - reach;
+    if (yMin < MAP_80101530->y0) {
+        yMin = MAP_80101530->y0;
+    }
+    xMax = unitX + reach;
+    if (xMax > MAP_80101530->x1 - 1) {
+        xMax = MAP_80101530->x1 - 1;
+    }
+    yMax = unitY + reach;
+    if (yMax > MAP_80101530->y1 - 1) {
+        yMax = MAP_80101530->y1 - 1;
+    }
+    for (yCur = yMin; yCur <= yMax; yCur++) {
+        for (xCur = xMin; xCur <= xMax; xCur++) {
+            if (MAP_80101530->move[(s8)xCur + ((s8)yCur << 6)] >= 0 && MAP_80101530->hidden[(s8)xCur + ((s8)yCur << 6)] == 0
+                && !fn_800FE84C(xCur, yCur)
+                && (MAP_80101530->unit[(s8)xCur + ((s8)yCur << 6)] == 0 || MAP_80101530->unit[(s8)xCur + ((s8)yCur << 6)] == unit->id)
+                && MAP_80101530->range[(s8)xCur + ((s8)yCur << 6)] >= 0) {
+                if (limit < fn_800FCF48(xCur, yCur)) {
+                    if (risk > fn_800FCF48(xCur, yCur)) {
+                        risk = fn_800FCF48(xCur, yCur);
+                        riskX = xCur;
+                        riskY = yCur;
+                    }
+                } else if (bestCost < MAP_80101530->range[(s8)xCur + ((s8)yCur << 6)]) {
+                    if (farCost > MAP_80101530->range[(s8)xCur + ((s8)yCur << 6)]) {
+                        farCost = MAP_80101530->range[(s8)xCur + ((s8)yCur << 6)];
+                        farX = xCur;
+                        farY = yCur;
+                    }
+                } else {
+                    bestCost = MAP_80101530->range[(s8)xCur + ((s8)yCur << 6)];
+                    bestX = xCur;
+                    bestY = yCur;
+                }
+            }
+        }
+    }
+    if (bestX != -1) {
+        fn_800FB96C(order, bestX, bestY, 0, bestX, bestY, -1, 0, 0);
+    } else if (fallback && farCost != 0x7FFF) {
+        fn_800FB96C(order, farX, farY, 0, farX, farY, -1, 0, 0);
+    } else if (fallback && risk != 0xFFFF) {
+        fn_800FB96C(order, riskX, riskY, 0, riskX, riskY, -1, 0, 0);
     }
 }
 #pragma pop
 #pragma opt_common_subs off
-int fn_80101960(int arg0, int a1, int a2, int a3, int a4, int a5, int a6, int a7) {
-#pragma opt_common_subs off
-s8 fn_8003A398(void *);
-void fn_800FB96C(u8,s8,s8,s32,s8,s8,s8,s8,u8);
-u16 fn_800FCF48(s8,s8);
-void fn_800FE490(s16,s16,void *,s32,s32);
-void fn_800FE590(s16,s16,void *,s32,s32);
-u8 fn_800FE84C(s8,s8);
-extern u8 lbl_802CA518[];
-
-    s16 sp1C;
-    s32 sp18;
-    s32 sp14;
-    u8 sp11;
-    u8 sp10;
-    s32 sp8;
-    u8 *base;
-    s32 var_r0;
-    s16 var_r14;
-    s16 var_r20;
-    s16 var_r21;
-    s16 var_r22;
-    s16 var_r23;
-    s16 var_r25;
-    u16 var_r24;
-    s16 var_r26;
-    s32 temp_r3;
-    s32 temp_r4;
-    s32 var_r17;
-    s32 var_r0_2;
-    s32 var_r18;
-    s32 var_r5;
-    s32 temp_r30;
-    u8 temp_r3_3;
-    s32 var_r19;
-    s16 temp_r3_4;
-    void *temp_r27;
-    void *temp_r28;
-
-    *(u8 *)&sp10 = a3;
-    *(u8 *)&sp11 = a6;
-    if ((((s16)a1) == (s8)*(s8 *)((u8 *)arg0+0x19e)) && (((s16)a2) == (s8)*(s8 *)((u8 *)arg0+0x19f))) {
-        u8 t = a3;
-        sp8 = 0;
-        fn_800FB96C(t, (s8)a1, (s8)a2, 0, (s8)a1, (s8)a2, -1, 0, 0);
-        return;
-    }
-    if (((u8)a5) != 0) {
-        fn_800FE590(((s16)a1), ((s16)a2), (void *)arg0, 6, *(s32 *)(lbl_802CA518) * *(s32 *)(lbl_802CA518+4));
-    } else {
-        fn_800FE490(((s16)a1), ((s16)a2), (void *)arg0, 6, *(s32 *)(lbl_802CA518) * *(s32 *)(lbl_802CA518+4));
-    }
-    base = lbl_802CA518;
-    if (*(s16 *)(base + (((s8)a1 + ((s8)a2 << 6)) * 2) + 0x610e) < 0) {
-        var_r0 = 0x7FFF;
-    } else {
-        base += 0x10000;
-        base += (*(s8 *)((u8 *)arg0+0x19e) + (*(s8 *)((u8 *)arg0+0x19f) << 6)) * 2;
-        var_r0 = *(s16 *)(base - 0x7e72);
-    }
-    var_r26 = (s16)var_r0;
-    a1 = (s8)*(s8 *)((u8 *)arg0+0x19e);
-    var_r24 = 0xFFFF;
-    a2 = (s8)*(s8 *)((u8 *)arg0+0x19f);
-    var_r25 = -1;
-    var_r22 = 0x7FFF;
-    if (a7 < 0) {
-        var_r5 = fn_8003A398((void *)arg0);
-    } else {
-        var_r5 = a7;
-    }
-    sp18 = a1 - var_r5;
-    if (sp18 < (s8)*(s8 *)(lbl_802CA518+0x8)) {
-        sp18 = (s32)(s8)*(s8 *)(lbl_802CA518+0x8);
-    }
-    var_r0_2 = a2 - var_r5;
-    if (var_r0_2 < (s8)*(s8 *)(lbl_802CA518+0x9)) {
-        var_r0_2 = (s8)*(s8 *)(lbl_802CA518+0x9);
-    }
-    var_r19 = a1 + var_r5;
-    temp_r3 = (s8)*(s8 *)(lbl_802CA518+0xA) - 1;
-    if (var_r19 > temp_r3) {
-        var_r19 = temp_r3;
-    }
-    sp14 = a2 + var_r5;
-    temp_r4 = (s8)*(s8 *)(lbl_802CA518+0xB) - 1;
-    if (sp14 > temp_r4) {
-        sp14 = temp_r4;
-    }
-    var_r18 = var_r0_2;
-    for (; var_r18 <= sp14; var_r18++) {
-        var_r17 = sp18;
-        temp_r30 = (s8)var_r18 << 6;
-        for (; var_r17 <= var_r19; var_r17++) {
-            temp_r27 = lbl_802CA518 + (((s8)var_r17 + temp_r30) * 2);
-            if (*(s16 *)((u8 *)temp_r27+0x610e) >= 0) {
-                temp_r28 = lbl_802CA518 + temp_r30 + (s8)var_r17;
-                if ((*(s8 *)((u8 *)temp_r28+0xe18e) == 0) && (fn_800FE84C((s8)var_r17,(s8)var_r18) == 0) && ((temp_r3_3 = *(u8 *)((u8 *)temp_r28+13), ((temp_r3_3 == 0) != 0)) || (temp_r3_3 == (u8)*(u8 *)((u8 *)arg0+0x198))) && ((temp_r27=(u8 *)temp_r27+0x818e), *(s16 *)temp_r27 >= 0)) {
-                    if (((u16)a4) < fn_800FCF48((s8)var_r17, (s8)var_r18)) {
-                        if (var_r24 > fn_800FCF48((s8)var_r17, (s8)var_r18)) {
-                            var_r14 = (s16)var_r17;
-                            var_r24 = fn_800FCF48((s8)var_r17, (s8)var_r18);
-                            var_r23 = (s16)var_r18;
-                        }
-                    } else {
-                        temp_r3_4 = *(s16 *)temp_r27;
-                        if (var_r26 < temp_r3_4) {
-                            if (var_r22 > temp_r3_4) {
-                                var_r22 = temp_r3_4;
-                                var_r21 = (s16)var_r17;
-                                var_r20 = (s16)var_r18;
-                            }
-                        } else {
-                            var_r26 = temp_r3_4;
-                            sp1C = (s16)var_r18;
-                            var_r25 = (s16)var_r17;
-                        }
-                    }
-                }
-            }
-        }
-    }
-    if (var_r25 != -1) {
-        sp8 = 0;
-        fn_800FB96C(sp10, (s8)var_r25, (s8)sp1C, 0, (s8)var_r25, (s8)sp1C, -1, 0, 0);
-        return;
-    }
-    if (((u32)sp11 != 0) && (var_r22 != 0x7FFF)) {
-        sp8 = 0;
-        fn_800FB96C(sp10, (s8)var_r21, (s8)var_r20, 0, (s8)var_r21, (s8)var_r20, -1, 0, 0);
-        return;
-    }
-    if (((u32)sp11 != 0) && (var_r24 != 0xFFFF)) {
-        sp8 = 0;
-        fn_800FB96C(sp10, (s8)var_r14, (s8)var_r23, 0, (s8)var_r14, (s8)var_r23, -1, 0, 0);
-    }
-}
 #pragma pop
 s32 fn_80101D8C(u8 (*filter)(void *), void *arg1, s16 *outX, s16 *outY);
 #pragma optimization_level reset

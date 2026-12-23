@@ -7,7 +7,8 @@
    Sound init: ARAM/AI/MusyX setup, effect defaults + aux callbacks, DMA buffer check, slot/voice tables, the streaming
    channels' buffers, then the sound thread. Not built; compiles with cflags_game, right size, 27/363 words differ:
    the slot table pointer (original keeps it in r7 via mr., ours in r3) and the hooks initializer's sdata label.
-   Round 33: aux setup through a local `Aux *a` fixes the scheduling swap and the fn_80263C94 reference (27 -> 23). */
+   Round 33: aux setup through a local `Aux *a` fixes the scheduling swap and the fn_80263C94 reference (27 -> 23).
+   Round 53: exact; the slot table goes through `p` and is walked with its own pointer copy. */
 
 typedef struct OSThread OSThread;
 typedef void (*AIDCallback)(void);
@@ -228,14 +229,17 @@ void fn_800B412C(void) {
     lbl_80317338.x444 = 0;
     lbl_80317338.x448 = MemAlloc(0x20000, "", 0);
     lbl_80317338.xec = 0;
-    slot = MemAlloc(0x80, "", 0);
-    lbl_80317338.slots = slot;
-    if (slot == NULL) {
+    p = MemAlloc(0x80, "", 0);
+    lbl_80317338.slots = p;
+    if ((slot = p) == NULL) {
         for (;;) {}
     }
-    for (i = 0; i < 8; i++) {
-        slot[i].x0 = -1;
-        slot[i].x8 = 0;
+    {
+        Slot *s = slot;
+        for (i = 0; i < 8; i++, s++) {
+            s->x0 = -1;
+            s->x8 = 0;
+        }
     }
     v = lbl_80317338.voices = MemAlloc(0x320, "", 0);
     if (v == NULL) {

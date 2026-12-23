@@ -571,6 +571,16 @@ only the strings the code uses.
 | `MonitorPart` (round 52) | `fepor/auto/text_801C85E0.c`: real C++ virtual call, slot 0x2C of the original; the slot layout depends on the host ABI |
 | `new` with constructors (round 52) | `text_801CA814.c`, `text_801EE0C8.c`: the size comes from `sizeof`; fn_801CA814 stores its vtable by hand. Clang may drop the null check after an `operator new` without `noexcept` |
 | first digit loop of fn_801C85E0 (round 52) | the draft up to round 51 never ended; the port may still have that version (not checked) |
+| widget classes (round 53) | `text_801BB7E0.c`, `text_8019588C.c`, `text_80171218.c`: real pointers and vtables; the size in `new` comes from `sizeof` |
+| `Pool_801C5B80` (round 53) | `fepor/auto/text_801C45A4.c`: real pointers, but `<< 2` for the size of the pointer table is only right with 32-bit pointers |
+| `Spot_8002EB54`, `Mover_8002EB54` (round 53) | `fepor/auto/text_8002EA7C.c`: linked list with real pointers; the entries start at a hard-coded `+ 8` |
+| `FileEnt_*`, `Pack_*` of fn_8005C8D8 (round 53) | `fepor/auto/text_8005C8D8.c`: real pointers, allocation of 0x1C bytes is only right with 32-bit pointers |
+| `Map_80044450`, `Unit_80036B20`, `Person_80036B20` (round 53) | `text_80043E88.c`, `text_80036B20.c`: real pointers in game structs |
+| `Channel_9B900`, `TextList_DC9E0`, `AiMap`, `AiParam` (round 53) | `text_8009B55C.c`, `text_800DC7C4.c`, `text_8010D384.c`, `text_80101530.c`: real pointers; `Channel_9B900` has pointers at 0 and 8 and a stride of 0x30 |
+| `SynthJobTab`, `SynthQueue`, `SynthHandleVoice` (round 53) | `fepor/auto/text_80249E3C.c`: MusyX structs with real pointers, u64 flags at 0x114 |
+| `UnitPanel`, `SkillPanel` (round 53) | `text_8007F844.c`, `text_80083F08.c`: real pointers |
+| virtual calls of fn_8017CE1C and `TextList_DC9E0` (round 53) | the slot layout depends on the host ABI; earlier drafts called through raw offsets |
+| `sprintf` arguments of fn_8009D95C (round 53) | the draft had the float and the integer swapped. PowerPC does not care, a native build prints wrong values; the port may still have that version (not checked) |
 
 Related: `#pragma force_active on` blocks (14 files) keep otherwise unreferenced data alive;
 drop them.

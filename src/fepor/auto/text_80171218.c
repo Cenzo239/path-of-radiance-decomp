@@ -1078,9 +1078,76 @@ void *fn_80171218(void *p, s32 x, s32 y, s32 w, s32 style)
 #pragma push
 #pragma cplusplus on
 #pragma optimization_level 4
+/* Widgets: every constructor level stores its own vtable. The declared root destructor
+   matters: with it MWCC keeps the constructor's `this` as its own copy, which delays the
+   derived vtable's address in the schedule. */
+extern "C" {
+void *fn_800C42D8(s32);
+extern u8 lbl_8028FDB0[]; extern u8 lbl_80292230[]; extern u8 lbl_80292178[]; extern u8 lbl_80291A3C[];
+extern u8 lbl_802919DC[];
+}
+struct WidgetVirt {
+    virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0; virtual void v3() = 0;
+    virtual void v4() = 0; virtual void v5() = 0; virtual void v6() = 0; virtual void v7() = 0;
+    virtual void v8() = 0; virtual void v9() = 0; virtual void v10() = 0; virtual void v11(void *) = 0;
+    virtual void v12(s32) = 0;
+};
+struct WidgetRoot {
+    void *vtable;
+    s32 refCount;
+    ~WidgetRoot();
+    WidgetRoot() { *(void **)this = lbl_8028FDB0; refCount = 0; }
+    void *operator new(unsigned long n) { return fn_800C42D8(n); }
+};
+struct Widget : WidgetRoot {
+    s16 id;
+    s16 left, top, right, bottom;
+    s16 x12, x14, w, h, x1A, x1C;
+    u8 c1E, c1F, c20, c21;
+    s16 pri;
+    s16 x24;
+    f32 x28, x2C, x30;
+    s32 x34, x38;
+    ~Widget();
+    s16 GetW() const { return right - left; }
+    s16 GetH() const { return bottom - top; }
+    s16 GetTop() const { return top; }
+    void SetPos(s16 x, s16 y) { SetX(x); SetY(y); }
+    void SetX(s16 x) { right = x + GetW(); left = x; }
+    void SetY(s16 y) { bottom = y + GetH(); top = y; }
+    Widget(s16 x, s16 y, s16 ww, s16 hh, s16 p) {
+        *(void **)this = lbl_80292230; id = -1;
+        left = x; top = y; right = x + ww; bottom = y + hh;
+        x12 = 0; x14 = 0; w = ww; h = hh; x1A = 0; x1C = 0;
+        c1E = 0xFF; c1F = 0xFF; c20 = 0xFF; c21 = 0xFF;
+        pri = p; x24 = 0;
+        x28 = 1.0f; x2C = 1.0f; x30 = 1.0f;
+        x34 = 0; x38 = 0;
+    }
+};
+struct Label50 : Widget {
+    u8 r, g, b, a; s32 x40; s16 x44, x46; s32 x48, x4C;
+    Label50(s16 x, s16 y, s16 ww, s16 hh) : Widget(x, y, ww, hh, 0x1FE) {
+        *(void **)this = lbl_80292178; r = 0xFF; g = 0xFF; b = 0xFF; a = 0xFF; x40 = 0; x44 = 0; x46 = 0;
+        ((WidgetVirt *)this)->v8();
+    }
+};
+struct Panel4C : Widget {
+    s32 x3C, x40, x44, x48, x4C, x50;
+    Panel4C(s16 x, s16 y, s16 ww, s16 hh) : Widget(x, y, ww, hh, 0x1F4) {
+        *(void **)this = lbl_80291A3C; x3C = 0; x40 = 0x1003C; x4C = 0; x50 = 0;
+        ((WidgetVirt *)this)->v8();
+    }
+};
+struct Panel107 : Widget {
+    s32 x3C, x40, x44; u8 x48;
+    Panel107(s16 x, s16 y, s16 ww, s16 hh) : Widget(x, y, ww, hh, 0x1F4) {
+        *(void **)this = lbl_802919DC; x44 = 0; x48 = 1;
+        ((WidgetVirt *)this)->v8();
+    }
+};
 extern "C" void fn_80171374(void *arg0) {
 #pragma opt_common_subs off
-    void *fn_800C42D8(s32);
     void *fn_80179F8C(void *, s16, s16, s16, s16, s32);
     void *fn_80179DEC(void *, s16, s16, s32);
     u8 fn_801EAA88(void);
@@ -1095,7 +1162,7 @@ extern "C" void fn_80171374(void *arg0) {
     void fn_801658DC(void *, void *);
     u8 *fn_8018D900(s32);
     extern void fn_801723A0();
-    extern u8 lbl_802CA264[], lbl_8028FDB0[], lbl_80292230[], lbl_80292178[], lbl_80291A3C[], lbl_802919DC[], lbl_80293C84[], lbl_80293C2C[];
+    extern u8 lbl_802CA264[], lbl_80293C84[], lbl_80293C2C[];
     extern u16 lbl_80278080[];
     extern u32 lbl_802EF4C8[];
     extern const f32 lbl_8036AB6C, lbl_8036AB70, lbl_8036AB78;
@@ -1174,19 +1241,7 @@ extern "C" void fn_80171374(void *arg0) {
     M2C_FIELD(M2C_FIELD(arg0, void **, 0x4C), s16 *, 0x4C) = *(u8 *)((u8 *)lbl_802EF4C8 + 0x15);
     fn_801400F4(arg0, M2C_FIELD(arg0, void **, 0x4C));
 
-    p = fn_800C42D8(0x50);
-    if (p) {
-        init_761F8_base(p, 0x130, 0x94, 0x118, 0x40, 0x1FE);
-        M2C_FIELD(p, void **, 0) = lbl_80292178;
-        M2C_FIELD(p, u8 *, 60) = 0xFF;
-        M2C_FIELD(p, u8 *, 61) = 0xFF;
-        M2C_FIELD(p, u8 *, 62) = 0xFF;
-        M2C_FIELD(p, u8 *, 63) = 0xFF;
-        M2C_FIELD(p, s32 *, 0x40) = 0;
-        M2C_FIELD(p, s16 *, 0x44) = 0;
-        M2C_FIELD(p, s16 *, 0x46) = 0;
-        ((Obj *)p)->v8();
-    }
+    p = new Label50(0x130, 0x94, 0x118, 0x40);
     M2C_FIELD(arg0, void **, 0x48) = p;
     q = M2C_FIELD(arg0, void **, 0x48);
     if (q) M2C_FIELD(q, s32 *, 4)++;
@@ -1210,16 +1265,7 @@ extern "C" void fn_80171374(void *arg0) {
     M2C_FIELD(M2C_FIELD(arg0, void **, 0x48), f32 *, 0x2C) = lbl_8036AB70;
     M2C_FIELD(M2C_FIELD(arg0, void **, 0x48), void **, 0x40) = (u8 *)lbl_80278080 + 0x2BB;
 
-    p = fn_800C42D8(0x54);
-    if (p) {
-        init_761F8_base(p, 0x260, 0x12C, 0x108, 0x55, 0x1F4);
-        M2C_FIELD(p, void **, 0) = lbl_80291A3C;
-        M2C_FIELD(p, s32 *, 0x3C) = 0;
-        M2C_FIELD(p, s32 *, 0x40) = 0x1003C;
-        M2C_FIELD(p, s32 *, 0x4C) = 0;
-        M2C_FIELD(p, s32 *, 0x50) = 0;
-        ((Obj *)p)->v8();
-    }
+    p = new Panel4C(0x260, 0x12C, 0x108, 0x55);
     M2C_FIELD(arg0, void **, 0x44) = p;
     q = M2C_FIELD(arg0, void **, 0x44);
     if (q) M2C_FIELD(q, s32 *, 4)++;
@@ -1230,14 +1276,7 @@ extern "C" void fn_80171374(void *arg0) {
     M2C_FIELD(q, u32 *, 0x34) |= 0x10;
     fn_80138808(M2C_FIELD(arg0, void **, 0x44), fn_8013AC54(M2C_FIELD(arg0, void **, 0x40)));
 
-    p = fn_800C42D8(0x4C);
-    if (p) {
-        init_761F8_base(p, 0x138, 0x6C, 0x108, 0xD0, 0x1F4);
-        M2C_FIELD(p, void **, 0) = lbl_802919DC;
-        M2C_FIELD(p, s32 *, 0x44) = 0;
-        M2C_FIELD(p, u8 *, 0x48) = 1;
-        ((Obj *)p)->v8();
-    }
+    p = new Panel107(0x138, 0x6C, 0x108, 0xD0);
     M2C_FIELD(p, s16 *, 8) = 0x107;
     M2C_FIELD(p, u32 *, 0x34) |= 0x10;
     fn_801378E8(p, ctx);

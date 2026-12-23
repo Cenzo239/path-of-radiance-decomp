@@ -323,128 +323,116 @@ void fn_8005C890(s32 arg0);
 
 void fn_8005C8B4(s32 arg0);
 #pragma opt_common_subs off
+#pragma opt_loop_invariants off
+typedef struct FileEnt_8005C8D8 {
+    s8 name[0x29];
+    s8 group;
+    u8 pad[2];
+    u32 unk2C;
+    u16 flags;
+    u16 refs;
+    u32 time;
+    void *data;
+    u32 size;
+    u8 pad2[0x3C];
+} FileEnt_8005C8D8;
+typedef struct PackItem_8005C8D8 { u32 unk0, unk4; void *data; u32 unkC; } PackItem_8005C8D8;
+typedef struct Pack_8005C8D8 { u32 unk0; u16 num; u16 unk6; PackItem_8005C8D8 item[1]; } Pack_8005C8D8;
+static inline FileEnt_8005C8D8 *Find_8005C8D8(void *data) {
+    extern u8 lbl_802F04E0[];
+    s32 j;
+    for (j = 0; j < 0x400; j++) {
+        if (((FileEnt_8005C8D8 *)lbl_802F04E0)[j].data == data) {
+            return &((FileEnt_8005C8D8 *)lbl_802F04E0)[j];
+        }
+    }
+    return NULL;
+}
+static inline void Clear_8005C8D8(FileEnt_8005C8D8 *e) {
+    e->name[0] = 0;
+    e->unk2C = 0;
+    e->flags = 0;
+    e->refs = 0;
+    e->data = NULL;
+    e->size = 0;
+}
+static inline void Close_8005C8D8(FileEnt_8005C8D8 *e) {
+    void fn_8003FED8(void *);
+    if (e->flags & 1) {
+        fn_8003FED8(e->data);
+        e->flags &= ~1;
+    }
+}
+static inline void Free_8005C8D8(FileEnt_8005C8D8 *e) {
+    void OSYieldThread(void);
+    void fn_800C4588(void *);
+    Pack_8005C8D8 *p;
+    PackItem_8005C8D8 *it;
+    s32 i;
+    FileEnt_8005C8D8 *f;
+    Pack_8005C8D8 *p2;
+    PackItem_8005C8D8 *it2;
+    s32 i2;
+    FileEnt_8005C8D8 *f2;
+    if ((*(volatile u16 *)&e->flags) & 0x1000) {
+        return;
+    }
+    while ((*(volatile u16 *)&e->flags) & 0x80) {
+        OSYieldThread();
+    }
+    if ((*(volatile u16 *)&e->flags) & 0x800) {
+        if ((*(volatile u16 *)&e->flags) & 0x2000) {
+            p = e->data;
+            it = p->item;
+            for (i = 0; i < p->num; it++, i++) {
+                f = Find_8005C8D8(it->data);
+                if (f) {
+                    Close_8005C8D8(f);
+                }
+            }
+        }
+    } else {
+        Close_8005C8D8(e);
+    }
+    if (((*(volatile u16 *)&e->flags) & 0x800) && ((*(volatile u16 *)&e->flags) & 0x2000)) {
+        p2 = e->data;
+        it2 = p2->item;
+        for (i2 = 0; i2 < p2->num; it2++, i2++) {
+            f2 = Find_8005C8D8(it2->data);
+            if (f2) {
+                Clear_8005C8D8(f2);
+            }
+        }
+    }
+    fn_800C4588(e->data);
+    Clear_8005C8D8(e);
+}
 void fn_8005C8D8(arg0)
 s8 arg0;
 {
     void ConsolePrintf(char *, ...);
     s64 OSGetTime(void);
-    void OSYieldThread(void);
-    void fn_8003FED8(void *);
-    void fn_800C4588(void *);
     extern u8 lbl_802F04E0[];
     extern u8 lbl_8026B330[];
-    u8 *entry;
+    FileEnt_8005C8D8 *e;
     u32 time;
-    s32 index;
+    s32 k;
 
     ConsolePrintf((char *)(lbl_8026B330 + 6), arg0);
     time = (u32)(OSGetTime() / (*(u32 *)0x800000F8 >> 2));
-
-    index = 0;
-    entry = lbl_802F04E0;
-    do {
-        if (*(s8 *)entry != 0 && *(u16 *)(entry + 0x32) == 0 &&
-            (arg0 < 0 || *(s8 *)(entry + 0x29) == arg0) &&
-            *(void **)(entry + 0x38) != NULL &&
-            (*(volatile u16 *)(entry + 0x30) & 0x2000) &&
-            !(*(volatile u16 *)(entry + 0x30) & 0x1000)) {
-            if ((*(volatile u16 *)(entry + 0x30) & 0x200) && time < *(u32 *)(entry + 0x34) + 0xA) {
-                ConsolePrintf((char *)(lbl_8026B330 + 0x1C), entry);
+    for (k = 0, e = (FileEnt_8005C8D8 *)lbl_802F04E0; k < 0x400; k++, e++) {
+        if (e->name[0] != 0 && e->refs == 0 && (arg0 < 0 || e->group == arg0) && e->data != NULL &&
+            ((*(volatile u16 *)&e->flags) & 0x2000) && !((*(volatile u16 *)&e->flags) & 0x1000)) {
+            if (((*(volatile u16 *)&e->flags) & 0x200) && time < e->time + 10) {
+                ConsolePrintf((char *)(lbl_8026B330 + 0x1C), e);
             } else {
-                ConsolePrintf((char *)(lbl_8026B330 + 0x4E), entry, *(u32 *)(entry + 0x3C));
-                if (*(volatile u16 *)(entry + 0x30) & 0x1000) {
-                    goto next;
-                }
-                while (*(volatile u16 *)(entry + 0x30) & 0x80) {
-                    OSYieldThread();
-                }
-                if (*(volatile u16 *)(entry + 0x30) & 0x800) {
-                    if (*(volatile u16 *)(entry + 0x30) & 0x2000) {
-                        s32 i;
-                        u8 *item;
-                        u8 *list;
-                        list = *(u8 **)(entry + 0x38);
-                        i = 0;
-                        item = list + 8;
-                        for (; i < *(u16 *)(list + 4); item += 0x10, i++) {
-                            u8 *found;
-                            u32 j;
-                            u32 key;
-                            u8 *e;
-                            unsigned ctr;
-                            e = lbl_802F04E0;
-                            key = *(u32 *)(item + 8);
-                            j = 0;
-                            for (ctr = 0x400; ctr > 0; ctr--) {
-                                if (*(u32 *)(e + 0x38) == key) {
-                                    found = lbl_802F04E0 + j * 0x7C;
-                                    goto found1;
-                                }
-                                e += 0x7C;
-                                j++;
-                            }
-                            found = 0;
-                        found1:
-                            if (found && (*(u16 *)(found + 0x30) & 1)) {
-                                fn_8003FED8(*(void **)(found + 0x38));
-                                *(u16 *)(found + 0x30) &= 0xFFFE;
-                            }
-                        }
-                    }
-                } else if (*(volatile u16 *)(entry + 0x30) & 1) {
-                    fn_8003FED8(*(void **)(entry + 0x38));
-                    *(u16 *)(entry + 0x30) &= 0xFFFE;
-                }
-                if ((*(volatile u16 *)(entry + 0x30) & 0x800) && (*(volatile u16 *)(entry + 0x30) & 0x2000)) {
-                    s32 i;
-                    u8 *item;
-                    u8 *list;
-                    list = *(u8 **)(entry + 0x38);
-                    i = 0;
-                    item = list + 8;
-                    for (; i < *(u16 *)(list + 4); item += 0x10, i++) {
-                        u8 *found;
-                        u32 j;
-                        u32 key;
-                        u8 *e;
-                        unsigned ctr;
-                        e = lbl_802F04E0;
-                        key = *(u32 *)(item + 8);
-                        j = 0;
-                        for (ctr = 0x400; ctr > 0; ctr--) {
-                            if (*(u32 *)(e + 0x38) == key) {
-                                found = lbl_802F04E0 + j * 0x7C;
-                                goto found2;
-                            }
-                            e += 0x7C;
-                            j++;
-                        }
-                        found = 0;
-                    found2:
-                        if (found) {
-                            *(found) = 0;
-                            *(u32 *)(found + 0x2C) = 0;
-                            *(u16 *)(found + 0x30) = 0;
-                            *(u16 *)(found + 0x32) = 0;
-                            *(u32 *)(found + 0x38) = 0;
-                            *(u32 *)(found + 0x3C) = 0;
-                        }
-                    }
-                }
-                fn_800C4588(*(void **)(entry + 0x38));
-                *(u8 *)entry = 0;
-                *(u32 *)(entry + 0x2C) = 0;
-                *(u16 *)(entry + 0x30) = 0;
-                *(u16 *)(entry + 0x32) = 0;
-                *(u32 *)(entry + 0x38) = 0;
-                *(u32 *)(entry + 0x3C) = 0;
+                ConsolePrintf((char *)(lbl_8026B330 + 0x4E), e, e->size);
+                Free_8005C8D8(e);
             }
         }
-    next:
-        index++;
-        entry += 0x7C;
-    } while (index < 0x400);
+    }
 }
+#pragma opt_loop_invariants reset
 #pragma opt_common_subs reset
 #pragma push
 #pragma global_optimizer off

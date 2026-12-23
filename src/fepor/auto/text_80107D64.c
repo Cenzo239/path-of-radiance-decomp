@@ -217,39 +217,132 @@ s32 fn_80107874(void *arg0, void *arg1);
 void fn_80107B54(u32 *cursor, u32 *out, u8 dispos_id);
 
 
-s32 fn_80107D64(void *arg0, u8 *arg1, u8 *arg2, u8 arg3, s32 arg4, void *arg5) {
+typedef struct PlaceMap {
+    s32 w;
+    s32 h;
+    u8 pad08[5];
+    u8 unit[0x1000];
+    u8 kind[0x2000];
+    u8 obj[0x11183];
+    s16 *cost;
+} PlaceMap;
+typedef struct PlaceEntry {
+    u8 pad00[0xA];
+    s8 x;
+    s8 y;
+    u8 pad0C[0x104];
+} PlaceEntry;
+static inline void *UnitAt_80107D64(s32 x, s32 row) {
+    extern u8 lbl_802CA518[];
+    extern u16 lbl_802B14E4[];
+    u8 id = lbl_802CA518[0xD + x + row];
+    if (id != 0) {
+        return (u8 *)lbl_802B14E4 + (id - 1) * 0x280;
+    }
+    return NULL;
+}
+static inline s32 CellCost0_80107D64(void *self, s32 x, s32 y, u8 useCost) {
+    void *fn_80019DBC(u8);
+    extern u8 lbl_802CA518[];
+    s32 row = y << 6;
+    void *unit;
+    if (*(u8 *)(*(u8 **)((u8 *)fn_80019DBC(lbl_802CA518[0x100D + x + row]) + 8) + 7) != 0) {
+        return -1;
+    }
+    unit = UnitAt_80107D64(x, row);
+    if (self != NULL && unit == self) {
+        return 0;
+    }
+    if (unit != NULL) {
+        return -1;
+    }
+    if (lbl_802CA518[0x300D + x + row] != 0) {
+        return -1;
+    }
+    if (useCost) {
+        return ((PlaceMap *)lbl_802CA518)->cost[x + row];
+    }
+    return 0;
+}
+static inline s32 PlaceCost0_80107D64(void *self, s32 x, s32 y, u8 terrain, u8 useCost) {
+    void *fn_80040844(void);
+    u8 fn_80040B1C(void *, s32, s32);
+    extern u8 lbl_802CA518[];
+    if (x < 0 || y < 0 || x >= ((PlaceMap *)lbl_802CA518)->w || y >= ((PlaceMap *)lbl_802CA518)->h) {
+        return -1;
+    }
+    if (terrain != fn_80040B1C(fn_80040844(), x, y)) {
+        return -1;
+    }
+    return CellCost0_80107D64(self, x, y, useCost);
+}
+static inline s32 CellCost_80107D64(void *self, s32 x, s32 y, u8 useCost, u8 *hi) {
+    void *fn_80019DBC(u8);
+    extern u8 lbl_802CA518[];
+    extern u16 lbl_802B14E4[];
+    s32 row = (s8)y << 6;
+    s32 col = (s8)x;
+    u8 *cell = lbl_802CA518 + col + row;
+    void *unit;
+    if (*(u8 *)(*(u8 **)((u8 *)fn_80019DBC(cell[0x100D]) + 8) + 7) != 0) {
+        return -1;
+    }
+    unit = cell[0xD] != 0 ? (u8 *)lbl_802B14E4 + (cell[0xD] - 1) * 0x280 : NULL;
+    if (self != NULL && unit == self) {
+        return 0;
+    }
+    if (unit != NULL) {
+        return -1;
+    }
+    if (cell[0x300D] != 0) {
+        return -1;
+    }
+    if (useCost) {
+        return (*(s16 **)(hi + 0x4190))[col + row];
+    }
+    return 0;
+}
+static inline s32 PlaceCost_80107D64(void *self, s32 x, s32 y, u8 terrain, u8 useCost, s32 n, PlaceEntry *list, u8 *hi, u8 *m) {
+    void *fn_80040844(void);
+    u8 fn_80040B1C(void *, s32, s32);
+    extern u8 lbl_802CA518[];
+    s32 k;
+    if (x < 0 || y < 0 || x >= ((PlaceMap *)lbl_802CA518)->w || y >= ((PlaceMap *)m)->h) {
+        return -1;
+    }
+    if (terrain != fn_80040B1C(fn_80040844(), x, y)) {
+        return -1;
+    }
+    if (list != NULL) {
+        for (k = 0; k < n; k++, list++) {
+            if (list->x == x && list->y == y) {
+                return -1;
+            }
+        }
+    }
+    return CellCost_80107D64(self, x, y, useCost, hi);
+}
+s32 fn_80107D64(void *arg0, s8 *arg1, s8 *arg2, u8 arg3, s32 arg4, void *arg5) {
     void *fn_80040844(void);
     u8 fn_8004434C(void *, s32, s32);
     u8 fn_80040B1C(void *, s32, s32);
     void fn_800AAC64(void *);
-    void *fn_80019DBC(u8);
     void ConsoleSetVisible(s32);
     void fn_8001FC24(void *);
     s32 fn_8001FC40(void *, s8, s8);
     extern u8 lbl_802CA518[];
-    extern u16 lbl_802B14E4[];
-
     s32 x;
     s32 y;
-    u8 terrain;
-    u8 id;
-    s32 cost;
     s32 ring;
-    s32 i;
     s32 bestX;
-    s32 row;
-    s32 bestCost;
-    u8 *p;
     s32 bestY;
-    void *tmp;
-    u8 *cell;
-    void *unit;
-    u8 *yp;
-    u8 *map1;
+    s32 bestCost;
+    u8 terrain;
+    s32 i;
+    s32 cost;
 
-    yp = arg2;
-    x = (s8)*arg1;
-    y = (s8)*arg2;
+    x = *arg1;
+    y = *arg2;
     if (fn_8004434C(fn_80040844(), x, y) != 0) {
         return 0;
     }
@@ -257,267 +350,47 @@ s32 fn_80107D64(void *arg0, u8 *arg1, u8 *arg2, u8 arg3, s32 arg4, void *arg5) {
     if (arg3 != 0 && arg0 != NULL) {
         fn_800AAC64(arg0);
     }
-    if (x < 0 || y < 0 || x >= *(s32 *)lbl_802CA518 || y >= *(s32 *)(lbl_802CA518 + 4)) {
-        cost = -1;
-    } else if ((u8)terrain != (u8)fn_80040B1C(fn_80040844(), x, y)) {
-        cost = -1;
-    } else {
-        row = y << 6;
-        tmp = fn_80019DBC(lbl_802CA518[0x100D + x + row]);
-        if (*(u8 *)(*(u8 **)((u8 *)tmp + 8) + 7) != 0) {
-            cost = -1;
-        } else {
-            id = lbl_802CA518[0xD + x + row];
-            if (id != 0) {
-                unit = (u8 *)lbl_802B14E4 + ((id - 1) * 0x280);
-            } else {
-                unit = NULL;
-            }
-            if (arg0 != NULL && unit == arg0) {
-                cost = 0;
-            } else if (unit != NULL) {
-                cost = -1;
-            } else if (lbl_802CA518[0x300D + x + row] != 0) {
-                cost = -1;
-            } else if (arg3 != 0) {
-                cost = (*(s16 **)(lbl_802CA518 + 0x14190))[x + row];
-            } else {
-                cost = 0;
-            }
-        }
-    }
-    if (cost < 0) {
+    if (PlaceCost0_80107D64(arg0, x, y, terrain, arg3) < 0) {
+        u8 *m = lbl_802CA518;
+        u8 *hi = m + 0x10000;
         ring = 0;
-        map1 = ((u8 *)lbl_802CA518) + 0x10000;
         do {
             bestX = -1;
             bestY = -1;
             bestCost = 0x2710;
-            i = 0;
             ring += 1;
             y -= 1;
-            while (i < ring) {
-                p = arg5;
-                if (x < 0 || y < 0 || x >= *(s32 *)((u8 *)lbl_802CA518) || y >= *(s32 *)(((u8 *)lbl_802CA518) + 4)) {
-                    cost = -1;
-                } else if ((u8)terrain != (u8)fn_80040B1C(fn_80040844(), x, y)) {
-                    cost = -1;
-                } else {
-                    if (arg5 != NULL && arg4 > 0) {
-                        { s32 k;
-                        for (k = 0; k < arg4; k++) {
-                            if ((s8)p[0xA] == x && (s8)p[0xB] == y) {
-                                cost = -1;
-                                goto arm1_done;
-                            }
-                            p += 0x110;
-                        } }
-                    }
-                    {
-                        s32 xx = (s8)x;
-                        s32 yy = (s8)y << 6;
-                        cell = ((u8 *)lbl_802CA518) + xx + yy;
-                        tmp = fn_80019DBC(cell[0x100D]);
-                        if (*(u8 *)(*(u8 **)((u8 *)tmp + 8) + 7) != 0) {
-                            cost = -1;
-                        } else {
-                            id = cell[0xD];
-                            if (id != 0) {
-                                unit = (u8 *)lbl_802B14E4 + ((id - 1) * 0x280);
-                            } else {
-                                unit = NULL;
-                            }
-                            if (arg0 != NULL && unit == arg0) {
-                                cost = 0;
-                            } else if (unit != NULL) {
-                                cost = -1;
-                            } else if (cell[0x300D] != 0) {
-                                cost = -1;
-                            } else if (arg3 != 0) {
-                                cost = (*(s16 **)(map1 + 0x4190))[xx + yy];
-                            } else {
-                                cost = 0;
-                            }
-                        }
-                    }
-                }
-            arm1_done:
+            for (i = 0; i < ring; i++, x -= 1, y += 1) {
+                cost = PlaceCost_80107D64(arg0, x, y, terrain, arg3, arg4, (PlaceEntry *)arg5, hi, m);
                 if (cost >= 0 && cost < bestCost) {
                     bestCost = cost;
                     bestX = x;
                     bestY = y;
                 }
-                i += 1;
-                x -= 1;
-                y += 1;
             }
-            i = 0;
-            while (i < ring) {
-                p = arg5;
-                if (x < 0 || y < 0 || x >= *(s32 *)((u8 *)lbl_802CA518) || y >= *(s32 *)(((u8 *)lbl_802CA518) + 4)) {
-                    cost = -1;
-                } else if ((u8)terrain != (u8)fn_80040B1C(fn_80040844(), x, y)) {
-                    cost = -1;
-                } else {
-                    if (arg5 != NULL && arg4 > 0) {
-                        { s32 k;
-                        for (k = 0; k < arg4; k++) {
-                            if ((s8)p[0xA] == x && (s8)p[0xB] == y) {
-                                cost = -1;
-                                goto arm2_done;
-                            }
-                            p += 0x110;
-                        } }
-                    }
-                    {
-                        s32 xx = (s8)x;
-                        s32 yy = (s8)y << 6;
-                        cell = ((u8 *)lbl_802CA518) + xx + yy;
-                        tmp = fn_80019DBC(cell[0x100D]);
-                        if (*(u8 *)(*(u8 **)((u8 *)tmp + 8) + 7) != 0) {
-                            cost = -1;
-                        } else {
-                            id = cell[0xD];
-                            if (id != 0) {
-                                unit = (u8 *)lbl_802B14E4 + ((id - 1) * 0x280);
-                            } else {
-                                unit = NULL;
-                            }
-                            if (arg0 != NULL && unit == arg0) {
-                                cost = 0;
-                            } else if (unit != NULL) {
-                                cost = -1;
-                            } else if (cell[0x300D] != 0) {
-                                cost = -1;
-                            } else if (arg3 != 0) {
-                                cost = (*(s16 **)(map1 + 0x4190))[xx + yy];
-                            } else {
-                                cost = 0;
-                            }
-                        }
-                    }
-                }
-            arm2_done:
+            for (i = 0; i < ring; i++, x += 1, y += 1) {
+                cost = PlaceCost_80107D64(arg0, x, y, terrain, arg3, arg4, (PlaceEntry *)arg5, hi, m);
                 if (cost >= 0 && cost < bestCost) {
                     bestCost = cost;
                     bestX = x;
                     bestY = y;
                 }
-                i += 1;
-                x += 1;
-                y += 1;
             }
-            i = 0;
-            while (i < ring) {
-                p = arg5;
-                if (x < 0 || y < 0 || x >= *(s32 *)((u8 *)lbl_802CA518) || y >= *(s32 *)(((u8 *)lbl_802CA518) + 4)) {
-                    cost = -1;
-                } else if ((u8)terrain != (u8)fn_80040B1C(fn_80040844(), x, y)) {
-                    cost = -1;
-                } else {
-                    if (arg5 != NULL && arg4 > 0) {
-                        { s32 k;
-                        for (k = 0; k < arg4; k++) {
-                            if ((s8)p[0xA] == x && (s8)p[0xB] == y) {
-                                cost = -1;
-                                goto arm3_done;
-                            }
-                            p += 0x110;
-                        } }
-                    }
-                    {
-                        s32 xx = (s8)x;
-                        s32 yy = (s8)y << 6;
-                        cell = ((u8 *)lbl_802CA518) + xx + yy;
-                        tmp = fn_80019DBC(cell[0x100D]);
-                        if (*(u8 *)(*(u8 **)((u8 *)tmp + 8) + 7) != 0) {
-                            cost = -1;
-                        } else {
-                            id = cell[0xD];
-                            if (id != 0) {
-                                unit = (u8 *)lbl_802B14E4 + ((id - 1) * 0x280);
-                            } else {
-                                unit = NULL;
-                            }
-                            if (arg0 != NULL && unit == arg0) {
-                                cost = 0;
-                            } else if (unit != NULL) {
-                                cost = -1;
-                            } else if (cell[0x300D] != 0) {
-                                cost = -1;
-                            } else if (arg3 != 0) {
-                                cost = (*(s16 **)(map1 + 0x4190))[xx + yy];
-                            } else {
-                                cost = 0;
-                            }
-                        }
-                    }
-                }
-            arm3_done:
+            for (i = 0; i < ring; i++, x += 1, y -= 1) {
+                cost = PlaceCost_80107D64(arg0, x, y, terrain, arg3, arg4, (PlaceEntry *)arg5, hi, m);
                 if (cost >= 0 && cost < bestCost) {
                     bestCost = cost;
                     bestX = x;
                     bestY = y;
                 }
-                i += 1;
-                x += 1;
-                y -= 1;
             }
-            i = 0;
-            while (i < ring) {
-                p = arg5;
-                if (x < 0 || y < 0 || x >= *(s32 *)((u8 *)lbl_802CA518) || y >= *(s32 *)(((u8 *)lbl_802CA518) + 4)) {
-                    cost = -1;
-                } else if ((u8)terrain != (u8)fn_80040B1C(fn_80040844(), x, y)) {
-                    cost = -1;
-                } else {
-                    if (arg5 != NULL && arg4 > 0) {
-                        { s32 k;
-                        for (k = 0; k < arg4; k++) {
-                            if ((s8)p[0xA] == x && (s8)p[0xB] == y) {
-                                cost = -1;
-                                goto arm4_done;
-                            }
-                            p += 0x110;
-                        } }
-                    }
-                    {
-                        s32 xx = (s8)x;
-                        s32 yy = (s8)y << 6;
-                        cell = ((u8 *)lbl_802CA518) + xx + yy;
-                        tmp = fn_80019DBC(cell[0x100D]);
-                        if (*(u8 *)(*(u8 **)((u8 *)tmp + 8) + 7) != 0) {
-                            cost = -1;
-                        } else {
-                            id = cell[0xD];
-                            if (id != 0) {
-                                unit = (u8 *)lbl_802B14E4 + ((id - 1) * 0x280);
-                            } else {
-                                unit = NULL;
-                            }
-                            if (arg0 != NULL && unit == arg0) {
-                                cost = 0;
-                            } else if (unit != NULL) {
-                                cost = -1;
-                            } else if (cell[0x300D] != 0) {
-                                cost = -1;
-                            } else if (arg3 != 0) {
-                                cost = (*(s16 **)(map1 + 0x4190))[xx + yy];
-                            } else {
-                                cost = 0;
-                            }
-                        }
-                    }
-                }
-            arm4_done:
+            for (i = 0; i < ring; i++, x -= 1, y -= 1) {
+                cost = PlaceCost_80107D64(arg0, x, y, terrain, arg3, arg4, (PlaceEntry *)arg5, hi, m);
                 if (cost >= 0 && cost < bestCost) {
                     bestCost = cost;
                     bestX = x;
                     bestY = y;
                 }
-                i += 1;
-                x -= 1;
-                y -= 1;
             }
             if (bestCost != 0x2710) {
                 x = bestX;
@@ -533,8 +406,8 @@ found:
     if (arg3 == 0) {
         return 0;
     }
-    *arg1 = (u8)x;
-    *yp = (u8)y;
+    *arg1 = x;
+    *arg2 = y;
     if (x != (s8)*((u8 *)arg0 + 0x19E) || y != (s8)*((u8 *)arg0 + 0x19F)) {
         return fn_8001FC40(lbl_802CA518, (s8)x, (s8)y);
     }

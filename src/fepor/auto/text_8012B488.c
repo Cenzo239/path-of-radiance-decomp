@@ -325,11 +325,14 @@ typedef struct Proc_8012B7DC {
 } Proc_8012B7DC;
 
 /* List index of visible row i; the current entry sits on row 8. */
+static inline s32 Wrap_8012B7DC(s32 v, s32 n) {
+    return v % n;
+}
 static inline s32 Row_8012B7DC(Proc_8012B7DC *self, s32 i) {
     s32 n = self->cur - 8;
-    s32 count = self->count;
     n += i;
-    return (count + n) % count;
+    n = self->count + n;
+    return Wrap_8012B7DC(n, self->count);
 }
 
 static inline s32 Pressed_8012B7DC(Pad_8012B7DC *pad, s32 mask) {
@@ -382,7 +385,7 @@ void fn_8012B7DC(void *arg0) {
     void fn_8000A248(void);
     void fn_8000A258(void);
     void fn_8000C188(void *);
-    void fn_8001003C(s16, s16, u8, u8, u8, f32, f32, const char *, ...);
+    void fn_8001003C(s16, s16, s32, u8, u8, f32, f32, const char *, ...);
     void fn_80024398(void *, void *, s32);
     void fn_80109EEC(void *);
     void sprintf(void *, void *, ...);
@@ -395,7 +398,6 @@ void fn_8012B7DC(void *arg0) {
     f32 scale;
     s32 i;
     s32 idx;
-    s32 n;
 
     scale = 1.0f;
     /* only the speed depends on button 0x10; the camera always follows the sticks */
@@ -464,9 +466,7 @@ void fn_8012B7DC(void *arg0) {
     }
 
     if (lbl_80367240->repeat & 9) {
-        n = self->count - 1;
-        n = self->cur + n;
-        self->next = n;
+        self->next = self->cur + self->count - 1;
         self->next %= self->count;
         fn_8000C188(self);
     } else if (lbl_80367240->repeat & 6) {
@@ -496,7 +496,7 @@ void fn_8012B7DC(void *arg0) {
         fn_8000A248();
         for (i = 0; i < 18; i++) {
             idx = Row_8012B7DC(self, i);
-            fn_8001003C(0x168, 0x10 + i * 0x18, i == 8, 0, 1, 1.0f, 0.0f, "(%03d/%03d)%s", idx + 1,
+            fn_8001003C(0x168, 0x10 + i * 0x18, (u8)(i == 8), 0, 1, 1.0f, 0.0f, "(%03d/%03d)%s", idx + 1,
                         self->count, self->names[idx] + 4);
         }
         fn_8001003C(0xE0, 0x140, 1, 0, 1, 1.0f, 0.0f, "#P027Menu");

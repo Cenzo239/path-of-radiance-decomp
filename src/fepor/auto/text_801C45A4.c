@@ -1053,6 +1053,31 @@ void fn_801C45A4(void *arg0) {
     *(s32 *)(self + 0x30) += 1;
 }
 
+typedef struct Pool_801C5B80 { u8 *items; u8 **free; u8 **cur; s32 xC, x10, x14, num; } Pool_801C5B80;
+void *fn_800C42AC(s32);
+void *__construct_new_array(void *, void (*)(void *), void *, s32, s32);
+void DCFlushRange(void *, u32);
+void fn_801C7BF8(void *);
+static inline void PoolCreate_801C5B80(Pool_801C5B80 *p, s32 n) {
+    s32 i;
+    s32 cnt;
+    u32 size;
+    p->num = n;
+    cnt = p->num;
+    size = cnt * 0xA8;
+    p->items = __construct_new_array(fn_800C42AC(size + 0x10), fn_801C7BF8, NULL, 0xA8, cnt);
+    p->free = (u8 **)fn_800C42AC((p->num + 1) << 2);
+    DCFlushRange(p->items, size);
+    DCFlushRange(p->free, (p->num + 1) << 2);
+    p->x14 = 0;
+    for (i = 0; i < p->num; i++) {
+        p->free[i] = p->items + i * 0xA8;
+    }
+    p->free[p->num] = 0;
+    p->cur = p->free;
+    p->xC = 0;
+    p->x10 = 0;
+}
 #pragma use_lmw_stmw on
 void fn_801C5B80(void *arg0) {
     void *fn_80040844(void);
@@ -1094,12 +1119,10 @@ void fn_801C5B80(void *arg0) {
     void *self;
     void *pool;
     unsigned tmp;
-    s32 count;
     char sp28[0x40];
     s32 i;
     u8 *tbl;
     s32 three;
-    void *ctrl;
 
     self = arg0;
     sp24 = lbl_8036B3EC;
@@ -1168,25 +1191,7 @@ void fn_801C5B80(void *arg0) {
         *(s32 *)((u8 *)pool + 0x10) = 0;
     }
     *(void **)((u8 *)self + 0x44) = pool;
-    ctrl = *(void **)((u8 *)self + 0x44);
-    *(s32 *)((u8 *)ctrl + 0x18) = 0x10;
-    count = *(s32 *)((u8 *)ctrl + 0x18);
-    tmp = count * 0xA8;
-    *(void **)((u8 *)ctrl + 0x0) = __construct_new_array(fn_800C42AC(tmp + 0x10), fn_801C7BF8, NULL, 0xA8, count);
-    *(void **)((u8 *)ctrl + 0x4) = fn_800C42AC((*(s32 *)((u8 *)ctrl + 0x18) + 1) << 2);
-    DCFlushRange(*(void **)((u8 *)ctrl + 0x0), tmp);
-    DCFlushRange(*(void **)((u8 *)ctrl + 0x4), (u32)((*(s32 *)((u8 *)ctrl + 0x18) + 1) << 2));
-    *(s32 *)((u8 *)ctrl + 0x14) = 0;
-    for (i = 0; i < *(s32 *)((u8 *)ctrl + 0x18); i++) {
-        (*(void ***)((u8 *)ctrl + 0x4))[i] = (u8 *)*(void **)((u8 *)ctrl + 0x0) + i * 0xA8;
-    }
-    {
-        unsigned n = *(s32 *)((u8 *)ctrl + 0x18);
-        *(s32 *)((u8 *)*(void **)((u8 *)ctrl + 0x4) + (n << 2)) = 0;
-    }
-    *(void **)((u8 *)ctrl + 0x8) = *(void **)((u8 *)ctrl + 0x4);
-    *(s32 *)((u8 *)ctrl + 0xC) = 0;
-    *(s32 *)((u8 *)ctrl + 0x10) = 0;
+    PoolCreate_801C5B80(*(Pool_801C5B80 **)((u8 *)self + 0x44), 0x10);
     *(s32 *)((u8 *)self + 0x30) = 0;
     *(s32 *)((u8 *)self + 0x34) = 0;
     *(void **)((u8 *)self + 0x40) = fn_80061870();
@@ -1205,8 +1210,8 @@ void fn_801C5B80(void *arg0) {
     fn_8005F494(*(void **)((u8 *)self + 0x40), sp28);
     fn_8006140C(*(void **)((u8 *)self + 0x40));
 
-    off = 0;
     i = 0;
+    off = 0;
     three = 3;
     while (i < 0x10) {
         tmp = (s32)((u8 *)*(void **)(*(void **)((u8 *)self + 0x44)) + off + 8);

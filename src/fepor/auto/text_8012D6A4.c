@@ -128,7 +128,6 @@ void fn_8012D6A4(void *arg0) {
     u32 *pad;
     s32 cur;
     u32 prev;
-    u32 trig;
     u32 pressed;
     u8 flag;
     u8 mode;
@@ -141,6 +140,7 @@ void fn_8012D6A4(void *arg0) {
     u8 fr;
     s32 a;
     s32 b;
+    u32 trig;
 
     self = arg0;
     pad = (u32 *)lbl_80367240;
@@ -240,19 +240,17 @@ void fn_8012D6A4(void *arg0) {
             fn_8000C070(self, 5);
         }
     } else if (trig & 0x08000008) {
-        s32 mode = *((u8 *)self + 0x62);
-        if ((s8)mode == 0) {
+        if (*(s8 *)((u8 *)self + 0x62) == 0) {
             if (pressed & 0x08000008) {
                 fn_8000C070(self, 6);
                 fn_801475FC(lbl_80275AC0 + 0xDB, 0x64);
             }
         } else {
-            *((u8 *)self + 0x62) = mode - 1;
+            --*((u8 *)self + 0x62);
             fn_801475FC(lbl_80275AC0 + 0xDB, 0x64);
-            mode = *((u8 *)self + 0x62);
-            if ((s8)mode != 0) {
+            if (*(s8 *)((u8 *)self + 0x62) != 0) {
                 pos = *(s16 *)((u8 *)self + 0x6A);
-                if ((s8)mode - (pos / 32) == 0) {
+                if (*(s8 *)((u8 *)self + 0x62) - (pos / 32) == 0) {
                     *(s16 *)((u8 *)self + 0x6A) = (s16)(pos - *((u8 *)self + 0x6F));
                     fn_80057860(*(void **)((u8 *)self + 0x4C), *(s16 *)((u8 *)self + 0x6A));
                     fn_8000C070(self, 2);
@@ -260,8 +258,7 @@ void fn_8012D6A4(void *arg0) {
             }
         }
     } else if (trig & 0x04000004) {
-        mode = *((u8 *)self + 0x62);
-        if ((s8)mode == (s32)(*((u8 *)self + 0x61) - 1)) {
+        if (*(s8 *)((u8 *)self + 0x62) == (s32)(*((u8 *)self + 0x61) - 1)) {
             if (pressed & 0x04000004) {
                 *((u8 *)self + 0x62) = 0;
                 *(s16 *)((u8 *)self + 0x6A) = 0;
@@ -269,12 +266,11 @@ void fn_8012D6A4(void *arg0) {
                 fn_801475FC(lbl_80275AC0 + 0xDB, 0x64);
             }
         } else {
-            *((u8 *)self + 0x62) = mode + 1;
+            ++*((u8 *)self + 0x62);
             fn_801475FC(lbl_80275AC0 + 0xDB, 0x64);
-            mode = *((u8 *)self + 0x62);
-            if ((s8)mode != (s32)(*((u8 *)self + 0x61) - 1)) {
+            if (*(s8 *)((u8 *)self + 0x62) != (s32)(*((u8 *)self + 0x61) - 1)) {
                 pos = *(s16 *)((u8 *)self + 0x6A);
-                if ((s8)mode - (pos / 32) == 8) {
+                if (*(s8 *)((u8 *)self + 0x62) - (pos / 32) == 8) {
                     *(s16 *)((u8 *)self + 0x6A) = (s16)(pos + *((u8 *)self + 0x6F));
                     fn_80057860(*(void **)((u8 *)self + 0x4C), *(s16 *)((u8 *)self + 0x6A));
                     fn_8000C070(self, 3);

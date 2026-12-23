@@ -385,12 +385,89 @@ void fn_8002EA7C(s32 *frame, s32 *outY, s32 *outX, s32 *outAlpha) {
 }
 
 #pragma cplusplus on
+struct Spot_8002EB54 {
+    s8 x, y;
+    u8 pad[2];
+    Spot_8002EB54 *prev;
+    Spot_8002EB54 *next;
+    u8 pad2[8];
+};
+struct SpotList_8002EB54 {
+    s32 count;
+    s32 unk4;
+    Spot_8002EB54 e[1];
+    Spot_8002EB54 *First() {
+        u8 *p = (u8 *)this;
+        p += 8;
+        if (count <= 0) p = 0;
+        return (Spot_8002EB54 *)p;
+    }
+    Spot_8002EB54 *At(s32 i) {
+        unsigned long p = (unsigned long)this;
+        p += i * sizeof(Spot_8002EB54);
+        return (Spot_8002EB54 *)(p + 8);
+    }
+    void Link() {
+        SpotList_8002EB54 *w = this;
+        for (s32 i = 0; i < count; i++, w = (SpotList_8002EB54 *)((u8 *)w + sizeof(Spot_8002EB54))) {
+            s32 n = count;
+            s32 a = (i + n - 1) % n;
+            s32 b = (i + 1) % n;
+            w->e[0].prev = At(a);
+            w->e[0].next = At(b);
+        }
+    }
+    Spot_8002EB54 *Find(SpotList_8002EB54 *w /* == this, walks the entries */, s32 x, s32 y) {
+        s32 n = count;
+        for (s32 i = 0; i < n; w = (SpotList_8002EB54 *)((u8 *)w + sizeof(Spot_8002EB54)), i++) {
+            if (x == w->e[0].x && y == w->e[0].y) {
+                return &e[i];
+            }
+        }
+        return 0;
+    }
+};
+static inline SpotList_8002EB54 &Spots_8002EB54() {
+    extern s32 lbl_802EF4E0[];
+    return *(SpotList_8002EB54 *)lbl_802EF4E0;
+}
+static inline s8 CurX_8002EB54() { return Spots_8002EB54().First()->x; }
+static inline s8 CurY_8002EB54() { return Spots_8002EB54().First()->y; }
+static inline void Focus_8002EB54(s8 x, s8 y) {
+    void fn_8014CBD8(void *, f32, f32);
+    extern u8 lbl_80330708[];
+    fn_8014CBD8(lbl_80330708, x, y);
+}
+struct Mover_8002EB54 {
+    u8 pad[0x30];
+    void *owner;
+    f32 x, y;
+    s8 oldX, oldY, cx, cy;
+    Spot_8002EB54 *cur;
+    Spot_8002EB54 *last;
+    u8 camX, camY;
+    void SetCur(Spot_8002EB54 *p) {
+        cur = p;
+        if (p) last = p;
+    }
+    void SetCell(SpotList_8002EB54 *list, s8 nx, s8 ny) { SetPos(list, 0.5f + nx, 0.5f + ny); }
+    void SetPos(SpotList_8002EB54 *list, f32 nx, f32 ny) {
+        oldX = cx;
+        oldY = cy;
+        x = nx;
+        y = ny;
+        cx = (u8)x;
+        cy = (u8)y;
+        if (oldX != cx || oldY != cy) {
+            SetCur(Spots_8002EB54().Find(list, cx, cy));
+        }
+    }
+};
 extern "C" void *fn_8002EB54(void *arg0, u32 arg1) {
-    void * fn_8000CAA0(void*, s32);
+    void *fn_8000CAA0(void *, s32);
     void *fn_8000CAF0(void *, s32);
     void fn_8014CBD8(void *, f32, f32);
     extern u8 lbl_80285028[];
-    extern s32 lbl_802EF4E0[];
     extern u8 lbl_80330708[];
     struct Obj {
         u8 pad[4];
@@ -401,91 +478,22 @@ extern "C" void *fn_8002EB54(void *arg0, u32 arg1) {
         virtual void v4(void *) = 0;
         virtual void v5(void *) = 0;
     };
-    void *obj;
-    s32 *base;
-    s32 i;
-    s32 *walk;
-    s32 n;
-    s32 pm;
-    s32 qm;
-    u8 *p;
-    u8 *q;
-    void *found;
-    u32 tmp;
-    u32 temp0;
-    u32 temp1;
-    f32 fx;
-    f32 fy;
+    Mover_8002EB54 *obj;
+    SpotList_8002EB54 *list;
 
-    if (arg1 != 0U) {
-        obj = fn_8000CAA0(lbl_80285028, arg1);
+    if (arg1 != 0) {
+        obj = (Mover_8002EB54 *)fn_8000CAA0(lbl_80285028, arg1);
     } else {
-        obj = fn_8000CAF0(lbl_80285028, 3);
+        obj = (Mover_8002EB54 *)fn_8000CAF0(lbl_80285028, 3);
     }
-    ((u8 *)obj)[0x48] = (u8)(s32)*(f32 *)(lbl_80330708 + 0x524);
-    base = lbl_802EF4E0;
-    i = 0;
-    walk = base;
-    ((u8 *)obj)[0x49] = (u8)(s32)*(f32 *)(lbl_80330708 + 0x528);
-    for (n = base[0]; i < n; n = base[0]) {
-        pm = (i + n - 1) % n;
-        qm = (i + 1) % n;
-        i += 1;
-        tmp = pm * 0x14;
-        tmp = (u32)base + tmp;
-        tmp = tmp + 8;
-        *(void **)((u8 *)walk + 0xC) = (void *)tmp;
-        tmp = qm * 0x14;
-        tmp = (u32)base + tmp;
-        tmp = tmp + 8;
-        *(void **)((u8 *)walk + 0x10) = (void *)tmp;
-        walk = (s32 *)((u8 *)walk + 0x14);
-    }
-    *(void **)((u8 *)obj + 0x30) = arg0;
-    p = (u8 *)lbl_802EF4E0 + 8;
-    if (lbl_802EF4E0[0] <= 0) {
-        p = (u8 *)0;
-    }
-    *(void **)((u8 *)obj + 0x40) = p;
-    if (p != (u8 *)0) {
-        *(void **)((u8 *)obj + 0x44) = p;
-    }
-    q = (u8 *)lbl_802EF4E0 + 8;
-    n = lbl_802EF4E0[0];
-    if (n <= 0) {
-        q = (u8 *)0;
-    }
-    p = (u8 *)lbl_802EF4E0 + 8;
-    if (n <= 0) {
-        p = (u8 *)0;
-    }
-    temp0 = ((u8 *)obj)[0x3E];
-    fx = 0.5f + (f32)(s8)p[0];
-    temp1 = ((u8 *)obj)[0x3F];
-    fy = 0.5f + (f32)(s8)q[1];
-    ((u8 *)obj)[0x3C] = temp0;
-    ((u8 *)obj)[0x3D] = temp1;
-    *(f32 *)((u8 *)obj + 0x34) = fx;
-    *(f32 *)((u8 *)obj + 0x38) = fy;
-    ((u8 *)obj)[0x3E] = (u8)(s32)*(f32 *)((u8 *)obj + 0x34);
-    ((u8 *)obj)[0x3F] = (u8)(s32)*(f32 *)((u8 *)obj + 0x38);
-    if ((s8)((u8 *)obj)[0x3C] != (s8)(temp0 = ((u8 *)obj)[0x3E]) || (s8)((u8 *)obj)[0x3D] != (s8)((u8 *)obj)[0x3F]) {
-        found = map_find_xy(base, (s8)temp0, (s8)((u8 *)obj)[0x3F]);
-        *(void **)((u8 *)obj + 0x40) = found;
-        if (found != (void *)0) {
-            *(void **)((u8 *)obj + 0x44) = found;
-        }
-    }
-    q = (u8 *)lbl_802EF4E0 + 8;
-    n = lbl_802EF4E0[0];
-    if (n <= 0) {
-        q = (u8 *)0;
-    }
-    p = (u8 *)lbl_802EF4E0 + 8;
-    if (n <= 0) {
-        p = (u8 *)0;
-    }
-    fn_8014CBD8(lbl_80330708, (f32)(s8)q[0], (f32)(s8)p[1]);
+    obj->camX = *(f32 *)(lbl_80330708 + 0x524);
+    obj->camY = *(f32 *)(lbl_80330708 + 0x528);
+    list = &Spots_8002EB54();
+    list->Link();
+    obj->owner = arg0;
+    obj->SetCur(Spots_8002EB54().First());
+    obj->SetCell(list, Spots_8002EB54().First()->x, Spots_8002EB54().First()->y);
+    fn_8014CBD8(lbl_80330708, CurX_8002EB54(), CurY_8002EB54());
     ((Obj *)arg0)->v1(obj);
     *(s32 *)arg0 = 0;
     ((Obj *)arg0)->v5(obj);

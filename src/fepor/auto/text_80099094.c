@@ -165,6 +165,9 @@ void fn_80099094(void *arg0)
 #pragma opt_propagation reset
 #pragma pop
 
+static inline s32 fn_8009933C_Amount(void *p) {
+    return (s32)M2C_FIELD(p, f32 *, 12);
+}
 static inline void fn_8009933C_Take(void *self) {
 s32 fn_80098140(void); u8 fn_8005F7F0(void *); u8 fn_8005F9B8(void *,s32);
 s32 fn_800970C8(s16); s32 fn_800971F8(s16); void fn_800975C4(s16);
@@ -239,7 +242,7 @@ else { if(flags&1) {
 
 int amount;
 fn_8009933C_Take(self);
-amount=(s32)M2C_FIELD(M2C_FIELD(self,void **,0x38),f32 *,12);
+amount=fn_8009933C_Amount(M2C_FIELD(self,void **,0x38));
 if(amount) {
 fn_8017E0C0(M2C_FIELD(self,void **,0x38),amount,self);
 if(M2C_FIELD(self,u8 *,0x34)!=2) fn_8017F040(M2C_FIELD(self,void **,0x38),amount,self);

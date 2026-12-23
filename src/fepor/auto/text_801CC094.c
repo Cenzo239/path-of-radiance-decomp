@@ -1142,91 +1142,72 @@ void *fn_801CBFD0(void *arg0, s16 arg1);
 void fn_801CC030(u32 *arg0);
 #pragma cplusplus on
 extern "C" void fn_801CC068(void *arg0);
-#pragma global_optimizer off
-#pragma peephole off
-static inline s16 GetS16_801CC094(const void *p) { return *(const s16 *)p; }
+#pragma use_lmw_stmw on
+struct Pad_801CC094 { u32 x0, now, prev, repeat; };
+extern "C" {
+u8 *fn_801CD480(void *, s16, s16);
+void fn_801475FC(void *, int);
+extern u32 lbl_80367110;
+extern void *lbl_80367240;
+extern u8 lbl_8027DD30[];
+}
+/* Grid cursor widget: moves the cell cursor with the pad, skips empty cells and scrolls the rows. */
+struct Grid_801CC094 {
+    virtual void v0() = 0;
+    virtual void v1() = 0;
+    virtual void v2() = 0;
+    virtual void v3() = 0;
+    virtual void v4() = 0;
+    virtual void v5() = 0;
+    virtual void v6() = 0;
+    virtual void v7() = 0;
+    virtual void v8() = 0;
+    virtual void v9() = 0;
+    virtual s16 v10() = 0; /* row height */
+    virtual void v11() = 0;
+    virtual s16 v12() = 0; /* visible rows */
+    virtual s16 v13() = 0; /* columns */
+    virtual s16 v14() = 0; /* rows */
+    u8 pad4[0x3C - 0x4];
+    void *cells;           /* 0x3C */
+    u8 pad40[0x46 - 0x40];
+    s16 top;               /* 0x46 */
+    s16 col;               /* 0x48 */
+    s16 row;               /* 0x4A */
+    u8 pad4C[0x58 - 0x4C];
+    f32 scroll;            /* 0x58 */
+    s16 X() const { return col; } s16 Y() const { return row; }
+};
+static inline bool IsLocked_801CC094() {
+    return (lbl_80367110 & 0x10) != 0 && (lbl_80367110 & 0x20) == 0;
+}
+
 extern "C" void fn_801CC094(void *arg0) {
-    u8 *fn_801CD480(void *, s16, s16);
-    void fn_801475FC(void*, int);
-    extern u32 lbl_80367110;
-    extern void *lbl_80367240;
-    extern f64 lbl_8036B4C0;
-    extern u8 lbl_8027DD30[];
+    Grid_801CC094 *self = (Grid_801CC094 *)arg0;
 
-    struct Obj {
-        virtual void v0() {}
-        virtual void v1() {}
-        virtual void v2() {}
-        virtual void v3() {}
-        virtual void v4() {}
-        virtual void v5() {}
-        virtual void v6() {}
-        virtual void v7() {}
-        virtual void v8() {}
-        virtual void v9() {}
-        virtual s16 v10() { return 0; }
-        virtual void v11() {}
-        virtual s16 v12() { return 0; }
-        virtual s16 v13() { return 0; }
-        virtual s16 v14() { return 0; }
-    };
-
-    s8 dir;
-    u32 pressed;
-    s8 done;
-    Obj *self;
-    s16 saveY;
-    s16 saveTop;
-    s16 saveX;
-    u32 held;
-
-    self = (Obj *)arg0;
-    {
-        u8 skip = 0;
-        if ((lbl_80367110 & 0x10) != 0 && (lbl_80367110 & 0x20) == 0) {
-            skip = 1;
-        }
-        if (skip != 0) {
-            return;
-        }
+    if (IsLocked_801CC094()) {
+        return;
     }
 
-    {
-        u32 *pad = (u32 *)lbl_80367240;
-        u32 buttons = pad[1];
-        u32 prev = pad[2];
+    Pad_801CC094 *pad = (Pad_801CC094 *)lbl_80367240;
+    u32 held = pad->repeat;
+    u32 now = pad->now;
+    u32 pressed = now & (pad->prev ^ now);
+    s16 saveCol = self->col;
+    s16 saveRow = self->row;
+    s16 saveTop = self->top;
 
-        saveX = *(s16 *)((u8 *)self + 0x48);
-        held = pad[3];
-        saveY = *(s16 *)((u8 *)self + 0x4A);
-        saveTop = *(s16 *)((u8 *)self + 0x46);
-        pressed = buttons & (prev ^ buttons);
-    }
-
-    if ((held & 0x01000001) != 0) {
-        s32 x = saveX - 1;
-        *(s16 *)((u8 *)self + 0x48) = x;
-        if ((s16)x < 0) {
-            if (pressed == held) {
-                s32 w = self->v13();
-                x = w - 1;
-            } else {
-                x = *(s16 *)((u8 *)self + 0x48) + 1;
-                *(s16 *)((u8 *)self + 0x48) = x;
-            }
-            *(s16 *)((u8 *)self + 0x48) = x;
+    if (held & 0x01000001) {
+        if (--self->col < 0) {
+            self->col = pressed == held ? self->v13() - 1 : ++self->col;
         }
-        *(s16 *)((u8 *)self + 0x48) = (s16)x;
-        done = 0;
-        dir = -1;
-        while (done == 0) {
-            switch ((s8)*fn_801CD480(*(void **)((u8 *)self + 0x3C),
-                                      GetS16_801CC094((u8 *)self + 0x48),
-                                      *(s16 *)((u8 *)self + 0x4A))) {
+        s8 done = 0;
+        s8 dir = -1;
+        while (!done) {
+            switch ((s8)*fn_801CD480(self->cells, self->X(), self->Y())) {
             case 0xA:
                 if (pressed == held) {
-                    s32 w = self->v13();
-                    *(s16 *)((u8 *)self + 0x48) = (s16)(w - dir - 1);
+                    self->col = self->v13() - dir - 1;
                 } else {
                     dir *= -1;
                 }
@@ -1237,31 +1218,19 @@ extern "C" void fn_801CC094(void *arg0) {
                 done = 1;
                 break;
             }
-            *(s16 *)((u8 *)self + 0x48) =
-                (s16)(*(s16 *)((u8 *)self + 0x48) + (dir & -(done == 0)));
+            self->col += done == 0 ? dir : 0;
         }
-    } else if ((held & 0x02000002) != 0) {
-        s32 w = self->v13();
-        s16 x = (s16)(*(s16 *)((u8 *)self + 0x48) + 1);
-        *(s16 *)((u8 *)self + 0x48) = x;
-        if (x >= (s16)w) {
-            if (pressed == held) {
-                x = 0;
-            } else {
-                x = (s16)(*(s16 *)((u8 *)self + 0x48) - 1);
-                *(s16 *)((u8 *)self + 0x48) = x;
-            }
-            *(s16 *)((u8 *)self + 0x48) = (s16)x;
+    } else if (held & 0x02000002) {
+        if (++self->col >= self->v13()) {
+            self->col = pressed == held ? 0 : --self->col;
         }
-        done = 0;
-        dir = 1;
-        while (done == 0) {
-            switch ((s8)*fn_801CD480(*(void **)((u8 *)self + 0x3C),
-                                      *(s16 *)((u8 *)self + 0x48),
-                                      *(s16 *)((u8 *)self + 0x4A))) {
+        s8 done = 0;
+        s8 dir = 1;
+        while (!done) {
+            switch ((s8)*fn_801CD480(self->cells, self->X(), self->Y())) {
             case 0xA:
                 if (pressed == held) {
-                    *(s16 *)((u8 *)self + 0x48) = (s16)(-dir);
+                    self->col = -dir;
                 } else {
                     dir *= -1;
                 }
@@ -1272,183 +1241,138 @@ extern "C" void fn_801CC094(void *arg0) {
                 done = 1;
                 break;
             }
-            *(s16 *)((u8 *)self + 0x48) =
-                (s16)(*(s16 *)((u8 *)self + 0x48) + (dir & -(done == 0)));
+            self->col += done == 0 ? dir : 0;
         }
     }
 
-    if ((held & 0x08000008) != 0) {
-        s32 y = *(s16 *)((u8 *)self + 0x4A);
-        if (y == 0) {
+    if (held & 0x08000008) {
+        if (self->row == 0) {
             if (held == pressed) {
-                s16 h;
-                *(s16 *)((u8 *)self + 0x4A) = (s16)self->v14() - 1;
-                h = (s16)self->v14();
-                if (((s16)self->v12()) < h) {
-                    h = (s16)self->v14();
-                    *(s16 *)((u8 *)self + 0x46) = (s16)(h - ((s16)self->v12()));
-                } else {
-                    *(s16 *)((u8 *)self + 0x46) = 0;
-                }
+                self->row = self->v14() - 1;
+                self->top = self->v12() < self->v14() ? self->v14() - self->v12() : 0;
             }
         } else {
-            *(s16 *)((u8 *)self + 0x4A) = (s16)(y - 1);
-            y = *(s16 *)((u8 *)self + 0x4A);
-            if (y > 0) {
-                if (y - *(s16 *)((u8 *)self + 0x46) == 0) {
-                    *(s16 *)((u8 *)self + 0x46) = (s16)(*(s16 *)((u8 *)self + 0x46) - 1);
-                    *(f32 *)((u8 *)self + 0x58) = (f32)(-(s16)self->v10());
-                }
+            self->row--;
+            if (self->row > 0 && self->row - self->top == 0) {
+                self->top--;
+                self->scroll = -self->v10();
             }
         }
-    } else if ((held & 0x04000004) != 0) {
-        s16 h = (s16)self->v14();
-        s16 y = GetS16_801CC094((u8 *)self + 0x4A);
-        if (y == h - 1) {
+    } else if (held & 0x04000004) {
+        if (self->row == self->v14() - 1) {
             if (held == pressed) {
-                *(s16 *)((u8 *)self + 0x46) = 0;
-                *(s16 *)((u8 *)self + 0x4A) = 0;
+                self->top = 0;
+                self->row = 0;
             }
         } else {
-            *(s16 *)((u8 *)self + 0x4A) = (s16)(y + 1);
-            if (*(s16 *)((u8 *)self + 0x4A) < ((s16)self->v14()) - 1) {
-                if (*(s16 *)((u8 *)self + 0x4A) - *(s16 *)((u8 *)self + 0x46) == ((s16)self->v12()) - 1) {
-                    *(s16 *)((u8 *)self + 0x46) = (s16)(*(s16 *)((u8 *)self + 0x46) + 1);
-                    *(f32 *)((u8 *)self + 0x58) = (f32)(s16)self->v10();
-                }
+            self->row++;
+            if (self->row < self->v14() - 1 && self->row - self->top == self->v12() - 1) {
+                self->top++;
+                self->scroll = self->v10();
             }
         }
     }
 
-    done = 0;
-    dir = -1;
-    while (done == 0) {
-        switch ((s8)*fn_801CD480(*(void **)((u8 *)self + 0x3C),
-                                  *(s16 *)((u8 *)self + 0x48),
-                                  *(s16 *)((u8 *)self + 0x4A))) {
-        case 0xA:
-            dir *= -1;
-            break;
-        case 9:
-            break;
-        default:
-            done = 1;
-            break;
+    {
+        s8 done = 0;
+        s8 dir = -1;
+        while (!done) {
+            switch ((s8)*fn_801CD480(self->cells, self->X(), self->Y())) {
+            case 0xA:
+                dir *= -1;
+                break;
+            case 9:
+                break;
+            default:
+                done = 1;
+                break;
+            }
+            self->col += done == 0 ? dir : 0;
         }
-        *(s16 *)((u8 *)self + 0x48) =
-            (s16)(*(s16 *)((u8 *)self + 0x48) + (dir & -(done == 0)));
     }
 
-    if (saveX != *(s16 *)((u8 *)self + 0x48) || saveY != *(s16 *)((u8 *)self + 0x4A) ||
-        saveTop != *(s16 *)((u8 *)self + 0x46)) {
+    if (saveCol != self->col || saveRow != self->row || saveTop != self->top) {
         fn_801475FC(lbl_8027DD30 + 8, 0x64);
     }
 }
-#pragma peephole on
-#pragma global_optimizer reset
 
 #pragma use_lmw_stmw on
 #pragma cplusplus on
 #pragma scheduling on
-extern "C" void fn_801CC5C4(void *arg0, void *arg1) {
-    void fn_8000A258(void);
-    void fn_80009C0C(f32);
-    void fn_8000A248(void);
-    void fn_80161AA8(s16, s16, s16, s16, s32, u8 *);
-
-    struct Obj {
-        virtual void v0() {}
-        virtual void v1() {}
-        virtual void v2() {}
-        virtual void v3() {}
-        virtual void v4() {}
-        virtual void v5() {}
-        virtual void v6() {}
-        virtual void v7() {}
-        virtual void v8() {}
-        virtual s16 v9() { return 0; }
-        virtual s16 v10() { return 0; }
-        virtual s16 v11() { return 0; }
-        virtual void v12() {}
-        virtual void v13() {}
-    };
-
-    u8 color[4];
-    s16 w;
-    s16 h;
-    s32 x0;
-    void *arg;
-    void *self;
-    s16 y0;
-
-    self = arg0;
-    arg = arg1;
-    ((Obj *)self)->v3();
-    x0 = *(s16 *)((u8 *)self + 0x48);
-    y0 = (s16)(*(s16 *)((u8 *)self + 0x4A) - ((Obj *)self)->v11());
-    w = ((Obj *)self)->v9();
-    h = ((Obj *)self)->v10();
-    {
-        s16 t3;
-        s16 old4c;
-        s16 t5;
-
-        t3 = (s16)(x0 * w);
-        old4c = *(s16 *)((u8 *)self + 0x4C);
-        t5 = (s16)(y0 * h);
-        if (old4c == -1 && *(s16 *)((u8 *)self + 0x4E) == -1) {
-            *(s16 *)((u8 *)self + 0x4C) = t3;
-            *(s16 *)((u8 *)self + 0x4E) = t5;
+struct Color_801CC5C4 { u8 r, g, b, a; Color_801CC5C4(u8 r_, u8 g_, u8 b_, u8 a_) { r = r_; g = g_; b = b_; a = a_; } };
+struct Top_801CC5C4 { u8 pad0[0x34]; u32 count; void **node; void *Get() const { return count != 0 ? node[2] : 0; } };
+struct Cursor_801CC5C4 {
+    virtual void v0() = 0;
+    virtual void v1() = 0;
+    virtual void v2() = 0;
+    virtual void v3() = 0;
+    virtual void v4() = 0;
+    virtual void v5() = 0;
+    virtual void v6() = 0;
+    virtual void v7() = 0;
+    virtual void v8() = 0;
+    virtual s16 v9() = 0;  /* cell width */
+    virtual s16 v10() = 0; /* cell height */
+    virtual s16 v11() = 0; /* first visible row */
+    u8 pad4[0x34 - 0x4];
+    s32 flags;             /* 0x34 */
+    u8 pad38[0x48 - 0x38];
+    s16 col, row;          /* 0x48 */
+    s16 x, y;              /* 0x4C: shown position, -1 = not set */
+    void MoveTo(s16 nx, s16 ny) {
+        if (x == -1 && y == -1) {
+            x = nx;
+            y = ny;
         } else {
-            *(s16 *)((u8 *)self + 0x4C) = (old4c + t3 + 1) >> 1;
-            *(s16 *)((u8 *)self + 0x4E) = (*(s16 *)((u8 *)self + 0x4E) + t5 + 1) >> 1;
+            x = (x + nx + 1) >> 1;
+            y = (y + ny + 1) >> 1;
         }
     }
-    x0 = *(s16 *)((u8 *)self + 0x4C);
-    {
-        s16 py;
-        void *ptr;
-        struct { unsigned b : 8; } eq;
-        bool eqv;
-        s32 x1;
-        s32 y1;
-        s32 x2;
-        s32 y2;
-        u8 alpha;
+};
+extern "C" {
+void fn_8000A258(void);
+void fn_80009C0C(f32);
+void fn_8000A248(void);
+void fn_80161AA8(s16, s16, s16, s16, s32, const Color_801CC5C4 &);
+}
+static inline void HLine_801CC5C4(Cursor_801CC5C4 *self, int x1, int x2, int y, const Color_801CC5C4 &c) { fn_80161AA8(x1, y, x2, y, self->flags, c); }
+static inline void VLine_801CC5C4(Cursor_801CC5C4 *self, int x, int y1, int y2, const Color_801CC5C4 &c) { fn_80161AA8(x, y1, x, y2, self->flags, c); }
 
-        py = *(s16 *)((u8 *)self + 0x4E);
-        if (*(u32 *)((u8 *)arg + 0x34) != 0) {
-            ptr = (*(void ***)((u8 *)arg + 0x38))[2];
-        } else {
-            ptr = 0;
-        }
-        eq.b = (ptr == self);
-        eqv = eq.b;
-        if (eqv) {
-            fn_8000A258();
-            fn_80009C0C((-2.0f));
-            fn_8000A248();
-            color[0] = 0x9C;
-            x1 = (s16)(x0 + ((w - 0x30) >> 1));
-            y1 = (s16)(py + ((h - 0x30) >> 1));
-            color[1] = 0x2F;
-            x2 = (s16)(x1 + 0x30);
-            alpha = 0x80;
-            y2 = (s16)(y1 + 0x30);
-            color[2] = 0x12;
-            if (eqv) {
-                alpha = 0xFF;
-            }
-            color[3] = alpha;
-            fn_80161AA8((s16)x1, (s16)(y1 - 1), (s16)x2, (s16)(y1 - 1), *(s32 *)((u8 *)self + 0x34), color);
-            fn_80161AA8((s16)x1, (s16)y2, (s16)x2, (s16)y2, *(s32 *)((u8 *)self + 0x34), color);
-            fn_80161AA8((s16)(x1 - 1), (s16)y1, (s16)(x1 - 1), (s16)y2, *(s32 *)((u8 *)self + 0x34), color);
-            fn_80161AA8((s16)x2, (s16)y1, (s16)x2, (s16)y2, *(s32 *)((u8 *)self + 0x34), color);
-            fn_80161AA8((s16)x1, (s16)y1, (s16)x2, (s16)y1, *(s32 *)((u8 *)self + 0x34), color);
-            fn_80161AA8((s16)x1, (s16)(y2 - 1), (s16)x2, (s16)(y2 - 1), *(s32 *)((u8 *)self + 0x34), color);
-            fn_80161AA8((s16)x1, (s16)y1, (s16)x1, (s16)y2, *(s32 *)((u8 *)self + 0x34), color);
-            fn_80161AA8((s16)(x2 - 1), (s16)y1, (s16)(x2 - 1), (s16)y2, *(s32 *)((u8 *)self + 0x34), color);
-        }
+/* Draw the cursor frame of the selected cell; it slides half of the way each frame. */
+extern "C" void fn_801CC5C4(Cursor_801CC5C4 *self, void *arg1) {
+    bool active;
+    self->v3();
+    int col = self->col;
+    s16 row = self->row - self->v11();
+    s16 w = self->v9();
+    s16 h = self->v10();
+    s16 nx = col * w;
+    s16 ny = row * h;
+    self->MoveTo(nx, ny);
+    int px = self->x;
+    int py = self->y;
+    active = ((Top_801CC5C4 *)arg1)->Get() == self;
+    if (active) {
+        fn_8000A258();
+        fn_80009C0C(-2.0f);
+        fn_8000A248();
+        s16 x2;
+        s16 y1;
+        s16 x1;
+        s16 y2;
+        x1 = px + ((w - 0x30) >> 1);
+        y1 = py + ((h - 0x30) >> 1);
+        x2 = x1 + 0x30;
+        y2 = y1 + 0x30;
+        Color_801CC5C4 c(0x9C, 0x2F, 0x12, active ? 0xFF : 0x80);
+        HLine_801CC5C4(self, x1, x2, y1 - 1, c);
+        HLine_801CC5C4(self, x1, x2, y2, c);
+        VLine_801CC5C4(self, x1 - 1, y1, y2, c);
+        VLine_801CC5C4(self, x2, y1, y2, c);
+        HLine_801CC5C4(self, x1, x2, y1, c);
+        HLine_801CC5C4(self, x1, x2, y2 - 1, c);
+        VLine_801CC5C4(self, x1, y1, y2, c);
+        VLine_801CC5C4(self, x2 - 1, y1, y2, c);
     }
 }
 static inline s32 Sign_CC844(s16 v) {

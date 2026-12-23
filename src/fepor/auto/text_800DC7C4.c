@@ -1491,135 +1491,147 @@ void fn_800DC7C4(void *arg0, s32 arg1, s32 arg2) {
     M2C_FIELD(arg0, s8 *, 0x73) = 1;
 }
 
-#pragma opt_strength_reduction off
-#pragma global_optimizer off
 #pragma cplusplus on
 #pragma use_lmw_stmw on
-extern "C" void fn_800DC9E0(void *arg0, s32 arg1) {
-struct Host {u8 pad[0x40];virtual void v0();virtual void v1();virtual void v2();virtual void v3();virtual void v4();virtual void v5();virtual void v6(s32,s32,String *,s32,s32,f32);virtual void v7(void *,s32,s32,s32,s32);};
-void *fn_800C93EC(s32);void fn_800C9ABC(String *,void *,void *);
-s32 fn_800E7FB4(s32,void *);
-void fn_800E3040(s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32,s32);
-extern u8 lbl_80271730[];extern f32 lbl_80369E98;
-    String sp74;
-    s32 sp64[4];
-    s32 sp54[4];
-    String sp48;
-    String sp3C;
-    String sp30;
-    u32 sp2C;
-    u32 sp28;
-    u32 sp24;
-    u32 sp20;
-    s32 sp18;
-    s32 sp14;
-    s32 sp10;
-    s32 spC;
-    s32 sp8;
-    s32 temp_r0;
-    s32 temp_r0_2;
-    s32 temp_r10;
-    s32 temp_r11;
-    s32 var_r29;
-    s32 var_r31;
-    s32 temp_r26;
-    s32 temp_r24_3;
-    s32 temp_r24_4;
-    s32 temp_r25;
-    s32 temp_r25_2;
-    s32 temp_r24_2;
-    s32 temp_r26_2;
-    s32 temp_r31;
-    s32 temp_r30;
-    s32 temp_r29;
-    s32 temp_r3;
-    s32 temp_r5;
-    s32 temp_r5_2;
-    s32 temp_r5_3;
-    s32 temp_r5_4;
-    s32 temp_r6;
-    s32 temp_r6_2;
-    s32 temp_r7;
-    s32 temp_r7_2;
-    s32 temp_r9;
-    s32 temp_r24;
-    s32 var_r25;
-    u8 var_r4;
-    u8 var_r4_2;
+struct Rect_DC9E0 {
+    s32 x0, y0, x1, y1;
+};
+static inline Rect_DC9E0 MakeRect_DC9E0(s32 x0, s32 y0, s32 x1, s32 y1) {
+    Rect_DC9E0 r;
+    r.x0 = x0;
+    r.y0 = y0;
+    r.x1 = x1;
+    r.y1 = y1;
+    return r;
+}
+/* Scrolling text list. */
+struct TextList_DC9E0 {
+    s32 owner;
+    u8 pad4[0x3C];
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void DrawText(s32 x, s32 y, String *text, s32, s32, f32);
+    virtual void DrawFrame(const Rect_DC9E0 *rect, s32 r, s32 g, s32 b, s32 a);
+    s32 z;
+    s32 x;
+    s32 y;
+    u8 pad50[0x10];
+    s32 width;
+    s32 height;
+    s32 textX;
+    s32 textY;
+    u8 pad70[0x2C];
+    u8 inactive;
+    u8 pad9D[0x13];
+    s32 count;
+    s32 items;
+    u8 padB8[0xC];
+    Rect_DC9E0 clip;
+    u8 padD4[0x20];
+    Rect_DC9E0 thumb;
+    u8 pad104[4];
+    s32 top;
+    s32 rows;
+    s32 cursor;
+};
+static inline bool Contains_DC9E0(const Rect_DC9E0 *rect, s32 x, s32 y) {
+    bool inside = false;
+    if (x >= rect->x0 && x <= rect->x1 && y >= rect->y0 && y <= rect->y1) {
+        inside = true;
+    }
+    return inside;
+}
+static inline s32 FindImage_DC9E0(s32 owner, void *text) {
+    void fn_800C9ABC(String *, void *, void *);
+    s32 fn_800E7FB4(s32, void *);
+    s32 image;
+    u32 alloc;
+    String name;
+    fn_800C9ABC(&name, text, &alloc);
+    image = fn_800E7FB4(owner, &name);
+    fn_800C9A60(&name, -1);
+    return image;
+}
+/* One image of the scroll bar, placed relative to the list. */
+static inline void DrawPart_DC9E0(TextList_DC9E0 *list, s32 image, s32 arg1, s32 part, s32 x, s32 y, s32 w, s32 h, s32 r) {
+    void fn_800E3040(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+    fn_800E3040(image, arg1, part, x, y, list->z, w, h, r, 0xFF, 0xFF, 0xFF, 0);
+}
+extern "C" void fn_800DC9E0(TextList_DC9E0 *list, s32 arg1) {
+    void fn_800E3040(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+    void *fn_800C93EC(s32);
+    void fn_800C9ABC(String *, void *, void *);
+    s32 fn_800E7FB4(s32, void *);
+    extern u8 lbl_80271730[];
+    extern f32 lbl_80369E98;
+    s32 line;
+    s32 i;
+    s32 offset;
+    s32 thumbW;
+    s32 h;
+    s32 image;
+    s32 thumbH;
+    s32 w;
+    s32 thumbY;
+    s32 thumbX;
+    s32 owner;
+    s32 textX;
+    s32 textY;
+    s32 back;
 
-    var_r29 = M2C_FIELD(arg0,s32 *,0x108);
-    var_r31 = var_r29 * 0xC;
-    temp_r24 = M2C_FIELD(arg0,s32 *,0x48) + M2C_FIELD(arg0,s32 *,0x68);
-    temp_r30 = M2C_FIELD(arg0,s32 *,0x0);
-    var_r25 = M2C_FIELD(arg0,s32 *,0x4C) + M2C_FIELD(arg0,s32 *,0x6C);
-for (;var_r29 < (M2C_FIELD(arg0,s32 *,0x10C)+(temp_r3=M2C_FIELD(arg0,s32 *,0x108)));var_r29++,var_r31+=0xC) {
-        if (var_r29 < (s32) M2C_FIELD(arg0,s32 *,0xB0)) {
-            fn_800C9ABC(&sp74, fn_800C93EC(M2C_FIELD(arg0,s32 *,0xB4) + var_r31), &sp2C);
-            ((Host *)arg0)->v6(temp_r24,var_r25,&sp74,1,0xFF,lbl_80369E98);
-            fn_800C9A60(&sp74, -1);
-            var_r25 += 0x10;
+    i = list->top;
+    offset = i * 0xC;
+    textX = list->x + list->textX;
+    owner = list->owner;
+    textY = list->y + list->textY;
+    for (; i < list->top + list->rows; i++, offset += 0xC) {
+        if (i < list->count) {
+            String text;
+            u32 alloc;
+            fn_800C9ABC(&text, fn_800C93EC(list->items + offset), &alloc);
+            list->DrawText(textX, textY, &text, 1, 0xFF, lbl_80369E98);
+            fn_800C9A60(&text, -1);
+            textY += 0x10;
         }
     }
-    temp_r0 = M2C_FIELD(arg0,s32 *,0x110);
-    if (temp_r0 >= 0) {
-        temp_r5 = M2C_FIELD(arg0,s32 *,0x48);
-        temp_r0_2 = temp_r5 + 4;
-        temp_r7 = M2C_FIELD(arg0,s32 *,0xC4);
-        temp_r6 = temp_r0_2 - temp_r5;
-        temp_r5_2 = M2C_FIELD(arg0,s32 *,0x4C);
-        var_r4 = 0;
-        temp_r9 = temp_r5_2 + (M2C_FIELD(arg0,s32 *,0x6C) + ((temp_r0 - temp_r3) * 0x10));
-        temp_r5_3 = temp_r9 - temp_r5_2;
-        if ((temp_r6 >= temp_r7) && (temp_r6 <= (s32) M2C_FIELD(arg0,s32 *,0xCC)) && (temp_r5_3 >= (s32) M2C_FIELD(arg0,s32 *,0xC8)) && (temp_r5_3 <= (s32) M2C_FIELD(arg0,s32 *,0xD0))) {
-            var_r4 = 1;
-        }
-        if (var_r4 != 0) {
-            temp_r5_4 = temp_r5_3 + 0x10;
-            var_r4_2 = 0;
-            if ((temp_r6 >= temp_r7) && (temp_r6 <= (s32) M2C_FIELD(arg0,s32 *,0xCC)) && (temp_r5_4 >= (s32) M2C_FIELD(arg0,s32 *,0xC8)) && (temp_r5_4 <= (s32) M2C_FIELD(arg0,s32 *,0xD0))) {
-                var_r4_2 = 1;
-            }
-            if (var_r4_2 != 0) {
-                temp_r10 = temp_r9 + 0x10;
-                sp54[0] = temp_r0_2;
-                temp_r11 = temp_r0_2 + (M2C_FIELD(arg0,s32 *,0x60) - 0x1A);
-                sp64[0] = temp_r0_2;
-                sp64[1] = temp_r9;
-                sp64[2] = temp_r11;
-                sp64[3] = temp_r10;
-                sp54[1] = temp_r9;
-                sp54[2] = temp_r11;
-                sp54[3] = temp_r10;
-                ((Host *)arg0)->v7(&sp64,0,0xFF,0xFF,0x80);
-            }
+    if (list->cursor >= 0) {
+        s32 left = list->x + 4;
+        s32 rowY = list->y + list->textY + (list->cursor - list->top) * 0x10;
+        if (Contains_DC9E0(&list->clip, left - list->x, rowY - list->y) && Contains_DC9E0(&list->clip, left - list->x, rowY - list->y + 0x10)) {
+            Rect_DC9E0 frame = MakeRect_DC9E0(left, rowY, left + list->width - 0x1A, rowY + 0x10);
+            list->DrawFrame(&frame, 0, 0xFF, 0xFF, 0x80);
         }
     }
-    temp_r7_2 = M2C_FIELD(arg0,s32 *,0xF4);
-    temp_r31 = M2C_FIELD(arg0,s32 *,0x48) + temp_r7_2;
-    temp_r6_2 = M2C_FIELD(arg0,s32 *,0xF8);
-    temp_r26 = M2C_FIELD(arg0,s32 *,0xFC) - temp_r7_2;
-    temp_r24_2 = M2C_FIELD(arg0,s32 *,0x4C) + temp_r6_2;
-    temp_r25 = M2C_FIELD(arg0,s32 *,0x100) - temp_r6_2;
-    fn_800C9ABC(&sp48, lbl_80271730 + 1, &sp28);
-    temp_r29 = fn_800E7FB4(temp_r30, &sp48);
-    fn_800C9A60(&sp48, -1);
-    if (M2C_FIELD(arg0,u8 *,0x9C) != 0) {
-        fn_800E3040(temp_r29, arg1, 2, temp_r31, temp_r24_2, M2C_FIELD(arg0,s32 *,0x44), temp_r26, temp_r25, 0,0xFF,0xFF,0xFF,0);
+    thumbX = list->x + list->thumb.x0;
+    thumbY = list->y + list->thumb.y0;
+    thumbW = list->thumb.x1 - list->thumb.x0;
+    thumbH = list->thumb.y1 - list->thumb.y0;
+    {
+        u32 alloc;
+        String name;
+        s32 found;
+        fn_800C9ABC(&name, lbl_80271730 + 1, &alloc);
+        found = fn_800E7FB4(owner, &name);
+        fn_800C9A60(&name, -1);
+        image = found;
+    }
+    if (list->inactive) {
+        fn_800E3040(image, arg1, 2, thumbX, thumbY, list->z, thumbW, thumbH, 0, 0xFF, 0xFF, 0xFF, 0);
     } else {
-        fn_800E3040(temp_r29, arg1, 2, temp_r31, temp_r24_2, M2C_FIELD(arg0,s32 *,0x44), temp_r26, temp_r25, 0xFF,0xFF,0xFF,0xFF,0);
+        fn_800E3040(image, arg1, 2, thumbX, thumbY, list->z, thumbW, thumbH, 0xFF, 0xFF, 0xFF, 0xFF, 0);
     }
-    fn_800E3040(temp_r29, arg1, 0, M2C_FIELD(arg0,s32 *,0x48) + (M2C_FIELD(arg0,s32 *,0x60) - 0xE), M2C_FIELD(arg0,s32 *,0x4C), M2C_FIELD(arg0,s32 *,0x44), 0x10, 0x10, 0xFF,0xFF,0xFF,0xFF,0);
-    fn_800E3040(temp_r29, arg1, 1, M2C_FIELD(arg0,s32 *,0x48) + (M2C_FIELD(arg0,s32 *,0x60) - 0xE), M2C_FIELD(arg0,s32 *,0x4C) + (M2C_FIELD(arg0,s32 *,0x64) - 0x10), M2C_FIELD(arg0,s32 *,0x44), 0x10, 0x10, 0xFF,0xFF,0xFF,0xFF,0);
-    fn_800C9ABC(&sp3C, lbl_80271730 + 7, &sp24);
-    temp_r24_3 = fn_800E7FB4(temp_r30, &sp3C);
-    fn_800C9A60(&sp3C, -1);
-    fn_800E3040(temp_r24_3, arg1, 0, M2C_FIELD(arg0,s32 *,0x48) + (M2C_FIELD(arg0,s32 *,0x60) - 0x10), M2C_FIELD(arg0,s32 *,0x4C), M2C_FIELD(arg0,s32 *,0x44), 0x10, M2C_FIELD(arg0,s32 *,0x64), 0xFF,0xFF,0xFF,0xFF,0);
-    temp_r26_2 = M2C_FIELD(arg0,s32 *,0x64);
-    temp_r25_2 = M2C_FIELD(arg0,s32 *,0x60) - 0x10;
-    fn_800C9ABC(&sp30, lbl_80271730 + 0x12, &sp20);
-    temp_r24_4 = fn_800E7FB4(temp_r30, &sp30);
-    fn_800C9A60(&sp30, -1);
-    fn_800E3040(temp_r24_4, arg1, 0, M2C_FIELD(arg0,s32 *,0x48), M2C_FIELD(arg0,s32 *,0x4C), M2C_FIELD(arg0,s32 *,0x44), temp_r25_2, temp_r26_2, 0xFF,0xFF,0xFF,0xFF,0);
+    DrawPart_DC9E0(list, image, arg1, 0, list->x + list->width - 0xE, list->y, 0x10, 0x10, 0xFF);
+    DrawPart_DC9E0(list, image, arg1, 1, list->x + list->width - 0xE, list->y + list->height - 0x10, 0x10, 0x10, 0xFF);
+    line = FindImage_DC9E0(owner, lbl_80271730 + 7);
+    DrawPart_DC9E0(list, line, arg1, 0, list->x + list->width - 0x10, list->y, 0x10, list->height, 0xFF);
+    h = list->height;
+    w = list->width - 0x10;
+    back = FindImage_DC9E0(owner, lbl_80271730 + 0x12);
+    DrawPart_DC9E0(list, back, arg1, 0, list->x, list->y, w, h, 0xFF);
 }
 #pragma cplusplus reset
 #pragma use_lmw_stmw reset

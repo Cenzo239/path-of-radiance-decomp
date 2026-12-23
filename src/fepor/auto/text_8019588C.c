@@ -1032,6 +1032,12 @@ void fn_801958C8(void *arg0, s32 arg1, const void *arg2) {
     p->max = (f32)p->keys[p->count - 1];
 }
 
+#pragma push
+#pragma dont_inline off
+#define FIFO_F32 (*(volatile f32 *)0xCC008000)
+#define FIFO_U8 (*(volatile u8 *)0xCC008000)
+static inline void Pos_801959FC(f32 x, f32 y, f32 z) { FIFO_F32 = x; FIFO_F32 = y; FIFO_F32 = z; }
+static inline void Col_801959FC(u8 r, u8 g, u8 b, u8 a) { FIFO_U8 = r; FIFO_U8 = g; FIFO_U8 = b; FIFO_U8 = a; }
 #pragma use_lmw_stmw on
 void fn_801959FC(u8 *self) {
     f32 fn_80059F64(f32, f32, f32, f32);
@@ -1061,23 +1067,19 @@ void fn_801959FC(u8 *self) {
     extern f32 lbl_8036AE68;
     extern f32 lbl_8036AE6C;
     extern f32 lbl_8036AE70;
-    extern f32 lbl_8036AE74;
-    extern const f32 lbl_8036AE78;
     extern f64 lbl_8036AE80;
 
     f32 f29;
-    f32 t;
     f32 mtx[3][4];
     void *view;
     f32 *pos;
-    u8 alphaByte;
+    f32 *nrm;
     s32 color;
     s32 alpha;
-    s32 r;
-    volatile f32 *fifo;
     s32 i;
-    f32 *nrm;
+    s32 r;
     s32 g;
+    s32 b;
     u8 *tip;
     f32 s;
 
@@ -1115,126 +1117,40 @@ void fn_801959FC(u8 *self) {
         alpha = (s32)(((f32)(s32)alpha * fn_80059F64(lbl_8036AE6C, lbl_8036AE50, lbl_8036AE70, (f32)*(s16 *)(self + 6))) / lbl_8036AE6C);
     }
     GXBegin(0x98, 0, (*(s16 *)(self + 0xA) << 1) & 0xFFFE);
-    alphaByte = (u8)alpha;
-    i = 0;
     f29 = 0.3f;
-    fifo = (volatile f32 *)0xCC008000;
-    while (i < *(s16 *)(self + 0xA)) {
-        s32 b;
-        f32 px, py, pz;
+    for (i = 0; i < *(s16 *)(self + 0xA); i++, nrm += 3, pos += 3) {
+        const u8 alphaByte = alpha;
         r = (s32)fn_80059F64((f32)(u32)self[0], lbl_8036AE6C, (f32)(*(s16 *)(self + 0xA) - 1), (f32)i);
         g = (s32)fn_80059F64((f32)(u32)self[1], lbl_8036AE6C, (f32)(*(s16 *)(self + 0xA) - 1), (f32)i);
         b = (s32)fn_80059F64((f32)(u32)self[2], lbl_8036AE6C, (f32)(*(s16 *)(self + 0xA) - 1), (f32)i);
-        i += 1;
-        px = nrm[0] * f29 + pos[0];
-        py = nrm[1] * f29 + pos[1];
-        pz = pos[2];
-        fifo[0] = px; fifo[0] = py; fifo[0] = pz;
-        ((volatile u8 *)fifo)[0] = r;
-        ((volatile u8 *)fifo)[0] = g;
-        ((volatile u8 *)fifo)[0] = b;
-        ((volatile u8 *)fifo)[0] = alphaByte;
-        px = pos[0] - nrm[0] * f29;
-        py = pos[1] - nrm[1] * f29;
-        pz = pos[2];
-        fifo[0] = px; fifo[0] = py; fifo[0] = pz;
-        ((volatile u8 *)fifo)[0] = r;
-        ((volatile u8 *)fifo)[0] = g;
-        ((volatile u8 *)fifo)[0] = b;
-        ((volatile u8 *)fifo)[0] = alphaByte;
-        nrm += 3;
-        pos += 3;
+        Pos_801959FC(nrm[0] * f29 + pos[0], nrm[1] * f29 + pos[1], pos[2]);
+        Col_801959FC(r, g, b, alphaByte);
+        Pos_801959FC(pos[0] - nrm[0] * f29, pos[1] - nrm[1] * f29, pos[2]);
+        Col_801959FC(r, g, b, alphaByte);
     }
     tip = self + (*(s16 *)(self + 0xA) - 1) * 0xC;
     GXBegin(0x90, 0, 9);
     s = 0.3f;
-    {
-        volatile f32 *out = (volatile f32 *)0xCC008000;
-        f32 nx, ny, px, py, pz;
-        nx = *(f32 *)(tip + 0x1A38);
-        px = *(f32 *)(tip + 0x220);
-        ny = *(f32 *)(tip + 0x1A3C);
-        py = *(f32 *)(tip + 0x224);
-        px = nx * s + px;
-        pz = *(f32 *)(tip + 0x228);
-        py = ny * s + py;
-        t = lbl_8036AE78;
-        out[0] = px; out[0] = py; out[0] = pz;
-        ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = alpha;
-        nx = *(f32 *)(tip + 0x1A38);
-        px = *(f32 *)(tip + 0x220);
-        ny = *(f32 *)(tip + 0x1A3C);
-        py = *(f32 *)(tip + 0x224);
-        px = px - nx * s;
-        pz = *(f32 *)(tip + 0x228);
-        py = py - ny * s;
-        out[0] = px; out[0] = py; out[0] = pz;
-        ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = alpha;
-        ny = *(f32 *)(tip + 0x1A3C);
-        nx = *(f32 *)(tip + 0x1A38);
-        ny = s * ny;
-        px = *(f32 *)(tip + 0x220);
-        nx = s * nx;
-        py = *(f32 *)(tip + 0x224);
-        pz = *(f32 *)(tip + 0x228);
-        out[0] = t * ny + px; out[0] = py - t * nx; out[0] = pz;
-        ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = alpha;
-        nx = *(f32 *)(tip + 0x1A38);
-        px = *(f32 *)(tip + 0x220);
-        ny = *(f32 *)(tip + 0x1A3C);
-        py = *(f32 *)(tip + 0x224);
-        px = px - nx * s;
-        pz = *(f32 *)(tip + 0x228);
-        py = py - ny * s;
-        out[0] = px; out[0] = py; out[0] = pz;
-        ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = alpha;
-        nx = *(f32 *)(tip + 0x1A38);
-        ny = *(f32 *)(tip + 0x1A3C);
-        nx = s * nx;
-        px = *(f32 *)(tip + 0x220);
-        ny = ny * s;
-        py = *(f32 *)(tip + 0x224);
-        pz = *(f32 *)(tip + 0x228);
-        out[0] = px - t * nx; out[0] = py - t * ny; out[0] = pz;
-        ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = alpha;
-        ny = *(f32 *)(tip + 0x1A3C);
-        nx = *(f32 *)(tip + 0x1A38);
-        ny = s * ny;
-        px = *(f32 *)(tip + 0x220);
-        nx = s * nx;
-        py = *(f32 *)(tip + 0x224);
-        pz = *(f32 *)(tip + 0x228);
-        out[0] = t * ny + px; out[0] = py - t * nx; out[0] = pz;
-        ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = alpha;
-        nx = *(f32 *)(tip + 0x1A38);
-        px = *(f32 *)(tip + 0x220);
-        ny = *(f32 *)(tip + 0x1A3C);
-        py = *(f32 *)(tip + 0x224);
-        px = nx * s + px;
-        pz = *(f32 *)(tip + 0x228);
-        py = ny * s + py;
-        out[0] = px; out[0] = py; out[0] = pz;
-        ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = alpha;
-        ny = *(f32 *)(tip + 0x1A3C);
-        nx = *(f32 *)(tip + 0x1A38);
-        ny = ny * s;
-        px = *(f32 *)(tip + 0x220);
-        nx = nx * s;
-        py = *(f32 *)(tip + 0x224);
-        pz = *(f32 *)(tip + 0x228);
-        out[0] = t * ny + px; out[0] = py - t * nx; out[0] = pz;
-        ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = alpha;
-        nx = *(f32 *)(tip + 0x1A38);
-        ny = *(f32 *)(tip + 0x1A3C);
-        nx = nx * s;
-        px = *(f32 *)(tip + 0x220);
-        ny = s * ny;
-        py = *(f32 *)(tip + 0x224);
-        pz = *(f32 *)(tip + 0x228);
-        out[0] = t * nx + px; out[0] = t * ny + py; out[0] = pz;
-        ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = alpha;
-    }
+    Pos_801959FC(*(f32 *)(tip + 0x1A38) * s + *(f32 *)(tip + 0x220), *(f32 *)(tip + 0x1A3C) * s + *(f32 *)(tip + 0x224), *(f32 *)(tip + 0x228));
+    Col_801959FC(0xFF, 0xFF, 0xFF, alpha);
+    Pos_801959FC(*(f32 *)(tip + 0x220) - *(f32 *)(tip + 0x1A38) * s, *(f32 *)(tip + 0x224) - *(f32 *)(tip + 0x1A3C) * s, *(f32 *)(tip + 0x228));
+    Col_801959FC(0xFF, 0xFF, 0xFF, alpha);
+    Pos_801959FC(2.0f * (*(f32 *)(tip + 0x1A3C) * s) + *(f32 *)(tip + 0x220), *(f32 *)(tip + 0x224) - 2.0f * (*(f32 *)(tip + 0x1A38) * s), *(f32 *)(tip + 0x228));
+    Col_801959FC(0xFF, 0xFF, 0xFF, alpha);
+    Pos_801959FC(*(f32 *)(tip + 0x220) - *(f32 *)(tip + 0x1A38) * s, *(f32 *)(tip + 0x224) - *(f32 *)(tip + 0x1A3C) * s, *(f32 *)(tip + 0x228));
+    Col_801959FC(0xFF, 0xFF, 0xFF, alpha);
+    Pos_801959FC(*(f32 *)(tip + 0x220) - 2.0f * (*(f32 *)(tip + 0x1A38) * s), *(f32 *)(tip + 0x224) - 2.0f * (*(f32 *)(tip + 0x1A3C) * s), *(f32 *)(tip + 0x228));
+    Col_801959FC(0xFF, 0xFF, 0xFF, alpha);
+    Pos_801959FC(2.0f * (*(f32 *)(tip + 0x1A3C) * s) + *(f32 *)(tip + 0x220), *(f32 *)(tip + 0x224) - 2.0f * (*(f32 *)(tip + 0x1A38) * s), *(f32 *)(tip + 0x228));
+    Col_801959FC(0xFF, 0xFF, 0xFF, alpha);
+    Pos_801959FC(*(f32 *)(tip + 0x1A38) * s + *(f32 *)(tip + 0x220), *(f32 *)(tip + 0x1A3C) * s + *(f32 *)(tip + 0x224), *(f32 *)(tip + 0x228));
+    Col_801959FC(0xFF, 0xFF, 0xFF, alpha);
+    Pos_801959FC(2.0f * (*(f32 *)(tip + 0x1A3C) * s) + *(f32 *)(tip + 0x220), *(f32 *)(tip + 0x224) - 2.0f * (*(f32 *)(tip + 0x1A38) * s), *(f32 *)(tip + 0x228));
+    Col_801959FC(0xFF, 0xFF, 0xFF, alpha);
+    Pos_801959FC(2.0f * (*(f32 *)(tip + 0x1A38) * s) + *(f32 *)(tip + 0x220), 2.0f * (*(f32 *)(tip + 0x1A3C) * s) + *(f32 *)(tip + 0x224), *(f32 *)(tip + 0x228));
+    Col_801959FC(0xFF, 0xFF, 0xFF, alpha);
 }
+#pragma pop
 void fn_80196018(void *arg0) {
     M2C_FIELD(arg0, u8 *, 0x8) = 0;
     M2C_FIELD(arg0, u16 *, 0xa) = 0;

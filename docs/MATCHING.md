@@ -3558,3 +3558,63 @@ fn_801CA814 has more differing words than before (30 instead of 10) but a higher
 fn_80041514, fn_802601EC, fn_800C9BC4, fn_800D6374, fn_8010CACC, fn_801CC844, fn_8004F128,
 fn_80054C14, fn_801E554C, fn_801E601C, fn_801E6694, fn_8003EAE8. Not started: fn_801E3CA8,
 fn_800EF364, fn_8009D95C, fn_8002FC64, fn_800A70DC, fn_800DC9E0, fn_8008F4BC, fn_801BBDA0.
+
+## Round 53
+
+Baseline: Round 52 (`847c6f5`, 8,705 / 9,251 exact, 1,927,792 B = 76.84%; 312 equiv, 232 draft).
+Result: 8,736 / 9,251 exact (+31), 1,990,572 B matched = 79.34% (+62,780 B); 302 equiv, 211 draft.
+Five agents on file-disjoint lists, full build against the round baseline: no exact function lost,
+main.dol hash OK. Every diff of a function that stays non-exact was read.
+
+**New exact:** fn_8025A3A4 (9,720 B), fn_80083F08 (5,044), fn_8009D95C (3,096), fn_80080698 (2,596),
+fn_80044BE4 (2,592), fn_801BBDA0 (2,428), fn_8008F4BC (2,408), fn_8024BCE4 (2,276),
+fn_800EF364 (2,248), fn_80171374 (1,956), fn_801C2284 (1,892), fn_8007FF58 (1,856),
+fn_80034130 (1,844), fn_8007F844 (1,812), fn_8010D984 (1,596), fn_801959FC (1,564),
+fn_8010D384 (1,536), fn_8009933C (1,504), fn_801BB7E0 (1,472), fn_800B412C (1,452),
+fn_8017369C (1,416), fn_801CC094 (1,328), fn_8010EA20 (1,300), fn_80249E3C (1,296),
+fn_80081830 (1,152), fn_80101530 (1,072), fn_8010DFC0 (1,072), fn_80101960 (1,068),
+fn_8010E3F0 (1,044), fn_8005C8D8 (752), fn_801B0AEC (388).
+
+**Improved:** 20 functions, among them fn_8002EB54 80.9 -> 98.7, fn_8009B900 81.7 -> 99.0,
+fn_801287C0 84.5 -> 99.1, fn_80044450 85.7 -> 97.7, fn_801CC5C4 86.2 -> 99.9,
+fn_80036B20 92.6 -> 99.5, fn_800DC9E0 93.6 -> 99.9, fn_80107D64 95.1 -> 99.3,
+fn_80036248 95.9 -> 99.8, fn_8017CE1C 95.9 -> 99.8, fn_80195178 99.6 -> 99.97.
+
+Levers:
+- **A block that appears twice with two objects swapped is one inline** (self, foe) (fn_80036248).
+  Copy-pasted cost, signature and checksum blocks go back to inlines too (fn_80107D64, fn_801E2620).
+- **Widget constructors through the real class chain**, with a root whose destructor is declared
+  but not defined. The block in `text_801BB7E0.c` can be reused.
+- **A quad helper `DrawPart(ci, n, x, y, scale)`** (fn_80083F08); it probably fits fn_8008563C,
+  fn_80086020, fn_80086C14 and fn_800875B4 as well.
+- **A `_Pad` function that returns the preceding strings** puts the unit's own strings at their
+  original pool offsets.
+- **Narrow parameter types on inlines** (`s16 v`, `s8`) instead of `s32` with casts; `u8` inline
+  with an `s32` local puts the `clrlwi` late.
+- **`const` reads** keep two loads apart; a pointer in its own local delays the load.
+- **The format string gives the order of the varargs** (fn_8009D95C).
+- **Loads through r12 twice** are real C++ virtual calls; small `extern "C"` inline wrappers make
+  them usable from a C function (fn_8017CE1C).
+- **Compound literals** (`gcc_extensions on`) for colours passed by address (fn_8009B900).
+- **`h / 4.0f`** instead of `h * 0.25f`, `++` directly on the byte field, `x += w + 4` as one step.
+- `opt_strength_reduction reset` does not restore the state: `off` leaks into the next functions.
+
+Behaviour corrected in drafts (checked against the original assembly, or by the exact match):
+- fn_8009D95C: the last two `sprintf` arguments were swapped (float ms first, then the percentage).
+- fn_80080698: the icon index advances only for letters that are shown.
+- fn_8013729C: the results of the two `fn_8003A398` calls had swapped roles.
+- fn_8009B900: channel groups 2 and 3 draw the lamp before the name when a channel is flagged but
+  not playing; only group 1 draws the name first.
+
+Pragmas on functions that are not exact: fn_8009B900 has `always_inline on`, `inline_max_size(3000)`,
+`gcc_extensions on` and lost `opt_common_subs off` and `opt_propagation off`; fn_801287C0 has
+`use_lmw_stmw on`. `global_optimizer off` would give fn_801287C0 another 0.2 points; it was left out
+as unproven. Two pragmas of fn_800DC9E0 are gone.
+
+Open ends: fn_80195178 (2 words), fn_8012B7DC (8), fn_8017CE1C (12, registers and one stack slot),
+fn_80107D64 (`hi` wants r18, `extsb`/`addi` order in the cell address), fn_800A70DC (r26-r28).
+Tried without gain: fn_801CA814, fn_801E554C, fn_801E601C, fn_801E6694, fn_801CC844, fn_801EE0C8,
+fn_80246288, fn_801F3E60, fn_80051564, fn_801EC7B8. Not started: fn_801C14B4, fn_80193950,
+fn_80179BC8, fn_801BDAF8, fn_801AFF9C, fn_801B1ED4, fn_8010CACC, fn_8010C674, fn_8010EF74,
+fn_80046424, fn_801C36E8, fn_8007EAD8, fn_800F2174, fn_801A64F8, fn_800CCEBC, fn_801A601C.
+fn_802643C0 is hand-written assembly.

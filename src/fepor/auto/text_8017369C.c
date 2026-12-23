@@ -947,6 +947,83 @@ extern "C" void fn_801734D8(void *arg0);
 void fn_801735F0(void *arg0);
 #pragma cplusplus on
 #pragma use_lmw_stmw on
+class Vec2s {
+public:
+s16 x; s16 y;
+Vec2s() {}
+Vec2s(const Vec2s &o) { *(u32 *)this = *(u32 *)&o; }
+Vec2s &operator=(const Vec2s &o) { *(u32 *)this = *(u32 *)&o; return *this; }
+};
+struct Obj {
+virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0;
+virtual void v3() = 0; virtual void v4() = 0; virtual void v5() = 0;
+virtual void v6() = 0; virtual void v7() = 0; virtual void v8() = 0;
+virtual void v9() = 0; virtual Vec2s v10() = 0;
+};
+struct Obj2 {
+virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0;
+virtual void v3() = 0; virtual void v4() = 0; virtual void v5() = 0;
+virtual void v6() = 0; virtual void v7() = 0; virtual void v8() = 0;
+virtual void v11(s32) = 0; virtual void v12() = 0; virtual void v13() = 0;
+virtual s32 v14(void *) = 0;
+};
+/* Take the item from the linked window and hand its cost over; returns 0 when either side is empty. */
+extern "C" {
+static inline u8 Link_8017369C(void *self) {
+void *fn_8000CAA0(void *, void *);
+void fn_8001C4FC(u32 *, s32);
+void fn_8001C5F8(void *, s32);
+void *fn_8001C690(void *, void *);
+void fn_8001D580(s32);
+s32 fn_800C3D48(void *);
+void fn_800C3C1C(void *, void *);
+void fn_80143570(void *);
+s16 fn_801435E0(void *, void *);
+void fn_801436AC(void *, s32);
+void fn_801439F0(void *, void *, s32);
+s32 *fn_80143A84(void *);
+void fn_80143C9C(void *);
+void fn_80143E0C(void *, s16);
+u32 fn_80164BB0(void *);
+extern u8 lbl_803200AC[];
+extern u32 lbl_802EF4C8[];
+extern u8 lbl_80294B10[];
+u32 buf[2];
+void *slot;
+u32 r25;
+u32 *r26b;
+void *r28;
+s32 idx;
+void *r26a;
+s32 *r27b;
+r28 = *(void **)((u8 *)self + 0x54);
+r26a = *(void **)((u8 *)self + 0x4C);
+r27b = fn_80143A84(r28);
+r26b = (u32 *)fn_80164BB0(r26a);
+if (r26b != 0 && r27b != 0) {
+r25 = (u32)(-(s32)*r26b | *r26b) >> 31;
+fn_8001C690(buf, r26b);
+fn_8001C4FC(r26b, *r27b);
+fn_801436AC(r28, *r27b);
+fn_80143C9C(r28);
+fn_8001D580(*r27b);
+if (r25) {
+idx = fn_800C3D48(lbl_803200AC);
+fn_800C3C1C(lbl_803200AC, buf);
+slot = lbl_803200AC + (idx << 3);
+fn_801439F0(r28, slot, 0);
+fn_80143570(r28);
+((Obj2 *)r28)->v11(((Obj2 *)r28)->v14(slot));
+fn_80143E0C(r28, (s16)fn_801435E0(r28, slot));
+}
+lbl_802EF4C8[1] = 0;
+fn_8000CAA0(lbl_80294B10, self);
+fn_8001C5F8(buf, -1);
+return 1;
+}
+return 0;
+}
+}
 extern "C" void fn_8017369C(void *arg0) {
 void fn_8000C070(void *, s32);
 void *fn_8000CAA0(void *, void *);
@@ -981,41 +1058,20 @@ extern u8 lbl_80294580[];
 extern u8 lbl_803200AC[];
 extern u32 lbl_802EF4C8[];
 extern u8 lbl_80294B10[];
-class Vec2s {
-public:
-s16 x; s16 y;
-Vec2s() {}
-Vec2s(const Vec2s &o) { *(u32 *)this = *(u32 *)&o; }
-Vec2s &operator=(const Vec2s &o) { *(u32 *)this = *(u32 *)&o; return *this; }
-};
-struct Obj {
-virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0;
-virtual void v3() = 0; virtual void v4() = 0; virtual void v5() = 0;
-virtual void v6() = 0; virtual void v7() = 0; virtual void v8() = 0;
-virtual void v9() = 0; virtual Vec2s v10() = 0;
-};
-struct Obj2 {
-virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0;
-virtual void v3() = 0; virtual void v4() = 0; virtual void v5() = 0;
-virtual void v6() = 0; virtual void v7() = 0; virtual void v8() = 0;
-virtual void v11(s32) = 0; virtual void v12() = 0; virtual void v13() = 0;
-virtual s32 v14(void *) = 0;
-};
-u32 sp28[2];
 u32 sp10;
 u32 sp18;
 u32 sp1C;
 u32 sp14;
 u32 sp19;
-void *self;
-void *obj54;
-void *obj4c;
-register u32 btn;
-u32 var_r27;
-register u8 gate;
-register int flags;
-u32 *bits;
 void *obj;
+u8 gate;
+u32 btn;
+void *obj54;
+u32 var_r27;
+u32 *bits;
+void *obj4c;
+void *self;
+register int flags;
 u8 ok;
 self = arg0;
 obj4c = *(void **)((u8 *)arg0 + 0x4C);
@@ -1048,37 +1104,7 @@ obj = fn_8000CAA0(lbl_80294580, self);
 *(f32 *)((u8 *)obj + 0x34) = (f32)*((s16 *)&sp18 + 1);
 *(void **)((u8 *)obj + 0x54) = (u8 *)lbl_80278080 + 0x236;
 } else {
-void *r26a;
-void *r28;
-s32 *r27b;
-r26a = *(void **)((u8 *)self + 0x4C);
-r28 = *(void **)((u8 *)self + 0x54);
-r27b = fn_80143A84(r28);
-u32 *r26b = (u32 *)fn_80164BB0(r26a);
-if (r26b != 0 && r27b != 0) {
-register u32 r25;
-r25 = (u32)(-(s32)*r26b | *r26b) >> 31;
-fn_8001C690(sp28, r26b);
-fn_8001C4FC(r26b, *r27b);
-fn_801436AC(r28, *r27b);
-fn_80143C9C(r28);
-fn_8001D580(*r27b);
-if (r25) {
-s32 idx = fn_800C3D48(lbl_803200AC);
-fn_800C3C1C(lbl_803200AC, sp28);
-void *slot = lbl_803200AC + (idx << 3);
-fn_801439F0(r28, slot, 0);
-fn_80143570(r28);
-((Obj2 *)r28)->v11(((Obj2 *)r28)->v14(slot));
-fn_80143E0C(r28, (s16)fn_801435E0(r28, slot));
-}
-lbl_802EF4C8[1] = 0;
-fn_8000CAA0(lbl_80294B10, self);
-fn_8001C5F8(sp28, -1);
-ok = 1;
-} else {
-ok = 0;
-}
+ok = Link_8017369C(self);
 if (ok == 0) {
 fn_801475FC((u8 *)lbl_80278080 + 0x322, 0x64);
 } else {

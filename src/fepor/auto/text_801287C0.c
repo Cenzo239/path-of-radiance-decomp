@@ -89,6 +89,146 @@ u8 fn_80128718(void *arg0, s32 arg1);
 s32 fn_801287B8(void);
 
 
+#pragma use_lmw_stmw on
+/* The flags are read through a const accessor. */
+static inline u32 GetFlags_801287C0(const u8 *s) { return *(const u32 *)(s + 0x254); }
+static inline u8 IsOutside_801287C0(u8 *map, s32 x, s32 y) {
+    u8 out = 0;
+    if ((s16)x < (s8)map[8] || (s8)map[10] - 1 < (s16)x || (s16)y < (s8)map[9] || (s8)map[11] - 1 < (s16)y) {
+        out = 1;
+    }
+    return out;
+}
+/* Walk back along the planned path to the first free cell. */
+static inline u8 FindStop_801287C0(u8 *self, s16 *x, s16 *y) {
+    u8 fn_80105BC0(void *, s32);
+    u8 fn_80100130(void *, s32, s16 *, s16 *);
+    u8 fn_801001B8(void *, s32, s16 *, s16 *);
+    u8 *fn_8001FC40(void *, s8, s8);
+    u8 fn_800BE968(s32, s8, s8);
+    u8 fn_80100BA4(s16, s16, s32, s32);
+    void fn_801014BC(void*, s32, s32, s32, s32, s32, s32, s32);
+    void *fn_8002F658(void *, s32);
+    void fn_800FB96C(s32, u8, u8, void *, s32, s32, s8, s32, s32);
+    extern u8 lbl_802CA518[];
+    extern u8 lbl_8032B3C0[];
+    extern s8 lbl_802EF4C8[];
+    extern u8 lbl_802EF4E0[];
+    u8 *path = fn_8001FC40(lbl_802CA518, (s8)*x, (s8)*y);
+    u8 c;
+    s32 px = ((s8 *)self)[0x19E];
+    s32 py = ((s8 *)self)[0x19F];
+    u8 *map = lbl_802CA518;
+    for (; (c = *path) != 0x10; path++) {
+        switch (c) {
+        case 1:
+            px--;
+            break;
+        case 2:
+            px++;
+            break;
+        case 8:
+            py--;
+            break;
+        case 4:
+            py++;
+            break;
+        }
+        if (!IsOutside_801287C0(map, px, py) && fn_800BE968(11, px, py)) {
+            *x = px;
+            *y = py;
+            return 1;
+        }
+    }
+    return 0;
+}
+static inline u8 TryMove_801287C0(u8 *self) {
+    u8 fn_80105BC0(void *, s32);
+    u8 fn_80100130(void *, s32, s16 *, s16 *);
+    u8 fn_801001B8(void *, s32, s16 *, s16 *);
+    u8 *fn_8001FC40(void *, s8, s8);
+    u8 fn_800BE968(s32, s8, s8);
+    u8 fn_80100BA4(s16, s16, s32, s32);
+    void fn_801014BC(void*, s32, s32, s32, s32, s32, s32, s32);
+    void *fn_8002F658(void *, s32);
+    void fn_800FB96C(s32, u8, u8, void *, s32, s32, s8, s32, s32);
+    extern u8 lbl_802CA518[];
+    extern u8 lbl_8032B3C0[];
+    extern s8 lbl_802EF4C8[];
+    extern u8 lbl_802EF4E0[];
+    s16 x, y;
+    u8 *ai;
+    s8 *ui;
+    u8 *target;
+    s32 i;
+    u8 *ai2;
+    s8 *ui2;
+    u8 cx, cy;
+    if (!(*(u32 *)(self + 0x254) & 0x20000000)) {
+        return 0;
+    }
+    if (fn_80105BC0(self + 0x1BC, 0x5B)) {
+        if (!fn_80100130(self, 0x100, &x, &y)) {
+            return 0;
+        }
+        if (FindStop_801287C0(self, &x, &y)) {
+            fn_801014BC(self, x, y, 1, *(u16 *)(lbl_8032B3C0 + 4), 0, 0, -1);
+            ai = lbl_8032B3C0;
+            if (ai[0x21C]) {
+                ui = lbl_802EF4C8;
+                if (fn_80100BA4(x, y, ui[13], ui[14])) {
+                    fn_800FB96C(11, ui[13], ui[14], *(void **)(lbl_802EF4C8 + 4), (s8)x, (s8)y, -1, 0, 0);
+                }
+            }
+            return ai[0x21C];
+        }
+    } else if (!fn_80100130(self, 0, &x, &y)) {
+        return 0;
+    }
+    target = 0;
+    for (i = 0; i < *(s32 *)lbl_802EF4E0; i++) {
+        target = fn_8002F658(lbl_802EF4E0, 0);
+        break;
+    }
+    if (!target) {
+        return 0;
+    }
+    fn_801014BC(self, x, y, 1, *(u16 *)(lbl_8032B3C0 + 4), 0, 0, -1);
+    ai2 = lbl_8032B3C0;
+    if (ai2[0x21C]) {
+        if (x == (s8)(cx = ((u8 *)lbl_802EF4C8)[13]) && y == (s8)(cy = ((u8 *)lbl_802EF4C8)[14])) {
+            fn_800FB96C(12, cx, cy, *(void **)(lbl_802EF4C8 + 4), target[0], target[1], -1, 0, 0);
+        }
+    }
+    return ai2[0x21C];
+}
+static inline void Retreat_801287C0(u8 *self) {
+    u8 fn_80105BC0(void *, s32);
+    u8 fn_80100130(void *, s32, s16 *, s16 *);
+    u8 fn_801001B8(void *, s32, s16 *, s16 *);
+    u8 *fn_8001FC40(void *, s8, s8);
+    u8 fn_800BE968(s32, s8, s8);
+    u8 fn_80100BA4(s16, s16, s32, s32);
+    void fn_801014BC(void*, s32, s32, s32, s32, s32, s32, s32);
+    void *fn_8002F658(void *, s32);
+    void fn_800FB96C(s32, u8, u8, void *, s32, s32, s8, s32, s32);
+    extern u8 lbl_802CA518[];
+    extern u8 lbl_8032B3C0[];
+    extern s8 lbl_802EF4C8[];
+    extern u8 lbl_802EF4E0[];
+    s16 x, y;
+    if ((*(u32 *)(self + 0x254) & 0x10000000) && fn_801001B8(self, 0, &x, &y)) {
+        fn_801014BC(self, x, y, 1, *(u16 *)(lbl_8032B3C0 + 4), 0, 0, -1);
+        if (lbl_8032B3C0[0x21C]) {
+            if (x == lbl_802EF4C8[13] && y == lbl_802EF4C8[14]) {
+                s8 *ui = lbl_802EF4C8;
+                u8 tx = ((u8 *)fn_8002F658(lbl_802EF4E0, 0))[0];
+                u8 *p = ((u8 *)fn_8002F658(lbl_802EF4E0, 0));
+                fn_800FB96C(11, ui[13], ui[14], *(void **)(lbl_802EF4C8 + 4), (s8)tx, (s8)p[1], -1, 0, 0);
+            }
+        }
+    }
+}
 u8 fn_801287C0(u8 *self)
 {
     u8 fn_80105BC0(void *, s32);
@@ -96,237 +236,25 @@ u8 fn_801287C0(u8 *self)
     u8 fn_801001B8(void *, s32, s16 *, s16 *);
     u8 *fn_8001FC40(void *, s8, s8);
     u8 fn_800BE968(s32, s8, s8);
-    u8 fn_80100BA4(s16, s16, s8, s8);
+    u8 fn_80100BA4(s16, s16, s32, s32);
     void fn_801014BC(void*, s32, s32, s32, s32, s32, s32, s32);
     void *fn_8002F658(void *, s32);
-    void fn_800FB96C(s32, s8, s32, void *, s32, s32, s8, s32, s32);
-
+    void fn_800FB96C(s32, u8, u8, void *, s32, s32, s8, s32, s32);
     extern u8 lbl_802CA518[];
     extern u8 lbl_8032B3C0[];
-    extern u8 lbl_802EF4C8[];
+    extern s8 lbl_802EF4C8[];
     extern u8 lbl_802EF4E0[];
-
-    u8 *path;
-    u8 *target;
-    u8 *map;
-    u8 *ai;
-    u8 *ui;
     u32 oldFlags;
-    s16 x;
-    s16 y;
-    s16 x2;
-    s16 y2;
-    s32 px;
-    s32 py;
-    s32 index;
-    u8 found;
-    u8 outside;
-    u8 result;
-
 
     if (!fn_80105BC0(self + 0x1BC, 0x5B)) {
         return 0;
     }
-
-    oldFlags = *(u32 *)(self + 0x254);
+    oldFlags = GetFlags_801287C0(self);
     *(u32 *)(self + 0x254) |= 0x30000000;
-
-    result = 0;
-
-    if (*(u32 *)(self + 0x254) & 0x20000000) {
-        if (fn_80105BC0(self + 0x1BC, 0x5B)) {
-            if (!fn_80100130(self, 0x100, &x, &y)) {
-                result = 0;
-                goto check_alternate;
-            }
-
-            path = fn_8001FC40(lbl_802CA518, (s8)x, (s8)y);
-
-            px = (s8)self[0x19E];
-            py = (s8)self[0x19F];
-            map = lbl_802CA518;
-
-            found = 0;
-
-            while (*path != 0x10) {
-                switch (*path) {
-                case 1:
-                    px--;
-                    break;
-
-                case 2:
-                    px++;
-                    break;
-
-                case 4:
-                    py++;
-                    break;
-
-                case 8:
-                    py--;
-                    break;
-                }
-
-                outside = 0;
-
-                if ((s16)px < (s8)map[8]) {
-                    outside = 1;
-                } else if ((s8)map[10] - 1 < (s16)px) {
-                    outside = 1;
-                } else if ((s16)py < (s8)map[9]) {
-                    outside = 1;
-                } else if ((s8)map[11] - 1 < (s16)py) {
-                    outside = 1;
-                }
-
-                if (!outside) {
-                    if (fn_800BE968(11, (s8)px, (s8)py)) {
-                        x = px;
-                        y = py;
-                        found = 1;
-                        break;
-                    }
-                }
-
-                path++;
-            }
-
-            if (found) {
-                ai = lbl_8032B3C0;
-
-                fn_801014BC(
-                    self,
-                    x,
-                    y,
-                    1,
-                    *(u16 *)(ai + 4),
-                    0,
-                    0,
-                    -1
-                );
-
-                if (ai[0x21C]) {
-                    ui = lbl_802EF4C8;
-
-                    if (fn_80100BA4(
-                        x,
-                        y,
-                        (s8)ui[13],
-                        (s8)ui[14]
-                    )) {
-                        fn_800FB96C(
-                            11,
-                            ui[13],
-                            ui[14],
-                            *(void **)(ui + 4),
-                            (s8)x,
-                            (s8)y,
-                            -1,
-                            0,
-                            0
-                        );
-                    }
-                }
-
-                result = ai[0x21C];
-                goto check_alternate;
-            }
-        } else {
-            if (!fn_80100130(self, 0, &x, &y)) {
-                result = 0;
-                goto check_alternate;
-            }
-        }
-
-        target = 0;
-
-        for (index = 0; index < *(s32 *)lbl_802EF4E0; index++) {
-            target = fn_8002F658(lbl_802EF4E0, 0);
-            break;
-        }
-
-        if (!target) {
-            result = 0;
-            goto check_alternate;
-        }
-
-        ai = lbl_8032B3C0;
-
-        fn_801014BC(
-            self,
-            x,
-            y,
-            1,
-            *(u16 *)(ai + 4),
-            0,
-            0,
-            -1
-        );
-
-        if (ai[0x21C]) {
-            ui = lbl_802EF4C8;
-
-            if (x == (s8)ui[13] && y == (s8)ui[14]) {
-                fn_800FB96C(
-                    12,
-                    ui[13],
-                    ui[14],
-                    *(void **)(ui + 4),
-                    target[0],
-                    target[1],
-                    -1,
-                    0,
-                    0
-                );
-            }
-        }
-
-        result = ai[0x21C];
+    if (!TryMove_801287C0(self)) {
+        Retreat_801287C0(self);
     }
-
-check_alternate:
-    if (result == 0) {
-        if (*(u32 *)(self + 0x254) & 0x10000000) {
-            if (fn_801001B8(self, 0, &x2, &y2)) {
-                ai = lbl_8032B3C0;
-
-                fn_801014BC(
-                    self,
-                    x2,
-                    y2,
-                    1,
-                    *(u16 *)(ai + 4),
-                    0,
-                    0,
-                    -1
-                );
-
-                if (ai[0x21C]) {
-                    ui = lbl_802EF4C8;
-
-                    if (x2 == (s8)ui[13] &&
-                        y2 == (s8)ui[14]) {
-                        s8 tx = ((u8 *)fn_8002F658(lbl_802EF4E0, 0))[0];
-
-                        fn_800FB96C(
-                            11,
-                            ui[13],
-                            ui[14],
-                            *(void **)(ui + 4),
-                            tx,
-                            ((u8 *)fn_8002F658(lbl_802EF4E0, 0))[1],
-                            -1,
-                            0,
-                            0
-                        );
-                    }
-                }
-            }
-        }
-    }
-
     *(u32 *)(self + 0x254) = oldFlags;
-
     return lbl_8032B3C0[0x21C];
 }
 

@@ -231,7 +231,7 @@ void fn_800A70A0(void *arg0);
 
 
 #pragma opt_loop_invariants off
-void fn_800A70DC(void *self)
+void fn_800A70DC(u8 *p)
 {
     typedef struct {
         f32 x, y, z;
@@ -294,26 +294,20 @@ void fn_800A70DC(void *self)
 
     f32 x;
     Position position;
-    Position screen;
-    u8 *drawer;
-    Color c0;
-    ColorTable tints;
-    f32 y;
-    Color c3;
-    Color c2;
-    Color c1;
-    s32 count;
-    s32 iconX;
-    s32 n;
-    s32 ix;
-    u8 *resource;
-    u8 *unit;
     u8 *status;
+    s32 count;
+    Position screen;
     ColorTable corners;
+    ColorTable tints;
+    u8 *resource;
     ColorTable colors;
-    s32 i;
     s32 iy;
-    u8 *p = (u8 *)self;
+    s32 iconX;
+    f32 y;
+    s32 ix;
+    s32 i;
+    s32 n;
+    u8 *unit;
 
     unit = *(u8 **)(p + 0x30);
     if (unit == 0) {
@@ -326,8 +320,12 @@ void fn_800A70DC(void *self)
     iy = (s32)((0.5f) + position.y);
     x = (f32)ix;
     y = (f32)iy;
-    *(s16 *)(p + 0x44) = (s32)(x - (100.0f));
-    *(s16 *)(p + 0x46) = (s32)(y - (120.0f));
+    {
+        s16 sx = x - 100.0f;
+        s16 sy = y - 120.0f;
+        *(s16 *)(p + 0x44) = sx;
+        *(s16 *)(p + 0x46) = sy;
+    }
 
     if (p[0x38] == 0) {
         return;
@@ -363,13 +361,9 @@ void fn_800A70DC(void *self)
     iconX = 0x6E;
     status = *(u8 **)(p + 0x30) + 0x1A4;
     count = fn_8010424C(status);
-    drawer = lbl_802F0308;
-    i = 0;
-    goto icon_test;
-icon_body:
-    {
+    for (i = 0; i < count; i++) {
         n = count - i - 1;
-        fn_8005AC24(drawer, iconX, -0x8C, fn_8010418C(status, n));
+        fn_8005AC24(lbl_802F0308, iconX, -0x8C, fn_8010418C(status, n));
         switch (fn_8010418C(status, n)) {
         case 0x1B:
             n = (status[0] >> 5) & 7;
@@ -402,11 +396,6 @@ icon_body:
             fn_8000A248();
         }
         iconX -= 0x18;
-        ++i;
-    }
-icon_test:
-    if (i < count) {
-        goto icon_body;
     }
 
     if (!fn_80105BC0((s32)(*(u8 **)(p + 0x30) + 0x1BC), 8)) {
@@ -504,32 +493,33 @@ icon_test:
         Color *out;
         const Color *tint;
         s32 j;
-        s32 faction;
+        s32 faction = (*(u8 **)(*(u8 **)(p + 0x30) + 0x190))[8];
 
-        faction = (*(u8 **)(*(u8 **)(p + 0x30) + 0x190))[8];
         colors = lbl_8026E358;
         tints = lbl_8026E368;
-        tint = &tints.v[faction];
         base = colors.v;
         out = corners.v;
-        for (j = 0; j < 2; ++j) {
-            out[0].rgba.r = (u8)((tint->rgba.r * base[0].rgba.r) / 255);
-            out[0].rgba.g = (u8)((tint->rgba.g * base[0].rgba.g) / 255);
-            out[0].rgba.b = (u8)((tint->rgba.b * base[0].rgba.b) / 255);
+        tint = &tints.v[faction];
+        for (j = 0; j < 2; j++) {
+            out[0].rgba.r = tint->rgba.r * base[0].rgba.r / 255;
+            out[0].rgba.g = tint->rgba.g * base[0].rgba.g / 255;
+            out[0].rgba.b = tint->rgba.b * base[0].rgba.b / 255;
             out[0].rgba.a = tint->rgba.a;
-            out[1].rgba.r = (u8)((tint->rgba.r * base[1].rgba.r) / 255);
-            out[1].rgba.g = (u8)((tint->rgba.g * base[1].rgba.g) / 255);
-            out[1].rgba.b = (u8)((tint->rgba.b * base[1].rgba.b) / 255);
+            out[1].rgba.r = tint->rgba.r * base[1].rgba.r / 255;
+            out[1].rgba.g = tint->rgba.g * base[1].rgba.g / 255;
+            out[1].rgba.b = tint->rgba.b * base[1].rgba.b / 255;
             out[1].rgba.a = tint->rgba.a;
             base += 2;
             out += 2;
         }
     }
-    c3 = corners.v[3];
-    c2 = corners.v[2];
-    c1 = corners.v[1];
-    c0 = corners.v[0];
-    fn_800072B0(&c0.word, &c1.word, &c2.word, &c3.word);
+    {
+        Color d = corners.v[3];
+        Color c = corners.v[2];
+        Color b = corners.v[1];
+        Color a = corners.v[0];
+        fn_800072B0(&a.word, &b.word, &c.word, &d.word);
+    }
     fn_80007884();
     fn_80009B28();
 }

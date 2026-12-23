@@ -2,111 +2,107 @@
 /* Functions from 0x8007C5E4 to 0x8009F0BC, found by decomp-toolkit. */
 #include "common.h"
 #include "global.h"
-extern void* lbl_803674E8;
-extern f32 lbl_803696C8;
-
-extern s32 lbl_803682F0;
-extern void *lbl_8026CC58;
-extern void *lbl_80289998;
-extern f32 lbl_80369690;
-extern f32 lbl_803696A8;
-extern f32 lbl_803696AC;
-
-extern void* lbl_80367488;
-extern s32 lbl_803693C0;
-extern s32 lbl_803693C4;
-extern f64 lbl_803693C8;
-extern f32 lbl_803693D4;
-extern f32 lbl_803693D8;
-extern f32 lbl_803693E4;
-
-extern u8 lbl_80330708[1400];
-
-extern u16 *lbl_803674E0;
 
 #pragma inline
-
-extern f32 lbl_8036A118;
-extern f32 lbl_8036A120;
-extern f32 lbl_8036A130;
-extern f32 lbl_8036A154;
-
-extern f32 lbl_80369768;
-extern u16 lbl_80289A60[];
-
-extern u8 lbl_80289B00[16];
-
-extern void* fn_800980D4(s32 arg0);
-extern void fn_8017E394(void* arg0, void* arg1, void* arg2, s32 arg3);
-
-extern u8 lbl_80289EB8[16];
-
-extern f32 lbl_803697E0;
-extern f32 lbl_803697E4;
-
 #pragma scheduling reset
 
-void fn_8008F49C(void *);
-
-
-/* fn_800072B0 / fn_80007668 take colour pointers; the original copies each palette entry
-   into a stack temporary first (what MWCC does for a struct passed by value). */
+#pragma cplusplus on
+extern "C" {
+/* fn_800072B0 / fn_80007668 take their colours by const reference; each palette entry is
+   returned by value, so every argument is a temporary of its own. */
 typedef struct { u8 r, g, b, a; } fn_8008F4BC_Color;
 #define fn_8008F4BC_PAL(arg0) (*(fn_8008F4BC_Color **)((u8 *)(arg0) + 0x30))
-void fn_800072B0(const u8 *a, const u8 *b, const u8 *c, const u8 *d);
-void fn_80007668(u8 *src);
+void fn_800072B0(const fn_8008F4BC_Color &a, const fn_8008F4BC_Color &b, const fn_8008F4BC_Color &c, const fn_8008F4BC_Color &d);
+void fn_80007668(const fn_8008F4BC_Color &c);
+void fn_8000A258(void);
+void fn_80009D74(f32, f32, f32, f32);
+void fn_8000A174(s32, u32);
+void fn_8000A248(void);
+s32 fn_80230BCC(s32);
+void fn_80007898(s32);
+void fn_800077D8(f32, f32, f32, f32);
+s32 fn_800067B4(void);
+void fn_800075D8(void);
+void fn_80007884(void);
+
 /* palette colour i, cycling with the frame counter */
-static inline fn_8008F4BC_Color fn_8008F4BC_Cycle(void *self, s32 i) {
-    s32 fn_800067B4(void);
-    return fn_8008F4BC_PAL(self)[(i - fn_800067B4()) & 0x1F];
+static inline fn_8008F4BC_Color fn_8008F4BC_Cycle(void *self, int i) {
+return fn_8008F4BC_PAL(self)[(i - fn_800067B4()) & 0x1F];
 }
 
-static inline void fn_8008F4BC_Quad(void *self, s32 a, s32 b, s32 c, s32 d) {
-    fn_8008F4BC_Color cd = fn_8008F4BC_Cycle(self, d);
-    fn_8008F4BC_Color cc = fn_8008F4BC_Cycle(self, c);
-    fn_8008F4BC_Color cb = fn_8008F4BC_Cycle(self, b);
-    fn_8008F4BC_Color ca = fn_8008F4BC_Cycle(self, a);
-    fn_800072B0((const u8 *)&ca, (const u8 *)&cb, (const u8 *)&cc, (const u8 *)&cd);
+/* horizontal edge from `from` to `to`, in 15 gradient steps */
+static inline void fn_8008F4BC_EdgeH(void *self, f32 from, f32 pos, f32 to) {
+    f32 cur = from;
+    s32 idx = 1;
+    s32 count = fn_80230BCC(0xF);
+    f32 step = (to - cur) / (f32)count;
+    s32 i;
+    for (i = 0; i < count; i++) {
+        fn_80007898(3);
+        if (step >= 0.0f) {
+            fn_800077D8(cur, pos, step, 2.0f);
+            fn_800072B0(fn_8008F4BC_Cycle(self, idx),
+                        fn_8008F4BC_Cycle(self, idx + 1),
+                        fn_8008F4BC_Cycle(self, idx),
+                        fn_8008F4BC_Cycle(self, idx + 1));
+        } else {
+            fn_800077D8(cur + step, pos, -step, 2.0f);
+            fn_800072B0(fn_8008F4BC_Cycle(self, idx + 1),
+                        fn_8008F4BC_Cycle(self, idx),
+                        fn_8008F4BC_Cycle(self, idx + 1),
+                        fn_8008F4BC_Cycle(self, idx));
+        }
+        fn_800075D8();
+        fn_80007884();
+        cur += step;
+        idx++;
+    }
 }
 
-static inline void fn_8008F4BC_Fill(void *self, s32 i) {
-    fn_8008F4BC_Color c = fn_8008F4BC_Cycle(self, i);
-    fn_80007668((u8 *)&c);
+/* vertical edge from `from` to `to`, in 15 gradient steps */
+static inline void fn_8008F4BC_EdgeV(void *self, f32 pos, f32 from, f32 to) {
+    f32 cur = from;
+    s32 idx = 0x11;
+    s32 count = fn_80230BCC(0xF);
+    f32 step = (to - cur) / (f32)count;
+    s32 i;
+    for (i = 0; i < count; i++) {
+        fn_80007898(3);
+        if (step >= 0.0f) {
+            fn_800077D8(pos, cur, 2.0f, step);
+            fn_800072B0(fn_8008F4BC_Cycle(self, idx),
+                        fn_8008F4BC_Cycle(self, idx),
+                        fn_8008F4BC_Cycle(self, idx + 1),
+                        fn_8008F4BC_Cycle(self, idx + 1));
+        } else {
+            fn_800077D8(pos, cur + step, 2.0f, -step);
+            fn_800072B0(fn_8008F4BC_Cycle(self, idx + 1),
+                        fn_8008F4BC_Cycle(self, idx + 1),
+                        fn_8008F4BC_Cycle(self, idx),
+                        fn_8008F4BC_Cycle(self, idx));
+        }
+        fn_800075D8();
+        fn_80007884();
+        cur += step;
+        idx++;
+    }
 }
+
+static inline void fn_8008F4BC_Corner(void *self, f32 x, f32 y, int i) {
+    fn_80007898(1);
+    fn_800077D8(x, y, 2.0f, 2.0f);
+    fn_80007668(fn_8008F4BC_Cycle(self, i));
+    fn_80007884();
+}
+
 #pragma use_lmw_stmw on
 void fn_8008F4BC(void *arg0) {
-    void fn_8000A258(void);
-    void fn_80009D74(f32, f32, f32, f32);
-    void fn_8000A174(s32, u32);
-    void fn_8000A248(void);
-    s32 fn_80230BCC(s32);
-    void fn_80007898(s32);
-    void fn_800077D8(f32, f32, f32, f32);
-    s32 fn_800067B4(void);
-    void fn_800075D8(void);
-    void fn_80007884(void);
-    extern f32 lbl_80369754;
-    extern f32 lbl_80369764;
-    extern f64 lbl_80369770;
-    extern f32 lbl_80369778;
-    extern f32 lbl_8036977C;
-
+    s32 a;
     s32 b;
-    f32 step;
-    f32 y1;
-    f32 nstep;
-    s32 n;
-    s32 idx;
-    f32 ty;
-    f32 cur;
     f32 x0;
     f32 y0;
-    s32 count;
     f32 x1;
-    f32 zero;
-    s32 i;
-    f32 t;
-    s32 a;
+    f32 y1;
 
     fn_8000A258();
     fn_80009D74(0.0f, 0.0f, 20.0f, 1.0f);
@@ -119,119 +115,16 @@ void fn_8008F4BC(void *arg0) {
     y0 = (f32)b;
     x1 = (f32)(a + *(s32 *)((u8 *)arg0 + 0x3C));
     y1 = (f32)(b + *(s32 *)((u8 *)arg0 + 0x40));
-    t = 2.0f + x0;
-    cur = t;
-    idx = 1;
-    count = fn_80230BCC(0xF);
-    zero = 0.0f;
-    step = (x1 - cur) / (f32)count;
-    nstep = -step;
-    for (i = 0; i < count; i++) {
-        fn_80007898(3);
-        if (step >= zero) {
-            fn_800077D8(cur, y0, step, 2.0f);
-            n = idx + 1;
-            fn_8008F4BC_Quad(arg0, idx, n, idx, n);
-        } else {
-            fn_800077D8(cur + step, y0, nstep, 2.0f);
-            n = idx + 1;
-            fn_8008F4BC_Quad(arg0, n, idx, n, idx);
-        }
-        fn_800075D8();
-        fn_80007884();
-        cur += step;
-        idx += 1;
-    }
+    fn_8008F4BC_EdgeH(arg0, 2.0f + x0, y0, x1);
+    fn_8008F4BC_EdgeV(arg0, x1, 2.0f + y0, y1);
+    fn_8008F4BC_EdgeH(arg0, x1, y1, 2.0f + x0);
+    fn_8008F4BC_EdgeV(arg0, x0, y1, 2.0f + y0);
 
-    idx = 0x11;
-    ty = 2.0f + y0;
-    cur = ty;
-    count = fn_80230BCC(0xF);
-    zero = 0.0f;
-    step = (y1 - cur) / (f32)count;
-    nstep = -step;
-    for (i = 0; i < count; i++) {
-        fn_80007898(3);
-        if (step >= zero) {
-            fn_800077D8(x1, cur, 2.0f, step);
-            n = idx + 1;
-            fn_8008F4BC_Quad(arg0, idx, idx, n, n);
-        } else {
-            fn_800077D8(x1, cur + step, 2.0f, nstep);
-            n = idx + 1;
-            fn_8008F4BC_Quad(arg0, n, n, idx, idx);
-        }
-        fn_800075D8();
-        fn_80007884();
-        cur += step;
-        idx += 1;
-    }
-
-    cur = x1;
-    idx = 1;
-    count = fn_80230BCC(0xF);
-    zero = 0.0f;
-    step = (t - x1) / (f32)count;
-    nstep = -step;
-    for (i = 0; i < count; i++) {
-        fn_80007898(3);
-        if (step >= zero) {
-            fn_800077D8(cur, y1, step, 2.0f);
-            n = idx + 1;
-            fn_8008F4BC_Quad(arg0, idx, n, idx, n);
-        } else {
-            fn_800077D8(cur + step, y1, nstep, 2.0f);
-            n = idx + 1;
-            fn_8008F4BC_Quad(arg0, n, idx, n, idx);
-        }
-        fn_800075D8();
-        fn_80007884();
-        cur += step;
-        idx += 1;
-    }
-
-    cur = y1;
-    idx = 0x11;
-    count = fn_80230BCC(0xF);
-    zero = 0.0f;
-    step = (ty - y1) / (f32)count;
-    nstep = -step;
-    for (i = 0; i < count; i++) {
-        fn_80007898(3);
-        if (step >= zero) {
-            fn_800077D8(x0, cur, 2.0f, step);
-            n = idx + 1;
-            fn_8008F4BC_Quad(arg0, idx, idx, n, n);
-        } else {
-            fn_800077D8(x0, cur + step, 2.0f, nstep);
-            n = idx + 1;
-            fn_8008F4BC_Quad(arg0, n, n, idx, idx);
-        }
-        fn_800075D8();
-        fn_80007884();
-        cur += step;
-        idx += 1;
-    }
-
-    {
-        f32 ox = 1.0f + x0;
-        f32 oy = 1.0f + y0;
-        fn_80007898(1);
-        fn_800077D8(ox, oy, 2.0f, 2.0f);
-        fn_8008F4BC_Fill(arg0, 0);
-        fn_80007884();
-        fn_80007898(1);
-        fn_800077D8(x1 - 1.0f, oy, 2.0f, 2.0f);
-        fn_8008F4BC_Fill(arg0, 0x10);
-        fn_80007884();
-        fn_80007898(1);
-        fn_800077D8(x1 - 1.0f, y1 - 1.0f, 2.0f, 2.0f);
-        fn_8008F4BC_Fill(arg0, 0);
-        fn_80007884();
-        fn_80007898(1);
-        fn_800077D8(ox, y1 - 1.0f, 2.0f, 2.0f);
-        fn_8008F4BC_Fill(arg0, 0x10);
-        fn_80007884();
-    }
+    fn_8008F4BC_Corner(arg0, 1.0f + x0, 1.0f + y0, 0);
+    fn_8008F4BC_Corner(arg0, x1 - 1.0f, 1.0f + y0, 0x10);
+    fn_8008F4BC_Corner(arg0, x1 - 1.0f, y1 - 1.0f, 0);
+    fn_8008F4BC_Corner(arg0, 1.0f + x0, y1 - 1.0f, 0x10);
 }
 #pragma use_lmw_stmw reset
+}
+#pragma cplusplus reset

@@ -1015,6 +1015,62 @@ void fn_801E2594(u32 *arg0);
 void fn_801E25EC(void);
 #pragma use_lmw_stmw on
 #pragma opt_strength_reduction off
+typedef struct Save_801E2620 {
+    u8 pad00[0x40];
+    u32 magic;                  /* 0x40 */
+    u32 version;                /* 0x44 */
+    u32 size;                   /* 0x48 */
+    s32 length;                 /* 0x4C */
+    u32 checksum;               /* 0x50 */
+    u8 pad54[0xC];
+    u8 unused;                  /* 0x60 */
+    u8 pad61;
+    u8 slotNo;                  /* 0x62 */
+    u8 pad63[0xD];
+    u32 sysMagic;               /* 0x70 */
+    u32 sysVersion;             /* 0x74 */
+} Save_801E2620;
+
+/* The block carries the save-data signature. */
+static inline u8 IsSave_801E2620(Save_801E2620 *s) {
+    if (s->magic != 0x4645384AU) return 0;
+    if (s->version != 0x20050201U) return 0;
+    return 1;
+}
+
+/* The block carries the system-data signature. */
+static inline u8 IsSystem_801E2620(Save_801E2620 *s) {
+    if (s->sysMagic != 0x53595346U) return 0;
+    if (s->sysVersion != 0x20050201U) return 0;
+    return 1;
+}
+
+static inline u32 Checksum_801E2620(Save_801E2620 *s) {
+    void *MemAlloc(s32, void *, s32);
+    void fn_800C4588(void *);
+    void fn_800EC1F8(void *);
+    u32 fn_800EC0A4(void *, void *, s32);
+    extern u8 lbl_8027E980[];
+    void *table = MemAlloc(0x400, lbl_8027E980 + 0x14E, 0);
+    u32 sum;
+    fn_800EC1F8(table);
+    sum = fn_800EC0A4(table, (u8 *)s + 0x70, s->length - 0x70);
+    fn_800C4588(table);
+    return sum;
+}
+
+static inline u8 IsIntact_801E2620(Save_801E2620 *s) {
+    if (s->checksum == 0x12345678U) return 1;
+    if (s->unused == 1) return 1;
+    if (s->checksum != Checksum_801E2620(s)) return 0;
+    return 1;
+}
+
+static inline u32 Size_801E2620(Save_801E2620 *s) {
+    u32 size = s->size;
+    return size & ~-(size > 0x100000U);
+}
+
 void fn_801E2620(void **arg0, u8 arg1) {
 #pragma opt_loop_invariants off
     u8 fn_800EB520(void *);
@@ -1032,38 +1088,31 @@ void fn_801E2620(void **arg0, u8 arg1) {
     extern u8 lbl_8027E980[];
     extern u8 lbl_80331FB8[72];
 
-    u32 x0;
-    u32 bestc;
+    u8 *more;
+    u8 idx;
     u32 best_val[5];
     u8 *src;
     u8 counts[5];
+    s32 j;
     s8 lang;
-    u8 *more;
-    s8 best_idx[5];
-    u8 *blk;
     s32 moff;
-    u32 hash;
-    s32 off;
-    u8 *less;
-    u8 ok2;
+    u8 *blk;
+    s8 best_idx[5];
+    u8 *dst;
     u8 hist[6];
-    u8 *slot;
-    u32 x1;
     u8 *slots[2];
-    u8 idx;
-    u8 temp_r3;
+    u8 *best;
+    u8 *less;
     u8 *sys;
+    s32 off;
     s32 n;
     u64 serial;
     s32 i;
-    u8 ok;
-    s32 j;
-    void *buf;
-    s32 m;
-    u8 *best;
-    u8 *dst;
     u32 capped;
+    s32 m;
+    u32 bestc;
     u8 *seen;
+    u8 temp_r3;
     s32 pos;
 
     if (fn_800EB520(*arg0) == 0) {
@@ -1081,43 +1130,16 @@ void fn_801E2620(void **arg0, u8 arg1) {
     off = 0x2000;
     do {
         blk = (u8 *)*arg0 + off;
-        if (*(u32 *)(blk + 0x40) != 0x4645384AU) {
-            ok = 0;
-        } else if (*(u32 *)(blk + 0x44) != 0x20050201U) {
-            ok = 0;
+        if (IsSave_801E2620((Save_801E2620 *)blk) && !IsIntact_801E2620((Save_801E2620 *)blk)) {
+            *(u32 *)(blk + 0x40) = 0;
+            fn_800EB760(-0x42);
         } else {
-            ok = 1;
-        }
-        if (ok != 0) {
-            if (*(u32 *)(blk + 0x50) == 0x12345678U) {
-                ok2 = 1;
-            } else if (blk[0x60] == 1) {
-                ok2 = 1;
-            } else {
-                buf = MemAlloc(0x400, lbl_8027E980 + 0x14E, 0);
-                fn_800EC1F8(buf);
-                hash = fn_800EC0A4(buf, blk + 0x70, *(s32 *)(blk + 0x4C) - 0x70);
-                fn_800C4588(buf);
-                if (*(u32 *)(blk + 0x50) != hash) {
-                    ok2 = 0;
-                } else {
-                    ok2 = 1;
-                }
-            }
-            if (ok2 == 0) {
-                *(u32 *)(blk + 0x40) = 0;
-                fn_800EB760(-0x42);
-            } else {
-                goto accumulate;
-            }
-        } else {
-        accumulate:
             idx = blk[0x62];
-            capped = save_slot_size(blk);
+            capped = Size_801E2620((Save_801E2620 *)blk);
             counts[idx]++;
             if (best_val[idx] < capped) {
                 best_idx[idx] = (s8)i;
-                best_val[idx] = save_slot_size(blk);
+                best_val[idx] = Size_801E2620((Save_801E2620 *)blk);
             }
         }
         i += 1;
@@ -1134,8 +1156,8 @@ void fn_801E2620(void **arg0, u8 arg1) {
         }
     }
 
-    for (n = 0, pos = 0x2000; n < 6; n++, pos += 0x4000, seen++) {
-        slot = (u8 *)*arg0 + pos;
+    for (pos = 0x2000, n = 0; n < 6; n++, seen++, pos += 0x4000) {
+        u8 *slot = (u8 *)*arg0 + pos;
         if (*seen == 0) {
             *(u32 *)(slot + 0x40) = 0;
         } else if (slot[0x60] == 1) {
@@ -1153,30 +1175,8 @@ void fn_801E2620(void **arg0, u8 arg1) {
         do {
             *sp = (u8 *)*arg0 + poff;
             pair = *sp;
-            if (*(u32 *)(pair + 0x40) != 0x4645384AU) {
-                ok = 0;
-            } else if (*(u32 *)(pair + 0x44) != 0x20050201U) {
-                ok = 0;
-            } else {
-                ok = 1;
-            }
-            if (ok != 0) {
-                if (*(u32 *)(pair + 0x50) == 0x12345678U) {
-                    ok2 = 1;
-                } else if (pair[0x60] == 1) {
-                    ok2 = 1;
-                } else {
-                    buf = MemAlloc(0x400, lbl_8027E980 + 0x14E, 0);
-                    fn_800EC1F8(buf);
-                    hash = fn_800EC0A4(buf, pair + 0x70, *(s32 *)(pair + 0x4C) - 0x70);
-                    fn_800C4588(buf);
-                    if (*(u32 *)(pair + 0x50) != hash) {
-                        ok2 = 0;
-                    } else {
-                        ok2 = 1;
-                    }
-                }
-                if (ok2 == 0) {
+            if (IsSave_801E2620((Save_801E2620 *)pair)) {
+                if (!IsIntact_801E2620((Save_801E2620 *)pair)) {
                     *(u32 *)(slots[k] + 0x40) = 0;
                     fn_800EB760(-0x42);
                     goto after_pair;
@@ -1209,14 +1209,7 @@ after_pair:
     best = NULL;
     for (m = 0, moff = 0x2000; m < 6; m++) {
         sys = (u8 *)*arg0 + moff;
-        if (*(u32 *)(sys + 0x70) != 0x53595346U) {
-            ok = 0;
-        } else if (*(u32 *)(sys + 0x74) != 0x20050201U) {
-            ok = 0;
-        } else {
-            ok = 1;
-        }
-        if (ok != 0 && bestc < save_slot_size(sys)) {
+        if (IsSystem_801E2620((Save_801E2620 *)sys) && bestc < save_slot_size(sys)) {
             best = sys;
             bestc = save_slot_size(sys);
         }
@@ -1225,14 +1218,7 @@ after_pair:
     moff = 0x1A000;
     for (m = 0; m < 2; m++) {
         sys = (u8 *)*arg0 + moff;
-        if (*(u32 *)(sys + 0x70) != 0x53595346U) {
-            ok = 0;
-        } else if (*(u32 *)(sys + 0x74) != 0x20050201U) {
-            ok = 0;
-        } else {
-            ok = 1;
-        }
-        if (ok != 0 && bestc < save_slot_size(sys)) {
+        if (IsSystem_801E2620((Save_801E2620 *)sys) && bestc < save_slot_size(sys)) {
             best = sys;
             bestc = save_slot_size(sys);
         }

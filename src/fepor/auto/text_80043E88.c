@@ -668,233 +668,161 @@ entry+=0xB4; count--;
 }
 return 0;
 }
-void fn_80044450(void *arg0, s32 arg1) {
-void *fn_8000D2BC(void *);
-u32 fn_8000D354(void *);
-void fn_80015DEC(void);
-void fn_80023A4C(void *);
-void fn_80023B80(void *);
-void fn_80045604(void *);
-u8 fn_8005B7A4(void *);
-extern u8 lbl_8026A660[];
-extern u8 lbl_802CA518[];
-
-    void *tblA;
-    u16 *idxA;
-    void *tblB;
-    u16 *idxB;
-    u8 *ca;
-    s32 rowSl;
-    u8 *rowPtr;
-    u8 *tileA;
-    u8 *tileB;
-    s32 t;
-    s32 c;
-    s32 off;
-    u8 ok;
-    s16 v;
-    u8 *p;
-    s32 q;
-    s32 sh;
-    s32 q1;
-    u16 ia;
-    u16 ib;
-    void *node;
-    s32 i;
+typedef struct Tile_80044450 { s16 h[4]; void *name; } Tile_80044450;
+typedef struct MapData_80044450 {
+    u8 pad0[0x100D];
+    u8 type[0x40][0x40];
+    u8 pad200D[0x142D4 - 0x200D];
+    s16 ground[0x40 * 0x40 * 4];
+    u8 pad1C2D4[4];
+    s16 upper[0x40 * 0x40 * 4];
+} MapData_80044450;
+typedef struct MapObj_80044450 {
+    u8 pad0[2];
+    u8 state;
+    u8 pad3;
+    s8 x0, y0, x1, y1;
+    u8 pad8[8];
+    struct { u8 pad0[0xBC]; u32 flags; } *kind;
+    u8 pad14[0xB4 - 0x14];
+} MapObj_80044450;
+typedef struct Map_80044450 {
+    s16 w, h;
+    u8 pad4[2];
+    s16 numObj;
+    u8 pad8[0x14 - 8];
+    MapObj_80044450 *obj;
+    u8 pad18[0x64 - 0x18];
     u32 flags;
-    s32 x0;
-    s32 y0;
+} Map_80044450;
+static inline void SetType_80044450(MapData_80044450 *m, s8 x, s8 y, u8 v) { s32 off = x + 0x100D; ((u8 (*)[0x40])m)[y][off] = v; }
+static inline void SetPair_80044450(MapData_80044450 *m, s8 x, s8 y, Tile_80044450 *a, Tile_80044450 *b) {
+    s32 k;
+    for (k = 0; k < 4; k++) {
+        m->ground[(x + (y << 6)) * 4 + k] = a->h[k];
+        m->upper[(x + (y << 6)) * 4 + k] = b->h[k];
+    }
+}
+static inline void SetBoth_80044450(MapData_80044450 *m, s8 x, s8 y, Tile_80044450 *t) {
+    s32 k;
+    for (k = 0; k < 4; k++) {
+        m->upper[(x + (y << 6)) * 4 + k] = m->ground[(x + (y << 6)) * 4 + k] = t->h[k];
+    }
+}
+static inline void SetG1_80044450(MapData_80044450 *m, s8 x, s8 y, s32 k, s16 v) { m->ground[(x + (y << 6)) * 4 + k] = v; }
+static inline void SetGround_80044450(MapData_80044450 *m, s32 x, s32 y, Tile_80044450 *t) { SetG1_80044450(m, x, y, 0, t->h[0]); SetG1_80044450(m, x, y, 1, t->h[1]); SetG1_80044450(m, x, y, 2, t->h[2]); SetG1_80044450(m, x, y, 3, t->h[3]); }
+static inline u8 IsSolid_80044450(u32 f) {
+    if (f & 0x10) return 0;
+    if (f & 0x800) return 1;
+    if (f & 0x1000) return 1;
+    return 0;
+}
+void fn_80044450(Map_80044450 *map, s32 arg1) {
+    void *fn_8000D2BC(void *);
+    u32 fn_8000D354(void *);
+    u8 fn_8005B7A4(void *);
+    extern u8 lbl_8026A660[];
+    extern u8 lbl_802CA518[];
+    void fn_80015DEC(void);
+    void fn_80023A4C(void *);
+    void fn_80023B80(void *);
+    void fn_80045604(void *);
+    Tile_80044450 *b;
+    Tile_80044450 *a;
+    u16 *p1;
+    s32 x3;
+    Tile_80044450 *tilesA;
+    s32 x;
+    s32 y;
+    s32 y2;
+    MapObj_80044450 *obj;
+    Tile_80044450 *t1;
+    u16 *idxB;
+    s32 y3;
     s32 x1;
+    s32 x2;
+    Tile_80044450 *tilesB;
+    u16 *idxA;
+    u16 *p2;
+    u32 flags;
+    Tile_80044450 *tiles2;
+    s32 x0;
+    s32 i;
+    u16 *idx2;
+    s32 y0;
+    Tile_80044450 *t2;
+    u16 *idx1;
     s32 y1;
-    s32 lim;
-    s32 yy;
-    s32 xx;
-    u16 *src;
-    u8 *tile;
-    s32 row;
-    s32 col;
+    u8 idle;
+    Tile_80044450 *tiles1;
 
-    tblA = fn_8000D2BC(lbl_8026A660 + 0x289);
+    tilesA = fn_8000D2BC(lbl_8026A660 + 0x289);
     idxA = fn_8000D2BC(lbl_8026A660 + 0x295);
-    tblB = tblA;
+    tilesB = tilesA;
     idxB = idxA;
     if (fn_8000D354(lbl_8026A660 + 0x2A0) != 0) {
-        tblB = fn_8000D2BC(lbl_8026A660 + 0x2A0);
+        tilesB = fn_8000D2BC(lbl_8026A660 + 0x2A0);
         idxB = fn_8000D2BC(lbl_8026A660 + 0x2B0);
     }
-    ca = lbl_802CA518;
-    for (row = 0; row < *(s16 *)((u8 *)arg0 + 2); row++) {
-        rowSl = (s8)row << 6;
-        rowPtr = ca + rowSl;
-        for (col = 0; col < *(s16 *)((u8 *)arg0 + 0); ) {
-            ia = *idxA;
-            idxA += 1;
-            ib = *idxB;
-            idxB += 1;
-            tileA = (u8 *)tblA + ia * 0xC;
-            tileB = (u8 *)tblB + ib * 0xC;
-            ok = fn_8005B7A4(*(void **)(tileA + 8));
-            c = (s8)col;
-            col += 1;
-            off = c + 0x100D;
-            rowPtr[off] = ok;
-            t = c + rowSl;
-            sh = t << 3;
-            q = t << 2;
-            v = *(s16 *)tileA;
-            p = ca + sh;
-            q1 = q + 1;
-            *(s16 *)(p + 0x142D4) = v;
-            v = *(s16 *)tileB;
-            *(s16 *)(p + 0x1C2D8) = v;
-            p = ca + (q1 << 1);
-            v = *(s16 *)(tileA + 2);
-            q1 = q + 2;
-            *(s16 *)(p + 0x142D4) = v;
-            v = *(s16 *)(tileB + 2);
-            *(s16 *)(p + 0x1C2D8) = v;
-            p = ca + (q1 << 1);
-            v = *(s16 *)(tileA + 4);
-            q1 = q + 3;
-            *(s16 *)(p + 0x142D4) = v;
-            v = *(s16 *)(tileB + 4);
-            *(s16 *)(p + 0x1C2D8) = v;
-            p = ca + (q1 << 1);
-            v = *(s16 *)(tileA + 6);
-            *(s16 *)(p + 0x142D4) = v;
-            v = *(s16 *)(tileB + 6);
-            *(s16 *)(p + 0x1C2D8) = v;
+    for (y = 0; y < map->h; y++) {
+        for (x = 0; x < map->w; x++) {
+            a = &tilesA[*idxA++];
+            b = &tilesB[*idxB++];
+            SetType_80044450((MapData_80044450 *)lbl_802CA518, x, y, fn_8005B7A4(a->name));
+            SetPair_80044450((MapData_80044450 *)lbl_802CA518, x, y, a, b);
         }
     }
-    if (*(u32 *)((u8 *)arg0 + 0x64) & 0x10000000) {
-        node = *(void **)((u8 *)arg0 + 0x14);
-        for (i = 0; i < *(s16 *)((u8 *)arg0 + 6); i++, node = (u8 *)node + 0xB4) {
-            flags = *(u32 *)(*(u8 **)((u8 *)node + 0x10) + 0xBC);
-            if (flags & 0x10) {
-                ok = 0;
-            } else if (flags & 0x800) {
-                ok = 1;
-            } else if (flags & 0x1000) {
-                ok = 1;
-            } else {
-                ok = 0;
-            }
-            if ((u8)ok == 0) {
-                continue;
-            }
-            ok = (u8)((*(u8 *)((u8 *)node + 2) & 3) == 0);
-            if (ok == 0) {
-                continue;
-            }
-            x0 = *(s8 *)((u8 *)node + 4);
-            y0 = *(s8 *)((u8 *)node + 5);
-            x1 = *(s8 *)((u8 *)node + 6);
-            y1 = *(s8 *)((u8 *)node + 7);
-            if (x0 < 0) {
-                x0 = 0;
-            }
-            if (y0 < 0) {
-                y0 = 0;
-            }
-            lim = *(s16 *)((u8 *)arg0 + 0) - 1;
-            if (x1 >= lim) {
-                x1 = lim;
-            }
-            lim = *(s16 *)((u8 *)arg0 + 2) - 1;
-            if (y1 >= lim) {
-                y1 = lim;
-            }
-            if (flags & 2) {
-                if (fn_8000D354(lbl_8026A660 + 0x26A) == 0) {
-                    continue;
-                }
-                tblA = fn_8000D2BC(lbl_8026A660 + 0x26A);
-                idxA = fn_8000D2BC(lbl_8026A660 + 0x27A);
-                ca = lbl_802CA518;
-                for (yy = y0; yy <= y1; yy++) {
-                    rowSl = (s8)yy << 6;
-                    rowPtr = ca + rowSl;
-                    xx = x0;
-                    src = idxA + (x0 + yy * *(s16 *)((u8 *)arg0 + 0));
-                    for (; xx <= x1; ) {
-                        ia = *src;
-                        src += 1;
-                        tile = (u8 *)tblA + ia * 0xC;
-                        ok = fn_8005B7A4(*(void **)(tile + 8));
-                        c = (s8)xx;
-                        xx += 1;
-                        off = c + 0x100D;
-                        rowPtr[off] = ok;
-                        t = c + rowSl;
-                        q = t << 2;
-                        sh = t << 3;
-                        v = *(s16 *)tile;
-                        p = ca + sh;
-                        q1 = q + 1;
-                        *(s16 *)(p + 0x142D4) = v;
-                        *(s16 *)(p + 0x1C2D8) = v;
-                        p = ca + (q1 << 1);
-                        v = *(s16 *)(tile + 2);
-                        q1 = q + 2;
-                        *(s16 *)(p + 0x142D4) = v;
-                        *(s16 *)(p + 0x1C2D8) = v;
-                        p = ca + (q1 << 1);
-                        v = *(s16 *)(tile + 4);
-                        q1 = q + 3;
-                        *(s16 *)(p + 0x142D4) = v;
-                        *(s16 *)(p + 0x1C2D8) = v;
-                        p = ca + (q1 << 1);
-                        v = *(s16 *)(tile + 6);
-                        *(s16 *)(p + 0x142D4) = v;
-                        *(s16 *)(p + 0x1C2D8) = v;
+    if (map->flags & 0x10000000) {
+        obj = map->obj;
+        for (i = 0; i < map->numObj; i++, obj++) {
+            flags = obj->kind->flags;
+            if (!IsSolid_80044450(flags)) continue;
+            idle = (obj->state & 3) == 0;
+            if (idle) {
+                x0 = obj->x0;
+                y0 = obj->y0;
+                x1 = obj->x1;
+                y1 = obj->y1;
+                if (x0 < 0) x0 = 0;
+                if (y0 < 0) y0 = 0;
+                if (x1 >= map->w - 1) x1 = map->w - 1;
+                if (y1 >= map->h - 1) y1 = map->h - 1;
+                if (flags & 2) {
+                    if (fn_8000D354(lbl_8026A660 + 0x26A) != 0) {
+                        tiles1 = fn_8000D2BC(lbl_8026A660 + 0x26A);
+                        idx1 = fn_8000D2BC(lbl_8026A660 + 0x27A);
+                        for (y2 = y0; y2 <= y1; y2++) {
+                            p1 = &idx1[x0 + y2 * map->w];
+                            for (x2 = x0; x2 <= x1; x2++) {
+                                t1 = &tiles1[*p1++];
+                                SetType_80044450((MapData_80044450 *)lbl_802CA518, x2, y2, fn_8005B7A4(t1->name));
+                                SetBoth_80044450((MapData_80044450 *)lbl_802CA518, x2, y2, t1);
+                            }
+                        }
                     }
-                }
-            } else {
-                if (fn_8000D354(lbl_8026A660 + 0x26A) == 0) {
-                    continue;
-                }
-                tblA = fn_8000D2BC(lbl_8026A660 + 0x26A);
-                idxA = fn_8000D2BC(lbl_8026A660 + 0x27A);
-                ca = lbl_802CA518;
-                for (yy = y0; yy <= y1; yy++) {
-                    rowSl = (s8)yy << 6;
-                    rowPtr = ca + rowSl;
-                    xx = x0;
-                    src = idxA + (x0 + yy * *(s16 *)((u8 *)arg0 + 0));
-                    for (; xx <= x1; ) {
-                        ia = *src;
-                        src += 1;
-                        tile = (u8 *)tblA + ia * 0xC;
-                        ok = fn_8005B7A4(*(void **)(tile + 8));
-                        c = (s8)xx;
-                        xx += 1;
-                        off = c + 0x100D;
-                        rowPtr[off] = ok;
-                        t = c + rowSl;
-                        sh = t << 3;
-                        p = ca + sh;
-                        *(s16 *)(p + 0x142D4) = *(s16 *)tile;
-                        q = t << 2;
-                        q1 = q + 1;
-                        p = ca + (q1 << 1);
-                        *(s16 *)(p + 0x142D4) = *(s16 *)(tile + 2);
-                        q1 = q + 2;
-                        p = ca + (q1 << 1);
-                        *(s16 *)(p + 0x142D4) = *(s16 *)(tile + 4);
-                        q1 = q + 3;
-                        p = ca + (q1 << 1);
-                        *(s16 *)(p + 0x142D4) = *(s16 *)(tile + 6);
+                } else {
+                    if (fn_8000D354(lbl_8026A660 + 0x26A) != 0) {
+                        tiles2 = fn_8000D2BC(lbl_8026A660 + 0x26A);
+                        idx2 = fn_8000D2BC(lbl_8026A660 + 0x27A);
+                        for (y3 = y0; y3 <= y1; y3++) {
+                            p2 = &idx2[x0 + y3 * map->w];
+                            for (x3 = x0; x3 <= x1; x3++) {
+                                t2 = &tiles2[*p2++];
+                                SetType_80044450((MapData_80044450 *)lbl_802CA518, x3, y3, fn_8005B7A4(t2->name));
+                                SetGround_80044450((MapData_80044450 *)lbl_802CA518, x3, y3, t2);
+                            }
+                        }
                     }
                 }
             }
         }
     }
-    fn_80023B80(lbl_802CA518);
-    fn_80045604(arg0);
-    fn_80023A4C(lbl_802CA518);
+    fn_80023B80((MapData_80044450 *)lbl_802CA518);
+    fn_80045604(map);
+    fn_80023A4C((MapData_80044450 *)lbl_802CA518);
     if ((u8)arg1 != 0) {
         fn_80015DEC();
-        *(u32 *)((u8 *)arg0 + 0x64) |= 1;
+        map->flags |= 1;
     }
 }
 #pragma global_optimizer on

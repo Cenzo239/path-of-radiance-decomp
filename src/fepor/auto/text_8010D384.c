@@ -28,12 +28,12 @@ extern f32 lbl_8036A130;
 
 typedef struct AiParam {
     void *p;
-    u8 b4;
-    u8 b5;
-    u8 b6;
-    u8 b7;
+    s8 x;
+    s8 y;
+    s8 b6;
+    s8 b7;
     s32 unk8;
-    u8 bC[4];
+    s8 bC;
 } AiParam;
 
 typedef struct AiBest {
@@ -102,63 +102,45 @@ static inline void *GetUnitIfBitSet(u32 *bits, u8 id) {
 
 void fn_8010554C(void);
 
-
 s32 fn_801055B0(s32 arg0);
-
 
 void fn_80105624(s32 arg0);
 
-
 s32 fn_8010568C(s32 arg0, void *key);
-
 
 s32 fn_80105710(void *arg0);
 
-
 void *fn_801057BC(void *arg0);
-
 
 void *fn_80105814(void *arg0);
 
-
 void *fn_8010586C(void *arg0);
-
 
 s32 fn_801058C4(void *arg0, void *arg1);
 #pragma use_lmw_stmw on
 
-
 void fn_80105A04(s32 arg0, s32 arg1);
 
-
 void fn_80105A30(s32 arg0, s32 arg1);
-
 
 /* Sum Res entry byte 0x1A for every set bit in a status/ability mask (ids 0..0x61). */
 s32 fn_80105A5C(s32 *bits);
 
-
 s32 fn_80105BC0(void *arg0, u8 arg1);
-
 
 s32 fn_80105C5C(s32 *arg0, u8 arg1);
 
-
 void fn_80105CEC(s32 *arg0, u8 arg1);
-
 
 void fn_80105D4C(s32 *arg0, u8 arg1);
 
-
 /* Set the status bit whose Res entry name matches name (ids 0..0x61). */
 void fn_80105DAC(s32 *bits, s32 name);
-
 
 u8 fn_80105E88(s32 arg0, s32 arg1);
 #pragma use_lmw_stmw on
 /* Load a dispos file and place units / build move paths; mode selects how entries are applied. */
 void fn_80105F0C(void *path, u32 defer, s32 mode);
-
 
 void fn_80106290(u8 *arg0);
 #pragma use_lmw_stmw reset
@@ -169,9 +151,7 @@ extern s32 fn_80184264(void* arg0, u16 arg1, void* arg2);
 /* Bind move or warp anims for each dispos entry, then refresh the unit map. */
 void fn_801065A8(void *proc);
 
-
 void fn_80106690(void *arg0);
-
 
 void fn_8010671C(void *arg0);
 #pragma use_lmw_stmw on
@@ -192,7 +172,6 @@ u8 fn_8001B940(u32 *);                              /* extern */
 u8 fn_8001B894(u32 *);                              /* extern */
 void fn_80107B54(u32 *, u32 *, u8);                 /* extern */
 void fn_80106F68(void *name, s8 *outX, s8 *outY);
-
 
 extern u16 lbl_802B14E4[];
 void fn_801070FC(void *name);
@@ -216,57 +195,43 @@ s32 fn_80107874(void *arg0, void *arg1);
 /* Parse one dispos unit record from a BE binary cursor into a 0x68-byte buffer. */
 void fn_80107B54(u32 *cursor, u32 *out, u8 dispos_id);
 
-
 s32 fn_80107D64(void *arg0, u8 *arg1, u8 *arg2, u8 arg3, s32 arg4, void *arg5);
 #pragma use_lmw_stmw reset
 
 s32 fn_8010866C(void);
 
-
 s32 fn_80108694(void);
-
 
 void fn_801086CC(void *arg0, void *name);
 #pragma cplusplus on
 extern "C" void fn_80108718(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 
-
 extern "C" void *fn_80108788(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 #pragma cplusplus reset
 s32 fn_80108948(void);
 
-
 s32 fn_80108970(void);
 #pragma cplusplus on
 extern "C" void fn_801089A8(void *arg0, s32 arg1, s32 arg2, s32 arg3);
-
 
 extern "C" void *fn_80108A18(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 #pragma cplusplus reset
 
 void fn_80108BD0(void *arg0, s32 x, s32 y, s32 w);
 
-
 void fn_80108C80(s32 arg0, s32 arg1);
-
 
 void fn_80108CB8(void *arg0);
 
-
 void fn_80108F38(void);
-
 
 void fn_80108F58(void *arg0);
 
-
 void fn_80108FA8(s8 *);
-
 
 void fn_80109020(u8 *arg0);
 
-
 s32 fn_801090C0(s8 *arg0);
-
 
 void fn_8010913C(void *arg0);
 #pragma cplusplus off
@@ -274,7 +239,6 @@ void fn_8010913C(void *arg0);
 #pragma optimization_level 4
 #pragma scheduling on
 #pragma peephole on
-#pragma opt_strength_reduction on
 #pragma opt_common_subs on
 #pragma opt_loop_invariants on
 #pragma opt_propagation on
@@ -288,7 +252,6 @@ void *fn_80109180(void *a, void *kind);
 #pragma opt_propagation reset
 #pragma opt_loop_invariants reset
 #pragma opt_common_subs reset
-#pragma opt_strength_reduction reset
 #pragma peephole reset
 #pragma scheduling reset
 #pragma optimization_level reset
@@ -303,71 +266,52 @@ void fn_80009B8C(s8 arg0);
 void fn_80009C20(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8);
 void fn_80109244(struct Arg0 *arg0);
 
-
 void fn_80109448(void *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4, f32 arg5);
 #pragma global_optimizer off
 void fn_801097DC(void *arg0);
 #pragma global_optimizer reset
 void fn_80109890(void *arg0);
 
-
 f32 fn_801099A0(void *arg0, u8 arg1);
-
 
 void fn_80109A54(void *arg0, u8 arg1, f32 arg2);
 
-
 void fn_80109B00(void *arg0, s8 arg1);
-
 
 u8 fn_80109B0C(void *arg0);
 
-
 void fn_80109B18(void *arg0, s8 arg1);
-
 
 u8 fn_80109B24(void *arg0);
 
-
 void fn_80109B30(void *arg0, u8 arg1);
-
 
 u8 fn_80109B48(void *arg0);
 
-
 void fn_80109B54(void *arg0, f32 farg0);
-
 
 f32 fn_80109BA8(void *arg0);
 
-
 void fn_80109BB4(void *arg0, u8 arg1);
-
 
 void fn_80109C1C(void *arg0, u8 arg1);
 
-
 void fn_80109C80(void *arg0, u8 arg1);
-
 
 /* Process tick: ease the sound object's volume byte (+0x60), then clear when done. */
 void fn_80109CE8(void *proc);
 
-
 void fn_80109DC0(void *arg0, u32 kind);
-
 
 void fn_80109EEC(void *arg0);
 #pragma cplusplus on
 extern "C" void fn_80109F88(void *arg0, void *arg1);
-
 
 extern "C" void fn_8010A330(void *arg0);
 #pragma cplusplus off
 
 extern u16 lbl_80312060[32];
 void fn_8010A4D4(void *arg0);
-
 
 /* Draw a UI text label with left/center/right alignment and the given alpha. */
 void fn_8010A53C(void *label, s32 alpha);
@@ -380,34 +324,26 @@ extern "C" void fn_8010A998(void *sprite, u8 alpha);
 #pragma cplusplus reset
 void fn_8010AB78(void *arg0);
 
-
 void fn_8010ABC0(void *arg0);
-
 
 void fn_8010AC4C(void);
 
-
 void fn_8010AC50(void);
 
-
 void fn_8010AC54(void);
-
 
 s32 fn_8010AC58(void *arg0);
 #pragma cplusplus on
 #pragma cplusplus reset
 
-
 s32 fn_8010AD94(void *arg0);
 #pragma cplusplus on
 #pragma cplusplus reset
-
 
 s32 fn_8010AEC8(void *arg0, s32 arg1);
 #pragma cplusplus on
 #pragma cplusplus reset
 #pragma use_lmw_stmw on
-#pragma opt_strength_reduction off
 s32 fn_8010B01C(void *arg0, s8 arg1, s8 arg2);
 
 u8 fn_8010B30C(void *arg0, s16 arg1, s16 arg2);
@@ -426,53 +362,132 @@ u8 fn_8010BB74(void *arg0);
 u8 fn_8010BDE0(s32 unit);
 #pragma use_lmw_stmw on
 #pragma optimization_level 2
-#pragma opt_strength_reduction off
 u8 fn_8010BEB8(void *arg0);
 #pragma optimization_level reset
 #pragma use_lmw_stmw reset
 
 #pragma use_lmw_stmw on
 #pragma optimization_level 2
-#pragma opt_strength_reduction off
 s32 fn_8010C244(void *arg0);
 #pragma optimization_level reset
 #pragma use_lmw_stmw reset
-#pragma opt_strength_reduction reset
 
 s32 fn_8010C4B0(void *arg0);
-
 
 /* Latch and return whether unit HP is below the AI low-HP threshold (hysteresis via flag bit0). */
 s32 fn_8010C504(void *unit);
 #pragma use_lmw_stmw on
-#pragma opt_strength_reduction off
 s32 fn_8010C674(void *arg0, s32 arg1, u8 (*arg2)(void *));
-#pragma opt_strength_reduction reset
 
 s32 fn_8010CA94(void);
 
-
 s32 fn_8010CA9C(void);
-
 
 s32 fn_8010CAA4(void);
 
-
 void fn_8010CAAC(void *, s32, u8 (*)(void *));
 #pragma use_lmw_stmw on
-#pragma opt_strength_reduction off
 s32 fn_8010CACC(void *arg0, s32 arg1, u8 (*arg2)(void *));
-#pragma opt_strength_reduction reset
 
 #pragma use_lmw_stmw on
-#pragma opt_strength_reduction off
 s32 fn_8010CF28(s32 arg0, void *arg1, s16 *arg2, s16 *arg3);
-#pragma opt_strength_reduction reset
 
 void fn_8010D364(void *, s32, u8 (*)(void *));
+
+typedef struct AiMap {
+    s32 width;
+    s32 height;
+    s8 x0;
+    s8 y0;
+    s8 x1;
+    s8 y1;
+    u8 padC;
+    u8 unit[0x6101];
+    s16 move[0x1040];
+    s16 range[0x2000];
+    u16 attack[0x1000];
+    s8 hidden[0x6002];
+    s16 *current;
+} AiMap;
+typedef struct AiUnit {
+    u8 pad0[0x198];
+    u8 id;
+    u8 pad199[5];
+    s8 x;
+    s8 y;
+    u8 pad1A0[0xB4];
+    u32 flags;
+} AiUnit;
+
+extern u8 lbl_802CA518[151280];
+#define AI_MAP (*(AiMap *)lbl_802CA518)
+static inline void *UnitById(u8 id) {
+    extern u16 lbl_802B14E4[];
+    return id != 0 ? (u8 *)lbl_802B14E4 + (id - 1) * 0x280 : NULL;
+}
+/* Item range helpers: the item may be missing. */
+static inline u8 ItemMaxRange(void **item, void *unit) {
+    u8 fn_8001DD54(void *, void *);
+    return *item != NULL ? fn_8001DD54(*item, unit) : 0;
+}
+static inline u8 ItemMinRange(void **item) {
+    return *item != NULL ? *((u8 *)*item + 0x1d) : 0;
+}
+/* A map unit as a fighter; the first one stands on the tile it would attack from. */
+#define FIGHTER_AT(self, x, y) (&(AiParam){ self, x, y, -1, 1, 0, 1 })
+#define FIGHTER_OF(unit) (&(AiParam){ unit, ((u8 *)unit)[0x19e], ((u8 *)unit)[0x19f], fn_80037E00(unit), 1, 0, 1 })
+#pragma gcc_extensions on
+/* Best free tile from which `self` can reach `unit` with the item. */
+static inline s32 BestTile(void *self, void **weapon, AiUnit *unit, s16 *outX, s16 *outY) {
+    s32 fn_800F7838(void *, s32, s32);
+    s32 fn_800F7994(void *, s32, s32);
+    u32 fn_800FCF48(s8, s8);
+    void fn_800FDDBC(s32, s32, s32, s32, s32);
+    u8 fn_800FE84C(s8, s8);
+    AiMap *grid = &AI_MAP;
+    s32 bestScore;
+    s32 score;
+    s32 iy;
+    s32 ix;
+
+    fn_800FDDBC(unit->x, unit->y, ItemMinRange(weapon), ItemMaxRange(weapon, self), 6);
+    bestScore = 0x80000000;
+    for (iy = AI_MAP.y0; iy <= AI_MAP.y1 - 1; iy++) {
+        for (ix = AI_MAP.x0; ix <= AI_MAP.x1 - 1; ix++) {
+            u8 occ;
+            if ((s16)AI_MAP.move[(s8)ix + ((s8)iy << 6)] < 0) continue;
+            if (AI_MAP.hidden[(s8)ix + ((s8)iy << 6)] != 0) continue;
+            if (fn_800FE84C((s8)ix, (s8)iy) != 0) continue;
+            if (grid->attack[(s8)ix + ((s8)iy << 6)] == 0) continue;
+            occ = grid->unit[(s8)ix + ((s8)iy << 6)];
+            if (occ != 0 && occ != ((AiUnit *)self)->id) continue;
+            score = fn_800F7994(self, ix, iy);
+            score += fn_800F7838(self, ix, iy);
+            score -= (fn_800FCF48((s8)ix, (s8)iy) >> 4) & 0xfff;
+            if (bestScore < score) {
+                bestScore = score;
+                *outX = ix;
+                *outY = iy;
+            }
+        }
+    }
+    return bestScore != (s32)0x80000000;
+}
+/* Has the unit an item it can use as a weapon? */
+static inline u8 HasWeapon(void *unit) {
+    void **fn_80037BBC(void *, s32);
+    u8 fn_800934CC(void *, void *);
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        void *item = *fn_80037BBC(unit, i);
+        if (item == NULL) break;
+        if (fn_800934CC(unit, item) != 0) return 1;
+    }
+    return 0;
+}
 #pragma use_lmw_stmw on
 s32 fn_8010D384(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
-    s32 fn_8001DD54(void *, void *);
+    u8 fn_8001DD54(void *, void *);
     void fn_80022DAC(void*, u32, u32);
     void fn_80022FD8(void *, s32);
     void **fn_80037BBC(void *, s32);
@@ -485,7 +500,7 @@ s32 fn_8010D384(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     s32 fn_800F7994(void *, s32, s32);
     void fn_800FB96C(s32, s8, s8, void *, u8, u8, s8, s32, s32);
     u32 fn_800FCF48(s8, s8);
-    void fn_800FDDBC(s8, s32, u8, u8, s32);
+    void fn_800FDDBC(s32, s32, s32, s32, s32);
     void fn_800FE2A0(void *, s32, s32);
     u8 fn_800FE84C(s8, s8);
     void fn_80100D18(void *, void *, s32);
@@ -493,52 +508,38 @@ s32 fn_8010D384(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     void fn_801A49AC(void *, s8);
     void fn_801A7A68(void *, void *, void *);
     extern u8 lbl_8032B3C0[];
-    extern u8 lbl_802CA518[];
     extern u16 lbl_802B14E4[];
-    extern AiParam lbl_80273BB8;
-    extern AiParam lbl_80273BA8;
     extern u8 lbl_80330EAC[];
 
-    AiParam sp28;
-    AiParam sp18;
     u8 *flags;
-    u8 *map;
+    AiMap *map;
     s32 slot;
     void **weapon;
-    void *best;
-    s16 bestY;
-    s16 bestX;
     u8 bestRank;
+    s16 bestX;
+    s16 bestY;
+    void *best;
     s32 minX;
     s32 maxX;
     s32 maxY;
     s32 row;
     s32 minY;
-    u8 *map9;
     long x;
     s32 y;
     u8 extra;
     s32 range;
-    void *item;
     void *unit;
-    s32 score;
-    s32 bestScore;
-    s32 i;
     s16 chosenX;
     s16 chosenY;
-    u8 *pMaxX;
-    u8 *map11;
-    s32 iy;
-    s32 ix;
 
     flags = lbl_8032B3C0;
-    map = lbl_802CA518;
+    map = &AI_MAP;
     slot = arg1;
 
     if ((flags[1] & 2) || (*(u32 *)((u8 *)arg0 + 0x254) & 0x03000000)) {
         fn_80022DAC(map, 5, -1);
         fn_80022FD8(map, 5);
-        (*(s16 **)(map + 0x14190))[*((s8 *)arg0 + 0x19e) + (*((s8 *)arg0 + 0x19f) << 6)] = 0;
+        map->current[((AiUnit *)arg0)->x + (((AiUnit *)arg0)->y << 6)] = 0;
     } else {
         fn_800FE2A0(arg0, 5, -1);
     }
@@ -549,50 +550,36 @@ s32 fn_8010D384(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     best = NULL;
     x = *(s8 *)((u8 *)arg0 + 0x19e);
     y = *(s8 *)((u8 *)arg0 + 0x19f);
-    item = *weapon;
-    if (item) {
-        extra = fn_8001DD54(item, arg0);
-    } else {
-        extra = 0;
-    }
+    extra = ItemMaxRange(weapon, arg0);
     range = (s8)fn_8003A398(arg0);
     range += (u8)extra;
 
     minX = x - range;
-    if (minX < (s8)lbl_802CA518[8]) {
-        minX = (s8)lbl_802CA518[8];
+    if (minX < AI_MAP.x0) {
+        minX = AI_MAP.x0;
     }
     minY = y - range;
-    map9 = lbl_802CA518;
-    if (minY < (s8)map9[9]) {
-        minY = (s8)map9[9];
+    if (minY < AI_MAP.y0) {
+        minY = AI_MAP.y0;
     }
     maxX = x + range;
-    pMaxX = &lbl_802CA518[10];
-    if (maxX > (s8)*pMaxX - 1) {
-        maxX = (s8)*pMaxX - 1;
+    if (maxX > AI_MAP.x1 - 1) {
+        maxX = AI_MAP.x1 - 1;
     }
     maxY = y + range;
-    map11 = lbl_802CA518;
-    if (maxY > (s8)map11[11] - 1) {
-        maxY = (s8)map11[11] - 1;
+    if (maxY > AI_MAP.y1 - 1) {
+        maxY = AI_MAP.y1 - 1;
     }
 
     for (row = minY; row <= maxY; row++) {
         for (x = minX; x <= maxX; x++) {
-            u8 id = map[((s8)row << 6) + (s8)x + 0xD];
-            u8 ok;
-            u8 wextra, wrange;
+            u8 id = map->unit[(s8)x + ((s8)row << 6)];
             s8 ciff;
 
-            if (id == 0 || id == *((u8 *)arg0 + 0x198)) {
+            if (id == 0 || id == ((AiUnit *)arg0)->id) {
                 continue;
             }
-            if (id != 0) {
-                unit = (u8 *)lbl_802B14E4 + (id - 1) * 0x280;
-            } else {
-                unit = NULL;
-            }
+            unit = UnitById(id);
             if (!(flags[1] & 4) && arg2 != NULL && arg2(unit) == 0) {
                 continue;
             }
@@ -600,80 +587,15 @@ s32 fn_8010D384(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
                 continue;
             }
 
-            for (i = 0; i < 4; i++) {
-                void *item = *fn_80037BBC(unit, i);
-                if (item == NULL) {
-                    break;
-                }
-                if (fn_800934CC(unit, item) != 0) {
-                    ok = 1;
-                    goto ok_done;
-                }
-            }
-            ok = 0;
-ok_done:
-            if (ok == 0) {
+            if (!HasWeapon(unit)) {
                 continue;
             }
 
-            item = *weapon;
-            if (item != NULL) {
-                wextra = fn_8001DD54(item, arg0);
-            } else {
-                wextra = 0;
-            }
-            item = *weapon;
-            if (item != NULL) {
-                wrange = *((u8 *)item + 0x1d);
-            } else {
-                wrange = 0;
-            }
-            fn_800FDDBC(*((s8 *)unit + 0x19e), *((s8 *)unit + 0x19f), wrange, wextra, 6);
-
-            {
-                u8 *grid2 = lbl_802CA518;
-                bestScore = 0x80000000;
-                for (iy = *(s8 *)(map9 + 9); iy <= (s8)map11[11] - 1; iy++) {
-                    s32 yoff = (s8)iy << 6;
-                    u8 *rowY = ((u8 *)lbl_802CA518) + yoff;
-                    u8 *rowY2 = grid2 + yoff;
-                    for (ix = *(s8 *)(lbl_802CA518 + 8); ix <= (s8)*pMaxX - 1; ix++) {
-                        s32 t = (s8)ix + yoff;
-                        s32 t2 = t * 2;
-                        if ((s16)*(u16 *)(((u8 *)lbl_802CA518) + t2 + 0x610e) >= 0
-                            && (s8)rowY[(s8)ix + 0xe18e] == 0
-                            && fn_800FE84C((s8)ix, (s8)iy) == 0
-                            && *(u16 *)(grid2 + t2 + 0xc18e) != 0) {
-                            u8 occ = rowY2[(s8)ix + 0xd];
-                            if (occ == 0 || occ == *((u8 *)arg0 + 0x198)) {
-                                score = fn_800F7994(arg0, ix, iy);
-                                score += fn_800F7838(arg0, ix, iy);
-                                score -= (fn_800FCF48((s8)ix, (s8)iy) >> 4) & 0xfff;
-                                if (bestScore < score) {
-                                    bestScore = score;
-                                    chosenX = (s16)ix;
-                                    chosenY = (s16)iy;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            if ((u32)(bestScore + 0x80000000) == 0) {
+            if (!BestTile(arg0, weapon, unit, &chosenX, &chosenY)) {
                 continue;
             }
 
-            sp18 = lbl_80273BB8;
-            sp18.p = unit;
-            sp18.b4 = *((u8 *)unit + 0x19e);
-            sp18.b5 = *((u8 *)unit + 0x19f);
-            sp18.b6 = fn_80037E00(unit);
-            sp28 = lbl_80273BA8;
-            sp28.p = arg0;
-            sp28.b4 = (u8)(s8)chosenX;
-            sp28.b5 = (u8)(s8)chosenY;
-            fn_801A7A68(lbl_80330EAC, &sp28, &sp18);
+            fn_801A7A68(lbl_80330EAC, FIGHTER_AT(arg0, chosenX, chosenY), FIGHTER_OF(unit));
             fn_801A49AC(lbl_80330EAC, (s8)slot);
 
             ciff = fn_8003CFF0(arg0, unit);
@@ -697,9 +619,22 @@ ok_done:
     return best != NULL;
 }
 
+/* Same, but only for items with one of the attribute bits 0x6. */
+static inline u8 HasWeaponAttr6(void *unit) {
+    void **fn_80037BBC(void *, s32);
+    u8 fn_800934CC(void *, void *);
+    u64 *fn_8001CB64(void *);
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        void **slot = fn_80037BBC(unit, i);
+        if (*slot == NULL) break;
+        if ((*fn_8001CB64(slot) & 6ULL) != 0 && fn_800934CC(unit, *slot) != 0) return 1;
+    }
+    return 0;
+}
 #pragma use_lmw_stmw on
 s32 fn_8010D984(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
-    s32 fn_8001DD54(void *, void *);
+    u8 fn_8001DD54(void *, void *);
     void fn_80022DAC(void*, u32, u32);
     void fn_80022FD8(void *, s32);
     void **fn_80037BBC(void *, s32);
@@ -713,23 +648,18 @@ s32 fn_8010D984(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     s32 fn_800F7994(void *, s32, s32);
     void fn_800FB96C(s32, s8, s8, void *, u8, u8, s8, s32, s32);
     u32 fn_800FCF48(s8, s8);
-    void fn_800FDDBC(s8, s32, u8, u8, s32);
+    void fn_800FDDBC(s32, s32, s32, s32, s32);
     void fn_800FE2A0(void *, s32, s32);
     u8 fn_800FE84C(s8, s8);
     void fn_80100D18(void *, void *, s32);
     void fn_801A49AC(void *, s8);
     void fn_801A7A68(void *, void *, void *);
     extern u8 lbl_8032B3C0[];
-    extern u8 lbl_802CA518[];
     extern u16 lbl_802B14E4[];
-    extern AiParam lbl_80273B98;
-    extern AiParam lbl_80273B88;
     extern u8 lbl_80330EAC[];
 
-    AiParam sp28;
-    AiParam sp18;
     u8 *flags;
-    u8 *map;
+    AiMap *map;
     s32 slot;
     void **weapon;
     u8 bestRank;
@@ -741,31 +671,22 @@ s32 fn_8010D984(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     s32 maxY;
     s32 row;
     s32 minY;
-    u8 *map9;
     long x;
     s32 y;
     u8 extra;
     s32 range;
-    void *item;
     void *unit;
-    s32 score;
-    s32 bestScore;
-    s32 i;
     s16 chosenX;
     s16 chosenY;
-    u8 *pMaxX;
-    u8 *map11;
-    s32 iy;
-    s32 ix;
 
     flags = lbl_8032B3C0;
-    map = lbl_802CA518;
+    map = &AI_MAP;
     slot = arg1;
 
     if ((flags[1] & 2) || (*(u32 *)((u8 *)arg0 + 0x254) & 0x03000000)) {
         fn_80022DAC(map, 5, -1);
         fn_80022FD8(map, 5);
-        (*(s16 **)(map + 0x14190))[*((s8 *)arg0 + 0x19e) + (*((s8 *)arg0 + 0x19f) << 6)] = 0;
+        map->current[((AiUnit *)arg0)->x + (((AiUnit *)arg0)->y << 6)] = 0;
     } else {
         fn_800FE2A0(arg0, 5, -1);
     }
@@ -776,50 +697,36 @@ s32 fn_8010D984(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     best = NULL;
     x = *(s8 *)((u8 *)arg0 + 0x19e);
     y = *(s8 *)((u8 *)arg0 + 0x19f);
-    item = *weapon;
-    if (item) {
-        extra = fn_8001DD54(item, arg0);
-    } else {
-        extra = 0;
-    }
+    extra = ItemMaxRange(weapon, arg0);
     range = (s8)fn_8003A398(arg0);
     range += (u8)extra;
 
     minX = x - range;
-    if (minX < (s8)lbl_802CA518[8]) {
-        minX = (s8)lbl_802CA518[8];
+    if (minX < AI_MAP.x0) {
+        minX = AI_MAP.x0;
     }
     minY = y - range;
-    map9 = lbl_802CA518;
-    if (minY < (s8)map9[9]) {
-        minY = (s8)map9[9];
+    if (minY < AI_MAP.y0) {
+        minY = AI_MAP.y0;
     }
     maxX = x + range;
-    pMaxX = &lbl_802CA518[10];
-    if (maxX > (s8)*pMaxX - 1) {
-        maxX = (s8)*pMaxX - 1;
+    if (maxX > AI_MAP.x1 - 1) {
+        maxX = AI_MAP.x1 - 1;
     }
     maxY = y + range;
-    map11 = lbl_802CA518;
-    if (maxY > (s8)map11[11] - 1) {
-        maxY = (s8)map11[11] - 1;
+    if (maxY > AI_MAP.y1 - 1) {
+        maxY = AI_MAP.y1 - 1;
     }
 
     for (row = minY; row <= maxY; row++) {
         for (x = minX; x <= maxX; x++) {
-            u8 id = map[((s8)row << 6) + (s8)x + 0xD];
-            u8 ok;
-            u8 wextra, wrange;
+            u8 id = map->unit[(s8)x + ((s8)row << 6)];
             s8 ciff;
 
-            if (id == 0 || id == *((u8 *)arg0 + 0x198)) {
+            if (id == 0 || id == ((AiUnit *)arg0)->id) {
                 continue;
             }
-            if (id != 0) {
-                unit = (u8 *)lbl_802B14E4 + (id - 1) * 0x280;
-            } else {
-                unit = NULL;
-            }
+            unit = UnitById(id);
             if (!(flags[1] & 4) && arg2 != NULL && arg2(unit) == 0) {
                 continue;
             }
@@ -830,80 +737,15 @@ s32 fn_8010D984(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
                 continue;
             }
 
-            for (i = 0; i < 4; i++) {
-                void **sp = fn_80037BBC(unit, i);
-                if (*sp == NULL) {
-                    break;
-                }
-                if ((*fn_8001CB64(sp) & 6ULL) != 0 && fn_800934CC(unit, *sp) != 0) {
-                    ok = 1;
-                    goto ok_done;
-                }
-            }
-            ok = 0;
-ok_done:
-            if (ok == 0) {
+            if (!HasWeaponAttr6(unit)) {
                 continue;
             }
 
-            item = *weapon;
-            if (item != NULL) {
-                wextra = fn_8001DD54(item, arg0);
-            } else {
-                wextra = 0;
-            }
-            item = *weapon;
-            if (item != NULL) {
-                wrange = *((u8 *)item + 0x1d);
-            } else {
-                wrange = 0;
-            }
-            fn_800FDDBC(*((s8 *)unit + 0x19e), *((s8 *)unit + 0x19f), wrange, wextra, 6);
-
-            {
-                u8 *grid2 = lbl_802CA518;
-                bestScore = 0x80000000;
-                for (iy = *(s8 *)(map9 + 9); iy <= (s8)map11[11] - 1; iy++) {
-                    s32 yoff = (s8)iy << 6;
-                    u8 *rowY = ((u8 *)lbl_802CA518) + yoff;
-                    u8 *rowY2 = grid2 + yoff;
-                    for (ix = *(s8 *)(lbl_802CA518 + 8); ix <= (s8)*pMaxX - 1; ix++) {
-                        s32 t = (s8)ix + yoff;
-                        s32 t2 = t * 2;
-                        if ((s16)*(u16 *)(((u8 *)lbl_802CA518) + t2 + 0x610e) >= 0
-                            && (s8)rowY[(s8)ix + 0xe18e] == 0
-                            && fn_800FE84C((s8)ix, (s8)iy) == 0
-                            && *(u16 *)(grid2 + t2 + 0xc18e) != 0) {
-                            u8 occ = rowY2[(s8)ix + 0xd];
-                            if (occ == 0 || occ == *((u8 *)arg0 + 0x198)) {
-                                score = fn_800F7994(arg0, ix, iy);
-                                score += fn_800F7838(arg0, ix, iy);
-                                score -= (fn_800FCF48((s8)ix, (s8)iy) >> 4) & 0xfff;
-                                if (bestScore < score) {
-                                    bestScore = score;
-                                    chosenX = (s16)ix;
-                                    chosenY = (s16)iy;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            if ((u32)(bestScore + 0x80000000) == 0) {
+            if (!BestTile(arg0, weapon, unit, &chosenX, &chosenY)) {
                 continue;
             }
 
-            sp18 = lbl_80273B98;
-            sp18.p = unit;
-            sp18.b4 = *((u8 *)unit + 0x19e);
-            sp18.b5 = *((u8 *)unit + 0x19f);
-            sp18.b6 = fn_80037E00(unit);
-            sp28 = lbl_80273B88;
-            sp28.p = arg0;
-            sp28.b4 = (u8)(s8)chosenX;
-            sp28.b5 = (u8)(s8)chosenY;
-            fn_801A7A68(lbl_80330EAC, &sp28, &sp18);
+            fn_801A7A68(lbl_80330EAC, FIGHTER_AT(arg0, chosenX, chosenY), FIGHTER_OF(unit));
             fn_801A49AC(lbl_80330EAC, (s8)slot);
 
             ciff = fn_8003CFF0(arg0, unit);
@@ -927,15 +769,14 @@ ok_done:
     return best != NULL;
 }
 #pragma use_lmw_stmw reset
+#pragma gcc_extensions reset
 
 static inline s32 fn_8010F3F4_inline(void *arg0, s16 arg1, s16 arg2, s16 *arg3, s16 *arg4) {
-    extern u8 lbl_802CA518[];
-    extern s16 lbl_80273B78[];
+    extern s16 lbl_80273B78[][2];
     extern s32 fn_800F7994(void *, s32, s32);
     extern s32 fn_800F7838(void *, s32, s32);
     extern u16 fn_800FCF48(s8, s8);
     u8 *base = lbl_802CA518;
-    const s16 *direction = lbl_80273B78;
     s32 ax = arg1;
     s32 ay = arg2;
     s16 x, y;
@@ -944,10 +785,10 @@ static inline s32 fn_8010F3F4_inline(void *arg0, s16 arg1, s16 arg2, s16 *arg3, 
     s32 i;
     bestScore = (s32)0x80000000;
     score = 0;
-    for (i = 0; i < 4; i++, score = 0, direction += 2) {
+    for (i = 0; i < 4; i++, score = 0) {
         s32 index;
-        x = ax + direction[0];
-        y = ay + direction[1];
+        x = ax + lbl_80273B78[i][0];
+        y = ay + lbl_80273B78[i][1];
         if ((s16)(*(s16 **)(base + 0x14190))[(index = (s8)x + ((s8)y << 6))] < 0) continue;
         if ((s8)base[0xE18E + index] != 0) continue;
         {
@@ -965,7 +806,6 @@ static inline s32 fn_8010F3F4_inline(void *arg0, s16 arg1, s16 arg2, s16 *arg3, 
     }
     return bestScore != (s32)0x80000000;
 }
-#pragma opt_propagation off
 s32 fn_8010DFC0(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     s32 fn_8001DD54(void *,void *);
     void fn_80022DAC(void*, u32, u32); void fn_80022FD8(void *,s32);
@@ -975,9 +815,8 @@ s32 fn_8010DFC0(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     void fn_800FB96C(s32,s8,s8,void *,u8,u8,s8,s32,s32);
     u32 fn_800FCF48(s8,s8);
     void fn_800FE2A0(void *,s32,s32); void fn_80100D18(void *,void *,s32);
-    extern u8 lbl_8032B3C0[],lbl_802CA518[];
+    extern u8 lbl_8032B3C0[];
     extern u16 lbl_802B14E4[];
-    extern s16 lbl_80273B78[];
     u8 *flags=lbl_8032B3C0;
     u8 *map=lbl_802CA518;
     s16 bestX,bestY;
@@ -1010,7 +849,7 @@ s32 fn_8010DFC0(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
         for(x=minX;x<=maxX;x++) {
             u8 id=map[((s8)row<<6)+(s8)x+13];
             if(id && id!=*((u8 *)arg0+0x198)) {
-                if(id) unit=(u8 *)lbl_802B14E4+(id-1)*0x280; else unit=NULL;
+                unit=UnitById(id);
                 if(!(flags[1]&4) && arg2 && arg2(unit)) continue;
                 if(!fn_801044FC((u8 *)unit+0x1a4)) continue;
                 if((u8)rank>fn_8003863C(unit)) continue;
@@ -1027,94 +866,80 @@ s32 fn_8010DFC0(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
 }
 
 #pragma use_lmw_stmw on
-static inline s32 CanUse_E3F0(void *item, void *unit) {
-    u8 fn_8001DD54(void *, void *);
-    return item != NULL ? fn_8001DD54(item, unit) : 0;
-}
-typedef struct { u8 pad[0x610E]; s16 cost[1]; } MapCost_E3F0;
 /* height of a tile for the unit, minus the terrain part */
-static inline s32 TileCost_E3F0(void *unit, s16 x, s16 y) {
-    s32 fn_800F7838(void *, s16, s16);
-    s32 fn_800F7994(void *, s16, s16);
+static inline s32 TileCost(void *unit, s16 x, s16 y) {
+    s32 fn_800F7838(void *, s32, s32);
+    s32 fn_800F7994(void *, s32, s32);
     u32 fn_800FCF48(s8, s8);
-    s32 sx = x;
-    s32 sy = y;
-    s32 cost = fn_800F7994(unit, sx, sy);
-    cost += fn_800F7838(unit, sx, sy);
+    s32 cost = fn_800F7994(unit, x, y);
+    cost += fn_800F7838(unit, x, y);
     cost -= (fn_800FCF48((s8)x, (s8)y) >> 4) & 0xFFF;
     return cost;
 }
-static inline void *UnitById_E3F0(u8 id) {
-    extern u16 lbl_802B14E4[];
-    return id != 0 ? (u8 *)lbl_802B14E4 + (id - 1) * 0x280 : NULL;
-}
-u32 fn_8010E3F0(void *arg0, s32 arg1) {
+/* Units of the other side that carry flag bit 0. */
+static inline s32 CountFoes(void *unit) {
     u8 fn_80015610(s32, s32);
-    u8 fn_8001DD54(void *, void *);
-    void fn_80022DAC(void*, u32, u32);
-    void fn_80022FD8(void *, s32);
-    void *fn_80037BBC(void *, s32);
-    s8 fn_8003A398(void *);
-    s32 fn_800F7838(void *, s16, s16);
-    s32 fn_800F7994(void *, s16, s16);
-    void fn_800FB96C(s32, s8, s8, s32, s8, s8, s8, s32, s32);
-    u32 fn_800FCF48(s8, s8);
-    void fn_800FE2A0(void *, s32, s32);
-    u8 fn_800FE84C(s8, s8);
-    s32 fn_8010E804(void *, s16, s16, s32, u8);
-    extern u8 lbl_8032B3C0[];
-    extern u8 lbl_802CA518[151280];
-    extern u16 lbl_802B14E4[];
-
-    s32 bestScore;
-    s32 y;
     s32 count;
-    void *other;
-    s32 yMin;
-    u8 id;
-    s32 score;
-    u8 *mapBase;
-    s32 yCur;
-    s32 xMin;
-    s32 xCur;
-    u8 *map;
-    s16 bestX;
+    s32 y;
     s32 x;
-    s32 xMax;
-    void **list;
-    u8 ok;
-    s32 yMax;
-    s16 bestY;
+    u8 id;
+    void *other;
 
-    map = lbl_802CA518;
-    mapBase = lbl_802CA518;
-    if ((((u8 *)lbl_8032B3C0)[1] & 4) != 0) {
-        return 0;
-    }
     count = 0;
-    for (y = *(s8 *)(map + 9); y <= (s8)map[0xB] - 1; y++) {
-        for (x = *(s8 *)(map + 8); x <= (s8)map[0xA] - 1; x++) {
-            id = (map + ((s8)y << 6))[(s8)x + 0xD];
+    for (y = AI_MAP.y0; y <= AI_MAP.y1 - 1; y++) {
+        for (x = AI_MAP.x0; x <= AI_MAP.x1 - 1; x++) {
+            id = AI_MAP.unit[(s8)x + ((s8)y << 6)];
             if (id != 0) {
-                other = UnitById_E3F0(id);
-                if ((fn_80015610(*(s32 *)((u8 *)arg0 + 0x190), *(s32 *)((u8 *)other + 0x190)) != 1)
+                other = UnitById(id);
+                if ((fn_80015610(*(s32 *)((u8 *)unit + 0x190), *(s32 *)((u8 *)other + 0x190)) != 1)
                     && ((*(u32 *)((u8 *)other + 0x254) & 1) != 0)) {
                     count += 1;
                 }
             }
         }
     }
-    if (count < 3) {
+    return count;
+}
+u32 fn_8010E3F0(void *arg0, s32 arg1) {
+    void fn_80022DAC(void*, u32, u32);
+    void fn_80022FD8(void *, s32);
+    void **fn_80037BBC(void *, s32);
+    s8 fn_8003A398(void *);
+    void fn_800FB96C(s32, s8, s8, s32, s8, s8, s8, s32, s32);
+    void fn_800FE2A0(void *, s32, s32);
+    u8 fn_800FE84C(s8, s8);
+    s32 fn_8010E804(void *, s16, s16, s32, u8);
+    extern u8 lbl_8032B3C0[];
+
+    u8 ok;
+    AiMap *map;
+    s32 bestScore;
+    s16 bestX;
+    s32 score;
+    u8 id;
+    s32 xMin;
+    s16 bestY;
+    s32 xMax;
+    void **list;
+    s32 yMin;
+    s32 yCur;
+    s32 xCur;
+    s32 yMax;
+
+    map = &AI_MAP;
+    if ((((u8 *)lbl_8032B3C0)[1] & 4) != 0) {
+        return 0;
+    }
+    if (CountFoes(arg0) < 3) {
         return 0;
     }
     if (((((u8 *)lbl_8032B3C0)[1] & 2) != 0) || ((*(u32 *)((u8 *)arg0 + 0x254) & 0x03000000) != 0)) {
-        fn_80022DAC(mapBase, 5, -1);
-        fn_80022FD8(mapBase, 5);
+        fn_80022DAC(map, 5, -1);
+        fn_80022FD8(map, 5);
         {
             s32 uy = ((s8 *)arg0)[0x19F];
             s32 ux = ((s8 *)arg0)[0x19E];
-            s16 *tbl = *(s16 **)(mapBase + 0x14190);
-            tbl[ux + (uy << 6)] = 0;
+            map->current[ux + (uy << 6)] = 0;
         }
     } else {
         fn_800FE2A0(arg0, 5, -1);
@@ -1127,38 +952,38 @@ u32 fn_8010E3F0(void *arg0, s32 arg1) {
         s32 uy = ((s8 *)arg0)[0x19F];
         s32 range = fn_8003A398(arg0);
         xMin = ux - range;
-        if (xMin < (s8)map[8]) {
-            xMin = (s8)map[8];
+        if (xMin < AI_MAP.x0) {
+            xMin = AI_MAP.x0;
         }
         yMin = uy - range;
-        if (yMin < (s8)map[9]) {
-            yMin = (s8)map[9];
+        if (yMin < AI_MAP.y0) {
+            yMin = AI_MAP.y0;
         }
         xMax = ux + range;
-        if (xMax > (s8)map[0xA] - 1) {
-            xMax = (s8)map[0xA] - 1;
+        if (xMax > AI_MAP.x1 - 1) {
+            xMax = AI_MAP.x1 - 1;
         }
         yMax = uy + range;
-        if (yMax > (s8)map[0xB] - 1) {
-            yMax = (s8)map[0xB] - 1;
+        if (yMax > AI_MAP.y1 - 1) {
+            yMax = AI_MAP.y1 - 1;
         }
     }
     for (yCur = yMin; yCur <= yMax; yCur++) {
         for (xCur = xMin; xCur <= xMax; xCur++) {
-            if (((MapCost_E3F0 *)lbl_802CA518)->cost[(s8)xCur + ((s8)yCur << 6)] >= 0
-                && (s8)(lbl_802CA518 + ((s8)yCur << 6))[(s8)xCur + 0xE18E] == 0
+            if (AI_MAP.move[(s8)xCur + ((s8)yCur << 6)] >= 0
+                && AI_MAP.hidden[(s8)xCur + ((s8)yCur << 6)] == 0
                 && fn_800FE84C((s8)xCur, (s8)yCur) == 0) {
-                id = (mapBase + ((s8)yCur << 6))[(s8)xCur + 0xD];
-                if (id == 0 || id == ((u8 *)arg0)[0x198]) {
-                    ok = CanUse_E3F0(*list, arg0);
-                    score = fn_8010E804(arg0, (s16)xCur, (s16)yCur, 1, ok);
+                id = map->unit[(s8)xCur + ((s8)yCur << 6)];
+                if (id == 0 || id == ((AiUnit *)arg0)->id) {
+                    ok = ItemMaxRange(list, arg0);
+                    score = fn_8010E804(arg0, (s16)xCur, (s16)yCur, 1, (u8)ok);
                     if (score != 0 && score > bestScore) {
                         bestScore = score;
                         bestX = xCur;
                         bestY = yCur;
                     } else if (score == bestScore) {
-                        s32 bestCost = TileCost_E3F0(arg0, bestX, bestY);
-                        s32 cost = TileCost_E3F0(arg0, (s16)xCur, (s16)yCur);
+                        s32 bestCost = TileCost(arg0, bestX, bestY);
+                        s32 cost = TileCost(arg0, (s16)xCur, (s16)yCur);
                         if (bestCost < cost) {
                             bestX = xCur;
                             bestY = yCur;
@@ -1181,7 +1006,6 @@ s32 fn_8010E804(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     void fn_80022DAC(u8 *, s32, s32);
     void fn_80022FD8(u8 *, s32);
     u8 fn_800FE84C(s8, s8);
-    extern u8 lbl_802CA518[151280];
     extern u16 lbl_802B14E4[];
     s32 count = 0;
     s16 r, cx, cy;
@@ -1244,208 +1068,140 @@ s32 fn_8010E804(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 #pragma pop
 
 #pragma use_lmw_stmw on
-#pragma opt_strength_reduction off
 #pragma push
 #pragma opt_propagation on
-s32 fn_8010EA20(void *arg0, s32 slot, u8 (*arg2)(void *)) {
-    u8 fn_8001DD54(void *, void *);
+s32 fn_8010EA20(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     void fn_80022DAC(void*, u32, u32);
     void fn_80022FD8(void *, s32);
     void **fn_80037BBC(void *, s32);
     s8 fn_8003A398(void *);
     s8 fn_8003B2D0(void *);
-    s32 fn_800F7838(void *, s8, s8);
-    s32 fn_800F7994(void *, s8, s8);
     void fn_800FB96C(s32, s8, s8, void *, u8, u8, s8, s32, s32);
-    u32 fn_800FCF48(s8, s8);
-    void fn_800FDDBC(s8, s8, u8, s32, s32);
     void fn_800FE2A0(void *, s32, s32);
-    u8 fn_800FE84C(s32, s8);
     extern u8 lbl_8032B3C0[];
-    extern u8 lbl_802CA518[];
-    extern u16 lbl_802B14E4[];
     extern f32 lbl_8036A170;
 
-    u8 *flags;
-    u8 *map;
-    u8 (*cb)(void *);
-    u8 bestCost;
+    long x;
+    s32 y;
+    s32 slot;
+    u8 bestRank;
     s16 bestX;
     s16 bestY;
+    void **weapon;
+    u8 extra;
+    AiMap *map;
     void *best;
     s32 minX;
     s32 maxX;
-    s32 maxY;
-    s32 minY;
-    void **itemSlot_store[1];
-    s8 ax;
-    s8 ay;
-    u8 extra;
     s32 range;
-    s32 x;
-    s32 y;
+    s32 maxY;
+    AiMap *grid;
     void *unit;
-    u8 id;
-    u8 extra2;
-    u8 kind;
-    s32 bestScore;
-    s8 iy;
-    s8 ix;
-    s32 score;
-    s32 idx;
-    s32 idx2;
-    s8 maximum;
-    f32 numerator;
-    s32 ratio;
+    s32 minY;
+    s32 row;
+    u8 *flags;
     s16 chosenX;
     s16 chosenY;
-    u8 occ;
-    u8 *mapBase;
-    u8 *rowY;
-    void *item;
-    u8 *map2;
-    u8 *map3;
 
     flags = lbl_8032B3C0;
-    cb = arg2;
-    map = lbl_802CA518;
+    map = &AI_MAP;
+    slot = arg1;
+
     if ((flags[1] & 2) || (*(u32 *)((u8 *)arg0 + 0x254) & 0x03000000)) {
         fn_80022DAC(map, 5, -1);
         fn_80022FD8(map, 5);
-        (*(s16 **)(map + 0x14190))[(s8)*((u8 *)arg0 + 0x19e) + ((s8)*((u8 *)arg0 + 0x19f) << 6)] = 0;
+        map->current[((AiUnit *)arg0)->x + (((AiUnit *)arg0)->y << 6)] = 0;
     } else {
         fn_800FE2A0(arg0, 5, -1);
     }
-    bestCost = 0x64;
+
+    bestRank = 0x64;
     best = NULL;
-    itemSlot_store[0] = fn_80037BBC(arg0, slot);
-    item = *itemSlot_store[0];
-    ax = (s8)*((u8 *)arg0 + 0x19e);
-    ay = (s8)*((u8 *)arg0 + 0x19f);
-    if (item != NULL) {
-        extra = (u8)fn_8001DD54(item, arg0);
-    } else {
-        extra = 0;
-    }
+    weapon = fn_80037BBC(arg0, slot);
+    x = *(s8 *)((u8 *)arg0 + 0x19e);
+    y = *(s8 *)((u8 *)arg0 + 0x19f);
+    extra = ItemMaxRange(weapon, arg0);
     range = (s8)fn_8003A398(arg0);
     range += (u8)extra;
-    minX = ax - range;
-    if (minX < (s8)lbl_802CA518[8]) {
-        minX = (s8)lbl_802CA518[8];
+
+    minX = x - range;
+    if (minX < AI_MAP.x0) {
+        minX = AI_MAP.x0;
     }
-    minY = ay - range;
-    mapBase = lbl_802CA518;
-    if (minY < (s8)mapBase[9]) {
-        minY = (s8)mapBase[9];
+    minY = y - range;
+    if (minY < AI_MAP.y0) {
+        minY = AI_MAP.y0;
     }
-    maxX = ax + range;
-    if (maxX > (s8)lbl_802CA518[10] - 1) {
-        maxX = (s8)lbl_802CA518[10] - 1;
+    maxX = x + range;
+    if (maxX > AI_MAP.x1 - 1) {
+        maxX = AI_MAP.x1 - 1;
     }
-    maxY = ay + range;
-    if (maxY > (s8)lbl_802CA518[11] - 1) {
-        maxY = (s8)lbl_802CA518[11] - 1;
+    maxY = y + range;
+    if (maxY > AI_MAP.y1 - 1) {
+        maxY = AI_MAP.y1 - 1;
     }
-    map2 = lbl_802CA518;
-    map3 = lbl_802CA518;
-    for (y = minY; y <= maxY; y++) {
+
+    grid = &AI_MAP;
+    for (row = minY; row <= maxY; row++) {
         for (x = minX; x <= maxX; x++) {
-            id = map3[((s8)y << 6) + (s8)x + 0xD];
-            if (id != 0) {
-                if (id != 0) {
-                    unit = (u8 *)lbl_802B14E4 + (id - 1) * 0x280;
-                } else {
-                    unit = NULL;
-                }
-                if (unit != arg0) {
-                    if ((flags[1] & 4) || cb == NULL || cb(unit) == 0) {
-                        if (*(u32 *)((u8 *)unit + 0x254) & 1) {
-                            item = *itemSlot_store[0];
-                            if (item != NULL) {
-                                extra2 = (u8)fn_8001DD54(item, arg0);
-                            } else {
-                                extra2 = 0;
-                            }
-                            if ((item = *itemSlot_store[0]) != NULL) {
-                                kind = *((u8 *)item + 0x1D);
-                            } else {
-                                kind = 0;
-                            }
-                            fn_800FDDBC((s8)*((u8 *)unit + 0x19e), (s8)*((u8 *)unit + 0x19f), kind, extra2, 6);
-                            bestScore = 0x80000000;
-                            for (iy = (s8)mapBase[9]; iy <= (s8)lbl_802CA518[11] - 1; iy++) {
-                                rowY = map + ((s8)iy << 6);
-                                for (ix = (s8)lbl_802CA518[8]; ix <= (s8)lbl_802CA518[10] - 1; ix++) {
-                                    idx = (s8)ix + ((s8)iy << 6);
-                                    idx2 = idx * 2;
-                                    if (*(s16 *)(map + idx2 + 0x610e) >= 0
-                                        && (s8)rowY[(s32)ix + 0xE18E] == 0
-                                        && fn_800FE84C(ix, iy) == 0
-                                        && *(u16 *)(map2 + idx2 + 0xC18E) != 0) {
-                                        occ = rowY[(s8)ix + 0xD];
-                                        if (occ == 0 || occ == *((u8 *)arg0 + 0x198)) {
-                                            score = fn_800F7994(arg0, ix, iy);
-                                            score += fn_800F7838(arg0, ix, iy);
-                                            score -= (fn_800FCF48(ix, iy) >> 4) & 0xFFF;
-                                            if (bestScore < score) {
-                                                bestScore = score;
-                                                chosenX = (s16)ix;
-                                                chosenY = (s16)iy;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            if ((u32)(bestScore + 0x80000000) != 0) {
-                                maximum = fn_8003B2D0(unit);
-                                numerator = (f32)(s8)*((u8 *)unit + 0x1A8);
-                                ratio = (s32)((lbl_8036A170 * numerator) / ((f32)maximum));
-                                if ((u8)ratio <= bestCost) {
-                                    bestCost = (u8)ratio;
-                                    bestX = chosenX;
-                                    bestY = chosenY;
-                                    best = unit;
-                                }
-                            }
-                        }
-                    }
-                }
+            u8 id = grid->unit[(s8)x + ((s8)row << 6)];
+            u8 percent;
+
+            if (id == 0) {
+                continue;
             }
+            unit = UnitById(id);
+            if (unit == arg0) {
+                continue;
+            }
+            if (!(flags[1] & 4) && arg2 != NULL && arg2(unit) != 0) {
+                continue;
+            }
+            if (!(*(u32 *)((u8 *)unit + 0x254) & 1)) {
+                continue;
+            }
+            if (!BestTile(arg0, weapon, unit, &chosenX, &chosenY)) {
+                continue;
+            }
+            {
+                s8 maximum = fn_8003B2D0(unit);
+                f32 numerator = (f32)*((s8 *)unit + 0x1A8);
+                percent = (lbl_8036A170 * numerator) / (f32)maximum;
+            }
+            if (percent > bestRank) {
+                continue;
+            }
+            bestRank = percent;
+            bestX = chosenX;
+            bestY = chosenY;
+            best = unit;
         }
     }
     if (best != NULL) {
         fn_800FB96C(0x10, (s8)bestX, (s8)bestY, best,
-            *((u8 *)best + 0x19e), *((u8 *)best + 0x19f), (s8)slot, 0, 0);
+                    *((u8 *)best + 0x19e), *((u8 *)best + 0x19f), (s8)slot, 0, 0);
     }
     return best != NULL;
 }
 #pragma pop
-#pragma opt_strength_reduction reset
 #pragma use_lmw_stmw reset
 
 #pragma use_lmw_stmw reset
 
 void fn_8010EF34(void *, s32, u8 (*)(void *));
 
-
 void fn_8010EF54(void *, s32, u8 (*)(void *));
 #pragma use_lmw_stmw on
-#pragma opt_strength_reduction off
 s32 fn_8010EF74(void *arg0, s32 arg1, u8 (*arg2)(void *));
 
-
 s32 fn_8010F3F4(void *arg0, s16 arg1, s16 arg2, s16 *arg3, s16 *arg4);
-#pragma opt_strength_reduction reset
 
 u8 fn_8010F52C(void *arg0, s32 arg1);
 #pragma use_lmw_stmw on
 
-
 void fn_8010F970(void);
 
-
 void *fn_8010F9BC(void *arg0, s8 arg1, s8 arg2, u8 arg3);
-
 
 extern u8 lbl_803679E0;
 extern M2C_UNK lbl_803679E4;
@@ -1453,18 +1209,13 @@ void fn_8001C5F8(void);
 extern u8 lbl_8032BDDC[];
 M2C_UNK *fn_8010FA2C(void *arg0);
 
-
 void fn_8010FAA8(void);
-
 
 void fn_8010FB7C(s32 arg0, s32 arg1);
 
-
 void fn_8010FBA8(s32 arg0, s32 arg1);
 
-
 void fn_8010FBD4(void);
-
 
 extern u8 lbl_8028F2D0[];
 #pragma use_lmw_stmw on
@@ -1477,21 +1228,15 @@ void fn_8010FDB8(void *arg0, s8 arg1, s8 arg2, s8 arg3, void *arg4);
 #pragma global_optimizer reset
 void fn_8010FE08(void *arg0, s8 arg1, s8 arg2, u8 arg3);
 
-
 void *fn_8010FEEC(void *arg0, s8 arg1, s8 arg2, s8 arg3, s8 arg4);
-
 
 void *fn_8010FF24(void *arg0, s8 arg1, s8 arg2, u8 arg3);
 
-
 s32 fn_8010FF88(void *arg0);
-
 
 void fn_8010FF90(void *arg0);
 
-
 s32 fn_80110030(void *arg0);
-
 
 s32 fn_80110048(void *arg0);
 #pragma peephole off

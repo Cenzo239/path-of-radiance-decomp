@@ -353,8 +353,8 @@ extern const Rgba_80123D1C lbl_8036A300;
 extern const Rgba_80123D1C lbl_8036A304;
 void GXSetChanMatColor(s32, void *);
 void GXSetChanAmbColor(s32, void *);
-static inline void SetMat_80123D1C(s32 a) { Rgba_80123D1C c, arg; c = lbl_8036A300; c.a = a; arg = c; GXSetChanMatColor(4, &arg); }
-static inline void SetAmb_80123D1C(s32 a) { Rgba_80123D1C c, arg; c = lbl_8036A304; c.a = a; arg = c; GXSetChanAmbColor(4, &arg); }
+static inline void SetMat_80123D1C(s32 a) { Rgba_80123D1C c, arg; c = lbl_8036A300; c.a = a * 0x20 / 100; arg = c; GXSetChanMatColor(4, &arg); }
+static inline void SetAmb_80123D1C(s32 a) { Rgba_80123D1C c, arg; c = lbl_8036A304; c.a = a * 0x20 / 100; arg = c; GXSetChanAmbColor(4, &arg); }
 void fn_80123D1C(void *arg0) {
     void fn_8006ECCC(s32, void *, s32);
     s32 fn_800067B4(void);
@@ -443,10 +443,16 @@ void fn_80123D1C(void *arg0) {
     GXSetCullMode(0);
     GXBegin(0x80, 0, count * 0x20);
     for (i = 7; i >= 0; i--) {
+        s16 half;
         s32 k;
-        s16 half = (i + 1) * 4;
-        u8 alpha = (u8)(0xFF - i * 0x1F) * fade / 100;
-        const Point_80123D1C *p = *(Point_80123D1C **)((u8 *)self + 0x5C) + count * phase;
+        const Point_80123D1C *p;
+        u8 alpha;
+        s32 fadeAmount;
+        half = (i + 1) * 4;
+        fadeAmount = (u8)(0xFF - i * 0x1F);
+        fadeAmount *= fade;
+        alpha = fadeAmount / 100;
+        p = *(Point_80123D1C **)((u8 *)self + 0x5C) + count * phase;
         for (k = count - 1; k >= 0; k--, p++) {
             Pos3s_80123D1C(p->x - half, p->z, p->y - half);
             Color4_80123D1C(0xFF, 0xFF, 0xFF, alpha);
@@ -469,11 +475,8 @@ void fn_80123D1C(void *arg0) {
     GXSetVtxAttrFmt(0, 9, 1, 3, 0);
     GXSetArray(9, *(s32 *)((u8 *)self + 0x60), 6);
     GXSetNumChans(1);
-    {
-        s32 a = fade * 0x20 / 100;
-        SetMat_80123D1C(a);
-        SetAmb_80123D1C(a);
-    }
+    SetMat_80123D1C(fade);
+    SetAmb_80123D1C(fade);
     GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
