@@ -670,7 +670,7 @@ extern "C" void fn_8018F0CC(void *arg0, s32 arg1) {
     void fn_8001D818(void *, s32);
     void fn_8001ED58(s32);
     void *fn_8001D2C8(void *);
-    void fn_8001019C(s16, s16, s32, ...);
+    void fn_8001019C(s32, s16, s32, ...);
     void fn_8008CFB4(void *, s16, s16);
     void fn_8001C5F8(void*, s16);
     void *fn_8000E0E4(void *);
@@ -684,7 +684,8 @@ extern "C" void fn_8018F0CC(void *arg0, s32 arg1) {
     extern f32 lbl_8036ADF0;
     extern f32 lbl_8036ADF4;
     u8 sp10[8];
-    s32 x, y, w;
+    s32 x, y;
+    s32 ys;
     s32 diff;
     s16 ws;
     s16 a, b, d, tmp;
@@ -698,14 +699,13 @@ extern "C" void fn_8018F0CC(void *arg0, s32 arg1) {
     x = (s16)((0x20 - fn_800102BC(-1, lbl_8036ADF0)) >> 1);
     a = *(s16 *)((u8 *)arg0 + 0x12);
     b = *(s16 *)((u8 *)arg0 + 0x16);
-    y = *(s16 *)((u8 *)arg0 + 0x40);
-    tmp = y;
+    tmp = *(s16 *)((u8 *)arg0 + 0x40);
+    y = tmp;
     d = *(s16 *)((u8 *)arg0 + 0x42);
     diff = (s16)(b - a) - tmp;
     ws = diff;
     x = x + d;
     ws -= fn_80104E58(diff, a, tmp) + 8;
-    w = ws;
 
     fn_8000A258();
     fn_80009C0C(lbl_8036ADF4);
@@ -717,34 +717,36 @@ extern "C" void fn_8018F0CC(void *arg0, s32 arg1) {
         fn_8001D818(sp10, item);
         fn_8001ED58(item);
         str = fn_8001D2C8(sp10);
-        fn_8001019C((s16)(y + 0x18), (s16)x, 2, str);
-        fn_8008CFB4(sp10, (s16)y, (s16)x);
+        ys = (s16)y;
+        fn_8001019C((s16)(ys + 0x18), x, 2, str);
+        fn_8008CFB4(sp10, ys, (s16)x);
         fn_8000A258();
         fn_8000A174(0, (u16)(*(u32 *)((u8 *)arg0 + 0x34) | 0x13));
         fn_8000A248();
         fn_8001C5F8(sp10, -1);
     } else {
-        fn_8001019C((s16)y, (s16)x, 0, lbl_80279C40 + 0xA9);
+        fn_8001019C(y, x, 0, lbl_80279C40 + 0xA9);
     }
     /* both labels are drawn with or without an item (the draft drew them only without) */
     str = fn_8000E0E4(lbl_80279C40 + 0x53);
-    fn_8001019C((s16)y, (s16)(x + 0x20), 0xF, str);
+    ys = (s16)x;
+    fn_8001019C(y, ys + 0x20, 0xF, str);
     str = fn_8000E0E4(lbl_80279C40 + 0x66);
-    fn_8001019C((s16)(w + 8), (s16)(x + 0x20), 0xF, str);
+    fn_8001019C((s16)(ws + 8), ys + 0x20, 0xF, str);
     cnt = fn_8018F374(arg0);
     if (cnt >= 0) {
         s32 color;
         fn_80007898(6);
         color = *fn_8018D900(2);
         fn_80007668(&color);
-        fn_80006B18(w, (s16)(x + 0x20), 0, 0, cnt);
+        fn_80006B18(ws, ys + 0x20, 0, 0, cnt);
         fn_80007884();
     } else {
         s32 color;
         fn_80007898(6);
         color = *fn_8018D900(2);
         fn_80007668(&color);
-        fn_80006B18(w, (s16)(x + 0x20), 0, 0, 0);
+        fn_80006B18(ws, ys + 0x20, 0, 0, 0);
         fn_80007884();
     }
 }

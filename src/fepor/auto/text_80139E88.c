@@ -914,20 +914,27 @@ virtual s32 width()=0; virtual void v13()=0; virtual void v14()=0; virtual void 
 virtual void draw(s16,s16,s32,s16,s32)=0;
 };
 
-    s32 height, drawY, width, y;
-    s16 x, half, rowHeight;
-    s16 index, columns, row;
+    s32 drawY;
+    s16 columns;
+    s32 y;
+    s16 height;
+    s16 row;
+    s32 rowHeight;
+    s32 width;
+    s16 index;
+    s16 half;
+    s16 x;
     u8 *self=(u8 *)arg0;
     if(self[0x4D]) {
         ((Obj *)self)->setup();
         fn_8000A258(); fn_80009C0C(lbl_8036A698); fn_8000A248();
         width=((Obj *)self)->width();
-        height=*(s16 *)(self+0x5A); rowHeight=(s16)height;
+        drawY=*(s16 *)(self+0x5A); rowHeight=(s16)drawY; height=drawY;
         index=*(s16 *)(self+0x50); columns=*(s16 *)(self+0x58);
         row=(s16)(index/columns);
         x=(s16)(width*(s16)(index%columns)+*(s16 *)(self+0x62));
         y=(s16)(rowHeight*(s16)(row-*(s16 *)(self+0x56))+*(s16 *)(self+0x64));
-        half=(s16)((rowHeight-fn_800102BC(-1,lbl_8036A674))>>1);
+        half=(s16)(((s16)rowHeight-fn_800102BC(-1,lbl_8036A674))>>1);
         drawY=half+*(s16 *)(self+0x60);
         drawY=y+drawY;
         if(drawY>=*(s16 *)(self+0x64)) {
@@ -981,17 +988,15 @@ extern "C" void fn_8013A39C(void *self, void *other) {
     extern f32 lbl_8036A670;
     extern f32 lbl_8036A674;
     extern f32 lbl_8036A678;
+    u8 flag;
+    s16 y;
     s16 t5a;
     u8 r30;
+    s32 t24;
     s32 r29;
     s16 r28;
     s16 r27;
-    s16 t24;
-    u8 flag;
     void *ptr;
-    s16 x;
-    s16 y;
-
     ((Obj *)self)->v3();
     r29 = ((Obj *)self)->v11();
     {
@@ -1041,9 +1046,8 @@ extern "C" void fn_8013A39C(void *self, void *other) {
         fn_8000A258();
         fn_80009C0C(lbl_8036A670);
         fn_8000A248();
-        t24 = *(s16 *)((u8 *)self + 0x5A);
-        x = (s16)fn_800102BC(-1, lbl_8036A674);
-        y = (s16)((t24 - x) >> 1);
+        t24 = (s16)*(s16 *)((u8 *)self + 0x5A);
+        y = (s16)(((s16)t24 - fn_800102BC(-1, lbl_8036A674)) >> 1);
         fn_8008BF68(*(s16 *)((u8 *)self + 0x52), *(s16 *)((u8 *)self + 0x54) + y, r30);
         fn_8000A258();
         fn_80009C0C(lbl_8036A678);

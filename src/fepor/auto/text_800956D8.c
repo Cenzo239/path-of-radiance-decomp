@@ -67,7 +67,7 @@ void fn_800956D8(u8 *arg0) {
  if(*(f32 *)(cam+8)<minimum) *(f32 *)(cam+8)=minimum;
  if(*(s32 *)(lbl_80330EAC+0xCA8)>=5 && *(s32 *)(cam+0x20)==0) fn_80019384(cam,1);
  if(*(s32 *)(lbl_80330EAC+0xCA8)>=5) {
- x=(lbl_803697BC); count=0; y=(lbl_803697BC);
+ count=0; y=x=(lbl_803697BC);
  for(i=0;i<3;i++) {
  u8 *event=*(u8 **)(lbl_803120C0+i*20);
  if(event) unit=*(u8 **)(event+0x280); else unit=0;

@@ -578,36 +578,163 @@ fn_802636F4();
 }
 
 #pragma global_optimizer off
-u32 fn_8024C97C(s8 a,s32 b,s32 c,s32 d,s8 e,s8 f,s8 g,s8 h,u8 p,u8 q,u32 flags,s32 data,s32 extra,s16 *coef){
-extern u8 lbl_8034D4B8[],lbl_803689C4[8];extern u32 lbl_803689C0,lbl_803689A4;
-void fn_8026372C(void);void fn_802636F4(void);s32 fn_8024CE1C(s32,s32);u32 fn_8024E100(u32);void fn_80261C98(s32,void*,void*);u32 fn_80262290(s32);
-u8 *slot,*scan,*state,*base;u32 next,id,j,index; s32 offset,size,k;u8 voice; s8 pan,span;
-fn_8026372C();
-base=lbl_8034D4B8;scan=base;for(index=0;index<64;scan+=0x68,index++){if(scan[0xc]==0)break;}
-if(index!=64){
-next=lbl_803689C0;
-do{
-id=next++;if(id==0xffffffffU)id=next++;
-scan=base;for(j=0;j<64;scan+=0x68,j++){if(scan[0xc]&&id==*(u32*)(scan+4))break;}
-}while(j!=64);
-offset=index*0x68;lbl_803689C0=next;slot=lbl_8034D4B8+offset;
-*(u32*)(slot+4)=id;*(u32*)(slot+8)=flags;
-size=fn_8024CE1C(c,flags);
-slot=lbl_8034D4B8+offset;*(s32*)(slot+0x14)=b;*(s32*)(slot+0x18)=c;*(s32*)(slot+0x1c)=size;*(s32*)(slot+0x10)=data;*(s32*)(slot+0x4c)=-1;
-if(flags&1){if(coef){*(s16*)(slot+44)=coef[0];*(s16*)(slot+46)=coef[1];*(s16*)(slot+48)=coef[2];*(s16*)(slot+50)=coef[3];*(s16*)(slot+52)=coef[4];*(s16*)(slot+54)=coef[5];*(s16*)(slot+56)=coef[6];*(s16*)(slot+58)=coef[7];*(s16*)(slot+60)=coef[8];*(s16*)(slot+62)=coef[9];*(s16*)(slot+64)=coef[10];*(s16*)(slot+66)=coef[11];*(s16*)(slot+68)=coef[12];*(s16*)(slot+70)=coef[13];*(s16*)(slot+72)=coef[14];*(s16*)(slot+74)=coef[15];*(s16*)(slot+0x24)=8;} (lbl_8034D4B8+offset)[0xd]=1;}else slot[0xd]=0;
-slot=lbl_8034D4B8+offset;*(s32*)(slot+0x54)=d;slot[0x60]=q;slot[0x58]=a;slot[0x59]=e;slot[0x5c]=h;slot[0x5d]=p;slot[0x5e]=f;slot[0x5f]=g;
-span=g;pan=f;
-if(lbl_803689A4&1){pan=0x40;span=0;}else if(!(lbl_803689A4&2))span=0;
-slot=lbl_8034D4B8+offset;slot[0x5a]=pan;slot[0x5b]=span;slot[0x61]=lbl_803689C4[0];
-if(lbl_803689C4[0])fn_80261C98(*(s32*)(lbl_803689C4+4),slot+0x62,slot+0x64);
-else{*(s16*)(slot+0x64)=0;*(s16*)(slot+0x62)=0;}
-slot=lbl_8034D4B8+offset;*(s32*)(slot+0x50)=extra;*(s32*)(lbl_8034D4B8+offset)=-1;slot[0xc]=3;state=slot+0xc;
-voice=(u8)fn_80262290(size);(lbl_8034D4B8+offset)[0xe]=voice;
-if(voice!=0xff){if(!(flags&0x10000)&&!fn_8024E100(id))id=-1;}else id=-1;
-if(id==0xffffffffU)*state=0;
-}else id=-1;
-fn_802636F4();return id;
+/* MusyX sndStreamAllocEx with GetPublicId and the mix setters (fn_8024C808 chain) inlined. */
+#pragma push
+#pragma global_optimizer on
+typedef struct StreamInfo {
+    /* 0x00 */ u32 nextStreamHandle;
+    /* 0x04 */ u32 stid;
+    /* 0x08 */ u32 flags;
+    /* 0x0C */ u8 state;
+    /* 0x0D */ u8 type;
+    /* 0x0E */ u8 hwStream;
+    /* 0x10 */ s32 updateFunction;
+    /* 0x14 */ s32 buffer;
+    /* 0x18 */ u32 size;
+    /* 0x1C */ u32 bytes;
+    /* 0x20 */ u32 last;
+    /* 0x24 */ s16 numCoef;
+    /* 0x26 */ u8 pad26[6];
+    /* 0x2C */ s16 coefTab[8][2];
+    /* 0x4C */ s32 voice;
+    /* 0x50 */ u32 user;
+    /* 0x54 */ u32 frq;
+    /* 0x58 */ u8 prio;
+    /* 0x59 */ u8 vol;
+    /* 0x5A */ u8 pan;
+    /* 0x5B */ u8 span;
+    /* 0x5C */ u8 auxa;
+    /* 0x5D */ u8 auxb;
+    /* 0x5E */ u8 orgPan;
+    /* 0x5F */ u8 orgSPan;
+    /* 0x60 */ u8 studio;
+    /* 0x61 */ u8 itd;
+    /* 0x62 */ s16 itdL;
+    /* 0x64 */ s16 itdR;
+} StreamInfo;
+typedef struct StreamItd { u8 on; u32 value; } StreamItd;
+typedef struct StreamAdpcmInfo { s16 coefTab[8][2]; } StreamAdpcmInfo;
+extern StreamInfo lbl_8034D4B8[64];
+extern u32 lbl_803689C0;
+extern u32 lbl_803689A4;
+extern StreamItd lbl_803689C4;
+
+static inline void StreamSetMonoStereo(u8 *pan, u8 *span) {
+    if (lbl_803689A4 & 1) {
+        *pan = 0x40;
+        *span = 0;
+        return;
+    }
+    if (!(lbl_803689A4 & 2)) {
+        *span = 0;
+    }
 }
+
+static inline void StreamSetVol(StreamInfo *si, u8 vol, u8 auxa, u8 auxb) {
+    si->vol = vol;
+    si->auxa = auxa;
+    si->auxb = auxb;
+}
+
+static inline void StreamSetMix(StreamInfo *si, u8 vol, u8 pan, u8 span, u8 auxa, u8 auxb) {
+    StreamSetVol(si, vol, auxa, auxb);
+    si->orgPan = pan;
+    si->orgSPan = span;
+    StreamSetMonoStereo(&pan, &span);
+    si->pan = pan;
+    si->span = span;
+}
+
+static inline u32 GetPublicId(void) {
+    u32 pub_id;
+    u32 i;
+
+    do {
+        if ((pub_id = lbl_803689C0++) == 0xFFFFFFFF) {
+            pub_id = lbl_803689C0++;
+        }
+        for (i = 0; i < 64; ++i) {
+            if (lbl_8034D4B8[i].state != 0 && pub_id == lbl_8034D4B8[i].stid) {
+                break;
+            }
+        }
+    } while (i != 64);
+    return pub_id;
+}
+
+u32 fn_8024C97C(u8 prio, s32 buffer, u32 samples, u32 frq, u8 vol, u8 pan, u8 span, u8 auxa,
+                u8 auxb, u8 studio, u32 flags, s32 updateFunction, u32 user,
+                StreamAdpcmInfo *adpcmInfo)
+{
+    void fn_8026372C(void);
+    void fn_802636F4(void);
+    u32 fn_8024CE1C(u32, u32);
+    u32 fn_8024E100(u32);
+    void fn_80261C98(u32, s16 *, s16 *);
+    u8 fn_80262290(u32);
+    u32 stid;
+    u32 i;
+    u32 bytes;
+    u32 j;
+
+    fn_8026372C();
+    for (i = 0; i < 64; ++i) {
+        if (lbl_8034D4B8[i].state == 0) {
+            break;
+        }
+    }
+    if (i != 64) {
+        stid = GetPublicId();
+        lbl_8034D4B8[i].stid = stid;
+        lbl_8034D4B8[i].flags = flags;
+        bytes = fn_8024CE1C(samples, flags);
+        lbl_8034D4B8[i].buffer = buffer;
+        lbl_8034D4B8[i].size = samples;
+        lbl_8034D4B8[i].bytes = bytes;
+        lbl_8034D4B8[i].updateFunction = updateFunction;
+        lbl_8034D4B8[i].voice = -1;
+        if (flags & 1) {
+            if (adpcmInfo != NULL) {
+                for (j = 0; j < 8; ++j) {
+                    lbl_8034D4B8[i].coefTab[j][0] = adpcmInfo->coefTab[j][0];
+                    lbl_8034D4B8[i].coefTab[j][1] = adpcmInfo->coefTab[j][1];
+                }
+                lbl_8034D4B8[i].numCoef = 8;
+            }
+            lbl_8034D4B8[i].type = 1;
+        } else {
+            lbl_8034D4B8[i].type = 0;
+        }
+        lbl_8034D4B8[i].frq = frq;
+        lbl_8034D4B8[i].studio = studio;
+        lbl_8034D4B8[i].prio = prio;
+        StreamSetMix(&lbl_8034D4B8[i], vol, pan, span, auxa, auxb);
+        if ((lbl_8034D4B8[i].itd = lbl_803689C4.on) != 0) {
+            fn_80261C98(lbl_803689C4.value, &lbl_8034D4B8[i].itdL, &lbl_8034D4B8[i].itdR);
+        } else {
+            lbl_8034D4B8[i].itdR = 0;
+            lbl_8034D4B8[i].itdL = 0;
+        }
+        lbl_8034D4B8[i].user = user;
+        lbl_8034D4B8[i].nextStreamHandle = 0xFFFFFFFF;
+        lbl_8034D4B8[i].state = 3;
+        if ((lbl_8034D4B8[i].hwStream = fn_80262290(bytes)) != 0xFF) {
+            if (!(flags & 0x10000) && !fn_8024E100(stid)) {
+                stid = 0xFFFFFFFF;
+            }
+        } else {
+            stid = 0xFFFFFFFF;
+        }
+        if (stid == 0xFFFFFFFF) {
+            lbl_8034D4B8[i].state = 0;
+        }
+    } else {
+        stid = 0xFFFFFFFF;
+    }
+    fn_802636F4();
+    return stid;
+}
+#pragma pop
 #pragma global_optimizer on
 s32 fn_8024CE1C(s32 arg0, s32 arg1);
 #pragma global_optimizer off

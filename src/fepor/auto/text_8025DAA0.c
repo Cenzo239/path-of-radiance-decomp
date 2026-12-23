@@ -715,96 +715,76 @@ void fn_8025D328(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *ar
 
 void fn_8025D9A4(u16 *arg0, u32 arg1);
 #pragma optimization_level reset
-u32 fn_8025DAA0(
-    void *arg0,
-    f32 arg1,
-    f32 arg2,
-    f32 arg3,
-    f32 arg4,
-    f32 arg5,
-    f32 arg6)
+typedef struct SL_DAA0 { struct SL_DAA0 *next; f32 vol; f32 v2; f32 v3; f32 v4; f32 v5; f32 v6; void *em; } SL_DAA0;
+typedef struct SG_DAA0 { u32 id; SL_DAA0 *list; void *running; u16 numRunning; } SG_DAA0;
+#define startGroup ((SG_DAA0 *)lbl_8035BF18)
+#define startList ((SL_DAA0 *)lbl_8035C918)
+#define startGroupNum lbl_80368AAE
+#define startListNum lbl_80368AAD
+#define EM_GROUP(em) (*(u32 *)((u8 *)(em) + 0x3C))
+u32 fn_8025DAA0(void *em, f32 vol, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6)
 {
-    typedef struct { u32 key; u32 next; u32 f8; u16 count; u16 pad; } Entry;
-    typedef struct { u32 next; f32 v1; f32 v2; f32 v3; f32 v4; f32 v5; f32 v6; void *arg0; } Node;
-    extern u8 lbl_80368AAD;
+    SL_DAA0 *sl;
+    s32 i;
+    SL_DAA0 *n;
+    SL_DAA0 **head;
+    SG_DAA0 *g;
+    SL_DAA0 *lsl;
+    u32 num;
 
-    u8 count;
-    s32 index;
-    Entry *base;
-    u8 **next;
-    u8 *current;
-    u8 *previous;
-    u8 nodeIndex;
-    Node *node;
-
-    count = lbl_80368AAE;
-    index = 0;
-    base = (Entry *)lbl_8035BF18;
-
-    for (; index < (s32)count; index++) {
-        if (*(u32 *)((u8 *)arg0 + 0x3C) == base[index].key) {
+    for (i = 0; i < startGroupNum; i++) {
+        if (EM_GROUP(em) == startGroup[i].id) {
             break;
         }
     }
-
-    if (index == (s32)count) {
-        if (count == 0x40) {
+    if (i == startGroupNum) {
+        if (startGroupNum == 64) {
             return 0;
         }
-
-        base = (Entry *)lbl_8035BF18;
-        base[index].next = 0;
-        base[index].f8 = 0;
-        base[index].count = 0;
-        *(u32 *)((u8 *)base + (index << 4)) = *(u32 *)((u8 *)arg0 + 0x3C);
-
-        lbl_80368AAE = lbl_80368AAE + 1;
+        g = startGroup;
+        g[i].list = NULL;
+        g[i].running = NULL;
+        g[i].numRunning = 0;
+        g[i].id = EM_GROUP(em);
+        startGroupNum++;
     }
-
-    nodeIndex = lbl_80368AAD;
-
-    if (nodeIndex == 0x40) {
+    num = startListNum;
+    if (num == 64) {
         return 0;
     }
-
-    base = (Entry *)lbl_8035BF18;
-    next = (u8 **)(base + index);
-    current = *++next;
-    previous = current;
-
-    if (current != 0) {
-        goto check;
-        do {
-            if (*(f32 *)((u8 *)previous + 4) < arg1) {
+    head = (SL_DAA0 **)&startGroup[i];
+    sl = *++head;
+    lsl = sl;
+    if (sl != NULL) {
+        while ((sl = lsl->next) != NULL) {
+            if (lsl->vol < vol) {
                 break;
             }
-            previous = current;
-        check:
-            current = *(u8 **)previous;
-        } while (current != 0);
-
-        node = (Node *)((u8 *)lbl_8035C918 + ((u8)nodeIndex << 5));
-        node->next = (u32)current;
-        *(u8 **)previous = (u8 *)node;
+            lsl = sl;
+        }
+        n = &startList[(u8)num];
+        n->next = sl;
+        lsl->next = n;
     } else {
-        node = (Node *)((u8 *)lbl_8035C918 + ((u8)nodeIndex << 5));
-        node->next = (u32)current;
-        *next = (u8 *)node;
+        n = &startList[(u8)num];
+        n->next = sl;
+        *head = n;
     }
-
-    nodeIndex = lbl_80368AAD;
-    node = (Node *)((u8 *)lbl_8035C918 + (nodeIndex << 5));
-    node->arg0 = arg0;
-    node->v5 = arg5;
-    node->v6 = arg6;
-    node->v2 = arg2;
-    node->v3 = arg3;
-    node->v4 = arg4;
-    lbl_80368AAD = nodeIndex + 1;
-    ((Node *)lbl_8035C918)[(u8)nodeIndex].v1 = arg1;
-
+    sl = startList;
+    sl[startListNum].em = em;
+    sl[startListNum].v5 = arg5;
+    sl[startListNum].v6 = arg6;
+    sl[startListNum].v2 = arg2;
+    sl[startListNum].v3 = arg3;
+    sl[startListNum].v4 = arg4;
+    sl[startListNum++].vol = vol;
     return 1;
 }
+#undef startGroup
+#undef startList
+#undef startGroupNum
+#undef startListNum
+#undef EM_GROUP
 
 void fn_8025DBF4(void) {
     s32 fn_8024A34C(u16, u8, s32, s32, u8, s32);

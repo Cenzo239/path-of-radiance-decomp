@@ -444,43 +444,8 @@ void fn_8003EA24(void *arg0, s32 arg1, s32 arg2);
 
 void fn_8003EA84(void *arg0, void *arg1);
 #pragma use_lmw_stmw on
-void fn_8003EAE8(void *arg0, void *arg1) {
-    void *fn_8000D354(void *);
-    void fn_80104410(void *);
-    void fn_8003816C(void *, u8, u8);
-    void fn_80105DAC(void *, void *);
-    s32 strcmp(void *, void *);
-    u8 fn_80105BC0(void *, s32);
-    void *fn_80028854(void);
-    void fn_8003C1B4(void *);
-    void fn_8003D70C(void *);
-    void fn_8001753C(void *);
-    void fn_8003708C(void *, u8 *);
-    void fn_80094A54(void *, void *);
-    void fn_800946F0(void *);
-    void *fn_80037BD0(void *, s32);
-    u8 fn_80094768(void *);
-    void fn_8003BD58(void *);
-    void fn_80092438(void *);
-    u8 fn_80092ADC(void *, u8);
-    void *fn_80037BBC(void *, s32);
-    u8 fn_80093DA8(void *, void *);
-    void ConsoleSetVisible(s32);
-    void fn_80036834(void *);
-    void fn_800951D0(void *, s32);
-    void fn_80095070(void *, s32);
-    s32 fn_8003B2D0(void *);
-    void fn_800381EC(void *, s8);
-    u8 fn_80091D74(void *);
-    void fn_8003BE50(void *);
-    void fn_8004FE58(void *);
-    void fn_8003C67C(void *);
-    void fn_8003C4B0(void *, void *);
-    void fn_801E35EC(void *, void *);
-    extern u8 lbl_80330708[];
-    extern u8 lbl_80331FB8[];
 
-    struct Self {
+    struct Self_EAE8 {
         u8 pad[0x188];
         void *unk188;
         void *unk18C;
@@ -525,7 +490,7 @@ void fn_8003EAE8(void *arg0, void *arg1) {
         u8 pad249[0xB];
         u32 unk254;
     };
-    struct Src {
+    struct Src_EAE8 {
         void *unk0;
         void *unk4;
         u8 unk8;
@@ -544,19 +509,54 @@ void fn_8003EAE8(void *arg0, void *arg1) {
         u8 unk66;
         u8 unk67;
     };
-    struct ItemFlag { u8 pad : 1; u8 flag : 1; u8 rest : 6; };
+    struct ItemFlag_EAE8 { u8 pad : 1; u8 flag : 1; u8 rest : 6; };
+void fn_8003EAE8(struct Self_EAE8 *self, struct Src_EAE8 *src) {
+    void *fn_8000D354(void *);
+    void fn_80104410(void *);
+    void fn_8003816C(void *, u8, u8);
+    void fn_80105DAC(void *, void *);
+    s32 strcmp(void *, void *);
+    u8 fn_80105BC0(void *, s32);
+    void *fn_80028854(void);
+    void fn_8003C1B4(void *);
+    void fn_8003D70C(void *);
+    void fn_8001753C(void *);
+    void fn_8003708C(void *, u8 *);
+    void fn_80094A54(void *, void *);
+    void fn_800946F0(void *);
+    void *fn_80037BD0(void *, s32);
+    u8 fn_80094768(void *);
+    void fn_8003BD58(void *);
+    void fn_80092438(void *);
+    u8 fn_80092ADC(void *, u8);
+    void *fn_80037BBC(void *, s32);
+    u8 fn_80093DA8(void *, void *);
+    void ConsoleSetVisible(s32);
+    void fn_80036834(void *);
+    void fn_800951D0(void *, s32);
+    void fn_80095070(void *, s32);
+    s32 fn_8003B2D0(void *);
+    void fn_800381EC(void *, s8);
+    u8 fn_80091D74(void *);
+    void fn_8003BE50(void *);
+    void fn_8004FE58(void *);
+    void fn_8003C67C(void *);
+    void fn_8003C4B0(void *, void *);
+    void fn_801E35EC(void *, void *);
+    extern u8 lbl_80330708[];
+    extern u8 lbl_80331FB8[];
+
 
     u8 sp8[8];
-    struct Src *src = arg1;
-    struct Self *self = arg0;
     s32 i;
-    struct Src *walk;
+    struct Src_EAE8 *walk;
     u8 t;
     void *item;
     void *p;
     u8 a, b;
     u8 j;
     void *c;
+    u8 lv;
 
     self->unk188 = fn_8000D354(src->unk0);
     self->unk19B = 0;
@@ -598,13 +598,13 @@ void fn_8003EAE8(void *arg0, void *arg1) {
         if (walk->unk48[0] != 0) {
             fn_80105DAC(&self->unk1BC, walk->unk48[0]);
         }
-        walk = (struct Src *)((u8 *)walk + 4);
+        walk = (struct Src_EAE8 *)((u8 *)walk + 4);
     }
     if (strcmp(src->unk4, *(void **)((u8 *)self->unk188 + 0x10)) != 0 ||
-        src->unkA > (s8)*(u8 *)((u8 *)self->unk188 + 0x1A)) {
+        (lv = *(u8 *)((u8 *)self->unk188 + 0x1A), src->unkA > (s8)lv)) {
         self->unk19A = src->unkA;
     } else {
-        self->unk19A = *(u8 *)((u8 *)self->unk188 + 0x1A);
+        self->unk19A = lv;
     }
     if (fn_80105BC0(&self->unk1BC, 0x4E) != 0) {
         if (fn_80028854() != 0) {
@@ -653,15 +653,15 @@ void fn_8003EAE8(void *arg0, void *arg1) {
                     if (t & 2) {
                         fn_800946F0(self);
                         p = fn_80037BD0(self, i);
-                        ((struct ItemFlag *)((u8 *)p + 5))->flag = 1;
+                        ((struct ItemFlag_EAE8 *)((u8 *)p + 5))->flag = 1;
                     } else if (fn_80094768(self) == 0) {
                         p = fn_80037BD0(self, i);
-                        ((struct ItemFlag *)((u8 *)p + 5))->flag = 1;
+                        ((struct ItemFlag_EAE8 *)((u8 *)p + 5))->flag = 1;
                     }
                 }
             }
         }
-        walk = (struct Src *)((u8 *)walk + 4);
+        walk = (struct Src_EAE8 *)((u8 *)walk + 4);
     }
     fn_8003BD58(self);
     self->unk20C[0] = *((u8 *)self->unk18C + 0x2C);
@@ -675,16 +675,21 @@ void fn_8003EAE8(void *arg0, void *arg1) {
     fn_80092438(self);
     for (j = 0; j < 8; j++) {
         if (fn_80092ADC(self, j) != 0) {
-            t = *((u8 *)self->unk188 + 0x35 + j);
+            u8 *rk = (u8 *)self->unk188 + 0x35;
+            s32 idx = j;
+            rk += idx;
+            t = *rk;
             if (t != 0) {
-                self->unk20C[j] = t;
+                u8 *dst = (u8 *)self;
+                dst += idx;
+                dst[0x20C] = t;
             }
         }
     }
     if (src->unk8 & 1) {
         for (i = 0; i < 4; i++) {
             item = fn_80037BBC(self, i);
-            if (item != 0 && *(s32 *)item != 0 && fn_80093DA8(self, *(void **)item) == 0) {
+            if (item != 0 && (*(void **)item ? 1 : 0) != 0 && fn_80093DA8(self, *(void **)item) == 0) {
                 p = *(void **)item;
                 a = p ? *(u8 *)((u8 *)p + 0x12) : 0xC;
                 if (a < 8) {
@@ -704,7 +709,11 @@ void fn_8003EAE8(void *arg0, void *arg1) {
                             b = p ? *(u8 *)((u8 *)p + 0x16) : 0;
                             p = *(void **)item;
                             a = p ? *(u8 *)((u8 *)p + 0x12) : 0xC;
-                            self->unk20C[a] = b;
+                            {
+                                u8 *dst = (u8 *)self;
+                                dst += a;
+                                dst[0x20C] = b;
+                            }
                         }
                     }
                 }

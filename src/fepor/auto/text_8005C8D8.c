@@ -446,6 +446,8 @@ s8 arg0;
     } while (index < 0x400);
 }
 #pragma opt_common_subs reset
+#pragma push
+#pragma global_optimizer off
 void fn_8005CBC8(void)
 {
     extern char lbl_8026B330[];
@@ -456,11 +458,11 @@ void fn_8005CBC8(void)
     extern void ConsolePrintf(const char *, ...);
     extern long long OSGetTime(void);
 
-    int total;
     unsigned char *entry;
-    unsigned short flags;
     int count;
+    int total;
     int i;
+    unsigned short flags;
     char buffer[16];
     char *p;
     float size1;
@@ -468,8 +470,8 @@ void fn_8005CBC8(void)
 
     ConsolePrintf(lbl_8026B330 + 0x69);
 
-    entry = lbl_802F04E0;
     count = 0;
+    entry = lbl_802F04E0;
     total = 0;
     i = 0;
 
@@ -532,13 +534,10 @@ void fn_8005CBC8(void)
     ConsolePrintf(lbl_8026B330 + 0x1CD);
     ConsolePrintf(lbl_8026B330 + 0x1CF, count);
 
-    size1 = (float)total / lbl_803691B0;
-    size1 = lbl_803691AC * size1;
-    size2 = (float)total / lbl_803691A8;
-
-    ConsolePrintf(lbl_8026B330 + 0x1F1, size2, size1);
+    ConsolePrintf(lbl_8026B330 + 0x1F1, (float)total / lbl_803691A8, lbl_803691AC * ((float)total / lbl_803691B0));
     ConsolePrintf(lbl_8026B330 + 0x21D);
 }
+#pragma pop
 
 #pragma global_optimizer on
 void *fn_8005CEC0(void);

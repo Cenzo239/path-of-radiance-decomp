@@ -80,6 +80,40 @@ extern u16 jumptable_80283AE8[];
 /* Checksum of 28 words: hand-written asm (r11/r12, no frame). */
 asm s32 fn_80006AF4(s32 *arg0);
 #pragma opt_unroll reset
+static inline void PutText_6B18(s8 *str) {
+    u8 *write;
+    u8 *prim;
+    u8 *font;
+    u32 size;
+    extern void *lbl_80367140;
+
+    size = 1;
+    prim = (u8 *)lbl_80367140;
+    font = *(u8 **)(*(u8 **)(prim + 0xC) + 4);
+    if (str == NULL) {
+        extern s8 lbl_80366DA4[4]; /* "" */
+        str = lbl_80366DA4;
+    }
+    while (*str++ != 0) {
+        ++size;
+    }
+    str -= size;
+    size = (size + 3) & 0xFC;
+    if (size > 0xD4) {
+        size = 0xD4;
+    }
+    write = *(u8 **)(prim + 8);
+    *(u8 **)(prim + 8) = write + size;
+    while (*str != 0) {
+        *write++ = *str++;
+    }
+    *write = 0;
+    font[5] += (u8)size;
+    font[0x18] = font[0xC];
+    font[0x19] = font[0xD];
+    font[0x1A] = font[0xE];
+    font[0x1B] = font[0xF];
+}
 #pragma push
 #pragma use_lmw_stmw on
 void fn_80006B18(s32 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4)
@@ -99,7 +133,6 @@ void fn_80006B18(s32 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4)
     s32 i;
     s32 width;
     s32 x;
-    s32 size;
     u8 tmp;
     u8 buffer[16];
 
@@ -130,8 +163,8 @@ void fn_80006B18(s32 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4)
     } while (arg4 != 0);
 
     for (i = 0; i < (count >> 1); ++i) {
-        tmp = digits[i];
-        digits[i] = buffer[sign + count - 1 - i];
+        tmp = buffer[sign + i];
+        buffer[sign + i] = buffer[sign + count - 1 - i];
         buffer[sign + count - 1 - i] = tmp;
     }
     digits[count] = 0;
@@ -140,9 +173,9 @@ formatted:
     prim = (u8 *)lbl_80367140;
     text = *(u8 **)(prim + 0xC);
     font = *(u8 **)(text + 4);
+    x = arg0;
     width = fn_80010B78(buffer, -1, *(f32 *)(font + 0x1C));
 
-    x = arg0;
     switch (arg2) {
     case 0:
         x -= width;
@@ -160,36 +193,7 @@ formatted:
     *(f32 *)(font + 0x10) = x;
     *(f32 *)(font + 0x14) = arg1;
 
-    read = buffer;
-    if (read == NULL) {
-        extern u8 lbl_80366DA4[4]; /* "" */
-        read = lbl_80366DA4;
-    }
-    size = 1;
-    while (*read++ != 0) {
-        ++size;
-    }
-    read -= size;
-    size = (size + 3) & 0xFC;
-    if (size > 0xD4) {
-        size = 0xD4;
-    }
-
-    prim = (u8 *)lbl_80367140;
-    text = *(u8 **)(prim + 0xC);
-    font = *(u8 **)(text + 4);
-    write = *(u8 **)(prim + 8);
-    *(u8 **)(prim + 8) = write + size;
-    while (*read != 0) {
-        *write++ = *read++;
-    }
-    *write = 0;
-
-    font[5] += (u8)size;
-    font[0x18] = font[0xC];
-    font[0x19] = font[0xD];
-    font[0x1A] = font[0xE];
-    font[0x1B] = font[0xF];
+    PutText_6B18((s8 *)buffer);
 }
 #pragma pop
 

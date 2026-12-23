@@ -797,7 +797,7 @@ void fn_8013AAB4(void *arg0, s32 arg1, s16 arg2, s32 arg3, void *arg4, u8 arg5) 
         virtual void v9()=0; virtual void v10()=0; virtual s32 width()=0;
         s16 height() { return *(s16 *)((u8 *)this+0x5A); }
     };
-    s16 h;
+    s32 h;
     s16 y;
     s32 flag;
     s32 name;
@@ -812,7 +812,7 @@ void fn_8013AAB4(void *arg0, s32 arg1, s16 arg2, s32 arg3, void *arg4, u8 arg5) 
     fn_8000A174(0, (u16) (M2C_FIELD(arg0, s32 *, 0x34) | 0x13));
     fn_8000A248();
     name = fn_800A8A88(M2C_FIELD(arg4, s32 *, 0x188));
-    h = ((Panel *)arg0)->height();
+    h = (s16)M2C_FIELD(arg0, s16 *, 0x5A);
     meas = fn_800102BC(-1, lbl_8036A674);
     diff = (s16)h;
     diff = diff - meas;
@@ -821,12 +821,9 @@ void fn_8013AAB4(void *arg0, s32 arg1, s16 arg2, s32 arg3, void *arg4, u8 arg5) 
     fn_8000A258();
     fn_80009C0C(lbl_8036A6B0);
     fn_8000A248();
-    h = ((Panel *)arg0)->height();
+    h = (s16)M2C_FIELD(arg0, s16 *, 0x5A);
     {
-        s32 w = ((Panel *)arg0)->width();
-        s16 pad = M2C_FIELD(arg0, s16 *, 0x62);
-        diff = (s16)h;
-        fn_80152010((s16)(arg1 - 6), (s16)(y + (diff >> 1)), (s16)((w - (pad * 2)) + 6), 0xFF, 0x10);
+        fn_80152010((s16)(arg1 - 6), (s16)(y + ((s16)h >> 1)), (s16)((((Panel *)arg0)->width() - (M2C_FIELD(arg0, s16 *, 0x62) * 2)) + 6), 0xFF, 0x10);
     }
     fn_8000A258();
     fn_80009C0C(lbl_8036A6B4);

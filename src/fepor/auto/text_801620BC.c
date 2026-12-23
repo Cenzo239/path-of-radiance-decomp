@@ -2,11 +2,25 @@
 // split_file divides it into the game's real files (file_status shows its range).
 #include "common.h"
 
+/* The gradient colour tables of the frame code: this initialiser addresses them from one base
+   register, so they are defined here as in text_8015BAA8.c / text_80154C04.c (docs/PORT_HACKS.md
+   section 6, StaticPool_80330CE8). In the port they are ONE shared set of objects. */
+typedef struct { s32 c0, c1, c2, c3; } Color4_20BC;
+static u8 lbl_80330D18[64];
+static Color4_20BC lbl_80330D08;
+static Color4_20BC lbl_80330CF8;
+static Color4_20BC lbl_80330CE8;
+static void StaticPool_80330CE8(void **p) {
+    *p = &lbl_80330CE8;
+    *p = &lbl_80330CF8;
+    *p = &lbl_80330D08;
+    *p = lbl_80330D18;
+}
+
 void fn_801620BC(void) {
     M2C_UNK fn_80163200(s32 *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
     M2C_UNK fn_80163214(M2C_UNK *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK);
     struct ColorGroup { s32 a, b, c, d; };
-    extern u8 lbl_80330CE8[0x40];
     extern M2C_UNK lbl_80367BB0;
     extern M2C_UNK lbl_80367BB8;
     extern M2C_UNK lbl_80367BC0;
@@ -170,11 +184,9 @@ void fn_801620BC(void) {
     extern M2C_UNK lbl_803680B0;
     extern M2C_UNK lbl_803680B8;
     extern M2C_UNK lbl_803680C0;
-    struct ColorGroup *g;
     s32 *p;
     s32 sp3C, sp38, sp34, sp30, sp2C, sp28, sp24, sp20, sp1C, sp18, sp14, sp10, spC, sp8;
 
-    g = (struct ColorGroup *)lbl_80330CE8;
     fn_80163214(&lbl_80367BB0, 1, 1, 0x261, 0x29);
     fn_80163214(&lbl_80367BB8, 0x15E, 0x2A, 0x266, 0x7F);
     fn_80163214(&lbl_80367BC0, 0x15E, 0x80, 0x266, 0x9A);
@@ -342,36 +354,27 @@ void fn_801620BC(void) {
     fn_80163200(&sp38, 0x9B, 0x7F, 0x37, 0xFF);
     M2C_FIELD(&lbl_803680C0, s32 *, 4) = sp38;
     fn_80163200(&sp34, 0xFE, 0xFE, 0xFB, 0xFF);
-    g[0].a = sp34;
+    lbl_80330CE8.c0 = sp34;
     fn_80163200(&sp30, 0xD7, 0xC2, 0x6E, 0xFF);
-    p = &g[0].a;
-    p[1] = sp30;
+    lbl_80330CE8.c1 = sp30;
     fn_80163200(&sp2C, 0xFE, 0xFE, 0xFB, 0xFF);
-    p = &g[0].a;
-    p[2] = sp2C;
+    lbl_80330CE8.c2 = sp2C;
     fn_80163200(&sp28, 0xD7, 0xC2, 0x6E, 0xFF);
-    p = &g[0].a;
-    p[3] = sp28;
+    lbl_80330CE8.c3 = sp28;
     fn_80163200(&sp24, 0, 4, 0x5F, 0xFF);
-    g[1].a = sp24;
+    lbl_80330CF8.c0 = sp24;
     fn_80163200(&sp20, 0, 4, 0x5F, 0xFF);
-    p = &g[1].a;
-    p[1] = sp20;
+    lbl_80330CF8.c1 = sp20;
     fn_80163200(&sp1C, 0, 0x5C, 0x9C, 0xFF);
-    p = &g[1].a;
-    p[2] = sp1C;
+    lbl_80330CF8.c2 = sp1C;
     fn_80163200(&sp18, 0, 0x5C, 0x9C, 0xFF);
-    p = &g[1].a;
-    p[3] = sp18;
+    lbl_80330CF8.c3 = sp18;
     fn_80163200(&sp14, 0, 0, 0x1C, 0xFF);
-    g[2].a = sp14;
+    lbl_80330D08.c0 = sp14;
     fn_80163200(&sp10, 0, 0, 0x1C, 0xFF);
-    p = &g[2].a;
-    p[1] = sp10;
+    lbl_80330D08.c1 = sp10;
     fn_80163200(&spC, 0, 4, 0x5F, 0xFF);
-    p = &g[2].a;
-    p[2] = spC;
+    lbl_80330D08.c2 = spC;
     fn_80163200(&sp8, 0, 4, 0x5F, 0xFF);
-    p = &g[2].a;
-    p[3] = sp8;
+    lbl_80330D08.c3 = sp8;
 }

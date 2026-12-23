@@ -332,64 +332,73 @@ void *fn_8000CAF0(u32 *code, s32 parent);
 extern void *fn_8000A738(void *, s32);
 extern void fn_8000B5F0(void *);
 extern void fn_8000B70C(void *);
+typedef struct ProcSlot {
+    u32 w[10];
+    s16 x28;
+    u8 x2A, x2B, x2C, x2D, x2E;
+    u8 pad[0x70 - 0x2F];
+} ProcSlot;
+/* The process table, its free-slot list and the two list-head arrays are statics of the
+   original TU: the init addresses them from one base register, so they are defined here in
+   reverse address order with a pool dummy (docs/PORT_HACKS.md section 6). The port keeps the
+   one shared table (lbl_802A66D8) that the other units use. */
+#ifndef TARGET_PC
+static void *sProcListB[8];
+static void *sProcListA[8];
+static ProcSlot *sProcFree[0x101];
+static ProcSlot sProcs[0x100];
+static void StaticPool_802A66D8(void **p) {
+    *p = sProcs;
+    *p = sProcFree;
+    *p = sProcListA;
+    *p = sProcListB;
+}
+#else
+extern u8 lbl_802A66D8[];
+#define sProcs ((ProcSlot *)lbl_802A66D8)
+#define sProcFree ((ProcSlot **)(lbl_802A66D8 + 0x7000))
+#define sProcListA ((void **)(lbl_802A66D8 + 0x7404))
+#define sProcListB ((void **)(lbl_802A66D8 + 0x7424))
+#endif
+extern u8 lbl_80283828[];
+extern ProcSlot **lbl_80367148;
 void fn_8000CC88(void) {
-    extern u8 lbl_802A66D8[];
-    extern u8 lbl_80283828[];
-    extern void *lbl_80367148;
-    u8 *p;
-    u8 **q;
-    u32 zero;
-    u8 *base;
     s32 i;
-    s16 neg1;
-    u8 ff;
+    ProcSlot *p = sProcs;
+    ProcSlot **q = sProcFree;
 
-    base = lbl_802A66D8;
-    p = base;
-    q = (u8 **)(base + 0x7000);
-    neg1 = -1;
-    ff = 0xFF;
-    zero = 0;
     for (i = 0; i < 0x100; i++) {
-        *(u32 *)(p + 0x00) = zero;
-        *(u32 *)(p + 0x04) = zero;
-        *(u32 *)(p + 0x08) = zero;
-        *(u32 *)(p + 0x0C) = zero;
-        *(u32 *)(p + 0x10) = zero;
-        *(u32 *)(p + 0x14) = zero;
-        *(u32 *)(p + 0x18) = zero;
-        *(u32 *)(p + 0x1C) = zero;
-        *(u32 *)(p + 0x20) = zero;
-        *(u32 *)(p + 0x24) = zero;
-        *(s16 *)(p + 0x28) = neg1;
-        p[0x2A] = ff;
-        p[0x2B] = zero;
-        p[0x2C] = zero;
-        p[0x2D] = zero;
+        p->w[0] = 0;
+        p->w[1] = 0;
+        p->w[2] = 0;
+        p->w[3] = 0;
+        p->w[4] = 0;
+        p->w[5] = 0;
+        p->w[6] = 0;
+        p->w[7] = 0;
+        p->w[8] = 0;
+        p->w[9] = 0;
+        p->x28 = -1;
+        p->x2A = 0xFF;
+        p->x2B = 0;
+        p->x2C = 0;
+        p->x2D = 0;
         *q = p;
         q++;
-        p[0x2E] = zero;
-        p += 0x70;
+        p->x2E = 0;
+        p++;
     }
-    *(u32 *)(base + 0x7424) = zero;
-    *(u32 *)(base + 0x7400) = zero;
-    lbl_80367148 = base + 0x7000;
-    *(u32 *)(base + 0x7428) = zero;
-    *(u32 *)(base + 0x742C) = zero;
-    *(u32 *)(base + 0x7430) = zero;
-    *(u32 *)(base + 0x7434) = zero;
-    *(u32 *)(base + 0x7438) = zero;
-    *(u32 *)(base + 0x743C) = zero;
-    *(u32 *)(base + 0x7440) = zero;
-    *(void **)(base + 0x7424) = lbl_80283828;
-    *(u32 *)(base + 0x7404) = zero;
-    *(u32 *)(base + 0x7408) = zero;
-    *(u32 *)(base + 0x740C) = zero;
-    *(u32 *)(base + 0x7410) = zero;
-    *(u32 *)(base + 0x7414) = zero;
-    *(u32 *)(base + 0x7418) = zero;
-    *(u32 *)(base + 0x741C) = zero;
-    *(u32 *)(base + 0x7420) = zero;
+    sProcListB[0] = NULL;
+    sProcFree[0x100] = NULL;
+    lbl_80367148 = sProcFree;
+    for (i = 1; i < 8; i++) {
+        sProcListB[i] = NULL;
+    }
+    sProcListB[0] = lbl_80283828;
+    sProcListA[0] = NULL;
+    for (i = 1; i < 8; i++) {
+        sProcListA[i] = NULL;
+    }
 }
 
 u32 fn_8000CD60(void);

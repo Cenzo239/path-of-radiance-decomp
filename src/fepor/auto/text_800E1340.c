@@ -1673,54 +1673,44 @@ extern "C" void fn_800E103C(s32 *begin,s32 *end,SortIterator a,SortIterator b,So
 #pragma cplusplus on
 #pragma use_lmw_stmw on
 #pragma global_optimizer off
-extern "C" void fn_800E1340(SortIterator first1, SortIterator last1, SortIterator first2, SortIterator last2, s32 *result, SortCompare comp) {
-    s32 fn_800DF6B0(void *);
-    s32 key;
-    while (first1.ptr != last1.ptr && first2.ptr != last2.ptr) {
-        SortIterator t2 = first2;
-        SortIterator t1 = first1;
-        s32 value = *t1.ptr;
-        key = fn_800DF6B0((void *)*t2.ptr);
-        if (fn_800DF6B0((void *)value) > key) {
-            SortIterator tmp = first2;
-            s32 value = *tmp.ptr;
-            s32 *next = first2.ptr + 1;
-            *result = value;
-            first2.ptr = next;
-        } else {
-            SortIterator tmp = first1;
-            s32 value = *tmp.ptr;
-            s32 *next = first1.ptr + 1;
-            *result = value;
-            first1.ptr = next;
-        }
-        result++;
-    }
-    if (first1.ptr == last1.ptr) {
-        s32 *out = result;
-        SortIterator end = last2;
-        SortIterator cur = first2;
-        while (cur.ptr != end.ptr) {
-            SortIterator tmp = cur;
-            *out++ = *tmp.ptr;
-            cur.ptr++;
-        }
-    } else {
-        s32 *out = result;
-        SortIterator end = last1;
-        SortIterator cur = first1;
-        while (cur.ptr != end.ptr) {
-            SortIterator tmp = cur;
-            *out++ = *tmp.ptr;
-            cur.ptr++;
-        }
-    }
+#pragma push
+#pragma optimization_level 2
+#pragma global_optimizer off
+extern "C" s32 fn_800DF6B0(void *);
+static inline bool A4Less(s32 a, s32 b) { s32 key = fn_800DF6B0((void *)a); return fn_800DF6B0((void *)b) > key; }
+static inline s32 *A4Copy(SortIterator first, SortIterator last, s32 *out) {
+    s32 *e; s32 *p; s32 st; e = last.ptr;
+ while ((p = first.ptr) != e) { st = first.state; *out = SortOutputProxy(p, st); ++out; ++first; }
+    return out;
 }
+extern "C" s32 *fn_800E1340(SortIterator first1, SortIterator last1, SortIterator first2, SortIterator last2, s32 *result, SortCompare comp) {
+    s32 *p1; s32 *e1;
+    while ((p1 = first1.ptr) != (e1 = last1.ptr) && first2.ptr != last2.ptr) {
+        if (A4Less(*first2, SortOutputProxy(p1, first1.state))) {
+            *result = *first2; ++first2;
+        } else {
+            *result = *first1; ++first1;
+        }
+        ++result;
+    }
+    if (p1 == e1) {
+        return A4Copy(first2, last2, result);
+    }
+    return A4Copy(first1, last1, result);
+}
+#pragma pop
 #pragma global_optimizer reset
 #pragma cplusplus off
 
 #pragma cplusplus on
 #pragma use_lmw_stmw on
+#pragma global_optimizer off
+
+static inline void A4Put(SortIterator &o, s32 *v) { *o = *v; }
+static inline SortIterator A4CopyOut(s32 *first, s32 *last, SortIterator out) {
+    while (first != last) { *out = *first; ++first; ++out; }
+    return out;
+}
 extern "C" void fn_800E14E4(s32 *begin, s32 *mid, s32 *end, SortCompare comp, s32 len1, s32 len2, SortIterator a, SortIterator b) {
     s32 fn_800DF6B0(void *);
     s32 *fn_800E060C(s32 *, s32 *, s32 *, SortCompare);
@@ -1728,15 +1718,12 @@ extern "C" void fn_800E14E4(s32 *begin, s32 *mid, s32 *end, SortCompare comp, s3
     s32 *fn_800E0728(s32 *, s32 *, s32 *, s32, s32, SortIterator, SortIterator);
     void fn_800E0A94(SortIterator &, SortIterator, s32 *, s32 *, s32 *, SortCompare);
     void fn_800E0C44(s32 *, s32 *, SortIterator &, SortIterator, s32 *, SortCompare);
+    s32 l1 = len1;
+    s32 *cut1; s32 *cut2; s32 left; s32 right;
     s32 n;
-    s32 left;
-    s32 *cut1;
-    s32 *cut2;
-    s32 *newmid;
-    s32 right;
     if (begin == mid || mid == end)
         return;
-    if (len1 + len2 == 2) {
+    if (l1 + len2 == 2) {
         s32 v = *begin;
         s32 key = fn_800DF6B0((void *)*mid);
         if (fn_800DF6B0((void *)v) > key) {
@@ -1747,55 +1734,41 @@ extern "C" void fn_800E14E4(s32 *begin, s32 *mid, s32 *end, SortCompare comp, s3
         return;
     }
     n = ((s32)b.ptr - (s32)a.ptr) / 4;
-    if (len1 <= len2 && len1 <= n) {
+    if (l1 <= len2 && l1 <= n) {
         SortIterator start(a);
-        SortIterator it(a);
-        SortIterator *pit = &it;
-        s32 *p = begin;
-        while (p != mid) {
-            *(*pit) = *p;
-            ++p;
-            ++(*pit);
-        }
-        fn_800E0A94(start, SortIterator(it), mid, end, begin, comp);
+        fn_800E0A94(start, SortIterator(A4CopyOut(begin, mid, a)), mid, end, begin, comp);
         return;
     }
     if (len2 <= n) {
         SortIterator start(a);
-        SortIterator it(a);
-        SortIterator *pit = &it;
-        s32 *p = mid;
-        while (p != end) {
-            *(*pit) = *p;
-            ++p;
-            ++(*pit);
-        }
-        fn_800E0C44(begin, mid, start, SortIterator(it), end, comp);
+        fn_800E0C44(begin, mid, start, SortIterator(A4CopyOut(mid, end, a)), end, comp);
         return;
     }
-    if (len1 <= len2) {
+    if (l1 <= len2) {
         right = len2 / 2;
         cut2 = mid + right;
         cut1 = fn_800E060C(begin, mid, cut2, comp);
         left = ((s32)cut1 - (s32)begin) / 4;
     } else {
-        left = len1 / 2;
+        left = l1 / 2;
         cut1 = begin + left;
         cut2 = fn_800E069C(mid, end, cut1, comp);
         right = ((s32)cut2 - (s32)mid) / 4;
     }
-    len1 -= left;
-    newmid = fn_800E0728(cut1, mid, cut2, len1, right, a, b);
-    fn_800E14E4(begin, cut1, newmid, comp, left, right, a, b);
-    fn_800E14E4(newmid, cut2, end, comp, len1, len2 - right, a, b);
+    l1 -= left;
+    mid = fn_800E0728(cut1, mid, cut2, l1, right, a, b);
+    fn_800E14E4(begin, cut1, mid, comp, left, right, a, b);
+    fn_800E14E4(mid, cut2, end, comp, l1, len2 - right, a, b);
 #pragma cplusplus off
 }
+#pragma global_optimizer reset
 #pragma opt_common_subs off
 
 #pragma cplusplus on
 #pragma use_lmw_stmw on
 #pragma inline_max_size(10000)
 #pragma inline_max_total_size(20000)
+#pragma opt_common_subs on
 extern "C" {
 static inline void Sort_Half(s32 *first, s32 *last, SortIterator ofirst, SortIterator olast, SortCompare comp) {
     s32 fn_800E0340(void *, void *, void *);
@@ -1803,7 +1776,7 @@ static inline void Sort_Half(s32 *first, s32 *last, SortIterator ofirst, SortIte
     void fn_800E0F2C(s32 *, s32 *, SortCompare);
     s32 fn_800E2168(SortIterator *, SortIterator *);
     SortIterator fn_800E2138(const SortIterator *, s32);
-    void fn_800E1340(SortIterator, SortIterator, SortIterator, SortIterator, s32 *, SortCompare);
+    s32 *fn_800E1340(SortIterator, SortIterator, SortIterator, SortIterator, s32 *, SortCompare);
     void fn_800E14E4(s32 *, s32 *, s32 *, SortCompare, s32, s32, SortIterator, SortIterator);
     void fn_800E103C(s32 *, s32 *, SortIterator, SortIterator, SortCompare);
     void fn_800E18B4(s32 *, s32 *, SortIterator, SortCompare);
@@ -1900,6 +1873,7 @@ extern "C" void fn_800E18B4(s32 *begin, s32 *end, SortIterator out, SortCompare 
 }
 #pragma inline_max_size reset
 #pragma inline_max_total_size reset
+#pragma opt_common_subs off
 #pragma cplusplus off
 
 #pragma push

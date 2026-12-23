@@ -228,7 +228,7 @@ void fn_801A8F80(void *arg0, void *arg1) {
     tmp = (u8)fn_8001D3FC(base);
     t = fn_8003AF28(self);
     *(s16 *)((u8 *)self + 0x2A4) =
-        (s16)(((((u32)t >> 31) + t) >> 1) + tmp);
+        (s16)((t / 2) + tmp);
     *(s16 *)((u8 *)self + 0x2A4) =
         (s16)(*(s16 *)((u8 *)self + 0x2A4) + (s8)ret.b4);
 

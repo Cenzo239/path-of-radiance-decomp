@@ -732,7 +732,7 @@ extern "C" void fn_80138E58(void *self, void *other) {
     void fn_80009C0C(f32);
     void fn_8000A248(void);
     s32 fn_800102BC(s32, f32);
-    void fn_8008BF68(s16, s32, u8);
+    void fn_8008BF68(s32, s32, u8);
     void fn_80009B98(void);
     void fn_80009B80(s32);
     extern f32 lbl_8036A668;
@@ -745,7 +745,7 @@ extern "C" void fn_80138E58(void *self, void *other) {
     s32 r29;
     s16 r28;
     s16 r27;
-    s16 t24;
+    s32 t24;
     u8 flag;
     void *ptr;
     u8 sp8[8];
@@ -797,13 +797,13 @@ extern "C" void fn_80138E58(void *self, void *other) {
         fn_8000A258();
         fn_80009C0C(lbl_8036A670);
         fn_8000A248();
-        t24 = *(s16 *)((u8 *)self + 0x5A);
+        t24 = (s16)*(s16 *)((u8 *)self + 0x5A);
         {
             s32 h = fn_800102BC(-1, lbl_8036A674);
             s16 xpos = *(s16 *)((u8 *)self + 0x52);
-            h = ((s32)(s16)t24 - h) >> 1;
+            h = (s16)(((s32)(s16)t24 - h) >> 1);
             s16 ypos = *(s16 *)((u8 *)self + 0x54);
-            fn_8008BF68((s16)(xpos + 0x20), ypos + h, r30);
+            fn_8008BF68(xpos + 0x20, ypos + h, r30);
         }
         fn_8000A258();
         fn_80009C0C(lbl_8036A678);
@@ -1035,7 +1035,7 @@ extern "C" void fn_80139538(void *arg0, s32 arg1) {
     pages = (s16)pages;
     if ((s16)visible > pages)
         visible = pages;
-    row = M2C_FIELD(arg0, s16 *, 0x4E);
+    row = (s16)M2C_FIELD(arg0, s16 *, 0x4E);
     blocked = 0;
     page = row / size;
     if ((lbl_80367110 & 0x10) && !(lbl_80367110 & 0x20))
@@ -1119,7 +1119,7 @@ width=((Obj *)self)->v11();
 old=M2C_FIELD(self,s16 *,0x52);
 height=M2C_FIELD(self,s16 *,0x5A);
 y=M2C_FIELD(self,s16 *,0x18)-M2C_FIELD(self,s16 *,0x14);
-x=M2C_FIELD(self,s16 *,0x62);
+x=(s16)M2C_FIELD(self,s16 *,0x62);
 if(old<0 || M2C_FIELD(self,s16 *,0x54)<0) {
 M2C_FIELD(self,s16 *,0x52)=x;
 M2C_FIELD(self,s16 *,0x54)=y;
@@ -1139,7 +1139,7 @@ ptr=M2C_FIELD(other,u32 *,0x34)?M2C_FIELD(M2C_FIELD(other,void **,0x38),void **,
 if(ptr==self)active=1;
 }
 fn_8000A258();fn_80009C0C(lbl_8036A670);fn_8000A248();
-h=M2C_FIELD(self,s16 *,0x5A);
+h=(s16)M2C_FIELD(self,s16 *,0x5A);
 fn_8008BF68(M2C_FIELD(self,s16 *,0x52),M2C_FIELD(self,s16 *,0x54)+(s16)(((s16)h-fn_800102BC(-1,lbl_8036A674))>>1),active);
 fn_8000A258();fn_80009C0C(lbl_8036A678);fn_8000A248();
 ((Obj *)self)->v16((s16)(x-M2C_FIELD(self,s16 *,0x62)),y,width,height,active);
@@ -1246,7 +1246,7 @@ extern "C" void fn_80139884(void *arg0, s32 arg1)
     fn_80009C0C(lbl_8036A6A0);
     fn_8000A248();
 
-    lineHeight = ((Obj *)arg0)->GetLineHeight();
+    lineHeight = (s16)M2C_FIELD(arg0, s16 *, 0x5A);
 
     measured = fn_800102BC(-1, lbl_8036A674);
     difference = (s16)lineHeight - measured;
@@ -1352,7 +1352,7 @@ extern "C" void fn_80139B3C(void *self, void *other) {
     s32 r29;
     s16 r28;
     s16 r27;
-    s16 t24;
+    s32 t24;
     u8 flag;
     void *ptr;
     f32 f;

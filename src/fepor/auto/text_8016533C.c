@@ -325,9 +325,9 @@ extern "C" void fn_8016533C(void *arg0, s32 arg1) {
     s32 a1;
     s16 avail;
     Obj *self;
-    s16 t;
+    s32 t;
     s16 y;
-    s16 r;
+    s32 r;
     void *str;
     void *p;
     char *s;
@@ -365,19 +365,19 @@ extern "C" void fn_8016533C(void *arg0, s32 arg1) {
             break;
         case 1:
             str = fn_800C93EC(&self->str_obj);
-            t = self->unk4E;
-            x = (s16)(t + ((avail - fn_80010B78(str, -1, lbl_8036A8B8)) >> 1));
+            t = (s16)self->unk4E;
+            x = (s16)((s16)t + ((avail - fn_80010B78(str, -1, lbl_8036A8B8)) >> 1));
             break;
         case 2:
             str = fn_800C93EC(&self->str_obj);
-            x = (s16)(self->unkE - self->unkA);
-            r = self->unk52;
-            x = (s16)(x - (r + fn_80010B78(str, -1, lbl_8036A8B8)));
+            y = (s16)(self->unkE - self->unkA);
+            r = (s16)self->unk52;
+            x = (s16)(y - ((s16)r + fn_80010B78(str, -1, lbl_8036A8B8)));
             break;
         }
         y = (s16)(self->unk10 - self->unkC);
-        t = self->unk50;
-        y = (s16)((t + (y - fn_800102BC(-1, lbl_8036A8B8))) >> 1);
+        t = (s16)self->unk50;
+        y = (s16)(((s16)t + (y - fn_800102BC(-1, lbl_8036A8B8))) >> 1);
         fn_80007898(6);
         fn_80007858((f32)x, (f32)y);
         spC = *fn_8018D900(self->unk4C);

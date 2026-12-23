@@ -2825,19 +2825,19 @@ void fn_800F8C3C(void *unit) {
     extern u8 lbl_802CA518[];
     extern s32 lbl_803678F4;
     u8 *cmd;
-    u8 *map;
+#define map lbl_802CA518
     u8 *ptr;
     s16 *path;
-    s16 mov;
+    s32 mov;
     s8 x;
     s8 y;
     s8 bx;
     s8 by;
+    u8 flag;
     s16 px;
     s16 py;
-    u8 flag;
-    s32 dx;
     s32 dy;
+    s32 dx;
     u16 idx;
     s32 cmdVal;
     u8 *entry;
@@ -2847,21 +2847,16 @@ void fn_800F8C3C(void *unit) {
         ptr = (u8 *)unit + 0x260;
         path = *(s16 **)(cmd + 0x14);
         cmdVal = *(s32 *)(cmd + 0xc);
-        if ((s16)cmdVal < 0) {
-            mov = (s8)fn_8003A398(unit);
-        } else {
-            mov = (s16)cmdVal;
-        }
+        mov = ((s16)cmdVal < 0) ? (s8)fn_8003A398(unit) : (s16)cmdVal;
         x = ((u8 *)unit)[0x19E];
         y = ((u8 *)unit)[0x19F];
-        map = lbl_802CA518;
         flag = 0;
     loop:
         idx = *(u16 *)((u8 *)unit + 0x25A);
         entry = (u8 *)path + ((u16)idx << 2);
         px = *(s16 *)entry;
         py = *(s16 *)(entry + 2);
-        fn_80101014(x, y, unit, px, py, 1, *(u16 *)(((u8 *)lbl_8032B3C0) + 4), 1, 0, mov);
+        fn_80101014(x, y, unit, px, py, 1, *(u16 *)(((u8 *)lbl_8032B3C0) + 4), 1, 0, (s16)mov);
         if (((u8 *)lbl_8032B3C0)[0x21C] != 0) {
             bx = x;
             by = y;
@@ -2889,7 +2884,7 @@ void fn_800F8C3C(void *unit) {
                     }
                     *(u16 *)((u8 *)unit + 0x25A) = idx;
                     mov = mov - *(s16 *)(map + ((x + (y << 6)) * 2) + 0x610E);
-                    if (mov > 0) {
+                    if ((s16)mov > 0) {
                         goto loop;
                     }
                 }
@@ -2905,6 +2900,7 @@ void fn_800F8C3C(void *unit) {
         ((u8 *)unit)[0x251]++;
     }
 }
+#undef map
 #pragma global_optimizer reset
 #pragma dont_inline reset
 

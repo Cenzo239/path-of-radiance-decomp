@@ -2,30 +2,24 @@
 // split_file divides it into the game's real files (file_status shows its range).
 #include "common.h"
 
-#pragma global_optimizer off
-void fn_800C3F18(void) {
-    void __construct_array(void *, void *, void *, s32, s32);
-    void __register_global_object(void *, void (*)(void), void *);
-    void *fn_8001C76C(void *);
-    void *fn_8001C5F8(void *, s16);
-    void fn_800C412C(void);
-    void fn_800C40F4(u8 *);
-    extern u8 lbl_803200A0[];
-    void *init;
-    void *dtor;
-    u8 *base;
+/* The three objects this static initialiser constructs; it addresses them from one base
+   register, so they are defined here (docs/PORT_HACKS.md section 6). In the port they are
+   the shared objects lbl_803200A0 / lbl_803200AC / lbl_803206EC. */
+static u8 lbl_803206EC[0x480];
+static u8 lbl_803200AC[0x640];
+static u8 lbl_803200A0[0xC];
+static void StaticPool_803200A0(void **p) {
+    *p = lbl_803200A0;
+    *p = lbl_803200AC;
+    *p = lbl_803206EC;
+}
+
+/* the 0x30 entries of lbl_803206EC (0x18 bytes each) */
+static inline void Table_Init_3F18(u8 *self) {
+    u32 i;
     u8 *p;
-    s32 i;
-
-    dtor = fn_8001C5F8;
-    init = fn_8001C76C;
-    base = lbl_803200A0;
-    __construct_array(base + 0xC, init, dtor, 8, 0xC8);
-    __register_global_object(base + 0xC, fn_800C412C, base + 0);
-    __construct_array(base + 0x64C, fn_800C40F4, NULL, 0x18, 0x30);
-
-    p = base + 0x64C;
-    for (i = 6; i != 0; i--) {
+    for (i = 0; i < 0x30; i++) {
+        p = self + i * 0x18;
         p[0] = 0;
         p[1] = 0;
         p[0x13] = 0;
@@ -36,77 +30,20 @@ void fn_800C3F18(void) {
         p[0x15] = 0x80;
         p[0x14] = 0x80;
         p[0x17] = 0xFF;
-        p[0x18] = 0;
-        p[0x19] = 0;
-        p[0x2B] = 0;
-        p[0x2A] = 0;
-        p[0x29] = 0;
-        p[0x28] = 0;
-        p[0x2E] = 0x80;
-        p[0x2D] = 0x80;
-        p[0x2C] = 0x80;
-        p[0x2F] = 0xFF;
-        p[0x30] = 0;
-        p[0x31] = 0;
-        p[0x43] = 0;
-        p[0x42] = 0;
-        p[0x41] = 0;
-        p[0x40] = 0;
-        p[0x46] = 0x80;
-        p[0x45] = 0x80;
-        p[0x44] = 0x80;
-        p[0x47] = 0xFF;
-        p[0x48] = 0;
-        p[0x49] = 0;
-        p[0x5B] = 0;
-        p[0x5A] = 0;
-        p[0x59] = 0;
-        p[0x58] = 0;
-        p[0x5E] = 0x80;
-        p[0x5D] = 0x80;
-        p[0x5C] = 0x80;
-        p[0x5F] = 0xFF;
-        p[0x60] = 0;
-        p[0x61] = 0;
-        p[0x73] = 0;
-        p[0x72] = 0;
-        p[0x71] = 0;
-        p[0x70] = 0;
-        p[0x76] = 0x80;
-        p[0x75] = 0x80;
-        p[0x74] = 0x80;
-        p[0x77] = 0xFF;
-        p[0x78] = 0;
-        p[0x79] = 0;
-        p[0x8B] = 0;
-        p[0x8A] = 0;
-        p[0x89] = 0;
-        p[0x88] = 0;
-        p[0x8E] = 0x80;
-        p[0x8D] = 0x80;
-        p[0x8C] = 0x80;
-        p[0x8F] = 0xFF;
-        p[0x90] = 0;
-        p[0x91] = 0;
-        p[0xA3] = 0;
-        p[0xA2] = 0;
-        p[0xA1] = 0;
-        p[0xA0] = 0;
-        p[0xA6] = 0x80;
-        p[0xA5] = 0x80;
-        p[0xA4] = 0x80;
-        p[0xA7] = 0xFF;
-        p[0xA8] = 0;
-        p[0xA9] = 0;
-        p[0xBB] = 0;
-        p[0xBA] = 0;
-        p[0xB9] = 0;
-        p[0xB8] = 0;
-        p[0xBE] = 0x80;
-        p[0xBD] = 0x80;
-        p[0xBC] = 0x80;
-        p[0xBF] = 0xFF;
-        p += 0xC0;
     }
 }
-#pragma global_optimizer reset
+
+void fn_800C3F18(void) {
+    void __construct_array(void *, void *, void *, s32, s32);
+    void __register_global_object(void *, void (*)(void), void *);
+    void *fn_8001C76C(void *);
+    void *fn_8001C5F8(void *, s16);
+    void fn_800C412C(void);
+    void fn_800C40F4(u8 *);
+
+    __construct_array(lbl_803200AC, fn_8001C76C, fn_8001C5F8, 8, 0xC8);
+    __register_global_object(lbl_803200AC, fn_800C412C, lbl_803200A0);
+    __construct_array(lbl_803206EC, fn_800C40F4, NULL, 0x18, 0x30);
+
+    Table_Init_3F18(lbl_803206EC);
+}

@@ -3110,3 +3110,64 @@ and a random declaration-order search over the near misses found nothing new.
 
 Tooling note: `check_func.py -d` writes `build/check_func_last.o`; two diff runs at the same time
 overwrite each other (the word count is safe, the printed diff is not).
+
+## Round 44
+
+Baseline: `main` (`e6dbc2b`, 8,593 / 9,251 exact, 1,825,780 B = 72.77%; 354 equiv, 302 draft).
+Result: 8,608 / 9,251 exact (+15), 1,839,332 B matched = 73.31% (+13,552 B); 348 equiv, 293 draft.
+Four agents on file-disjoint lists, every match confirmed by a full build against the round
+baseline.
+
+**New exact:** fn_801620BC (4,420 B), fn_8025F534 (1,308), fn_80263D30 (1,292), fn_8024C97C
+(1,184), fn_80087F50 (944), fn_80125BB0 (552), fn_8025F0EC (548), fn_8025F310 (548), fn_8025EF0C
+(480), fn_800C3F18 (476), fn_80146D44 (456), fn_8017B908 (400), fn_8025106C (396), fn_8013AAB4
+(332), fn_8000CC88 (216).
+
+**Improved (fuzzy):** fn_8003EAE8 86.99 -> 97.99 (6 words), fn_8005CBC8 86.88 -> 99.45,
+fn_80041514 96.54 -> 99.92, fn_80086020 99.14 -> 99.80, fn_8018F9E4 92.04 -> 97.11, fn_8025DAA0
+(size right, 21 words), fn_80006B18, fn_800F8C3C, fn_8016533C, the fn_80138E58 / fn_8013A20C
+row family, fn_8018F0CC, fn_800956D8, the sort templates in `text_800E1340.c`.
+
+Levers:
+- **`s32 x = (s16)FIELD;`** (an s32 local initialised through an s16 cast, `(s16)x` at the uses)
+  gives the original's redundant `extsh` and the right callee-saved registers where `s16 x`
+  does not. This one line fixed or improved about ten menu/row functions (fn_8013AAB4,
+  fn_8017BA98, fn_8016533C, fn_80138E58 family, fn_8018F9E4 with a late `x = (s16)x;`).
+  Related: `tmp = field; y = tmp;` (s16 temp copied into an s32) and `s32 raw = field;
+  s16 i = raw;` (`lha r0; extsh. r3,r0`).
+- **Open-coded loops in a draft are often the inline helpers an exact neighbour already uses**
+  (fn_8017B908: `ItOn_J` / `Count_J` of fn_8017BB94 moved above; a `u32`-returning count
+  variant gives `cmplwi` and the `li r27,0; mr r29,r27` pair).
+- **MusyX functions match in their natural library form** (fn_80263D30 ReverbHICreate,
+  fn_8025EF0C.. inpSetRPN*/inpSetMidiCtrl, fn_8024C97C sndStreamAllocEx, fn_8025106C
+  mcmdPlayMacro): typed structs and struct arrays, the small setters as `static inline`, one
+  block-local value variable per switch case, globals declared with their real pointer type
+  (a cast from `s32` changes the addressing), `if ((stream.itd = itdCfg.on) != 0)`. Check the
+  pragma state: an earlier `global_optimizer off` in the file was often still active; set
+  `global_optimizer on` explicitly, and `fp_contract off` where an `fmadds` appears.
+- **Pooled statics** again (fn_801620BC, fn_800C3F18, fn_80146D44, fn_8000CC88, the MIDI
+  arrays): unit statics in reverse address order plus a never-called `StaticPool_` dummy; new
+  rows in PORT_HACKS section 6. For widely shared tables put the statics behind
+  `#ifndef TARGET_PC` with `extern` in the `#else`.
+- **Loose `u32 spXX` scalars in a draft are struct copies**: fn_80125BB0 became exact with two
+  12-byte vector locals (`va = *(V3 *)(cfg + 0xC); va.y = ..; eye = va;`).
+- **Loops in index form** (`for (i..) fn(&tbl[i]);`, `p = self + i * 0x18` in a `u32 i` loop)
+  give the compiler's own unroll and strength reduction; typed parameters instead of `void *`
+  plus local copies remove stray `mr` pairs (fn_8003EAE8).
+- Tile frames: fn_80087F50 exact and the three siblings of fn_8008563C rewritten with the
+  Round 43 inline chain (`DrawEdgeA` with alpha/colour index needs the prototype
+  `fn_8018D900(u8)`; mirrored tiles are `DrawEdgeH` / `DrawEdgeV`). Left in all four: the
+  callee-saved float registers of the two corner sizes; fn_80086020 uses a second helper chain
+  with `tw` declared first as a stopgap.
+- GC/2.0 pragma pitfalls: `global_optimizer off; off; reset` leaves it off (use push/pop); an
+  explicit `optimization_level N` switches the optimizer back on. Unversioned fepor units are
+  checked with `--cc GC/1.3.2`.
+- Not kept: pragma-only score gains on drafts that are still 76-97 % (19 functions, found by a
+  sweep): a pragma there usually only covers a wrong source shape. The sweep scripts and logs
+  were left out of the repository.
+
+Open ends worth a next round: the `this`-copy constructor family (fn_80179BC8 three
+instructions off, fn_80193950, fn_80136AC4); fn_8003EAE8 (6 words), fn_8005CBC8 (one pair),
+fn_800F8E5C (one word), fn_8013A5A0 / fn_80139E88 (same `s32 = (s16)` lever untried),
+fn_801FB5D8 (float conversion redone in a branch), the sort templates in `text_800E1340.c`
+(frame still too small in fn_800E18B4: missing by-value iterator temporaries).

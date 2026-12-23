@@ -17,7 +17,16 @@ void fn_80148D54(SoundSlot_80146D44 *);
 void fn_801490C8(SoundSlot_80146D44 *);
 u8 fn_801696E0(void);
 
-extern SoundMgr_80146D44 lbl_8032FF08;
+/* the TU's three channel tables (defined in this translation unit, so the code addresses
+   them from one base register; same objects as in fn_80147188.c, docs/PORT_HACKS.md section 6) */
+static SoundSlot_80146D44 lbl_8032FF08[4];   /* BGM channels */
+static SoundSlot_80146D44 lbl_8032FFC8[10];  /* effect channels */
+static SoundSlot_80146D44 lbl_803301A8[28];  /* environment channels */
+static void StaticPool_8032FF08(void **p) {
+    *p = lbl_8032FF08;
+    *p = lbl_8032FFC8;
+    *p = lbl_803301A8;
+}
 extern s32 lbl_80367110;
 extern u8 lbl_80367AE8;
 extern u8 lbl_80367AE9;
@@ -36,18 +45,17 @@ extern u8 lbl_80367AF5;
 extern s32 lbl_80367AF8;
 
 void fn_80146D44(void) {
-    SoundMgr_80146D44 *mgr = &lbl_8032FF08;
     s32 i;
     SoundSlot_80146D44 *p;
 
-    for (p = mgr->bgm, i = 0; i < 4; i++, p++) {
-        fn_801490C8(p);
+    for (i = 0; i < 4; i++) {
+        fn_801490C8(&lbl_8032FF08[i]);
     }
-    for (p = mgr->voice, i = 0; i < 10; i++, p++) {
-        fn_80148D54(p);
+    for (i = 0; i < 10; i++) {
+        fn_80148D54(&lbl_8032FFC8[i]);
     }
-    for (p = mgr->se, i = 0; i < 28; i++, p++) {
-        fn_80148A28(p);
+    for (i = 0; i < 28; i++) {
+        fn_80148A28(&lbl_803301A8[i]);
     }
     lbl_80367AE9 = lbl_80367AE8;
     lbl_80367AEB = lbl_80367AEA;

@@ -691,7 +691,8 @@ extern "C" void fn_8018F9E4(void *arg0) {
     s32 sp10, spC, sp8;
     void *msg;
     s32 z;
-    s16 y, x, w, a, b;
+    s32 x;
+    s16 y, w, a, b;
     s32 diff;
 
     ((Obj *)arg0)->v3();
@@ -714,6 +715,7 @@ extern "C" void fn_8018F9E4(void *arg0) {
     fn_80007898(6);
     sp10 = *fn_8018D900(2);
     fn_80007668(&sp10);
+    x = (s16)x;
     fn_80006B18(w, x, 0, 0, *(s32 *)(lbl_80330708 + 0x18));
     fn_80007884();
     fn_8001019C(y, (s16)(x + 0x20), 0xF, fn_8000E0E4(lbl_80279C40 + 0x53));

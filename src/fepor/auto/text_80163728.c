@@ -166,9 +166,42 @@ s32 fn_801635CC(void *arg0, void *arg1);
 
 void fn_80163708(void *arg0);
 #pragma use_lmw_stmw on
-#pragma global_optimizer off
-#pragma opt_peephole off
-void fn_80163728(void *arg0, void *arg1) {
+#pragma cplusplus on
+    struct Obj_163728 {
+        virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0;
+        virtual void update(void *) = 0;
+        virtual void v4() = 0; virtual void v5() = 0; virtual void v6() = 0;
+        virtual void v7() = 0; virtual void v8() = 0; virtual void v9() = 0;
+        virtual void v10() = 0; virtual void v11() = 0; virtual void v12() = 0;
+        virtual void v13() = 0;
+        virtual void drawRow(s32, s16, s16, s16, u8) = 0;
+        u8 pad4[0x12 - 4];
+        s16 x12; s16 x14; s16 x16;
+        u8 pad18[0x48 - 0x18];
+        u8 x48; u8 x49; u8 pad4A[2];
+        s16 x4C; s16 x4E; s16 x50; s16 x52; s16 x54; u8 pad56[0x60 - 0x56];
+        s32 x60; s16 x64; s16 x66;
+        s16 getIdx() { return x4C; }
+        s16 getX() { return x64; }
+        s16 getH() { return x54; }
+    };
+    struct Ctx_163728 { u8 pad[0x2D]; u8 x2D; u8 x2E; u8 pad2F[5]; void *x34; void **x38;
+        u8 isActive() { u8 r = 0; if (x2D == 0 && x2E == 0) r = 1; return r; }
+        void *top() { if (x34 != 0) return x38[2]; return 0; }
+    };
+    static inline u8 IsFocus_163728(Ctx_163728 *ctx, void *self) {
+        u8 sel = 0;
+        if (ctx->isActive() && ctx->top() == self) sel = 1;
+        return sel;
+    }
+
+    static inline s16 RowY_163728(Obj_163728 *self, s32 idx, s16 h) {
+        if (self->x60 == 2) {
+            idx -= 4;
+        }
+        return idx * h + self->x66;
+    }
+extern "C" void fn_80163728(Obj_163728 *self, Ctx_163728 *ctx) {
     extern f32 lbl_8036A89C;
     extern f32 lbl_8036A8A0;
     extern f32 lbl_8036A890;
@@ -178,116 +211,67 @@ void fn_80163728(void *arg0, void *arg1) {
     s32 fn_800102BC(s32, f32);
     void fn_8008BF68(s16, s32, u8);
     void fn_80009B80(s32);
-    s32 var_r29;
-    s16 temp_r31;
-    s32 var_r3;
-    s32 temp_r5;
-    u8 var_r30;
-    s16 temp_r0;
-    s16 var_r28;
-    u8 var_r3_2;
-    u32 var_r0;
-    s16 temp_r24;
-    s32 temp_r25_2;
-    s32 var_r3_3;
-    s32 temp_r4;
-    s16 temp_r25;
-    s16 temp_r24_2;
-    s32 temp_r25_2_val;
-    s16 temp_r25_2_final;
+    s32 rowH;
+    s32 x;
+    s32 h;
+    s32 xx;
+    s16 y;
+    u8 sel;
+    s32 idx;
+    s32 raw;
+    s16 i16;
+    s32 hh;
+    s16 yy;
+    s16 off;
 
-    ((void (*)(void *))((void **)M2C_FIELD(arg0, u32 *, 0x00))[5])(arg0);
-
-    var_r3 = M2C_FIELD(arg0, s16 *, 0x4C);
-    if ((s16)var_r3 >= 0) {
-        temp_r31 = M2C_FIELD(arg0, s16 *, 0x54);
-        var_r29 = temp_r31;
-        var_r3 = (s16)var_r3;
-
-        if (M2C_FIELD(arg0, s32 *, 0x60) == 2) {
-            var_r3 -= 4;
-        }
-
-        temp_r5 = M2C_FIELD(arg0, s16 *, 0x64);
-        var_r28 = temp_r5;
-        temp_r0 = (s16)((s32)var_r3 * temp_r31 + M2C_FIELD(arg0, s16 *, 0x66));
-
-        if (M2C_FIELD(arg0, s16 *, 0x52) < 0) {
-            M2C_FIELD(arg0, s16 *, 0x50) = temp_r5;
-            M2C_FIELD(arg0, s16 *, 0x52) = temp_r0;
+    self->update(ctx);
+    raw = self->x4C;
+    i16 = raw;
+    idx = i16;
+    if (i16 >= 0) {
+        h = self->x54;
+        rowH = h;
+        xx = (s16)self->x64;
+        x = (s16)self->x64;
+        y = RowY_163728(self, idx, h);
+        if (self->x52 < 0) {
+            self->x50 = xx;
+            self->x52 = y;
         } else {
-            M2C_FIELD(arg0, s16 *, 0x50) = (s16)((s32)(M2C_FIELD(arg0, s16 *, 0x50) + ((s16)temp_r5 + 1)) >> 1);
-            M2C_FIELD(arg0, s16 *, 0x52) = (s16)((s32)(M2C_FIELD(arg0, s16 *, 0x52) + (temp_r0 + 1)) >> 1);
+            self->x50 = (self->x50 + ((s16)xx + 1)) >> 1;
+            self->x52 = (self->x52 + (y + 1)) >> 1;
         }
-
-        if (M2C_FIELD(arg0, u8 *, 0x48) != 0) {
-            var_r30 = 0;
-            var_r3_2 = 0;
-
-            if (M2C_FIELD(arg1, u8 *, 0x2D) == 0 && M2C_FIELD(arg1, u8 *, 0x2E) == 0) {
-                var_r3_2 = 1;
-            }
-
-            if (var_r3_2 != 0) {
-                if (M2C_FIELD(arg1, u32 *, 0x34) != 0) {
-                    var_r0 = (u32)M2C_FIELD((void *)M2C_FIELD(arg1, u32 *, 0x38), u32 *, 0x08);
-                } else {
-                    var_r0 = 0;
-                }
-                if (var_r0 == (u32)arg0) {
-                    var_r30 = 1;
-                }
-            }
-
+        if (self->x48 != 0) {
+            sel = IsFocus_163728(ctx, self);
             fn_8000A258();
             fn_80009C0C(lbl_8036A89C);
             fn_8000A248();
-
-            temp_r24 = M2C_FIELD(arg0, s16 *, 0x54);
-            temp_r25_2 = fn_800102BC(-1, lbl_8036A8A0);
-            fn_8008BF68(M2C_FIELD(arg0, s16 *, 0x50),
-                       M2C_FIELD(arg0, s16 *, 0x52) + (s16)((temp_r24 - temp_r25_2) >> 1),
-                       var_r30);
-
+            hh = (s16)self->x54;
+            fn_8008BF68(self->x50, self->x52 + (s16)(((s16)hh - fn_800102BC(-1, lbl_8036A8A0)) >> 1), sel);
             fn_8000A258();
             fn_80009C0C(lbl_8036A8A0);
             fn_8000A248();
-
-            ((void (*)(void *, s32, s16, s16, s16, u8))((void **)M2C_FIELD(arg0, u32 *, 0x00))[0x40/4])(arg0, 0, temp_r0,
-                      (s16)(M2C_FIELD(arg0, s16 *, 0x16) - M2C_FIELD(arg0, s16 *, 0x12)),
-                      temp_r31, var_r30);
+            self->drawRow(0, y, self->x16 - self->x12, h, sel);
         }
     }
-
-    if (M2C_FIELD(arg0, u8 *, 0x49) != 0) {
-        ((void (*)(void *, void *))((void **)M2C_FIELD(arg0, u32 *, 0x00))[5])(arg0, arg1);
-
+    if (self->x49 != 0) {
+        self->update(ctx);
         fn_8000A258();
         fn_80009C0C(lbl_8036A890);
         fn_8000A248();
-
-        var_r3_3 = M2C_FIELD(arg0, s16 *, 0x4E);
-        if (M2C_FIELD(arg0, s32 *, 0x60) == 2) {
-            var_r3_3 -= 4;
-        }
-
-        temp_r4 = var_r3_3 * var_r29;
-        temp_r25 = M2C_FIELD(arg0, s16 *, 0x54);
-        temp_r24_2 = (s16)(temp_r4 + M2C_FIELD(arg0, s16 *, 0x66));
-        temp_r25_2 = fn_800102BC(-1, lbl_8036A8A0);
-        temp_r25_2_final = (s16)((s32)(temp_r25 - temp_r25_2) >> 1);
-
+        yy = RowY_163728(self, self->x4E, rowH);
+        hh = (s16)self->x54;
+        off = ((s16)hh - fn_800102BC(-1, lbl_8036A8A0)) >> 1;
         fn_8000A258();
         fn_80009B80(0x40);
         fn_8000A248();
-        fn_8008BF68(var_r28, temp_r24_2 + temp_r25_2_final, 0);
+        fn_8008BF68((s16)x, yy + off, 0);
         fn_8000A258();
         fn_80009B80(0x80);
         fn_8000A248();
     }
 }
-#pragma opt_peephole reset
-#pragma global_optimizer reset
+#pragma cplusplus reset
 #pragma use_lmw_stmw on
 #pragma cplusplus on
 extern "C" void fn_80163974(void *arg0, s32 arg1) {

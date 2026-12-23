@@ -150,7 +150,7 @@ void fn_8026146C(s32 *);
 void fn_8025FFC8(void *arg0, u8 arg1, s32 arg2, u8 arg3, u32 arg4, u8 arg5);
 s32 fn_80255FB0(u32);
 extern void func_80013934(s32 arg0);
-extern s32 lbl_803689A8;
+
 extern u8 lbl_803548B8[1536];
 extern u16 lbl_80368A08;
 extern u16 lbl_8035A510[];
@@ -662,102 +662,75 @@ s32 fn_80250E48(void *arg0, u32 *arg1);
 #pragma scheduling on
 void fn_80250F18(void *arg0, u32 *arg1);
 #pragma scheduling reset
-void fn_8025106C(void *arg0, u32 *arg1)
+/* MusyX mcmdPlayMacro (fn_802555A0 = macStart, fn_8024A674 = synthFXCloneMidiSetup). */
+typedef struct VidEntry { u32 a, b, vid; } VidEntry;
+typedef struct SVoice {
+    u8 pad0[0xEC];
+    u32 child;      /* 0xEC */
+    u32 parent;     /* 0xF0 */
+    u32 id;         /* 0xF4 */
+    VidEntry *vidList; /* 0xF8 */
+    u8 padFC[4];
+    u32 allocId;    /* 0x100 */
+    u8 pad104[4];
+    u32 lastVID;    /* 0x108 */
+    u8 pad10C[0x10];
+    u8 block;       /* 0x11C */
+    u8 fxFlag;      /* 0x11D */
+    u8 vGroup;      /* 0x11E */
+    u8 studio;      /* 0x11F */
+    u8 track;       /* 0x120 */
+    u8 midi;        /* 0x121 */
+    u8 midiSet;     /* 0x122 */
+    u8 section;     /* 0x123 */
+    u8 pad124[0x131 - 0x124];
+    u8 orgNote;     /* 0x131 */
+    u8 pad132[0x158 - 0x132];
+    u32 volume;     /* 0x158 */
+    u8 pad15C[0x174 - 0x15C];
+    u32 panning;    /* 0x174 */
+    u8 pad178[0x197 - 0x178];
+    u8 itdMode;     /* 0x197 */
+    u8 pad198[0x458 - 0x198];
+} SVoice;
+typedef struct MStep { u32 para[2]; } MStep;
+extern SVoice *lbl_803689A8;
+#define SYNTH_VOICES lbl_803689A8
+
+void fn_8025106C(SVoice *svoice, MStep *cstep)
 {
-    extern s32 lbl_803689A8;
+    u32 fn_802555A0(u16, u8, u8, u32, u8, u8, u8, u8, u8, u8, u16, u8, u8, u8, u8, u32);
+    void fn_8024A674(SVoice *, SVoice *);
+    s32 key;
+    u32 new_child;
 
-    s32 fn_802555A0(
-        u32, u32, u32, u32, u32,
-        u32, u32, u32, u32, u32,
-        u32, u32, u32, u32, u32, u32
-    );
+    key = ((u32)svoice->orgNote + (s8)(u8)(cstep->para[0] >> 8));
+    key = key < 0 ? 0 : key > 0x7f ? 0x7f : key;
 
-    void fn_8024A674(void *, void *);
-
-    u8 *voice;
-    u32 word;
-    s32 sum;
-    s32 vol;
-    s32 result;
-    s32 prev;
-    s32 off;
-    u8 *entry;
-    u8 one;
-    u32 zero;
-
-    voice = (u8 *)arg0;
-    arg0 = voice;
-
-    sum = (s32)*(u8 *)((u8 *)arg0 + 0x131) + (s8)((arg1[0] >> 8) & 0xFF);
-    if (sum < 0) {
-        vol = 0;
-    } else {
-        vol = 0x7F;
-        if (sum <= 0x7F) {
-            vol = sum;
-        }
+    if (svoice->fxFlag != 0) {
+        key |= 0x80;
     }
 
-    if (*(u8 *)((u8 *)arg0 + 0x11D) != 0) {
-        vol |= 0x80;
-    }
-
-    one = 1;
-    zero = 0;
-    *(u8 *)((u8 *)arg0 + 0x11C) = one;
-    word = arg1[1];
-
-    result = fn_802555A0(
-        arg1[0] >> 16,
-        (word >> 16) & 0xFF,
-        word >> 24,
-        *(u32 *)((u8 *)arg0 + 0x100),
-        (u8)vol,
-        (*(u32 *)((u8 *)arg0 + 0x158) >> 16) & 0xFF,
-        (*(u32 *)((u8 *)arg0 + 0x174) >> 16) & 0xFF,
-        *(u8 *)((u8 *)arg0 + 0x121),
-        *(u8 *)((u8 *)arg0 + 0x122),
-        *(u8 *)((u8 *)arg0 + 0x123),
-        word & 0xFFFF,
-        *(u8 *)((u8 *)arg0 + 0x120),
-        zero,
-        *(u8 *)((u8 *)arg0 + 0x11E),
-        *(u8 *)((u8 *)arg0 + 0x11F),
-        *(u8 *)((u8 *)arg0 + 0x197) == 0
-    );
-
-    *(u8 *)((u8 *)arg0 + 0x11C) = 0;
-
-    if ((u32)(result + 0x10000) != 0xFFFFU) {
-        off = (u8)result * 0x458;
-        entry = (u8 *)lbl_803689A8;
-        entry += off;
-        *(u32 *)((u8 *)arg0 + 0x108) = *(u32 *)(*(u8 **)(entry + 0xF8) + 8);
-
-        entry = (u8 *)lbl_803689A8;
-        entry += off;
-        *(u32 *)(entry + 0xF0) = *(u32 *)((u8 *)arg0 + 0xF4);
-
-        prev = *(s32 *)((u8 *)arg0 + 0xEC);
-        if ((u32)(prev + 0x10000) != 0xFFFFU) {
-            entry = (u8 *)lbl_803689A8;
-            entry += off;
-            *(s32 *)(entry + 0xEC) = prev;
-            prev = *(s32 *)((u8 *)arg0 + 0xEC);
-            entry = (u8 *)lbl_803689A8;
-            entry += (u8)prev * 0x458;
-            *(s32 *)(entry + 0xF0) = result;
+    svoice->block = 1;
+    new_child = fn_802555A0((u16)(cstep->para[0] >> 0x10), (u8)(cstep->para[1] >> 0x10),
+                         (u8)(cstep->para[1] >> 0x18), svoice->allocId, key,
+                         (u8)(svoice->volume >> 0x10), (u8)(svoice->panning >> 0x10), svoice->midi,
+                         svoice->midiSet, svoice->section, (u16)cstep->para[1], (u16)svoice->track, 0,
+                         svoice->vGroup, svoice->studio, svoice->itdMode == 0);
+    svoice->block = 0;
+    if (new_child != 0xFFFFFFFF) {
+        svoice->lastVID = SYNTH_VOICES[(u8)new_child].vidList->vid;
+        SYNTH_VOICES[(u8)new_child].parent = svoice->id;
+        if (svoice->child != 0xFFFFFFFF) {
+            SYNTH_VOICES[(u8)new_child].child = svoice->child;
+            SYNTH_VOICES[(u8)svoice->child].parent = new_child;
         }
-
-        *(s32 *)((u8 *)arg0 + 0xEC) = result;
-
-        if (*(u8 *)((u8 *)arg0 + 0x11D) != 0) {
-            entry = (u8 *)lbl_803689A8;
-            entry += off;
-            fn_8024A674(entry, arg0);
+        svoice->child = new_child;
+        if (svoice->fxFlag != 0) {
+            fn_8024A674(&SYNTH_VOICES[(u8)new_child], svoice);
         }
     } else {
-        *(s32 *)((u8 *)arg0 + 0x108) = -1;
+        svoice->lastVID = 0xFFFFFFFF;
     }
 }
 

@@ -941,6 +941,7 @@ typedef struct SynthVoiceRpn {
 /* MusyX snd_midictrl.c statics (inpGlobalMIDIDirtyFlags, midi_ctrl, inpChannelDefaults, fx_ctrl):
    fn_8025F534 addresses them from one base register, so they are defined here in reverse
    address order with a pool dummy (docs/PORT_HACKS.md section 6). */
+#ifndef TARGET_PC
 static u8 lbl_80361A98[64][0x86];
 static InpChanDefaults lbl_80361618[8][16];
 static u8 lbl_8035D318[8][16][0x86];
@@ -951,6 +952,13 @@ static void StaticPool_8035D118(void **p) {
     *p = lbl_80361618;
     *p = lbl_80361A98;
 }
+#else
+/* The port uses the one shared set of objects. */
+extern u8 lbl_80361A98[64][0x86];
+extern InpChanDefaults lbl_80361618[8][16];
+extern u8 lbl_8035D318[8][16][0x86];
+extern u32 lbl_8035D118[8][16];
+#endif
 #define SYNTH_VOICE_NUM (lbl_8034C110[0x210])
 #define SYNTH_VOICE ((SynthVoiceRpn *)lbl_803689A8)
 void fn_8025EF0C(u8 set, u8 channel, u8 value)
