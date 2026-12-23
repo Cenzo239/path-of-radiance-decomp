@@ -715,14 +715,14 @@ void fn_80045604(s32 unused) {
 
     typedef struct { u8 pad[0x408E]; u16 flags; } FlagTile;
 
-    s16 *data;
+    const s16 *data;
     s16 count;
     s32 n;
-    u8 *p;
+    const u8 *p;
     s32 i;
     s32 x;
     s32 y;
-    u8 v;
+    s32 v;
     u16 *fp;
 
     if (fn_8000D354(lbl_8026A660 + 0x2D3) != 0) {
@@ -748,14 +748,14 @@ void fn_80045604(s32 unused) {
             v = p[2];
             p += 3;
             fp = &((FlagTile *)(lbl_802CA518 + ((x + (y << 6)) * 2)))->flags;
-            *fp = (*fp & ~0x0F00) | (v << 8);
+            { s32 t = *fp; t &= ~0x0F00; t |= v << 8; *fp = t; }
         }
     }
 
     if (fn_8000D354(lbl_8026A660 + 0x2E5) != 0) {
         data = fn_8000D2BC(lbl_8026A660 + 0x2E5);
-        count = *data++;
-        p = (u8 *)data;
+        count = *data;
+        p = (u8 *)(data + 1);
         for (i = 0; i < count; i++) {
             x = (s8)p[0];
             y = (s8)p[1];

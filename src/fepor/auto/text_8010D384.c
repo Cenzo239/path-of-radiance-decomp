@@ -485,7 +485,7 @@ s32 fn_8010D384(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     s32 fn_800F7994(void *, s32, s32);
     void fn_800FB96C(s32, s8, s8, void *, u8, u8, s8, s32, s32);
     u32 fn_800FCF48(s8, s8);
-    void fn_800FDDBC(s8, s8, u8, u8, s32);
+    void fn_800FDDBC(s8, s32, u8, u8, s32);
     void fn_800FE2A0(void *, s32, s32);
     u8 fn_800FE84C(s8, s8);
     void fn_80100D18(void *, void *, s32);
@@ -713,7 +713,7 @@ s32 fn_8010D984(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     s32 fn_800F7994(void *, s32, s32);
     void fn_800FB96C(s32, s8, s8, void *, u8, u8, s8, s32, s32);
     u32 fn_800FCF48(s8, s8);
-    void fn_800FDDBC(s8, s8, u8, u8, s32);
+    void fn_800FDDBC(s8, s32, u8, u8, s32);
     void fn_800FE2A0(void *, s32, s32);
     u8 fn_800FE84C(s8, s8);
     void fn_80100D18(void *, void *, s32);
@@ -1258,9 +1258,9 @@ s32 fn_8010EA20(void *arg0, s32 slot, u8 (*arg2)(void *)) {
     s32 fn_800F7994(void *, s8, s8);
     void fn_800FB96C(s32, s8, s8, void *, u8, u8, s8, s32, s32);
     u32 fn_800FCF48(s8, s8);
-    void fn_800FDDBC(s8, s8, u8, u8, s32);
+    void fn_800FDDBC(s8, s8, u8, s32, s32);
     void fn_800FE2A0(void *, s32, s32);
-    u8 fn_800FE84C(s8, s8);
+    u8 fn_800FE84C(s32, s8);
     extern u8 lbl_8032B3C0[];
     extern u8 lbl_802CA518[];
     extern u16 lbl_802B14E4[];

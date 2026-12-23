@@ -3378,3 +3378,45 @@ Open ends: the prototype-width sweep below about 95 %; the focus inline on fn_80
 fn_80164350; the `s32` accessor on fn_801BEDC4, fn_801BEB9C, fn_80179BC8, fn_80135CE8,
 fn_8013A5A0, fn_801BDAF8; fn_8015547C / fn_80155F20 (one spilled variable s16 vs s32);
 fn_80097AB4, fn_800C8328, fn_801EE0C8 untouched. The compiler version sweep is finished.
+
+## Round 49
+
+Baseline: Round 48 (`ae703ac`, 8,677 / 9,251 exact, 1,894,800 B = 75.53%; 325 equiv, 247 draft).
+Result: 8,686 / 9,251 exact (+9), 1,901,848 B matched = 75.81% (+7,048 B); 321 equiv, 242 draft.
+Two agents on file-disjoint lists, full build against the round baseline: no exact function
+lost, no fuzzy score dropped, main.dol hash OK.
+
+**New exact:** fn_800C8328 (1,908 B), fn_80097AB4 (1,504), fn_8016533C (752), fn_8012B554 (648),
+fn_800CF000 (636), fn_80154F1C (528), fn_801D28A8 (400), fn_80017840 (344), fn_8002A784 (328).
+
+**Improved:** 30 functions, among them fn_80164350 77.8 -> 99.5, fn_801D029C 92.2 -> 99.3,
+fn_8013F748 96.0 -> 99.9, fn_801A601C 92.5 -> 98.6, fn_80163E9C 93.5 -> 99.0,
+fn_80045604 94.4 -> 97.7.
+
+Levers:
+- **`const` on pointer parameters**, of the function itself and of its inlines, lets MWCC move
+  loads ahead of stores, even into the prologue. Sign: the original loads a field between
+  `mflr` and `stw r0` / `stmw`, or generally earlier than ours. fn_8002A784 became exact with it
+  alone; it was the last step for fn_800C8328 and the main one for fn_80154F1C, fn_8013F748 and
+  fn_801D029C. Swept over one of the two lists only.
+- **`int` is not `s32`** (`s32` is `long`): `int a1 = arg1;` keeps a separate copy
+  (`mr r30,r4`; fn_8016533C). Swept over part of one list.
+- **All types of one callee prototype together**, return type included: single changes often
+  show nothing (fn_801A601C 92.5 -> 98.0 with `fn_80034068(void *, s32, s8)`, fn_801645D8 needed
+  four `s16`). Only widening, or a truncation the original shows, is real.
+- **Extra stack copies of a struct**: a C++ struct with an empty default constructor is really
+  copied as a by-value parameter; build values through an inline that returns by value.
+- Repeated draft blocks as nested inlines, each loop with its own counter (fn_8012B554).
+- Operand order in sums (`y + 6 + dy` exact, `y + (dy + 6)` not); a random search over 5 to 10
+  alternative spellings finished three functions in about a minute each.
+
+Behaviour corrected in drafts: fn_80154F1C takes `x` as `s16`; fn_80181840 no longer cuts the text
+base x to 16 bits; fn_800F5B14, fn_800F6550, fn_8010D384, fn_8010D984, fn_8010EA20, fn_80154370
+and fn_8018F6E8 no longer truncate arguments the original passes in full.
+
+Open ends: the `const` sweep on the other list, the rest of the `int` sweep, a joint prototype
+sweep with types taken from the callee's definition; fn_8013F748 (one swapped `addi` pair),
+fn_801D029C and fn_80181454 (registers), fn_80045604 (list header copy), fn_801A601C (one
+`extsb`); fn_801EE0C8, fn_801BEB9C, fn_80179BC8, fn_80135CE8, fn_801BDAF8 not worked by hand.
+Units that now match completely and can be flipped to Matching after a hash check:
+`text_80097AB4.c`, `text_8016533C.c`, `text_8002A784.c`, `fn_801D28A8.c`, `fn_80017840.c`.

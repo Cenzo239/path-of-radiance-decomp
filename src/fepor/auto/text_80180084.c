@@ -2079,7 +2079,7 @@ extern "C" void fn_80180084(void *arg0)
     fn_8013FDA0(self);
 
     {
-        s32 idx = *(s16 *)((u8 *)unit + 0x4E);
+        s16 idx = *(s16 *)((u8 *)unit + 0x4E);
         u8 *base = *(u8 **)((u8 *)unit + 0x64);
         u8 *walk = base;
         s32 t = idx;

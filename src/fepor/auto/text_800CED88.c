@@ -994,7 +994,7 @@ extern "C" void fn_800CF000(void *arg0) {
     stat[0] = *(s32 *)((u8 *)self + 0x84);
     done = 0;
     {
-        s32 n1 = -1;
+        s16 n1 = -1;
         stat[1] = *(s32 *)((u8 *)self + 0x88);
         stat[2] = *(s32 *)((u8 *)self + 0xa8);
         stat[3] = *(s32 *)((u8 *)self + 0xa4);
@@ -1029,8 +1029,8 @@ extern "C" void fn_800CF000(void *arg0) {
             s32 j = (s8)*(s16 *)((s32)p + idx4 + 6);
             ++*p;
             if (j) {
-                p = *(s16 **)((u8 *)self + 0x1fc);
-                *p = (s16)(j + *p);
+                s16 *q = *(s16 **)((u8 *)self + 0x1fc);
+                *q = (s16)(j + *q);
             }
             break;
         }
@@ -1071,9 +1071,9 @@ extern "C" void fn_800CF000(void *arg0) {
     }
 
     ++*stream;
-    code = *((u8 *)stream + *stream * 4 + 4);
-
-    if (code == 0x20 || code == 0x22) {
+    {
+    s32 last = *((u8 *)stream + *stream * 4 + 4);
+    if (last == 0x20 || last == 0x22) {
         *(s32 *)((u8 *)self + 0x270) = 0;
         if (*(s32 *)((u8 *)self + 0x274) == 0) {
             *(s32 *)((u8 *)self + 0x270) = 0;
@@ -1085,6 +1085,7 @@ extern "C" void fn_800CF000(void *arg0) {
             *(s32 *)((u8 *)self + 0x270) = 1;
         } else {
             *(s32 *)((u8 *)self + 0x270) = 0;
+        }
         }
     }
 

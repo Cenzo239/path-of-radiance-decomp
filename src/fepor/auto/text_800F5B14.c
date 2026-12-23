@@ -2654,7 +2654,7 @@ void fn_800F5B14(s32 arg0, void *arg1) {
     s8 fn_8003B2D0(void *);
     s8 fn_800386E0(void *);
     s32 fn_800F6B10(void *, s32);
-    u16 fn_800FCF48(s8, s8);
+    u16 fn_800FCF48(s32, s32);
     extern u32 lbl_80330EAC[];
     extern u8 lbl_80272F44[], lbl_802CA518[], lbl_802B14E4[], lbl_80330708[];
     void *out = arg1;
@@ -2813,7 +2813,7 @@ void fn_800F6550(s32 arg0, void *arg1) {
     s8 fn_8003B2D0(void *);
     s8 fn_800386E0(void *);
     s32 fn_800F6B10(void *, s32);
-    u16 fn_800FCF48(s8, s8);
+    u16 fn_800FCF48(s32, s32);
     extern u32 lbl_80330EAC[];
     extern u8 lbl_80272F44[], lbl_802CA518[], lbl_802B14E4[], lbl_80330708[];
     void *out = arg1;

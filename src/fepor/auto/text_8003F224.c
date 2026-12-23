@@ -533,13 +533,13 @@ done2:
         unk4 = *(u32 *)((u8 *)ptr + 4);
         idx8 = (u32)arg1 << 3;
         unkC = *(u32 *)((u8 *)ptr + 0xC);
-        unk4 &= ~3u;
-        var_r7 = (u32 *)((u8 *)ptr + unk4);
         count = *(u32 *)((u8 *)ptr + 8);
         unk10 = *(u32 *)((u8 *)ptr + 0x10);
         t = count << 2;
         unkC <<= 3;
         var_r7 = (u32 *)((u8 *)var_r7 + 0x20);
+        var_r7 = (u32 *)((u8 *)ptr + unk4);
+        unk4 &= ~3u;
         base = (u32 *)((u8 *)var_r7 + t);
         t = unk10 << 3;
         entry = (u32 *)((u8 *)base + idx8);

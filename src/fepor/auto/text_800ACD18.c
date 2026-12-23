@@ -302,7 +302,7 @@ void fn_800ACD18(void *arg0)
     s16 v38;
     s16 y28;
     s16 x27;
-    s32 v27;
+    int v27;
     u8 *ent;
     s32 i;
     u8 *ent4;

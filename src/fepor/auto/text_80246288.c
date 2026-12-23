@@ -437,7 +437,7 @@ StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
     s32 fn_8024A6F8(u32);
     void fn_8025FA50(u8, u8, u8, u16);
     void fn_8025FB74(u8, u8, u8);
-    void fn_8025F534(s32, s32, u8, s32);
+    void fn_8025F534(s32, s32, u8, u8);
     void *fn_80246070(u8);
     u32 fn_802488C8(u16, u8, u8, s32, u8, s32, s32, u8,
                     s32, u8, s32, s32, s32, s32, s32, s32);

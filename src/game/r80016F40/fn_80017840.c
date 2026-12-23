@@ -4,11 +4,10 @@
 
 struct Vec_80017840 {
     f32 x, y, z;
-    Vec_80017840 &operator=(const Vec_80017840 &o) {
+    void operator=(const Vec_80017840 &o) {
         x = o.x;
         y = o.y;
         z = o.z;
-        return *this;
     }
 };
 
@@ -39,12 +38,13 @@ static inline Vec_80017840 MakeVec(f32 x, f32 y, f32 z) {
     return v;
 }
 
-extern "C" void fn_80017840(s8 type, s32 ms, f32 x, f32 y, f32 z) {
+extern "C" void fn_80017840(u8 type, s32 ms, f32 x, f32 y, f32 z) {
     Queue_80017840 *q = fn_8000C0C0(lbl_802841B0);
     if (q != NULL) {
+        Vec_80017840 v = MakeVec(x, y, z);
         q->cmds[q->count].type = type;
         q->cmds[q->count].frames = (s32)((f32)ms / 16.666666f);
-        q->cmds[q->count].v = MakeVec(x, y, z);
+        q->cmds[q->count].v = v;
         q->count++;
     }
 }

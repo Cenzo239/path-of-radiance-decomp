@@ -246,104 +246,43 @@ void fn_8012B488(s32 arg0) {
 }
 
 #pragma use_lmw_stmw on
-void fn_8012B554(void *arg0) {
-    s32 fn_8000CEE4(s32);
-    void fn_8007ADC8(s32);
-    void *fn_8007BD30(s32, void *, s32, s32, s32, s32, void *);
-    void **fn_8007C3F8(void);
-    s32 fn_8007C400(void);
-
-    void **list;
-    u8 *p;
-    s32 count;
+#pragma push
+#pragma cplusplus on
+extern "C" { s32 fn_8000CEE4(s32); void **fn_8007C3F8(void); s32 fn_8007C400(void); void fn_8007ADC8(s32); void *fn_8007BD30(s32, void *, s32, s32, s32, s32, void *); }
+typedef struct Slot_8012B554 { u8 *item; u8 pad[0x1C]; } Slot_8012B554;
+static inline u8 IsFree_8012B554(Slot_8012B554 *p) {
+    u8 r = 0;
+    if ((s8)p->item[3] == (s8)p->item[5] && (s32)p->item[4] == 0x4C) {
+        r = 1;
+    }
+    return r;
+}
+static inline void *PickRandom_8012B554(void) {
+    Slot_8012B554 *list = (Slot_8012B554 *)fn_8007C3F8();
+    s32 count = 0;
     s32 i;
-    void *sel;
-    void *item;
-    u8 flag;
-
+    s32 k;
+    for (i = 0; i < fn_8007C400(); i++) {
+        if (IsFree_8012B554(&list[i])) {
+            count++;
+        }
+    }
+    count = fn_8000CEE4(count);
+    for (k = 0; k < fn_8007C400(); k++) {
+        if (IsFree_8012B554(&list[k])) {
+            if (--count == 0) {
+                return list[k].item;
+            }
+        }
+    }
+    return NULL;
+}
+extern "C" void fn_8012B554(void *arg0) {
     if (*(u8 *)((u8 *)arg0 + 0x41) != 0) {
         *(u8 *)((u8 *)arg0 + 0x41) = (*(u8 *)((u8 *)arg0 + 0x41) == 0);
         if (*(u8 *)((u8 *)arg0 + 0x41) != 0) {
-            list = fn_8007C3F8();
-            count = 0;
-            i = count;
-            p = (u8 *)list;
-            for (; fn_8007C400() > i; ) {
-                item = *(void **)p;
-                flag = 0;
-                if ((s8)*(u8 *)((u8 *)item + 3) == (s8)*(u8 *)((u8 *)item + 5)
-                    && (s32)*(u8 *)((u8 *)item + 4) == 0x4C) {
-                    flag = 1;
-                }
-                if (flag != 0) {
-                    count += 1;
-                }
-                p += 0x20;
-                i += 1;
-            }
-            count = fn_8000CEE4(count);
-            p = (u8 *)list;
-            i = 0;
-            for (; fn_8007C400() > i; ) {
-                item = *(void **)p;
-                flag = 0;
-                if ((s8)*(u8 *)((u8 *)item + 3) == (s8)*(u8 *)((u8 *)item + 5)
-                    && (s32)*(u8 *)((u8 *)item + 4) == 0x4C) {
-                    flag = 1;
-                }
-                if (flag != 0) {
-                    count -= 1;
-                    if (count == 0) {
-                        sel = *(void **)((u8 *)list + (i << 5));
-                        goto found1;
-                    }
-                }
-                p += 0x20;
-                i += 1;
-            }
-            sel = NULL;
-        found1:
-            *(void **)((u8 *)arg0 + 0x44) = fn_8007BD30(0, sel, 0xCC, 0x128, 0x81, 0, arg0);
-            list = fn_8007C3F8();
-            count = 0;
-            i = count;
-            p = (u8 *)list;
-            for (; fn_8007C400() > i; ) {
-                item = *(void **)p;
-                flag = 0;
-                if ((s8)*(u8 *)((u8 *)item + 3) == (s8)*(u8 *)((u8 *)item + 5)
-                    && (s32)*(u8 *)((u8 *)item + 4) == 0x4C) {
-                    flag = 1;
-                }
-                if (flag != 0) {
-                    count += 1;
-                }
-                p += 0x20;
-                i += 1;
-            }
-            count = fn_8000CEE4(count);
-            p = (u8 *)list;
-            i = 0;
-            for (; fn_8007C400() > i; ) {
-                item = *(void **)p;
-                flag = 0;
-                if ((s8)*(u8 *)((u8 *)item + 3) == (s8)*(u8 *)((u8 *)item + 5)
-                    && (s32)*(u8 *)((u8 *)item + 4) == 0x4C) {
-                    flag = 1;
-                }
-                if (flag != 0) {
-                    count -= 1;
-                    if (count == 0) {
-                        sel = *(void **)((u8 *)list + (i << 5));
-                        goto found2;
-                    }
-                }
-                p += 0x20;
-                i += 1;
-            }
-            sel = NULL;
-        found2:
-            *(void **)((u8 *)arg0 + 0x48) = fn_8007BD30(1, sel, 0x194, 0x128, 0x80, 0, arg0);
+            *(void **)((u8 *)arg0 + 0x44) = fn_8007BD30(0, PickRandom_8012B554(), 0xCC, 0x128, 0x81, 0, arg0);
+            *(void **)((u8 *)arg0 + 0x48) = fn_8007BD30(1, PickRandom_8012B554(), 0x194, 0x128, 0x80, 0, arg0);
             *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x44) + 0x42) = 0xFF;
             *(u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x48) + 0x42) = 0xFF;
         } else {
@@ -354,6 +293,8 @@ void fn_8012B554(void *arg0) {
         }
     }
 }
+#pragma pop
+
 
 #pragma use_lmw_stmw on
 void fn_8012B7DC(void *arg0) {

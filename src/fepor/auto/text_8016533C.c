@@ -322,7 +322,7 @@ extern "C" void fn_8016533C(void *arg0, s32 arg1) {
     s32 spC;
     char sp8[4];
     s16 x;
-    s32 a1;
+    int a1;
     s16 avail;
     Obj *self;
     s32 t;

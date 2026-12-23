@@ -3019,7 +3019,7 @@ void fn_800FC6B0(void *arg0) {
     void *fn_8001CB64(void *);
     u8 fn_8001D500(void *);
     u8 fn_8001DD54(void *, void *);
-    void fn_800213D0(void *, u8, u8, u16, s32, s32);
+    void fn_800213D0(void *, u8, u8, s32, s32, s32);
     void fn_80022748(void *, void *);
     void fn_800227D0(void*, s32, s8);
     void fn_800227F8(void *, void *);

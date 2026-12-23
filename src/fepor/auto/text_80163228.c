@@ -232,7 +232,7 @@ extern "C" void fn_80163228(ItemWindow_163228 *self, s32 arg1) {
     s16 i;
     s16 step;
     s16 x;
-    s32 mid;
+    int mid;
     s32 offset;
     u32 *item;
 

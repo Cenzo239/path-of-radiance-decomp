@@ -99,7 +99,7 @@ u8 fn_801287C0(u8 *self)
     u8 fn_80100BA4(s16, s16, s8, s8);
     void fn_801014BC(void*, s32, s32, s32, s32, s32, s32, s32);
     void *fn_8002F658(void *, s32);
-    void fn_800FB96C(s32, s8, s8, void *, s8, s8, s8, s32, s32);
+    void fn_800FB96C(s32, s8, s32, void *, s32, s32, s8, s32, s32);
 
     extern u8 lbl_802CA518[];
     extern u8 lbl_8032B3C0[];

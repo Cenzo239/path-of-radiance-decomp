@@ -17,7 +17,7 @@ void fn_8013FC28(Pt *out, Pt *a, Pt *b);     /* *out = *a + *b */
 Pt *fn_8013FC64(Pt *p);                      /* identity */
 
 /* Position of node (0xA) composed with the offsets (0x12) of its parents, plus node's own 0x12 and *off. */
-Pt *fn_8013F748(u8 *node, Pt *out, Pt *off) {
+Pt *fn_8013F748(const u8 *node, Pt *out, Pt *off) {
     Pt pos;     /* sp3C */
     Pt s38;     /* sp38 */
     Pt s34;     /* sp34 */

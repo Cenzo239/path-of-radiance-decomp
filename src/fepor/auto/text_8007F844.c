@@ -122,7 +122,7 @@ void fn_8007F844(s32 arg0, f32 fx, f32 fy, f32 fz) {
     f64 magic_s;
     f64 magic_u;
     GXColorP cc;
-    s32 id;
+    int id;
     f32 f20;
     f32 t;
     f32 cr;

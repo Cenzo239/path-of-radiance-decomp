@@ -2703,7 +2703,7 @@ s32 fn_800F7A60(void *arg0, s32 arg1, s32 arg2, void *arg3) {
     void *fn_80019DBC(u8);
     u8 fn_80105BC0(s32, u32);
     u8 fn_80015610(void *, void *);
-    u32 fn_800FCF48(s8, s8);
+    u32 fn_800FCF48(s32, s32);
     extern u8 lbl_802CA518[];
     extern u8 lbl_80272E98[];
     extern u8 lbl_802B14E4[];

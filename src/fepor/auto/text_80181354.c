@@ -1906,6 +1906,20 @@ extern "C" void fn_80181354(void *arg0) {
 #pragma global_optimizer on
 
 #pragma use_lmw_stmw on
+static inline s16 W_80181454(const void *s) { return *(const s16 *)((const u8 *)s + 0x16) - *(const s16 *)((const u8 *)s + 0x12); }
+static inline s16 Get_80181454(const void *s, s32 o) { return *(const s16 *)((const u8 *)s + o); }
+static inline u8 Has_80181454(u8 *o) { u8 r = 0; if (o[0x2D] == 0 && o[0x2E] == 0) r = 1; return r; }
+static inline void *Cur_80181454(u8 *o) { return *(u32 *)(o + 0x34) != 0 ? *(void **)(*(u8 **)(o + 0x38) + 8) : NULL; }
+static inline u8 IsFocus_80181454(void *self, u8 *o) { u8 r = 0; if (Has_80181454(o)) { if (Cur_80181454(o) == self) r = 1; } return r; }
+static inline void Move_80181454(void *self, s32 x, s16 y) {
+    if (*(s16 *)((u8 *)self + 0x52) < 0) {
+        *(s16 *)((u8 *)self + 0x50) = x; *(s16 *)((u8 *)self + 0x52) = y;
+    } else {
+        *(s16 *)((u8 *)self + 0x50) = (*(s16 *)((u8 *)self + 0x50) + x + 1) >> 1;
+        *(s16 *)((u8 *)self + 0x52) = (*(s16 *)((u8 *)self + 0x52) + y + 1) >> 1;
+    }
+}
+static inline s16 F_80181454(const void *self, s32 o) { return *(const s16 *)((const u8 *)self + o); }
 extern "C" void fn_80181454(void *arg0, void *arg1) {
     void fn_8000A258(void);
     void fn_80009C0C(f32);
@@ -1922,14 +1936,12 @@ extern "C" void fn_80181454(void *arg0, void *arg1) {
         virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0; virtual void v3() = 0;
     };
     void *self = arg0;
-    s16 temp_r31;
-    s32 temp_r30;
-    s16 temp_r29;
-    u8 flag;
     s16 temp_r27;
+    s32 temp_r30;
+    s32 temp_r31;
+    s32 temp_r29;
+    u8 flag;
     s32 temp_r26;
-    u8 check;
-    void *ptr;
     s16 t4e;
     s16 t52;
     s16 t58;
@@ -1937,19 +1949,20 @@ extern "C" void fn_80181454(void *arg0, void *arg1) {
     s16 t16;
     s32 prod;
     void *other;
+    s32 w;
 
     ((VObj *)self)->v3();
     other = arg1;
 
     t4e = *(s16 *)((u8 *)self + 0x4E);
-    temp_r31 = *(s16 *)((u8 *)self + 0x54);
+    temp_r31 = Get_80181454(self, 0x54);
     t52 = *(s16 *)((u8 *)self + 0x52);
     prod = temp_r31 * t4e;
     t58 = *(s16 *)((u8 *)self + 0x58);
     t12 = *(s16 *)((u8 *)self + 0x12);
     t16 = *(s16 *)((u8 *)self + 0x16);
     temp_r30 = (s16)*(s16 *)((u8 *)self + 0x56);
-    temp_r29 = (s16)(t16 - t12);
+    temp_r29 = W_80181454(self);
     temp_r27 = (s16)(prod + t58);
 
     if (t52 < 0) {
@@ -1963,22 +1976,7 @@ extern "C" void fn_80181454(void *arg0, void *arg1) {
     }
 
     if (*(u8 *)((u8 *)self + 0x4C) != 0 && *(u32 *)((u8 *)self + 0x5C) != 0) {
-        flag = 0;
-        check = flag;
-        if (*(u8 *)((u8 *)other + 0x2D) == 0 && *(u8 *)((u8 *)other + 0x2E) == 0) {
-            check = 1;
-        }
-        if (check != 0) {
-            if (*(u32 *)((u8 *)other + 0x34) != 0) {
-                ptr = (void *)*(u32 *)((u8 *)*(void **)((u8 *)other + 0x38) + 8);
-            } else {
-                ptr = 0;
-            }
-            if (ptr == self) {
-                flag = 1;
-            }
-        }
-
+        flag = IsFocus_80181454(self, (u8 *)other);
         fn_8000A258();
         fn_80009C0C(lbl_8036ACAC);
         fn_8000A248();

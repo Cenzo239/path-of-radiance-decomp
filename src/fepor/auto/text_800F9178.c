@@ -2789,13 +2789,13 @@ s32 fn_800F9178(void *arg0, s16 arg1, s16 arg2, s16 *arg3, s16 *arg4, s8 *arg5) 
     u8 fn_8001D500(void **);
     u8 fn_8001DD54(void *, void *);
     void fn_80022DAC(void*, u32, u32);
-    void **fn_80037BBC(void *, s8);
+    void **fn_80037BBC(void *, s32);
     s32 fn_8003A398(void *);
     u8 fn_8009339C(void *, void *);
-    s32 fn_800F7838(void *, s16, s16);
-    s32 fn_800F7994(void *, s16, s16);
-    u32 fn_800FCF48(s8, s8);
-    void fn_800FDDBC(s32, s32, u8, u8, s32);
+    s32 fn_800F7838(void *, s32, s32);
+    s32 fn_800F7994(void *, s32, s32);
+    u32 fn_800FCF48(s8, s32);
+    void fn_800FDDBC(s32, s32, s32, s32, s32);
     void fn_800FE2A0(void *, s32, s32);
     u8 fn_800FE84C(s8, s8);
     extern u8 lbl_802CA518[];

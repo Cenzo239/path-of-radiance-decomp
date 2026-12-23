@@ -3355,7 +3355,7 @@ u16 fn_800FCF48(s8 arg0, s8 arg1);
 #pragma dont_inline on
 #pragma global_optimizer off
 s32 fn_800FCF74(void *arg0, s32 arg1) {
-    void fn_800213D0(void *, u8, u8, u16, s32, s32);
+    void fn_800213D0(void *, u8, u8, s32, s32, s32);
     void fn_80022748(void *, void *);
     void fn_800227D0(void*, s32, s8);
     void fn_800227F8(void *, void *);

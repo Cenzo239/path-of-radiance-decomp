@@ -184,104 +184,121 @@ void fn_8009799C(void);
 void fn_800979FC(void);
 
 
-void fn_80097AB4(void) {
-extern u8 lbl_803120C0[],lbl_80330EAC[];
-extern void *lbl_80367500,*lbl_80367504;
+typedef struct { u8 op; u8 pad1; s16 arg; } ScriptOp_97AB4;
+typedef struct { s16 pos; u8 pad2[2]; ScriptOp_97AB4 ops[1]; } Script_97AB4;
+typedef struct { u8 pad0[0x280]; u32 count; u8 pad284[0x5C]; } Deck_97AB4;
+typedef struct { Deck_97AB4 decks[3]; Script_97AB4 script; } Work_97AB4;
+typedef struct { Deck_97AB4 *deck; f32 pos; f32 step; f32 time; f32 start; } Track_97AB4;
+extern u8 lbl_80330EAC[];
+extern Track_97AB4 lbl_803120C0[3];
+extern Track_97AB4 *lbl_80367500;
+extern Track_97AB4 *lbl_80367504;
 void fn_800340E4(void *);
-u8 *script=lbl_80330EAC+0x8a0;
-u8 *second=((u8 *)lbl_803120C0)+20;
-u8 *other;
-s16 saved=*(s16 *)script;
-M2C_FIELD(lbl_803120C0,void **,0)=0;M2C_FIELD(((u8 *)lbl_803120C0),f32 *,4)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,8)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,12)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,16)=(0.0f);M2C_FIELD(second,void **,0)=0;M2C_FIELD(((u8 *)lbl_803120C0),f32 *,24)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,28)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,32)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,36)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),void **,40)=0;M2C_FIELD(((u8 *)lbl_803120C0),f32 *,44)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,48)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,52)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),f32 *,56)=(0.0f);M2C_FIELD(lbl_803120C0,void **,0)=lbl_80330EAC+0;{ s32 value=0; fn_800340E4(script); other=lbl_80330EAC+0x2e0;
-for(;;) {
-s32 offset=*(s16 *)script*4;
-switch((s32)script[offset+4]) {
-case 0: case 0x54: goto done00;
-case 4: if(lbl_80330EAC==M2C_FIELD(lbl_803120C0,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-case 16: if(other==M2C_FIELD(lbl_803120C0,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
+#define WORK_97AB4 ((Work_97AB4 *)lbl_80330EAC)
+
+static inline s32 FindFrom_97AB4(Track_97AB4 *t) {
+    s32 value = 0;
+    Script_97AB4 *s = &WORK_97AB4->script;
+    fn_800340E4(s);
+    for (;;) {
+        switch (s->ops[s->pos].op) {
+        case 0:
+        case 0x54:
+            return value;
+        case 4:
+            if (&WORK_97AB4->decks[0] == t->deck) value = (s8)s->ops[s->pos].arg;
+            break;
+        case 0x10:
+            if (&WORK_97AB4->decks[1] == t->deck) value = (s8)s->ops[s->pos].arg;
+            break;
+        }
+        s->pos++;
+    }
 }
-++*(s16 *)script;
+
+static inline s32 FindTo_97AB4(Track_97AB4 *t) {
+    s32 value = 0;
+    Script_97AB4 *s = &WORK_97AB4->script;
+    fn_800340E4(s);
+    for (;;) {
+        switch (s->ops[s->pos].op) {
+        case 0:
+        case 0x54:
+            return value;
+        case 3:
+            if (&WORK_97AB4->decks[0] == t->deck) value = (s8)s->ops[s->pos].arg;
+            break;
+        case 0xF:
+            if (&WORK_97AB4->decks[1] == t->deck) value = (s8)s->ops[s->pos].arg;
+            break;
+        }
+        s->pos++;
+    }
 }
-done00:
-*(s16 *)script=saved;
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,4)=value;
+
+static inline void ClearTrack_97AB4(Track_97AB4 *t) {
+    t->deck = NULL;
+    t->pos = 0.0f;
+    t->step = 0.0f;
+    t->time = 0.0f;
+    t->start = 0.0f;
 }
-{ s32 value=0; fn_800340E4(script); 
-for(;;) {
-s32 offset=*(s16 *)script*4;
-switch((s32)script[offset+4]) {
-case 0: case 0x54: goto done01;
-case 3: if(lbl_80330EAC==M2C_FIELD(lbl_803120C0,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-case 15: if(other==M2C_FIELD(lbl_803120C0,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
+
+static inline s16 GetPos_97AB4(void) { return WORK_97AB4->script.pos; }
+static inline void SetPos_97AB4(s32 p) { WORK_97AB4->script.pos = p; }
+
+/* t and deckOwner are the same track; the original reaches the deck pointer through a second pointer */
+static inline void SetTrack_97AB4(Track_97AB4 *t, Track_97AB4 *deckOwner, void *deck) {
+    s16 saved = GetPos_97AB4();
+    s32 value;
+    deckOwner->deck = (Deck_97AB4 *)deck;
+    value = FindFrom_97AB4(deckOwner);
+    SetPos_97AB4(saved);
+    t->pos = value;
+    value = FindTo_97AB4(deckOwner);
+    SetPos_97AB4(saved);
+    t->step = value;
+    t->start = t->pos;
+    t->time = 0.0f;
 }
-++*(s16 *)script;
+
+static inline u32 TrackCount_97AB4(Track_97AB4 *t) {
+    return t->deck != NULL ? t->deck->count : 0;
 }
-done01:
-*(s16 *)script=saved;
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,8)=value;
+
+static inline void Select0_97AB4(Track_97AB4 *t) {
+    Track_97AB4 *p = t;
+    if (p != NULL && TrackCount_97AB4(p) != 0) {
+        lbl_80367500 = p;
+    } else {
+        lbl_80367500 = NULL;
+    }
 }
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,16)=M2C_FIELD(((u8 *)lbl_803120C0),f32 *,4); M2C_FIELD(((u8 *)lbl_803120C0),f32 *,12)=(0.0f);M2C_FIELD(second,void **,0)=lbl_80330EAC+736;{ s32 value=0; fn_800340E4(script); 
-for(;;) {
-s32 offset=*(s16 *)script*4;
-switch((s32)script[offset+4]) {
-case 0: case 0x54: goto done10;
-case 4: if(lbl_80330EAC==M2C_FIELD(second,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-case 16: if(other==M2C_FIELD(second,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
+
+static inline void Select1_97AB4(Track_97AB4 *t) {
+    Track_97AB4 *p = t;
+    if (p != NULL && TrackCount_97AB4(p) != 0) {
+        lbl_80367504 = p;
+    } else {
+        lbl_80367504 = NULL;
+    }
 }
-++*(s16 *)script;
-}
-done10:
-*(s16 *)script=saved;
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,24)=value;
-}
-{ s32 value=0; fn_800340E4(script); 
-for(;;) {
-s32 offset=*(s16 *)script*4;
-switch((s32)script[offset+4]) {
-case 0: case 0x54: goto done11;
-case 3: if(lbl_80330EAC==M2C_FIELD(second,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-case 15: if(other==M2C_FIELD(second,void **,0)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-}
-++*(s16 *)script;
-}
-done11:
-*(s16 *)script=saved;
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,28)=value;
-}
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,36)=M2C_FIELD(((u8 *)lbl_803120C0),f32 *,24); M2C_FIELD(((u8 *)lbl_803120C0),f32 *,32)=(0.0f);M2C_FIELD(((u8 *)lbl_803120C0),void **,40)=lbl_80330EAC+1472;{ s32 value=0; fn_800340E4(script); 
-for(;;) {
-s32 offset=*(s16 *)script*4;
-switch((s32)script[offset+4]) {
-case 0: case 0x54: goto done20;
-case 4: if(lbl_80330EAC==M2C_FIELD(((u8 *)lbl_803120C0),void **,40)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-case 16: if(other==M2C_FIELD(((u8 *)lbl_803120C0),void **,40)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-}
-++*(s16 *)script;
-}
-done20:
-*(s16 *)script=saved;
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,44)=value;
-}
-{ s32 value=0; fn_800340E4(script); 
-for(;;) {
-s32 offset=*(s16 *)script*4;
-switch((s32)script[offset+4]) {
-case 0: case 0x54: goto done21;
-case 3: if(lbl_80330EAC==M2C_FIELD(((u8 *)lbl_803120C0),void **,40)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-case 15: if(other==M2C_FIELD(((u8 *)lbl_803120C0),void **,40)) value=(s8)((s16 *)script)[*(s16 *)script*2+3]; break;
-}
-++*(s16 *)script;
-}
-done21:
-*(s16 *)script=saved;
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,48)=value;
-}
-M2C_FIELD(((u8 *)lbl_803120C0),f32 *,56)=M2C_FIELD(((u8 *)lbl_803120C0),f32 *,44); M2C_FIELD(((u8 *)lbl_803120C0),f32 *,52)=(0.0f);{void *p=lbl_803120C0; u32 valid;
-if(p) {void *unit=*(void **)p; if(unit) valid=M2C_FIELD(unit,u32 *,0x280); else valid=0; if(valid) lbl_80367500=p; else lbl_80367500=0;} else lbl_80367500=0;
-p=second;
-if(p) {void *unit=*(void **)p; if(unit) valid=M2C_FIELD(unit,u32 *,0x280); else valid=0; if(valid) lbl_80367504=p; else lbl_80367504=0;} else lbl_80367504=0;
-}
-fn_800340E4(script);
+
+void fn_80097AB4(void) {
+    Track_97AB4 *t;
+    Track_97AB4 *u;
+    s32 i;
+    t = lbl_803120C0;
+    for (i = 0; i < 3; i++) {
+        ClearTrack_97AB4(&t[i]);
+    }
+    u = &t[1];
+    SetTrack_97AB4(lbl_803120C0, lbl_803120C0, &WORK_97AB4->decks[0]);
+    SetTrack_97AB4(&t[1], u, &WORK_97AB4->decks[1]);
+    SetTrack_97AB4(&t[2], &t[2], &WORK_97AB4->decks[2]);
+    Select0_97AB4(&lbl_803120C0[0]);
+    Select1_97AB4(u);
+    fn_800340E4(&WORK_97AB4->script);
 }
 
 s32 fn_80098094(void);

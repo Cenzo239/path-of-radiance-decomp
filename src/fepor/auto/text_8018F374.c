@@ -724,7 +724,7 @@ extern "C" void fn_8018F6E8(void *arg0, s32 arg1) {
         virtual void v8() = 0;
         virtual void v9() = 0;
     };
-    void fn_80006B18(s16, s16, s32, s32, s32);
+    void fn_80006B18(s16, s32, s32, s32, s32);
     void fn_80007668(s32 *);
     void fn_80007884(void);
     void fn_80007898(s32);

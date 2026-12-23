@@ -121,7 +121,7 @@ extern "C" void fn_8001EDA0(void *);
 extern "C" void fn_8002F728(void *);
 extern "C" void fn_8002A63C(void *arg0);
 #pragma cplusplus on
-extern "C" void fn_8002A784(void *unit, u8 *arg1) {
+extern "C" void fn_8002A784(void *unit, const u8 *arg1) {
     void fn_8001EDA0(void *);
     void fn_8002F728(void *);
     extern u8 lbl_80284DB0[];

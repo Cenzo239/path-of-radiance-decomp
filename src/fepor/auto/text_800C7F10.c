@@ -674,301 +674,126 @@ s32 fn_800C802C(void *arg0, s32 arg1) {
  return result;
 }
 
-void fn_800C8328(void *unused, void *dest, s32 index, String *str)
-{
-    M2C_UNK *fn_800C93EC(void *);
-    void strncpy(char *, const char *, s32);
-    int fn_802355BC(char*);
-    f64 fn_80234524(char *);
+#pragma cplusplus on
+extern "C" {
+M2C_UNK *fn_800C93EC(void *);
+void strncpy(char *, const char *, s32);
+int fn_802355BC(char *);
+f64 fn_80234524(char *);
+}
 
-    typedef struct { u32 d[8]; } Val32;
+struct Param_800C8328 {
+    union {
+        s32 i[8];
+        f32 f[8];
+        s16 h[16];
+        char c[32];
+    };
+    Param_800C8328() {}
+    Param_800C8328(s32 value) { i[0] = value; i[1] = 0; i[2] = 0; i[3] = 0; }
+    Param_800C8328(f32 value) { i[0] = i[1] = i[2] = i[3] = 0; f[0] = value; }
+    Param_800C8328(const char *text) { i[0] = i[1] = i[2] = i[3] = 0; strncpy(c, text, 0x20); }
+};
+typedef struct {
+    s32 i[4];
+} Param4_800C8328;
+typedef struct {
+    u8 pad0[0x18];
+    Param_800C8328 param; /* 0x18 */
+} Entry_800C8328;
 
-    volatile Val32 sp18;
-    volatile Val32 sp38;
-    volatile Val32 sp58;
-    volatile Val32 sp78;
-    volatile Val32 sp98;
-    volatile Val32 spB8;
-    Val32 spD8;
-    Val32 spF8;
-    Val32 sp118;
-    volatile Val32 sp138;
-    Val32 sp158;
-    volatile Val32 sp178;
-    volatile Val32 sp198;
-    Val32 sp1B8;
-    volatile Val32 sp1D8;
-    Val32 sp1F8;
-    volatile Val32 sp218;
-    Val32 sp238;
-    volatile Val32 sp258;
-    volatile Val32 sp278;
-    Val32 sp298;
-    volatile Val32 sp2B8;
-    void *dst;
-    s32 idx;
-    String *s;
-    char *p;
-    s32 k;
+/* 0: text, 1: whole number, 2: number with a decimal point, -1: empty */
+static inline s32 TextKind_800C8328(const String *s) {
     s32 kind;
-    s8 c;
-    char *src;
-    s32 val;
-    f32 fval;
-    u32 w0, w1, w2, w3, w4, w5, w6, w7;
-    u32 packed;
-    Val32 *dv;
-
-    (void)unused;
-    dst = dest;
-    idx = index;
-    s = str;
-    dv = (Val32 *)((u8 *)dst + 0x18);
-
-    p = *(char **)((u8 *)s + 8);
-    k = *(s32 *)s;
+    s32 i;
+    char *p = s->data;
+    s32 n = (s32)s->size;
     kind = -1;
-    if (k > 0) {
-        for (; k != 0; k--) {
-            c = (s8)*p;
-            if (c < 0x30) {
-                goto check_sign;
-            }
-            if (c <= 0x39) {
-                goto numeric;
-            }
-        check_sign:
-            if (c != 0x2D && c != 0x2E) {
+    for (i = 0; i < n; i++) {
+        s8 c = *p;
+        if (c < '0' || c > '9') {
+            if (c != '-' && c != '.') {
                 kind = 0;
                 break;
             }
-            if (c == 0x2E) {
+            if (c == '.') {
                 kind = 2;
                 break;
             }
-            goto next; /* '-': keep scanning, kind unchanged */
-        numeric:
+        } else {
             kind = 1;
-        next:
-            p += 1;
         }
+        p++;
     }
+    return kind;
+}
 
-    if (kind == 1) {
-        goto case_int;
-    } else if (kind >= 2) {
-        if (kind >= 3) {
-            return;
-        }
-        goto case_float;
-    } else if (kind >= 0) {
-        goto case_str;
-    }
-    return;
+static inline void SetParam_800C8328(Entry_800C8328 *e, Param_800C8328 v) {
+    e->param = v;
+}
+static inline void SetRef_800C8328(Entry_800C8328 *e, const Param_800C8328 &v) {
+    e->param = v;
+}
 
-case_str:
-    src = (char *)fn_800C93EC(s);
-    sp118.d[3] = 0;
-    sp118.d[2] = 0;
-    sp118.d[1] = 0;
-    sp118.d[0] = 0;
-    strncpy((char *)&sp118, src, 0x20);
-    sp2B8 = sp118;
-    *dv = sp118;
-    return;
+static inline Param_800C8328 Text_800C8328(const char *t) { Param_800C8328 v(t); return v; }
+static inline Param_800C8328 Word_800C8328(s32 t) { Param_800C8328 v(t); return v; }
+static inline Param_800C8328 Float_800C8328(f32 t) { Param_800C8328 v(t); return v; }
+static inline void SetText_800C8328(Entry_800C8328 *e, const char *t) { SetRef_800C8328(e, Text_800C8328(t)); }
+static inline void SetWord0_800C8328(Entry_800C8328 *e, s32 t) { SetRef_800C8328(e, Word_800C8328(t)); }
+static inline void SetFloat0_800C8328(Entry_800C8328 *e, f32 t) { SetRef_800C8328(e, Float_800C8328(t)); }
+static inline void SetHalf_800C8328(Entry_800C8328 *e, s32 index, s32 value) {
+    Param_800C8328 v = e->param;
+    v.h[index] = value;
+    SetParam_800C8328(e, v);
+}
 
-case_int:
-    if (idx == 4) {
-        w0 = dv->d[0];
-        w1 = dv->d[1];
-        w2 = dv->d[2];
-        w3 = dv->d[3];
-        w4 = dv->d[4];
-        w5 = dv->d[5];
-        w6 = dv->d[6];
-        w7 = dv->d[7];
+static inline void SetWord_800C8328(Entry_800C8328 *e, s32 index, s32 value) {
+    Param_800C8328 v = e->param;
+    v.i[index] = value;
+    SetParam_800C8328(e, v);
+}
 
-        packed = w0;
-        ((s16 *)&packed)[0] = (s16)w0;
-        sp8_store:
-        sp278.d[0] = packed;
-        {
-            u32 save0 = w0;
-            dv->d[0] = packed;
-            dv->d[1] = w1;
-            dv->d[2] = w2;
-            dv->d[3] = w3;
-            dv->d[4] = w4;
-            dv->d[5] = w5;
-            dv->d[6] = w6;
-            dv->d[7] = w7;
+static inline void SetFloat_800C8328(Entry_800C8328 *e, s32 index, f32 value) {
+    Param_800C8328 v = e->param;
+    v.f[index] = value;
+    SetParam_800C8328(e, v);
+}
 
-            {
-                u32 cur = dv->d[0];
-                u32 p0 = cur;
-                ((s16 *)&p0)[1] = (s16)w1;
-                dv->d[0] = p0;
-                dv->d[1] = dv->d[1];
-                dv->d[2] = dv->d[2];
-                dv->d[3] = dv->d[3];
-                dv->d[4] = w4;
-                dv->d[5] = w5;
-                dv->d[6] = w6;
-                dv->d[7] = w7;
-                sp78 = *dv;
-                sp18 = *dv;
-                sp278.d[1] = w1;
-                sp278.d[2] = w2;
-                sp278.d[3] = w3;
-                sp278.d[4] = w4;
-                sp278.d[5] = w5;
-                sp278.d[6] = w6;
-                sp278.d[7] = w7;
-                sp298 = sp278;
-                (void)save0;
+/* Store the index-th argument of an entry. From the fifth on, all arguments are kept as halfwords. */
+extern "C" void fn_800C8328(void *unused, void *dest, s32 index, const String *str) {
+    Entry_800C8328 *e = (Entry_800C8328 *)dest;
+    switch (TextKind_800C8328(str)) {
+    case 0:
+        SetText_800C8328(e, (char *)fn_800C93EC((void *)str));
+        break;
+    case 1:
+        if (index == 4) {
+            s32 i;
+            Param4_800C8328 old;
+            old = *(Param4_800C8328 *)&e->param;
+            for (i = 0; i < 4; i++) {
+                SetHalf_800C8328(e, i, old.i[i]);
             }
-
-            {
-                u32 cur1;
-                u32 p1;
-                u32 a0 = dv->d[0];
-                cur1 = dv->d[1];
-                w2 = dv->d[2];
-                w3 = dv->d[3];
-                w4 = dv->d[4];
-                w5 = dv->d[5];
-                w6 = dv->d[6];
-                w7 = dv->d[7];
-                ((s16 *)&cur1)[0] = (s16)w2;
-                dv->d[0] = a0;
-                dv->d[1] = cur1;
-                dv->d[2] = w2;
-                dv->d[3] = w3;
-                dv->d[4] = w4;
-                dv->d[5] = w5;
-                dv->d[6] = w6;
-                dv->d[7] = w7;
-
-                {
-                    u32 now1 = dv->d[1];
-                    p1 = now1;
-                    ((s16 *)&p1)[1] = (s16)w3;
-                    dv->d[0] = dv->d[0];
-                    dv->d[1] = p1;
-                    dv->d[2] = w2;
-                    dv->d[3] = w3;
-                    dv->d[4] = w4;
-                    dv->d[5] = w5;
-                    dv->d[6] = w6;
-                    dv->d[7] = w7;
-                    sp98.d[0] = a0;
-                    spB8 = *dv;
-                    sp38.d[0] = a0;
-                    sp38.d[1] = cur1;
-                    sp38.d[2] = w2;
-                    sp38.d[3] = w3;
-                    sp38.d[4] = w4;
-                    sp38.d[5] = w5;
-                    sp38.d[6] = w6;
-                    sp38.d[7] = w7;
-                    sp58 = *dv;
-                }
-            }
+            SetHalf_800C8328(e, index, fn_802355BC((char *)fn_800C93EC((void *)str)));
+        } else if (index > 4) {
+            SetHalf_800C8328(e, index, fn_802355BC((char *)fn_800C93EC((void *)str)));
+        } else if (index != 0) {
+            SetWord_800C8328(e, index, fn_802355BC((char *)fn_800C93EC((void *)str)));
+        } else {
+            SetWord0_800C8328(e, fn_802355BC((char *)fn_800C93EC((void *)str)));
         }
-
-        src = (char *)fn_800C93EC(s);
-        val = fn_802355BC(src);
-        sp238 = *dv;
-        ((s16 *)sp238.d)[idx] = (s16)val;
-        *dv = sp238;
-        sp258 = sp238;
-        return;
-    }
-
-    if (idx > 4) {
-        src = (char *)fn_800C93EC(s);
-        val = fn_802355BC(src);
-        sp1F8 = *dv;
-        ((s16 *)sp1F8.d)[idx] = (s16)val;
-        *dv = sp1F8;
-        sp218 = sp1F8;
-        return;
-    }
-
-    if (idx != 0) {
-        src = (char *)fn_800C93EC(s);
-        val = fn_802355BC(src);
-        sp1B8 = *dv;
-        sp1B8.d[idx] = (u32)val;
-        *dv = sp1B8;
-        sp1D8 = sp1B8;
-        return;
-    }
-
-    src = (char *)fn_800C93EC(s);
-    val = fn_802355BC(src);
-    dv->d[0] = (u32)val;
-    dv->d[1] = 0;
-    dv->d[2] = 0;
-    dv->d[3] = 0;
-    spF8.d[0] = (u32)val;
-    spF8.d[1] = 0;
-    spF8.d[2] = 0;
-    spF8.d[3] = 0;
-    sp198.d[0] = (u32)val;
-    sp198.d[1] = 0;
-    sp198.d[2] = 0;
-    sp198.d[3] = 0;
-    /* PORT NOTE: the original copies uninitialised stack words into d[4..7] here. */
-    sp198.d[4] = spF8.d[4];
-    sp198.d[5] = spF8.d[5];
-    sp198.d[6] = spF8.d[6];
-    sp198.d[7] = spF8.d[7];
-    dv->d[4] = sp198.d[4];
-    dv->d[5] = sp198.d[5];
-    dv->d[6] = sp198.d[6];
-    dv->d[7] = sp198.d[7];
-    return;
-
-case_float:
-    if (idx != 0) {
-        src = (char *)fn_800C93EC(s);
-        fval = (f32)fn_80234524(src);
-        sp158 = *dv;
-        ((f32 *)sp158.d)[idx] = fval;
-        *dv = sp158;
-        sp178 = sp158;
-        return;
-    }
-
-    src = (char *)fn_800C93EC(s);
-    fval = (f32)fn_80234524(src);
-    {
-        u32 slot = 0;
-        *(f32 *)&slot = fval;
-        spD8.d[0] = slot;
-        dv->d[0] = slot;
-        dv->d[1] = 0;
-        dv->d[2] = 0;
-        dv->d[3] = 0;
-        spD8.d[1] = 0;
-        spD8.d[2] = 0;
-        spD8.d[3] = 0;
-        sp138.d[0] = slot;
-        sp138.d[1] = 0;
-        sp138.d[2] = 0;
-        sp138.d[3] = 0;
-        /* PORT NOTE: the original copies uninitialised stack words into d[4..7] here. */
-        sp138.d[4] = spD8.d[4];
-        sp138.d[5] = spD8.d[5];
-        sp138.d[6] = spD8.d[6];
-        sp138.d[7] = spD8.d[7];
-        dv->d[4] = sp138.d[4];
-        dv->d[5] = sp138.d[5];
-        dv->d[6] = sp138.d[6];
-        dv->d[7] = sp138.d[7];
+        break;
+    case 2:
+        if (index != 0) {
+            SetFloat_800C8328(e, index, fn_80234524((char *)fn_800C93EC((void *)str)));
+        } else {
+            SetFloat0_800C8328(e, fn_80234524((char *)fn_800C93EC((void *)str)));
+        }
+        break;
     }
 }
+#pragma cplusplus reset
+
 
 s32 fn_800C8A9C(u8 *self,u8 *base) {
  void fn_800C94F8(void *,u32,u32,void *,u32);

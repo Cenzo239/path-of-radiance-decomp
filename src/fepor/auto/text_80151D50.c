@@ -1063,7 +1063,7 @@ void fn_80154370(s16 arg0, s16 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
     void fn_80007884(void);
     void fn_8006ECCC(s32, void *, s32);
     void fn_8000770C(f32, f32, f32, f32, f32, f32);
-    void fn_8001019C(s16, s16, s32, s32, s16, ...);
+    void fn_8001019C(s32, s16, s32, s32, s16, ...);
     void fn_80009E64(s32, f32);
     extern u8 lbl_802774F0[];
     extern const f32 lbl_8036A874;

@@ -214,7 +214,7 @@ static inline void Advance(ItemNode *&n, s16 k) {
 static inline Item *Selected(ItemWin *w) {
     s32 col = w->Column();
     ItemList *l = &w->cols[col];
-    s16 *pk = &w->cur[col];
+    const s16 *pk = &w->cur[col];
     if (l->count == 0) {
         return NULL;
     }

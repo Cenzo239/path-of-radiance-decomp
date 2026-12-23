@@ -49,15 +49,16 @@ extern f32 lbl_8036B5E0;
 }
 
 static inline s32 Half_1D28A8(s16 h) { return (h - fn_800102BC(-1, lbl_8036B5E0)) >> 1; }
-static inline s16 Centre_1D28A8(s16 h) { return Half_1D28A8(h); }
-static inline s16 Bottom_1D28A8(s16 h) { return fn_800102BC(-1, lbl_8036B5E0) + Half_1D28A8(h); }
+static inline s32 Centre_1D28A8(s16 h) { return Half_1D28A8(h); }
+static inline s32 TextY_1D28A8(s32 a, s32 b) { return a + b; }
+static inline s32 Bottom_1D28A8(s16 h) { return fn_800102BC(-1, lbl_8036B5E0) + Half_1D28A8(h); }
 
 extern "C" void fn_801D28A8(Win_1D28A8 *self, s16 x, s16 y, Row_1D28A8 *row) {
     s16 lineX;
     s16 lineW;
     bool dim;
     const char *name;
-    s16 lineY;
+    s32 lineY;
     Color_1D28A8 col;
     s16 dy;
 
@@ -74,13 +75,14 @@ extern "C" void fn_801D28A8(Win_1D28A8 *self, s16 x, s16 y, Row_1D28A8 *row) {
     fn_8001019C(x, (s16)(y + dy), dim, name);
     lineW = self->GetW() - self->padX - 0x10;
     lineX = x - 0x10;
-    lineY = y + Bottom_1D28A8(self->RowH());
+    lineY = (s16)Bottom_1D28A8(self->RowH()) + y;
     col.r = 0xFF;
     col.g = 0xFF;
     col.b = 0xFF;
     col.a = 0x33;
-    fn_80161AA8(lineX, lineY, (s16)(lineX + lineW), lineY, 0x10, &col);
-    fn_80152B4C(x + 0xC0, (s16)(y + (dy + 6)), fn_800BE798(row->id), 0x10);
+    fn_80161AA8(lineX, (s16)lineY, (s16)(lineX + lineW), lineY, 0x10, &col);
+    
+    fn_80152B4C(x + 0xC0, (s16)(y + 6 + dy), fn_800BE798(row->id), 0x10);
 }
 #pragma cplusplus reset
 #pragma use_lmw_stmw reset

@@ -38,14 +38,15 @@ extern f32 lbl_8036B570;
 extern f32 lbl_8036B574;
 extern GXColor lbl_8036C530;
 
-static inline void SetColor_801D029C(Sub_801D029C *s, GXColor c) {
+static inline void SetColor_801D029C(Sub_801D029C *s, const GXColor c) {
     s->color.r = c.r;
     s->color.g = c.g;
     s->color.b = c.b;
     s->color.a = c.a;
 }
 
-static inline void SetTint_801D029C(Sub_801D029C *s, u8 r, u8 g, u8 b) {
+static inline void SetScale_801D029C(Sprite_801D029C *s, f32 v) { s->sub->scale = v; }
+static inline void SetTint_801D029C(Sub_801D029C *s, int r, int g, int b) {
     GXColor col;
     col = lbl_8036C530;
     col.r = r;
@@ -54,12 +55,9 @@ static inline void SetTint_801D029C(Sub_801D029C *s, u8 r, u8 g, u8 b) {
     SetColor_801D029C(s, col);
 }
 
-void fn_801D029C(Obj_801D029C *obj, s32 idx, s32 x, s32 y, u8 *rgb, f32 scale) {
+void fn_801D029C(Obj_801D029C *obj, s32 idx, s32 x, s32 y, const u8 *rgb, f32 scale) {
     Slot_801D029C *slot;
     Sprite_801D029C *spr;
-    s32 r;
-    s32 g;
-    s32 b;
 
     slot = &obj->slots[idx];
     slot->active = 1;
@@ -67,10 +65,7 @@ void fn_801D029C(Obj_801D029C *obj, s32 idx, s32 x, s32 y, u8 *rgb, f32 scale) {
     spr = fn_8005397C((const char *)(lbl_8027DF20 + 0x1C9), obj->x150);
     slot->sprite = spr;
     fn_800536B0(spr, x, y, 935.0f);
-    r = rgb[0] >> 1;
-    g = rgb[1] >> 1;
-    b = rgb[2] >> 1;
-    spr->sub->scale = 0.2f * scale;
-    SetTint_801D029C(spr->sub, r, g, b);
+    SetScale_801D029C(spr, 0.2f * scale);
+    SetTint_801D029C(spr->sub, rgb[0] >> 1, rgb[1] >> 1, rgb[2] >> 1);
     spr->sub->flags |= 0x1004;
 }
