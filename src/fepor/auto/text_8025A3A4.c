@@ -1275,7 +1275,7 @@ if (voice[0x90] == 4 || voice[0x90] == 5) {
         *(u32 *)(voice + 0x78) = *(u32 *)(voice + 0x94);
         loopEnd = (pos / 14) * 16 + 2;
         loopEnd += pos % 14;
-        loopEnd = base + loopEnd;
+        loopEnd = loopEnd + base;
         *(u16 *)(dsp + 0x76) = (u16)(loopEnd >> 16);
         *(u16 *)(dsp + 0x78) = (u16)loopEnd;
         voice[0x9C] = 1;

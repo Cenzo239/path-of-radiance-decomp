@@ -346,7 +346,6 @@ void *fn_8005D474(char *name, u16 flags);
 /* Drop one ref on a file-cache entry; when the count hits zero, cancel loads, wait, and free it. */
 void fn_8005D690(u8 *entry);
 #pragma use_lmw_stmw on
-#pragma global_optimizer off
 void fn_8005D9A8(u8 *arg0);
 #pragma global_optimizer on
 
@@ -376,6 +375,65 @@ void fn_8005E070(s32 arg0, void *arg1);
 
 void fn_8005E0F0(void);
 #pragma use_lmw_stmw on
+/* does the extension of path p equal ext? */
+static inline u8 HasExt(char *p, char *ext) {
+    char c;
+    while ((c = *p) != 0) {
+        if (c == '.') break;
+        p++;
+    }
+    while ((c = *p) != 0) {
+        if (c != *ext) break;
+        ext++;
+        p++;
+        if (*ext == 0 && *p == 0) return 1;
+    }
+    return 0;
+}
+/* allocate size bytes in the heap, named by the last 15 characters of the path */
+static inline u32 AllocNamed(s32 heap, u32 size, char *name) {
+    s32 fn_800C44F4(s32);
+    u32 fn_800C4604(s8, s32, char *, s32);
+    u32 strlen(char *);
+    s32 off;
+    if (fn_800C44F4(heap) < size) return 0;
+    off = (s32)strlen(name) - 0xF;
+    if (off < 0) off = 0;
+    return fn_800C4604(heap, size, name + off, size);
+}
+/* allocate size bytes in the heap, named by the last 15 characters of the path */
+static inline u32 AllocNamedS(u32 size, s32 heap, char *name) {
+    s32 fn_800C44F4(s32);
+    u32 fn_800C4604(s8, s32, char *, s32);
+    u32 strlen(char *);
+    s32 off;
+    if (fn_800C44F4(heap) < size) return 0;
+    off = (s32)strlen(name) - 0xF;
+    if (off < 0) off = 0;
+    return fn_800C4604(heap, size, name + off, size);
+}
+/* lower-case the path in place, copy it to dst and hash it */
+static inline void HashPath(u8 *arg0, char *src) {
+    s32 ctr;
+    char c;
+    if (*src == '/') {
+        src++;
+    }
+    *(s32 *)(arg0 + 0x2C) = 0;
+    for (ctr = 0; ctr < 0x29; ctr++) {
+        c = *src;
+        if (c >= 'A' && c <= 'Z') {
+            *src = c + 0x20;
+        }
+        arg0[ctr] = *src;
+        c = *src;
+        if (c == 0) {
+            break;
+        }
+        src++;
+        *(s32 *)(arg0 + 0x2C) = c + *(s32 *)(arg0 + 0x2C) * 0x25;
+    }
+}
 void fn_8005E12C(u8 *arg0, char *arg1, u16 arg2) {
     s64 OSGetTime(void);
     u32 fn_8005E594(s32, u32, char*);
@@ -388,168 +446,23 @@ void fn_8005E12C(u8 *arg0, char *arg1, u16 arg2) {
     extern char lbl_8026B330[];
     extern u8 lbl_803672E8;
     u32 strlen(char *);
-    char *src;
-    unsigned ctr;
-    char *p;
-    char *ext;
-    u8 match;
-    u8 ch;
-    s8 sc;
-    s32 size;
-    s32 off;
-    u32 res;
-    s32 z;
-    u16 flags;
-    u8 *dst;
-    s8 drive;
 
-    flags = arg2;
-    src = arg1;
-    if ((s8)arg1[0] == (s8)'/') {
-        src = src + 1;
-    }
-    z = 0;
-    dst = arg0;
-    *(s32 *)(arg0 + 0x2C) = z;
-    for (ctr = 0x29; ctr != 0; ctr--) {
-        ch = *(u8 *)src;
-        sc = (s8)ch;
-        if (sc >= 'A' && sc <= 'Z') {
-            *(u8 *)src = (u8)(ch + 0x20);
-        }
-        *dst = *(u8 *)src;
-        ch = *(u8 *)src;
-        sc = (s8)ch;
-        if (sc == 0) {
-            break;
-        }
-        sc = (s8)ch;
-        *(s32 *)(arg0 + 0x2C) = sc + *(s32 *)(arg0 + 0x2C) * 0x25;
-        dst = dst + 1;
-        src = src + 1;
-    }
+    HashPath(arg0, arg1);
 
     DVDOpen(arg1, arg0 + 0x40);
     arg0[0x29] = lbl_803672E8;
     *(u16 *)(arg0 + 0x32) = 0;
-    *(u16 *)(arg0 + 0x30) = flags;
+    *(u16 *)(arg0 + 0x30) = arg2;
     *(u32 *)(arg0 + 0x34) = (u32)(OSGetTime() / (*(u32 *)0x800000F8 >> 2));
     *(u8 **)(arg0 + 0x6C) = arg0;
 
-    p = arg1;
-    ext = lbl_8026B330 + 0x221;
-    goto find1_chk;
-find1:
-    sc = (s8)sc;
-    if (sc == '.') {
-        goto cmp1;
-    }
-    p += 1;
-find1_chk:
-    sc = (s8)*p;
-    if (sc != 0) {
-        goto find1;
-    }
-    goto cmp1;
-cmp1:
-cmp1_body:
-    ch = *(u8 *)ext;
-    sc = (s8)sc;
-    if (sc == (s8)ch) {
-        ch = *(u8 *)++ext;
-        p += 1;
-        if ((s8)ch != 0) {
-            sc = (s8)*p;
-            goto cmp1_body;
-        }
-        if ((s8)*p != 0) {
-            sc = (s8)*p;
-            goto cmp1_body;
-        }
-        match = 1;
-        goto done1;
-    }
-    match = 0;
-done1:
-    if (match) {
+    if (HasExt(arg1, lbl_8026B330 + 0x221)) {
         *(u16 *)(arg0 + 0x30) |= 0xC00;
     }
-
-    p = arg1;
-    ext = lbl_8026B330 + 0x226;
-    goto find2_chk;
-find2:
-    sc = (s8)sc;
-    if (sc == '.') {
-        goto cmp2;
-    }
-    p += 1;
-find2_chk:
-    sc = (s8)*p;
-    if (sc != 0) {
-        goto find2;
-    }
-    goto cmp2;
-cmp2:
-cmp2_body:
-    ch = *(u8 *)ext;
-    sc = (s8)sc;
-    if (sc == (s8)ch) {
-        ch = *(u8 *)++ext;
-        p += 1;
-        if ((s8)ch != 0) {
-            sc = (s8)*p;
-            goto cmp2_body;
-        }
-        if ((s8)*p != 0) {
-            sc = (s8)*p;
-            goto cmp2_body;
-        }
-        match = 1;
-        goto done2;
-    }
-    match = 0;
-done2:
-    if (match) {
+    if (HasExt(arg1, lbl_8026B330 + 0x226)) {
         *(u16 *)(arg0 + 0x30) |= 0x800;
     }
-
-    p = arg1;
-    ext = lbl_8026B330 + 0x22B;
-    goto find3_chk;
-find3:
-    sc = (s8)sc;
-    if (sc == '.') {
-        goto cmp3;
-    }
-    p += 1;
-find3_chk:
-    sc = (s8)*p;
-    if (sc != 0) {
-        goto find3;
-    }
-    goto cmp3;
-cmp3:
-cmp3_body:
-    ch = *(u8 *)ext;
-    sc = (s8)sc;
-    if (sc == (s8)ch) {
-        ch = *(u8 *)++ext;
-        p += 1;
-        if ((s8)ch != 0) {
-            sc = (s8)*p;
-            goto cmp3_body;
-        }
-        if ((s8)*p != 0) {
-            sc = (s8)*p;
-            goto cmp3_body;
-        }
-        match = 1;
-        goto done3;
-    }
-    match = 0;
-done3:
-    if (match) {
+    if (HasExt(arg1, lbl_8026B330 + 0x22B)) {
         *(u16 *)(arg0 + 0x30) |= 0x400;
     }
 
@@ -559,35 +472,13 @@ done3:
         *(u32 *)(arg0 + 0x38) = fn_800C45B8(-*(s32 *)(arg0 + 0x3C), lbl_8026B330 + 5, 0);
     } else {
         if (*(volatile u16 *)(arg0 + 0x30) & 2) {
-            drive = (s8)arg0[0x29];
-            size = *(s32 *)(arg0 + 0x3C) + 1;
-            if (fn_800C44F4(drive) < (u32)size) {
-                res = 0;
-            } else {
-                off = (s32)strlen(arg1) - 0xF;
-                if (off < 0) {
-                    off = 0;
-                }
-                res = fn_800C4604(drive, size, arg1 + off, size);
-            }
-            *(u32 *)(arg0 + 0x38) = res;
+            *(u32 *)(arg0 + 0x38) = AllocNamedS(*(s32 *)(arg0 + 0x3C) + 1, *(s8 *)(arg0 + 0x29), arg1);
             *(u8 *)(*(u8 **)(arg0 + 0x3C) + *(u32 *)(arg0 + 0x38)) = 0;
         } else {
-            size = *(s32 *)(arg0 + 0x3C);
-            drive = (s8)arg0[0x29];
-            if (fn_800C44F4(drive) < (u32)size) {
-                res = 0;
-            } else {
-                off = (s32)strlen(arg1) - 0xF;
-                if (off < 0) {
-                    off = 0;
-                }
-                res = fn_800C4604(drive, size, arg1 + off, size);
-            }
-            *(u32 *)(arg0 + 0x38) = res;
+            *(u32 *)(arg0 + 0x38) = AllocNamed(*(s8 *)(arg0 + 0x29), *(s32 *)(arg0 + 0x3C), arg1);
         }
         if (*(u32 *)(arg0 + 0x38) == 0) {
-            *(u32 *)(arg0 + 0x38) = fn_8005E594((s8)arg0[0x29], *(s32 *)(arg0 + 0x3C), arg1);
+            *(u32 *)(arg0 + 0x38) = fn_8005E594(*(s8 *)(arg0 + 0x29), *(s32 *)(arg0 + 0x3C), arg1);
         }
     }
 

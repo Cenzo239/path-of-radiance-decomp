@@ -74,14 +74,14 @@ static inline void KickSide(Ch *e, Side *s, u16 fl, u32 skip) {
     alen = (len + 0x1F) & ~0x1F;
 
     if (!(fl & 0x400)) {
-        fn_800B49E0(s->handle, s->bufs[1 - s->cur], alen, e->base + (pos + skip), fn_800B1720);
+        fn_800B49E0(s->handle, s->bufs[1 - s->cur], alen, e->base + (skip + pos), fn_800B1720);
     } else {
         u32 aram = lbl_80317338.aram[e->slot];
         u32 src;
 
         src = pos + skip;
         src += aram;
-        src = e->base + src;
+        src = src + e->base;
         DCInvalidateRange(s->bufs[1 - s->cur], 0x8000);
         ARQPostRequest(s->req, (u32)s, 1, 0, src, (u32)s->bufs[1 - s->cur], alen, fn_800B16EC);
     }

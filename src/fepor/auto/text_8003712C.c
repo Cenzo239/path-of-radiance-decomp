@@ -364,7 +364,7 @@ static inline void TrimBonus_712C(u8 *self, s32 i) {
 static inline void TrimBonusTo_712C(u8 *self, s32 unitOffset, s32 classOffset, s32 bonusOffset, s32 cap) {
     u8 *unit = *(u8 **)(self + 0x188);
     u8 *cls = *(u8 **)(self + 0x18C);
-    s8 excess = (s8)(self[bonusOffset] + (unit[unitOffset] + cls[classOffset])) - cap;
+    s8 excess = (s8)(self[bonusOffset] + (cls[classOffset] + unit[unitOffset])) - cap;
     if (excess < 0) {
         excess = 0;
     }

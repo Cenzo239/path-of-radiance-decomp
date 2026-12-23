@@ -7,15 +7,15 @@ extern void *lbl_8028FDB0[];
 extern void *lbl_80292230[];
 extern void *lbl_80295478[];
 extern void *lbl_80298448[];
-extern f32 lbl_8036B4D0;
 }
 
 struct Base0_1CD0D0 {
     void **vtbl; /* 0x00 */
     s32 refs;    /* 0x04 */
-    void Init0() {
+    Base0_1CD0D0 *Init0() {
         vtbl = lbl_8028FDB0;
         refs = 0;
+        return this;
     }
 };
 
@@ -41,9 +41,13 @@ struct Base1_1CD0D0 : Base0_1CD0D0 {
     s32 x34;
     s32 x38;
 
-    void Init1(s16 x, s16 y, s16 rot) {
-        Init0();
-        vtbl = lbl_80292230;
+    Base1_1CD0D0 *Init1(s16 x, s16 y, s16 rot) {
+        Base1_1CD0D0 *p = (Base1_1CD0D0 *)Init0();
+        p->vtbl = lbl_80292230;
+        p->Set(x, y, rot);
+        return this;
+    }
+    void Set(s16 x, s16 y, s16 rot) {
         x08 = -1;
         x0A = x;
         x0C = y;
@@ -83,7 +87,7 @@ struct Sub_1CD0D0 {
     u8 r, g, b, a; /* 0x20 */
     f32 x24;
 
-    void Init(s32 kind, s32 v) {
+    void Init(s32 kind) {
         vtbl = lbl_80295478;
         x04 = 0;
         x08 = kind;
@@ -97,8 +101,8 @@ struct Sub_1CD0D0 {
         g = 0xFF;
         b = 0xFF;
         a = 0xFF;
-        x24 = lbl_8036B4D0;
-        ((void (*)(Sub_1CD0D0 *, s32))vtbl[0xC / 4])(this, v);
+        x24 = 0.0f;
+        ((void (*)(Sub_1CD0D0 *))vtbl[0xC / 4])(this);
     }
 };
 
@@ -130,9 +134,9 @@ extern "C" Obj_1CD0D0 *fn_801CD0D0(Obj_1CD0D0 *self, s16 x, s16 y, s16 rot, s32 
     self->x4A = 0;
     self->x4C = -1;
     self->x4E = -1;
-    self->x58 = lbl_8036B4D0;
-    self->sub1.Init(2, 2);
-    self->sub2.Init(3, 1);
+    self->x58 = 0.0f;
+    self->sub1.Init(2);
+    self->sub2.Init(3);
     ((void (*)(Obj_1CD0D0 *))self->vtbl[0x28 / 4])(self);
     return self;
 }

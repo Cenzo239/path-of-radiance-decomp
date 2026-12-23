@@ -117,17 +117,47 @@ static inline F ForEach(Node *it, Node *end, F f) {
     return f;
 }
 
+static inline void MoveCursor(ListWin *w, s16 x, s16 y) {
+    if (w->curX < 0 || w->curY < 0) {
+        w->curX = x;
+        w->curY = y;
+    } else {
+        w->curX = (w->curX + x + 1) >> 1;
+        w->curY = (w->curY + y + 1) >> 1;
+    }
+}
+
+static inline u8 CtxIdle(Ctx *c) {
+    u8 r = 0;
+    if (c->x2d == 0 && c->x2e == 0) {
+        r = 1;
+    }
+    return r;
+}
+
+static inline void *CtxTop(Ctx *c) {
+    return c->x34 != NULL ? c->x38->owner : NULL;
+}
+
+static inline u8 CtxIsTop(Ctx *c, void *w) {
+    u8 r = 0;
+    if (CtxIdle(c) && CtxTop(c) == w) {
+        r = 1;
+    }
+    return r;
+}
+
 extern "C" void fn_80142C00(ListWin *w, Ctx *ctx) {
     s32 col;
-    s16 y;
     u8 active;
     ColView *c;
     s16 count;
     s32 x;
-    void *owner;
+    s16 y;
 
     Bind2nd b(MemFun(&Child::Draw), ctx);
-    ForEach(w->children.next, &w->children, b);
+    Node *end = &w->children;
+    ForEach(w->children.next, end, b);
     w->DrawBase(ctx);
     col = w->Column();
     c = (ColView *)((s16 *)w + col);
@@ -137,33 +167,11 @@ extern "C" void fn_80142C00(ListWin *w, Ctx *ctx) {
         c->bottom = 0;
     }
     x = (s16)w->x88;
-    y = w->x8a + ((s16)(c->bottom - c->top) << 5);
-    if (w->curX < 0 || w->curY < 0) {
-        w->curX = x;
-        w->curY = y;
-    } else {
-        s32 nx = (s16)x + 1;
-        s32 ny = y + 1;
-        w->curX = (w->curX + nx) >> 1;
-        w->curY = (w->curY + ny) >> 1;
-    }
+    s16 row = c->bottom - c->top;
+    y = (row << 5) + w->x8a;
+    MoveCursor(w, x, y);
     if (w->x4c != 0) {
-        u8 sel;
-        active = 0;
-        sel = active;
-        if (ctx->x2d == 0 && ctx->x2e == 0) {
-            sel = 1;
-        }
-        if (sel != 0) {
-            if (ctx->x34 != NULL) {
-                owner = ctx->x38->owner;
-            } else {
-                owner = NULL;
-            }
-            if (owner == w) {
-                active = 1;
-            }
-        }
+        active = CtxIsTop(ctx, w);
         fn_8000A258();
         fn_80009C0C(lbl_8036A76C);
         fn_8000A248();
@@ -180,7 +188,8 @@ extern "C" void fn_80142C00(ListWin *w, Ctx *ctx) {
         fn_8000A258();
         fn_80009C0C(lbl_8036A770);
         fn_8000A248();
-        ty = w->x8a + ((s16)(w->x7a - c->top) << 5);
+        s16 row2 = w->x7a - c->top;
+        ty = (row2 << 5) + w->x8a;
         dy = (0x20 - fn_800102BC(-1, lbl_8036A758)) >> 1;
         fn_8000A258();
         fn_80009B80(0x40);

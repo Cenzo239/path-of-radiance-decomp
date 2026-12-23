@@ -865,6 +865,7 @@ NonMatching game/r800AE5A8/fn_800B412C.c
 NonMatching game/r800AE5A8/fn_800B47F0.c
 NonMatching game/r800AE5A8/fn_800B4C20.c
 NonMatching game/r800AE5A8/fn_800B50FC.c
+Matching game/r800AE5A8/fn_800B7A80.cpp
 NonMatching game/r800AE5A8/fn_800BBA38.c
 NonMatching game/r800AE5A8/fn_800BD704.c
 NonMatching game/r800AE5A8/fn_800BE3CC.c
@@ -913,6 +914,7 @@ NonMatching game/r801CCED4/fn_801CF044.c
 NonMatching game/r801CCED4/fn_801D029C.c
 NonMatching game/r801CCED4/fn_801D0480.c
 NonMatching game/r801CCED4/fn_801D15D4.c
+NonMatching game/r801CCED4/fn_801D1CAC.cpp
 NonMatching game/r801CCED4/fn_801D1F28.c
 NonMatching game/r801CCED4/fn_801D2118.c
 NonMatching game/r801CCED4/fn_801D28A8.c

@@ -597,7 +597,6 @@ extern "C" void fn_80032DB4(void *arg0, void *arg1);
 
 
 #pragma push
-#pragma global_optimizer off
 extern "C" void fn_80032E3C(void *arg0, void *arg1) {
 #pragma global_optimizer off
 void fn_801848D8(void *,s8,s8,s32,s32);

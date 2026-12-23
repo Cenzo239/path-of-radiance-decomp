@@ -311,7 +311,6 @@ void fn_80132BD8(s32 arg0);
 void fn_80132C14(s32 arg0);
 #pragma global_optimizer off
 void fn_80132C5C(void *arg0);
-#pragma global_optimizer on
 void fn_80132CDC(void *);
 #pragma cplusplus on
 extern "C" void fn_80132CFC(void *arg0) {
@@ -427,6 +426,7 @@ extern "C" void fn_80132CFC(void *arg0) {
         }
     }
 }
+#pragma global_optimizer on
 
 #pragma global_optimizer off
 extern "C" void fn_80132FD0(void *arg0) {

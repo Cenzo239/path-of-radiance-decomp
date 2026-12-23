@@ -62,6 +62,7 @@ void fn_801A8DA4(void *unit);
 void fn_801A8F14(void *arg0, void *arg1);
 
 
+static inline s16 GetS16_801A8F80(const void *p) { return *(const s16 *)p; }
 void fn_801A8F80(void *arg0, void *arg1) {
     void *fn_8001CB64(void *);
     u8 fn_8001D37C(void *);
@@ -135,7 +136,7 @@ void fn_801A8F80(void *arg0, void *arg1) {
         base = (u8 *)self + 0x284;
     }
     if (*(void **)base != NULL) {
-        t2c2 = *(s16 *)((u8 *)self + 0x2C2);
+        t2c2 = GetS16_801A8F80((u8 *)self + 0x2C2);
         if ((s8)flag <= 0) {
             base = &lbl_80367218;
         } else {
@@ -206,7 +207,7 @@ void fn_801A8F80(void *arg0, void *arg1) {
 
     t = fn_8003ACF8(self);
     *(s16 *)((u8 *)self + 0x29E) =
-        (s16)(t + (*(s16 *)((u8 *)self + 0x2C4) + *(s16 *)((u8 *)self + 0x29E)));
+        (s16)(t + (GetS16_801A8F80((u8 *)self + 0x2C4) + *(s16 *)((u8 *)self + 0x29E)));
     *(s16 *)((u8 *)self + 0x29E) =
         (s16)(*(s16 *)((u8 *)self + 0x29E) + (s8)ret.b2);
 

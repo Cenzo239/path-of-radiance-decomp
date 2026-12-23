@@ -720,7 +720,7 @@ extern "C" s32 fn_8018FC58(void *arg0)
     u8 *entry = (u8 *) lbl_803200AC;
     u8 *target = *((u8 **) (self + 0x3C));
     s32 i;
-    for (i = 0; i < 200; i++, entry += 8)
+    for (i = 0; i < 200; entry += 8, i++)
     {
       void *item = *((void **) entry);
       if ((item && (!(entry[5] & 63))) && (target == item))

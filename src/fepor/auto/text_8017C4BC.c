@@ -1598,6 +1598,7 @@ void *fn_8017C40C(void *arg0, s16 arg1);
 void fn_8017C478(void *arg0);
 
 
+static inline s16 GetS16_8017C4BC(const void *p) { return *(const s16 *)p; }
 void fn_8017C4BC(void *arg0) {
     f32 fn_80037818(s32, u8);
     u8 fn_800386B0(s32);
@@ -1660,7 +1661,7 @@ void fn_8017C4BC(void *arg0) {
     if ((u8)can != 0 && (buttons & 0x08000008)) {
         field = *(s16 *)((u8 *)arg0 + 0x3E);
         *(s16 *)((u8 *)arg0 + 0x3E) = field + 1;
-        next = *(s16 *)((u8 *)arg0 + 0x3E);
+        next = GetS16_8017C4BC((u8 *)arg0 + 0x3E);
         limit = *(s32 *)(lbl_80330708 + 0x1C);
         unit = *(s32 *)((u8 *)arg0 + 0x40);
         if (next == 0) {
@@ -1684,10 +1685,10 @@ void fn_8017C4BC(void *arg0) {
         return;
     }
 
-    field = *(s16 *)((u8 *)arg0 + 0x3E);
+    field = GetS16_8017C4BC((u8 *)arg0 + 0x3E);
     if (field > 0 && (buttons & 0x04000004)) {
         *(s16 *)((u8 *)arg0 + 0x3E) = field - 1;
-        next = *(s16 *)((u8 *)arg0 + 0x3E);
+        next = GetS16_8017C4BC((u8 *)arg0 + 0x3E);
         limit = *(s32 *)(lbl_80330708 + 0x1C);
         unit = *(s32 *)((u8 *)arg0 + 0x40);
         if (next == 0) {
@@ -1737,7 +1738,7 @@ void fn_8017C4BC(void *arg0) {
         goto check_inc;
         do {
             *(s16 *)((u8 *)arg0 + 0x3E) = (s16)(*(s16 *)((u8 *)arg0 + 0x3E) + 1);
-            next = *(s16 *)((u8 *)arg0 + 0x3E);
+            next = GetS16_8017C4BC((u8 *)arg0 + 0x3E);
             limit = *(s32 *)(lbl_80330708 + 0x1C);
             unit = *(s32 *)((u8 *)arg0 + 0x40);
             if (next == 0) {
@@ -1755,7 +1756,7 @@ void fn_8017C4BC(void *arg0) {
                 }
             }
             *(s16 *)((u8 *)arg0 + 0x3C) = (s16)(limit - cost);
-            if ((s32)((u8)fn_800386B0(*(s32 *)((u8 *)arg0 + 0x40)) + *(s16 *)((u8 *)arg0 + 0x3E)) == 0x64) {
+            if ((s32)((u8)fn_800386B0(*(s32 *)((u8 *)arg0 + 0x40)) + GetS16_8017C4BC((u8 *)arg0 + 0x3E)) == 0x64) {
                 break;
             }
         check_inc:
@@ -1793,7 +1794,7 @@ void fn_8017C4BC(void *arg0) {
         goto check_dec;
         do {
             *(s16 *)((u8 *)arg0 + 0x3E) = (s16)(*(s16 *)((u8 *)arg0 + 0x3E) - 1);
-            next = *(s16 *)((u8 *)arg0 + 0x3E);
+            next = GetS16_8017C4BC((u8 *)arg0 + 0x3E);
             limit = *(s32 *)(lbl_80330708 + 0x1C);
             unit = *(s32 *)((u8 *)arg0 + 0x40);
             if (next == 0) {
@@ -1933,6 +1934,24 @@ extern "C" void fn_8017CC50(void *arg0, void *arg1) {
 #pragma global_optimizer reset
 #pragma dont_inline reset
 
+static inline s16 GetS16_8017CE1C(const void *p) { return *(const s16 *)p; }
+static inline u8 CtxIdle_8017CE1C(void *c) {
+    u8 r = 0;
+    if (!M2C_FIELD(c, u8 *, 0x2D) && !M2C_FIELD(c, u8 *, 0x2E)) {
+        r = 1;
+    }
+    return r;
+}
+static inline void *CtxTop_8017CE1C(void *c) {
+    return M2C_FIELD(c, u32 *, 0x34) ? M2C_FIELD(M2C_FIELD(c, void **, 0x38), void **, 8) : 0;
+}
+static inline u8 CtxIsTop_8017CE1C(void *c, void *w) {
+    u8 r = 0;
+    if (CtxIdle_8017CE1C(c) && CtxTop_8017CE1C(c) == w) {
+        r = 1;
+    }
+    return r;
+}
 void fn_8017CE1C(void *self, void *arg1) {
     u32 OSGetTick(void);
     void fn_80006B18(s16, s16, s32, s32, s16);
@@ -1967,7 +1986,6 @@ void fn_8017CE1C(void *self, void *arg1) {
     s16 t26;
     void *a1;
     u8 dig;
-    void *p;
     s16 halfW;
     s16 t30;
     s16 t29;
@@ -2012,22 +2030,8 @@ void fn_8017CE1C(void *self, void *arg1) {
     t29 = (s16)((0.6666667f) * (f32)t26 - ftmp);
     t26 = (s16)((0.6666667f) * (f32)(s16)(*(s16 *)((u8 *)self + 0x18) - *(s16 *)((u8 *)self + 0x14)) - lbl_8036ABE4);
     fn_8001019C((s16)(t30 - 0x20), t29, 0x10, (u8 *)lbl_80278838 + 0x4B);
-    fn_80154F1C((s16)(t30 + 0x20), (s16)(t26 + 2), 2, *(s16 *)((u8 *)self + 0x3E), 0x10);
-    flag = 0;
-    dig = 0;
-    if (*(u8 *)((u8 *)a1 + 0x2D) == 0 && *(u8 *)((u8 *)a1 + 0x2E) == 0) {
-        dig = 1;
-    }
-    if (dig != 0) {
-        if (*(u32 *)((u8 *)a1 + 0x34) != 0) {
-            p = *(void **)((u8 *)(*(void **)((u8 *)a1 + 0x38)) + 8);
-        } else {
-            p = 0;
-        }
-        if (p == self) {
-            flag = 1;
-        }
-    }
+    fn_80154F1C((s16)(t30 + 0x20), (s16)(t26 + 2), 2, GetS16_8017CE1C((u8 *)self + 0x3E), 0x10);
+    flag = CtxIsTop_8017CE1C(a1, self);
     unit = *(void **)((u8 *)self + 0x40);
     halfW = (s16)((s16)(*(s16 *)((u8 *)self + 0x16) - *(s16 *)((u8 *)self + 0x12)) >> 1);
     fn_8000A258();
@@ -2037,7 +2041,7 @@ void fn_8017CE1C(void *self, void *arg1) {
     t26 = (s16)fn_80010B78(str, -1, lbl_8036ABE0);
     fn_8001003C(halfW, t29, 0x10, 1, 0, lbl_8036ABE0, lbl_8036ABE8, str);
     halfW = (s16)(t26 + halfW + 4);
-    if (fn_800386B0(unit) != 0xFF && (s32)(fn_800386B0(unit) + *(s16 *)((u8 *)self + 0x3E)) >= 0x64) {
+    if (fn_800386B0(unit) != 0xFF && (s32)(fn_800386B0(unit) + GetS16_8017CE1C((u8 *)self + 0x3E)) >= 0x64) {
         v = *(u8 *)((u8 *)unit + 0x19A);
         dig = 1;
         if ((s8)v < 0x14) {

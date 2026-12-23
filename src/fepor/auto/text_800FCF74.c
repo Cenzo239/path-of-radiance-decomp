@@ -3428,7 +3428,7 @@ s32 fn_800FCF74(void *arg0, s32 arg1) {
     spC = map21;
     x0 = ux - mov;
     y0 = uy - mov;
-    x1 = ux + mov;
+    x1 = mov + ux;
     y1 = uy + mov;
     sp10 = map21;
     state = lbl_80330708;

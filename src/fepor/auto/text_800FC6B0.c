@@ -3263,7 +3263,7 @@ void fn_800FC6B0(void *arg0) {
                             s32 off = (x2 + (y2 << 6)) * 2;
                             cp += 0x10000;
                             cell = (u16 *)(cp + off - 0x5E72);
-                            sum = t + *cell;
+                            sum = *cell + t;
                             if (sum > 0xFF) {
                                 sum = 0xFF;
                             }

@@ -540,7 +540,7 @@ void fn_8009B900(s32 arg0, s32 arg1) {
                 yLeft = (f32)(barY + cumulative);
                 xRight = (f32)(((j + 1) * 6) + 0x103);
                 yRight = (f32)(barY + ((j + 1) * span));
-                brightness = (u8)(((phase + j) & 7) << 5);
+                brightness = (u8)(((j + phase) & 7) << 5);
                 fn_80007898(4);
                 fn_80007790(xLeft, yLeft, xRight, yRight);
                 fn_800076AC(0xFF, brightness, brightness, 0xFF);

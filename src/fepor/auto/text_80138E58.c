@@ -704,6 +704,24 @@ void fn_80138D88(void *arg0);
 void *fn_80138DCC(void *arg0, s16 arg1);
 #pragma use_lmw_stmw on
 #pragma cplusplus on
+static inline s16 GetS16_80138E58(const void *p) { return *(const s16 *)p; }
+static inline u8 CtxIdle_80138E58(void *c) {
+    u8 r = 0;
+    if (!M2C_FIELD(c, u8 *, 0x2D) && !M2C_FIELD(c, u8 *, 0x2E)) {
+        r = 1;
+    }
+    return r;
+}
+static inline void *CtxTop_80138E58(void *c) {
+    return M2C_FIELD(c, u32 *, 0x34) ? M2C_FIELD(M2C_FIELD(c, void **, 0x38), void **, 8) : 0;
+}
+static inline u8 CtxIsTop_80138E58(void *c, void *w) {
+    u8 r = 0;
+    if (CtxIdle_80138E58(c) && CtxTop_80138E58(c) == w) {
+        r = 1;
+    }
+    return r;
+}
 extern "C" void fn_80138E58(void *self, void *other) {
     struct Obj {
         virtual void v0() = 0;
@@ -746,8 +764,6 @@ extern "C" void fn_80138E58(void *self, void *other) {
     s16 r28;
     s16 r27;
     s32 t24;
-    u8 flag;
-    void *ptr;
     u8 sp8[8];
     void *tmp;
 
@@ -760,10 +776,10 @@ extern "C" void fn_80138E58(void *self, void *other) {
         s16 t58 = *(s16 *)((u8 *)self + 0x58);
         s16 t62 = *(s16 *)((u8 *)self + 0x62);
         s32 quot = t4e / t58;
-        s16 t52 = *(s16 *)((u8 *)self + 0x52);
+        s16 t52 = GetS16_80138E58((u8 *)self + 0x52);
         s32 t62m = t62 - 0x20;
         s16 t56 = *(s16 *)((u8 *)self + 0x56);
-        t5a = *(s16 *)((u8 *)self + 0x5A);
+        t5a = GetS16_80138E58((u8 *)self + 0x5A);
         s16 t64 = *(s16 *)((u8 *)self + 0x64);
         r28 = (s16)((r29 * (s16)(t4e - quot * t58)) + t62m);
         r27 = (s16)((t5a * (s16)((s16)quot - t56)) + t64);
@@ -776,24 +792,7 @@ extern "C" void fn_80138E58(void *self, void *other) {
         }
     }
     if (*(u8 *)((u8 *)self + 0x4C) != 0 && *(u32 *)((u8 *)self + 0x70) != 0) {
-        u8 b1 = *(u8 *)((u8 *)other + 0x2D);
-        r30 = 0;
-        flag = r30;
-        if (b1 == 0) {
-            if (*(u8 *)((u8 *)other + 0x2E) == 0) {
-                flag = 1;
-            }
-        }
-        if (flag) {
-            if (*(u32 *)((u8 *)other + 0x34) != 0) {
-                ptr = (*(void ***)((u8 *)other + 0x38))[2];
-            } else {
-                ptr = 0;
-            }
-            if (ptr == self) {
-                r30 = 1;
-            }
-        }
+        r30 = CtxIsTop_80138E58(other, self);
         fn_8000A258();
         fn_80009C0C(lbl_8036A670);
         fn_8000A248();
@@ -944,7 +943,7 @@ extern "C" void fn_80139084(void *arg0, s32 arg1) {
     visible = self->v13();
     {
         s16 page0 = self->a56;
-        index = (s16)(self->a58 * page0);
+        index = (s16)(page0 * self->a58);
     }
     w32 = self->v11();
     rowH = (s16)self->a5a;
@@ -1113,6 +1112,32 @@ changed:
         fn_801475FC(lbl_802768A0 + 0x1D, 100);
 }
 
+static inline void MoveCursor_801396C4(void *self, s16 x, s16 y) {
+    if (M2C_FIELD(self, s16 *, 0x52) < 0 || M2C_FIELD(self, s16 *, 0x54) < 0) {
+        M2C_FIELD(self, s16 *, 0x52) = x;
+        M2C_FIELD(self, s16 *, 0x54) = y;
+    } else {
+        M2C_FIELD(self, s16 *, 0x52) = (M2C_FIELD(self, s16 *, 0x52) + x + 1) >> 1;
+        M2C_FIELD(self, s16 *, 0x54) = (M2C_FIELD(self, s16 *, 0x54) + y + 1) >> 1;
+    }
+}
+static inline u8 CtxIdle_801396C4(void *c) {
+    u8 r = 0;
+    if (!M2C_FIELD(c, u8 *, 0x2D) && !M2C_FIELD(c, u8 *, 0x2E)) {
+        r = 1;
+    }
+    return r;
+}
+static inline void *CtxTop_801396C4(void *c) {
+    return M2C_FIELD(c, u32 *, 0x34) ? M2C_FIELD(M2C_FIELD(c, void **, 0x38), void **, 8) : 0;
+}
+static inline u8 CtxIsTop_801396C4(void *c, void *w) {
+    u8 r = 0;
+    if (CtxIdle_801396C4(c) && CtxTop_801396C4(c) == w) {
+        r = 1;
+    }
+    return r;
+}
 extern "C" void fn_801396C4(void *self, void *other) {
 struct Obj {
 virtual void v0()=0;
@@ -1142,36 +1167,20 @@ s32 fn_800102BC(s32,f32);
 void fn_8008BF68(s16,s32,u8);
 extern f32 lbl_8036A670,lbl_8036A674,lbl_8036A678;
 s32 x;
-s16 height;
 s16 y;
+s16 height;
 u8 active;
 s32 width;
-s16 old;
 if(M2C_FIELD(self,s16 *,0x4E)!=0x7FFF) {fn_8013A39C(self,other);return;}
 ((Obj *)self)->v3();
 width=((Obj *)self)->v11();
-old=M2C_FIELD(self,s16 *,0x52);
 height=M2C_FIELD(self,s16 *,0x5A);
 y=M2C_FIELD(self,s16 *,0x18)-M2C_FIELD(self,s16 *,0x14);
 x=(s16)M2C_FIELD(self,s16 *,0x62);
-if(old<0 || M2C_FIELD(self,s16 *,0x54)<0) {
-M2C_FIELD(self,s16 *,0x52)=x;
-M2C_FIELD(self,s16 *,0x54)=y;
-} else {
-M2C_FIELD(self,s16 *,0x52)=(old+((s16)x+1))>>1;
-M2C_FIELD(self,s16 *,0x54)=(M2C_FIELD(self,s16 *,0x54)+(y+1))>>1;
-}
+MoveCursor_801396C4(self,x,y);
 if(M2C_FIELD(self,u8 *,0x4C)) {
-u8 flag;
-void *ptr;
 s32 h;
-active=0;
-flag=active;
-if(!M2C_FIELD(other,u8 *,0x2D)&&!M2C_FIELD(other,u8 *,0x2E))flag=1;
-if(flag) {
-ptr=M2C_FIELD(other,u32 *,0x34)?M2C_FIELD(M2C_FIELD(other,void **,0x38),void **,8):0;
-if(ptr==self)active=1;
-}
+active=CtxIsTop_801396C4(other,self);
 fn_8000A258();fn_80009C0C(lbl_8036A670);fn_8000A248();
 h=(s16)M2C_FIELD(self,s16 *,0x5A);
 fn_8008BF68(M2C_FIELD(self,s16 *,0x52),M2C_FIELD(self,s16 *,0x54)+(s16)(((s16)h-fn_800102BC(-1,lbl_8036A674))>>1),active);
@@ -1471,44 +1480,43 @@ extern "C" void fn_80139B3C(void *self, void *other) {
 #pragma cplusplus reset
 
 #pragma cplusplus on
+static inline s16 RectW_80139D60(void *p) { return *(s16 *)((u8 *)p + 0xE) - *(s16 *)((u8 *)p + 0xA); }
+static inline s16 RectH_80139D60(void *p) { return *(s16 *)((u8 *)p + 0x10) - *(s16 *)((u8 *)p + 0xC); }
+static inline u8 CtxIdle_80139D60(void *c) {
+    u8 r = 0;
+    if (!M2C_FIELD(c, u8 *, 0x2D) && !M2C_FIELD(c, u8 *, 0x2E)) {
+        r = 1;
+    }
+    return r;
+}
+static inline void *CtxTop_80139D60(void *c) {
+    return M2C_FIELD(c, u32 *, 0x34) ? M2C_FIELD(M2C_FIELD(c, void **, 0x38), void **, 8) : 0;
+}
+static inline u8 CtxIsTop_80139D60(void *c, void *w) {
+    u8 r = 0;
+    if (CtxIdle_80139D60(c) && CtxTop_80139D60(c) == w) {
+        r = 1;
+    }
+    return r;
+}
 extern "C" void fn_80139D60(void *arg0, void *arg1) {
     struct Obj {
         virtual void v0() = 0;
         virtual void v1() = 0;
         virtual void v2() = 0;
     };
-    void fn_8015547C(s16, s16, s32, s32, u8, s32);
+    void fn_8015547C(s16, s16, s16, s16, u8, s32);
     extern f32 lbl_8036A66C;
     extern f32 lbl_8036A668;
     void *self = arg0;
     void *other = arg1;
-    bool flag;
-    bool sel;
-    void *p;
+    u8 sel;
     f32 f;
 
     ((Obj *)self)->v2();
-    s32 left=*(s16*)((u8*)self+0xA);
-    s32 right=*(s16*)((u8*)self+0xE);
-    s32 top=*(s16*)((u8*)self+0xC);
-    s32 bottom=*(s16*)((u8*)self+0x10);
-    fn_8015547C(0,0,(s16)(right-left),(s16)(bottom-top),0xFF,0x10);
+    fn_8015547C(0, 0, RectW_80139D60(self), RectH_80139D60(self), 0xFF, 0x10);
 
-    sel = 0;
-    flag = sel;
-    if (*(u8 *)((u8 *)other + 0x2D) == 0 && *(u8 *)((u8 *)other + 0x2E) == 0) {
-        flag = 1;
-    }
-    if (flag) {
-        if (*(void **)((u8 *)other + 0x34) != NULL) {
-            p = *(void **)((u8 *)*(void **)((u8 *)other + 0x38) + 8);
-        } else {
-            p = NULL;
-        }
-        if (p == self) {
-            sel = 1;
-        }
-    }
+    sel = CtxIsTop_80139D60(other, self);
     f = sel ? lbl_8036A66C : lbl_8036A668;
     *(f32 *)((u8 *)self + 0xA8) = f;
     f = sel ? lbl_8036A66C : lbl_8036A668;

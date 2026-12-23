@@ -1193,7 +1193,7 @@ void fn_80189698(void *self) {
                 u8 *mapTile = lbl_802CA518 + 0x200D;
                 if (mapTile[ox + (oy << 6)] == 0)
                     M2C_FIELD(self, u8 *, 0x50) = 0;
-                if (mapTile[x + yShift] == 0)
+                if (mapTile[yShift + x] == 0)
                     M2C_FIELD(self, u8 *, 0x51) = 0;
             }
         }

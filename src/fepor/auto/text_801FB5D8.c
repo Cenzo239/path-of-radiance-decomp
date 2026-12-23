@@ -465,7 +465,7 @@ void fn_801FB5D8(s32 *arg0, u8 *arg1, f32 farg0, f32 farg1, f32 farg2, f32 farg3
     var_r25 = (s32)farg0;
     var_r24 = (s32)farg1;
     var_r27 = (s16)(s32)(lbl_8036BAB8 * farg3);
-    var_r23 = (s32)(lbl_8036BAB8 * farg3);
+    var_r23 = (s32)(farg3 * lbl_8036BAB8);
     var_r28 = (s16)(s32)farg2;
     var_r26 = (s16)var_r23;
     var_r30 = (s16)var_r24 + var_r26;

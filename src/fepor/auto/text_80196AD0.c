@@ -1209,7 +1209,7 @@ void fn_80196AD0(void *arg0, s32 arg1) {
         x0 = *(s32 *)((u8 *)self + 0x48) + x0;
         rect[0] = x0;
         ySave = *(s32 *)((u8 *)self + 0x4C) + *(s32 *)((u8 *)obj38 + 0x64);
-        rect[2] = x0 + pad;
+        rect[2] = pad + x0;
         rect[1] = ySave;
         rect[3] = ySave + half;
         fn_800E35F4(*(void **)((u8 *)self + 0x60), layer, uv, rect,

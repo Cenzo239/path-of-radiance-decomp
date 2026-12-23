@@ -9,6 +9,25 @@ extern void *lbl_80295478[];
 extern void *lbl_80299D90[];
 }
 
+/* virtual calls of the objects built here (the table pointer is the first word) */
+class SubV_1D3860 {
+  public:
+    virtual void v0();
+    virtual void SetPart(s32 part);
+};
+class ObjV_1D3860 {
+  public:
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void Reset();
+};
+
 struct Base0_1D3860 {
     void **vtbl; /* 0x00 */
     s32 refs;    /* 0x04 */
@@ -40,14 +59,14 @@ struct Base1_1D3860 : Base0_1D3860 {
     s32 x34;
     s32 x38;
 
-    void Init1(s16 x, s16 y, s16 rot) {
+    void Init1(s32 x, s32 y, s32 rot) {
         Init0();
         vtbl = lbl_80292230;
         x08 = -1;
         x0A = x;
         x0C = y;
-        x0E = x + 0x1E0;
-        x10 = y + 0x100;
+        x0E = (s16)x + 0x1E0;
+        x10 = (s16)y + 0x100;
         x12 = 0;
         x14 = 0;
         x16 = 0x1E0;
@@ -97,7 +116,7 @@ struct Sub_1D3860 {
         b = 0xFF;
         a = 0xFF;
         x24 = 0.0f;
-        ((void (*)(Sub_1D3860 *, s32))vtbl[0xC / 4])(this, v);
+        ((SubV_1D3860 *)this)->SetPart(v);
     }
 };
 
@@ -121,7 +140,7 @@ extern "C" Obj_1D3860 *fn_801D3860(Obj_1D3860 *self, s16 x, s16 y, s16 rot) {
     self->x44 = 0.0f;
     self->sub1.Init(2, 2);
     self->sub2.Init(3, 1);
-    ((void (*)(Obj_1D3860 *))self->vtbl[0x28 / 4])(self);
+    ((ObjV_1D3860 *)self)->Reset();
     return self;
 }
 #pragma cplusplus reset

@@ -154,7 +154,7 @@ struct ListWin {
     virtual void v9();
     virtual void vA();
     virtual void vB();
-    virtual s16 VisibleRows();
+    virtual s32 VisibleRows();
     virtual void DrawRow(s16 x, s16 y, Entry &e);
     virtual void vE();
     u8 pad4[0x6];
@@ -173,7 +173,9 @@ struct ListWin {
     ScrollBar *bar; /* 0x48 */
     u8 pad4C[0x8];
     s16 first;      /* 0x54 */
+    s32 First() const { return first; }
     s16 rowH;       /* 0x56 */
+    s32 RowH() const { return rowH; }
     u8 pad58[0x4];
     f32 scroll;     /* 0x5C */
     s16 x;          /* 0x60 */
@@ -199,7 +201,7 @@ extern "C" void fn_801D2118(ListWin *w, s32 arg1) {
     s32 sign;
     s16 dir;
     s16 i;
-    s16 end;
+    s32 end;
     s16 x;
     GModel *model;
     s16 ry;
@@ -225,10 +227,10 @@ extern "C" void fn_801D2118(ListWin *w, s32 arg1) {
     fn_80009BC0(fn_8013F920, &w->org);
     fn_8000A248();
     rows = w->VisibleRows();
-    top = w->first;
+    top = w->First();
     row = top;
     w->vA();
-    h = w->rowH;
+    h = w->RowH();
     scroll = w->scroll;
     if (w->scroll < 0.0f) {
         if ((w->scroll += h * 0.25f) >= -lbl_80367098[0]) {
@@ -246,7 +248,7 @@ extern "C" void fn_801D2118(ListWin *w, s32 arg1) {
     }
     dir = sign;
     if (dir > 0 && top >= 0) {
-        row = top - 1;
+        row--;
     }
     {
         Iter it(w->head);

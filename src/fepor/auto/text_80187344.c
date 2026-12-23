@@ -1054,7 +1054,7 @@ for(i=point->index;i>=anchor->index;i--) {
 sample=*(PathHeightPoint **)(self+0x6C)+i;
 if(point->rawHeight>sample->rawHeight) {anchor=sample;break;}
 }
-for(i=anchor->index+1,off=i*12;i<point->index;off+=12,i++) {
+for(i=anchor->index+1,off=i*12;i<point->index;i++, off+=12) {
 sample=(PathHeightPoint *)((u8 *)*(PathHeightPoint **)(self+0x6C)+off);
 sample->height=fn_80059F64(anchor->height,point->height,(f32)(point->index-anchor->index),(f32)(sample->index-anchor->index));
 }

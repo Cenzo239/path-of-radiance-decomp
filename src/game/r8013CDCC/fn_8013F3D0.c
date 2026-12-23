@@ -35,10 +35,15 @@ f32 fn_8013FA44(Obj_8013F3D0 *);
 extern f32 lbl_8036A718;
 }
 
+static inline s32 GetRot(Obj_8013F3D0 *self) {
+    return self->rotZ;
+}
+
 extern "C" void fn_8013F3D0(Obj_8013F3D0 *self) {
     Pt_8013F3D0 pt;
     s16 cx;
     s16 cy;
+    s16 rot;
 
     pt.x = 0;
     pt.y = 0;
@@ -46,7 +51,8 @@ extern "C" void fn_8013F3D0(Obj_8013F3D0 *self) {
     cx = ((s16)(self->x0E - self->x0A) >> 1) - self->x12;
     cy = ((s16)(self->x10 - self->x0C) >> 1) - self->x14;
     fn_8000A258();
-    fn_80009C20((f32)pt.x, (f32)pt.y, (f32)self->rotZ, (f32)cx, (f32)cy, fn_8013FA44(self), fn_8013FA44(self), lbl_8036A718);
+    rot = GetRot(self);
+    fn_80009C20((f32)pt.x, (f32)pt.y, (f32)(s16)rot, (f32)cx, (f32)cy, fn_8013FA44(self), fn_8013FA44(self), lbl_8036A718);
     fn_8000A174(0, (u16)(self->x34 | 2));
     fn_80009B8C(fn_80138908(self));
     fn_80009B80(fn_8013FA10(self));

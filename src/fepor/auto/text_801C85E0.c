@@ -1117,7 +1117,7 @@ void fn_801C85E0(void *arg0) {
     step = (s16)(rect0[2] - rect0[0]);
     pair0 = *(s32 *)&rect0[0];
     pair1 = *(s32 *)&rect0[2];
-    x = (s16)(0x108 - (s16)(len * step));
+    x = (s16)(0x108 - (s16)(step * len));
     y = (s16)(((0x30 - (s16)(rect0[3] - rect0[1])) >> 1) + 0x40);
     while ((s8)*(p = buf0) != 0) {
         dig = (s16)(((s8)*p - 0x30) * (step + 1));

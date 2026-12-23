@@ -77,8 +77,27 @@ void fn_801F230C(void *arg0);
 
 void fn_801F2DB4(s32 arg0);
 #pragma use_lmw_stmw on
-static inline s16 G9_801F2E08(const void *p) {
-    return *(s16 *)((u8 *)p + 0x2C);
+typedef struct ListObj_801F2E08 { u8 pad0[0xE]; s16 cur; u8 x10; u8 mode; s16 x; s16 y; s16 z; u8 pad18[0x11]; u8 count; u8 pad2A[2]; s16 top; u8 pad2E[0xAE]; s32 sndL; s32 sndR; } ListObj_801F2E08;
+static inline s32 Pages_801F2E08(ListObj_801F2E08 *o) {
+    s32 pages = o->count / 3;
+    if (o->count % 3 > 0) {
+        pages++;
+    }
+    return pages;
+}
+static inline void ScrollUp_801F2E08(ListObj_801F2E08 *o) {
+    while (o->cur / 3 - o->top <= 0 && o->top > 0) {
+        o->top--;
+    }
+}
+static inline void ScrollDown_801F2E08(ListObj_801F2E08 *o) {
+    while (o->cur / 3 - o->top >= 7 && o->top < Pages_801F2E08(o) - 8) {
+        o->top++;
+    }
+}
+static inline void Scroll_801F2E08(ListObj_801F2E08 *o) {
+    ScrollUp_801F2E08(o);
+    ScrollDown_801F2E08(o);
 }
 void fn_801F2E08(void *arg0) {
     s32 fn_80019E8C(s32);
@@ -97,8 +116,6 @@ void fn_801F2E08(void *arg0) {
     s32 stick;
     s32 held;
     s32 tmp;
-    s32 pages;
-    s16 idx;
 
     obj = *(void **)((u8 *)arg0 + 0x30);
     held = *(s32 *)((u8 *)lbl_80367240 + 4);
@@ -123,33 +140,7 @@ void fn_801F2E08(void *arg0) {
                 break;
             }
         }
-        goto scroll_dec_test;
-    scroll_dec_body:
-        *(s16 *)((u8 *)obj + 0x2C) = (s16)(G9_801F2E08(obj) - 1);
-    scroll_dec_test:
-        idx = *(s16 *)((u8 *)obj + 0xE);
-        if ((idx / 3) - *(s16 *)((u8 *)obj + 0x2C) > 0) {
-            goto scroll_inc_test;
-        }
-        if (*(s16 *)((u8 *)obj + 0x2C) > 0) {
-            goto scroll_dec_body;
-        }
-        goto scroll_inc_test;
-    scroll_inc_body:
-        *(s16 *)((u8 *)obj + 0x2C) = (s16)(*(s16 *)((u8 *)obj + 0x2C) + 1);
-    scroll_inc_test:
-        idx = *(s16 *)((u8 *)obj + 0xE);
-        if ((idx / 3) - *(s16 *)((u8 *)obj + 0x2C) < 7) {
-            goto scroll_done;
-        }
-        pages = *(u8 *)((u8 *)obj + 0x29) / 3;
-        if ((*(u8 *)((u8 *)obj + 0x29) % 3) > 0) {
-            pages += 1;
-        }
-        if (*(s16 *)((u8 *)obj + 0x2C) < (s32)(pages - 8)) {
-            goto scroll_inc_body;
-        }
-    scroll_done:
+        Scroll_801F2E08((ListObj_801F2E08 *)obj);
         fn_80057E6C(*(s32 *)((u8 *)obj + 0xDC));
         tmp = *(s16 *)((u8 *)obj + 0xE) - *(s16 *)((u8 *)obj + 0x2C) * 3;
         *(s16 *)((u8 *)obj + 0x16) = 0;
@@ -172,33 +163,7 @@ void fn_801F2E08(void *arg0) {
                 break;
             }
         }
-        goto scroll2_dec_test;
-    scroll2_dec_body:
-        *(s16 *)((u8 *)obj + 0x2C) = (s16)(*(s16 *)((u8 *)obj + 0x2C) - 1);
-    scroll2_dec_test:
-        idx = *(s16 *)((u8 *)obj + 0xE);
-        if ((idx / 3) - *(s16 *)((u8 *)obj + 0x2C) > 0) {
-            goto scroll2_inc_test;
-        }
-        if (*(s16 *)((u8 *)obj + 0x2C) > 0) {
-            goto scroll2_dec_body;
-        }
-        goto scroll2_inc_test;
-    scroll2_inc_body:
-        *(s16 *)((u8 *)obj + 0x2C) = (s16)(*(s16 *)((u8 *)obj + 0x2C) + 1);
-    scroll2_inc_test:
-        idx = *(s16 *)((u8 *)obj + 0xE);
-        if ((idx / 3) - *(s16 *)((u8 *)obj + 0x2C) < 7) {
-            goto scroll2_done;
-        }
-        pages = *(u8 *)((u8 *)obj + 0x29) / 3;
-        if ((*(u8 *)((u8 *)obj + 0x29) % 3) > 0) {
-            pages += 1;
-        }
-        if (*(s16 *)((u8 *)obj + 0x2C) < (s32)(pages - 8)) {
-            goto scroll2_inc_body;
-        }
-    scroll2_done:
+        Scroll_801F2E08((ListObj_801F2E08 *)obj);
         fn_80057E6C(*(s32 *)((u8 *)obj + 0xE0));
         tmp = *(s16 *)((u8 *)obj + 0xE) - *(s16 *)((u8 *)obj + 0x2C) * 3;
         *(s16 *)((u8 *)obj + 0x16) = 0;

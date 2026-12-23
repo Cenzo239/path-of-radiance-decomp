@@ -28,12 +28,17 @@ extern f32 lbl_8036B634;
 static inline ChapTex_801DDE88 *FindChapTex(s32 id) {
     ChapTex_801DDE88 *e = lbl_80299A78;
     s32 i;
-    for (i = 0; i < 40; i++, e++) {
-        if (e->id == id) {
+    for (i = 0; i < 40; e++, i++) {
+        if (id == e->id) {
             return e;
         }
     }
     return NULL;
+}
+
+static inline void Draw_801DDE88(s32 x, s32 y, u16 w, u16 h) {
+    fn_80007838((f32)x, (f32)y, 0.0f, 0.0f);
+    fn_80007818((f32)(x + w), (f32)(y + h), (f32)w, (f32)h);
 }
 
 void fn_801DDE88(s16 x, s16 y, s32 id) {
@@ -49,8 +54,7 @@ void fn_801DDE88(s16 x, s16 y, s32 id) {
         fn_80009F90(tex, 0, 0x11);
         fn_8000A248();
         fn_80007898(1);
-        fn_80007838((f32)x, (f32)y, lbl_8036B634, lbl_8036B634);
-        fn_80007818((f32)(x + w), (f32)(y + h), (f32)w, (f32)h);
+        Draw_801DDE88(x, y, w, h);
         fn_80007884();
     }
 }

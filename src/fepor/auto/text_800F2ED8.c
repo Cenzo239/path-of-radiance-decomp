@@ -3362,7 +3362,7 @@ u8 fn_800F3F50(s32 arg0, s8 arg1) {
     void *fn_8010FF24(void *, s8, s8, s32);
     void fn_8002F728(void *);
     s32 fn_80110030(void *);
-    void fn_800FDF38(s16, s16, s32, s32, s32);
+    void fn_800FDF38(s16, s32, s32, s32, s32);
     void fn_8002C530(void *, s32);
     void *fn_8002F658(void *, s32);
     void *fn_8002F740(void *);
@@ -3446,12 +3446,12 @@ u8 fn_800F3F50(s32 arg0, s8 arg1) {
             candidateX = (s8)entry[0];
             destY = (s8)entry[1];
             switch ((s32)mode) { case 1: dx = -1; break; case 2: dx = 1; break; default: dx = 0; break; }
-            destX = candidateX + dx;
+            destX = dx + candidateX;
             switch ((s32)mode) { case 4: dy = 1; break; case 8: dy = -1; break; default: dy = 0; break; }
             fn_8002F728(lbl_802EF4E0);
             fn_80022FD8(lbl_802CA518, 6);
             fn_80022DAC(lbl_802CA518, 6, -1);
-            fn_800FDF38(destX, (s16)(destY + dy), fn_80110030(entry), 6, 255);
+            fn_800FDF38(destX, (s16)(dy + destY), fn_80110030(entry), 6, 255);
             fn_8002C530(&pred, 0);
             if (*(s32 *)lbl_802EF4E0) {
                 bx = (u8)x;

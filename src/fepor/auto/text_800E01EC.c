@@ -1633,39 +1633,64 @@ extern "C" void *fn_800E0140(void *arg0, s16 arg1);
 void *fn_800E01C8(void *arg0);
 
 
-int fn_800E01EC(s32 *begin,s32 *end,u8 *compare) {
-s32 fn_800DF6B0(void *);
-void fn_800E0F2C(s32 *,s32 *,u8 *);
-void fn_800E0FBC(void *,s32);
-void fn_800E103C(s32 *,s32 *,void *,void *,void *);
-void fn_800C426C(void *);
 #pragma cplusplus on
-struct Allocation { s32 *data; s32 count; } allocated;
-struct Buffer { s32 capacity,count; s32 *data;
-Buffer(struct Allocation a) { capacity=a.count; count=0; data=a.data; }
-SortIterator begin() { s32 raw[2]; raw[0]=(s32)data; raw[1]=(s32)this; return *(struct SortIterator*)raw; }
-SortIterator end() { s32 raw[2]; raw[0]=(s32)(data+capacity); raw[1]=(s32)this; return *(struct SortIterator*)raw; }
+struct SortBuffer;
+/* output iterator of the sort buffer: the position and the buffer it belongs to */
+class SortIt {
+  public:
+    s32 *ptr;
+    SortBuffer *buffer;
+    SortIt() {}
 };
-s32 n=((s32)end-(s32)begin)/4;
-s32 value,key;
-if(n>1) {
-if(n==2) {
-value=*begin; key=fn_800DF6B0((void*)end[-1]);
-if(fn_800DF6B0((void*)value)>key) { s32 temp=*begin; *begin=end[-1]; end[-1]=temp; }
-} else if(n<=20) {
-u8 comp=*compare;
-fn_800E0F2C(begin,end,&comp);
-} else {
-fn_800E0FBC(&allocated,n);
-Buffer buffer(allocated);
-fn_800E103C(begin,end,&buffer.begin(),&buffer.end(),&SortCompare(*(SortCompare*)compare));
-for(s32 *p=buffer.data;p<buffer.data+buffer.count;++p) { }
-fn_800C426C(buffer.data);
+struct SortMemory { s32 *data; s32 count; SortMemory() {} };
+extern "C" {
+s32 fn_800DF6B0(void *);
+void fn_800C426C(void *);
+void fn_800E0F2C(s32 *, s32 *, SortCompare);
+SortMemory fn_800E0FBC(s32);
+void fn_800E103C(s32 *, s32 *, SortIt, SortIt, SortCompare);
 }
+static inline bool SortLess(s32 a, s32 b) { return fn_800DF6B0((void *)b) > fn_800DF6B0((void *)a); }
+struct SortBuffer {
+    s32 capacity;
+    s32 count;
+    s32 *data;
+    SortBuffer(s32 n) {
+        SortMemory m = fn_800E0FBC(n);
+        data = m.data;
+        capacity = m.count;
+        count = 0;
+    }
+    void release() {
+        s32 *p;
+        for (p = data; p < data + count; ++p) {
+        }
+        fn_800C426C(data);
+    }
+    SortIt begin() { SortIt it; it.ptr = data; it.buffer = this; return it; }
+    SortIt end() { SortIt it; it.ptr = data + capacity; it.buffer = this; return it; }
+};
+extern "C" void fn_800E01EC(s32 *begin, s32 *end, SortCompare compare) {
+    s32 n = end - begin;
+    if (n <= 1)
+        return;
+    if (n == 2) {
+        if (SortLess(end[-1], *begin)) {
+            s32 t = *begin;
+            *begin = end[-1];
+            end[-1] = t;
+        }
+        return;
+    }
+    if (n <= 20) {
+        fn_800E0F2C(begin, end, compare);
+        return;
+    }
+    SortBuffer buffer(n);
+    fn_800E103C(begin, end, buffer.begin(), buffer.end(), compare);
+    buffer.release();
 }
 #pragma cplusplus reset
-}
-
 s32 fn_800E0340(void *arg0, void *arg1, void *arg2);
 #pragma cplusplus on
 #pragma use_lmw_stmw on
@@ -1690,13 +1715,10 @@ void fn_800E0C44(s32 *begin, s32 *end, PairAB *first, PairAB *last, s32 *out);
 void fn_800E0EE0(s32 *left, s32 *mid, s32 *end);
 
 
-void fn_800E0F2C(s32 *begin, s32 *end);
 
 
-void fn_800E0FBC(void *arg0, s32 arg1);
 #pragma cplusplus on
 #pragma use_lmw_stmw on
-extern "C" void fn_800E103C(s32 *begin,s32 *end,SortIterator a,SortIterator b,SortCompare comp);
 #pragma cplusplus off
 #pragma cplusplus on
 #pragma use_lmw_stmw on

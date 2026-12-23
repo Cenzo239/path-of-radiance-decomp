@@ -982,6 +982,7 @@ void fn_801C77D0(void *arg0);
 #pragma opt_common_subs on
 void fn_801C7880(void *proc);
 #pragma use_lmw_stmw on
+#pragma global_optimizer reset
 void fn_801C797C(void *arg0, void *arg1, void *arg2, s32 arg3, s16 arg4, u8 arg5) {
     s32 fn_8006135C(void *, void *);
     s32 fn_80060440(void *);

@@ -13,6 +13,11 @@ void *fn_80016BDC(const char *name);
 s8 fn_80036DE0(void *a, void *b); /* defined as s32; the callers here read the s8 index */
 u8 fn_80036FC4(u8 *unit, s32 index);
 
+static inline u8 SetLevel(u8 *u, s32 i, s32 v) {
+    u[i + 0x214] = v;
+    return v;
+}
+
 s32 fn_800BBA38(const char *nameA, const char *nameB, s32 kind) {
     u8 *a = fn_80016BDC(nameA);
     u8 *b = fn_80016BDC(nameB);
@@ -44,9 +49,8 @@ s32 fn_800BBA38(const char *nameA, const char *nameB, s32 kind) {
         level = entry[6] + 1;
         break;
     }
-    a[ia + 0x214] = level;
-    b[ib + 0x214] = level;
-    return level;
+    SetLevel(a, ia, level);
+    return SetLevel(b, ib, level);
 }
 #pragma use_lmw_stmw reset
 #pragma use_lmw_stmw reset

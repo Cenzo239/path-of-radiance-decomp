@@ -131,7 +131,7 @@ static inline void DrawBar(s16 cx, s16 cy, s16 barW, u8 pulse) {
         fn_8000A174(&bar.obj, 0x10);
         fn_8000A248();
         fn_80007898(1);
-        fn_800077D8(edgeW + x0, y0, mid, bar.h);
+        fn_800077D8(x0 + edgeW, y0, mid, bar.h);
         col2 = *fn_8018D900(0x18);
         fn_80007668(&col2);
         fn_80007698(alpha);

@@ -251,7 +251,7 @@ void fn_800351FC(void *arg0,u8 arg1,void *arg2,void *arg3);
 void fn_80036150(s32 arg0);
 #pragma optimization_level 3
 #pragma use_lmw_stmw on
-static inline u8 W10_fn_8003D094(void * w0, u8 w1) {
+static inline u8 W10_fn_8003D094(void * w0, u32 w1) {
     u8 fn_8003D094(void *, u8);
     return fn_8003D094(w0, w1);
 }

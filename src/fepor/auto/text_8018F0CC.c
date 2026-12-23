@@ -646,6 +646,7 @@ void fn_8018EFE0(void *arg0, s16 arg1);
 #pragma cplusplus on
 extern "C" void fn_8018F090(void *arg0);
 #pragma cplusplus on
+#pragma global_optimizer reset
 extern "C" void fn_8018F0CC(void *arg0, s32 arg1) {
     struct Obj {
         virtual void v0() = 0;

@@ -160,66 +160,159 @@ void fn_80163214(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
 
 #pragma push
 #pragma use_lmw_stmw on
-void fn_80163228(void *arg0, s32 arg1) {
-extern f32 lbl_8036A890,lbl_8036A894,lbl_8036A898;
-void fn_80009C0C(f32);
-void fn_8013F920(void *);
-void *fn_8007BA4C(s32,s32);
-u32 *fn_80037BD0(s32,s32);
-s16 rect[4]; u8 color[4];
-s16 i, step, x, mid, y;
-u32 *item;
-s32 offset;
-void *face;
-((void (*)(void *))(*(void ***)arg0)[4])(arg0);
-fn_8008BBF8(0,0,(s16)(M2C_FIELD(arg0,s16 *,14)-M2C_FIELD(arg0,s16 *,10)),(s16)(M2C_FIELD(arg0,s16 *,16)-M2C_FIELD(arg0,s16 *,12)),0,255);
-switch(M2C_FIELD(arg0,u8 *,0x78)) {
-case 1: fn_8008B464(M2C_FIELD(arg0,s32 *,0x58),0,-98); break;
-case 2: fn_8008BA80(M2C_FIELD(arg0,s32 *,0x58),0,-38,1); break;
+#pragma opt_common_subs reset
+#pragma cplusplus on
+struct Pos_163228 { s16 x, y; };
+struct Rect_163228 {
+    s16 x0, y0, x1, y1;
+    s16 W() { return x1 - x0; }
+    s16 H() { return y1 - y0; }
+};
+struct Face_163228 { u8 pad0[0x34]; struct { u8 pad0[0x1E]; s16 height; } *font; u8 pad38[0xE]; u16 flags;
+    void SetSide(s16 x) { flags &= ~1; flags |= x < 0x130; }
+};
+class ItemWindow_163228;
+extern "C" {
+u32 *fn_80037BD0(s32, s32);
+void fn_8008BBF8(s32, s32, s32, s32, s32, s32);
+void fn_8008B464(s32, s32, s32);
+void fn_8008BA80(s32, s32, s32, s32);
+void fn_8013F748(ItemWindow_163228 *, void *, void *);
+void fn_8000A258(void);
+void fn_80009BC0(void (*)(void *), void *);
+void fn_8000A248(void);
+void fn_80009B98(void);
+s32 fn_8003A064(s32);
+void fn_8007B4D8(s16, s16, s32, void *);
+void fn_8007B990(void *);
+void fn_80161E58(s16, s16, s32, s16 *, u8 *, s32);
 }
-((void (*)(void *,s32))(*(void ***)arg0)[5])(arg0,arg1);
-{
-s16 height=M2C_FIELD(arg0,s16 *,0x18)-M2C_FIELD(arg0,s16 *,0x14);
-s16 width=M2C_FIELD(arg0,s16 *,0x16)-M2C_FIELD(arg0,s16 *,0x12);
-M2C_FIELD(arg0,s16 *,0x68)=0;
-M2C_FIELD(arg0,s16 *,0x6a)=0;
-M2C_FIELD(arg0,s16 *,0x6c)=width;
-M2C_FIELD(arg0,s16 *,0x6e)=height;
+class ItemWindow_163228 {
+  public:
+    virtual void v0();
+    virtual void v1();
+    virtual void DrawBack(s32 arg1);
+    virtual void DrawFrame(s32 arg1);
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual s32 RowGap();
+    virtual void v10();
+    virtual void v11();
+    virtual s32 RowColor(u32 *item);
+    virtual void DrawRow(s32 x, s32 y, s32 z, u32 *item, s32 color);
+    void ToScreen(void *p) { fn_8013F748(this, p, p); }
+    u8 pad4[6];
+    Rect_163228 frame;   /* 0x0A */
+    Rect_163228 inner;   /* 0x12 */
+    u8 pad1A[0x3A];
+    s16 step;            /* 0x54 */
+    u8 pad56[2];
+    s32 unit;            /* 0x58 */
+    u8 pad5C[4];
+    s32 mode;            /* 0x60 */
+    s16 x;               /* 0x64 */
+    s16 y;               /* 0x66 */
+    Rect_163228 clip;    /* 0x68 */
+    u8 pad70[8];
+    u8 kind;             /* 0x78 */
+};
+static inline s32 RowTop_163228(ItemWindow_163228 *self, s32 i, s32 mid, s32 offset) {
+    s32 y = (s16)(mid + offset + self->y);
+    if (i >= 4 && i <= 7) y += self->RowGap();
+    return y;
 }
-fn_8013F748(arg0,(u8 *)arg0+0x68,(u8 *)arg0+0x68);
-fn_8013F748(arg0,(u8 *)arg0+0x6c,(u8 *)arg0+0x6c);
-fn_8000A258(); fn_80009C0C(lbl_8036A890);
-fn_80009BC0(fn_8013F920,(u8 *)arg0+0x68); fn_8000A248();
-step=M2C_FIELD(arg0,s16 *,0x54); i=0; x=M2C_FIELD(arg0,s16 *,0x64); offset=0; mid=(step-24)>>1;
-for(;i<8;i++,offset+=step) {
-y=mid+(offset+M2C_FIELD(arg0,s16 *,0x66));
-if(i>=4 && i<=7) y+=((s32 (*)(void *))(*(void ***)arg0)[11])(arg0);
-item=fn_80037BD0(M2C_FIELD(arg0,s32 *,0x58),i);
-if(*item) {
-((void (*)(void *,s16,s16,s32,void *,s32))(*(void ***)arg0)[15])(arg0,x,y,0,item,((s32 (*)(void *,void *))(*(void ***)arg0)[14])(arg0,item));
+extern "C" void fn_80163228(ItemWindow_163228 *self, s32 arg1) {
+    extern f32 lbl_8036A890, lbl_8036A894, lbl_8036A898;
+    void fn_80009C0C(f32);
+    void fn_8013F920(void *);
+    void *fn_8007BA4C(s32, s32);
+    s16 i;
+    s16 step;
+    s16 x;
+    s32 mid;
+    s32 offset;
+    u32 *item;
+
+    self->DrawBack(arg1);
+    fn_8008BBF8(0, 0, self->frame.W(), self->frame.H(), 0, 255);
+    switch (self->kind) {
+    case 1: fn_8008B464(self->unit, 0, -98); break;
+    case 2: fn_8008BA80(self->unit, 0, -38, 1); break;
+    }
+    self->DrawFrame(arg1);
+    {
+        s16 h = self->inner.H();
+        s16 w = self->inner.W();
+        self->clip.x0 = 0;
+        self->clip.y0 = 0;
+        self->clip.x1 = w;
+        self->clip.y1 = h;
+    }
+    self->ToScreen(&self->clip.x0);
+    self->ToScreen(&self->clip.x1);
+    fn_8000A258();
+    fn_80009C0C(lbl_8036A890);
+    fn_80009BC0(fn_8013F920, &self->clip);
+    fn_8000A248();
+    step = self->step;
+    i = 0;
+    x = self->x;
+    offset = 0;
+    mid = (s16)((step - 24) >> 1);
+    for (; i < 8; i++, offset += step) {
+        s32 y = RowTop_163228(self, i, mid, offset);
+        item = fn_80037BD0(self->unit, i);
+        if (*item) {
+            self->DrawRow(x, y, 0, item, self->RowColor(item));
+        }
+    }
+    if (((u8 *)self)[0x4A]) {
+        Face_163228 *face;
+        fn_8000A258();
+        fn_80009C0C(lbl_8036A894);
+        fn_8000A248();
+        face = (Face_163228 *)fn_8007BA4C(fn_8003A064(self->unit), 256);
+        face->SetSide(self->frame.x0 + (self->frame.W() >> 1));
+        {
+            s16 w = self->inner.W();
+            s16 h = self->inner.H();
+            fn_8007B4D8(w >> 1, h + face->font->height, 127, face);
+        }
+        fn_8007B990(face);
+    }
+    fn_8000A258();
+    fn_80009B98();
+    fn_8000A248();
+    if (((u8 *)self)[0x4B] && self->mode != 3) {
+        Rect_163228 rect;
+        u8 color[4];
+        s16 h;
+        s16 w;
+        self->DrawBack(arg1);
+        fn_8000A258();
+        fn_80009C0C(lbl_8036A898);
+        fn_8000A248();
+        h = self->frame.H();
+        w = self->frame.W();
+        rect.x0 = 0;
+        rect.y0 = 0;
+        rect.x1 = w;
+        rect.y1 = h >> 1;
+        if (self->mode == 1) {
+            rect.y0 = h >> 1;
+            rect.y1 += rect.y0;
+        }
+        color[0] = 0;
+        color[1] = 0;
+        color[2] = 0;
+        color[3] = 128;
+        fn_80161E58(rect.x0, rect.y0, 16, (s16 *)&rect, color, 0);
+    }
 }
-}
-if(M2C_FIELD(arg0,u8 *,0x4a)){
-fn_8000A258(); fn_80009C0C(lbl_8036A894); fn_8000A248();
-face=fn_8007BA4C(fn_8003A064(M2C_FIELD(arg0,s32 *,0x58)),256);
-{ s16 left=M2C_FIELD(arg0,s16 *,10); s16 width=M2C_FIELD(arg0,s16 *,14)-left;
-M2C_FIELD(face,u16 *,0x46)&=0xfffe;
-M2C_FIELD(face,u16 *,0x46)|=(s16)(left+(width>>1))<304; }
-fn_8007B4D8((s16)((s16)(M2C_FIELD(arg0,s16 *,22)-M2C_FIELD(arg0,s16 *,18))>>1),(s16)((s16)(M2C_FIELD(arg0,s16 *,24)-M2C_FIELD(arg0,s16 *,20))+M2C_FIELD(M2C_FIELD(face,void **,0x34),s16 *,30)),127,face);
-fn_8007B990(face);
-}
-fn_8000A258(); fn_80009B98(); fn_8000A248();
-if(M2C_FIELD(arg0,u8 *,0x4b)&&M2C_FIELD(arg0,s32 *,0x60)!=3){
-s16 h;
-((void (*)(void *,s32))(*(void ***)arg0)[4])(arg0,arg1);
-fn_8000A258();fn_80009C0C(lbl_8036A898);fn_8000A248();
-h=M2C_FIELD(arg0,s16 *,16)-M2C_FIELD(arg0,s16 *,12);
-{ s16 w=M2C_FIELD(arg0,s16 *,14)-M2C_FIELD(arg0,s16 *,10); rect[0]=0;rect[1]=0;rect[2]=w;rect[3]=h>>1; }
-if(M2C_FIELD(arg0,s32 *,0x60)==1){rect[1]=h>>1;rect[3]+=rect[1];}
-color[0]=0;color[1]=0;color[2]=0;color[3]=128;
-fn_80161E58(rect[0],rect[1],16,rect,color,0,0);
-}
-}
+#pragma cplusplus reset
 #pragma pop
 
 

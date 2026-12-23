@@ -125,7 +125,7 @@ static inline f32 EvalF(GAnim *anim, FChan *c, f32 fframe) {
 static inline void EvalAllF(GAnim *anim, GAnimKey *key, f32 *xf, f32 fframe) {
     s32 i;
     FChan *c = (FChan *)anim->chans + key->chan;
-    for (i = 0; i < key->numChans; i++, c++) {
+    for (i = 0; i < key->numChans; c++, i++) {
         xf[c->out] = EvalF(anim, c, fframe);
     }
 }

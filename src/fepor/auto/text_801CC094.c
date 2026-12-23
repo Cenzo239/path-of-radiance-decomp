@@ -1144,6 +1144,7 @@ void fn_801CC030(u32 *arg0);
 extern "C" void fn_801CC068(void *arg0);
 #pragma global_optimizer off
 #pragma peephole off
+static inline s16 GetS16_801CC094(const void *p) { return *(const s16 *)p; }
 extern "C" void fn_801CC094(void *arg0) {
     u8 *fn_801CD480(void *, s16, s16);
     void fn_801475FC(void*, int);
@@ -1220,7 +1221,7 @@ extern "C" void fn_801CC094(void *arg0) {
         dir = -1;
         while (done == 0) {
             switch ((s8)*fn_801CD480(*(void **)((u8 *)self + 0x3C),
-                                      *(s16 *)((u8 *)self + 0x48),
+                                      GetS16_801CC094((u8 *)self + 0x48),
                                       *(s16 *)((u8 *)self + 0x4A))) {
             case 0xA:
                 if (pressed == held) {
@@ -1302,7 +1303,7 @@ extern "C" void fn_801CC094(void *arg0) {
         }
     } else if ((held & 0x04000004) != 0) {
         s16 h = (s16)self->v14();
-        s16 y = *(s16 *)((u8 *)self + 0x4A);
+        s16 y = GetS16_801CC094((u8 *)self + 0x4A);
         if (y == h - 1) {
             if (held == pressed) {
                 *(s16 *)((u8 *)self + 0x46) = 0;

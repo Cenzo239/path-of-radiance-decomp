@@ -1175,9 +1175,9 @@ void fn_801959FC(u8 *self) {
         ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = alpha;
         ny = *(f32 *)(tip + 0x1A3C);
         nx = *(f32 *)(tip + 0x1A38);
-        ny = ny * s;
+        ny = s * ny;
         px = *(f32 *)(tip + 0x220);
-        nx = nx * s;
+        nx = s * nx;
         py = *(f32 *)(tip + 0x224);
         pz = *(f32 *)(tip + 0x228);
         out[0] = t * ny + px; out[0] = py - t * nx; out[0] = pz;
@@ -1193,7 +1193,7 @@ void fn_801959FC(u8 *self) {
         ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = alpha;
         nx = *(f32 *)(tip + 0x1A38);
         ny = *(f32 *)(tip + 0x1A3C);
-        nx = nx * s;
+        nx = s * nx;
         px = *(f32 *)(tip + 0x220);
         ny = ny * s;
         py = *(f32 *)(tip + 0x224);
@@ -1202,9 +1202,9 @@ void fn_801959FC(u8 *self) {
         ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = 0xFF; ((volatile u8 *)out)[0] = alpha;
         ny = *(f32 *)(tip + 0x1A3C);
         nx = *(f32 *)(tip + 0x1A38);
-        ny = ny * s;
+        ny = s * ny;
         px = *(f32 *)(tip + 0x220);
-        nx = nx * s;
+        nx = s * nx;
         py = *(f32 *)(tip + 0x224);
         pz = *(f32 *)(tip + 0x228);
         out[0] = t * ny + px; out[0] = py - t * nx; out[0] = pz;
@@ -1231,7 +1231,7 @@ void fn_801959FC(u8 *self) {
         ny = *(f32 *)(tip + 0x1A3C);
         nx = nx * s;
         px = *(f32 *)(tip + 0x220);
-        ny = ny * s;
+        ny = s * ny;
         py = *(f32 *)(tip + 0x224);
         pz = *(f32 *)(tip + 0x228);
         out[0] = t * nx + px; out[0] = t * ny + py; out[0] = pz;

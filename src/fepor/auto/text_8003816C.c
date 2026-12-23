@@ -270,6 +270,7 @@ fn_80050C50(child,fx,fy);
 }
 }
 
+static inline s32 GetU8w_800381EC(const void *p) { return *(const u8 *)p; }
 void fn_800381EC(void *arg0, s8 arg1) {
     s8 var_r4;
     s8 var_r5;
@@ -354,9 +355,9 @@ void fn_800381EC(void *arg0, s8 arg1) {
             c = *(void **)((u8 *)arg0 + 0x18C);
             u = *(void **)((u8 *)arg0 + 0x188);
             b = *(u8 *)((u8 *)arg0 + 0x1AB);
-            s = *(u8 *)((u8 *)c + 0x44);
+            s = GetU8w_800381EC((u8 *)c + 0x44);
             lim_u = *(u8 *)((u8 *)c + 0x4C);
-            s = s + b;
+            s = b + s;
             b = *(u8 *)((u8 *)u + 0x1D);
             lim = (s8)lim_u;
             var_r5 = (s8)(b + s);

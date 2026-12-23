@@ -2991,7 +2991,7 @@ void fn_800F0F90(u16 *arg0, s32 arg1, s32 arg2)
     extern u8 lbl_802CA518[];
     void fn_800F1494(void *, s32, s32);
     s32 fn_8002134C(void *, s32, s32);
-    s32 fn_8001F85C(void *, s32, s32, s32, s32);
+    s32 fn_8001F85C(void *, s32, u8, s32, s32);
     u8 *fn_8001FC40(void *, s32, s32);
     void fn_80022FD8(void *, s32);
     void fn_800213D0(void *, s32, s32, s32, s32, s32);

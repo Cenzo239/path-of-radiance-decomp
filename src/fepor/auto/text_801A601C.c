@@ -367,6 +367,7 @@ void fn_801A601C(s32 self, s32 u1, s32 u2, u8 flag) {
 #pragma use_lmw_stmw on
 #pragma opt_common_subs off
 #pragma opt_loop_invariants off
+static inline s16 GetS16_801A64F8(const void *p) { return *(const s16 *)p; }
 void fn_801A64F8(void *arg0, void *arg1, void *arg2) {
     u8 fn_8000CE68(s32);
     u64 *fn_8001CB64(void *);
@@ -501,7 +502,7 @@ void fn_801A64F8(void *arg0, void *arg1, void *arg2) {
             fn_80033E70((u8 *)arg0 + 0x8A0);
             fn_80033E90((u8 *)arg0 + 0x8A0, 0x57);
             v2aa = *(s16 *)((u8 *)arg1 + 0x2AA);
-            v2ac = *(s16 *)((u8 *)arg1 + 0x2AC);
+            v2ac = GetS16_801A64F8((u8 *)arg1 + 0x2AC);
             kind = *(u8 *)((u8 *)arg1 + 0x295);
             if (v2aa == -0x8000) {
                 v2aa = (s16)(*(s16 *)((u8 *)arg1 + 0x298) - *(s16 *)((u8 *)arg2 + 0x29A));

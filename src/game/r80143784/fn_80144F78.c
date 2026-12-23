@@ -54,11 +54,11 @@ extern "C" void fn_80144F78(List_80144F78 *self, List_80144F78 *other) {
     Node_80144F78 *i2 = other->end_.next;
     Node_80144F78 *e2 = (Node_80144F78 *)&other->end_;
 
-    while (i1 != e1 && i2 != e2) {
+    while (i1 != e1 && e2 != i2) {
         if (comp(i2->val, i1->val)) {
             Node_80144F78 *j = i2->next;
             u32 n = 1;
-            while (j != e2) {
+            while (e2 != j) {
                 if (!comp(j->val, i1->val)) {
                     break;
                 }
@@ -78,7 +78,7 @@ extern "C" void fn_80144F78(List_80144F78 *self, List_80144F78 *other) {
         }
         i1 = i1->next;
     }
-    if (i2 != e2) {
+    if (e2 != i2) {
         Iter_80144F78 pos;
         pos.node = i1;
         fn_80145124(self, pos, other);

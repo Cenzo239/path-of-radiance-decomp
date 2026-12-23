@@ -1847,6 +1847,7 @@ void fn_801812CC(void *arg0);
 extern "C" void fn_80181328(void *arg0);
 
 
+#pragma global_optimizer reset
 extern "C" void fn_80181354(void *arg0) {
     void fn_801475FC(void*, int);
     extern u8 lbl_802789F0[];
@@ -1902,6 +1903,7 @@ extern "C" void fn_80181354(void *arg0) {
         }
     }
 }
+#pragma global_optimizer on
 
 #pragma use_lmw_stmw on
 extern "C" void fn_80181454(void *arg0, void *arg1) {

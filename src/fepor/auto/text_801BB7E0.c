@@ -958,6 +958,7 @@ extern "C" void fn_801BB7E0(void *arg0) {
     fn_801400F4(self, *(void **)((u8 *)self + 0x60));
 }
 
+static inline s16 GetS16_801BBDA0(const void *p) { return *(const s16 *)p; }
 extern "C" void fn_801BBDA0(void *arg0) {
 #pragma opt_common_subs off
 #pragma opt_propagation off
@@ -1212,7 +1213,7 @@ extern "C" void fn_801BBDA0(void *arg0) {
     *(void **)((u8 *)self + 0x54) = p;
     q = *(void **)((u8 *)self + 0x54);
     t = *(s16 *)((u8 *)q + 0xE) - *(s16 *)((u8 *)q + 0xA);
-    y = *(s16 *)((u8 *)q + 0xC);
+    y = GetS16_801BBDA0((u8 *)q + 0xC);
     n = -t;
     *(s16 *)((u8 *)q + 0xE) = n + t;
     *(s16 *)((u8 *)q + 0xA) = n;

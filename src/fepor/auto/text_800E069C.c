@@ -1646,17 +1646,19 @@ extern "C" void fn_800E0398(SortIterator *result, s32 *first1, s32 *last1, s32 *
 
 #pragma use_lmw_stmw on
 s32 *fn_800E060C(s32 *arg0, s32 *arg1, s32 *arg2);
-#pragma dont_inline on
+#pragma dont_inline off
+#pragma cplusplus on
 /* lower_bound over unit pointers by fn_800DF6B0 key */
-void **fn_800E069C(void **first, void **last, void **value) {
-    s32 fn_800DF6B0(void *);
+extern "C" s32 fn_800DF6B0(void *);
+static inline bool KeyLess(s32 a, s32 b) { return fn_800DF6B0((void *)b) > fn_800DF6B0((void *)a); }
+extern "C" s32 *fn_800E069C(s32 *first, s32 *last, const s32 &value) {
     s32 len = last - first;
-    void *v = *value;
+    s32 *i;
     while (len > 0) {
         s32 half = len / 2;
-        void **i = first + half;
-        if (fn_800DF6B0(v) > fn_800DF6B0(*i)) {
-            first = ++i;
+        i = first + half;
+        if (KeyLess(*i, value)) {
+            first = i + 1;
             len -= half + 1;
         } else {
             len = half;
@@ -1664,145 +1666,113 @@ void **fn_800E069C(void **first, void **last, void **value) {
     }
     return first;
 }
+#pragma cplusplus reset
 #pragma dont_inline reset
 #pragma global_optimizer off
-s32 *fn_800E0728(s32 *first, s32 *mid, s32 *last, s32 n1, s32 n2, SortIteratorFields *from, SortIteratorFields *to) {
-    void fn_800E0EE0(s32 *, s32 *, s32 *);
-    SortIteratorFields curA;
-    SortIteratorFields outB;
-    SortIteratorFields curB;
-    SortIteratorFields stopB;
-    SortIteratorFields tmpA;
-    SortIteratorFields proxyB;
-    SortIteratorFields tmpB;
-    SortIteratorFields proxyA;
-    SortIteratorFields outA;
-    SortIteratorFields stopA;
-    s32 available = to->a - from->a;
-    if (n1 <= n2 && n1 <= available) {
-        s32 *src=first;
-        outA=*from;
-        while(src!=mid) {
-            proxyA=outA;
-            if ((proxyA.a-*(s32 **)(proxyA.b+8)) < *(s32 *)(proxyA.b+4)) *(s32 *)proxyA.a=*src;
-            else {
-                if((s32 *)proxyA.a != 0) *(s32 *)proxyA.a=*src;
-                ++*(s32 *)(proxyA.b+4);
-            }
-            ++src;
-            outA.a++;
-        }
-        *to=outA;
-        {
-            s32 *dst=first;
-            while(mid<last) *dst++=*mid++;
-        }
-        curA=*to; stopA=*from;
-        while((u32)curA.a!=(u32)stopA.a) {
-            curA.a--;
-            *--last=*(s32 *)curA.a;
-        }
-        return last;
-    } else if (n2<=available) {
-        s32 *src=mid;
-        outB=*from;
-        while(src!=last) {
-            proxyB=outB;
-            if ((proxyB.a-*(s32 **)(proxyB.b+8)) < *(s32 *)(proxyB.b+4)) *(s32 *)proxyB.a=*src;
-            else {
-                if((s32 *)proxyB.a != 0) *(s32 *)proxyB.a=*src;
-                ++*(s32 *)(proxyB.b+4);
-            }
-            ++src;
-            outB.a++;
-        }
-        *to=outB;
-        while(mid>first) *--last=*--mid;
-        stopB=*to; curB=*from;
-        {
-            s32 *dst=first;
-            while((u32)curB.a!=(u32)stopB.a) {
-                tmpB=curB;
-                curB.a++;
-                *dst++=*(s32 *)tmpB.a;
-            }
-            return dst;
-        }
-    } else {
-        fn_800E0EE0(first,mid,last);
-        return first+n2;
-    }
+#pragma push
+#pragma cplusplus on
+#pragma global_optimizer on
+#pragma dont_inline off
+class SortIt {
+  public:
+    s32 *ptr;
+    s32 state;
+    SortOutputProxy operator*() const { return SortOutputProxy(ptr, state); }
+    SortIt &operator++() { ++ptr; return *this; }
+    SortIt operator++(int) { SortIt tmp = *this; ++ptr; return tmp; }
+    SortIt &operator--() { --ptr; return *this; }
+};
+static inline void SortPut(SortIt &o, s32 *v) { *o = *v; }
+static inline void SortCopyIn(s32 *src, s32 *end, SortIt out, SortIt &res) {
+    for (; src != end; ++src, ++out) SortPut(out, src);
+    res = out;
 }
+static inline s32 *SortCopy(s32 *src, s32 *end, s32 *dst) { while (src < end) *dst++ = *src++; return dst; }
+static inline s32 *SortCopyBack(s32 *begin, s32 *src, s32 *dst) { while (src > begin) *--dst = *--src; return dst; }
+static inline SortIt SortPrev(SortIt &it) { --it.ptr; return it; }
+static inline s32 *SortCopyOut(SortIt cur, SortIt end, s32 *dst) {
+    while (cur.ptr != end.ptr) { *dst = *cur; ++dst; ++cur; }
+    return dst;
+}
+static inline s32 *SortCopyOutBack(SortIt begin, SortIt cur, s32 *dst) {
+    while (cur.ptr != begin.ptr) { *--dst = *SortPrev(cur).ptr; }
+    return dst;
+}
+struct SortTag { u8 v; };
+extern "C" void fn_800E0EE0(s32 *, s32 *, s32 *, SortTag);
+static inline void SortRotate(s32 *a, s32 *b, s32 *c) { SortTag tag; fn_800E0EE0(a, b, c, tag); }
+static inline s32 SortDist(const SortIt &a, const SortIt &b) { return b.ptr - a.ptr; }
+extern "C" s32 *fn_800E0728(s32 *first, s32 *mid, s32 *last, s32 n1, s32 n2, SortIt from, SortIt to) {
+    s32 available = SortDist(from, to);
+    if (n1 <= n2 && n1 <= available) {
+        SortCopyIn(first, mid, from, to);
+        SortCopy(mid, last, first);
+        return SortCopyOutBack(from, to, last);
+    }
+    if (n2 <= available) {
+        SortCopyIn(mid, last, from, to);
+        SortCopyBack(first, mid, last);
+        return SortCopyOut(from, to, first);
+    }
+    SortRotate(first, mid, last);
+    first += n2;
+    return first;
+}
+#pragma pop
 #pragma global_optimizer on
 #pragma dont_inline off
 #pragma cplusplus on
-extern "C" void fn_800E0A94(SortIterator &first1, SortIterator last1, s32 *first2, s32 *last2, s32 *result, SortCompare comp) {
-    s32 fn_800DF6B0(void *);
-    s32 key;
+extern "C" s32 fn_800DF6B0(void *);
+static inline bool SortLess(s32 a, s32 b) { return fn_800DF6B0((void *)b) > fn_800DF6B0((void *)a); }
+extern "C" s32 * fn_800E0A94(SortIt first1, SortIt last1, s32 *first2, s32 *last2, s32 *result, SortCompare comp) {
     while (first1.ptr != last1.ptr && first2 != last2) {
-        SortIterator t1 = first1;
-        SortIterator *pt1 = &t1;
-        s32 value = *pt1->ptr;
-        key = fn_800DF6B0((void *)*first2);
-        if (fn_800DF6B0((void *)value) > key) {
-            *result = *first2++;
+        if (SortLess(*first2, *first1)) {
+            *result = *first2;
+            ++first2;
         } else {
-            SortIterator tmp = first1++;
-            SortIterator *p = &tmp;
-            *result = *p->ptr;
+            *result = *first1;
+            ++first1;
         }
-        result++;
+        ++result;
     }
     if (first1.ptr == last1.ptr) {
-        s32 *out = result;
-        s32 *cur = first2;
-        while (cur < last2)
-            *out++ = *cur++;
-    } else {
-        s32 *out = result;
-        SortIterator end = last1;
-        SortIterator cur = first1;
-        SortIterator *pend = &end;
-        SortIterator *pcur = &cur;
-        while (pcur->ptr != pend->ptr) {
-            SortIterator tmp = *pcur;
-            SortIterator *p = &tmp;
-            *out++ = *p->ptr;
-            pcur->ptr = p->ptr + 1;
+        return SortCopy(first2, last2, result);
+    }
+    return SortCopyOut(first1, last1, result);
+}
+#pragma cplusplus reset
+#pragma push
+#pragma cplusplus on
+static inline bool operator==(const SortIt &a, const SortIt &b) { return a.ptr == b.ptr; }
+extern "C" s32 * fn_800E0C44(s32 *begin, s32 *end, SortIt first, SortIt last, s32 *out, SortCompare comp) {
+    if (begin == end) {
+        return SortCopyOutBack(first, last, out);
+    }
+    if (first == last) {
+        return SortCopyBack(begin, end, out);
+    }
+    --end;
+    --last;
+    for (;;) {
+        if (SortLess(*last, *end)) {
+            *--out = *end;
+            if (begin == end) {
+                ++last;
+                return SortCopyOutBack(first, last, out);
+            }
+            --end;
+        } else {
+            *--out = *last;
+            if (first == last) {
+                ++end;
+                return SortCopyBack(begin, end, out);
+            }
+            --last;
         }
     }
 }
-#pragma cplusplus reset
-void fn_800E0C44(s32 *begin, s32 *end, PairAB *first, PairAB *last, s32 *out) {
- s32 fn_800DF6B0(void *);
- if (begin == end) {
- PairAB cur=*last, stop=*first; s32 *dest=out;
- while((u32)cur.a != (u32)stop.a) { cur.a-=4; { PairAB tmp=cur; *--dest=*(s32*)tmp.a; } }
- return;
- }
- if((u32)first->a == (u32)last->a) { s32 *dest=out, *src=end; while(src>begin) *--dest=*--src; return; }
- --end; last->a-=4;
- for (;;) {
- PairAB tmp=*last;
- s32 value=*end;
- s32 key=fn_800DF6B0((void*)*(s32*)tmp.a);
- if(fn_800DF6B0((void*)value)>key) {
- *--out=*end;
- if(begin==end) {
- s32 *dest=out; PairAB stop=*first; last->a+=4; { PairAB cur=*last;
- while((u32)cur.a!=(u32)stop.a) {cur.a-=4; { PairAB tmp=cur; *--dest=*(s32*)tmp.a; }}
- return; }
- }
- --end;
- } else {
- PairAB tmp=*last; *--out=*(s32*)tmp.a;
- if((u32)first->a==(u32)last->a) { ++end; while(end>begin) *--out=*--end; return; }
- last->a-=4;
- }
- }
-}
+#pragma pop
 
-void fn_800E0EE0(s32 *left, s32 *mid, s32 *end);
 
 
 void fn_800E0F2C(s32 *begin, s32 *end);

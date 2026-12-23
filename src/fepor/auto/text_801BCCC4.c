@@ -750,7 +750,6 @@ void fn_801BCC60(s32 arg0);
 #pragma optimization_level 3
 #pragma push
 #pragma global_optimizer on
-#pragma optimization_level 4
 void fn_801BCCC4(void *arg0) {
     void *fn_8013FF94(void *, s32, s32);
     void fn_801658DC(void *, void *);

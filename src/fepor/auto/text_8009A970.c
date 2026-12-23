@@ -47,7 +47,6 @@ extern f32 lbl_803697E4;
 #pragma scheduling reset
 
 #pragma scheduling off
-#pragma global_optimizer off
 
 #pragma scheduling off
 #pragma global_optimizer off
@@ -208,6 +207,7 @@ extern f32 lbl_80369844;
         fn_80009B28();
     }
 }
+#pragma global_optimizer off
 s32 fn_8009ADC0(s32 arg0, s32 arg1, f32 farg0, f32 farg1) {
     void fn_800075D8(void);
     void fn_8000770C(f32, f32, f32, f32, f32, f32);
@@ -286,6 +286,7 @@ s32 fn_8009ADC0(s32 arg0, s32 arg1, f32 farg0, f32 farg1) {
     return var_r30;
 }
 
+#pragma global_optimizer reset
 void fn_8009B028(void *self, u32 tex, s32 arg2, f32 farg0, f32 farg1) {
     void fn_800075D8(void);
     void fn_800076AC(s32, s32, s32, s32);

@@ -458,6 +458,7 @@ void fn_80164350(void *arg0, void *arg1) {
 }
 
 #pragma cplusplus on
+static inline u16 GetU16_801645D8(const void *p) { return *(const u16 *)p; }
 extern "C" void fn_801645D8(void *arg0, s32 arg1) {
     struct Obj {
         virtual void v0() = 0;
@@ -618,7 +619,7 @@ loop_test:
         mid = (s16)(self->unkA + ((s16)(self->unkE - self->unkA) >> 1));
         *(u16 *)((u8 *)obj + 0x46) = (u16)(*(u16 *)((u8 *)obj + 0x46) & ~1);
         *(u16 *)((u8 *)obj + 0x46) =
-            (u16)(*(u16 *)((u8 *)obj + 0x46) | (thresh > mid));
+            (u16)(GetU16_801645D8((u8 *)obj + 0x46) | (thresh > mid));
         dw = (s16)(self->unk16 - self->unk12);
         dh = (s16)(self->unk18 - self->unk14);
         info = *(void **)((u8 *)obj + 0x34);

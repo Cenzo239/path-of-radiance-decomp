@@ -2784,6 +2784,7 @@ void fn_800F9020(void *arg0);
 
 void fn_800F904C(void *arg0, s32 arg1);
 #pragma use_lmw_stmw on
+static inline s32 GetU8w_800F9178(const void *p) { return *(const u8 *)p; }
 s32 fn_800F9178(void *arg0, s16 arg1, s16 arg2, s16 *arg3, s16 *arg4, s8 *arg5) {
     u8 fn_8001D500(void **);
     u8 fn_8001DD54(void *, void *);
@@ -2873,7 +2874,7 @@ s32 fn_800F9178(void *arg0, s16 arg1, s16 arg2, s16 *arg3, s16 *arg4, s8 *arg5) 
                     continue;
                 }
                 owner = tbl[row + (s8)x + 0xD];
-                if (owner != 0 && owner == *(u8 *)((u8 *)self + 0x198)) {
+                if (owner != 0 && owner == GetU8w_800F9178((u8 *)self + 0x198)) {
                     continue;
                 }
                 score = fn_800F7994(self, x, y);

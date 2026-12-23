@@ -265,7 +265,7 @@ extern "C" void fn_80163728(Obj_163728 *self, Ctx_163728 *ctx) {
         fn_8000A258();
         fn_80009B80(0x40);
         fn_8000A248();
-        fn_8008BF68((s16)x, yy + off, 0);
+        fn_8008BF68((s16)x, off + yy, 0);
         fn_8000A258();
         fn_80009B80(0x80);
         fn_8000A248();

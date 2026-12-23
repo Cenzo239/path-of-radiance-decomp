@@ -3329,3 +3329,52 @@ Open ends: fn_8016070C, fn_8010E3F0, fn_800FD774 (registers only); fn_80190C24 /
 (dead `b end; b looptop` after the return); fn_8010D984 / fn_8010D384 (twins, reload of
 `lbl_802CA518` in the loop); fn_800C8328, fn_801EE0C8, fn_80097AB4, fn_8005E12C, fn_800E0728 /
 fn_800E0C44 untouched; fn_800FCF74 (73 %) needs structural work.
+
+## Round 48
+
+Baseline: Round 47 (`257bcdd`, 8,657 / 9,251 exact, 1,882,360 B = 75.03%; 328 equiv, 264 draft).
+Result: 8,677 / 9,251 exact (+20), 1,894,800 B matched = 75.53% (+12,440 B); 325 equiv, 247 draft.
+Two agents on file-disjoint lists, full build against the round baseline: no exact function
+lost, no fuzzy score dropped, main.dol hash OK.
+
+**New exact:** fn_800E18B4 (2,180 B), fn_8005E12C (1,072), fn_800E14E4 (976), fn_801F2E08 (968),
+fn_800E0728 (876), fn_80142C00 (720), fn_800E0C44 (668), fn_801D1CAC (636), fn_801CF134 (496),
+fn_801DDE88 (492), fn_801CD764 (476), fn_800E0A94 (432), fn_800E1340 (420), fn_800B7A80 (388),
+fn_8013F3D0 (380), fn_800E01EC (340), fn_800BBA38 (288), fn_80139D60 (252), fn_801CF044 (240),
+fn_800E069C (140).
+
+**Improved:** 66 functions, among them fn_8013CED0 15.1 -> 77.7, fn_80163228 85.0 -> 95.2,
+fn_801D28A8 84.1 -> 94.6, fn_801D3860 71.1 -> 79.7, fn_801396C4 95.5 -> 99.7.
+
+Build changes:
+- The sort / merge family 0x800E01EC..0x800E2138 is **GC/2.6**, not 2.0. The units that already
+  matched stay exact under 2.6, and seven more functions become exact.
+- `fn_800B7A80.cpp` and `fn_801D1CAC.cpp` moved out of `wip` into the build. fn_800B7A80 is linked.
+  fn_801D1CAC is exact but stays NonMatching: its own `@stringBase0` shifts .rodata.
+- `config/GFEE01/game_objects.txt` is not a ninja dependency: rerun `configure.py` after editing it.
+
+Levers:
+- **Sort templates**: iterator class with an empty default constructor and no copy constructor,
+  named result (`res = out; return res;`), comparator as a by-value class, `const s32 &value`,
+  `len / 2` written out each time, `#pragma auto_inline off` before self-recursive functions.
+- **Callee prototype widths** corrected inside the calling function (`s16` for fn_8015547C made
+  fn_80139D60 exact). Check each hit against what the callee really gets.
+- **`s32` accessor of an `s16` field** (`s32 RowH() const { return rowH; }`) passed to an inline
+  with an `s16` parameter gives "load now, extsh later".
+- **Real virtual calls**: `lwz r12,0(rX); lwz r12,N(r12)`; a cast function table gives
+  `lwz r4; lwz r12,N(r4)`.
+- **Focus test as nested `u8` inlines** (`CtxIdle` / `CtxTop` / `CtxIsTop`, fields +0x2D, +0x2E,
+  +0x34) gives `li rX,0; mr r3,rX`; `MoveCursor(self, s16 x, s16 y)` gives both `+1` up front.
+- `s16 row = a - b; y = (row << 5) + base;` with a named local fixes operand order; two nested
+  inlines instead of one scroll/loop inline remove dead trailing branches.
+- `bool` instead of `u8` flags gives `srwi` plus a later `clrlwi`; `while ((c = *p) != 0)` with
+  `char c` gives `lbz; extsb.`; a setter inline that returns its value gives `clrlwi r0; mr r3,r0`.
+
+Behaviour corrected in drafts: fn_80163228 passes `arg1` to its first virtual call, calls
+fn_80161E58 with 6 arguments instead of 7, and no longer cuts the row y to s16; fn_801CD0D0 no
+longer passes an extra argument to its virtual calls.
+
+Open ends: the prototype-width sweep below about 95 %; the focus inline on fn_8003EAE8 and
+fn_80164350; the `s32` accessor on fn_801BEDC4, fn_801BEB9C, fn_80179BC8, fn_80135CE8,
+fn_8013A5A0, fn_801BDAF8; fn_8015547C / fn_80155F20 (one spilled variable s16 vs s32);
+fn_80097AB4, fn_800C8328, fn_801EE0C8 untouched. The compiler version sweep is finished.

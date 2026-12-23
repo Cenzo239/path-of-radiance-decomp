@@ -1140,6 +1140,7 @@ void fn_80264B7C(void *arg0);
 
 s32 fn_80264BA4(void *arg0);
 #pragma fp_contract on
+#pragma peephole reset
 void fn_80264BF0(void *arg0) {
 u8 *state=(u8*)arg0;
 s32 *out=*(s32**)(state+0);

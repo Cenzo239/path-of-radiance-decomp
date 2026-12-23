@@ -89,7 +89,7 @@ extern "C" void fn_801D1F28(Win_801D1F28 *self, Ctx_801D1F28 *ctx) {
     }
     if (self->x4c != 0 && self->count != 0) {
         u8 active = 0;
-        u8 sel = active;
+        s32 sel = active;
         s32 rh;
         if (ctx->x2d == 0 && ctx->x2e == 0) {
             sel = 1;
@@ -105,7 +105,7 @@ extern "C" void fn_801D1F28(Win_801D1F28 *self, Ctx_801D1F28 *ctx) {
         fn_8000A258();
         fn_80009C0C(lbl_8036B5F4);
         fn_8000A248();
-        fn_8008AB7C(((x - self->baseX) + (width >> 1)) + 0x20, y + (rowH >> 1), width, 0x18, 0x19, 0x33, active);
+        fn_8008AB7C((s16)((x - self->baseX) + (width >> 1)) + 0x20, y + (rowH >> 1), width, 0x18, 0x19, 0x33, active);
     }
     fn_8000A258();
     fn_80009B98();

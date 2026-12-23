@@ -436,7 +436,7 @@ extern "C" void fn_8013475C(void *arg0) {
         trig = held & (*(s32 *)((u8 *)lbl_80367240 + 8) ^ held);
         cols_cmp = (s16)cols;
         if (cols_cmp > 1) {
-            width = count32 - (row * cols32);
+            width = count32 - (cols32 * row);
             if (width > cols32) {
                 width = cols_cmp;
             }
@@ -534,7 +534,7 @@ extern "C" volatile unsigned char fn_80134988(void *arg0, void *arg1)
   {
     u32 nx = x + 1;
     u32 ny = y + 1;
-    *((s16 *) (((u8 *) arg0) + 0x40)) = ((s32) (oldX + nx)) >> 1;
+    *((s16 *) (((u8 *) arg0) + 0x40)) = ((s32) (nx + oldX)) >> 1;
     *((s16 *) (((u8 *) arg0) + 0x42)) = ((s32) ((*((s16 *) (((u8 *) arg0) + 0x42))) + ny)) >> 1;
   }
   if (((u8 *) arg0)[0x3c])

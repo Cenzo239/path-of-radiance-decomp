@@ -30,11 +30,11 @@ void fn_80161AA8(s16, s16, s16, s16, s32, Color_1CD764 *);
 extern f32 lbl_8036B4E8;
 }
 
-static inline void DrawHLine(s32 x0, s16 y, s32 x1, s32 z, Color_1CD764 *c) {
+static inline void DrawHLine(s32 x0, s32 y, s32 x1, s32 z, Color_1CD764 *c) {
     fn_80161AA8(x0, y, x1, y, z, c);
 }
 
-static inline void DrawVLine(s16 x, s32 y0, s32 y1, s32 z, Color_1CD764 *c) {
+static inline void DrawVLine(s32 x, s32 y0, s32 y1, s32 z, Color_1CD764 *c) {
     fn_80161AA8(x, y0, x, y1, z, c);
 }
 
@@ -63,12 +63,12 @@ extern "C" void fn_801CD764(Win_1CD764 *self) {
     fn_8000A258();
     fn_80009C0C(lbl_8036B4E8);
     fn_8000A248();
+    x2 = x + 0x16;
+    y2 = y + 0x20;
     col.r = 0x9C;
     col.g = 0x2F;
     col.b = 0x12;
     col.a = 0xFF;
-    x2 = x + 0x16;
-    y2 = y + 0x20;
     DrawHLine(x, y - 1, x2, self->x34, &col);
     DrawHLine(x, y2, x2, self->x34, &col);
     DrawVLine(x - 1, y, y2, self->x34, &col);

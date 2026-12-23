@@ -664,6 +664,7 @@ extern "C" void fn_8018F94C(void *arg0);
 extern "C" void fn_8018F988(void *arg0, s32 arg1);
 #pragma use_lmw_stmw on
 #pragma cplusplus on
+static inline s32 GetS16w_8018F9E4(const void *p) { return *(const s16 *)p; }
 extern "C" void fn_8018F9E4(void *arg0) {
     struct Obj {
         virtual void v0() = 0;
@@ -682,7 +683,7 @@ extern "C" void fn_8018F9E4(void *arg0) {
     void fn_80007898(s32);
     s32 * fn_8018D900(u8);
     void fn_80007668(s32 *);
-    void fn_80006B18(s16, s16, s32, s32, s32);
+    void fn_80006B18(s16, s32, s32, s32, s32);
     void fn_80007884(void);
     s32 fn_8018FC58(void *);
     extern u8 lbl_80279C40[];
@@ -704,7 +705,7 @@ extern "C" void fn_8018F9E4(void *arg0) {
     x = (s16)((0x20 - fn_800102BC(-1, lbl_8036ADF0)) >> 1);
     a = *(s16 *)((u8 *)arg0 + 0x12);
     b = *(s16 *)((u8 *)arg0 + 0x16);
-    y = *(s16 *)((u8 *)arg0 + 0x40);
+    y = GetS16w_8018F9E4((u8 *)arg0 + 0x40);
     diff = (s16)(b - a) - y;
     w = (s16)diff;
     x += *(s16 *)((u8 *)arg0 + 0x42);

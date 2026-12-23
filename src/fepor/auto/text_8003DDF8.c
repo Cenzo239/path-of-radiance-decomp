@@ -437,7 +437,7 @@ void fn_8003DDF8(void *arg0, s8 *arg1, s8 *arg2) {
     void fn_800227F8(void *, void *);
     void fn_80022748(void *, s32);
     void fn_800213D0(void *, u8, u8, s32, s32, s32);
-    s16 fn_8002134C(u8 *, s8, s8);
+    s16 fn_8002134C(u8 *, s8, s32);
 
     s8 *outX;
     s32 y;

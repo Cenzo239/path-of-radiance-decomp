@@ -240,7 +240,7 @@ void fn_8012A530(void *arg0) {
         vz = *(f32 *)&vec[2];
         y = *(f32 *)((u8 *)sub + 0x14);
         scale = scale / (360.0f);
-        vx = vx * scale;
+        vx = scale * vx;
         c = (0.5f);
         oldX = (s32)(c + x);
         oldY = (s32)(c + y);

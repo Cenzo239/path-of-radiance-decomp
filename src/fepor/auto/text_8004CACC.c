@@ -870,7 +870,7 @@ void fn_8004CACC(u8 *arg0, s32 arg1) {
         fn_80060F70(model, anchor0, &p0);
         fn_80060F70(model, anchor1, &p1);
         x = (p0.x + p1.x) * lbl_80368FC4;
-        y = (p0.y + p1.y) * lbl_80368FC4;
+        y = (p1.y + p0.y) * lbl_80368FC4;
         w = x - p0.x;
         h = y - p0.y;
         spin = lbl_80368FCC;

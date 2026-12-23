@@ -3291,6 +3291,9 @@ game/r800AE5A8/fn_800B7938.c:
 game/r800AE5A8/fn_800B7A2C.c:
 	.text       start:0x800B7A2C end:0x800B7A80
 
+game/r800AE5A8/fn_800B7A80.cpp:
+	.text       start:0x800B7A80 end:0x800B7C04
+
 game/r800AE5A8/fn_800B7C04.c:
 	.text       start:0x800B7C04 end:0x800B7C4C
 
@@ -8924,6 +8927,9 @@ game/r801CCED4/fn_801D15D4.c:
 
 game/r801CCED4/fn_801D1C80.cpp:
 	.text       start:0x801D1C80 end:0x801D1CAC
+
+game/r801CCED4/fn_801D1CAC.cpp:
+	.text       start:0x801D1CAC end:0x801D1F28
 
 game/r801CCED4/fn_801D1F28.c:
 	.text       start:0x801D1F28 end:0x801D2118

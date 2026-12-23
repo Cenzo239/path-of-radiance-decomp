@@ -120,7 +120,7 @@ void fn_8007F410(void *arg0) {
     fn_80007884();
     tex = *fn_8006EDD8(lbl_803674F4, 0x1D);
     sh = lbl_80369430 * tex[0];
-    sw = lbl_80369430 * tex[1];
+    sw = tex[1] * lbl_80369430;
     color = *fn_8018D900(1);
     tex = *fn_8006EDD8((id = lbl_803674F4), 0x1D);
     w = tex[1];

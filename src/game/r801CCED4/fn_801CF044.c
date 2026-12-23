@@ -9,22 +9,37 @@ extern s8 *lbl_80367240;
 
 typedef struct Obj_801CF044 { u8 pad[0x3c]; s16 sel; } Obj_801CF044;
 
+static inline s16 GetSel(const void *p) {
+    return *(const s16 *)((const u8 *)p + 0x3c);
+}
+
+static inline s32 PadHeld(void) {
+    return M2C_FIELD(lbl_80367240, s32 *, 0xC);
+}
+
+static inline s32 PadTrig(void) {
+    return M2C_FIELD(lbl_80367240, s32 *, 4) & (M2C_FIELD(lbl_80367240, s32 *, 8) ^ M2C_FIELD(lbl_80367240, s32 *, 4));
+}
+
+static inline u8 PadBusy(void) {
+    u8 busy = 0;
+    if ((lbl_80367110 & 0x10) && !(lbl_80367110 & 0x20)) {
+        busy = 1;
+    }
+    return busy;
+}
+
 void fn_801CF044(Obj_801CF044 *o) {
-    u8 busy;
     s16 prev;
     s32 held;
     s32 trig;
     s32 cur;
 
-    busy = 0;
-    cur = o->sel;
-    if ((lbl_80367110 & 0x10) && !(lbl_80367110 & 0x20)) {
-        busy = 1;
-    }
-    if (busy == 0) {
+    cur = GetSel(o);
+    if (!PadBusy()) {
         prev = o->sel;
-        held = M2C_FIELD(lbl_80367240, s32 *, 0xC);
-        trig = M2C_FIELD(lbl_80367240, s32 *, 4) & (M2C_FIELD(lbl_80367240, s32 *, 8) ^ M2C_FIELD(lbl_80367240, s32 *, 4));
+        held = PadHeld();
+        trig = PadTrig();
         if (held & 0x08000008) {
             if ((s16)cur == 0) {
                 if (held == trig) o->sel = 3;
@@ -84,18 +99,18 @@ void fn_80161AA8(s16, s16, s16, s16, s32, Color_1CF134 *);
 extern f32 lbl_8036B510;
 }
 
-static inline void DrawHLine(s32 x0, s16 y, s32 x1, s32 z, Color_1CF134 *c) {
+static inline void DrawHLine(s32 x0, s32 y, s32 x1, s32 z, Color_1CF134 *c) {
     fn_80161AA8(x0, y, x1, y, z, c);
 }
 
-static inline void DrawVLine(s16 x, s32 y0, s32 y1, s32 z, Color_1CF134 *c) {
+static inline void DrawVLine(s32 x, s32 y0, s32 y1, s32 z, Color_1CF134 *c) {
     fn_80161AA8(x, y0, x, y1, z, c);
 }
 
 extern "C" void fn_801CF134(Win_1CF134 *self, Owner_1CF134 *owner) {
     s16 ty;
-    s16 x;
     s16 y;
+    s16 x;
     void *top;
 
     self->DrawBase();
@@ -118,12 +133,12 @@ extern "C" void fn_801CF134(Win_1CF134 *self, Owner_1CF134 *owner) {
         fn_8000A258();
         fn_80009C0C(lbl_8036B510);
         fn_8000A248();
+        x2 = x + 0x5C;
+        y2 = y + 0x1D;
         col.r = 0x9C;
         col.g = 0x2F;
         col.b = 0x12;
         col.a = 0xFF;
-        x2 = x + 0x5C;
-        y2 = y + 0x1D;
         DrawHLine(x, y - 1, x2, self->x34, &col);
         DrawHLine(x, y2, x2, self->x34, &col);
         DrawVLine(x - 1, y, y2, self->x34, &col);

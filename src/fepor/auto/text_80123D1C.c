@@ -318,6 +318,7 @@ void fn_80123CA0(void *arg0);
 
 void fn_80123CFC(void *);
 #pragma use_lmw_stmw on
+static inline s8 GetS8_80123D1C(const void *p) { return *(const s8 *)p; }
 void fn_80123D1C(void *arg0) {
     void fn_8006ECCC(s32, void *, s32);
     s32 fn_800067B4(void);
@@ -385,7 +386,7 @@ void fn_80123D1C(void *arg0) {
     fn_8006ECCC(*(s32 *)((u8 *)arg0 + 0x58), sp18, 8);
     ring = fn_800067B4();
     sx = *(s8 *)((u8 *)arg0 + 0x4E);
-    fade = *(s8 *)((u8 *)arg0 + 0x4F);
+    fade = GetS8_80123D1C((u8 *)arg0 + 0x4F);
     ring &= 7;
     count = *(u16 *)((u8 *)arg0 + 0x54);
     n = *(u16 *)((u8 *)arg0 + 0x56);
@@ -458,7 +459,7 @@ void fn_80123D1C(void *arg0) {
             *(volatile u8 *)0xCC008000 = 1;
             *(volatile s16 *)0xCC008000 = (s16)(vx - half);
             *(volatile s16 *)0xCC008000 = vz;
-            *(volatile s16 *)0xCC008000 = (s16)(vy + half);
+            *(volatile s16 *)0xCC008000 = (s16)(half + vy);
             verts = (s16 *)((u8 *)verts + 6);
             *(volatile u8 *)0xCC008000 = 0xFF;
             *(volatile u8 *)0xCC008000 = 0xFF;

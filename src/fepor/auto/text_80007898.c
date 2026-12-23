@@ -476,7 +476,7 @@ void fn_80007B04(void)
     while (changed) {
         changed = 0;
         cursor = items;
-        for (k = 0; k < *(s16 *)(lbl_80367140 + 0x90) - 1; cursor++, k++) {
+        for (k = 0; k < *(s16 *)(lbl_80367140 + 0x90) - 1; k++, cursor++) {
             a = cursor[0];
             b = cursor[1];
             if (*(f32 *)((u8 *)a + 0x18) < *(f32 *)((u8 *)b + 0x18)) {

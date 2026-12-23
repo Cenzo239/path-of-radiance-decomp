@@ -143,7 +143,7 @@ ConsolePrintf(lbl_802700D8+0x18);ConsolePrintf(lbl_802700D8+0xa2);
 ConsolePrintf(lbl_802700D8+0xd4,i,h,(u8*)h+ext,ext,(u8*)*table+4);
 }}
 }
-static inline s32 HeapC55_FindIndex(HeapC55 **table, HeapC55 *heap) { s32 i; for(i=0;i<16;i++,table++) if(*table==heap) return i; return -1; }
+static inline s32 HeapC55_FindIndex(HeapC55 **table, HeapC55 *heap) { s32 i; for(i=0;i<16;table++,i++) if(*table==heap) return i; return -1; }
 static inline void *HeapC55_End(void *end, void **fallback) { if(end) return end; return *fallback; }
 static inline HeapC55 *HeapC55_Append(HeapC55 *head, HeapC55 *block) { HeapC55 *tail=head; if(head) { HeapC55 *next; while((next=tail->next)!=0) tail=next; } block->next=0; block->prev=tail; if(tail) tail->next=block; if(head) return head; return block; }
 static inline void HeapC55_PrintAll(void) {

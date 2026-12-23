@@ -689,7 +689,7 @@ haveModel:
             if (remaining == 0) {
                 slot = 0;
                 p = sprite;
-                for (n = 0; n + i < *(u16 *)(renderFlags + 0x1E) && n < 10; n++, p += 0x2C) {
+                for (n = 0; n + i < *(u16 *)(renderFlags + 0x1E) && n < 10; p += 0x2C, n++) {
                     if (p[0x28] == 0 || lbl_8036A838 == *(f32 *)(p + 0x18))
                         continue;
                     pos = *(SprVec *)p;
