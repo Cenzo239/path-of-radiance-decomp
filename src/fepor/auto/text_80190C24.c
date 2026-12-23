@@ -923,97 +923,35 @@ void *fn_80190B50(void *arg0, s16 arg1);
 #pragma global_optimizer off
 static inline s32 fn_80190BBC_add(s32 b, s32 x) { return b + x; }
 void fn_80190BBC(void *arg0);
-void *fn_80190C24(void *parent, void **names) {
-    void *fn_8000CAA0(void *, void *);
-    void *fn_8000CAF0(void *, void *);
-    void fn_801403F0(void *);
-    void fn_80193DC0(void *);
-    void fn_80193C3C(ListIter *, List *, ListIter *, ListIter *);
-    void fn_80193CFC(void *, void *, void *, void *);
-    void fn_8001C76C(void *);
-    void fn_8001D780(void *, void *);
-    void fn_8001C5F8(void*, s16);
-    u8 item[8];
-    ListIter end;
-    ListIter start;
-    ListIter ret;
-    ListIter pos;
-    ListIter out;
-    void *obj;
-    ListNode *sentinel;
-    u8 mode;
-
-    if (parent) {
-        obj = fn_8000CAA0(Proc_80296298, parent);
-    } else {
-        obj = fn_8000CAF0(Proc_80296298, parent);
-    }
-    if (obj) {
-        fn_801403F0(obj);
-        fn_80193DC0((u8 *)obj + 0x40);
-        *(s32 *)((u8 *)obj + 0x4C) = 0;
-        *(s32 *)((u8 *)obj + 0x50) = 0;
-        *(s32 *)((u8 *)obj + 0x54) = 0;
-        *(s32 *)((u8 *)obj + 0x58) = 0;
-        ((u8 *)obj)[0x5C] = 0;
-        *(f32 *)((u8 *)obj + 0x64) = 1.0f;
-        *(s32 *)((u8 *)obj + 0x68) = 0;
-    }
-    mode = 1;
-    ((u8 *)obj)[0x5C] = mode;
-    switch (mode) {
-    case 0:
-        *(void **)((u8 *)obj + 0x68) = Proc_80296448;
-        break;
-    case 1:
-        *(void **)((u8 *)obj + 0x68) = Proc_802964A8;
-        break;
-    }
-    sentinel = (ListNode *)((u8 *)obj + 0x44);
-    end.node = sentinel;
-    start.node = *(ListNode **)((u8 *)obj + 0x48);
-    fn_80193C3C(&ret, (List *)((u8 *)obj + 0x40), &start, &end);
-    fn_8001C76C(item);
-    if (!names) {
-        names = (void **)(Proc_8029643C);
-        if (!((u8 *)obj)[0x5C]) {
-            names = (void **)(Proc_80296418);
-        }
-    }
-    while (*names) {
-        fn_8001D780(item, *names);
-        pos.node = sentinel;
-        fn_80193CFC(&out, (u8 *)obj + 0x40, &pos, item);
-        names++;
-    }
-    fn_8001C5F8(item, -1);
-    return obj;
-}
+#pragma push
 #pragma global_optimizer on
 #pragma push
-#pragma optimization_level 3
-void *fn_80190D9C(void *parent, void **names) {
+#pragma cplusplus on
+extern "C" { void fn_8001C76C(void *); void fn_8001C5F8(void *, s16); }
+struct NameStr_80190C24 {
+    void *p[2];
+    NameStr_80190C24() { fn_8001C76C(this); }
+    ~NameStr_80190C24() { fn_8001C5F8(this, -1); }
+};
+extern "C" void *fn_80190C24(void *parent, void **names0) {
     void *fn_8000CAA0(void *, void *);
     void *fn_8000CAF0(void *, void *);
     void fn_801403F0(void *);
     void fn_80193DC0(void *);
     void fn_80193C3C(ListIter *, List *, ListIter *, ListIter *);
     void fn_80193CFC(void *, void *, void *, void *);
-    void fn_8001C76C(void *);
     void fn_8001D780(void *, void *);
-    void fn_8001C5F8(void*, s16);
     extern const f32 lbl_8036AE20;
+    void **names;
     ListIter end;
     ListIter start;
     ListIter ret;
     ListIter pos;
     ListIter out;
-    u8 item[8];
     u8 *obj;
-    u8 mode;
     ListNode *sentinel;
 
-    obj = parent != NULL ? fn_8000CAA0(Proc_80296298, parent) : fn_8000CAF0(Proc_80296298, parent);
+    obj = parent != NULL ? (u8 *)fn_8000CAA0(Proc_80296298, parent) : (u8 *)fn_8000CAF0(Proc_80296298, parent);
     if (obj != NULL) {
         fn_801403F0(obj);
         fn_80193DC0(obj + 0x40);
@@ -1025,8 +963,7 @@ void *fn_80190D9C(void *parent, void **names) {
         *(f32 *)(obj + 0x64) = lbl_8036AE20;
         *(s32 *)(obj + 0x68) = 0;
     }
-    mode = 0;
-    switch (obj[0x5C] = mode) {
+    switch (obj[0x5C] = 1) {
     case 0:
         *(void **)(obj + 0x68) = Proc_80296448;
         break;
@@ -1038,7 +975,8 @@ void *fn_80190D9C(void *parent, void **names) {
     end.node = sentinel;
     start.node = *(ListNode **)(obj + 0x48);
     fn_80193C3C(&ret, (List *)(obj + 0x40), &start, &end);
-    fn_8001C76C(item);
+    NameStr_80190C24 item;
+    names = names0;
     if (names == NULL) {
         names = (void **)(Proc_8029643C);
         if (obj[0x5C] == 0) {
@@ -1046,14 +984,87 @@ void *fn_80190D9C(void *parent, void **names) {
         }
     }
     while (*names != NULL) {
-        fn_8001D780(item, *names);
+        fn_8001D780(&item, *names);
         pos.node = sentinel;
-        fn_80193CFC(&out, &((List *)(obj + 0x40))[0], &pos, item);
+        fn_80193CFC(&out, obj + 0x40, &pos, &item);
         names++;
     }
-    fn_8001C5F8(item, -1);
     return obj;
 }
+#pragma pop
+#pragma pop
+
+#pragma global_optimizer on
+#pragma push
+#pragma optimization_level 3
+#pragma push
+#pragma cplusplus on
+extern "C" { void fn_8001C76C(void *); void fn_8001C5F8(void *, s16); }
+struct NameStr_80190D9C {
+    void *p[2];
+    NameStr_80190D9C() { fn_8001C76C(this); }
+    ~NameStr_80190D9C() { fn_8001C5F8(this, -1); }
+};
+extern "C" void *fn_80190D9C(void *parent, void **names0) {
+    void *fn_8000CAA0(void *, void *);
+    void *fn_8000CAF0(void *, void *);
+    void fn_801403F0(void *);
+    void fn_80193DC0(void *);
+    void fn_80193C3C(ListIter *, List *, ListIter *, ListIter *);
+    void fn_80193CFC(void *, void *, void *, void *);
+    void fn_8001D780(void *, void *);
+    extern const f32 lbl_8036AE20;
+    void **names;
+    ListIter end;
+    ListIter start;
+    ListIter ret;
+    ListIter pos;
+    ListIter out;
+    u8 *obj;
+    ListNode *sentinel;
+
+    obj = parent != NULL ? (u8 *)fn_8000CAA0(Proc_80296298, parent) : (u8 *)fn_8000CAF0(Proc_80296298, parent);
+    if (obj != NULL) {
+        fn_801403F0(obj);
+        fn_80193DC0(obj + 0x40);
+        *(s32 *)(obj + 0x4C) = 0;
+        *(s32 *)(obj + 0x50) = 0;
+        *(s32 *)(obj + 0x54) = 0;
+        *(s32 *)(obj + 0x58) = 0;
+        obj[0x5C] = 0;
+        *(f32 *)(obj + 0x64) = lbl_8036AE20;
+        *(s32 *)(obj + 0x68) = 0;
+    }
+    switch (obj[0x5C] = 0) {
+    case 0:
+        *(void **)(obj + 0x68) = Proc_80296448;
+        break;
+    case 1:
+        *(void **)(obj + 0x68) = Proc_802964A8;
+        break;
+    }
+    sentinel = (ListNode *)(obj + 0x44);
+    end.node = sentinel;
+    start.node = *(ListNode **)(obj + 0x48);
+    fn_80193C3C(&ret, (List *)(obj + 0x40), &start, &end);
+    NameStr_80190D9C item;
+    names = names0;
+    if (names == NULL) {
+        names = (void **)(Proc_8029643C);
+        if (obj[0x5C] == 0) {
+            names = (void **)(Proc_80296418);
+        }
+    }
+    while (*names != NULL) {
+        fn_8001D780(&item, *names);
+        pos.node = sentinel;
+        fn_80193CFC(&out, obj + 0x40, &pos, &item);
+        names++;
+    }
+    return obj;
+}
+#pragma pop
+
 #pragma pop
 void fn_80190F14(void *);
 #pragma global_optimizer off

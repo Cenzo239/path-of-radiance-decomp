@@ -379,7 +379,9 @@ void fn_801A64F8(void *arg0, void *arg1, void *arg2) {
     extern u8 lbl_802EFDB8[];
     extern u16 lbl_80330EAC[];
 
+    s32 i2;
     s32 i;
+    s32 n;
     s32 add;
     s32 lv;
     s32 idx;
@@ -431,8 +433,8 @@ void fn_801A64F8(void *arg0, void *arg1, void *arg2) {
             lim += add;
         } else {
             tbl2 = lbl_802EFDB8;
-            for (i = 0; i < lim; i++) {
-                idx = i + add;
+            for (i2 = 0; i2 < lim; i2++) {
+                idx = i2 + add;
                 p = tbl2 + ((tbl[0x60] + idx) << 1);
                 if ((*(u16 *)(p + 0x20) & 0x4000) != 0
                     || (fn_80105BC0((u8 *)arg1 + 0x1BC, 0x4C) != 0
@@ -445,7 +447,8 @@ void fn_801A64F8(void *arg0, void *arg1, void *arg2) {
             if (add > 0) {
                 lim += add;
             } else {
-                p = lbl_802EFDB8 + (tbl[0x60] << 1);
+                p = lbl_802EFDB8;
+                p += tbl[0x60] << 1;
                 if ((*(u16 *)(p + 0x20) & 8) != 0
                     || (fn_80105BC0((u8 *)arg1 + 0x1BC, 0x32) != 0
                         && ((rate = fn_8003AF28(arg1)), ((*(u32 *)(g + 0xCAC) & 0x4000) ? (u8)0 : fn_8000CE68(rate))) != 0
@@ -458,11 +461,11 @@ void fn_801A64F8(void *arg0, void *arg1, void *arg2) {
         fn_801A895C(arg1, fn_801A7FF4(arg1));
         *(u8 *)((u8 *)arg1 + 0x2CC) = 0;
         *(s16 *)((u8 *)arg1 + 0x2CE) = 0;
-        for (i = 0; i < lim; i++) {
+        for (n = 0; n < lim; n++) {
             fn_801A601C(arg0, arg1, arg2, 0);
             if (fn_80105BC0((u8 *)arg1 + 0x1BC, 0x2B) != 0) {
-                hp = (s8)*(u8 *)((u8 *)arg1 + 0x1A8);
-                if (hp <= (s32)fn_8003B2D0(arg1) / 2) {
+                u8 h0 = *(u8 *)((u8 *)arg1 + 0x1A8);
+                if ((s8)h0 <= fn_8003B2D0(arg1) / 2) {
                     *(s16 *)((u8 *)arg1 + 0x2A8) = (s16)(*(s16 *)((u8 *)arg1 + 0x2A8) + 0x32);
                     if (*(s16 *)((u8 *)arg1 + 0x2A8) > 0x64) {
                         *(s16 *)((u8 *)arg1 + 0x2A8) = 0x64;
@@ -486,7 +489,7 @@ void fn_801A64F8(void *arg0, void *arg1, void *arg2) {
                 break;
             }
             fn_80033E90((u8 *)arg0 + 0x8A0, 0x56);
-            fn_801A55D4(arg0, arg1, arg2, i);
+            fn_801A55D4(arg0, arg1, arg2, n);
             fn_80033E70((u8 *)arg0 + 0x8A0);
             fn_80033E90((u8 *)arg0 + 0x8A0, 0x57);
             v2aa = *(s16 *)((u8 *)arg1 + 0x2AA);

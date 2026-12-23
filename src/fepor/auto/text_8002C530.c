@@ -261,7 +261,7 @@ extern "C" void fn_8002C530(Visitor_8002C530 *v, s8 range) {
 #pragma cplusplus reset
 #pragma optimization_level reset
 extern "C" void fn_8002C618(void *arg0, s8 arg1, s8 arg2) {
-    extern s32 lbl_802CA518[];
+    extern int lbl_802CA518[];
     struct Visitor {
         virtual void v0(s8, s8) = 0;
         virtual void visit(s8, s8) = 0;

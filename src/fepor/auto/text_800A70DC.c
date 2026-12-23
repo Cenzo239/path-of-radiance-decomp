@@ -502,7 +502,7 @@ icon_test:
     {
         Color *base;
         Color *out;
-        Color *tint;
+        const Color *tint;
         s32 j;
         s32 faction;
 

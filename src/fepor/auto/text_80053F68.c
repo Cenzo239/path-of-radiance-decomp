@@ -1073,6 +1073,7 @@ void fn_80053F68(void *arg0) {
     void *src;
     u32 flags;
     u32 fl;
+    s32 on;
     u8 b;
 
     inner = *(void **)((u8 *)arg0 + 0x30);
@@ -1091,9 +1092,9 @@ void fn_80053F68(void *arg0) {
 
     if (ok) {
         inner = *(void **)((u8 *)arg0 + 0x30);
-        if ((((fl = *(u32 *)((u8 *)inner + 8)) >> 28) & 1) &&
-            (other = *(void **)((u8 *)arg0 + 0x18)) != 0) {
-            *(u32 *)((u8 *)inner + 8) = fl | 0x10000000;
+        on = (*(u32 *)((u8 *)inner + 8) >> 28) & 1;
+        if (on != 0 && (other = *(void **)((u8 *)arg0 + 0x18)) != 0) {
+            *(u32 *)((u8 *)inner + 8) |= 0x10000000;
             *(s32 *)((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x30) =
                 *(s32 *)((u8 *)*(void **)((u8 *)other + 0x30) + 0x30);
             *(s32 *)((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x34) =

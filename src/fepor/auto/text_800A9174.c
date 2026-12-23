@@ -337,6 +337,22 @@ void fn_800A9144(void);
 
 
 extern void *D_800E53FC;
+static inline void Draw_800A9174(s32 b, s32 a) {
+    void fn_8000A258(void);
+    void fn_80009D74(f32, f32, f32, f32);
+    void fn_8000A174(s32, s32);
+    void fn_8000A248(void);
+    void fn_8001003C(s16, s16, u8, u8, u8, f32, f32, const char *, ...);
+    extern u8 lbl_8026E470[];
+    extern f32 lbl_80369BA8;
+    extern f32 lbl_80369C0C;
+    extern f32 lbl_80369BB0;
+    fn_8000A258();
+    fn_80009D74(lbl_80369BA8, lbl_80369BA8, lbl_80369C0C, lbl_80369BB0);
+    fn_8000A174(0, 3);
+    fn_8000A248();
+    fn_8001003C(0xb8, 0x190, 1, 0, 1, lbl_80369BB0, lbl_80369BA8, (const char *)(lbl_8026E470 + 0xc2), a, b);
+}
 void fn_800A9174(void) {
     void *fn_8017A764(void *, void *, s32);
     s32 fn_8017A950(void *);
@@ -360,17 +376,19 @@ void fn_800A9174(void) {
         u8 pad[3];
         void *vt;
     } tmp;
-    struct { s32 a; s32 b; } res;
 
     fn_8017A764(&tmp, lbl_8026E470 + 0xb5, 0);
     tmp.cur += 4;
-    res.a = fn_8017A950(&tmp);
-    res.b = fn_8017A950(&tmp);
-    fn_8000A258();
-    fn_80009D74(lbl_80369BA8, lbl_80369BA8, lbl_80369C0C, lbl_80369BB0);
-    fn_8000A174(0, 3);
-    fn_8000A248();
-    fn_8001003C(0xb8, 0x190, 1, 0, 1, lbl_80369BB0, lbl_80369BA8, (const char *)(lbl_8026E470 + 0xc2), res.a, res.b);
+#ifdef TARGET_PC
+    {
+        s32 first = fn_8017A950(&tmp);
+        s32 second = fn_8017A950(&tmp);
+        Draw_800A9174(second, first);
+    }
+#else
+    /* MWCC evaluates the second argument first. */
+    Draw_800A9174(fn_8017A950(&tmp), fn_8017A950(&tmp));
+#endif
     tmp.vt = lbl_802842B8;
     tmp.vt = lbl_802842A4;
     if (tmp.flag != 0) {

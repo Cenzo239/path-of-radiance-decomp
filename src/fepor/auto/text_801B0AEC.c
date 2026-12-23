@@ -194,6 +194,12 @@ extern "C" void fn_801B0AEC(void *arg0) {
 }
 #pragma cplusplus off
 #pragma opt_common_subs off
+static inline s32 SameName_801B0C70(void **p, void *q) {
+    s32 fn_8001D2C8(void *);
+    s32 fn_8001ED58(void *);
+    s32 strcmp(s32, s32);
+    return strcmp(fn_8001ED58(q), fn_8001D2C8(p));
+}
 void fn_801B0C70(void *arg0) {
     void fn_8011D650(void);
     void fn_8001BD4C(void *, void *);
@@ -205,7 +211,6 @@ void fn_801B0C70(void *arg0) {
     extern struct unk_struct lbl_80331C6C;
     extern u8 lbl_802EF4C8[];
     void *obj48;
-    struct Pair { void *ptr; s32 name; } v;
     s32 flag;
 
     obj48 = *(void **)((u8 *)arg0 + 0x48);
@@ -214,18 +219,14 @@ void fn_801B0C70(void *arg0) {
     flag = *((u8 *)lbl_802EF4C8 + 8);
     switch (flag) {
     case 0: {
-        v.ptr = *(void **)((u8 *)obj48 + 0x60);
-        v.name = fn_8001D2C8((u8 *)obj48 + 0x60);
-        if (strcmp(fn_8001ED58(v.ptr), v.name) == 0) {
+        if (SameName_801B0C70((void **)((u8 *)obj48 + 0x60), *(void **)((u8 *)obj48 + 0x60)) == 0) {
             fn_8001BCF4((u8 *)obj48 + 0x60);
         }
         fn_8000C070(arg0, 0xE);
         break;
     }
     default: {
-        v.ptr = *(void * volatile *)((u8 *)obj48 + 0x60);
-        v.name = fn_8001D2C8((u8 *)obj48 + 0x60);
-        if (strcmp(fn_8001ED58(v.ptr), v.name) == 0) {
+        if (SameName_801B0C70((void **)((u8 *)obj48 + 0x60), *(void **)((u8 *)obj48 + 0x60)) == 0) {
             fn_8001BCF4((u8 *)obj48 + 0x60);
         }
         if (*(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x40) + 0x3E) == 4) {

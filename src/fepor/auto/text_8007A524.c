@@ -909,22 +909,24 @@ void fn_8007A524(void *arg0, s32 arg1, s32 arg2) {
     extern f32 lbl_80366E00;
     int w2;
     s32 h2;
+    void *obj;
     s16 x;
     s16 y;
-    s32 mode;
-    void *obj;
     void *info;
     void **pp;
+    void *obj2;
+    void *entry2;
+    s32 mode;
     void *entry;
     register void *state;
     int w;
     int h;
     register u8 tint;
-    u8 pad;
     f32 stackpad[4];
+    u8 pad;
 
-    mode = arg2;
     obj = *(void **)((u8 *)arg0 + 0x30);
+    mode = arg2;
     info = *(void **)((u8 *)obj + 0x34);
     if ((*(u16 *)((u8 *)info + 0x18) & 2) == 0) {
         mode -= 6;
@@ -943,23 +945,25 @@ void fn_8007A524(void *arg0, s32 arg1, s32 arg2) {
     }
     switch (arg1) {
     case 0: break;
-    case 1: case 3: mode++; break;
-    case 2: mode += 2; break;
+    case 1: case 3: mode++;
+ break;
+    case 2: mode += 2;
+ break;
     }
     pp = fn_8006EDD8(*(void **)((u8 *)obj + 0x30), 0);
     entry = *pp;
     w = *(u16 *)((u8 *)entry + 2);
     h = *(u16 *)((u8 *)entry + 0);
-    obj = *(void **)((u8 *)arg0 + 0x30);
-    if ((*(u16 *)((u8 *)obj + 0x46) & 1) != 0) {
+    obj2 = *(void **)((u8 *)arg0 + 0x30);
+    if ((*(u16 *)((u8 *)obj2 + 0x46) & 1) != 0) {
         x = (s16)(w - x);
     }
-    x = (s16)((f32)x + (*(f32 *)((u8 *)obj + 0x38) - (f32)(w >> 1)));
-    y = (s16)((f32)y + (*(f32 *)((u8 *)obj + 0x3C) - (f32)h));
-    pp = fn_8006EDD8(*(void **)((u8 *)obj + 0x30), mode);
-    entry = *pp;
-    w2 = *(u16 *)((u8 *)entry + 2);
-    h2 = *(u16 *)((u8 *)entry + 0);
+    x = (s16)((f32)x + (*(f32 *)((u8 *)obj2 + 0x38) - (f32)(w >> 1)));
+    y = (s16)((f32)y + (*(f32 *)((u8 *)obj2 + 0x3C) - (f32)h));
+    pp = fn_8006EDD8(*(void **)((u8 *)obj2 + 0x30), mode);
+    entry2 = *pp;
+    w2 = *(u16 *)((u8 *)entry2 + 2);
+    h2 = *(u16 *)((u8 *)entry2 + 0);
     if ((*(u16 *)((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x46) & 1) != 0) {
         x = (s16)(x - w2);
     }
@@ -989,6 +993,7 @@ void fn_8007A524(void *arg0, s32 arg1, s32 arg2) {
 }
 
 void fn_8007A8D8(void *arg0) {
+    void * arg0b = arg0;
     s32 fn_8000CEE4(s32);
     void **fn_8006EDD8(void *, s32);
     void fn_8000A258(void);
@@ -1005,35 +1010,39 @@ void fn_8007A8D8(void *arg0) {
     extern f64 lbl_803693F0;
     extern f32 lbl_803693EC;
     extern f32 lbl_80366E00;
-    double stackpad[2];
     s32 w2;
-    s32 h2;
+    int h2;
     s16 x;
     s16 y;
-    s32 base;
-    s32 mode;
-    u8 *obj;
-    void *info;
     void **pp;
-    void *entry;
-    s32 w;
-    s32 h;
-    u8 tint;
-    f32 alpha;
     u8 pad;
+    int mode;
+    const u8 *obj2;
+    const u8 *obj4;
+    int timer;
+    const u8 *obj3;
+    u32 base;
+    const u8 *obj;
+    const void *info;
+    f32 alpha;
+    const void *entry;
+    s32 w;
+    double stackpad[2];
+    int h;
+    const void *entry2;
     u16 flags;
-    s32 timer;
+    u32 tint;
 
-    timer = *(s16 *)((u8 *)arg0 + 0x36);
+    timer = *(s16 *)((u8 *)arg0b + 0x36);
     if (timer > 0) {
-        *(s16 *)((u8 *)arg0 + 0x36) = (s16)(timer - 1);
-        if (*(s16 *)((u8 *)arg0 + 0x36) == 0) {
-            *(s16 *)((u8 *)arg0 + 0x36) = (s16)(fn_8000CEE4(8) + 1);
-            *(s16 *)((u8 *)arg0 + 0x34) = (s16)((*(s16 *)((u8 *)arg0 + 0x34) + 1) & 3);
+        *(s16 *)((u8 *)arg0b + 0x36) = (s16)(timer - 1);
+        if (*(s16 *)((u8 *)arg0b + 0x36) == 0) {
+            *(s16 *)((u8 *)arg0b + 0x36) = (s16)(fn_8000CEE4(8) + 1);
+            *(s16 *)((u8 *)arg0b + 0x34) = (s16)((*(s16 *)((u8 *)arg0b + 0x34) + 1) & 3);
         }
     }
 
-    obj = *(void **)((u8 *)arg0 + 0x30);
+    obj = *(void **)((u8 *)arg0b + 0x30);
     base = 1;
     flags = *(u16 *)(obj + 0x46);
     info = *(void **)(obj + 0x34);
@@ -1043,64 +1052,64 @@ void fn_8007A8D8(void *arg0) {
         base = 4;
     }
     mode = base;
-    switch (*(s16 *)((u8 *)arg0 + 0x34)) {
+    switch (*(s16 *)((u8 *)arg0b + 0x34)) {
     case 0:
         if ((flags & 0x20) != 0) {
-            *(s16 *)((u8 *)arg0 + 0x36) = -1;
+            *(s16 *)((u8 *)arg0b + 0x36) = -1;
         }
         break;
     case 1:
     case 3:
         mode += 1;
         if ((flags & 0x40) != 0) {
-            *(s16 *)((u8 *)arg0 + 0x36) = -1;
+            *(s16 *)((u8 *)arg0b + 0x36) = -1;
         }
         break;
     case 2:
         mode = base + 2;
         if ((flags & 0x80) != 0) {
-            *(s16 *)((u8 *)arg0 + 0x36) = -1;
+            *(s16 *)((u8 *)arg0b + 0x36) = -1;
         }
         break;
     }
 
-    obj = *(void **)((u8 *)arg0 + 0x30);
-    pp = fn_8006EDD8(*(void **)(obj + 0x30), 0);
+    obj = *(void **)((u8 *)arg0b + 0x30);
+    pp = fn_8006EDD8(*(void **)(0x30 + obj), 0);
     entry = *pp;
     w = *(u16 *)((u8 *)entry + 2);
     h = *(u16 *)((u8 *)entry + 0);
-    obj = *(void **)((u8 *)arg0 + 0x30);
-    if ((*(u16 *)(obj + 0x46) & 1) != 0) {
+    obj3 = *(void **)((u8 *)arg0b + 0x30);
+    if ((*(u16 *)(0x46 + obj3) & 1) != 0) {
         x = (s16)(w - x);
     }
-    x = (s16)((f32)x + (*(f32 *)(obj + 0x38) - (f32)(w >> 1)));
-    y = (s16)((f32)y + (*(f32 *)(obj + 0x3C) - (f32)h));
-    pp = fn_8006EDD8(*(void **)(obj + 0x30), mode);
-    entry = *pp;
-    w2 = *(u16 *)((u8 *)entry + 2);
-    h2 = *(u16 *)((u8 *)entry + 0);
-    if ((*(u16 *)((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x46) & 1) != 0) {
+    x = (s16)((f32)x + (*(f32 *)(obj3 + 0x38) - (f32)(w >> 1)));
+    y = (s16)((f32)y + (*(f32 *)(obj3 + 0x3C) - (f32)h));
+    pp = fn_8006EDD8(*(void **)(0x30 + obj3), mode);
+    entry2 = *pp;
+    w2 = *(u16 *)((u8 *)entry2 + 2);
+    h2 = *(u16 *)((u8 *)entry2 + 0);
+    if ((*(u16 *)((u8 *)*(void **)((u8 *)arg0b + 0x30) + 0x46) & 1) != 0) {
         x -= w2;
     }
     fn_8000A258();
-    obj = *(void **)((u8 *)arg0 + 0x30);
-    tint = *(u8 *)((u8 *)*(void **)(obj + 0x34) + 0x1D);
-    alpha = *(f32 *)(obj + 0x4C);
+    obj = *(void **)((u8 *)arg0b + 0x30);
+    tint = *(u8 *)((u8 *)*(void **)(0x34 + obj) + 0x1D);
+    alpha = *(f32 *)(0x4C + obj);
     fn_80009D74(lbl_803693D4, lbl_803693D4, lbl_80366E00 + ((f32)(u32)tint / lbl_803693EC), alpha);
-    obj = *(void **)((u8 *)arg0 + 0x30);
-    fn_80009EB0(*(void **)(obj + 0x30), mode, *(u8 *)(obj + 0x40), 0x11);
+    obj4 = *(void **)((u8 *)arg0b + 0x30);
+    fn_80009EB0(*(void **)(0x30 + obj4), mode, *(u8 *)(obj4 + 0x40), 0x11);
     fn_8000A248();
     fn_80007898(1);
-    if ((*(u16 *)((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x46) & 1) != 0) {
+    if ((*(u16 *)((u8 *)*(void **)((u8 *)arg0b + 0x30) + 0x46) & 1) != 0) {
         fn_80007838((f32)x, (f32)y, (f32)w2, lbl_803693D4);
         fn_80007818((f32)(x + w2), (f32)(y + h2), lbl_803693D4, (f32)h2);
     } else {
         fn_80007838((f32)x, (f32)y, lbl_803693D4, lbl_803693D4);
         fn_80007818((f32)(x + w2), (f32)(y + h2), (f32)w2, (f32)h2);
     }
-    obj = *(void **)((u8 *)arg0 + 0x30);
-    tint = *(u8 *)(obj + 0x41);
-    pad = *(u8 *)(obj + 0x42);
+    obj2 = *(void **)((u8 *)arg0b + 0x30);
+    tint = *(u8 *)(obj2 + 0x41);
+    pad = *(u8 *)(obj2 + 0x42);
     fn_800076AC(tint, tint, tint, pad);
     fn_80007884();
     (void)stackpad[0];

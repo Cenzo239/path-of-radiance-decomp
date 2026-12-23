@@ -52,6 +52,8 @@ void fn_8014127C(Tween *tw) {
     Pt p;
     Pt d;
     Win *t;
+    s16 fy;
+    s16 fx;
 
     n = (f32)(TARGET(tw)->count + 1);
     f = (1.0f / n) * (n - (f32)(tw->step + 1));
@@ -70,13 +72,15 @@ void fn_8014127C(Tween *tw) {
     }
     f = fn_800067BC(5, 0.0f, 1.0f, f, 1.0f);
     d = tw->to;
-    d.x -= tw->from.x;
-    d.y -= tw->from.y;
+    fx = tw->from.x;
+    fy = tw->from.y;
+    d.x -= fx;
+    d.y -= fy;
     p = d;
     p.x = (s16)((f32)p.x * f);
     p.y = (s16)((f32)p.y * f);
-    p.x += tw->from.x;
-    p.y += tw->from.y;
+    p.x += fx;
+    p.y += fy;
     t = TARGET(tw);
     SetPos(t, p.x, p.y);
     TARGET(tw)->alpha = alpha;

@@ -755,15 +755,15 @@ extern "C" void fn_80135CE8(void *arg0, s32 arg1) {
     extern f32 lbl_80367098[];
     extern PTMF lbl_80291848;
     u8 *self;
-    s32 visible;
-    s32 arg;
-    s32 rows;
+    int visible;
+    int arg;
+    int rows;
     s16 width;
     Node *node;
-    s32 xpos;
+    int xpos;
     s32 ypos;
-    s32 scroll;
-    s16 index;
+    s16 scroll;
+    s32 index;
     s16 row;
     s16 endrow;
     s16 y;
@@ -800,7 +800,7 @@ extern "C" void fn_80135CE8(void *arg0, s32 arg1) {
         if (value<=lbl_80367098[0]) ((Obj *)self)->a58=zero;
     }
     sign=(s16)scroll<0 ? -1 : ((s16)scroll>0 ? 1 : 0);
-    if((s16)sign>0 && (s16)index-(s16)rows>=0) index-=rows;
+    if((s16)sign>0 && (s16)index-(s16)rows>=0) index=(s16)index-(s16)rows;
     node=*(Node **)(self+0x70);
     s16 n=index;
     if((s16)index>=0) { while(n>0) {node=node->next; --n;} }
@@ -822,15 +822,16 @@ extern "C" void fn_80135CE8(void *arg0, s32 arg1) {
 done:
     fn_8000A258(); fn_80009B98(); fn_8000A248();
     fn_8000A258(); fn_80009C0C(lbl_8036A5F4); fn_8000A248();
-    s32 rm1=(s16)rows-1;
-    s16 pages=(rm1+((Obj *)self)->a68)/(u32)(s16)rows;
+    s16 nr=rows;
+    s32 rm1=nr-1;
+    s16 pages=(((Obj *)self)->a68+rm1)/(u32)(s16)rows;
     *(u8 *)(self+0x88)=((Obj *)self)->a54>0;
-    s32 page=((Obj *)self)->a54;
+    s16 page=((Obj *)self)->a54;
     s32 available=pages-(s16)((Obj *)self)->v10();
     *(u8 *)(self+0xb0)=((s16)page)<available;
     ((Sub *)(self+0x7c))->v9(16); ((Sub *)(self+0xa4))->v9(16);
-    s16 bw=((rm1+((Obj *)self)->a68)/(u32)(s16)rows)<<5;
-    s16 bh=(s16)visible<<5;
+    s16 bw=((((Obj *)self)->a68+rm1)/(u32)(s16)rows)<<5;
+    s32 bh=(s16)visible<<5;
     s16 by=(((Obj *)self)->a54<<5)-(s16)scroll;
     u8 *bar=*(u8 **)(self+0x48);
     *(s16 *)(bar+0x3c)=bw;

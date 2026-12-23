@@ -3420,3 +3420,46 @@ fn_801D029C and fn_80181454 (registers), fn_80045604 (list header copy), fn_801A
 `extsb`); fn_801EE0C8, fn_801BEB9C, fn_80179BC8, fn_80135CE8, fn_801BDAF8 not worked by hand.
 Units that now match completely and can be flipped to Matching after a hash check:
 `text_80097AB4.c`, `text_8016533C.c`, `text_8002A784.c`, `fn_801D28A8.c`, `fn_80017840.c`.
+
+## Round 50
+
+Baseline: Round 49 (`f038f07`, 8,686 / 9,251 exact, 1,901,848 B = 75.81%; 321 equiv, 242 draft).
+Result: 8,693 / 9,251 exact (+7), 1,905,164 B matched = 75.94% (+3,316 B); 315 equiv, 241 draft.
+Two agents on file-disjoint lists, full build against the round baseline: no exact function
+lost, main.dol hash OK, one intended fuzzy drop (next paragraph).
+
+**Correction of a Round 49 error:** the Round 49 edit of `fn_8003F224` (`text_8003F224.c`) put
+statements in the wrong order: `var_r7` was used before it was set, and the `& ~3` mask and the
+`+ 0x20` header offset were lost, so the function computed wrong pointers. The file is back to
+its Round 48 form (97.95 -> 97.02). A port build that took Round 49 needs this fix. Lesson: a
+higher fuzzy score does not show that the meaning is right. Every edit to a function that stays
+non-exact has to be read for data flow, above all results of a random search.
+
+**New exact:** fn_80053F68 (940 B), fn_801007A0 (872), fn_80187D70 (588), fn_800A9174 (256),
+fn_801B0C70 (252), fn_8002C618 (220), fn_80164BF0 (188).
+
+**Improved:** 30 functions, among them fn_801EE0C8 89.2 -> 98.2, fn_801DCD3C 85.7 -> 91.2,
+fn_80190C24 90.1 -> 95.3, fn_80190D9C 90.9 -> 95.2, fn_801958C8 94.4 -> 98.4,
+fn_80055DC0 / fn_80055FB4 96.2 -> 98.6, fn_801A64F8 97.5 -> 99.6.
+
+Levers:
+- **Own variable per loop** instead of one reused counter or pointer (fn_801007A0, fn_801A64F8).
+- **`const` on pointer parameters and locals** (fn_80055DC0, fn_80055FB4, fn_801958C8,
+  fn_800F3BA4), now swept over both lists.
+- **`int` instead of `s32`**, also as the element type of an extern array (fn_8002C618).
+- **Class with constructor and destructor** for the name string (`fn_8001C76C` / `fn_8001C5F8`).
+- **Repeated blocks as one inline with by-value structs**, colours through `const Color &`
+  (fn_801EE0C8); one button inline for 11 uses (fn_801DCD3C).
+- **Call results through an inline with reversed parameters** (fn_800A9174). This relies on
+  MWCC evaluating the second argument first, so there is an ordered `TARGET_PC` branch.
+
+Behaviour corrected in drafts (checked against the original assembly): fn_801EE0C8 runs the
+string part of state 2 also when the actor field is 0, and state 6 always goes on to state 7;
+fn_8003CFF0 returns `u8` in fn_8010D384 and fn_8010D984.
+
+Open ends: fn_801DCD3C (one argument-order pattern repeated in 11 calls), widget constructors
+fn_801BDAF8 / fn_801BEB9C / fn_80179BC8 (vtable address loads too early; probably real classes
+with a base class), fn_80190C24 / fn_80190D9C (two dead branches after the destructor),
+fn_80135CE8 / fn_8013A5A0 (same tail); large and not started: fn_8002011C, fn_80247358,
+fn_8025CC38, fn_8025D328. Random search over near-exact functions gave little (3 small gains
+in about 70 tries).

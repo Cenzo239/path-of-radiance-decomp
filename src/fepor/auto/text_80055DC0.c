@@ -59,7 +59,7 @@ static inline void LightInit_5DC0(u8 *proc, s32 channel, struct Position_5DC0 po
     *(f32 *)(light + 0x20) = intensity;
     *(u16 *)(proc + 0x34) = time;
 }
-void *fn_80055DC0(const void *arg0, u32 *color, u32 priority, f32 intensity)
+void *fn_80055DC0(const void *arg0, const u32 *color, u32 priority, f32 intensity)
 {
     void fn_8000A388(void *, void (*)(void *, u8 *), u8 *);
     void *fn_8000CAF0(void *, s32);
@@ -98,7 +98,7 @@ void *fn_80055DC0(const void *arg0, u32 *color, u32 priority, f32 intensity)
     LightInit_5DC0(proc, channel, *(struct Position_5DC0 *)arg0, *(struct Color_5DC0 *)color, intensity, 1, 0xA);
     return proc;
 }
-void *fn_80055FB4(const void *arg0, u32 *color, u32 priority, f32 intensity) {
+void *fn_80055FB4(const void *arg0, const u32 *color, u32 priority, f32 intensity) {
     void fn_8000A388(void *, void (*)(void *, u8 *), u8 *);
     void *fn_8000CAF0(void *, s32);
     extern u8 lbl_80285BB0[];

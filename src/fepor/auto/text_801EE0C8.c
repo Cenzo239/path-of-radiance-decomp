@@ -358,68 +358,100 @@ void fn_801EE054(void *arg0);
 void fn_801EE098(void);
 
 
-void fn_801EE0C8(u8 *selfArg) {
-    void *fn_80053C30(char *, u8 *);
-    void fn_800536B0(void *, f32, f32, f32);
-    void fn_801C6CBC(void *, s32, u8 *, s32);
-    void fn_801C6E60(void *);
-    void *fn_8000CAF0(void *, void *);
-    void fn_8000BF00(void *);
-    void fn_8000CAA0(void *, void *);
-    void fn_8000C188(void *);
-    void fn_8005F7E0(void *, u8, u8, u8);
-    void fn_8005F7B0(void *, u8);
-    void fn_800C4384(void);
-    void fn_800616A0(void *);
-    void fn_8005C7E8(void *);
-    void fn_8005C8B4(void *);
-    u8 fn_800537E8(void);
-    void fn_80056580(void);
-    void fn_801B3258(void *, u8 *);
-    void fn_80162018(void);
-    u32 fn_800A8504(void*, u32);
-    s32 fn_801EEF74(void *, s32);
-    void fn_801C6DB8(void *);
-    void fn_801C4440(void);
-    void fn_801EF39C(void *, u8 *, s32);
-    void fn_800C9B6C(void *, void *);
-    void fn_800C9A60(void *, s32);
-    void fn_800CBF24(void *, char *, void *);
-    void fn_800CB90C(void *, void *, char *);
-    void fn_800CB8A4(void *, void *, void *);
-    void fn_800C9758(void *, void *, s32, s32);
-    void *fn_800C93EC(void *);
-    extern char lbl_8027F26C[];
-    extern u8 lbl_80330EAC[];
-    extern f32 lbl_8036B7BC;
-    extern u32 lbl_8036B7A0;
-    extern u32 lbl_8036B7A4;
-    extern u32 lbl_8036B7A8;
-    extern u32 lbl_8036B7AC;
-    extern u32 lbl_8036B7B0;
-    extern u32 lbl_8036B7B4;
-    extern u32 lbl_803683D8;
-    extern u8 lbl_8029A5A0[];
-    extern u8 lbl_8029A780[];
-    u8 *self;
+#pragma use_lmw_stmw off
+#pragma cplusplus on
+typedef struct { u8 r, g, b, a; } Color_801EE0C8;
+typedef struct {
+    u8 pad0[0x30];
+    void *model;           /* 0x30 */
+    s32 x34;
+    s32 x38;
+    s32 time;              /* 0x3C */
+    s32 count;             /* 0x40 */
+    Color_801EE0C8 from;   /* 0x44 */
+    Color_801EE0C8 to;     /* 0x48 */
+} FadeProc_801EE0C8;
+extern "C" {
+void *fn_8000CAF0(void *, void *);
+void fn_8005F7E0(void *, u8, u8, u8);
+void fn_8005F7B0(void *, u8);
+extern u8 lbl_8029A5A0[];
+void *fn_80053C30(char *, void *);
+void fn_800536B0(void *, f32, f32, f32);
+void fn_801C6CBC(void *, s32, void *, s32);
+void fn_801C6E60(void *);
+void fn_8000BF00(void *);
+void fn_8000CAA0(void *, void *);
+void fn_8000C188(void *);
+void fn_800C4384(void);
+void fn_800616A0(void *);
+void fn_8005C7E8(void *);
+void fn_8005C8B4(void *);
+u8 fn_800537E8(void);
+void fn_80056580(void);
+void fn_801B3258(void *, void *);
+void fn_80162018(void);
+u32 fn_800A8504(void*, u32);
+void fn_801EEF74(void *arg0, s32 arg1);
+void fn_801C6DB8(void *);
+void fn_801C4440(void);
+void fn_801EF39C(String *arg0, u8 *arg1, s32 arg2);
+void fn_800C9B6C(void *, void *);
+void fn_800C9A60(void *, s32);
+void fn_800CBF24(void *, char *, void *);
+void fn_800CB90C(void *, void *, char *);
+void fn_800CB8A4(void *, void *, void *);
+void fn_800C9758(void *, void *, s32, s32);
+void *fn_800C93EC(void *);
+extern char lbl_8027F26C[];
+extern u8 lbl_80330EAC[];
+extern f32 lbl_8036B7BC;
+extern Color_801EE0C8 lbl_8036B7A0;
+extern Color_801EE0C8 lbl_8036B7A4;
+extern Color_801EE0C8 lbl_8036B7A8;
+extern Color_801EE0C8 lbl_8036B7AC;
+extern Color_801EE0C8 lbl_8036B7B0;
+extern Color_801EE0C8 lbl_8036B7B4;
+extern u32 lbl_803683D8;
+extern u8 lbl_8029A780[];
+}
+static inline void SetCol_801EE0C8(void *m, const Color_801EE0C8 &c) { fn_8005F7E0(m, c.r, c.g, c.b); fn_8005F7B0(m, c.a); }
+static inline void Start_801EE0C8(FadeProc_801EE0C8 *p, void *model, Color_801EE0C8 from, Color_801EE0C8 to, s32 time) {
+    p->model = model;
+    p->x38 = 0x12C;
+    p->from.r = from.r;
+    p->from.g = from.g;
+    p->from.b = from.b;
+    p->from.a = from.a;
+    p->to.r = to.r;
+    p->to.g = to.g;
+    p->to.b = to.b;
+    p->to.a = to.a;
+    p->time = time;
+    p->count = 0;
+    SetCol_801EE0C8(model, from);
+}
+static inline void Fade_801EE0C8(void *self, void *model, const Color_801EE0C8 *pf, const Color_801EE0C8 *pt, s32 time) {
+    if (model != NULL) {
+        FadeProc_801EE0C8 *p = (FadeProc_801EE0C8 *)fn_8000CAF0(lbl_8029A5A0, self);
+        Start_801EE0C8(p, model, *pf, *pt, time);
+    }
+}
+static inline s32 Sum_801EE0C8(void) {
+    s32 sum = 0;
+    s32 i;
+    for (i = 0; i <= 8; i++) {
+        sum += (u8)fn_800A8504(*(void **)(lbl_80330EAC + 0x46C), (u8)i);
+    }
+    return sum;
+}
+extern "C" void fn_801EE0C8(u8 *self) {
     void *eff;
     void *model;
-    u8 b8[8];
-    u8 b10[8];
-    u8 b18[8];
-    u8 b20[8];
-    u32 w28;
-    u32 w2C;
-    u32 w30;
-    u32 w34;
-    u32 w38;
-    u32 w3C;
     String sAC, sA0, s94, s88, s7C, s70, s64, s58, s4C, s40;
-    u8 alpha;
-    s32 i;
     s32 sum;
+    s32 i;
 
-    self = selfArg;
     if (*(u16 *)(self + 0x3E) != 0) {
         *(u16 *)(self + 0x3E) = *(u16 *)(self + 0x3E) - 1;
         return;
@@ -429,61 +461,21 @@ void fn_801EE0C8(u8 *selfArg) {
         *(u16 *)(self + 0x3E) = 0x3C;
         *(u16 *)(self + 0x3C) = 1;
         break;
-    case 1:
+    case 1: {
         eff = fn_80053C30(lbl_8027F26C + 0x1AB, self);
         fn_800536B0(eff, (0.0f), (0.0f), (0.0f));
         *(f32 *)((u8 *)*(void **)((u8 *)eff + 0x30) + 0x1C) = lbl_8036B7BC;
         *(u16 *)(self + 0x3E) = 0x1F4;
         *(u16 *)(self + 0x3C) = 2;
-        w3C = lbl_8036B7A0;
+        Color_801EE0C8 w3C = lbl_8036B7A0;
         fn_801C6CBC(&w3C, 0x78, self, 0);
         fn_801C6E60(*(void **)((u8 *)*(void **)(self + 0x48) + 0xB8));
         fn_801C6E60(*(void **)((u8 *)*(void **)(self + 0x48) + 0xC4));
-        w38 = lbl_8036B7A4;
-        w34 = lbl_8036B7A8;
-        model = *(void **)((u8 *)*(void **)(self + 0x48) + 0xB8);
-        if (model != NULL) {
-            void *p = fn_8000CAF0(lbl_8029A5A0, self);
-            *(void **)((u8 *)p + 0x30) = model;
-            *(s32 *)((u8 *)p + 0x38) = 0x12C;
-            *(u32 *)&b20[0] = w38;
-            *(u32 *)&b20[4] = w34;
-            alpha = b20[3];
-            ((u8 *)p)[0x44] = b20[0];
-            ((u8 *)p)[0x45] = b20[1];
-            ((u8 *)p)[0x46] = b20[2];
-            ((u8 *)p)[0x47] = alpha;
-            ((u8 *)p)[0x48] = b20[4];
-            ((u8 *)p)[0x49] = b20[5];
-            ((u8 *)p)[0x4A] = b20[6];
-            ((u8 *)p)[0x4B] = b20[7];
-            *(s32 *)((u8 *)p + 0x3C) = 0xF0;
-            *(s32 *)((u8 *)p + 0x40) = 0;
-            fn_8005F7E0(model, b20[0], b20[1], b20[2]);
-            fn_8005F7B0(model, alpha);
-        }
-        model = *(void **)((u8 *)*(void **)(self + 0x48) + 0xC4);
-        if (model != NULL) {
-            void *p = fn_8000CAF0(lbl_8029A5A0, self);
-            *(void **)((u8 *)p + 0x30) = model;
-            *(s32 *)((u8 *)p + 0x38) = 0x12C;
-            *(u32 *)&b18[0] = w38;
-            *(u32 *)&b18[4] = w34;
-            alpha = b18[3];
-            ((u8 *)p)[0x44] = b18[0];
-            ((u8 *)p)[0x45] = b18[1];
-            ((u8 *)p)[0x46] = b18[2];
-            ((u8 *)p)[0x47] = alpha;
-            ((u8 *)p)[0x48] = b18[4];
-            ((u8 *)p)[0x49] = b18[5];
-            ((u8 *)p)[0x4A] = b18[6];
-            ((u8 *)p)[0x4B] = b18[7];
-            *(s32 *)((u8 *)p + 0x3C) = 0xF0;
-            *(s32 *)((u8 *)p + 0x40) = 0;
-            fn_8005F7E0(model, b18[0], b18[1], b18[2]);
-            fn_8005F7B0(model, alpha);
-        }
-        break;
+        Color_801EE0C8 w38 = lbl_8036B7A4;
+        Color_801EE0C8 w34 = lbl_8036B7A8;
+        Fade_801EE0C8(self, *(void **)((u8 *)*(void **)(self + 0x48) + 0xB8), &w38, &w34, 0xF0);
+        Fade_801EE0C8(self, *(void **)((u8 *)*(void **)(self + 0x48) + 0xC4), &w38, &w34, 0xF0);
+        break; }
     case 8:
         fn_800C4384();
         *(u16 *)(self + 0x3E) = 0x869F;
@@ -500,12 +492,14 @@ void fn_801EE0C8(u8 *selfArg) {
             *(u32 *)((u8 *)actor + 0xB8) = 0;
             fn_8005C7E8(*(void **)((u8 *)actor + 0xB4));
             *(u32 *)((u8 *)actor + 0xB4) = 0;
-            actor = *(void **)(self + 0x48);
+        }
+        {
+            void *actor = *(void **)(self + 0x48);
             s40.cap = 0;
             s40.size = 0;
             s40.data = 0;
             s40.cap = 0;
-            fn_801EF39C(&s64, actor, 1);
+            fn_801EF39C(&s64, (u8 *)actor, 1);
             fn_800C9B6C(&s4C, &s64);
             fn_800C9A60(&s64, -1);
             fn_800CBF24(&s70, lbl_8027F26C + 0x1BB, &s4C);
@@ -532,56 +526,16 @@ void fn_801EE0C8(u8 *selfArg) {
         *(u16 *)(self + 0x3C) = 3;
         *(u16 *)(self + 0x3E) = 0xB4;
         break;
-    case 3:
+    case 3: {
         fn_801EEF74(*(void **)(self + 0x48), 1);
-        w30 = lbl_8036B7AC;
+        Color_801EE0C8 w30 = lbl_8036B7AC;
         fn_801C6CBC(&w30, 0xB4, self, 0);
-        w2C = lbl_8036B7B0;
-        w28 = lbl_8036B7B4;
-        model = *(void **)((u8 *)*(void **)(self + 0x48) + 0xB8);
-        if (model != NULL) {
-            void *p = fn_8000CAF0(lbl_8029A5A0, self);
-            *(void **)((u8 *)p + 0x30) = model;
-            *(s32 *)((u8 *)p + 0x38) = 0x12C;
-            *(u32 *)&b10[0] = w2C;
-            *(u32 *)&b10[4] = w28;
-            alpha = b10[3];
-            ((u8 *)p)[0x44] = b10[0];
-            ((u8 *)p)[0x45] = b10[1];
-            ((u8 *)p)[0x46] = b10[2];
-            ((u8 *)p)[0x47] = alpha;
-            ((u8 *)p)[0x48] = b10[4];
-            ((u8 *)p)[0x49] = b10[5];
-            ((u8 *)p)[0x4A] = b10[6];
-            ((u8 *)p)[0x4B] = b10[7];
-            *(s32 *)((u8 *)p + 0x3C) = 0x3C;
-            *(s32 *)((u8 *)p + 0x40) = 0;
-            fn_8005F7E0(model, b10[0], b10[1], b10[2]);
-            fn_8005F7B0(model, alpha);
-        }
-        model = *(void **)((u8 *)*(void **)(self + 0x48) + 0xC4);
-        if (model != NULL) {
-            void *p = fn_8000CAF0(lbl_8029A5A0, self);
-            *(void **)((u8 *)p + 0x30) = model;
-            *(s32 *)((u8 *)p + 0x38) = 0x12C;
-            *(u32 *)&b8[0] = w2C;
-            *(u32 *)&b8[4] = w28;
-            alpha = b8[3];
-            ((u8 *)p)[0x44] = b8[0];
-            ((u8 *)p)[0x45] = b8[1];
-            ((u8 *)p)[0x46] = b8[2];
-            ((u8 *)p)[0x47] = alpha;
-            ((u8 *)p)[0x48] = b8[4];
-            ((u8 *)p)[0x49] = b8[5];
-            ((u8 *)p)[0x4A] = b8[6];
-            ((u8 *)p)[0x4B] = b8[7];
-            *(s32 *)((u8 *)p + 0x3C) = 0x3C;
-            *(s32 *)((u8 *)p + 0x40) = 0;
-            fn_8005F7E0(model, b8[0], b8[1], b8[2]);
-            fn_8005F7B0(model, alpha);
-        }
+        Color_801EE0C8 w2C = lbl_8036B7B0;
+        Color_801EE0C8 w28 = lbl_8036B7B4;
+        Fade_801EE0C8(self, *(void **)((u8 *)*(void **)(self + 0x48) + 0xB8), &w2C, &w28, 0x3C);
+        Fade_801EE0C8(self, *(void **)((u8 *)*(void **)(self + 0x48) + 0xC4), &w2C, &w28, 0x3C);
         *(u16 *)(self + 0x3C) = 4;
-        break;
+        break; }
     case 4:
         if (fn_800537E8() != 0) break;
         fn_80056580();
@@ -595,13 +549,11 @@ void fn_801EE0C8(u8 *selfArg) {
         *(u16 *)(self + 0x3E) = 1;
         break;
     case 6:
-        sum = 0;
-        for (i = 0; i <= 8; i++) {
-            sum += (u8)fn_800A8504(*(void **)(lbl_80330EAC + 0x46C), (u8)i);
+        sum = Sum_801EE0C8();
+        if (sum != 0) {
+            lbl_803683D8 = *(u32 *)(lbl_80330EAC + 0x560);
+            fn_8000CAA0(lbl_8029A780, self);
         }
-        if (sum == 0) break;
-        lbl_803683D8 = *(u32 *)(lbl_80330EAC + 0x560);
-        fn_8000CAA0(lbl_8029A780, self);
         *(u16 *)(self + 0x3C) = 7;
         *(u16 *)(self + 0x3E) = 0x1E;
         break;
@@ -610,6 +562,9 @@ void fn_801EE0C8(u8 *selfArg) {
         break;
     }
 }
+#pragma cplusplus reset
+#pragma use_lmw_stmw reset
+
 
 static inline u8 IsReady_1EE76C(void) {
     void *fn_8000C0C0(void *);

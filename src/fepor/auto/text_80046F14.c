@@ -524,7 +524,7 @@ void *fn_80046F14(void *arg0, s32 arg1, s32 arg2, u32 arg3, u32 arg4)
 {
     s32 count;
     s32 offset;
-    s32 i;
+    int i;
     s32 direction;
     s32 dy;
     s32 y;

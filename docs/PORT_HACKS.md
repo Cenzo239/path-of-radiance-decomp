@@ -556,6 +556,8 @@ only the strings the code uses.
 | `StaticPool_80072408`, `StaticPool_80073E70` (round 47) | `fepor/auto/text_80072408.c`, `text_80073E70.c`: static initialisers of the unit's own records; see the `TARGET_PC` branch in each file |
 | `StaticPool_80331C88` (round 47) | `fepor/auto/text_801C9D94.c`: private statics in the port too (no other unit uses this memory) |
 | `Track_97AB4` (round 49) | `fepor/auto/text_80097AB4.c`: the entries of `lbl_803120C0` are 0x14 bytes and start with a pointer. With 64-bit pointers the struct grows to 0x18, while `text_800956D8.c`, `text_80096AB8.c` and `text_800979FC.c` still step by 0x14: the port needs a 32-bit pointer type for `deck` |
+| `Slot_8012B554` (round 49) | `fepor/auto/text_8012B488.c`: slot entries are 0x20 bytes and start with a pointer (`{ u8 *item; u8 pad[0x1C]; }`). With 64-bit pointers the struct grows to 0x28; the older code stepped by 0x20 explicitly |
+| `Win_80164350` (round 49) | `fepor/auto/text_80163E9C.c`: real members after the vtable pointer, so every offset shifts with 64-bit pointers |
 
 Related: `#pragma force_active on` blocks (14 files) keep otherwise unreferenced data alive;
 drop them.

@@ -513,13 +513,18 @@ void fn_8018D034(void *arg0) {
     typedef struct { f32 x, y, z; } Vec;
     extern Vec lbl_802797CC;
     Vec copy, v;
+    f32 x;
+    f32 z;
+    s32 target;
+    const void *obj;
     s32 prev;
-    s32 delta, step, current, target;
-    f32 x, z, wave;
-    void *obj;
+    s32 current;
+    f32 wave;
+    s32 step;
+    int delta;
 
     prev = M2C_FIELD(arg0, s32 *, 0x30);
-    M2C_FIELD(arg0, s32 *, 0x30) = prev + 1;
+    M2C_FIELD(arg0, s32 *, 0x30) = 1 + prev;
     target = M2C_FIELD(arg0, s32 *, 0x40);
     current = M2C_FIELD(arg0, s32 *, 0x34);
     if (target != current) {
@@ -528,7 +533,7 @@ void fn_8018D034(void *arg0) {
         if (step) {
             M2C_FIELD(arg0, s32 *, 0x34) = current + step;
         } else {
-            M2C_FIELD(arg0, s32 *, 0x34) = current + delta;
+            M2C_FIELD(arg0, s32 *, 0x34) = delta + current;
         }
         if (delta < 0 && M2C_FIELD(arg0, s32 *, 0x34) < M2C_FIELD(arg0, s32 *, 0x40)) {
             M2C_FIELD(arg0, s32 *, 0x34) = M2C_FIELD(arg0, s32 *, 0x40);
@@ -544,12 +549,12 @@ void fn_8018D034(void *arg0) {
     }
     wave = (f32)sin(fn_80059F64(lbl_8036AD58, lbl_8036AD5C, (f32)M2C_FIELD(arg0, s32 *, 0x38), (f32)M2C_FIELD(arg0, s32 *, 0x30)));
     v = lbl_802797CC;
+    z = lbl_8036AD64 * wave;
     x = lbl_8036AD60 * wave;
     v.x = x * (f32)M2C_FIELD(arg0, s32 *, 0x34);
-    z = lbl_8036AD64 * wave;
     v.z = z * (f32)M2C_FIELD(arg0, s32 *, 0x34);
-    obj = M2C_FIELD(arg0, void **, 0x44);
     copy = v;
+    obj = M2C_FIELD(arg0, void **, 0x44);
     M2C_FIELD(obj, f32 *, 0x58) = copy.x;
     M2C_FIELD(obj, f32 *, 0x5C) = copy.y;
     M2C_FIELD(obj, f32 *, 0x60) = copy.z;

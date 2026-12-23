@@ -2806,7 +2806,7 @@ s32 fn_800F9178(void *arg0, s16 arg1, s16 arg2, s16 *arg3, s16 *arg4, s8 *arg5) 
     s8 slot;
     void **itemp;
     s32 x1;
-    s32 y;
+    int y;
     s32 x;
     void *self;
     s32 score;

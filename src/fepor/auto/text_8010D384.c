@@ -479,7 +479,7 @@ s32 fn_8010D384(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     s8 fn_80037E00(void *);
     u8 fn_8003863C(void *);
     s8 fn_8003A398(void *);
-    s8 fn_8003CFF0(void *, void *);
+    u8 fn_8003CFF0(void *, void *);
     u8 fn_800934CC(void *, void *);
     s32 fn_800F7838(void *, s32, s32);
     s32 fn_800F7994(void *, s32, s32);
@@ -706,7 +706,7 @@ s32 fn_8010D984(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     s8 fn_80037E00(void *);
     s8 fn_8003A398(void *);
     s8 fn_8003AFA0(void *);
-    s8 fn_8003CFF0(void *, void *);
+    u8 fn_8003CFF0(void *, void *);
     u8 fn_800934CC(void *, void *);
     u64 *fn_8001CB64(void *);
     s32 fn_800F7838(void *, s32, s32);

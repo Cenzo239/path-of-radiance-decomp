@@ -3639,7 +3639,7 @@ void fn_800FD774(void *arg0) {
     u32 b;
     s32 bestHi;
     u8 t2;
-    s32 i;
+    int i;
     f32 f1;
     s32 a;
     f32 f2;

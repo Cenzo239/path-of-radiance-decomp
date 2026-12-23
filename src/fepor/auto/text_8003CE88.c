@@ -412,7 +412,7 @@ for (y = *(s8 *)(lbl_802CA518+9); y <= (s8)lbl_802CA518[11] - 1; y++) {
     row = lbl_802CA518 + ((s8)y << 6);
     x = *(s8 *)(lbl_802CA518+8);
     for (; x <= (s8)lbl_802CA518[10] - 1; x++) {
-        s32 dx, absoluteY;
+        int dx, absoluteY;
 
         if (dy < 0) absoluteY = negativeDy;
         else absoluteY = dy;

@@ -353,7 +353,7 @@ static inline void DrawPart(f32 px, f32 py, f32 sx, f32 sy, u8 *self, s32 id, s3
     u32 color;
     u16 *tex;
     f32 tw, th, x, y;
-    u8 *rgb;
+    const u8 *rgb;
 
     color = *fn_8018D900(colorId);
     tex = *(u16 **)fn_8006EDD8(*(void **)(self + 0x18), id);

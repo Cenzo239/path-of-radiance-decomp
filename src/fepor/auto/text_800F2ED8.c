@@ -3186,7 +3186,7 @@ u8 fn_800F3BA4(s16 *arg0, u8 arg1) {
     extern u8 lbl_802CA518[];
     extern u8 lbl_8032BB58[];
 
-    s16 *list;
+    const s16 *list;
     u8 *ctx;
     u8 *map;
     s8 x0;

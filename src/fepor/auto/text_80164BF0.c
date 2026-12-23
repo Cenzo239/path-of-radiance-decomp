@@ -219,36 +219,40 @@ s32 fn_80164BB0(void *arg0);
 #pragma global_optimizer on
 #pragma cplusplus on
 static inline s16 GetS16_80164BF0(const void *p) { return *(const s16 *)p; }
-extern "C" void fn_80164BF0(s32 *arg0, void *arg1) {
-struct Point { s16 x; s16 y; };
-struct Point *fn_8013F748(void *,struct Point *,struct Point *);
-struct Obj {
-    virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0;
-    virtual void v3() = 0; virtual void v4() = 0; virtual void v5() = 0;
-    virtual void v6() = 0; virtual void v7() = 0; virtual void v8() = 0;
-    virtual s32 v9() = 0;
+struct Point_80164BF0 { s16 x; s16 y; };
+struct Win_80164BF0 {
+    virtual void v0(); virtual void v1(); virtual void v2();
+    virtual void v3(); virtual void v4(); virtual void v5();
+    virtual void v6(); virtual void v7(); virtual void v8();
+    virtual s16 ExtraY();
+    s32 Sel() const { return *(const s16 *)((const u8 *)this + 0x4C); }
+    s16 RowH() const { return *(const s16 *)((const u8 *)this + 0x54); }
+    s16 Left() const { return *(const s16 *)((const u8 *)this + 0x64); }
+    s16 Top() const { return *(const s16 *)((const u8 *)this + 0x66); }
 };
-struct Point out,in;
-s32 *dst;
-void *self;
-s16 x;
-s32 y;
-s32 temp;
-s32 cls;
-temp=*(s16 *)((u8 *)arg1+0x4C);
-dst=arg0;
-self=arg1;
-cls=(s16)temp;
-if(cls<0) { x=0; y=0; }
-else {
-y=cls * *(s16 *)((u8 *)self+0x54);
-x=GetS16_80164BF0((u8 *)self+0x64);
-y+=*(s16 *)((u8 *)self+0x66);
-y=(s16)y;
-if(cls>=4 && cls<=7) y+=((Obj *)self)->v9();
-}
-in.x=x; in.y=y;
-*dst=*(s32 *)fn_8013F748(self,&out,&in);
+static inline s32 Sel_80164BF0(const void *p) { return *(const s16 *)((const u8 *)p + 0x4C); }
+static inline s16 LX_80164BF0(const void *p) { return *(const s16 *)((const u8 *)p + 0x64); }
+extern "C" void fn_80164BF0(s32 *arg0, const void *arg1) {
+    s32 *fn_8013F748(void *, s32 *, s16 *);
+    s16 x;
+    s16 y;
+    s16 sel = Sel_80164BF0(arg1);
+    s32 out;
+    Point_80164BF0 in;
+    if (sel < 0) {
+        y = 0;
+        x = 0;
+    } else {
+        s32 m = sel * *(const s16 *)((const u8 *)arg1 + 0x54);
+        x = LX_80164BF0(arg1);
+        y = (s16)(m + *(const s16 *)((const u8 *)arg1 + 0x66));
+        if (sel >= 4 && sel <= 7) {
+            y += ((Win_80164BF0 *)arg1)->ExtraY();
+        }
+    }
+    in.x = x;
+    in.y = y;
+    *arg0 = *fn_8013F748((void *)arg1, &out, &in.x);
 }
 #pragma cplusplus reset
 

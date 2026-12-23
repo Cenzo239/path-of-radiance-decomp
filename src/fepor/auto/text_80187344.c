@@ -840,6 +840,7 @@ void fn_80187D70(void *arg0) {
 
     u8 sp[0x70];
     void *unit;
+    s32 d;
     void *node;
     f32 f;
     void *msg;
@@ -877,10 +878,11 @@ void fn_80187D70(void *arg0) {
         *(u8 *)((u8 *)arg0 + 0x38) = *(u8 *)((u8 *)arg0 + 0x3A);
         *(u8 *)((u8 *)arg0 + 0x39) = *(u8 *)((u8 *)arg0 + 0x3B);
     }
-    unit = (void *)fn_80230BCC((s8)*(u8 *)((u8 *)arg0 + 0x3A) - (s8)*(u8 *)((u8 *)arg0 + 0x38));
-    unit = (void *)((s32)unit + fn_80230BCC((s8)*(u8 *)((u8 *)arg0 + 0x3B) - (s8)*(u8 *)((u8 *)arg0 + 0x39)));
+    d = 0;
+    d += fn_80230BCC((s8)*(u8 *)((u8 *)arg0 + 0x3A) - (s8)*(u8 *)((u8 *)arg0 + 0x38));
+    d += fn_80230BCC((s8)*(u8 *)((u8 *)arg0 + 0x3B) - (s8)*(u8 *)((u8 *)arg0 + 0x39));
     msg = lbl_80278E24 + 0x371;
-    if ((s32)unit >= 2) {
+    if (d >= 2) {
         msg = lbl_80278E24 + 0x360;
     }
     fn_800558D8(msg);

@@ -882,7 +882,7 @@ void fn_8018212C(s32 *arg0, s32 *arg1, void **arg2) {
     u8 c1;
     u8 c0;
     u8 take;
-    int s2;
+    s32 s2;
     u8 t;
     s8 ss2;
     void *unit2;
@@ -928,8 +928,8 @@ void fn_8018212C(s32 *arg0, s32 *arg1, void **arg2) {
                 c0 = (u8)fn_80036F5C(*arg2, ss1);
                 take = (c0 <= (u8)fn_80036F5C(*arg2, ss2));
             } else {
-                c0 = fn_80036FC4(*arg2, ss1);
-                take = (c0 <= fn_80036FC4(*arg2, ss2));
+                c0 = (u8)fn_80036FC4(*arg2, ss1);
+                take = (c0 <= (u8)fn_80036FC4(*arg2, ss2));
             }
         }
         if (take) {
@@ -969,7 +969,7 @@ void fn_8018212C(s32 *arg0, s32 *arg1, void **arg2) {
                         c0 = (u8)fn_80036F5C(*arg2, ss1);
                         take = (c0 <= (u8)fn_80036F5C(*arg2, ss2));
                     } else {
-                        take = ((fn_80036FC4(*arg2, ss1)) <= fn_80036FC4(*arg2, ss2));
+                        take = ((u8)(fn_80036FC4(*arg2, ss1)) <= (u8)fn_80036FC4(*arg2, ss2));
                     }
                 }
                 if (take == 0) {

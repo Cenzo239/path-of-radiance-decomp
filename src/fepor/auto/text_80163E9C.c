@@ -478,27 +478,27 @@ extern "C" void fn_801645D8(void *arg0, s32 arg1) {
     extern f32 lbl_8036A8A0;
     extern f32 lbl_8036A8A4;
     s16 h;
-    s16 y;
-    s16 half;
-    s16 ox;
-    s16 t;
-    s16 x;
-    s32 accum;
-    s16 row_h;
-    s16 slot;
-    u32 *item;
-    void *obj;
-    s16 dh;
-    s16 dw;
     s16 mid;
-    void *info;
-    s32 idx;
-    void *text;
-    s16 w;
+    s16 t;
+    s16 ox;
+    s16 half;
+    s16 x;
     s16 *rect;
-    Obj *self;
+    int accum;
+    u32 *item;
+    s32 idx;
+    s16 slot;
+    s16 row_h;
+    s16 dh;
     long thresh;
     s32 sp8;
+    s16 y;
+    void *obj;
+    void *text;
+    s16 w;
+    void *info;
+    Obj *self;
+    s16 dw;
 
     self = (Obj *)arg0;
     idx = arg1;
@@ -546,14 +546,14 @@ extern "C" void fn_801645D8(void *arg0, s32 arg1) {
     goto loop_test;
 loop_body:
     y = (s16)(accum + self->unk66 + half);
-    if ((slot >= 4) && (slot <= 7)) {
+    if ((slot >= 4) && (7 >= slot)) {
         y += self->v9();
     }
     item = fn_80037BD0(self->unk58, slot);
     if (*item != 0U) {
         self->v13(x, y, 0, item, self->v12(item));
     }
-    accum += row_h;
+    accum = accum + row_h;
     slot += 1;
 loop_test:
     if (slot < 8) {

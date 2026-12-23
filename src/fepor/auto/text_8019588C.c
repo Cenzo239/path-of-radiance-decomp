@@ -983,7 +983,7 @@ void fn_8019588C(void *arg0, s32 arg1) {
 }
 
 #pragma dont_inline on
-void fn_801958C8(void *arg0, s32 arg1, void *arg2) {
+void fn_801958C8(void *arg0, s32 arg1, const void *arg2) {
     typedef struct { f32 x, y, z; } Vec3;
     typedef struct {
         u8 pad[8];
@@ -995,7 +995,7 @@ void fn_801958C8(void *arg0, s32 arg1, void *arg2) {
         Vec3 pos[32];
     } Data;
     Data *p = arg0;
-    Vec3 *v = arg2;
+    const Vec3 *v = arg2;
     s32 j, i;
     u8 *keys, *pos;
     Vec3 *dst;
@@ -1004,13 +1004,10 @@ void fn_801958C8(void *arg0, s32 arg1, void *arg2) {
     f32 y;
     f32 z;
 
-x = v->x;
-    y = v->y;
-    z = v->z;
-    dst = &p->pos[p->count];
-    dst->x = x;
-    dst->y = y;
-    dst->z = z;
+    dst = (Vec3 *)((u8 *)p + (p->count * 12 + 0xA0));
+    dst->x = v->x;
+    dst->y = v->y;
+    dst->z = v->z;
     p->keys[p->count] = arg1;
     p->count++;
     for (i = 0; i < p->count; i++) {

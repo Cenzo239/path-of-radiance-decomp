@@ -221,10 +221,10 @@ void fn_80184C7C(void *,s32,s32,s32); void fn_80184BE8(void *,s32,s32,s32); void
 s32 fn_80097740(void); void *fn_80098094(void); void *fn_8009809C(void);
 u8 fn_8004BF80(void *); void fn_8000C188(void *);
 extern u8 lbl_8026D230[]; extern void *lbl_80367240;
-Word3 pos;
+u8 *input;
 void *self;
 void *unit;
-u8 *input;
+Word3 pos;
 unit=(void *)fn_80098140();
 input=(u8 *)unit+0x1c;
 self=arg0;
@@ -237,7 +237,7 @@ if(fn_8005F9B8(input,0)) {
 if(M2C_FIELD(self,s8 *,0x41)<=0) fn_8009A0A4(self,M2C_FIELD(self,s16 *,0x46));
 else { if(flags&1) {
 
-s32 amount;
+int amount;
 fn_8009933C_Take(self);
 amount=(s32)M2C_FIELD(M2C_FIELD(self,void **,0x38),f32 *,12);
 if(amount) {

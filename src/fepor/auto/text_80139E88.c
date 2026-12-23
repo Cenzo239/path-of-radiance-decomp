@@ -1104,14 +1104,14 @@ extern "C" void fn_8013A5A0(void *arg0, s32 arg1) {
     s16 endrow;
     s16 row;
     s32 index;
-    s32 visible;
+    int visible;
     s32 w32;
     Node *node;
-    s32 xpos;
+    int xpos;
     s32 arg;
-    s32 yoff;
+    int yoff;
     s16 col;
-    s32 rowH;
+    int rowH;
     s32 conv;
     s16 sign;
     s16 rows;
@@ -1168,8 +1168,8 @@ extern "C" void fn_8013A5A0(void *arg0, s32 arg1) {
         y=(s16)(scroll+(yoff+((Obj *)self)->a64));
         while(col<(s16)rows32) {
             if((u32)(s16)index>=((Obj *)self)->a70) goto done;
-            Sub *obj=node->obj;
             x=(s16)(xpos+((Obj *)self)->a62);
+            Sub *obj=node->obj;
             ((Obj *)self)->v15(x,y,-1,obj,((Obj *)self)->v14(obj));
             node=node->next; xpos+=(s16)w32; ++col; ++index;
         }
@@ -1185,15 +1185,15 @@ done:
     s32 available=pages-(s16)((Obj *)self)->v13();
     *(u8 *)(self+0xb8)=((s16)page)<available;
     ((Sub *)(self+0x84))->v9(16); ((Sub *)(self+0xac))->v9(16);
-    s16 bw=(s16)(rowH16*((rm1+((Obj *)self)->a70)/(u32)rows2));
-    s16 bh=(s16)(visible*rowH16);
-    s16 by=(s16)(rowH16*((Obj *)self)->a56-scroll);
+    s32 bw=(rowH16*((rm1+((Obj *)self)->a70)/(u32)rows2));
+    s16 bh=(s16)(rowH16*visible);
+    s16 by=(s16)(((Obj *)self)->a56*rowH16-scroll);
     u8 *bar=*(u8 **)(self+0x48);
     *(s16 *)(bar+0x3c)=bw;
     *(s16 *)(bar+0x3e)=bh;
     *(s16 *)(bar+0x40)=by;
-    p[1].arg=arg;
-    p[0].ptmf=lbl_80291A68; p[0].arg=arg; p[1].ptmf=lbl_80291A68;
+    p[1].arg=arg; p[1].ptmf=lbl_80291A68;
+    p[0].ptmf=lbl_80291A68; p[0].arg=arg;
     it=*(Node **)(self+0x44); sent=(Node *)(self+0x40);
     while(it!=sent) { (it->obj->*p[0].ptmf)(p[0].arg); it=it->next; }
 }

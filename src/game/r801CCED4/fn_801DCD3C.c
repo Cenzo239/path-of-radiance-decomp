@@ -59,6 +59,12 @@ static inline void DrawLines(Dialog *dlg, s16 x0, s16 y0, s16 yOff) {
     }
 }
 
+static inline void DrawButton(const Dialog *d, s32 i, s32 x0, s32 y0, s32 yOff, s32 color, const char *str) {
+    s16 x = x0 + d->button[i].x - d->originX;
+    s16 y = y0 + d->button[i].y + yOff - d->originY;
+    fn_8001003C(x, y, color, 1, 0, 1.0f, 0.0f, str);
+}
+
 void fn_801DCD3C(Dialog *dlg) {
     char lines[7][0x41];
     const char *msg;
@@ -67,7 +73,7 @@ void fn_801DCD3C(Dialog *dlg) {
     s16 y0;
     s32 yOff;
     s32 i;
-    u8 color;
+    s32 color;
 
     msg = NULL;
     fn_8000A258();
@@ -154,7 +160,7 @@ void fn_801DCD3C(Dialog *dlg) {
         s16 iy = y0 + 0x10;
         u16 w = size->w;
         u16 h = size->h;
-        s16 ix = x0 + (dlg->width / 2 - 0x18);
+        s16 ix = x0 + dlg->width / 2 - 0x18;
         fn_8000A258();
         fn_80009F90(tex, 0x4D, 0x11);
         fn_8000A248();
@@ -170,60 +176,60 @@ void fn_801DCD3C(Dialog *dlg) {
     if (dlg->flags & 2) {
         switch (dlg->type) {
         case 0:
-            fn_8001003C((x0 + dlg->button[0].x) - dlg->originX, (y0 + (dlg->button[0].y + yOff)) - dlg->originY, 1, 1, 0, 1.0f, 0.0f, fn_8000E0E4("FM_YES"));
-            fn_8001003C((x0 + dlg->button[1].x) - dlg->originX, (y0 + (dlg->button[1].y + yOff)) - dlg->originY, 1, 1, 0, 1.0f, 0.0f, fn_8000E0E4("FM_NO"));
+            DrawButton(dlg, 0, x0, y0, yOff, 1, fn_8000E0E4("FM_YES"));
+            DrawButton(dlg, 1, x0, y0, yOff, 1, fn_8000E0E4("FM_NO"));
             break;
         case 1:
             color = 1;
             if (dlg->cursor == 0) {
                 color = 7;
             }
-            fn_8001003C((x0 + dlg->button[0].x) - dlg->originX, (y0 + (dlg->button[0].y + yOff)) - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4("FM_NORMAL"));
+            DrawButton(dlg, 0, x0, y0, yOff, color, fn_8000E0E4("FM_NORMAL"));
             /* the original tests the cursor here but uses colour 1 either way */
             color = 1;
             if (dlg->cursor == 1) {
                 color = 1;
             }
-            fn_8001003C((x0 + dlg->button[1].x) - dlg->originX, (y0 + (dlg->button[1].y + yOff)) - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4("FM_HARD"));
+            DrawButton(dlg, 1, x0, y0, yOff, color, fn_8000E0E4("FM_HARD"));
             color = 1;
             if (dlg->cursor == 2) {
                 color = 1;
             }
-            fn_8001003C((x0 + dlg->button[2].x) - dlg->originX, (y0 + (dlg->button[2].y + yOff)) - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4("FM_MANIAC"));
+            DrawButton(dlg, 2, x0, y0, yOff, color, fn_8000E0E4("FM_MANIAC"));
             break;
         case 2:
             color = 1;
             if (dlg->cursor == 0) {
                 color = 7;
             }
-            fn_8001003C((x0 + dlg->button[0].x) - dlg->originX, (y0 + (dlg->button[0].y + yOff)) - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4("FM_RND"));
+            DrawButton(dlg, 0, x0, y0, yOff, color, fn_8000E0E4("FM_RND"));
             color = 1;
             if (dlg->cursor == 1) {
                 color = 7;
             }
-            fn_8001003C((x0 + dlg->button[1].x) - dlg->originX, (y0 + (dlg->button[1].y + yOff)) - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4("FM_HASUU"));
+            DrawButton(dlg, 1, x0, y0, yOff, color, fn_8000E0E4("FM_HASUU"));
             break;
         case 3:
             color = 1;
             if (dlg->cursor == 0) {
                 color = 7;
             }
-            fn_8001003C((x0 + dlg->button[0].x) - dlg->originX, (y0 + (dlg->button[0].y + yOff)) - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4("Prologue"));
+            DrawButton(dlg, 0, x0, y0, yOff, color, fn_8000E0E4("Prologue"));
             color = 1;
             if (dlg->cursor == 1) {
                 color = 7;
             }
-            fn_8001003C((x0 + dlg->button[1].x) - dlg->originX, (y0 + (dlg->button[1].y + yOff)) - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4("Chapter9"));
+            DrawButton(dlg, 1, x0, y0, yOff, color, fn_8000E0E4("Chapter9"));
             color = 1;
             if (dlg->cursor == 2) {
                 color = 7;
             }
-            fn_8001003C((x0 + dlg->button[2].x) - dlg->originX, (y0 + (dlg->button[2].y + yOff)) - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4("Chapter13"));
+            DrawButton(dlg, 2, x0, y0, yOff, color, fn_8000E0E4("Chapter13"));
             color = 1;
             if (dlg->cursor == 3) {
                 color = 7;
             }
-            fn_8001003C((x0 + dlg->button[3].x) - dlg->originX, (y0 + (dlg->button[3].y + yOff)) - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4("Chapter16"));
+            DrawButton(dlg, 3, x0, y0, yOff, color, fn_8000E0E4("Chapter16"));
             break;
         }
     }
@@ -253,8 +259,8 @@ void fn_801DCD3C(Dialog *dlg) {
         break;
     }
     if (msg != NULL) {
-        s32 len = 0;
         char *p = fn_8000E0E4(msg);
+        s32 len = 0;
         char *start = p;
         char *dst = lines[len];
         s32 n = 0;

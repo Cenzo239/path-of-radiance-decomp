@@ -905,7 +905,7 @@ void fn_8004FE98(s32 arg0, s8 arg1) {
     u32 res;
     u32 result;
     u8 *dest;
-    s32 item;
+    int item;
 
     if (M2C_FIELD(arg0, u8 *, 3) & 2) {
         item = get_4F128_id((void *)arg0);

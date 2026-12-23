@@ -1619,7 +1619,7 @@ void fn_8017C4BC(void *arg0) {
     s16 cost;
     s16 next;
     s32 unit;
-    s32 limit;
+    int limit;
 
     skip = 0;
     if ((lbl_80367110 & 0x10) && !(lbl_80367110 & 0x20)) {
