@@ -688,11 +688,16 @@ extern "C" void fn_8018F9E4(void *arg0) {
     extern u8 lbl_80279C40[];
     extern u8 lbl_80330708[];
     extern f32 lbl_8036ADF0, lbl_8036ADF4;
-    s32 sp10, spC, sp8;
-    void *msg;
-    s32 z;
+    s16 y;
+    s32 sp10;
+    s32 spC;
     s32 x;
-    s16 y, w, a, b;
+    s32 sp8;
+    s16 b;
+    s16 w;
+    s32 z;
+    s16 a;
+    void *msg;
     s32 diff;
 
     ((Obj *)arg0)->v3();

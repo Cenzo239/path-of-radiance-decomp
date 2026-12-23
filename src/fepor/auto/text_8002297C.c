@@ -138,22 +138,24 @@ void fn_8002297C(void *arg0)
     extern u8 lbl_80330708[];
     extern u8 lbl_80367289;
 
-    u8 buf1[8];
+    s32 saved;
+    u8 *row;
     u8 buf2[8];
-    u8 buf3[8];
     void *self;
+    s8 rad;
     u8 *unit;
     s32 i;
-    s8 x, y;
-    s8 rad;
-    s8 ux, uy;
+    s8 uy;
+    s8 y;
+    u8 buf1[8];
+    s8 ux;
+    s8 x;
     s32 adx;
-    s32 ax;
     s32 ady;
-    u8 *row;
+    u8 buf3[8];
+    s32 ax;
     u8 *cursor;
     u8 f;
-    s32 saved;
 
     f = 1;
     self = arg0;

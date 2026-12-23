@@ -439,18 +439,18 @@ void fn_8003DDF8(void *arg0, s8 *arg1, s8 *arg2) {
     void fn_800213D0(void *, u8, u8, s32, s32, s32);
     s16 fn_8002134C(u8 *, s8, s8);
 
-    s32 x;
-    s32 y;
-    u16 bestCost;
-    u8 *layer;
-    u8 *mapHi;
-    u8 *row;
-    u8 *map;
-    s32 rowOff;
-    void *unit;
     s8 *outX;
+    s32 y;
+    u8 *row;
+    u8 *mapHi;
+    u8 *layer;
+    u16 bestCost;
     s8 *outY;
+    u8 *map;
+    s32 x;
     s16 cost;
+    void *unit;
+    s32 rowOff;
 
     unit = arg0;
     outX = arg1;

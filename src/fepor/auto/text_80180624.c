@@ -1858,13 +1858,13 @@ extern "C" void fn_80180624(void *arg0) {
     };
     s32 sp8;
     void *spC;
-    s32 sp1C;
     s32 sp20;
     void *sp24;
     void *sp28;
     void *obj81;
     void *obj82;
     void *unit;
+    s32 sp1C;
     s32 i;
     void *listHd;
     u8 idx;
@@ -1872,7 +1872,8 @@ extern "C" void fn_80180624(void *arg0) {
     u32 flags;
     s32 a;
     s32 btn;
-    s16 t0, t1;
+    s16 t0;
+    s16 t1;
     void *tmp;
 
     obj81 = fn_8013FF94(arg0, 0x81, 0);
@@ -2075,21 +2076,21 @@ extern "C" void fn_80180AC8(void *arg0) {
     };
     typedef u8 (Node::*Pred)(void);
     s32 pm0;
-    void *obj;
-    void *base;
-    void *ret;
+    void *sp2C;
     void *link;
     s32 i;
-    s32 sp8;
-    void *spC;
+    void *base;
+    void *ret;
+    void *sp24;
     void *sp10;
+    void *sp20;
     void *sp14;
+    s32 sp8;
+    void *sp28;
+    void *obj;
     void *sp18;
     s32 sp1C;
-    void *sp20;
-    void *sp24;
-    void *sp28;
-    void *sp2C;
+    void *spC;
 
     base = lbl_802955A8;
     obj = fn_800C42D8(0xD4);

@@ -812,7 +812,10 @@ extern "C" void fn_80139E88(void *arg0) {
                 if (col > 0) {
                     *(s16 *)((u8 *)arg0 + 0x4E) = (s16)(*(s16 *)((u8 *)arg0 + 0x4E) - 1);
                 } else if (trig == edge) {
-                    *(s16 *)((u8 *)arg0 + 0x4E) = (s16)(held + *(s16 *)((u8 *)arg0 + 0x4E) - 1);
+                    {
+                        s32 next = held + *(s16 *)((u8 *)arg0 + 0x4E);
+                        *(s16 *)((u8 *)arg0 + 0x4E) = (s16)(next - 1);
+                    }
                 }
             } else if ((trig & 0x02000002) != 0) {
                 s32 lim = held - 1;
@@ -888,7 +891,7 @@ extern "C" void fn_80139E88(void *arg0) {
         }
     }
     fn_8013ED84(*(void **)((u8 *)arg0 + 0x48),
-                (s16)((*(s16 *)((u8 *)arg0 + 0x56) * *(s16 *)((u8 *)arg0 + 0x5A)) - (s32)*(f32 *)((u8 *)arg0 + 0x5C)));
+                (s16)((*(s16 *)((u8 *)arg0 + 0x5A) * *(s16 *)((u8 *)arg0 + 0x56)) - (s32)*(f32 *)((u8 *)arg0 + 0x5C)));
 }
 
 extern "C" void fn_8013A20C(void *arg0) {
@@ -1131,14 +1134,14 @@ extern "C" void fn_8013A5A0(void *arg0, s32 arg1) {
     rowH=(s16)((Obj *)self)->a5a;
     conv=(s32)((Obj *)self)->a5c;
     ((Obj *)self)->a60=conv;
-    f32 zero=lbl_8036A668;
+    f32 zero=0.0f;
     f32 fval=((Obj *)self)->a5c;
     if (fval<zero) {
-        f32 value=(f32)((Obj *)self)->a5a*lbl_8036A6AC+fval;
+        f32 value=(f32)((Obj *)self)->a5a*0.25f+fval;
         ((Obj *)self)->a5c=value;
         if (value>=-lbl_80367098[0]) ((Obj *)self)->a5c=zero;
     } else if (fval>zero) {
-        f32 value=fval-(f32)((Obj *)self)->a5a*lbl_8036A6AC;
+        f32 value=fval-(f32)((Obj *)self)->a5a*0.25f;
         ((Obj *)self)->a5c=value;
         if (value<=lbl_80367098[0]) ((Obj *)self)->a5c=zero;
     }
@@ -1167,7 +1170,7 @@ extern "C" void fn_8013A5A0(void *arg0, s32 arg1) {
     }
 done:
     fn_8000A258(); fn_80009B98(); fn_8000A248();
-    fn_8000A258(); fn_80009C0C(lbl_8036A670); fn_8000A248();
+    fn_8000A258(); fn_80009C0C(-2.0f); fn_8000A248();
     s16 rows2=(s16)rows32;
     s32 rm1=rows2-1;
     s16 pages=(rm1+((Obj *)self)->a70)/(u32)rows2;

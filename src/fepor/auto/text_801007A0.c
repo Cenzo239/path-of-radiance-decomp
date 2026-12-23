@@ -3156,6 +3156,8 @@ void fn_801007A0(void *arg0) {
     u64 *fn_8001CB64(void **);
     s32 i;
     void **item;
+    s32 i3;
+    void **item3;
     void *unit = arg0;
 
     M2C_FIELD(unit, u32 *, 0x254) &= 0xFEFF80EB;
@@ -3185,12 +3187,12 @@ void fn_801007A0(void *arg0) {
         }
     }
 
-    for (i = 0; i < 4; i++) {
-        item = fn_80037BBC(unit, i);
-        if (*item == NULL) {
+    for (i3 = 0; i3 < 4; i3++) {
+        item3 = fn_80037BBC(unit, i3);
+        if (*item3 == NULL) {
             break;
         }
-        if (fn_8009339C(unit, *item) && (*fn_8001CB64(item) & 2)) {
+        if (fn_8009339C(unit, *item3) && (*fn_8001CB64(item3) & 2)) {
             M2C_FIELD(unit, u32 *, 0x254) |= 0x100;
             break;
         }

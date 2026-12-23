@@ -474,110 +474,56 @@ void fn_80150F38(void *arg0) {
         *(void **)((u8 *)self + 0x54) = 0;
     }
 }
-void fn_80150FEC(void *arg0) {
-    void *fn_80060664(void *);
-    void *MemAlloc(s32, u8 *, s32);
+#pragma push
+#pragma readonly_strings on
+#pragma pool_strings on
+/* Particle-group setup: relocate the group table once, then allocate one output array per group. */
+void fn_80150FEC(void *self) {
+    u32 fn_80060664(void *);
+    void *MemAlloc(s32, const char *, s32);
     void PSMTXIdentity(void *);
-    extern f64 lbl_8036A828;
-    extern u8 lbl_80277320[];
-    extern f32 lbl_8036A81C;
-    extern f32 lbl_8036A848;
-    extern f32 lbl_8036A844;
-
-    register void *base;
-    void *inner;
-    void *zero;
+    u32 base;
+    u8 *inner;
+    fn_801506AC_Header *header;
+    fn_801506AC_Work *work;
+    fn_801506AC_Group *group;
     s32 i;
     u8 *entry;
-    register void *obj;
-    s32 off;
-    u8 *tag;
-    f32 f838;
-    void *block;
-    u8 *src;
-    unsigned long off2;
     s32 j;
-    s32 off3;
-    f32 f844;
-    u8 *out;
-    f32 scale;
-    void *hdr;
-    f32 f848;
-    u16 count;
 
-    base = fn_80060664(arg0);
-    if (base == NULL) return;
-    inner = *(void **)base;
+    base = fn_80060664(self);
+    if (base == 0) return;
+    inner = *(u8 **)base;
     if (inner == NULL) return;
-    hdr = *(void **)((u8 *)inner + 0x20);
-    if (hdr == NULL) return;
-    if (*(u32 *)hdr != 0x12345678U) return;
-    if ((*(u16 *)((u8 *)hdr + 4) & 1) == 0) {
-        entry = (u8 *)hdr + 8;
-        for (i = 0; i < (s32)*(u16 *)((u8 *)hdr + 6); i++, entry += 0x34) {
-            if (*(void **)entry != NULL) *(void **)entry = (u8 *)*(void **)entry + (u32)base;
-            if (*(void **)(entry + 0x20) != NULL) *(void **)(entry + 0x20) = (u8 *)*(void **)(entry + 0x20) + (u32)base;
-            if (*(void **)(entry + 0x24) != NULL) *(void **)(entry + 0x24) = (u8 *)*(void **)(entry + 0x24) + (u32)base;
-            if (*(void **)(entry + 0x28) != NULL) *(void **)(entry + 0x28) = (u8 *)*(void **)(entry + 0x28) + (u32)base;
-            if (*(void **)(entry + 0x2C) != NULL) *(void **)(entry + 0x2C) = (u8 *)*(void **)(entry + 0x2C) + (u32)base;
+    header = *(fn_801506AC_Header **)(inner + 0x20);
+    if (header == NULL) return;
+    if (*(u32 *)header != 0x12345678U) return;
+    if ((*(u16 *)((u8 *)header + 4) & 1) == 0) {
+        entry = (u8 *)header + 8;
+        for (i = 0; i < header->groupCount; i++, entry += 0x34) {
+            if (*(u32 *)(entry + 0x00) != 0) *(u32 *)(entry + 0x00) += base;
+            if (*(u32 *)(entry + 0x20) != 0) *(u32 *)(entry + 0x20) += base;
+            if (*(u32 *)(entry + 0x24) != 0) *(u32 *)(entry + 0x24) += base;
+            if (*(u32 *)(entry + 0x28) != 0) *(u32 *)(entry + 0x28) += base;
+            if (*(u32 *)(entry + 0x2C) != 0) *(u32 *)(entry + 0x2C) += base;
         }
-        *(u16 *)((u8 *)hdr + 4) = *(u16 *)((u8 *)hdr + 4) | 1;
+        *(u16 *)((u8 *)header + 4) |= 1;
     }
-    if ((u16)*(u16 *)((u8 *)hdr + 6) == 0) return;
-    *(void **)((u8 *)arg0 + 0x54) = MemAlloc(0x40, lbl_80277320 + 0x5E, 0);
-    tag = lbl_80277320;
-    entry = (u8 *)hdr + 8;
-    obj = *(void **)((u8 *)arg0 + 0x54);
-    *(void **)((u8 *)obj + 0x38) = MemAlloc((s32)*(u16 *)((u8 *)hdr + 6) * 4, tag + 0x5E, 0);
-    off = 0;
-    zero = (void *)off;
-    for (i = 0; i < (s32)*(u16 *)((u8 *)hdr + 6); i++, entry += 0x34) {
-        count = *(u16 *)(entry + 0x1E);
-        if (!count) *(void **)((u8 *)*(void **)((u8 *)obj + 0x38) + off) = zero;
-        else *(void **)((u8 *)*(void **)((u8 *)obj + 0x38) + off) = MemAlloc((s32)count * 0x2C, tag + 0x5E, 0);
-        off += 4;
+    if (header->groupCount == 0) return;
+    *(fn_801506AC_Work **)((u8 *)self + 0x54) = (fn_801506AC_Work *)MemAlloc(0x40, "", 0);
+    work = *(fn_801506AC_Work **)((u8 *)self + 0x54);
+    group = header->groups;
+    work->outs = (fn_801506AC_Out **)MemAlloc(header->groupCount * 4, "", 0);
+    for (j = 0; j < header->groupCount; j++, group++) {
+        if (group->entryCount == 0) work->outs[j] = NULL;
+        else work->outs[j] = (fn_801506AC_Out *)MemAlloc(group->entryCount * sizeof(fn_801506AC_Out), "", 0);
     }
-    *(void **)((u8 *)obj + 0x34) = hdr;
-    PSMTXIdentity(obj);
-    base = fn_80060664(arg0);
-    if (base == NULL) return;
-    block = *(void **)((u8 *)arg0 + 0x54);
-    if (block == NULL) return;
-    i = 0;
-    off = i;
-    scale = lbl_8036A81C;
-    f838 = (0.0f);
-    f848 = lbl_8036A848;
-    f844 = lbl_8036A844;
-    *(f32 *)((u8 *)block + 0x30) = (f32)*(s32 *)((u8 *)base + 0x14);
-    hdr = *(void **)((u8 *)block + 0x34);
-    entry = (u8 *)hdr + 8;
-    while (i < (s32)*(u16 *)((u8 *)hdr + 6)) {
-        j = 0;
-        off2 = j;
-        off3 = j;
-        while (j < (s32)*(u16 *)(entry + 0x1E)) {
-            src = (u8 *)*(void **)(entry + 0x20) + off3;
-            out = (u8 *)(*(void **)((u8 *)*(void **)((u8 *)block + 0x38) + off)) + off2;
-            off3 += 0xC;
-            j += 1;
-            off2 += 0x2C;
-            *(f32 *)(out + 0) = scale * (f32)*(s16 *)(src + 6);
-            *(f32 *)(out + 4) = scale * (f32)*(s16 *)(src + 8);
-            *(f32 *)(out + 8) = scale * (f32)*(s16 *)(src + 0xA);
-            *(f32 *)(out + 0xC) = f838;
-            *(f32 *)(out + 0x10) = f838;
-            *(f32 *)(out + 0x14) = f838;
-            *(f32 *)(out + 0x18) = f848;
-            *(f32 *)(out + 0x1C) = f844;
-            *(f32 *)(out + 0x20) = f844;
-            out[0x28] = 0;
-        }
-        off += 4;
-        ++i;
-        entry += 0x34;
-    }
+    work->header = header;
+    PSMTXIdentity(work);
+    fn_801506AC_Restart((u8 *)self);
 }
+#pragma pop
+
 s32 fn_801512D8(void);
 
 

@@ -550,6 +550,8 @@ only the strings the code uses.
 | pooled statics behind `#ifndef TARGET_PC` (round 44) | `fepor/auto/text_8000CC88.c` (process table `lbl_802A66D8`, used by about 20 units) and `fepor/auto/text_8025EF0C.c` (four MIDI controller arrays): the matching build gets private statics, the `#else` branch maps the names onto the shared `extern` objects |
 | `StaticPool_802856C8`, `StaticPool_80288AD8`, `StaticPool_8034BED0` (round 45) | `fepor/auto/text_80041254.c`, `text_8007BD30.c`, `text_8024ADFC.c`: pooled unit statics behind `#ifndef TARGET_PC`, shared `extern` objects in the port |
 | `ARR_GET_3FB8` (round 45) | `fepor/auto/text_80243FB8.c`: song-file offsets as `offset + (u32)arr` for the match; the `TARGET_PC` variant uses pointer arithmetic so it stays 64-bit safe |
+| `StaticPool_80359710` (round 46) | `fepor/auto/text_80256054.c`, `text_802567B0.c`: the voice priority tables (`lbl_80359710` and the parts at +0x800, +0x900, +0xA00) as unit statics behind `#ifndef TARGET_PC`; in the port both units use the one shared `extern` object |
+| `fn_8025A3A4` default case (round 46) | `fepor/auto/text_8025A3A4.c`: the original leaves `sampleOffset` / `sampleLength` uninitialised for unknown sample formats; the `TARGET_PC` build sets both to 0 |
 
 Related: `#pragma force_active on` blocks (14 files) keep otherwise unreferenced data alive;
 drop them.

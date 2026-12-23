@@ -632,35 +632,35 @@ void fn_80258100(void);
 #pragma inline_depth(0)
 /* Free any prior stream for callId, allocate a slot, init it, and return id|serial or -1. */
 int fn_802581BC(u32 callIdIn);
-int fn_80258488(u32 arg0)
+#pragma push
+#pragma global_optimizer on
+#pragma inline_depth(8)
+/* MusyX virtual sample stream buffers (vs). */
+typedef struct VsInfo { u16 smpID; u16 instID; u32 rest[6]; } VsInfo;
+typedef struct VsStreamBuffer { u8 state; u8 hwId; u8 smpType; u8 voice; u32 last; u32 finalGoodSamples; u32 finalLast; VsInfo info; } VsStreamBuffer;
+typedef struct VsState { u8 numBuffers; u32 bufferLength; VsStreamBuffer streamBuffer[64]; u8 voices[64]; u16 nextInstID; u32 (*callback)(u8, VsInfo *); } VsState;
+
+
+/* vsSampleEndNotify */
+void fn_80258488(u32 pubID)
 {
-    extern u8 lbl_8035A6D0[];
-    s32 offset;
-    u8 *slotMap;
-    u8 *ctrl;
-    u8 slot;
-    u16 *entry;
-    if (((u32) (arg0 + 0x10000)) != 0xFFFFU)
-    {
-        ctrl = lbl_8035A6D0;
-        slotMap = ctrl + 0xB08;
-        slot = slotMap[(u8) arg0];
-        if (slot != 0xFF)
-        {
-            offset = slot * 0x2C;
-            entry = (u16 *)(ctrl + offset);
-            if (entry[0xD] == ((u16) (arg0 >> 8)))
-            {
-                if ((*((u32 *) (ctrl + 0xB4C))) != 0)
-                {
-                    (*((void (**)(s32, void *)) (ctrl + 0xB4C)))(2, entry + 0xC);
+    extern VsState lbl_8035A6D0;
+    u8 sb;
+
+    if (pubID != 0xFFFFFFFF) {
+        sb = lbl_8035A6D0.voices[(u8)pubID];
+        if (sb != 0xFF) {
+            if (lbl_8035A6D0.streamBuffer[sb].info.instID == (u16)(pubID >> 8)) {
+                if (lbl_8035A6D0.callback != 0) {
+                    lbl_8035A6D0.callback(2, &lbl_8035A6D0.streamBuffer[sb].info);
                 }
-                (lbl_8035A6D0 + offset)[8] = 0;
-                slotMap[(lbl_8035A6D0 + offset)[0xB]] = 0xFF;
+                lbl_8035A6D0.streamBuffer[sb].state = 0;
+                lbl_8035A6D0.voices[lbl_8035A6D0.streamBuffer[sb].voice] = 0xFF;
             }
         }
     }
 }
+#pragma pop
 void fn_80258530(void *arg0, u32 arg1);
 #pragma inline_depth(8)
 #pragma global_optimizer reset

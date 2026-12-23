@@ -2,15 +2,6 @@
 /* Functions from 0x8022CD68 to 0x80267A7C, found by decomp-toolkit. */
 #include "common.h"
 typedef struct SoundBucketNode { struct SoundBucketNode *next, *prev; u8 flags, index; u16 pad; } SoundBucketNode;
-static inline void SoundBucket_Unlink(SoundBucketNode *node, s32 offset) {
-extern u8 lbl_8034C964[];
-SoundBucketNode *next = node->next;
-SoundBucketNode *prev;
-if(next) next->prev=node->prev;
-prev=node->prev;
-if(prev) prev->next=node->next;
-else *(SoundBucketNode **)(lbl_8034C964+node->index*12+offset)=node->next;
-}
 extern u64 lbl_8029F3D0[4];
 extern u32 lbl_8029F3F0[4];
 extern u8 lbl_8034D034[];
@@ -126,7 +117,6 @@ extern s32 lbl_80368A30;
 extern s32 lbl_80368A34;
 extern u32* lbl_80368A38;
 extern void (*lbl_80368B34)(s16);
-extern f32 lbl_8034C324[];
 extern s32 D_80368AD0;
 extern s32 lbl_80368B0C;
 extern void (*__atexit_funcs[])(void);
@@ -430,505 +420,429 @@ s32 fn_8024800C(u8 key, u8 group, u8 channel, s32 isMaster, s32 *status);
 
 
 s32 fn_802482AC(u16 id, s16 volume, s32 arg2, s32 arg3, u8 key, u8 velocity, u8 pan, u8 channel, u8 a8, u8 a9, u16 a10, u16 a11, u32 a12, u8 a13, u8 a14, s32 a15);
-#pragma global_optimizer off
-s32 fn_8024866C(u16 id, s16 volume, s32 arg2, s32 arg3, s32 key, s32 arg5, u8 pan, s32 arg7, u8 a8, u8 a9, u16 a10, u16 a11, s32 a12, u8 a13, u8 a14, s32 a15) {
-    s32 fn_802508E0(u16);
-    u16 fn_8025FC64(u8, s32, u8);
-    s32 fn_8024800C(u8, u8, u8, s32, s32*);
-    s32 fn_802482AC(u16, s16, s32, s32, u8, s32, u8, s32, u8, u8, u16, u16, u8, u8, u8, s32);
-    s32 fn_802555A0(u16, u8, s32, s32, u8, s32, u8, s32, u8, u8, u16, u16, u8, u8, u8, s32);
-    u16 sample;
-    s32 status;
-    u32 valid;
-    s32 result;
-    s32 value;
-    s32 note;
-    u8 *row;
-    u8 *alt;
-    u8 *entry;
-    u8 *table;
-    u32 low;
-    u32 offset;
-    u8 original;
-    s32 flags;
+#pragma global_optimizer on
+typedef struct SynthKeymap { u16 id; s8 transpose; u8 panning; s16 prioOffset; u16 reserved; } SynthKeymap;
 
-    table = (u8 *)fn_802508E0(id);
-    if (table != 0) {
-        original = key;
-        offset = (key & 0x7F) * 8;
-        low = key & 127;
-        entry = table + offset;
-        sample = *(u16 *)entry;
-        if (sample != 0xFFFF) {
-            flags = sample & 0xC000;
-            if (flags != 0x4000) {
-                if (!(entry[3] & 0x80)) {
-                    alt = table + ((u8)key << 3);
-                    value = alt[3] - 0x40;
-                    value += pan;
-                    if (value < 0)
-                        pan = 0;
-                    else if (value > 127)
-                        pan = 127;
-                    else
-                        pan = (u8)value;
-                } else
-                    pan = 128;
-                row = table + offset;
-                note = low + *(s8 *)(row + 2);
-                if (note > 127)
-                    key = 127;
-                else
-                    key = note & ~(note >> 31);
-                volume += *(s16 *)(row + 4);
-                volume = (s16)(volume > 255 ? 255 : (volume < 0 ? 0 : volume));
-                if (flags == 0) {
-                    if (fn_8025FC64(0x41, arg7, a8) > 0x1F80U) {
-                        result = fn_8024800C(key & 127, arg7, a8, a12, &status);
-                        valid = status == 0;
+static inline u32 SynthCheckPortamento(u8 key, u8 midi, u8 midiSet, u32 newVid, u32 *vid) {
+    u16 fn_8025FC64(u8, u8, u8);
+    u32 fn_8024800C(u8, u8, u8, u32, u32 *);
+    u32 rejected;
+
+    if (fn_8025FC64(0x41, midi, midiSet) > 0x1F80) {
+        *vid = fn_8024800C(key & 0x7F, midi, midiSet, newVid, &rejected);
+        return rejected == 0;
+    }
+    *vid = -1;
+    return 1;
+}
+
+/* StartKeymap */
+u32 fn_8024866C(u16 keymapId, s16 prio, u8 maxVoices, u32 allocId, u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step, u16 trackId, u32 newVid, u8 vGroup, u8 studio, u32 itd) {
+    SynthKeymap *fn_802508E0(u16);
+    u32 fn_802482AC(u16, s16, u8, u32, u8, u8, u8, u8, u8, u8, u16, u16, u8, u8, u8, u32);
+    u32 fn_802555A0(u16, u8, u8, u32, u8, u8, u8, u8, u8, u8, u16, u16, u8, u8, u8, u32);
+    s32 o;
+    s32 p;
+    s32 note;
+    u32 k;
+    u32 vid;
+    SynthKeymap *keymap;
+    s32 kind;
+
+    if ((keymap = fn_802508E0(keymapId)) != 0) {
+        o = key;
+        k = key & 0x7F;
+        if (keymap[k].id != 0xFFFF) {
+            kind = keymap[k].id & 0xC000;
+            if (kind != 0x4000) {
+                if ((keymap[k].panning & 0x80) == 0) {
+                    p = keymap[key].panning - 0x40;
+                    p += panning;
+                    if (p < 0) {
+                        panning = 0;
+                    } else if (p > 0x7F) {
+                        panning = 0x7F;
                     } else {
-                        result = -1;
-                        valid = 1;
+                        panning = p;
                     }
-                    if (valid == 0)
-                        return -1;
-                    if ((u32)(result + 0x10000) != 0xFFFF)
-                        return result;
-                    return fn_802555A0(*(u16 *)entry, (u8)volume, arg2, arg3, (u8)(key | (original & 128)), arg5, pan, arg7, a8, a9, a10, a11, (u8)a12, a13, a14, a15);
+                } else {
+                    panning = 0x80;
                 }
-                return fn_802482AC(sample, volume, arg2, arg3, (u8)(key | (original & 128)), arg5, pan, arg7, a8, a9, a10, a11, (u8)a12, a13, a14, a15);
+                note = k + keymap[k].transpose;
+                note = note > 0x7F ? 0x7F : note < 0 ? 0 : note;
+                prio += keymap[k].prioOffset;
+                prio = prio > 0xFF ? 0xFF : prio < 0 ? 0 : prio;
+                if (kind == 0) {
+                    if (!SynthCheckPortamento(note, midi, midiSet, newVid, &vid)) {
+                        return -1;
+                    }
+                    if (vid != 0xFFFFFFFF) {
+                        return vid;
+                    }
+                    return fn_802555A0(keymap[k].id, prio, maxVoices, allocId, note | (o & 0x80), vol, panning, midi, midiSet, section, step, trackId, newVid, vGroup, studio, itd);
+                }
+                return fn_802482AC(keymap[k].id, prio, maxVoices, allocId, note | (o & 0x80), vol, panning, midi, midiSet, section, step, trackId, newVid, vGroup, studio, itd);
             }
         }
     }
     return -1;
 }
 
-#pragma opt_propagation off
-#pragma opt_common_subs off
-s32 fn_802488C8(u16 id, u8 volume, u8 arg2, s32 arg3, u8 key, s32 arg5, u8 pan, u8 arg7, u8 a8, u8 a9, u16 a10, u16 a11, u8 a13, s16 addVolume, u8 a14, s32 a15)
-{
-  u8 *fn_802508E0(u16);
-  u8 new_var2;
-  s32 fn_802482AC(u16, s16, u8, s32, u8, s32, u8, u8, u8, u8, u16, u16, u8, u8, u8, s32);
-  s32 fn_802555A0(u16, u8, u8, s32, u8, s32, u8, u8, u8, u8, u16, u16, u8, u8, u8, s32);
-  s32 status;
-  s32 status2;
-  s32 new_var;
-  u32 valid;
-  volume = volume + addVolume;
-  new_var2 = pan;
-  volume = (volume > 255U) ? (255) : (volume);
-  switch (id & 0xC000)
-  {
-    case 0:
-    {
-      s32 r;
-      if (fn_8025FC64(0x41, arg7, a8) > 0x1F80U)
-      {
-        r = fn_8024800C(key & 127, arg7, a8, 1, &status);
-        valid = status == 0;
-      }
-      else
-      {
-        r = -1;
-        valid = 1;
-      }
-      if (!valid)
-      {
-        return -1;
-      }
-      if (((u32) (r + 0x10000)) != 0xFFFF)
-      {
-        return r;
-      }
-      return fn_802555A0(id, volume, arg2, arg3, key, arg5, new_var2, arg7, a8, a9, a10, a11, 1, a13, a14, a15);
-    }
+static inline void SynthUnblockVoices(u32 vid) {
+    u32 fn_80255FB0(u32);
+    extern s32 lbl_803689A8;
+    u32 v;
 
-    case 0x4000:
-    {
-      s32 result;
-      u8 *table = (u8 *) fn_802508E0(id);
-      if (table != 0)
-      {
-        u8 original = key & 0xFF;
-        u32 offset = (key & 0x7F) * 8;
-        u32 low = key & 127;
-        u8 *entry = table + offset;
-        u16 sample = *((u16 *) entry);
-        if (sample != 0xFFFF)
-        {
-          s32 flags = sample & 0xC000;
-          if (flags != 0x4000)
-          {
-            s32 value;
-            s32 note;
-            s16 v;
-            u8 *alt;
-            u8 *row;
-            u8 newPan;
-            if (!(entry[3] & 0x80))
-            {
-              alt = table + (((u8) key) << 3);
-              value = alt[3] - ((0, 0x40));
-              value += new_var2;
-              if (value < 0)
-              {
-                newPan = 0;
-              }
-              else
-                if (value > 127)
-              {
-                newPan = 127;
-              }
-              else
-              {
-                newPan = (u8) value;
-              }
-            }
-            else
-            {
-              newPan = 128;
-            }
-            row = table + offset;
-            note = low + (*((s8 *) (row + 2)));
-            if (note > 127)
-            {
-              key = 127;
-            }
-            else
-            {
-              key = note & (~(note >> 31));
-            }
-            v = volume + (*((s16 *) (row + 4)));
-            if (v > 255)
-            {
-              v = 255;
-            }
-            else
-            {
-              v = v & (~(v >> 31));
-            }
-            if (flags == 0)
-            {
-              s32 r;
-              u8 k = key;
-              if (fn_8025FC64(0x41, arg7, a8) > 0x1F80U)
-              {
-                r = fn_8024800C(k & 127, arg7, a8, 1, &status2);
-                valid = status2 == 0;
-              }
-              else
-              {
-                r = -1;
-                valid = 1;
-              }
-              if (!valid)
-              {
-                result = -1;
-              }
-              else
-                if (((u32) (r + 0x10000)) != 0xFFFF)
-                {
-                  result = r;
-                }
-                else
-                {
-                  result = fn_802555A0(*((u16 *) entry), (u8) v, arg2, arg3, (u8) (key | (original & 128)), arg5, newPan, arg7, a8, a9, a10, a11, 1, a13, a14, a15);
-                }
-            }
-            else
-            {
-              result = fn_802482AC(sample, v, arg2, arg3, (u8) (key | (original & 128)), arg5, newPan, arg7, a8, a9, a10, a11, 1, a13, a14, a15);
-            }
-            goto done4000;
-          }
+    if (vid != 0xFFFFFFFF) {
+        for (v = fn_80255FB0(vid); v != 0xFFFFFFFF; v = *(u32 *)((u8 *)lbl_803689A8 + (u8)v * 0x458 + 0xEC)) {
+            *((u8 *)lbl_803689A8 + (u8)v * 0x458 + 0x11C) = 0;
         }
-      }
-      result = -1;
-      done4000:
-      if (((u32) (result + 0x10000)) != 0xFFFF)
-      {
-        s32 voice = fn_80255FB0(result);
-        while (((u32) (voice + 0x10000)) != 0xFFFF)
-        {
-          s32 offset = ((u8) voice) * 0x458;
-          *((((u8 *) lbl_803689A8) + offset) + 0x11C) = 0;
-          voice = *((s32 *) ((((u8 *) lbl_803689A8) + offset) + 0xEC));
-        }
-
-      }
-
-      return result;
     }
-
-    case 0x8000:
-      new_var = fn_802482AC(id, volume, arg2, arg3, key, arg5, new_var2, arg7, a8, a9, a10, a11, 1, a13, a14, a15);
-    {
-      s32 result = new_var;
-      if (((u32) (result + 0x10000)) != 0xFFFF)
-      {
-        s32 voice = fn_80255FB0(result);
-        while (((u32) (voice + 0x10000)) != 0xFFFF)
-        {
-          s32 offset = ((u8) voice) * 0x458;
-          *((((u8 *) lbl_803689A8) + offset) + 0x11C) = 0;
-          voice = *((s32 *) ((((u8 *) lbl_803689A8) + offset) + 0xEC));
-        }
-
-      }
-      return result;
-    }
-
-    default:
-      return -1;
-
-  }
-
 }
-#pragma opt_common_subs reset
-#pragma opt_propagation reset
-void fn_80248D28(s32 arg0)
+
+/* synthStartSound */
+u32 fn_802488C8(u16 id, u8 prio, u8 maxVoices, u32 allocId, u8 key, u8 vol, u8 panning, u8 midi, u8 midiSet, u8 section, u16 step, u16 trackId, u8 vGroup, s16 prioOffset, u8 studio, u32 itd)
+{
+    u32 fn_802482AC(u16, s16, u8, u32, u8, u8, u8, u8, u8, u8, u16, u16, u8, u8, u8, u32);
+    u32 fn_802555A0(u16, u8, u8, u32, u8, u8, u8, u8, u8, u8, u16, u16, u8, u8, u8, u32);
+    u32 vid;
+
+    prio += prioOffset;
+    prio = prio > 0xFF ? 0xFF : prio;
+    switch (id & 0xC000) {
+    case 0:
+        if (!SynthCheckPortamento(key, midi, midiSet, 1, &vid)) {
+            return -1;
+        }
+        if (vid != 0xFFFFFFFF) {
+            return vid;
+        }
+        return fn_802555A0(id, prio, maxVoices, allocId, key, vol, panning, midi, midiSet, section, step, trackId, 1, vGroup, studio, itd);
+    case 0x4000:
+        vid = fn_8024866C(id, prio, maxVoices, allocId, key, vol, panning, midi, midiSet, section, step, trackId, 1, vGroup, studio, itd);
+        SynthUnblockVoices(vid);
+        return vid;
+    case 0x8000:
+        vid = fn_802482AC(id, prio, maxVoices, allocId, key, vol, panning, midi, midiSet, section, step, trackId, 1, vGroup, studio, itd);
+        SynthUnblockVoices(vid);
+        return vid;
+    }
+    return -1;
+}
+
+#pragma global_optimizer on
+typedef struct SynthLfo { u32 time; u32 period; s16 value; s16 lastValue; } SynthLfo;
+/* MusyX SYNTH_VOICE (0x458 bytes, u64 fields on word boundaries). */
+#pragma pack(push, 4)
+typedef struct SynthVoiceState {
+    SoundBucketNode lowPrecisionJob; /* 0x000 */
+    SoundBucketNode zeroOffsetJob;   /* 0x00C */
+    SoundBucketNode eventJob;        /* 0x018 */
+    u64 lastLowCallTime;             /* 0x024 */
+    u64 lastZeroCallTime;            /* 0x02C */
+    u32 addr;                        /* 0x034 */
+    u8 pad38[0xA8 - 0x38];
+    u8 timeUsedByInput;              /* 0x0A8 */
+    u8 padA9[0x10C - 0xA9];
+    u8 revMode;                      /* 0x10C */
+    u8 pad10D;
+    u16 startupDelta;                /* 0x10E */
+    u32 startupTime;                 /* 0x110 */
+    u64 cFlags;                      /* 0x114 */
+    u8 block;                        /* 0x11C */
+    u8 fxFlag;                       /* 0x11D */
+    u8 vGroup;                       /* 0x11E */
+    u8 studio;                       /* 0x11F */
+    u8 track;                        /* 0x120 */
+    u8 midi;                         /* 0x121 */
+    u8 midiSet;                      /* 0x122 */
+    u8 section;                      /* 0x123 */
+    u32 sInfo;                       /* 0x124 */
+    u8 pad128[0x12E - 0x128];
+    u16 curNote;                     /* 0x12E */
+    s8 curDetune;                    /* 0x130 */
+    u8 orgNote;                      /* 0x131 */
+    u8 lastNote;                     /* 0x132 */
+    u8 portType;                     /* 0x133 */
+    u16 portLastCtrlState;           /* 0x134 */
+    u16 pad136;
+    u32 portDuration;                /* 0x138 */
+    u32 portCurPitch;                /* 0x13C */
+    u32 portTime;                    /* 0x140 */
+    u8 vibKeyRange;                  /* 0x144 */
+    u8 vibCentRange;                 /* 0x145 */
+    u16 pad146;
+    u32 vibPeriod;                   /* 0x148 */
+    u32 vibCurTime;                  /* 0x14C */
+    s32 vibCurOffset;                /* 0x150 */
+    s16 vibModAddScale;              /* 0x154 */
+    u16 pad156;
+    u32 volume;                      /* 0x158 */
+    u32 orgVolume;                   /* 0x15C */
+    f32 lastVolFaderScale;           /* 0x160 */
+    u32 lastPan;                     /* 0x164 */
+    u32 lastSPan;                    /* 0x168 */
+    f32 treCurScale;                 /* 0x16C */
+    u16 treScale;                    /* 0x170 */
+    u16 treModAddScale;              /* 0x172 */
+    u32 panning[2];                  /* 0x174 */
+    s32 panDelta[2];                 /* 0x17C */
+    u32 panTarget[2];                /* 0x184 */
+    u32 panTime[2];                  /* 0x18C */
+    u8 revVolScale;                  /* 0x194 */
+    u8 revVolOffset;                 /* 0x195 */
+    u8 volTable;                     /* 0x196 */
+    u8 itdMode;                      /* 0x197 */
+    s32 envDelta;                    /* 0x198 */
+    s32 envTarget;                   /* 0x19C */
+    s32 envCurrent;                  /* 0x1A0 */
+    u32 sweepOff[2];                 /* 0x1A4 */
+    s32 sweepAdd[2];                 /* 0x1AC */
+    s32 sweepCnt[2];                 /* 0x1B4 */
+    u8 sweepNum[2];                  /* 0x1BC */
+    u16 pad1BE;
+    SynthLfo lfo[2];                 /* 0x1C0 */
+    u8 lfoUsedByInput[2];            /* 0x1D8 */
+    u8 pbLowerKeyRange;              /* 0x1DA */
+    u8 pbUpperKeyRange;              /* 0x1DB */
+    u16 pbLast;                      /* 0x1DC */
+    u16 pad1DE;
+    u32 filterLow;                   /* 0x1E0 */
+    u32 filterHigh;                  /* 0x1E4 */
+    struct { u32 mode, state; s32 currentVolume; u32 rest[7]; } pitchADSR; /* 0x1E8 */
+    s16 pitchADSRRange;              /* 0x210 */
+    u16 curPitch;                    /* 0x212 */
+    u8 pad214[0x220 - 0x214];
+    u32 midiDirtyFlags;              /* 0x220 */
+    u8 pad224[0x454 - 0x224];
+    s16 curOutputVolume;             /* 0x454 */
+    u16 pad456;
+} SynthVoiceState;
+#pragma pack(pop)
+typedef struct SynthJobTab { SoundBucketNode *lowPrecision, *event, *zeroOffset; } SynthJobTab;
+typedef struct SynthMasterFader { f32 volume; u8 pad4[0x10]; f32 pauseVol; u8 pad18[0x18]; } SynthMasterFader;
+void fn_80249C1C(SynthVoiceState *voice, s32 kind, u32 time);
+
+static inline u32 SynthApplyPortamento(SynthVoiceState *sv, u32 cpitch, u32 delta)
+{
+    s32 left;
+    u32 old;
+    u32 ccents;
+        ccents = cpitch;
+        if ((sv->cFlags & 0x400) != 0) {
+            left = (sv->portDuration - sv->portTime) >> 8;
+            if (left > 0) {
+                old = sv->portCurPitch;
+                sv->portCurPitch = old + (s32)(delta * ((s32)(cpitch - old) >> 8)) / left;
+                if ((old < cpitch && sv->portCurPitch < cpitch) || (old > cpitch && sv->portCurPitch > cpitch)) {
+                    ccents = sv->portCurPitch;
+                    sv->portTime += delta;
+                } else {
+                    sv->portTime = sv->portDuration;
+                }
+            }
+        }
+
+        if ((sv->cFlags & 0x20000000000ULL) != 0) {
+            ccents += (sv->pitchADSRRange * (sv->pitchADSR.currentVolume >> 16)) >> 7;
+        }
+
+    return ccents;
+}
+/* LowPrecisionHandler */
+#pragma push
+#pragma opt_lifetimes off
+void fn_80248D28(u32 i)
 {
     extern s32 lbl_803689A8;
-    extern s32 lbl_803689B8;
-    extern s32 lbl_803689BC;
+    extern u64 lbl_803689B8;
     u32 fn_802616F4(u32);
-    s16 fn_80261214(s32);
-    s32 fn_8025807C(s32, s32, s32);
-    s32 fn_80260764(void *);
-    s32 fn_802607F4(void *);
-    u16 fn_8025FC64(s32, u8, u8);
-    s32 fn_8025785C(u8, s32);
-    s32 fn_80257820(u16);
+    s16 fn_80261214(u16);
+    u32 fn_8025807C(void *, u16 *, u16 *);
+    u16 fn_80260764(void *);
+    u16 fn_802607F4(void *);
+    u16 fn_8025FC64(u8, u8, u8);
+    u32 fn_8025785C(u8, u32);
+    u16 fn_80257820(u16);
     u16 fn_802607AC(void *);
-    void fn_80261BC8(s32, u16);
-    void fn_80249C1C(void *, s32, s32);
+    void fn_80261BC8(u32, u16);
+    u32 j;
+    SynthVoiceState *sv;
+    u32 delta;
+    s32 pbend;
+    u32 cpitch;
+    u32 ccents;
+    u16 adsrStart;
+    u16 adsrDelta;
+    u16 mod;
+    u16 portamento;
+    s32 vrange;
+    s32 voff;
+    u32 old;
+    s32 left;
+    u32 pitch;
+    u32 factor;
+    u32 cnt;
+    u32 add;
 
-    u8 spA;
-    u8 sp8;
-    u8 *voice;
-    u8 *p;
-    s32 delta;
-    s32 i;
-    s32 pitch;
-    s32 t;
-    s32 t2;
-    u16 w;
-    u64 flags;
-    u64 now;
-
-    voice = (u8 *)lbl_803689A8 + arg0 * 0x458;
-    if (fn_802616F4(arg0) != 0 || *(u32 *)(voice + 0x34) != 0) {
-        p = voice;
-        i = 0;
-        now = ((u64)(u32)lbl_803689B8 << 32) | (u32)lbl_803689BC;
-        delta = (s32)(now - ((((u64)*(u32 *)(voice + 0x24) << 32) | *(u32 *)(voice + 0x28))));
-        *(s32 *)(voice + 0x28) = lbl_803689BC;
-        *(s32 *)(voice + 0x24) = lbl_803689B8;
-        do {
-            if (*(u32 *)(p + 0x1C4) != 0) {
-                *(u32 *)(p + 0x1C0) += delta;
-                {
-                    u32 per = *(u32 *)(p + 0x1C4);
-                    u32 pos = *(u32 *)(p + 0x1C0);
-                    w = (u16)(((pos % per) * 0x10) / (per >> 8));
-                    *(s16 *)(p + 0x1C8) = fn_80261214(w);
-                }
-                if (*(s16 *)(p + 0x1C8) != *(s16 *)(p + 0x1CA)) {
-                    *(s16 *)(p + 0x1CA) = *(s16 *)(p + 0x1C8);
-                    t = i + 0x1D8;
-                    if (voice[t] != 0) {
-                        voice[t] = 0;
-                        *(u32 *)(voice + 0x220) |= 0x7FFF;
+    sv = (SynthVoiceState *)lbl_803689A8 + i;
+    if (fn_802616F4(i) != 0 || sv->addr != 0) {
+        delta = lbl_803689B8 - sv->lastLowCallTime;
+        sv->lastLowCallTime = lbl_803689B8;
+        for (j = 0; j < 2; j++) {
+            if (sv->lfo[j].period != 0) {
+                sv->lfo[j].time += delta;
+                sv->lfo[j].value = fn_80261214(((sv->lfo[j].time % sv->lfo[j].period) * 16) / (sv->lfo[j].period >> 8));
+                if (sv->lfo[j].value != sv->lfo[j].lastValue) {
+                    sv->lfo[j].lastValue = sv->lfo[j].value;
+                    if (sv->lfoUsedByInput[j] != 0) {
+                        sv->lfoUsedByInput[j] = 0;
+                        sv->midiDirtyFlags |= 0x7FFF;
                     }
-                }
-            }
-            i += 1;
-            p += 0xC;
-        } while ((u32)i < 2U);
-
-        if ((*(u64 *)(voice + 0x114) & 0x2000ULL) != 0) {
-            *(u32 *)(voice + 0x14C) += delta;
-            {
-                u32 per = *(u32 *)(voice + 0x148);
-                u32 pos = *(u32 *)(voice + 0x14C);
-                *(s32 *)(voice + 0x150) =
-                    (s16)fn_80261214((u16)(((pos % per) * 0x10) / (per >> 8)));
-            }
-        }
-
-        if ((voice[0x1BC] | voice[0x1BD]) != 0) {
-            t = (delta << 4) & 0x0FFFFFF0;
-            t2 = delta & 0x0FFFFFFF;
-            if (voice[0x1BC] != 0) {
-                *(s32 *)(voice + 0x1B4) -= t;
-                if (*(s32 *)(voice + 0x1B4) <= 0) {
-                    *(s32 *)(voice + 0x1B4) = voice[0x1BC] << 16;
-                    *(s32 *)(voice + 0x1A4) = 0;
-                } else {
-                    *(s32 *)(voice + 0x1A4) += (*(s32 *)(voice + 0x1AC) >> 12) * t2;
-                }
-            }
-            if (voice[0x1BD] != 0) {
-                *(s32 *)(voice + 0x1B8) -= t;
-                if (*(s32 *)(voice + 0x1B8) <= 0) {
-                    *(s32 *)(voice + 0x1B8) = voice[0x1BD] << 16;
-                    *(s32 *)(voice + 0x1A8) = 0;
-                } else {
-                    *(s32 *)(voice + 0x1A8) += (*(s32 *)(voice + 0x1B0) >> 12) * t2;
                 }
             }
         }
 
-        p = voice;
-        i = 2;
-        do {
-            if (*(u32 *)(p + 0x174) != *(u32 *)(p + 0x184)) {
-                *(s32 *)(p + 0x18C) -= delta;
-                t = *(s32 *)(p + 0x18C);
-                if (t <= 0) {
-                    *(u32 *)(p + 0x174) = *(u32 *)(p + 0x184);
-                    *(s32 *)(p + 0x18C) = 0;
-                } else {
-                    *(u32 *)(p + 0x174) =
-                        *(u32 *)(p + 0x184) - (((u32)t >> 8) * *(u32 *)(p + 0x17C));
-                    t2 = *(s32 *)(p + 0x174);
-                    if (t2 < 0) {
-                        t = 0;
-                    } else if ((u32)t2 > 0x7F0000U) {
-                        t = 0x7F0000;
-                    } else {
-                        t = t2;
-                    }
-                    *(s32 *)(p + 0x174) = t;
-                }
-                *(u32 *)(voice + 0x114) |= 0x2000;
-            }
-            p += 4;
-            i -= 1;
-        } while (i != 0);
+        if ((sv->cFlags & 0x2000) != 0) {
+            sv->vibCurTime += delta;
+            sv->vibCurOffset = fn_80261214(((sv->vibCurTime % sv->vibPeriod) * 16) / (sv->vibPeriod >> 8));
+        }
 
-        if ((*(u64 *)(voice + 0x114) & 0x20000000000ULL) != 0) {
-            if (fn_8025807C((s32)(voice + 0x1E8), (s32)&spA, (s32)&sp8) != 0) {
-                *(u32 *)(voice + 0x114) &= ~0x200;
+        if ((sv->sweepNum[0] | sv->sweepNum[1]) != 0) {
+            cnt = (delta & 0xFFFFFF) << 4;
+            add = delta & 0xFFFFFFF;
+            if (sv->sweepNum[0] != 0) {
+                sv->sweepCnt[0] -= cnt;
+                if (sv->sweepCnt[0] <= 0) {
+                    sv->sweepCnt[0] = sv->sweepNum[0] << 16;
+                    sv->sweepOff[0] = 0;
+                } else {
+                    sv->sweepOff[0] += (sv->sweepAdd[0] >> 12) * add;
+                }
+            }
+            if (sv->sweepNum[1] != 0) {
+                sv->sweepCnt[1] -= cnt;
+                if (sv->sweepCnt[1] <= 0) {
+                    sv->sweepCnt[1] = sv->sweepNum[1] << 16;
+                    sv->sweepOff[1] = 0;
+                } else {
+                    sv->sweepOff[1] += (sv->sweepAdd[1] >> 12) * add;
+                }
             }
         }
 
-        pitch = (*(u16 *)(voice + 0x12E) << 16) + (((s8)voice[0x130] << 16) / 100);
-        if ((*(u64 *)(voice + 0x114) & 0x10030ULL) != 0) {
-            if (voice[0x121] != 0xFF) {
-                t = fn_80260764(voice);
-                *(u16 *)(voice + 0x1DC) = (u16)t;
-                t = (u16)t;
-                if (t != 0x2000) {
-                    t2 = t - 0x2000;
-                    if (t2 < 0) {
-                        pitch += voice[0x1DA] * t2 * 8;
-                    } else {
-                        pitch += voice[0x1DB] * t2 * 8;
-                    }
+        for (j = 0; j < 2; j++) {
+            if (sv->panning[j] != sv->panTarget[j]) {
+                sv->panTime[j] -= delta;
+                if ((s32)sv->panTime[j] <= 0) {
+                    sv->panning[j] = sv->panTarget[j];
+                    sv->panTime[j] = 0;
+                } else {
+                    sv->panning[j] = sv->panTarget[j] - (sv->panTime[j] >> 8) * sv->panDelta[j];
+                    sv->panning[j] = (s32)sv->panning[j] < 0 ? 0 : sv->panning[j] > 0x7F0000 ? 0x7F0000 : sv->panning[j];
                 }
+                sv->cFlags |= 0x200000000000ULL;
             }
+        }
+
+        if ((sv->cFlags & 0x20000000000ULL) != 0) {
+            if (fn_8025807C(&sv->pitchADSR, &adsrStart, &adsrDelta) != 0) {
+                sv->cFlags &= ~0x20000000000ULL;
+            }
+        }
+
+        cpitch = (sv->curNote << 16) + (sv->curDetune << 16) / 100;
+        if ((sv->cFlags & 0x10030) != 0) {
+            if (sv->midi == 0xFF) goto noBend;
+            pbend = sv->pbLast = fn_80260764(sv);
         } else {
-            t = *(u16 *)(voice + 0x1DC);
-            if (t != 0x2000) {
-                t2 = t - 0x2000;
-                if (t2 < 0) {
-                    pitch += voice[0x1DA] * t2 * 8;
-                } else {
-                    pitch += voice[0x1DB] * t2 * 8;
-                }
-            }
+            pbend = sv->pbLast;
         }
-
-        if ((*(u64 *)(voice + 0x114) & 0x2000ULL) != 0) {
-            w = (u16)fn_802607F4(voice);
-            t = (voice[0x144] << 8) + ((voice[0x145] << 8) / 100);
-            if (*(s16 *)(voice + 0x154) != 0) {
-                t += (*(s16 *)(voice + 0x154) * ((s32)w >> 7)) >> 7;
-            }
-            if ((*(u64 *)(voice + 0x114) & 0x4000ULL) != 0) {
-                t2 = (*(s32 *)(voice + 0x150) * ((s32)w >> 7)) >> 7;
+        if (pbend != 0x2000) {
+            pbend -= 0x2000;
+            if (pbend < 0) {
+                cpitch += sv->pbLowerKeyRange * pbend * 8;
             } else {
-                t2 = *(s32 *)(voice + 0x150);
+                cpitch += sv->pbUpperKeyRange * pbend * 8;
             }
-            pitch += (t * t2) >> 4;
+        }
+    noBend:
+        if ((sv->cFlags & 0x2000) != 0) {
+            mod = fn_802607F4(sv);
+            vrange = sv->vibKeyRange * 256 + (sv->vibCentRange * 256) / 100;
+            if (sv->vibModAddScale != 0) {
+                vrange += (sv->vibModAddScale * (mod >> 7)) >> 7;
+            }
+            if ((sv->cFlags & 0x4000) != 0) {
+                voff = (sv->vibCurOffset * (mod >> 7)) >> 7;
+            } else {
+                voff = sv->vibCurOffset;
+            }
+            cpitch += (vrange * voff) >> 4;
         }
 
-        if (voice[0x121] != 0xFF) {
-            w = fn_8025FC64(0x41, voice[0x121], voice[0x122]);
-            if (w != *(u16 *)(voice + 0x134) ||
-                (*(u64 *)(voice + 0x114) & 0x21000ULL) == 0x20000ULL) {
-                if (w <= 0x1F80U) {
-                    *(u32 *)(voice + 0x118) &= ~0x400;
+        if (sv->midi != 0xFF) {
+            portamento = fn_8025FC64(0x41, sv->midi, sv->midiSet);
+            if (portamento != sv->portLastCtrlState || (sv->cFlags & 0x21000) == 0x20000) {
+                if (portamento <= 0x1F80) {
+                    sv->cFlags &= ~0x400ULL;
                 } else {
-                    flags = *(u64 *)(voice + 0x114);
-                    if ((flags & 0x400ULL) == 0 && (flags & 0x20000ULL) == 0) {
-                        if (voice[0x133] == 1) {
-                            if ((flags & 0x1000ULL) == 0) {
-                                *(s32 *)(voice + 0x140) = 0;
+                    if ((sv->cFlags & 0x400) == 0 && (sv->cFlags & 0x20000) == 0) {
+                        if (sv->portType == 1) {
+                            if ((sv->cFlags & 0x1000) == 0) {
+                                sv->portTime = 0;
                             } else {
-                                *(s32 *)(voice + 0x140) = *(s32 *)(voice + 0x138);
+                                sv->portTime = sv->portDuration;
                             }
                         } else {
-                            *(s32 *)(voice + 0x140) = *(s32 *)(voice + 0x138);
+                            sv->portTime = sv->portDuration;
                         }
-                        *(u32 *)(voice + 0x13C) = voice[0x132] << 16;
+                        sv->portCurPitch = sv->lastNote << 16;
                     }
-                    *(u32 *)(voice + 0x118) |= 0x400;
+                    sv->cFlags |= 0x400;
                 }
-                *(u32 *)(voice + 0x118) |= 0x1000;
-                *(u16 *)(voice + 0x134) = w;
+                sv->cFlags |= 0x1000;
+                sv->portLastCtrlState = portamento;
             }
         }
 
-        t = pitch;
-        if ((*(u64 *)(voice + 0x114) & 0x400ULL) != 0) {
-            t2 = (u32)(*(s32 *)(voice + 0x138) - *(s32 *)(voice + 0x140)) >> 8;
-            if (t2 > 0) {
-                i = *(u32 *)(voice + 0x13C);
-                *(u32 *)(voice + 0x13C) =
-                    i + ((delta * ((s32)(pitch - i) >> 8)) / t2);
-                if ((i < (u32)pitch && *(u32 *)(voice + 0x13C) < (u32)pitch) ||
-                    (i > (u32)pitch && *(u32 *)(voice + 0x13C) > (u32)pitch)) {
-                    t = *(s32 *)(voice + 0x13C);
-                    *(s32 *)(voice + 0x140) += delta;
-                } else {
-                    *(s32 *)(voice + 0x140) = *(s32 *)(voice + 0x138);
-                }
-            }
+        ccents = SynthApplyPortamento(sv, cpitch, delta);
+        cpitch = fn_8025785C(ccents >> 16, sv->sInfo) << 16;
+        ccents &= 0xFFFF;
+        if (ccents != 0) {
+            factor = cpitch >> 16;
+            cpitch += ccents * (fn_80257820(factor) - factor);
         }
-
-        if ((*(u64 *)(voice + 0x114) & 0x20000000000ULL) != 0) {
-            t += (*(s16 *)(voice + 0x210) * (*(s32 *)(voice + 0x1F0) >> 16)) >> 7;
-        }
-
-        pitch = fn_8025785C((u8)((u32)t >> 16), *(s32 *)(voice + 0x124)) << 16;
-        if ((u16)t != 0) {
-            t2 = (u32)pitch >> 16;
-            pitch += (u16)t * (fn_80257820((u16)t2) - t2);
-        }
-        pitch = *(s32 *)(voice + 0x1A8) + pitch;
-        pitch = *(s32 *)(voice + 0x1A4) + pitch;
-        w = (u16)((((u32)pitch >> 16) * fn_802607AC(voice)) >> 13);
-        *(u16 *)(voice + 0x212) = w;
-        fn_80261BC8(arg0, w);
-        fn_80249C1C(voice, 0, 0xF00);
+        cpitch += sv->sweepOff[0] + sv->sweepOff[1];
+        mod = ((cpitch >> 16) * fn_802607AC(sv)) >> 13;
+        sv->curPitch = mod;
+        fn_80261BC8(i, mod);
+        fn_80249C1C(sv, 0, 0xF00);
     }
 
-    if (voice[0xA8] != 0) {
-        voice[0xA8] = 0;
-        *(u32 *)(voice + 0x220) = 0x7FFF;
+    if (sv->timeUsedByInput != 0) {
+        sv->timeUsedByInput = 0;
+        sv->midiDirtyFlags = 0x7FFF;
     }
 }
 
-void fn_8024946C(s32 arg0)
+#pragma pop
+
+/* ZeroOffsetHandler */
+#pragma push
+#pragma fp_contract off
+void fn_8024946C(u32 i)
 {
-    u32 fn_802616F4(s32);
+    extern s32 lbl_803689A8;
+    extern u64 lbl_803689B8;
+    extern u32 lbl_803689A4;
+    extern SynthMasterFader lbl_8034C324[];
+    extern u8 lbl_8034C924[];
+    u32 fn_802616F4(u32);
     u16 fn_8026068C(void *);
     u16 fn_802606D4(void *);
     u16 fn_8026071C(void *);
-    s32 fn_802607F4(void*);
+    u16 fn_802607F4(void *);
     u16 fn_80260884(void *);
     u16 fn_802608CC(void *);
     u16 fn_80260914(void *);
@@ -936,272 +850,186 @@ void fn_8024946C(s32 arg0)
     s16 fn_802609A4(void *);
     u16 fn_802609EC(void *);
     u16 fn_80260A34(void *);
-    void fn_80261E6C(s32, u32, u32, u32, f32, f32, f32);
+    void fn_80261E6C(u32, u8, u32, u32, f32, f32, f32);
     void fn_80261C98(u32, u16 *, u16 *);
-    void fn_80261D90(s32, s32, u16, u16);
-    void fn_8026171C(s32, u32);
+    void fn_80261D90(u32, u8, u16, u16);
+    void fn_8026171C(u32, u32);
     u8 fn_802616EC(void);
-    void fn_80249C1C(void *, s32, s32);
-
-    extern s32 lbl_803689A8;
-    extern s32 lbl_803689B8;
-    extern s32 lbl_803689BC;
-    extern s32 lbl_803689A4;
-    extern f32 lbl_8034C324[];
-    extern u8 lbl_8034C924[];
-    extern f32 lbl_8036C1D0;
-    extern f32 lbl_8036C1D4;
-    extern f32 lbl_8036C1D8;
-    extern f32 lbl_8036C1DC;
-    extern f32 lbl_8036C1E0;
-    extern f32 lbl_8036C1E4;
-    extern f32 lbl_8036C1E8;
-    extern f32 lbl_8036C1EC;
-    extern f32 lbl_8036C1F0;
-
-    u8 *voice;
-    u64 timestamp;
-    u64 flags64;
+    SynthVoiceState *sv;
     u32 delta;
-    u32 globalFlags;
-    u32 value;
-    u32 start;
-    u32 capacity;
-    s32 step;
-    s32 target;
-    s32 result;
-    s32 dirty;
-    s32 index;
-    s32 group;
-    u16 phaseA;
-    u16 phaseB;
-    u16 resultA;
-    u16 resultB;
-    f32 volume;
-    f32 pitch;
-    f32 gain;
-    f32 outputA;
-    f32 outputB;
-    f32 current;
-    f32 wanted;
-    f32 adjustment;
+    u32 volUpdate;
+    f32 scale;
+    f32 preVol;
+    f32 vol;
+    f32 aux;
+    f32 auxa;
+    f32 auxb;
+    f32 lfo;
+    f32 modScale;
+    s32 pan;
+    u16 mod;
+    u16 freq;
+    u32 low;
+    u16 a;
+    u16 b;
 
-    voice = (u8 *)lbl_803689A8 + arg0 * 0x458;
-
-    if (fn_802616F4(arg0) == 0 && *(u32 *)(voice + 0x34) == 0) {
-        goto finish;
-    }
-
-    timestamp = ((u64)(u32)lbl_803689B8 << 32) | (u32)lbl_803689BC;
-    delta = (u32)(timestamp - (*(u64 *)(voice + 0x2C)));
-    *(u64 *)(voice + 0x2C) = timestamp;
-
-    flags64 = *(u64 *)(voice + 0x114);
-    dirty = 0;
-    if ((flags64 & 0x8000ULL) != 0) {
-        step = *(s32 *)(voice + 0x198);
-        value = *(u32 *)(voice + 0x1A0);
-        value += step * (delta >> 8);
-        *(u32 *)(voice + 0x1A0) = value;
-
-        target = *(s32 *)(voice + 0x19C);
-        if (step < 0) {
-            if (target >= (s32)value) {
-                *(s32 *)(voice + 0x1A0) = target;
-                *(u64 *)(voice + 0x114) &= ~0x8000ULL;
-            }
-        } else {
-            if (target <= (s32)value) {
-                *(s32 *)(voice + 0x1A0) = target;
-                *(u64 *)(voice + 0x114) &= ~0x8000ULL;
-            }
-        }
-        *(u32 *)(voice + 0x158) = *(u32 *)(voice + 0x1A0);
-        dirty = 1;
-    } else {
-        dirty = (flags64 & ((u64)0x1000 << 32)) != 0;
-    }
-    *(u64 *)(voice + 0x114) &= ~((u64)0x1000 << 32);
-
-    index = (s32)voice[0x11E];
-    group = (voice[0x11D] != 0) + 0x15;
-    volume = lbl_8034C324[index * 12];
-    volume = lbl_8034C324[index * 12 + 5] * volume;
-    volume = volume * lbl_8034C324[group * 12];
-    if (voice[0x120] != 0xFF) {
-        volume = lbl_8036C1D0 * (volume * (f32)lbl_8034C924[voice[0x120]]);
-    }
-    if (volume != *(f32 *)(voice + 0x160)) {
-        *(f32 *)(voice + 0x160) = volume;
-        dirty = 1;
-    }
-
-    pitch = lbl_8036C1D4 * (f32)*(u32 *)(voice + 0x158);
-
-    phaseA = *(u16 *)(voice + 0x170);
-    phaseB = *(u16 *)(voice + 0x172);
-    if ((phaseA | phaseB) != 0) {
-        u32 parameter = fn_802607F4(voice);
-
-        adjustment = lbl_8036C1D8 * (f32)(0x2000 - ((0x4000 - ((s16)fn_802609A4(voice))) >> 1));
-        wanted = lbl_8036C1DC *
-            ((f32)phaseA * (lbl_8036C1E0 -
-            lbl_8036C1E4 * ((f32)parameter * (f32)(0x1000 - phaseB))));
-        current = *(f32 *)(voice + 0x16C);
-        if (current < wanted) {
-            current += lbl_8036C1E8;
-            *(f32 *)(voice + 0x16C) = current;
-            if (current > wanted) {
-                *(f32 *)(voice + 0x16C) = wanted;
-            }
-        } else if (current > wanted) {
-            current -= lbl_8036C1E8;
-            *(f32 *)(voice + 0x16C) = current;
-            if (current < wanted) {
-                *(f32 *)(voice + 0x16C) = wanted;
-            }
-        }
-        dirty = 1;
-        pitch *= lbl_8036C1E0 - adjustment *
-                 (lbl_8036C1E0 - *(f32 *)(voice + 0x16C));
-    }
-
-    globalFlags = (u32)lbl_803689A4;
-    if ((globalFlags & 1) == 0) {
-        if (((*(u32 *)(voice + 0x114)) & 0x2000) != 0 || (*(u32 *)(voice + 0x220) & 6) != 0) {
-            *(u64 *)(voice + 0x114) &= ~((u64)0x2000 << 32);
-
-            result = (s32)((u16)fn_802606D4(voice)) - 0x2000;
-            result = *(s32 *)(voice + 0x174) + (s32)((u32)result << 9);
-            if (result < 0) {
-                result = 0;
-            } else if (result > 0x7F0000) {
-                result = 0x7F0000;
-            }
-            *(u32 *)(voice + 0x164) = (u32)result;
-
-            if ((globalFlags & 2) != 0) {
-                value = *(u32 *)(voice + 0x178) + ((u32)(u16)fn_8026071C(voice) << 9);
-                *(u32 *)(voice + 0x168) = value;
-                if (value > 0x7F0000U) {
-                    *(u32 *)(voice + 0x168) = 0x7F0000U;
+    sv = (SynthVoiceState *)lbl_803689A8 + i;
+    if (fn_802616F4(i) != 0 || sv->addr != 0) {
+        delta = lbl_803689B8 - sv->lastZeroCallTime;
+        sv->lastZeroCallTime = lbl_803689B8;
+        if ((sv->cFlags & 0x8000) != 0) {
+            sv->envCurrent += sv->envDelta * (delta >> 8);
+            if (sv->envDelta < 0) {
+                if (sv->envTarget >= sv->envCurrent) {
+                    sv->envCurrent = sv->envTarget;
+                    sv->cFlags &= ~0x8000ULL;
                 }
-            } else {
-                *(u32 *)(voice + 0x168) = 0;
+            } else if (sv->envTarget <= sv->envCurrent) {
+                sv->envCurrent = sv->envTarget;
+                sv->cFlags &= ~0x8000ULL;
             }
-            dirty = 1;
-        } else if ((globalFlags & 2) == 0) {
-            *(u32 *)(voice + 0x168) = 0;
-        }
-    } else {
-        *(u32 *)(voice + 0x164) = 0x400000;
-        *(u32 *)(voice + 0x168) = 0;
-        flags64 = *(u64 *)(voice + 0x114);
-        dirty |= (flags64 & ((u64)0x2000 << 32)) != 0;
-        *(u64 *)(voice + 0x114) = flags64 & ~((u64)0x2000 << 32);
-    }
-
-    if (dirty != 0) {
-        if ((*(u32 *)(voice + 0x220) & 0xF01) != 0) {
-            value = fn_8026068C(voice);
-            gain = lbl_8036C1EC * ((pitch * volume) * (f32)value);
-
-            value = fn_802608CC(voice);
-            outputA = lbl_8036C1D0 *
-                ((f32)voice[0x194] *
-                 (lbl_8036C1EC * (gain * (f32)value)));
-
-            value = fn_80260884(voice);
-            outputB = (lbl_8036C1EC * (pitch * (f32)value)) +
-                      outputA + lbl_8036C1D0 * (f32)voice[0x195];
-
-            value = fn_8026095C(voice);
-            outputA = lbl_8036C1EC * (gain * (f32)value);
-
-            value = fn_80260914(voice);
-            outputA += lbl_8036C1EC * (pitch * (f32)value);
-
-            *(s16 *)(voice + 0x454) = (s16)(lbl_8036C1F0 * gain);
-            fn_80261E6C(arg0, voice[0x196],
-                         *(u32 *)(voice + 0x164),
-                         *(u32 *)(voice + 0x168),
-                         gain, outputB, outputA);
-        }
-    }
-
-    if ((*(u32 *)(voice + 0x220) & 0x6000) != 0) {
-        value = fn_802609EC(voice);
-        if ((u16)value > 0x1FFF) {
-            value = fn_80260A34(voice);
-            start = *(u32 *)(voice + 0x1E0);
-            fn_80261C98(start + ((u32)((lbl_8036C1E0 -
-                       lbl_8036C1EC * (f32)(u16)value) *
-                       (f32)((*(u32 *)(voice + 0x1E4)) - start))), &resultA, &resultB);
-            fn_80261D90(arg0, 1, resultA, resultB);
+            sv->volume = sv->envCurrent;
+            volUpdate = 1;
         } else {
-            fn_80261D90(arg0, 0, 0, 0);
+            volUpdate = (sv->cFlags & 0x100000000000ULL) != 0;
         }
-    }
+        sv->cFlags &= ~0x100000000000ULL;
 
-    capacity = *(u32 *)(voice + 0x110);
-    if (capacity != 0) {
-        result = (s32)capacity - (s32)((u32)*(u16 *)(voice + 0x10E) * delta);
-        *(s32 *)(voice + 0x110) = result;
-        if (result < 0) {
-            *(u32 *)(voice + 0x110) = 0;
+        vol = lbl_8034C324[sv->vGroup].pauseVol * lbl_8034C324[sv->vGroup].volume * lbl_8034C324[sv->fxFlag != 0 ? 22 : 21].volume;
+        if (sv->track != 0xFF) {
+            scale = vol * (f32)lbl_8034C924[sv->track] * 0.00787401572f;
+        } else {
+            scale = vol;
         }
-        fn_8026171C(arg0, (*(u32 *)(voice + 0x110) >> 15) |
-                 ((u32)voice[0x10C] << 24));
+        if (scale != sv->lastVolFaderScale) {
+            sv->lastVolFaderScale = scale;
+            volUpdate = 1;
+        }
+
+        preVol = (f32)sv->volume * 1.20147945e-07f;
+        if ((sv->treScale | sv->treModAddScale) != 0) {
+            mod = fn_802607F4(sv);
+            pan = fn_802609A4(sv) - 0x2000;
+            lfo = (f32)(0x2000 - ((0x2000 - pan) >> 1)) * 0.000122070312f;
+            modScale = (f32)sv->treScale * (1.0f - ((f32)mod * (f32)(0x1000 - sv->treModAddScale)) * 1.49020707e-08f) * 0.000244140625f;
+            if (sv->treCurScale < modScale) {
+                if ((sv->treCurScale += 0.200000003f) > modScale) {
+                    sv->treCurScale = modScale;
+                }
+            } else if (sv->treCurScale > modScale) {
+                if ((sv->treCurScale -= 0.200000003f) < modScale) {
+                    sv->treCurScale = modScale;
+                }
+            }
+            preVol *= 1.0f - lfo * (1.0f - sv->treCurScale);
+            volUpdate = 1;
+        }
+
+        if ((lbl_803689A4 & 1) == 0) {
+            if ((sv->cFlags & 0x200000000000ULL) != 0 || (sv->midiDirtyFlags & 6) != 0) {
+                sv->cFlags &= ~0x200000000000ULL;
+                pan = sv->panning[0] + (fn_802606D4(sv) - 0x2000) * 0x200;
+                sv->lastPan = pan < 0 ? 0 : pan > 0x7F0000 ? 0x7F0000 : pan;
+                if ((lbl_803689A4 & 2) != 0) {
+                    if ((sv->lastSPan = sv->panning[1] + fn_8026071C(sv) * 0x200) > 0x7F0000) {
+                        sv->lastSPan = 0x7F0000;
+                    }
+                } else {
+                    sv->lastSPan = 0;
+                }
+                volUpdate = 1;
+            } else if ((lbl_803689A4 & 2) == 0) {
+                sv->lastSPan = 0;
+            }
+        } else {
+            sv->lastPan = 0x400000;
+            sv->lastSPan = 0;
+            volUpdate |= (sv->cFlags & 0x200000000000ULL) != 0;
+            sv->cFlags &= ~0x200000000000ULL;
+        }
+
+        if (volUpdate != 0 || (sv->midiDirtyFlags & 0xF01) != 0) {
+            vol = preVol * scale * (f32)fn_8026068C(sv) * 6.10388815e-05f;
+            auxa = preVol * (f32)fn_80260884(sv) * 6.10388815e-05f + (f32)sv->revVolScale * (vol * (f32)fn_802608CC(sv) * 6.10388815e-05f) * 0.00787401572f + (f32)sv->revVolOffset * 0.00787401572f;
+            auxb = preVol * (f32)fn_80260914(sv) * 6.10388815e-05f + vol * (f32)fn_8026095C(sv) * 6.10388815e-05f;
+            sv->curOutputVolume = (s16)(vol * 32767.0f);
+            fn_80261E6C(i, sv->volTable, sv->lastPan, sv->lastSPan, vol, auxa, auxb);
+        }
+
+        if ((sv->midiDirtyFlags & 0x6000) != 0) {
+            if (fn_802609EC(sv) > 0x1FFF) {
+                freq = fn_80260A34(sv);
+                low = sv->filterLow;
+                fn_80261C98(low + (u32)((1.0f - (f32)freq * 6.10388815e-05f) * (f32)(sv->filterHigh - low)), &a, &b);
+                fn_80261D90(i, 1, a, b);
+            } else {
+                fn_80261D90(i, 0, 0, 0);
+            }
+        }
+
+        if (sv->startupTime != 0) {
+            if ((s32)(sv->startupTime -= sv->startupDelta * delta) < 0) {
+                sv->startupTime = 0;
+            }
+            fn_8026171C(i, (sv->revMode << 24) | (sv->startupTime >> 15));
+        }
+
+        fn_80249C1C(sv, 1, (5 - fn_802616EC()) * 256);
     }
 
-    fn_80249C1C(voice, 1, (5 - (u8)fn_802616EC()) << 8);
-
-finish:
-    if (voice[0xA8] != 0) {
-        voice[0xA8] = 0;
-        *(u32 *)(voice + 0x220) = 0x7FFF;
+    if (sv->timeUsedByInput != 0) {
+        sv->timeUsedByInput = 0;
+        sv->midiDirtyFlags = 0x7FFF;
     }
 }
 
-void fn_80249C1C(SoundBucketNode *arg0, s32 kind, u32 time) {
-extern u8 lbl_80368979;
-extern u8 lbl_8034C964[];
-SoundBucketNode *prev;
-SoundBucketNode *next;
-SoundBucketNode **head;
-SoundBucketNode *node;
-u32 index;
-SoundBucketNode **bucket;
-u32 oldIndex;
-index=((time>>8)+lbl_80368979)&31;
-bucket=(SoundBucketNode **)(lbl_8034C964+index*12);
-switch(kind) {
-case 0:
-oldIndex=arg0->index; node=arg0;
-if(oldIndex!=255) {
-if(oldIndex==index)return;
-SoundBucket_Unlink(arg0,0);
-}
-head=bucket; break;
-case 1:
-node=arg0+1; oldIndex=node->index;
-if(oldIndex!=255) {
-if(oldIndex==index)return;
-SoundBucket_Unlink(node,8);
-}
-head=bucket+2;break;
-case 2:
-node=arg0+2;
-if(node->index!=255)return;
-head=bucket+1;break;
-default:break;
-}
-node->index=index;
-next=*head;
-node->next=next;
-if(next)(*head)->prev=node;
-node->prev=0;
-*head=node;
+#pragma pop
+
+/* synthAddJob */
+void fn_80249C1C(SynthVoiceState *voice, s32 kind, u32 time)
+{
+    extern u8 lbl_80368979;
+    extern SynthJobTab lbl_8034C964[];
+    SoundBucketNode *job;
+    SoundBucketNode **root;
+    u8 index;
+    SynthJobTab *tab;
+
+    index = ((time >> 8) + lbl_80368979) & 0x1F;
+    tab = &lbl_8034C964[index];
+    switch (kind) {
+    case 0:
+        job = &voice->lowPrecisionJob;
+        if (job->index != 0xFF) {
+            if (job->index == index) return;
+            if (job->next != 0) job->next->prev = job->prev;
+            if (job->prev != 0) job->prev->next = job->next;
+            else lbl_8034C964[job->index].lowPrecision = job->next;
+        }
+        root = &tab->lowPrecision;
+        break;
+    case 1:
+        job = &voice->zeroOffsetJob;
+        if (job->index != 0xFF) {
+            if (job->index == index) return;
+            if (job->next != 0) job->next->prev = job->prev;
+            if (job->prev != 0) job->prev->next = job->next;
+            else lbl_8034C964[job->index].zeroOffset = job->next;
+        }
+        root = &tab->zeroOffset;
+        break;
+    case 2:
+        job = &voice->eventJob;
+        if (job->index != 0xFF) return;
+        root = &tab->event;
+        break;
+    }
+    job->index = index;
+    if ((job->next = *root) != 0) {
+        (*root)->prev = job;
+    }
+    job->prev = 0;
+    *root = job;
 }
 
 #pragma scheduling on

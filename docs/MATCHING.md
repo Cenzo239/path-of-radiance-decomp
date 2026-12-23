@@ -3236,3 +3236,51 @@ list-draw siblings fn_801E554C / 601C / 6694 (shared last 17 words, probably the
 inline with propagation on); `index` as one `extsh r31,r0` in fn_80139084 / fn_8013A5A0; the
 hill-climb on the 90-96 band; units that now match completely (`text_80243FB8.c`,
 `text_80260BE4.c`, `text_8024B94C.c`, `text_8016FDA4.c`) can be flipped to Matching.
+
+## Round 46
+
+Baseline: Round 45 (`5fdad5d`, 8,618 / 9,251 exact, 1,848,208 B = 73.67%; 346 equiv, 285 draft).
+Result: 8,641 / 9,251 exact (+23), 1,873,588 B matched = 74.68% (+25,380 B); 335 equiv, 273 draft.
+Two agents on file-disjoint lists; every match confirmed by a full build against the round
+baseline, no function lost, no fuzzy score dropped. The float constants loaded by all functions
+in the changed units were compared by value with the original data.
+
+**New exact:** fn_80253F6C (3,988 B), fn_80245518 (2,904), fn_8025DBF4 (2,292), fn_8024946C
+(1,968), fn_80248D28 (1,860), fn_801AF6BC (1,700), fn_80191F2C (1,652), fn_8024ADFC (1,396),
+fn_800900F4 (908), fn_802562A0 (904), fn_80150FEC (748), fn_80129CA8 (704), fn_80256974 (672),
+fn_80256054 (588), fn_801F9E00 (524), fn_80123034 (520), fn_8024534C (460), fn_8009542C (400),
+fn_80249C1C (336), fn_80122F04 (304), fn_8026341C (200), fn_8012323C (184), fn_80258488 (168).
+
+**Improved:** 64 functions, among them fn_8025A3A4 (9,720 B) 91.8 -> 99.1, fn_801D029C
+82.7 -> 92.2, fn_8013577C 93.7 -> 98.2, fn_80094CDC 95.8 -> 98.6, fn_801927DC 97.1 -> 98.9.
+
+Levers:
+- **Float literals instead of `extern f32 lbl_8036xxxx`** change scheduling and colouring; it
+  was the only change needed for fn_800900F4 and fn_8012323C. f64 constants are not swept yet.
+- **One-line `static inline` wrapper around a call** whose result goes into a variable that is
+  assigned several times turns `mr r0,r3; mr rN,r0` into `mr rN,r3` (fn_80191F2C, fn_801AF6BC,
+  fn_801927DC). It does not help for addresses.
+- **Typed array instead of a byte buffer plus a hand-kept offset** (`Slot items[4]`,
+  `&items[n++]`, no pointer locals): fn_8009542C, fn_80122F04, fn_80123034.
+- **MusyX**: struct arrays with the index repeated in each access (`inst[id].field`) instead
+  of a cached pointer, declared with their own type (a cast macro is worse; fn_80245518 in one
+  step); parameter reuse (`pub = seqId; seqId = getPrivateId(seqId);`); `|=` on the u64 flags
+  field instead of its high word; small loops as `static inline`; `s32` instead of `u32` for an
+  inline's local (fn_8025DBF4); chained assignments against double loads.
+- **4-byte `Pair` class** by value or as a const-ref temporary instead of `s16 sp[2]`.
+- **One variable per object** instead of reusing one pointer; reassign the parameter itself
+  instead of copying it.
+- `if (a <= b) return pick; return other;` in an inline gives the original's `bgt; b` pair.
+- **Diff both listings with the register names removed**: it shows the real structural
+  differences and took fn_8025A3A4 from 91.8 to 98.3 quickly.
+- Block folding of constants: `x = a - 1; x += off;`, `n = (s / 14) * 16 + 2; n += s % 14;`.
+
+Behaviour corrected in a draft: fn_8025A3A4 called the voice sort as `fn_8025A14C(arr,
+count - 1, 0)`, which sorted nothing; the original passes `(arr, 0, count - 1)`. The copy in
+`text_80256000.c` is corrected as well.
+
+Open ends: fn_8025A3A4 (register colouring, `studio` wants r16; exact would be 9,720 B);
+`addi r0,..@l; mr rN,r0` against one `addi rN,..@l` is the last difference in fn_8005CBC8 and one
+of two in fn_801EC7B8; fn_800951D0 / fn_80094CDC share an r0/r3 swap in the inlined flag check;
+fn_801927DC (scheduling of the inlined constructor); fn_80196558 (`extsb` in every compare);
+fn_8024BCE4, fn_8024866C, fn_802488C8 (registers only). fn_802643C0 is hand-written assembly.

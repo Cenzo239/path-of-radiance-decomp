@@ -974,7 +974,6 @@ void fn_80081830(void *arg0)
   extern f32 lbl_803695A4;
   extern f32 lbl_803695A8;
   f32 by;
-  f32 bx;
   f32 y = *((f32 *) (((s8 *) arg0) + 0x18));
   f32 x = lbl_80369430 + (*((f32 *) (((s8 *) arg0) + 0x14)));
   void *obj58 = *((void **) (((s8 *) arg0) + 0x58));
@@ -985,6 +984,7 @@ void fn_80081830(void *arg0)
   f32 sw;
   f32 sh;
   f32 tx;
+  f32 bx;
   u16 *tex;
   void *str;
   s32 id;

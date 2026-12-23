@@ -391,20 +391,18 @@ loop_body:
         goto else_path;
     }
 accumulate:
-    temp_r0 = spC - var_r27;
-    var_r27 = spC;
     packet.field += spA;
-    packet.val += temp_r0;
+    packet.val += spC - var_r27;
+    var_r27 = spC;
     goto loop_next;
 else_path:
     if (pk != 0xFF) {
         fn_801FAA9C(&obj->unk30, obj->unk38 + (obj->unk34 << 3), 1, &packet);
     }
     packet.kind = sp8;
-    temp_r0 = spC - var_r27;
     packet.field = spA;
+    packet.val = spC - var_r27;
     var_r27 = spC;
-    packet.val = temp_r0;
 loop_next:
     var_r26 += 1;
 loop_check:
@@ -414,11 +412,8 @@ loop_check:
     if (packet.kind != 0xFF) {
         fn_801FAA9C(&obj->unk30, obj->unk38 + (obj->unk34 << 3), 1, &packet);
     }
-    f = lbl_8036BA04 + obj->unk3C;
-    lim = lbl_8036BA00;
-    count = obj->unk34;
-    obj->unk40 = f + (f32)(u32)(count << 6);
-    obj->unk48 = (s32)((obj->unk40 / lim) * (f32)obj->unk48);
+    obj->unk40 = 96.0f + obj->unk3C + (f32)(u32)(obj->unk34 << 6);
+    obj->unk48 = (s32)((obj->unk40 / 448.0f) * (f32)obj->unk48);
     obj->unk44 = obj->unk40 / (f32)obj->unk48;
     fn_80109180(lbl_80281028 + 0x2F3, obj);
     obj->unk4C = fn_80109180(lbl_80281028 + 0x301, obj);

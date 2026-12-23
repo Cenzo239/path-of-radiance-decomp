@@ -2909,15 +2909,15 @@ do {fn_80060060(p+8);i++;p+=0xA0;}while(i<4);
 ys=lbl_8028E588;xs=lbl_8028E578;
 origin=lbl_8032AC58;
 M2C_FIELD(origin,f32 *,0x5E0)=(f32)arg0;M2C_FIELD(base,f32 *,0x5E4)=(f32)arg1;
-offset=lbl_8036A014; x=xs;y=ys;h=base;i=0;
+offset=0.1f; x=xs;y=ys;h=base;i=0;
 do {M2C_FIELD(h,f32 *,0x5E8)=fn_80023068(lbl_802CA518,M2C_FIELD(base,f32 *,0x5E0)+*x,M2C_FIELD(base,f32 *,0x5E4)+*y)-offset;i++;x++;y++;h+=4;}while(i<4);
-PSMTXScale(m48,lbl_8036A030,lbl_8036A030,lbl_8036A030);
-PSMTXRotRad(m78,0x58,lbl_8036A034);terrain=fn_80040844();
-angle=lbl_8036A038;step=lbl_8036A03C; qp=base;obj=base;i=0;
+PSMTXScale(m48,0.2f,0.2f,0.2f);
+PSMTXRotRad(m78,0x58,4.712389f);terrain=fn_80040844();
+angle=0.017453292f;step=90.0f; qp=base;obj=base;i=0;
 do{
 fx=M2C_FIELD(base,f32 *,0x5E0)+*xs;fy=M2C_FIELD(base,f32 *,0x5E4)+*ys;fz=M2C_FIELD(base,f32 *,0x5E8);
 if(terrain){
-fn_80043F9C(terrain,m18,fx,fy);C_QUATMtx(q,m18);C_QUATSlerp(qp+0x5F8,q,q,lbl_8036A030);
+fn_80043F9C(terrain,m18,fx,fy);C_QUATMtx(q,m18);C_QUATSlerp(qp+0x5F8,q,q,0.2f);
 M2C_FIELD(qp,f32 *,0x5F8)=q[0];M2C_FIELD(qp,f32 *,0x5FC)=q[1];M2C_FIELD(qp,f32 *,0x600)=q[2];M2C_FIELD(qp,f32 *,0x604)=q[3];
 PSMTXQuat(mD8,q);
 }else PSMTXIdentity(mD8);

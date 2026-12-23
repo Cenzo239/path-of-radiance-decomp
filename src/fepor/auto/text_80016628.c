@@ -344,8 +344,8 @@ void fn_80016628(s32 arg0) {
     extern u8 lbl_802B14E4[];
     extern u8 lbl_802CA264[];
     struct Ctx { u8 *units; s32 context; } c;
-    s32 var_r29;
     register u8 *var_r28;
+    s32 var_r29;
     u8 *temp_r27;
     s32 var_r27;
 

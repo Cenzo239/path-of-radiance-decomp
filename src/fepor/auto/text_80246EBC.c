@@ -566,9 +566,9 @@ outer:
         }
     ev_done0:
         t = (StreamTempo *)((u8 *)lbl_80368968 + 0x1508);
-        f28 = lbl_8036C1B0 * ((f32)t->value * (f32)arg0);
-        f28 = f28 * (lbl_8036C1B4 * (f32)t->scale);
-        t->timing[t->active * 2] = __cvt_fp2unsigned((f32)fn_802387A8(lbl_8036C1B8 * f28, lbl_8036C1C0));
+        f28 = 2.4414062e-08f * ((f32)t->value * (f32)arg0);
+        f28 = f28 * (0.00390625f * (f32)t->scale);
+        t->timing[t->active * 2] = __cvt_fp2unsigned((f32)fn_802387A8(65536.0f * f28, lbl_8036C1C0));
         t->timing[t->active * 2 + 1] = (s32)(f32)floor(f28);
         result = (u32)fn_80246EBC(0, arg0);
         for (i = 0; i < 2; i++) {
@@ -645,9 +645,9 @@ outer:
             (sum >> 16) + (*(u32 *)((u8 *)lbl_80368968 + 0x1520) + *(u32 *)((u8 *)lbl_80368968 + 0x1534));
     } else {
         StreamTempo *t;
-        f28 = lbl_8036C1B0;
-        f30 = lbl_8036C1B4;
-        f31 = lbl_8036C1B8;
+        f28 = 2.4414062e-08f;
+        f30 = 0.00390625f;
+        f31 = 65536.0f;
         result = 0;
         for (ch = 0; ch < 0x10; ch++) {
             t = (StreamTempo *)((u8 *)lbl_80368968 + ch * 0x38 + 0x1508);

@@ -894,7 +894,7 @@ static inline s32 ClampInt7F_E4E8(s32 t)
 
 static inline void SetFXParameters_E4E8(Emitter_E4E8 *em, f32 vol, f32 xPan, f32 yPan, f32 zPan, f32 doppler, f32 pitch)
 {
-    u32 vid = em->vid;
+    s32 vid = em->vid;
     u8 i;
     SndPara_E4E8 *pPtr;
 
@@ -957,9 +957,9 @@ static inline void StartEmitter_E4E8(Emitter_E4E8 *em)
 void fn_8025DBF4(void) {
 
     if (lbl_80368AAF != 0) {
+        s32 i;
         SL_DAA0 *sl;
         Emitter_E4E8 *em;
-        s32 i;
         f32 dv;
         for (i = 0; i < lbl_80368AAE; i++) {
             for (sl = lbl_8035BF18[i].list; sl != NULL; sl = sl->next) {
@@ -1046,9 +1046,9 @@ void fn_8025DBF4(void) {
                     for (rl = lbl_8035BF18[i].running; rl != NULL; rl = rl->next) {
                         if (rl->vol >= sl->vol) {
                             lbl_8035C318[lbl_80368AAC].em = em;
-                            lbl_8035BF18[i].running = &lbl_8035C318[lbl_80368AAC];
                             lbl_8035C318[lbl_80368AAC].vol = sl->vol;
                             lbl_8035C318[lbl_80368AAC].next = rl;
+                            lbl_8035BF18[i].running = &lbl_8035C318[lbl_80368AAC];
                             lbl_8035BF18[i].numRunning++;
                             lbl_80368AAC++;
                             break;

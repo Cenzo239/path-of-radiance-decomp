@@ -182,16 +182,13 @@ void *fn_80094CDC(void *arg0, s32 arg1) {
     u8 fn_800940B0(void *, void *);
     void *fn_8009542C(void *, s32);
     u8 fn_80105BC0(void *, s32);
-    void *obj;
-    void **slot;
-    s32 i;
-    s32 cnt;
     void *entry;
-    u8 *base;
-    void *it;
-    void *it2;
-    void *it3;
+    s32 cnt;
     u8 result;
+    void **slot;
+    u8 *base;
+    s32 i;
+    void *obj;
 
     if (arg1 < 4) {
         if (fn_80105BC0((u8 *)arg0 + 0x1BC, 8) != 0) {
@@ -204,8 +201,7 @@ void *fn_80094CDC(void *arg0, s32 arg1) {
         } while (i < 4);
         if (arg1 >= 0) {
             slot = fn_80037BBC(arg0, arg1);
-            it = *slot;
-            if (Item_CheckUse(arg0, it, *(u64 *)((u8 *)it + 0x38), 1) == 0) {
+            if (Item_CheckUse(arg0, (*slot), *(u64 *)((u8 *)(*slot) + 0x38), 1) == 0) {
                 return NULL;
             }
         } else {
@@ -237,8 +233,7 @@ void *fn_80094CDC(void *arg0, s32 arg1) {
     if (arg1 - 4 >= 0) {
         arg1 = ((arg1 - 4) << 3) + 0x1EC;
         entry = (u8 *)arg0 + arg1;
-        it2 = *(void **)entry;
-        if (Item_CheckStaff(arg0, it2)) {
+        if (Item_CheckStaff(arg0, (*(void **)entry))) {
             ((ItemSlot_4CDC *)entry)->used = 1;
         } else {
             entry = NULL;
@@ -247,12 +242,11 @@ void *fn_80094CDC(void *arg0, s32 arg1) {
     }
     base = arg0;
     do {
-        it3 = *(void **)(base + 0x1EC);
         entry = base + 0x1EC;
-        if (((u32)(-(s32)it3 | (s32)it3) >> 31) == 0) {
+        if (((u32)(-(s32)(*(void **)(base + 0x1EC)) | (s32)(*(void **)(base + 0x1EC))) >> 31) == 0) {
             break;
         }
-        if (Item_CheckStaff(arg0, it3)) {
+        if (Item_CheckStaff(arg0, (*(void **)(base + 0x1EC)))) {
             ((ItemSlot_4CDC *)entry)->used = 1;
             goto done;
         }

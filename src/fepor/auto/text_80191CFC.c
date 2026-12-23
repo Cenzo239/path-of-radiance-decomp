@@ -905,6 +905,10 @@ extern "C" void fn_80191CFC(void *arg0) {
 }
 
 #pragma cplusplus on
+extern "C" void *fn_8013AC54(void *);
+/* Current entry of a list widget. */
+static inline void *ListCurrent_80191F2C(void *list) { return fn_8013AC54(list); }
+
 extern "C" void fn_80191F2C(void *arg0) {
     void fn_8000C070(void*, u32);
     u32 *fn_8001CB64(void *);
@@ -912,7 +916,6 @@ extern "C" void fn_80191F2C(void *arg0) {
     u8 fn_80092F9C(void *);
     s32 fn_800C3D48(void *);
     void fn_8011D79C(s32);
-    void *fn_8013AC54(void *);
     void fn_8013FDA0(void *);
     void fn_8013FF00(void *, void *);
     void *fn_8013FF94(void *, s32, s32);
@@ -998,7 +1001,7 @@ extern "C" void fn_80191F2C(void *arg0) {
     self = arg0;
     list = *(void **)((u8 *)arg0 + 0x50);
     child = (Child *)fn_8013FF94(self, 2, 0);
-    unit = fn_8013AC54(list);
+    unit = ListCurrent_80191F2C(list);
     fn_8013FDA0(self);
     if (unit != fn_8013AC54(list)) {
         if (unit != 0 && fn_8013AC54(list) != 0) {

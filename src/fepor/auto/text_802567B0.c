@@ -709,57 +709,63 @@ void fn_802567B0(void *arg0)
 }
 #pragma pop
 #pragma global_optimizer reset
-static inline void Sound_InitSlotLists(SoundBuf *base, u8 *sound) {
-    extern u16 lbl_80368A4C;
-    extern u8 lbl_80368A4E, lbl_80368A4F, lbl_80368A50, lbl_80368A51;
-    u32 i;
-    
-
-    for (i = 0; i < sound[0x210]; i++) {
-        base->nodes[i].prev = (u8)(i - 1);
-        base->nodes[i].next = (u8)(i + 1);
-        base->nodes[i].one = 1;
-    }
-    base->nodes[0].prev = 0xFF;
-    lbl_80368A51 = 0;
-    base->nodes[sound[0x210] - 1].next = 0xFF;
-    lbl_80368A50 = (u8)(sound[0x210] - 1);
-    for (i = 0; i < sound[0x210]; i++) base->zeros[i].val = 0;
-    for (i = 0; i < 256; i++) base->p1[i] = 0xFF;
-    lbl_80368A4F = 0;
-    lbl_80368A4C = 0xFFFF;
-    lbl_80368A4E = 0;
+/* MusyX voice lists, one pooled block of statics in the original (lbl_80359710). */
+typedef struct VoiceList { u8 prev, next; u16 user; } VoiceList;
+typedef struct VoiceRootList { u16 next, prev; } VoiceRootList;
+#ifndef TARGET_PC
+static VoiceList voiceFreeList[64];
+static VoiceRootList voicePrioSortRootList[256];
+static u8 voicePrioSortVoicesRoot[256];
+static VoiceList voicePrioSortVoices[64];
+static u8 voiceListsHead[0x800];
+static void StaticPool_80359710(void **p) {
+    *p = voiceListsHead;
+    *p = voicePrioSortVoices;
+    *p = voicePrioSortVoicesRoot;
+    *p = voicePrioSortRootList;
+    *p = voiceFreeList;
 }
+#else
+extern u8 lbl_80359710[];
+#define voicePrioSortVoices ((VoiceList *)(lbl_80359710 + 0x800))
+#define voicePrioSortVoicesRoot (lbl_80359710 + 0x900)
+#define voiceFreeList ((VoiceList *)lbl_8035A510)
+#endif
 
-void fn_80256974(void) {
-    extern u8 lbl_8034C110[];
-    extern u16 lbl_80368A4C;
-    extern u8 lbl_80368A4E, lbl_80368A4F, lbl_80368A50, lbl_80368A51;
-    typedef struct { u8 prev, next; u16 one; } FreeNode;
-    typedef struct { u16 pad, val; } ZeroNode;
-    typedef struct {
-        u8 p0[0x800];
-        ZeroNode zeros[0x40];
-        u8 p1[0x100];
-        u8 p2[0x400];
-        FreeNode nodes[0x100];
-    } SoundBuf;
-    extern SoundBuf lbl_80359710;
+extern u8 lbl_8034C110[];
+extern u16 lbl_80368A4C;
+extern u8 lbl_80368A4E, lbl_80368A4F, lbl_80368A50, lbl_80368A51;
+static inline void voiceInitFreeList(void) {
     u32 i;
 
     for (i = 0; i < lbl_8034C110[0x210]; i++) {
-        lbl_80359710.nodes[i].prev = (u8)(i - 1);
-        lbl_80359710.nodes[i].next = (u8)(i + 1);
-        lbl_80359710.nodes[i].one = 1;
+        voiceFreeList[i].prev = i - 1;
+        voiceFreeList[i].next = i + 1;
+        voiceFreeList[i].user = 1;
     }
-    lbl_80359710.nodes[0].prev = 0xFF;
+    voiceFreeList[0].prev = 0xFF;
+    voiceFreeList[lbl_8034C110[0x210] - 1].next = 0xFF;
     lbl_80368A51 = 0;
-    lbl_80359710.nodes[lbl_8034C110[0x210] - 1].next = 0xFF;
     lbl_80368A50 = lbl_8034C110[0x210] - 1;
-    for (i = 0; i < lbl_8034C110[0x210]; i++) lbl_80359710.zeros[i].val = 0;
-    for (i = 0; i < 256; i++) lbl_80359710.p1[i] = 0xFF;
-    lbl_80368A4F = 0;
+}
+
+static inline void voiceInitPrioSort(void) {
+    u32 i;
+
+    for (i = 0; i < lbl_8034C110[0x210]; i++) {
+        voicePrioSortVoices[i].user = 0;
+    }
+    for (i = 0; i < 256; i++) {
+        voicePrioSortVoicesRoot[i] = 0xFF;
+    }
     lbl_80368A4C = 0xFFFF;
+}
+
+/* voiceInitPriorityTables */
+void fn_80256974(void) {
+    voiceInitFreeList();
+    voiceInitPrioSort();
+    lbl_80368A4F = 0;
     lbl_80368A4E = 0;
 }
 

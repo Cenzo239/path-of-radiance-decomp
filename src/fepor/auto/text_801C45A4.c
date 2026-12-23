@@ -1081,17 +1081,24 @@ void fn_801C5B80(void *arg0) {
     extern u32 lbl_8036B408;
     extern u16 lbl_8027D594[];
 
-    u32 sp24, sp20, sp1C, sp18, sp14, sp10, spC, sp8;
-    char sp28[0x40];
+    void *cam;
+    u32 sp24;
+    u32 sp20;
+    u32 sp1C;
+    u32 sp18;
+    u32 sp14;
+    u32 sp10;
+    u32 spC;
+    u32 sp8;
+    u32 off;
     void *self;
     void *pool;
     unsigned tmp;
-    s32 i;
     s32 count;
-    void *cam;
-    u32 off;
-    s32 three;
+    char sp28[0x40];
+    s32 i;
     u8 *tbl;
+    s32 three;
     void *ctrl;
 
     self = arg0;

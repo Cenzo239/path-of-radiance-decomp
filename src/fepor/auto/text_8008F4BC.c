@@ -109,7 +109,7 @@ void fn_8008F4BC(void *arg0) {
     s32 a;
 
     fn_8000A258();
-    fn_80009D74(lbl_80369764, lbl_80369764, lbl_80369778, lbl_80369754);
+    fn_80009D74(0.0f, 0.0f, 20.0f, 1.0f);
     fn_8000A174(0, 0);
     fn_8000A248();
 
@@ -119,21 +119,21 @@ void fn_8008F4BC(void *arg0) {
     y0 = (f32)b;
     x1 = (f32)(a + *(s32 *)((u8 *)arg0 + 0x3C));
     y1 = (f32)(b + *(s32 *)((u8 *)arg0 + 0x40));
-    t = lbl_8036977C + x0;
+    t = 2.0f + x0;
     cur = t;
     idx = 1;
     count = fn_80230BCC(0xF);
-    zero = lbl_80369764;
+    zero = 0.0f;
     step = (x1 - cur) / (f32)count;
     nstep = -step;
     for (i = 0; i < count; i++) {
         fn_80007898(3);
         if (step >= zero) {
-            fn_800077D8(cur, y0, step, lbl_8036977C);
+            fn_800077D8(cur, y0, step, 2.0f);
             n = idx + 1;
             fn_8008F4BC_Quad(arg0, idx, n, idx, n);
         } else {
-            fn_800077D8(cur + step, y0, nstep, lbl_8036977C);
+            fn_800077D8(cur + step, y0, nstep, 2.0f);
             n = idx + 1;
             fn_8008F4BC_Quad(arg0, n, idx, n, idx);
         }
@@ -144,20 +144,20 @@ void fn_8008F4BC(void *arg0) {
     }
 
     idx = 0x11;
-    ty = lbl_8036977C + y0;
+    ty = 2.0f + y0;
     cur = ty;
     count = fn_80230BCC(0xF);
-    zero = lbl_80369764;
+    zero = 0.0f;
     step = (y1 - cur) / (f32)count;
     nstep = -step;
     for (i = 0; i < count; i++) {
         fn_80007898(3);
         if (step >= zero) {
-            fn_800077D8(x1, cur, lbl_8036977C, step);
+            fn_800077D8(x1, cur, 2.0f, step);
             n = idx + 1;
             fn_8008F4BC_Quad(arg0, idx, idx, n, n);
         } else {
-            fn_800077D8(x1, cur + step, lbl_8036977C, nstep);
+            fn_800077D8(x1, cur + step, 2.0f, nstep);
             n = idx + 1;
             fn_8008F4BC_Quad(arg0, n, n, idx, idx);
         }
@@ -170,17 +170,17 @@ void fn_8008F4BC(void *arg0) {
     cur = x1;
     idx = 1;
     count = fn_80230BCC(0xF);
-    zero = lbl_80369764;
+    zero = 0.0f;
     step = (t - x1) / (f32)count;
     nstep = -step;
     for (i = 0; i < count; i++) {
         fn_80007898(3);
         if (step >= zero) {
-            fn_800077D8(cur, y1, step, lbl_8036977C);
+            fn_800077D8(cur, y1, step, 2.0f);
             n = idx + 1;
             fn_8008F4BC_Quad(arg0, idx, n, idx, n);
         } else {
-            fn_800077D8(cur + step, y1, nstep, lbl_8036977C);
+            fn_800077D8(cur + step, y1, nstep, 2.0f);
             n = idx + 1;
             fn_8008F4BC_Quad(arg0, n, idx, n, idx);
         }
@@ -193,17 +193,17 @@ void fn_8008F4BC(void *arg0) {
     cur = y1;
     idx = 0x11;
     count = fn_80230BCC(0xF);
-    zero = lbl_80369764;
+    zero = 0.0f;
     step = (ty - y1) / (f32)count;
     nstep = -step;
     for (i = 0; i < count; i++) {
         fn_80007898(3);
         if (step >= zero) {
-            fn_800077D8(x0, cur, lbl_8036977C, step);
+            fn_800077D8(x0, cur, 2.0f, step);
             n = idx + 1;
             fn_8008F4BC_Quad(arg0, idx, idx, n, n);
         } else {
-            fn_800077D8(x0, cur + step, lbl_8036977C, nstep);
+            fn_800077D8(x0, cur + step, 2.0f, nstep);
             n = idx + 1;
             fn_8008F4BC_Quad(arg0, n, n, idx, idx);
         }
@@ -214,22 +214,22 @@ void fn_8008F4BC(void *arg0) {
     }
 
     {
-        f32 ox = lbl_80369754 + x0;
-        f32 oy = lbl_80369754 + y0;
+        f32 ox = 1.0f + x0;
+        f32 oy = 1.0f + y0;
         fn_80007898(1);
-        fn_800077D8(ox, oy, lbl_8036977C, lbl_8036977C);
+        fn_800077D8(ox, oy, 2.0f, 2.0f);
         fn_8008F4BC_Fill(arg0, 0);
         fn_80007884();
         fn_80007898(1);
-        fn_800077D8(x1 - lbl_80369754, oy, lbl_8036977C, lbl_8036977C);
+        fn_800077D8(x1 - 1.0f, oy, 2.0f, 2.0f);
         fn_8008F4BC_Fill(arg0, 0x10);
         fn_80007884();
         fn_80007898(1);
-        fn_800077D8(x1 - lbl_80369754, y1 - lbl_80369754, lbl_8036977C, lbl_8036977C);
+        fn_800077D8(x1 - 1.0f, y1 - 1.0f, 2.0f, 2.0f);
         fn_8008F4BC_Fill(arg0, 0);
         fn_80007884();
         fn_80007898(1);
-        fn_800077D8(ox, y1 - lbl_80369754, lbl_8036977C, lbl_8036977C);
+        fn_800077D8(ox, y1 - 1.0f, 2.0f, 2.0f);
         fn_8008F4BC_Fill(arg0, 0x10);
         fn_80007884();
     }

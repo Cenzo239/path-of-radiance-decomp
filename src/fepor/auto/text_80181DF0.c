@@ -866,26 +866,26 @@ void fn_8018212C(s32 *arg0, s32 *arg1, void **arg2) {
     u8 fn_80036FC4(void *, s32);
     void fn_80182514(s32 *, void **, s32 *);
 
-    void *sp8;
+    s32 s1;
     void **node;
     void *sentinel1;
+    void *sp8;
     void **node2;
     void *sentinel2;
-    void **walk;
+    s8 ss1;
     void *id1;
-    void *unit2;
     void *id2;
-    void *link;
+    void **walk;
     unsigned int count;
     void *unit1;
+    void *link;
+    u8 c1;
+    u8 c0;
     u8 take;
     int s2;
-    s32 s1;
-    s8 ss2;
-    s8 ss1;
-    u8 c0;
-    u8 c1;
     u8 t;
+    s8 ss2;
+    void *unit2;
 
     if (arg0 == arg1) {
         return;

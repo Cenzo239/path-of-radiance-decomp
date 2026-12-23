@@ -470,23 +470,23 @@ extern "C" void fn_8013577C(void *arg0) {
         virtual void v9() = 0; virtual s32 v10() = 0;
     };
 
-    s32 vret;
-    s32 rows;
-    s32 raw;
-    s32 total;
-    s16 pages;
-    s16 page;
-    s16 col;
-    u8 skip;
     s32 trig;
-    s32 edge;
-    s16 saved;
+    s32 raw;
+    s16 col;
     s16 rows2;
-    s32 held;
+    s32 edge;
+    s32 vret;
+    s32 total;
+    u8 skip;
+    s32 rows;
     s32 rows_m1;
+    s16 pages;
+    s32 held;
+    s16 page;
+    s16 saved;
 
     vret = ((Obj *)arg0)->v10();
-    rows = *(s16 *)((u8 *)arg0 + 0x56);
+    rows = (s16)*(s16 *)((u8 *)arg0 + 0x56);
     raw = *(s32 *)((u8 *)arg0 + 0x68);
     rows_m1 = rows - 1;
     total = (s16)raw;
@@ -512,18 +512,16 @@ extern "C" void fn_8013577C(void *arg0) {
         trig = (s32)lbl_80367240[3];
         edge = held & ((s32)lbl_80367240[2] ^ held);
         if (rows2 > 1) {
-            held = total - page * rows2;
-            if (held > rows2) {
+            held = total - page * rows;
+            if (held > rows) {
                 held = rows2;
             }
             if ((trig & 0x01000001) != 0) {
                 if (col > 0) {
                     *(s16 *)((u8 *)arg0 + 0x4E) = (s16)(*(s16 *)((u8 *)arg0 + 0x4E) - 1);
                 } else if (trig == edge) {
-                    s16 idx = *(s16 *)((u8 *)arg0 + 0x4E);
-                    idx = (s16)(idx + held);
-                    idx = (s16)(idx - 1);
-                    *(s16 *)((u8 *)arg0 + 0x4E) = idx;
+                    s32 next = held + *(s16 *)((u8 *)arg0 + 0x4E);
+                    *(s16 *)((u8 *)arg0 + 0x4E) = (s16)(next - 1);
                 }
             } else if ((trig & 0x02000002) != 0) {
                 s32 lim = held - 1;
@@ -556,7 +554,7 @@ extern "C" void fn_8013577C(void *arg0) {
                     if (*(s16 *)((u8 *)arg0 + 0x4E) > rows_m1) {
                         if (((s16)(*(s16 *)((u8 *)arg0 + 0x4E) / rows) - *(s16 *)((u8 *)arg0 + 0x54)) == 0) {
                             s16 ns = (s16)(*(s16 *)((u8 *)arg0 + 0x54) - 1);
-                            f32 fv = lbl_8036A5EC;
+                            f32 fv = -32.0f;
                             *(s16 *)((u8 *)arg0 + 0x54) = ns;
                             *(f32 *)((u8 *)arg0 + 0x58) = fv;
                         }
@@ -585,7 +583,7 @@ extern "C" void fn_8013577C(void *arg0) {
                             s16 sc = *(s16 *)((u8 *)arg0 + 0x54);
                             if ((s32)((s16)vret - 1) == (s32)(np - sc)) {
                                 s16 ns = (s16)(sc + 1);
-                                f32 fv = lbl_8036A5F0;
+                                f32 fv = 32.0f;
                                 *(s16 *)((u8 *)arg0 + 0x54) = ns;
                                 *(f32 *)((u8 *)arg0 + 0x58) = fv;
                             }

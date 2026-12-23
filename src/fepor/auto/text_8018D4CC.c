@@ -635,8 +635,10 @@ u8 fn_8018D4CC(void *arg0, s32 arg1) {
         i++;
     }
     if (bestDist != 0x7FFFFFFF) {
-        s8 bx = *(u8 *)((u8 *)bestUnit + 0x19E);
-        s8 by = *(u8 *)((u8 *)bestUnit + 0x19F);
+        s32 bx = *(u8 *)((u8 *)bestUnit + 0x19E);
+        s32 by = *(u8 *)((u8 *)bestUnit + 0x19F);
+        bx = (s8)bx;
+        by = (s8)by;
         fn_8010F3F4(arg0, bx, by, &sp10, &sp12);
         *(u16 *)((u8 *)arg0 + 0x258) = *(u16 *)((u8 *)arg0 + 0x258) + 1;
         fn_800FB96C(0x11, (s8)sp10, (s8)sp12, bestUnit, bx, by, bestSlot, 0, 0);

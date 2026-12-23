@@ -419,374 +419,267 @@ void fn_80245188(s32 vidArg);
 
 
 void fn_80245290(u32 arg0, s32 arg1, s32 arg2);
-void fn_8024534C(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
-{
-    void fn_8024A780(s32, s32, s32, s32, s32);
-    extern SynthVoice *lbl_80368970;
-    extern SynthVoice *lbl_80368974;
-    extern SynthVoice lbl_8033F990[];
-    SynthVoice *keyed;
-    SynthVoice *active;
-    s32 key;
-    s32 id;
-    s32 off;
-    u8 *ed0;
-    u8 *base;
-    u32 i;
+/* MusyX SND_CROSSFADE. */
+typedef struct SeqCrossFade {
+    u32 seqId1;        /* 0x00 */
+    u16 time1;         /* 0x04 */
+    u32 seqId2;        /* 0x08 */
+    u16 time2;         /* 0x0C */
+    void *arr2;        /* 0x10 */
+    u16 gid2;          /* 0x14 */
+    u16 sid2;          /* 0x16 */
+    u8 vol2;           /* 0x18 */
+    u8 studio2;        /* 0x19 */
+    u32 trackMute2[2]; /* 0x1C */
+    u16 speed2;        /* 0x24 */
+    u8 flags;          /* 0x26 */
+} SeqCrossFade;
+/* MusyX SEQ_INSTANCE. */
+typedef struct SeqInstance {
+    struct SeqInstance *next;    /* 0x000 */
+    struct SeqInstance *prev;    /* 0x004 */
+    u8 state;                    /* 0x008 */
+    u8 index;                    /* 0x009 */
+    u16 padA;
+    u32 publicId;                /* 0x00C */
+    u8 pad10[0x11C - 0x10];
+    u32 trackMute[2];            /* 0x11C */
+    u8 pad124[0x324 - 0x124];
+    u8 trackVolGroup[64];        /* 0x324 */
+    u8 pad364[0xED0 - 0x364];
+    u8 defVGroup;                /* 0xED0 */
+    SeqCrossFade syncCrossInfo;  /* 0xED4 */
+    u32 *syncSeqIdPtr;           /* 0xEFC */
+    u8 syncActive;               /* 0xF00 */
+    u8 padF01[0x1508 - 0xF01];
+    struct { u8 pad0[0x32]; u16 speed; u8 pad34[4]; } section[16]; /* 0x1508 */
+} SeqInstance;
+typedef struct SeqPlayPara {
+    u32 flags;
+    u32 trackMute[2];
+    u16 speed;
+    struct { u16 time; u8 target; } volume;
+    u8 numSeqVolDef;
+    void *seqVolDef;
+    u8 numFaded;
+    u8 *faded;
+    s32 *ptr28;
+    s32 pad2C;
+} SeqPlayPara;
+extern SeqInstance lbl_8033F990[];
 
-    keyed = lbl_80368974;
-    key = arg2 & 0x7FFFFFFF;
-    while (keyed != NULL) {
-        if (keyed->vid == (u32)key) {
-            id = keyed->id | (arg2 & 0x80000000);
-            goto found;
+static inline u32 seqGetPrivateId(u32 seqId) {
+    extern SeqInstance *lbl_80368970;
+    extern SeqInstance *lbl_80368974;
+    SeqInstance *si;
+
+    for (si = lbl_80368974; si != NULL; si = si->next) {
+        if (si->publicId == (seqId & 0x7FFFFFFF)) {
+            return si->index | (seqId & 0x80000000);
         }
-        keyed = keyed->next;
     }
-    active = lbl_80368970;
-    while (active != NULL) {
-        if (active->vid == (u32)key) {
-            id = active->id | (arg2 & 0x80000000);
-            goto found;
+    for (si = lbl_80368970; si != NULL; si = si->next) {
+        if (si->publicId == (seqId & 0x7FFFFFFF)) {
+            return si->index | (seqId & 0x80000000);
         }
-        active = active->next;
     }
-    id = -1;
-found:
-    if ((u32)(id + 0x10000) != 0xFFFFU) {
-        if (!(id & 0x80000000)) {
-            off = id * 0x1888;
-            fn_8024A780(arg0, arg1, ((u8 *)lbl_8033F990 + off)[0xED0], arg3, arg2);
-            i = 0;
-            base = (u8 *)lbl_8033F990 + off;
-            ed0 = base + 0xED0;
-            while (i < 0x40U) {
-                if (base[0x324] != *ed0) {
-                    fn_8024A780(arg0, arg1, base[0x324], 0, -1);
+    return -1;
+}
+
+/* seqVolume */
+void fn_8024534C(u8 volume, u16 time, u32 seqId, u8 mode)
+{
+    void fn_8024A780(u8, u16, u8, u8, u32);
+    u32 i;
+    u32 pub;
+
+    pub = seqId;
+    seqId = seqGetPrivateId(seqId);
+    if (seqId != 0xFFFFFFFF) {
+        if ((seqId & 0x80000000) == 0) {
+            fn_8024A780(volume, time, lbl_8033F990[seqId].defVGroup, mode, pub);
+            for (i = 0; i < 64; ++i) {
+                if (lbl_8033F990[seqId].trackVolGroup[i] != lbl_8033F990[seqId].defVGroup) {
+                    fn_8024A780(volume, time, lbl_8033F990[seqId].trackVolGroup[i], 0, -1);
                 }
-                i++;
-                base++;
             }
         } else {
-            switch (arg3 & 0xF) {
+            switch (mode & 0xF) {
             case 0:
-                ((u8 *)lbl_8033F990 + (id & 0x7FFFFFFF) * 0x1888)[0xEEC] = arg0;
+                lbl_8033F990[seqId & 0x7FFFFFFF].syncCrossInfo.vol2 = volume;
                 break;
             case 1:
-                *(s32 *)((u8 *)lbl_8033F990 + (id & 0x7FFFFFFF) * 0x1888 + 0xEFC) = 0;
+                lbl_8033F990[seqId & 0x7FFFFFFF].syncSeqIdPtr = 0;
                 break;
             case 2:
-                base = (u8 *)lbl_8033F990 + (id & 0x7FFFFFFF) * 0x1888;
-                base[0xEFA] |= 8;
-                base[0xEEC] = arg0;
+                lbl_8033F990[seqId & 0x7FFFFFFF].syncCrossInfo.flags |= 8;
+                lbl_8033F990[seqId & 0x7FFFFFFF].syncCrossInfo.vol2 = volume;
                 break;
             case 3:
-                base = (u8 *)lbl_8033F990 + (id & 0x7FFFFFFF) * 0x1888;
-                base[0xEFA] |= 0x80;
-                base[0xEEC] = arg0;
+                lbl_8033F990[seqId & 0x7FFFFFFF].syncCrossInfo.flags |= 0x80;
+                lbl_8033F990[seqId & 0x7FFFFFFF].syncCrossInfo.vol2 = volume;
                 break;
             }
         }
     }
 }
 
-static inline u32 GA1_80245518(const void *p) {
-    return *(u32 *)((u8 *)p + 8);
-}
-static inline u16 GA4_80245518(const void *p) {
-    return *(u16 *)((u8 *)p + 0x24);
-}
-static inline s32 GA2_80245518(const void *p) {
-    return *(s32 *)((u8 *)p + 0x20);
-}
-static inline s32 G5_80245518(const void *p) {
-    return *(s32 *)((u8 *)p + 0x1C);
-}
-void fn_80245518(void *arg0, s32 *arg1, u8 arg2) {
-    void fn_8024A780(u8, u16, u8, u8, s32);
-    void fn_8024B4B0(s32, s32, s32, s32);
-    void fn_8024B3D8(s32, u16);
-    void fn_8024B420(void);
-    void fn_8024B458(s32, s32, s32);
-    s32 fn_80259430(u16, u16, s32, s32 *, s32, u8);
-    s32 fn_80259584(u16, u16, s32, s32 *, u8);
-    typedef struct { s32 a; s32 b; } Pair;
-    typedef struct {
-        s32 flags;
-        s32 fx;
-        s32 voldown;
-        u16 key;
-        u16 vol;
-        u8 pan;
-        u8 pad19;
-        u8 pad1A;
-        u8 pad1B;
-        s32 pad1C;
-        s8 studio;
-        u8 pad21[3];
-        s32 pad24;
-        s32 pad28;
-        s32 pad2C;
-    } PlayArgs;
-    extern SynthVoice lbl_8033F990[];
-    extern SynthVoice *lbl_80368970;
-    extern SynthVoice *lbl_80368974;
-    u32 vid;
+static inline void seqContinue(u32 seqId) {
+    extern SeqInstance *lbl_80368970;
+    extern SeqInstance *lbl_80368974;
+    SeqInstance *si;
     u32 id;
-    SynthVoice *sv;
-    u8 *base;
-    u8 *p;
-    u8 *ed0;
-    u16 lim;
-    u8 flags;
-    u32 i;
-    s32 off;
-    u16 t;
-    u32 k;
-    s32 ret;
-    PlayArgs play;
-    Pair *dst;
-    Pair *src;
-    u8 pan;
-    u32 vol;
 
-    vol = 0;
-    id = SynthFindVoice(*(u32 *)arg0);
-    flags = *((u8 *)arg0 + 0x26);
-    if (flags & 4) {
-        off = id * 0x1888;
-        base = (u8 *)lbl_8033F990 + off;
-        src = (Pair *)arg0;
-        dst = (Pair *)(base + 0xED4);
-        dst[0] = src[0];
-        dst[1] = src[1];
-        dst[2] = src[2];
-        dst[3] = src[3];
-        dst[4] = src[4];
-        base[0xF00] = 1;
-        *(s32 **)(base + 0xEFC) = arg1;
-        base[0xEFA] = (u8)(base[0xEFA] & ~4);
-        *arg1 = *(u32 *)arg0 | 0x80000000;
-        return;
-    }
-    vid = *(u32 *)arg0;
-    if (arg2 != 0) {
-        lim = *(u16 *)((u8 *)arg0 + 4);
-        vol = 5;
-        if (lim >= 5) {
-            vol = lim;
+    id = seqGetPrivateId(seqId);
+    if ((id & 0x80000000) == 0) {
+        si = &lbl_8033F990[id];
+        if (si->state == 2) {
+            if (si->prev != NULL) {
+                si->prev->next = si->next;
+            } else {
+                lbl_80368970 = si->next;
+            }
+            if (si->next != NULL) {
+                si->next->prev = si->prev;
+            }
+            if ((si->next = lbl_80368974) != NULL) {
+                lbl_80368974->prev = si;
+            }
+            si->prev = NULL;
+            lbl_80368974 = si;
+            si->state = 1;
         }
-        vol = (u16)vol;
-        if (flags & 1) {
-            id = SynthFindVoice(vid);
-            if ((u32)(id + 0x10000) != 0xFFFF) {
-                if (!(id & 0x80000000)) {
-                    off = id * 0x1888;
-                    fn_8024A780(0, (u16)vol, ((u8 *)lbl_8033F990 + off)[0xED0], 2, vid);
-                    p = (u8 *)lbl_8033F990 + off;
-                    ed0 = p + 0xED0;
-                    for (i = 0; i < 0x40; i++, p++) {
-                        if (p[0x324] != *ed0) {
-                            fn_8024A780(0, (u16)vol, p[0x324], 0, -1);
-                        }
-                    }
-                } else {
-                    base = (u8 *)lbl_8033F990 + (id & 0x7FFFFFFF) * 0x1888;
-                    base[0xEFA] = (u8)(base[0xEFA] | 8);
-                    base[0xEEC] = 0;
-                }
-            }
-        } else if (flags & 0x40) {
-            id = SynthFindVoice(vid);
-            if ((u32)(id + 0x10000) != 0xFFFF) {
-                if (!(id & 0x80000000)) {
-                    off = id * 0x1888;
-                    fn_8024A780(0, (u16)vol, ((u8 *)lbl_8033F990 + off)[0xED0], 3, vid);
-                    p = (u8 *)lbl_8033F990 + off;
-                    ed0 = p + 0xED0;
-                    for (i = 0; i < 0x40; i++, p++) {
-                        if (p[0x324] != *ed0) {
-                            fn_8024A780(0, (u16)vol, p[0x324], 0, -1);
-                        }
-                    }
-                } else {
-                    base = (u8 *)lbl_8033F990 + (id & 0x7FFFFFFF) * 0x1888;
-                    base[0xEFA] = (u8)(base[0xEFA] | 0x80);
-                    base[0xEEC] = 0;
-                }
-            }
-        } else {
-            id = SynthFindVoice(vid);
-            if ((u32)(id + 0x10000) != 0xFFFF) {
-                if (!(id & 0x80000000)) {
-                    off = id * 0x1888;
-                    fn_8024A780(0, (u16)vol, ((u8 *)lbl_8033F990 + off)[0xED0], 1, vid);
-                    p = (u8 *)lbl_8033F990 + off;
-                    ed0 = p + 0xED0;
-                    for (i = 0; i < 0x40; i++, p++) {
-                        if (p[0x324] != *ed0) {
-                            fn_8024A780(0, (u16)vol, p[0x324], 0, -1);
-                        }
-                    }
-                } else {
-                    base = (u8 *)lbl_8033F990 + (id & 0x7FFFFFFF) * 0x1888;
-                    *(s32 *)(base + 0xEFC) = 0;
-                }
-            }
-        }
-    } else if (flags & 1) {
-        fn_8024B4B0(0, *(u16 *)((u8 *)arg0 + 4), (s32)vid, 2);
-    } else if (flags & 0x40) {
-        fn_8024B4B0(0, *(u16 *)((u8 *)arg0 + 4), (s32)vid, 3);
     } else {
-        fn_8024B4B0(0, *(u16 *)((u8 *)arg0 + 4), (s32)vid, 1);
+        lbl_8033F990[id & 0x7FFFFFFF].syncCrossInfo.flags &= ~8;
     }
-    if (arg1 == NULL) {
+}
+
+static inline void seqMute(u32 seqId, u32 mask1, u32 mask2) {
+    u32 id;
+
+    id = seqGetPrivateId(seqId);
+    if (id != 0xFFFFFFFF) {
+        if ((id & 0x80000000) == 0) {
+            lbl_8033F990[id].trackMute[0] = mask1;
+            lbl_8033F990[id].trackMute[1] = mask2;
+        } else {
+            lbl_8033F990[id & 0x7FFFFFFF].syncCrossInfo.flags |= 0x10;
+            lbl_8033F990[id & 0x7FFFFFFF].syncCrossInfo.trackMute2[0] = mask1;
+            lbl_8033F990[id & 0x7FFFFFFF].syncCrossInfo.trackMute2[1] = mask2;
+        }
+    }
+}
+
+static inline void seqSpeed(u32 seqId, u16 speed) {
+    u32 i;
+    u32 id;
+
+    id = seqGetPrivateId(seqId);
+    if ((id & 0x80000000) == 0) {
+        for (i = 0; i < 16; ++i) {
+            lbl_8033F990[id].section[i].speed = speed;
+        }
+    } else {
+        lbl_8033F990[id & 0x7FFFFFFF].syncCrossInfo.flags |= 0x20;
+        lbl_8033F990[id & 0x7FFFFFFF].syncCrossInfo.speed2 = speed;
+    }
+}
+
+/* seqCrossFade */
+void fn_80245518(SeqCrossFade *ci, u32 *newSeqId, u8 irqCall)
+{
+    void fn_8024B4B0(u8, u16, u32, u8);
+    void fn_8024B3D8(u32, u16);
+    void fn_8024B420(u32);
+    void fn_8024B458(u32, u32, u32);
+    u32 fn_80259430(u16, u16, void *, SeqPlayPara *, u8, u8);
+    u32 fn_80259584(u16, u16, void *, SeqPlayPara *, u8);
+    u32 seqId;
+    u16 time;
+    SeqPlayPara pp;
+
+    seqId = seqGetPrivateId(ci->seqId1);
+    if (ci->flags & 4) {
+        lbl_8033F990[seqId].syncCrossInfo = *ci;
+        lbl_8033F990[seqId].syncActive = 1;
+        lbl_8033F990[seqId].syncSeqIdPtr = newSeqId;
+        lbl_8033F990[seqId].syncCrossInfo.flags &= ~4;
+        *newSeqId = ci->seqId1 | 0x80000000;
         return;
     }
-    flags = *((u8 *)arg0 + 0x26);
-    if (flags & 2) {
-        id = SynthFindVoice(GA1_80245518(arg0));
-        if ((u32)(id + 0x10000) != 0xFFFF) {
-            if (arg2 != 0) {
-                id = SynthFindVoice(GA1_80245518(arg0));
-                if (!(id & 0x80000000)) {
-                    sv = (SynthVoice *)((u8 *)lbl_8033F990 + id * 0x1888);
-                    if (sv->state == 2) {
-                        if (sv->prev != NULL) {
-                            sv->prev->next = sv->next;
-                        } else {
-                            lbl_80368970 = sv->next;
-                        }
-                        if (sv->next != NULL) {
-                            sv->next->prev = sv->prev;
-                        }
-                        sv->next = lbl_80368974;
-                        if (lbl_80368974 != NULL) {
-                            lbl_80368974->prev = sv;
-                        }
-                        sv->prev = NULL;
-                        lbl_80368974 = sv;
-                        sv->state = 1;
-                    }
-                } else {
-                    base = (u8 *)lbl_8033F990 + (id & 0x7FFFFFFF) * 0x1888;
-                    base[0xEFA] = (u8)(base[0xEFA] & ~8);
+    if (irqCall) {
+        time = ci->time1 < 5 ? 5 : ci->time1;
+        if (ci->flags & 1) {
+            fn_8024534C(0, time, ci->seqId1, 2);
+        } else if (ci->flags & 0x40) {
+            fn_8024534C(0, time, ci->seqId1, 3);
+        } else {
+            fn_8024534C(0, time, ci->seqId1, 1);
+        }
+    } else if (ci->flags & 1) {
+        fn_8024B4B0(0, ci->time1, ci->seqId1, 2);
+    } else if (ci->flags & 0x40) {
+        fn_8024B4B0(0, ci->time1, ci->seqId1, 3);
+    } else {
+        fn_8024B4B0(0, ci->time1, ci->seqId1, 1);
+    }
+    if (newSeqId == 0) {
+        return;
+    }
+    if (ci->flags & 2) {
+        if (seqGetPrivateId(ci->seqId2) != 0xFFFFFFFF) {
+            if (irqCall) {
+                seqContinue(ci->seqId2);
+                fn_8024534C(ci->vol2, ci->time2, ci->seqId2, 0);
+                if (ci->flags & 0x10) {
+                    seqMute(ci->seqId2, ci->trackMute2[0], ci->trackMute2[1]);
                 }
-                vol = *(u16 *)((u8 *)arg0 + 0xC);
-                pan = *((u8 *)arg0 + 0x18);
-                id = SynthFindVoice(GA1_80245518(arg0));
-                if ((u32)(id + 0x10000) != 0xFFFF) {
-                    if (!(id & 0x80000000)) {
-                        off = id * 0x1888;
-                        fn_8024A780(pan, (u16)vol, ((u8 *)lbl_8033F990 + off)[0xED0], 0,
-                                    GA1_80245518(arg0));
-                        p = (u8 *)lbl_8033F990 + off;
-                        ed0 = p + 0xED0;
-                        for (i = 0; i < 0x40; i++, p++) {
-                            if (p[0x324] != *ed0) {
-                                fn_8024A780(pan, (u16)vol, p[0x324], 0, -1);
-                            }
-                        }
-                    } else {
-                        base = (u8 *)lbl_8033F990 + (id & 0x7FFFFFFF) * 0x1888;
-                        base[0xEEC] = pan;
-                    }
-                }
-                if (*((u8 *)arg0 + 0x26) & 0x10) {
-                    s32 a, b;
-                    b = GA2_80245518(arg0);
-                    a = G5_80245518(arg0);
-                    id = SynthFindVoice(GA1_80245518(arg0));
-                    if ((u32)(id + 0x10000) != 0xFFFF) {
-                        if (!(id & 0x80000000)) {
-                            sv = (SynthVoice *)((u8 *)lbl_8033F990 + id * 0x1888);
-                            sv->unk11C = a;
-                            sv->unk120 = b;
-                        } else {
-                            base = (u8 *)lbl_8033F990 + (id & 0x7FFFFFFF) * 0x1888;
-                            base[0xEFA] = (u8)(base[0xEFA] | 0x10);
-                            *(s32 *)(base + 0xEF0) = a;
-                            *(s32 *)(base + 0xEF4) = b;
-                        }
-                    }
-                }
-                if (*((u8 *)arg0 + 0x26) & 0x20) {
-                    t = GA4_80245518(arg0);
-                    id = SynthFindVoice(GA1_80245518(arg0));
-                    if (!(id & 0x80000000)) {
-                        base = (u8 *)lbl_8033F990 + id * 0x1888;
-                        for (k = 0; k < 16; k++) {
-                            *(u16 *)(base + 0x153A + k * 0x38) = t;
-                        }
-                    } else {
-                        base = (u8 *)lbl_8033F990 + (id & 0x7FFFFFFF) * 0x1888;
-                        base[0xEFA] = (u8)(base[0xEFA] | 0x20);
-                        *(u16 *)(base + 0xEF8) = t;
-                    }
+                if (ci->flags & 0x20) {
+                    seqSpeed(ci->seqId2, ci->speed2);
                 }
             } else {
-                fn_8024B420();
-                fn_8024B4B0(*((u8 *)arg0 + 0x18), *(u16 *)((u8 *)arg0 + 0xC),
-                             *(s32 *)((u8 *)arg0 + 8), 0);
-                if (*((u8 *)arg0 + 0x26) & 0x10) {
-                    fn_8024B458(*(s32 *)((u8 *)arg0 + 8),
-                                *(s32 *)((u8 *)arg0 + 0x1C),
-                                GA2_80245518(arg0));
+                fn_8024B420(ci->seqId2);
+                fn_8024B4B0(ci->vol2, ci->time2, ci->seqId2, 0);
+                if (ci->flags & 0x10) {
+                    fn_8024B458(ci->seqId2, ci->trackMute2[0], ci->trackMute2[1]);
                 }
-                if (*((u8 *)arg0 + 0x26) & 0x20) {
-                    fn_8024B3D8(*(s32 *)((u8 *)arg0 + 8), GA4_80245518(arg0));
+                if (ci->flags & 0x20) {
+                    fn_8024B3D8(ci->seqId2, ci->speed2);
                 }
             }
-            *arg1 = *(s32 *)((u8 *)arg0 + 8);
+            *newSeqId = ci->seqId2;
         } else {
-            *arg1 = -1;
-        }
-        return;
-    }
-    play.flags = 4;
-    if (flags & 8) {
-        play.flags |= 0x10;
-    }
-    if (*((u8 *)arg0 + 0x26) & 0x20) {
-        play.flags |= 2;
-        play.key = GA4_80245518(arg0);
-    }
-    if (*((u8 *)arg0 + 0x26) & 0x10) {
-        play.flags |= 1;
-        play.fx = *(s32 *)((u8 *)arg0 + 0x1C);
-        play.voldown = GA2_80245518(arg0);
-    }
-    play.vol = *(u16 *)((u8 *)arg0 + 0xC);
-    play.pan = *((u8 *)arg0 + 0x18);
-    play.studio = 0;
-    if (arg2 != 0) {
-        ret = fn_80259430(*(u16 *)((u8 *)arg0 + 0x14), *(u16 *)((u8 *)arg0 + 0x16),
-                          *(s32 *)((u8 *)arg0 + 0x10), &play.flags, 1,
-                          *((u8 *)arg0 + 0x19));
-        *arg1 = ret;
-        if ((u32)(ret + 0x10000) != 0xFFFF && (*((u8 *)arg0 + 0x26) & 0x80)) {
-            id = SynthFindVoice(*arg1);
-            if ((u32)(id + 0x10000) != 0xFFFF) {
-                if (!(id & 0x80000000)) {
-                    sv = (SynthVoice *)((u8 *)lbl_8033F990 + id * 0x1888);
-                    sv->unk11C = 0;
-                    sv->unk120 = 0;
-                } else {
-                    base = (u8 *)lbl_8033F990 + (id & 0x7FFFFFFF) * 0x1888;
-                    base[0xEFA] = (u8)(base[0xEFA] | 0x10);
-                    *(s32 *)(base + 0xEF0) = 0;
-                    *(s32 *)(base + 0xEF4) = 0;
-                }
-            }
+            *newSeqId = -1;
         }
     } else {
-        ret = fn_80259584(*(u16 *)((u8 *)arg0 + 0x14), *(u16 *)((u8 *)arg0 + 0x16),
-                          *(s32 *)((u8 *)arg0 + 0x10), &play.flags,
-                          *((u8 *)arg0 + 0x19));
-        *arg1 = ret;
-        if ((u32)(ret + 0x10000) != 0xFFFF && (*((u8 *)arg0 + 0x26) & 0x80)) {
-            fn_8024B458(*arg1, 0, 0);
+        pp.flags = 4;
+        if (ci->flags & 8) {
+            pp.flags |= 0x10;
+        }
+        if (ci->flags & 0x20) {
+            pp.flags |= 2;
+            pp.speed = ci->speed2;
+        }
+        if (ci->flags & 0x10) {
+            pp.flags |= 1;
+            pp.trackMute[0] = ci->trackMute2[0];
+            pp.trackMute[1] = ci->trackMute2[1];
+        }
+        pp.volume.time = ci->time2;
+        pp.volume.target = ci->vol2;
+        pp.numFaded = 0;
+        if (irqCall) {
+            if ((*newSeqId = fn_80259430(ci->gid2, ci->sid2, ci->arr2, &pp, 1, ci->studio2)) != 0xFFFFFFFF) {
+                if (ci->flags & 0x80) {
+                    seqMute(*newSeqId, 0, 0);
+                }
+            }
+        } else {
+            if ((*newSeqId = fn_80259584(ci->gid2, ci->sid2, ci->arr2, &pp, ci->studio2)) != 0xFFFFFFFF) {
+                if (ci->flags & 0x80) {
+                    fn_8024B458(*newSeqId, 0, 0);
+                }
+            }
         }
     }
 }

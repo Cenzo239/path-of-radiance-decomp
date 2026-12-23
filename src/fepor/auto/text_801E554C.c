@@ -134,6 +134,7 @@ void fn_801E554C(u8 *arg0) {
     s16 y0;
     u8 *tbl74;
     u8 *tbl84;
+    s32 unk36;
     struct Node *end;
     s8 t;
     s16 pad;
@@ -148,10 +149,9 @@ void fn_801E554C(u8 *arg0) {
     s32 lim;
     u8 in_view;
     u8 mark;
-    s32 sel;
     void *str;
     void *str2;
-    s32 unk36;
+    s32 sel;
     struct Node *cur;
 
     self = arg0;
@@ -507,6 +507,7 @@ void fn_801E601C(u8 *arg0) {
     s16 y0;
     u8 *tbl74;
     struct Node *end;
+    s32 unk36;
     u8 *tbl84;
     s8 t;
     s16 pad;
@@ -521,10 +522,9 @@ void fn_801E601C(u8 *arg0) {
     s32 lim;
     u8 in_view;
     u8 mark;
-    s32 sel;
     void *str;
     void *str2;
-    s32 unk36;
+    s32 sel;
     struct Node *cur;
 
     self = arg0;
@@ -723,6 +723,7 @@ void fn_801E6694(void *arg0_) {
     s16 y0;
     struct Node *end;
     u8 *tbl84;
+    s32 unk36;
     u8 *tbl74;
     s8 t;
     s16 pad;
@@ -737,10 +738,9 @@ void fn_801E6694(void *arg0_) {
     s32 lim;
     u8 in_view;
     u8 mark;
-    s32 sel;
     void *str;
     void *str2;
-    s32 unk36;
+    s32 sel;
     struct Node *cur;
 
     self = arg0;
@@ -1708,17 +1708,17 @@ s8 fn_801E8920(void *arg0, s32 arg1) {
         void *sp70;
         void *sp74;
     } Frame;
-    Frame fr;
-    Frame *p;
-    void *head;
-    void *tail;
-    u8 match;
-    void *node;
-    void *data;
-    s8 key;
-    s8 count;
     s8 flag;
+    void *head;
+    u8 match;
+    Frame fr;
+    void *tail;
+    s8 count;
+    s8 key;
+    void *data;
     s8 mode;
+    Frame *p;
+    void *node;
 
     p = &fr;
     mode = *(s8 *)((char *)arg0 + 0x30);

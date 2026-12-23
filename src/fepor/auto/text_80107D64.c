@@ -229,23 +229,23 @@ s32 fn_80107D64(void *arg0, u8 *arg1, u8 *arg2, u8 arg3, s32 arg4, void *arg5) {
     extern u8 lbl_802CA518[];
     extern u16 lbl_802B14E4[];
 
-    u8 *yp;
     s32 x;
     s32 y;
     u8 terrain;
+    u8 id;
     s32 cost;
     s32 ring;
-    s32 bestCost;
-    s32 bestX;
-    s32 bestY;
     s32 i;
-    void *unit;
-    u8 *p;
-    u8 *map1;
+    s32 bestX;
     s32 row;
-    u8 id;
+    s32 bestCost;
+    u8 *p;
+    s32 bestY;
     void *tmp;
     u8 *cell;
+    void *unit;
+    u8 *yp;
+    u8 *map1;
 
     yp = arg2;
     x = (s8)*arg1;

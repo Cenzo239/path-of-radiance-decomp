@@ -809,13 +809,17 @@ extern "C" void fn_80191F2C(void *arg0);
 extern "C" void fn_801925A0(void *arg0);
 #pragma cplusplus on
 #pragma use_lmw_stmw off
+extern "C" void *fn_80193B60(void *, s16 *, s16 *, s32);
+/* The list constructor behind one inline level (the original's result goes through r0 once). */
+static inline void *ListCreate_801927DC(void *list, s16 *from, s16 *to, s32 speed) {
+    return fn_80193B60(list, from, to, speed);
+}
 extern "C" void fn_801927DC(void *arg0) {
     void **fn_80143A84(void *);
     void *fn_800C42D8(s32);
     void fn_801400F4(void *, void *);
     void fn_801402A0(void *, void *, s16 *, s32);
     void fn_8014027C(void *, void *, s16 *, s32);
-    void *fn_80193B60(void *, s16 *, s16 *, s32);
     void fn_8013B064(void *, void *);
     void fn_8013AD70(void *, void *);
     u64 *fn_8001CB64(void *);
@@ -839,16 +843,24 @@ extern "C" void fn_801927DC(void *arg0) {
         virtual void v12(s32) = 0;
     };
 
-    s16 sp1c[2], sp18[2], sp14[2], sp10[2], spc[2], sp8[2];
-    void *list;
+    s16 sp1c[2];
+    s16 sp18[2];
+    void *arg;
+    s16 sp14[2];
+    s16 sp10[2];
+    s16 x;
+    s16 spc[2];
+    s16 sp8[2];
+    void *self;
     void *unit;
     void *panel;
     void *p;
     void *q;
     void *walk;
     void *res;
-    void *self;
-    s16 x;
+    void *list;
+    void *panel2;
+    void *p2;
     s16 y;
 
     self = arg0;
@@ -912,7 +924,7 @@ extern "C" void fn_801927DC(void *arg0) {
         if (p != 0) {
             sp18[0] = 0x128; sp18[1] = 0x9A;
             sp14[0] = 0x260; sp14[1] = 0x6C;
-            p = fn_80193B60(p, sp14, sp18, 0x1F4);
+            p = ListCreate_801927DC(p, sp14, sp18, 0x1F4);
         }
         *(void **)((u8 *)self + 0x50) = p;
         q = *(void **)((u8 *)self + 0x50);
@@ -943,15 +955,15 @@ extern "C" void fn_801927DC(void *arg0) {
     }
 
     if ((*fn_8001CB64(unit) & 5ULL) != 0) {
-        p = fn_800C42D8(0x78);
-        if (p != 0)
-            p = fn_80193950(p, 0x260, 0x108, 0x1F4);
-        *(void **)((u8 *)self + 0x54) = p;
+        p2 = fn_800C42D8(0x78);
+        if (p2 != 0)
+            p2 = fn_80193950(p2, 0x260, 0x108, 0x1F4);
+        *(void **)((u8 *)self + 0x54) = p2;
     } else {
-        p = fn_800C42D8(0x78);
-        if (p != 0)
-            p = fn_801938F8(p, 0x260, 0x108, 0x1F4);
-        *(void **)((u8 *)self + 0x54) = p;
+        p2 = fn_800C42D8(0x78);
+        if (p2 != 0)
+            p2 = fn_801938F8(p2, 0x260, 0x108, 0x1F4);
+        *(void **)((u8 *)self + 0x54) = p2;
     }
     q = *(void **)((u8 *)self + 0x54);
     if (q != 0)
@@ -960,39 +972,39 @@ extern "C" void fn_801927DC(void *arg0) {
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x54) + 0x24) = 8;
     *(u8 *)((u8 *)*(void **)((u8 *)self + 0x54) + 0x48) = 0;
 
-    panel = fn_800C42D8(0x48);
-    if (panel != 0) {
-        *(void **)panel = lbl_8028FDB0;
-        *(s32 *)((u8 *)panel + 4) = 0;
-        *(void **)panel = lbl_80292230;
-        *(s16 *)((u8 *)panel + 8) = -1;
-        *(s16 *)((u8 *)panel + 0xA) = 0x260;
-        *(s16 *)((u8 *)panel + 0xC) = 0x108;
-        *(s16 *)((u8 *)panel + 0xE) = 0x370;
-        *(s16 *)((u8 *)panel + 0x10) = 0x188;
-        *(s16 *)((u8 *)panel + 0x12) = 0;
-        *(s16 *)((u8 *)panel + 0x14) = 0;
-        *(s16 *)((u8 *)panel + 0x16) = 0x110;
-        *(s16 *)((u8 *)panel + 0x18) = 0x80;
-        *(s16 *)((u8 *)panel + 0x1A) = 0;
-        *(s16 *)((u8 *)panel + 0x1C) = 0;
-        *(u8 *)((u8 *)panel + 0x1E) = 0xFF;
-        *(u8 *)((u8 *)panel + 0x1F) = 0xFF;
-        *(u8 *)((u8 *)panel + 0x20) = 0xFF;
-        *(u8 *)((u8 *)panel + 0x21) = 0xFF;
-        *(s16 *)((u8 *)panel + 0x22) = 0x1F4;
-        *(s16 *)((u8 *)panel + 0x24) = 0;
-        *(f32 *)((u8 *)panel + 0x28) = lbl_8036AE20;
-        *(f32 *)((u8 *)panel + 0x2C) = lbl_8036AE20;
-        *(f32 *)((u8 *)panel + 0x30) = lbl_8036AE20;
-        *(s32 *)((u8 *)panel + 0x34) = 0;
-        *(s32 *)((u8 *)panel + 0x38) = 0;
-        *(void **)panel = lbl_80296150;
-        *(s32 *)((u8 *)panel + 0x3C) = 0;
-        *(s32 *)((u8 *)panel + 0x40) = 0;
-        ((Obj *)panel)->v8();
+    panel2 = fn_800C42D8(0x48);
+    if (panel2 != 0) {
+        *(void **)panel2 = lbl_8028FDB0;
+        *(s32 *)((u8 *)panel2 + 4) = 0;
+        *(void **)panel2 = lbl_80292230;
+        *(s16 *)((u8 *)panel2 + 8) = -1;
+        *(s16 *)((u8 *)panel2 + 0xA) = 0x260;
+        *(s16 *)((u8 *)panel2 + 0xC) = 0x108;
+        *(s16 *)((u8 *)panel2 + 0xE) = 0x370;
+        *(s16 *)((u8 *)panel2 + 0x10) = 0x188;
+        *(s16 *)((u8 *)panel2 + 0x12) = 0;
+        *(s16 *)((u8 *)panel2 + 0x14) = 0;
+        *(s16 *)((u8 *)panel2 + 0x16) = 0x110;
+        *(s16 *)((u8 *)panel2 + 0x18) = 0x80;
+        *(s16 *)((u8 *)panel2 + 0x1A) = 0;
+        *(s16 *)((u8 *)panel2 + 0x1C) = 0;
+        *(u8 *)((u8 *)panel2 + 0x1E) = 0xFF;
+        *(u8 *)((u8 *)panel2 + 0x1F) = 0xFF;
+        *(u8 *)((u8 *)panel2 + 0x20) = 0xFF;
+        *(u8 *)((u8 *)panel2 + 0x21) = 0xFF;
+        *(s16 *)((u8 *)panel2 + 0x22) = 0x1F4;
+        *(s16 *)((u8 *)panel2 + 0x24) = 0;
+        *(f32 *)((u8 *)panel2 + 0x28) = lbl_8036AE20;
+        *(f32 *)((u8 *)panel2 + 0x2C) = lbl_8036AE20;
+        *(f32 *)((u8 *)panel2 + 0x30) = lbl_8036AE20;
+        *(s32 *)((u8 *)panel2 + 0x34) = 0;
+        *(s32 *)((u8 *)panel2 + 0x38) = 0;
+        *(void **)panel2 = lbl_80296150;
+        *(s32 *)((u8 *)panel2 + 0x3C) = 0;
+        *(s32 *)((u8 *)panel2 + 0x40) = 0;
+        ((Obj *)panel2)->v8();
     }
-    *(void **)((u8 *)self + 0x58) = panel;
+    *(void **)((u8 *)self + 0x58) = panel2;
     q = *(void **)((u8 *)self + 0x58);
     if (q != 0)
         *(s32 *)((u8 *)q + 4) += 1;
@@ -1021,10 +1033,10 @@ extern "C" void fn_801927DC(void *arg0) {
         }
     }
     fn_8011D79C(*(void **)((u8 *)*(void **)((u8 *)self + 0x68) + 0x14));
-    list = *(void **)((u8 *)(*(void **)((u8 *)self + 0x68)) + 0x48);
+    arg = *(void **)((u8 *)(*(void **)((u8 *)self + 0x68)) + 0x48);
     res = fn_8013FF94(self, -0x1000, 0);
     if (res != 0)
-        fn_801658DC(res, list);
+        fn_801658DC(res, arg);
 }
 #pragma use_lmw_stmw reset
 #pragma cplusplus reset

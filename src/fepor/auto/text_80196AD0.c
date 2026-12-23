@@ -1112,28 +1112,28 @@ void fn_80196AD0(void *arg0, s32 arg1) {
     extern f64 lbl_8036AE90;
     extern f64 lbl_8036AE98;
 
+    s32 diff;
+    s32 ySave;
     s32 uv[4];
     s32 rect[4];
-    s32 copy[4];
-    s32 copyb[4];
-    s32 w;
-    s32 h;
-    s32 a;
-    s32 sum;
-    s32 pad;
-    s32 half;
-    s32 diff;
-    s32 x0;
-    s32 ySave;
-    s32 dh;
     s32 alpha;
+    s32 a;
+    s32 copy[4];
+    void *self;
+    s32 w;
+    s32 half;
+    s32 dh;
+    s32 x0;
+    s32 pad;
+    u8 r;
+    s32 copyb[4];
     s32 sp8;
     s32 spC;
+    s32 h;
     void *obj38;
-    u8 r;
     u8 g;
     u8 bl;
-    void *self;
+    s32 sum;
     s32 layer;
 
     self = arg0;
@@ -1561,13 +1561,23 @@ extern "C" void fn_80197A78(void *arg0, s32 arg1)
     s32 copy[4];
     s32 rect2[4];
     s32 rect1[4];
+    u8 r;
     s32 copyb[4];
     s32 rect2b[4];
     s32 rect1b[4];
+    s32 alpha;
+    s32 y0;
+    s32 c;
+    s32 x0;
+    s32 pad;
+    s32 b;
+    u8 g;
     void *self;
-    s32 a, b, c, d, pad, x0, y0, h, alpha;
+    s32 d;
+    s32 h;
     void *obj38;
-    u8 r, g, bl;
+    u8 bl;
+    s32 a;
 
     self = arg0;
     switch (*(s32 *)((u8 *)self + 0x6C)) {

@@ -805,10 +805,13 @@ void fn_80189698(void *self) {
     u8 keyAng[0x38];
     u8 *base;
     u32 dir;
-    u32 bump;
     void *unit;
+    u32 bump;
     s32 yShift;
-    s32 ox, oy, x, y;
+    s32 ox;
+    s32 oy;
+    s32 x;
+    s32 y;
     s32 frames;
 
     M2C_FIELD(self, f32 *, 0x3C) = (0.0f);

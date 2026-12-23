@@ -216,18 +216,22 @@ s32 fn_80036A24(u8 *arg0);
 #pragma opt_strength_reduction off
 s32 fn_80036B20(void *arg0, s32 arg1) {
     void * fn_80016B7C(u32);
-    u8 *p;
-    u8 *base;
-    u8 *person, *person2;
-    u8 *base2;
-    u8 *elem;
-    u8 *e;
-    void *unit;
-    s32 cnt, cnt2;
-    s32 j, i;
-    s32 off2, off;
     u8 rank;
+    u8 *base2;
+    s32 cnt2;
+    u8 *p;
+    u8 *elem;
+    u8 *base;
     u8 value;
+    void *unit;
+    s32 i;
+    s32 cnt;
+    u8 *e;
+    s32 off;
+    u8 *person;
+    u8 *person2;
+    s32 off2;
+    s32 j;
 
     p = (u8 *)arg0;
     person = *(u8 **)(p + 0x188);

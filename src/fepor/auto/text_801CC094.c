@@ -1170,14 +1170,14 @@ extern "C" void fn_801CC094(void *arg0) {
         virtual s16 v14() { return 0; }
     };
 
-    Obj *self;
-    u32 held;
+    s8 dir;
     u32 pressed;
-    s16 saveX;
+    s8 done;
+    Obj *self;
     s16 saveY;
     s16 saveTop;
-    s8 done;
-    s8 dir;
+    s16 saveX;
+    u32 held;
 
     self = (Obj *)arg0;
     {

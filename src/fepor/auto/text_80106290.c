@@ -183,6 +183,7 @@ void fn_80106290(u8 *arg0)
     u8 *obj;
     u8 *unit;
     u8 *src;
+    s32 offset;
     u8 *dst;
     u8 *p;
     u8 id;
@@ -190,7 +191,6 @@ void fn_80106290(u8 *arg0)
     s32 mode;
     s32 count;
     s32 i;
-    s32 offset;
     u32 ch;
 
     self = arg0;

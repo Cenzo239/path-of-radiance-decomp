@@ -167,14 +167,15 @@ extern "C" void fn_801AF48C(void *arg0) {
     }
 }
 #pragma global_optimizer on
+extern "C" s32 fn_8013AC54(void *);
+/* Current entry of a list widget. */
+static inline void *ListCurrent_801AF6BC(void *list) { return (void *)fn_8013AC54(list); }
+
 extern "C" void fn_801AF6BC(void *arg0)
 {
     void * fn_8013FF94(void*, s16, u8);
-    s32 fn_8013AC54(void *);
     void fn_8013FDA0(void *);
     void fn_801400F4(void *, void *);
-    void fn_80140258(void *, void *, s16 *, s32);
-    void fn_8014027C(void *, void *, s16 *, s32);
     void fn_8013FF00(void *, void *);
     u8 fn_8014D8DC(void *);
     void fn_801475FC(void *, s32);
@@ -194,9 +195,19 @@ extern "C" void fn_801AF6BC(void *arg0)
     extern u8 lbl_8027BD18[];
     extern u8 lbl_80330708[];
     extern u8 lbl_803200AC[];
-    extern f32 lbl_8036B0AC;
     extern f64 lbl_8036B0B0;
 
+    class Pair {
+    public:
+        s16 x;
+        s16 y;
+        Pair() {}
+        Pair(s16 a, s16 b) : x(a), y(b) {}
+        Pair(const Pair &o) { *(u32 *)this = *(u32 *)&o; }
+        Pair &operator=(const Pair &o) { *(u32 *)this = *(u32 *)&o; return *this; }
+    };
+    void fn_80140258(void *, void *, const Pair &, s32);
+    void fn_8014027C(void *, void *, const Pair &, s32);
     struct Obj {
         virtual void v0(s32) = 0;
         virtual void v1() = 0;
@@ -207,20 +218,12 @@ extern "C" void fn_801AF6BC(void *arg0)
         virtual void v6() = 0;
         virtual void v7() = 0;
         virtual void v8() = 0;
-        virtual void v9(s16 *, void *) = 0;
+        virtual Pair v9() = 0;
         virtual void v10() = 0;
         virtual void v11(s32) = 0;
     };
 
-    volatile u32 sp28;
-    s16 sp24[2];
-    s16 sp20[2];
-    s16 sp1C[2];
-    s16 sp18[2];
-    s16 sp14[2];
-    s16 sp10[2];
-    s16 spC[2];
-    s16 sp8[2];
+    u32 sp28;
 
     void *panel;
     void *sel;
@@ -233,12 +236,11 @@ extern "C" void fn_801AF6BC(void *arg0)
     u8 skip;
     u32 pressed;
     u32 held;
-    s16 y;
 
     list = *(void **)((u8 *)arg0 + 0x54);
 
     panel = fn_8013FF94(arg0, 4, 0);
-    sel = (void *)fn_8013AC54(list);
+    sel = ListCurrent_801AF6BC(list);
 
     fn_8013FDA0(arg0);
 
@@ -247,13 +249,8 @@ extern "C" void fn_801AF6BC(void *arg0)
             s32 arg = fn_8013AC54(list);
             ((Obj *)*(void **)((u8 *)arg0 + 0x60))->v11(arg);
         } else if (sel != NULL && (u32)fn_8013AC54(list) == 0) {
-            obj = *(void **)((u8 *)arg0 + 0x60);
-            y = *(s16 *)((u8 *)obj + 0xC);
 
-            sp24[0] = 0x260;
-            sp24[1] = y;
-
-            fn_80140258(arg0, obj, sp24, 1);
+fn_80140258(arg0, *(void **)((u8 *)arg0 + 0x60), Pair(0x260, *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x60) + 0xC)), 1);
 
             if (fn_8014D8DC(lbl_80330708) != 0) {
                 fn_801400F4(
@@ -261,13 +258,8 @@ extern "C" void fn_801AF6BC(void *arg0)
                     *(void **)((u8 *)arg0 + 0x64)
                 );
 
-                obj = *(void **)((u8 *)arg0 + 0x64);
-                y = *(s16 *)((u8 *)obj + 0xC);
 
-                sp20[0] = 0x134;
-                sp20[1] = y;
-
-                fn_8014027C(arg0, obj, sp20, 0);
+fn_8014027C(arg0, *(void **)((u8 *)arg0 + 0x64), Pair(0x134, *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x64) + 0xC)), 0);
             }
 
             fn_8013FF00(arg0, list);
@@ -277,24 +269,14 @@ extern "C" void fn_801AF6BC(void *arg0)
                 *(void **)((u8 *)arg0 + 0x60)
             );
 
-            obj = *(void **)((u8 *)arg0 + 0x60);
-            y = *(s16 *)((u8 *)obj + 0xC);
 
-            sp1C[0] = 0x138;
-            sp1C[1] = y;
-
-            fn_8014027C(arg0, obj, sp1C, 1);
+fn_8014027C(arg0, *(void **)((u8 *)arg0 + 0x60), Pair(0x138, *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x60) + 0xC)), 1);
 
             ((Obj *)*(void **)((u8 *)arg0 + 0x60))->v11(fn_8013AC54(list));
 
             if (fn_8014D8DC(lbl_80330708) != 0) {
-                obj = *(void **)((u8 *)arg0 + 0x64);
-                y = *(s16 *)((u8 *)obj + 0xC);
 
-                sp18[0] = 0x260;
-                sp18[1] = y;
-
-                fn_80140258(arg0, obj, sp18, 0);
+fn_80140258(arg0, *(void **)((u8 *)arg0 + 0x64), Pair(0x260, *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x64) + 0xC)), 0);
             }
 
             fn_8013FF00(arg0, list);
@@ -370,15 +352,13 @@ extern "C" void fn_801AF6BC(void *arg0)
             *(s16 *)((u8 *)list + 0x4E) == 0x7FFF) {
 
             if (fn_8014D8DC(lbl_80330708) == 0) {
-                ((Obj *)list)->v9(sp14, list);
-
-                sp28 = *(u32 *)sp14;
+                *(Pair *)&sp28 = ((Obj *)list)->v9();
 
                 fn_80176888(
                     lbl_8027BD18 + 0x38E,
                     arg0,
-                    (f32)((volatile s16 *)&sp28)[0],
-                    (f32)((volatile s16 *)&sp28)[1]
+                    (f32)*(s16 *)&sp28,
+                    (f32)*((s16 *)&sp28 + 1)
                 );
 
                 return;
@@ -431,21 +411,11 @@ extern "C" void fn_801AF6BC(void *arg0)
         }
 
         if ((pressed & 0x200) != 0) {
-            y = *(s16 *)((u8 *)list + 0xC);
-
-            sp10[0] = 0x260;
-            sp10[1] = y;
-
-            fn_80140258(arg0, list, sp10, 0);
+fn_80140258(arg0, list, Pair(0x260, *(s16 *)((u8 *)list + 0xC)), 0);
 
             if (fn_8013FF94(arg0, 0xA, 0) != NULL) {
-                obj = *(void **)((u8 *)arg0 + 0x60);
-                y = *(s16 *)((u8 *)obj + 0xC);
 
-                spC[0] = 0x260;
-                spC[1] = y;
-
-                fn_80140258(arg0, obj, spC, 0);
+fn_80140258(arg0, *(void **)((u8 *)arg0 + 0x60), Pair(0x260, *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x60) + 0xC)), 0);
             }
 
             obj = *(void **)((u8 *)arg0 + 0x60);
@@ -461,13 +431,8 @@ extern "C" void fn_801AF6BC(void *arg0)
             }
 
             if (fn_8013FF94(arg0, 0xB, 0) != NULL) {
-                obj = *(void **)((u8 *)arg0 + 0x64);
-                y = *(s16 *)((u8 *)obj + 0xC);
 
-                sp8[0] = 0x260;
-                sp8[1] = y;
-
-                fn_80140258(arg0, obj, sp8, 0);
+fn_80140258(arg0, *(void **)((u8 *)arg0 + 0x64), Pair(0x260, *(s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x64) + 0xC)), 0);
             }
 
             obj = *(void **)((u8 *)arg0 + 0x64);
@@ -491,7 +456,7 @@ extern "C" void fn_801AF6BC(void *arg0)
             ((Obj *)panel)->v8();
 
             *(u8 *)((u8 *)panel + 0x48) = 1;
-            *(f32 *)((u8 *)panel + 0x2C) = lbl_8036B0AC;
+            *(f32 *)((u8 *)panel + 0x2C) = 0.0f;
             *(u8 *)((u8 *)panel + 0x44) = 0;
             *(s32 *)((u8 *)panel + 0x40) = 0;
 

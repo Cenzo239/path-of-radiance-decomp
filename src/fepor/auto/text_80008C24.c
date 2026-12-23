@@ -340,15 +340,19 @@ void fn_80009008(void *list, s32 a, s32 b) {
     void fn_8000E394(s16, s16, s32, void *, void *, void *, f32, f32, f32, f32, f32);
     void fn_80006E8C(void *, u32, u32, u32, u32);
 
-    u8 scale;
+    GXColorP c0;
+    u8 pb;
+    GXColorP c1;
+    u8 pr;
+    u8 cr;
+    u8 pg;
+    s32 bsave;
     s32 scale1;
-    u8 cr, cg;
+    u8 scale;
     u8 cb;
     u8 ca;
+    u8 cg;
     u8 *node;
-    s32 bsave;
-    GXColorP c0, c1;
-    u8 pr, pg, pb;
     void (*vfn)(s32);
 
     bsave = b;

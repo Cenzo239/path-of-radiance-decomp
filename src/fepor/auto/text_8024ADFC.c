@@ -510,6 +510,14 @@ void fn_80256FF0(Fn80256FF0Arg arg0);
 s32 fn_8024AD2C(s32 arg0, s32 arg1);
 
 
+static inline void synthInitNotes(void) {
+    u8 i;
+    for (i = 0; i < 0x20; ++i) {
+        lbl_8034C964[i * 3] = 0;
+        lbl_8034C964[i * 3 + 1] = 0;
+        lbl_8034C964[i * 3 + 2] = 0;
+    }
+}
 void fn_8024ADFC(s32 arg0, s32 arg1) {
     void *fn_802637A4(s32);
     void *memset(void *, s32, u32);
@@ -683,11 +691,7 @@ void fn_8024ADFC(s32 arg0, s32 arg1) {
         fn_802576DC();
     }
 
-    for (j = 0; j < 0x20; j++) {
-        lbl_8034C964[j * 3] = 0;
-        lbl_8034C964[j * 3 + 1] = 0;
-        lbl_8034C964[j * 3 + 2] = 0;
-    }
+    synthInitNotes();
 
     lbl_80368979 = 0;
     fn_80261714(fn_8024AD2C);

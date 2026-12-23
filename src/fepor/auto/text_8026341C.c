@@ -1067,6 +1067,8 @@ void fn_80263394(void);
 void fn_802633F8(void);
 
 
+#pragma push
+#pragma opt_propagation off
 s32 fn_8026341C(void (*callback)(void), s32 unused, s32 *outSize) {
     void *fn_802637D0(u32);
     void *memset(void *, s32, u32);
@@ -1085,7 +1087,6 @@ s32 fn_8026341C(void (*callback)(void), s32 unused, s32 *outSize) {
     void (*cb)(void);
     s32 *out;
     s32 one;
-    s32 zero;
 
     cb = callback;
     out = outSize;
@@ -1095,11 +1096,10 @@ s32 fn_8026341C(void (*callback)(void), s32 unused, s32 *outSize) {
         memset(buf, 0, 0xA00);
         DCFlushRange(lbl_80368B1C, 0xA00);
         one = 1;
-        zero = 0;
-        lbl_80368B14 = zero;
+        lbl_80368B14 = 0;
         lbl_80368B18 = one;
         lbl_80368B20 = one;
-        lbl_80368B10 = zero;
+        lbl_80368B10 = 0;
         lbl_80368B24 = cb;
         AIRegisterDMACallback(fn_802632DC);
         AIInitDMA((void *)((u32)lbl_80368B1C + 0x80000000 + (u8)lbl_80368B20 * 0x280), 0x280);
@@ -1109,6 +1109,7 @@ s32 fn_8026341C(void (*callback)(void), s32 unused, s32 *outSize) {
     }
     return 0;
 }
+#pragma pop
 
 int fn_802634E4(void);
 

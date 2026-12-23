@@ -786,6 +786,30 @@ void fn_80253E10(SynthVmState *arg0, u32 *arg1);
 void fn_80253E90(u8 *self, u32 *arg1);
 
 
+static inline void VmKeyOffVoices(u8 *v, u32 insn)
+{
+    void fn_80255100(void *);
+    extern s32 lbl_803689A8;
+    extern u8 lbl_8034C110[];
+    u32 vid;
+    u32 i;
+    u32 id;
+    u8 *p;
+
+    vid = (v[0x131] + (u8)(insn >> 8)) << 8;
+    vid |= insn & 0xFFFF0000;
+    for (i = 0; i < lbl_8034C110[0x210]; ++i) {
+        if (*(u32 *)((u8 *)lbl_803689A8 + i * 0x458 + 0xF4) == (id = vid | i) && id != 0xFFFFFFFF) {
+            p = (u8 *)lbl_803689A8 + (u8)id * 0x458;
+            if (id == *(u32 *)(p + 0xF4)) {
+                fn_80255100(p);
+            }
+        }
+    }
+}
+
+typedef struct VmTrap { u8 pad[0x50]; u8 *trapAddr[3]; u8 *trapCurAddr[3]; u8 trapActive; } VmTrap;
+
 void fn_80253F6C(void *arg0)
 {
 #ifdef __MWERKS__
@@ -875,7 +899,7 @@ void fn_80253F6C(void *arg0)
     s32 phase;
     s32 time;
 
-    if (*(u64 *)(v + 0x114) & 3ULL) {
+    if (*(u64 *)((u8 *)arg0 + 0x114) & 3ULL) {
         if (*(u64 *)(v + 0x114) & 1ULL) {
             *(u64 *)(v + 0x114) &= ~1ULL;
             fn_802618E4((u8)*(u32 *)(v + 0xF4));
@@ -940,7 +964,7 @@ void fn_80253F6C(void *arg0)
         *(u16 *)(v + 0x1DC) = 0x2000;
         *(u16 *)(v + 0x454) = 0;
         *(u64 *)(v + 0x114) &= 8ULL;
-        *(u32 *)(v + 0x114) |= 0x3000;
+        *(u64 *)(v + 0x114) |= 0x300000000000ULL;
         memset(v + 0xAC, 0, 0x40);
         *(u64 *)(v + 0xA0) = *(u64 *)&lbl_80368A28;
         *(u64 *)(v + 0x90) = *(u64 *)&lbl_80368A28;
@@ -1015,27 +1039,9 @@ void fn_80253F6C(void *arg0)
         case 0x08:
             fn_8025106C(v, lbl_80368A20);
             break;
-        case 0x09: {
-            u32 high;
-            u32 note;
-            u8 *voices;
-            u32 voiceOffset;
-
-            {
-                insn = ((v[0x131] + (u8)(insn >> 8)) << 8) | (insn & 0xFFFF0000);
-                for (i = 0; i < sd[0x210]; ++i) {
-                    voices = (u8 *)lbl_803689A8;
-                    id = insn | i;
-                    if (id == *(u32 *)(voices + i * 0x458 + 0xF4) && id != 0xFFFFFFFF) {
-                        p = voices + (u8)id * 0x458;
-                        if (id == *(u32 *)(p + 0xF4)) {
-                            fn_80255100(p);
-                        }
-                    }
-                }
-            }
+        case 0x09:
+            VmKeyOffVoices(v, insn);
             break;
-        }
         case 0x0A:
             if (v[0x121] != 255 && (u8)((u32)fn_802607F4(v) >> 7) >= (u32)(u8)(lbl_80368A20[0] >> 8)) {
                 p = fn_802506A8(lbl_80368A20[0] >> 16);
@@ -1046,17 +1052,11 @@ void fn_80253F6C(void *arg0)
             }
             break;
         case 0x0B: {
-            s32 note;
-            u8 center;
-            u8 scale;
-            s32 pan;
-            note = *(u16 *)(v + 0x12E);
-            center = (u8)(insn >> 16);
-            scale = (u8)(insn >> 8);
-            pan = (insn >> 8) & 0xFF0000;
-            value = (note - center) << 16;
-            value = pan + ((value * (s8)scale) >> 7);
-            *(s32 *)(v + 0x174) = *(s32 *)(v + 0x184) = value < 0 ? 0 : value > 0x7F0000 ? 0x7F0000 : value;
+            s32 n;
+            n = (*(u16 *)(v + 0x12E) - (u8)(insn >> 16)) << 16;
+            n = (n * (s32)(s8)(u8)(insn >> 8)) >> 7;
+            n += (insn >> 8) & 0xFF0000;
+            *(s32 *)(v + 0x174) = *(s32 *)(v + 0x184) = n < 0 ? 0 : n > 0x7F0000 ? 0x7F0000 : n;
             break;
         }
         case 0x0C:
@@ -1223,11 +1223,12 @@ void fn_80253F6C(void *arg0)
         case 0x28:
             p = fn_802506A8(insn >> 16);
             if (p != NULL) {
-                key = (u8)(lbl_80368A20[0] >> 8);
-                *(u8 **)(v + 0x50 + key * 4) = p;
-                *(u8 **)(v + 0x5C + key * 4) = p + (u16)cmd[1] * 8;
-                v[0x68] = 1;
-                if (key == 0 && 0x10000000008ULL == (*(u64 *)(v + 0x114) & 0x10000000008ULL)) {
+                u32 trap32;
+                trap32 = (u8)(lbl_80368A20[0] >> 8);
+                ((VmTrap *)v)->trapAddr[trap32] = p;
+                ((VmTrap *)v)->trapCurAddr[trap32] = p + (u16)cmd[1] * 8;
+                ((VmTrap *)v)->trapActive = 1;
+                if (trap32 == 0 && 0x10000000008ULL == (*(u64 *)(v + 0x114) & 0x10000000008ULL)) {
                     *(u64 *)(v + 0x114) |= 0x40000000000ULL;
                 }
             }
@@ -1271,19 +1272,11 @@ void fn_80253F6C(void *arg0)
             } else {
                 *(u32 *)(v + 0x110) = value << 15;
             }
-            {
-                u32 age = *(u32 *)(v + 0x110) >> 15;
-                u32 voiceId = *(u32 *)(v + 0xF4);
-                fn_8026171C((u8)voiceId, (age & 0x00FFFFFF) | ((u32)v[0x10C] << 24));
-            }
+            fn_8026171C(*(u32 *)(v + 0xF4) & 0xFF, ((u32)v[0x10C] << 24) | (*(u32 *)(v + 0x110) >> 15));
             break;
         case 0x31:
             *(u32 *)(v + 0x110) = (u32)(u16)(insn >> 16) << 15;
-            {
-                u32 age = *(u32 *)(v + 0x110) >> 15;
-                u32 voiceId = *(u32 *)(v + 0xF4);
-                fn_8026171C((u8)voiceId, (age & 0x00FFFFFF) | ((u32)v[0x10C] << 24));
-            }
+            fn_8026171C(*(u32 *)(v + 0xF4) & 0xFF, ((u32)v[0x10C] << 24) | (*(u32 *)(v + 0x110) >> 15));
             break;
         case 0x32:
             lbl_8034CB74[(u8)(insn >> 8)] = (u8)(insn >> 16);
@@ -1321,11 +1314,7 @@ void fn_80253F6C(void *arg0)
                 u32 age = base + (((u8)(velocity >> 16) * (s32)(u16)amount) >> 7);
                 *(u32 *)(v + 0x110) = age > 60000U ? 0x75300000U : age << 15;
             }
-            {
-                u32 age = *(u32 *)(v + 0x110) >> 15;
-                u32 voiceId = *(u32 *)(v + 0xF4);
-                fn_8026171C((u8)voiceId, (age & 0x00FFFFFF) | ((u32)v[0x10C] << 24));
-            }
+            fn_8026171C(*(u32 *)(v + 0xF4) & 0xFF, ((u32)v[0x10C] << 24) | (*(u32 *)(v + 0x110) >> 15));
             break;
         case 0x40:
             fn_80252460(v, lbl_80368A20);

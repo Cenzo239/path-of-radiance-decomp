@@ -271,6 +271,7 @@ void fn_80122E34(void *arg0, u32 arg1);
 extern u16 lbl_8028E090[];
 void *fn_80122E80(void *arg0, s16 arg1);
 #pragma use_lmw_stmw on
+#pragma opt_strength_reduction off
 void fn_80122F04(void *arg0, void *arg1) {
     void fn_800536B0(void *, f32, f32, f32);
     void *fn_8005397C(void *, s32);
@@ -278,33 +279,27 @@ void fn_80122F04(void *arg0, void *arg1) {
     extern f32 lbl_8036A2C0;
     extern f32 lbl_8036A2C4;
     extern f64 lbl_8036A2C8;
+    struct StrEntry { u32 size; char *data; u32 cap; };
+    struct StrVec { s32 cap; s32 size; struct StrEntry *data; };
     void *self;
-    register f32 f31;
-    f32 f30;
     s32 i;
-    void *list;
-    int off;
+    struct StrVec *list;
     void *obj;
 
     self = arg0;
-    list = arg1;
-    f30 = lbl_8036A2C0;
-    f31 = lbl_8036A2C4;
+    list = (struct StrVec*)arg1;
     i = 0;
-    off = 0;
-    (void)lbl_8036A2C8;
-    while (i < *(s32 *)((u8 *)list + 4)) {
-        obj = fn_8005397C(fn_800C93EC(*(s32 *)((u8 *)list + 8) + off), 4);
+    while (i < list->size) {
+        obj = fn_8005397C(fn_800C93EC((s32)&list->data[i]), 4);
         fn_800536B0(obj,
                       (f32)*(s32 *)((u8 *)self + 0x48),
                       (f32)(*(s32 *)((u8 *)self + 0x4C) + 0xC),
                       (f32)(*(s32 *)((u8 *)self + 0x44) + 1));
         i++;
-        off += 0xC;
         *(f32 *)((u8 *)*(void **)((u8 *)obj + 0x30) + 0x1C) =
             (f32)(s16)(*(s32 *)((u8 *)self + 0x44) + 1);
-        *(f32 *)((u8 *)*(void **)((u8 *)obj + 0x30) + 0x20) = f31;
-        *(f32 *)((u8 *)*(void **)((u8 *)obj + 0x30) + 0x18) = f30;
+        *(f32 *)((u8 *)*(void **)((u8 *)obj + 0x30) + 0x18) = 0.05f;
+        *(f32 *)((u8 *)*(void **)((u8 *)obj + 0x30) + 0x20) = -90.0f;
     }
 }
 void fn_80123034(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
@@ -318,24 +313,21 @@ void fn_80123034(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
     extern f32 lbl_8036A2C4;
     extern f64 lbl_8036A2C8;
     extern u8 lbl_80274DB0[];
+    struct StrEntry { u32 size; char *data; u32 cap; };
+    struct StrVec { s32 cap; s32 size; struct StrEntry *data; };
     s32 i;
-    u32 off;
     void *self;
-    void *list;
-    f32 t3;
-    register f32 f31;
-    register f32 f30;
+    struct StrVec *list;
     void *obj;
 
     self = arg0;
-    list = arg1;
-    t3 = lbl_8036A2D0;
-    M2C_FIELD(self, f32 *, 0x78) = t3 * farg0;
-    M2C_FIELD(self, f32 *, 0x80) = lbl_8036A2D4 * farg0;
+    list = (struct StrVec *)arg1;
+    M2C_FIELD(self, f32 *, 0x78) = 1.8f * farg0;
+    M2C_FIELD(self, f32 *, 0x80) = (-0.06f) * farg0;
     M2C_FIELD(self, f32 *, (unsigned)0x7C) = farg1;
     M2C_FIELD(self, s32 *, 0x90) = arg2;
 
-    if (M2C_FIELD(list, u32 *, 4) == 0) {
+    if ((u32)list->size == 0) {
         obj = fn_8005397C(lbl_80274DB0 + 8, 4);
         fn_800536B0(obj,
                     (f32)M2C_FIELD(self, s32 *, 0x48),
@@ -343,28 +335,25 @@ void fn_80123034(void *arg0, void *arg1, s32 arg2, f32 farg0, f32 farg1) {
                     (f32)(M2C_FIELD(self, s32 *, 0x44) + 1));
         M2C_FIELD(M2C_FIELD(obj, void **, 0x30), f32 *, 0x1C) =
             (f32)(s16)(M2C_FIELD(self, s32 *, 0x44) + 1);
-        M2C_FIELD(M2C_FIELD(obj, void **, 0x30), f32 *, 0x18) = lbl_8036A2D8;
+        M2C_FIELD(M2C_FIELD(obj, void **, 0x30), f32 *, 0x18) = 0.1f;
         return;
     }
 
     i = 0;
-    f30 = lbl_8036A2C0;
-    off = 0;
-    f31 = lbl_8036A2C4;
-    while (i < M2C_FIELD(list, s32 *, 4)) {
-        obj = fn_8005397C(fn_800C93EC(M2C_FIELD(list, s32 *, 8) + off), 4);
+    while (i < list->size) {
+        obj = fn_8005397C(fn_800C93EC((s32)&list->data[i]), 4);
         fn_800536B0(obj,
                     (f32)M2C_FIELD(self, s32 *, 0x48),
                     (f32)M2C_FIELD(self, s32 *, 0x4C),
                     (f32)(M2C_FIELD(self, s32 *, 0x44) + 1));
         ++i;
-        off += 0xC;
         M2C_FIELD(M2C_FIELD(obj, void **, 0x30), f32 *, 0x1C) =
             (f32)(s16)(M2C_FIELD(self, s32 *, 0x44) + 1);
-        M2C_FIELD(M2C_FIELD(obj, void **, 0x30), f32 *, 0x20) = f31;
-        M2C_FIELD(M2C_FIELD(obj, void **, 0x30), f32 *, 0x18) = f30;
+        M2C_FIELD(M2C_FIELD(obj, void **, 0x30), f32 *, 0x18) = 0.05f;
+        M2C_FIELD(M2C_FIELD(obj, void **, 0x30), f32 *, 0x20) = -90.0f;
     }
 }
+#pragma opt_strength_reduction on
 
 void fn_8012323C(void *arg0) {
     extern f32 lbl_8036A2DC;
@@ -378,10 +367,10 @@ void fn_8012323C(void *arg0) {
 
     if (M2C_FIELD(arg0, s32 *, 0x90) > 0) {
         cos_v = (f32)sin(M2C_FIELD(arg0, f32 *, 0x84));
-        halfpi = lbl_8036A2DC;
+        halfpi = 5.0f;
         M2C_FIELD(arg0, f32 *, 0x88) = M2C_FIELD(arg0, f32 *, 0x78) * cos_v;
         sin_v = (f32)sin(halfpi + M2C_FIELD(arg0, f32 *, 0x84));
-        clamp = lbl_8036A2E8;
+        clamp = 0.0f;
         M2C_FIELD(arg0, f32 *, 0x8C) = (f32)(lbl_8036A2E0 * (f64)(M2C_FIELD(arg0, f32 *, 0x78) * sin_v));
         M2C_FIELD(arg0, f32 *, 0x84) = M2C_FIELD(arg0, f32 *, 0x84) + M2C_FIELD(arg0, f32 *, 0x7C);
         M2C_FIELD(arg0, f32 *, 0x78) = M2C_FIELD(arg0, f32 *, 0x78) + M2C_FIELD(arg0, f32 *, 0x80);

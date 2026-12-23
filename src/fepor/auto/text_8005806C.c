@@ -264,7 +264,6 @@ extern "C" void fn_800581A4(void *arg0)
     f32 uMinus1;
     u8 steps;
     TrailNode n[4];
-    f64 tension;
     f32 h01;
     s32 k;
     f32 h00;
@@ -279,10 +278,9 @@ extern "C" void fn_800581A4(void *arg0)
     s32 i;
     f32 quarter;
     fn_800581A4_InitFastCast();
-    tension = lbl_80369160;
-    one = lbl_8036912C;
-    three = lbl_8036915C;
-    two = lbl_80369104;
+    one = 1.0f;
+    three = 3.0f;
+    two = 2.0f;
     for (i = 0; i < trail->count; i++) {
         if (i > 0) {
             n[0] = trail->ring[(trail->capacity + trail->head + i - 1) % trail->capacity];
@@ -312,25 +310,25 @@ extern "C" void fn_800581A4(void *arg0)
             index = t + i * trail->steps;
             for (k = 0; k < 2; k++) {
                 trail->out[index].v[k * 3 + 0] =
-                    h11 * (tension * (n[3].v[k * 3 + 0] - n[1].v[k * 3 + 0])) +
-                    (h10 * (tension * (n[2].v[k * 3 + 0] - n[0].v[k * 3 + 0])) +
+                    h11 * (0.5 * (n[3].v[k * 3 + 0] - n[1].v[k * 3 + 0])) +
+                    (h10 * (0.5 * (n[2].v[k * 3 + 0] - n[0].v[k * 3 + 0])) +
                      (h00 * n[1].v[k * 3 + 0] + h01 * n[2].v[k * 3 + 0]));
                 trail->out[index].v[k * 3 + 1] =
-                    h11 * (tension * (n[3].v[k * 3 + 1] - n[1].v[k * 3 + 1])) +
-                    (h10 * (tension * (n[2].v[k * 3 + 1] - n[0].v[k * 3 + 1])) +
+                    h11 * (0.5 * (n[3].v[k * 3 + 1] - n[1].v[k * 3 + 1])) +
+                    (h10 * (0.5 * (n[2].v[k * 3 + 1] - n[0].v[k * 3 + 1])) +
                      (h00 * n[1].v[k * 3 + 1] + h01 * n[2].v[k * 3 + 1]));
                 trail->out[index].v[k * 3 + 2] =
-                    h11 * (tension * (n[3].v[k * 3 + 2] - n[1].v[k * 3 + 2])) +
-                    (h10 * (tension * (n[2].v[k * 3 + 2] - n[0].v[k * 3 + 2])) +
+                    h11 * (0.5 * (n[3].v[k * 3 + 2] - n[1].v[k * 3 + 2])) +
+                    (h10 * (0.5 * (n[2].v[k * 3 + 2] - n[0].v[k * 3 + 2])) +
                      (h00 * n[1].v[k * 3 + 2] + h01 * n[2].v[k * 3 + 2]));
             }
         }
     }
 
     steps = trail->steps;
-    zero = lbl_80369108;
-    quarter = lbl_80369168;
-    one = lbl_8036912C;
+    zero = 0.0f;
+    quarter = 0.25f;
+    one = 1.0f;
     alphaScale = (f32)(trail->alpha * 0x60 / 255) - zero;
     base = trail->count * steps - trail->fadeCount;
     for (i = 0; i < trail->fadeCount; i++) {

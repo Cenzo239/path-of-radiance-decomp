@@ -45,26 +45,32 @@ static inline void SetColor_801D029C(Sub_801D029C *s, GXColor c) {
     s->color.a = c.a;
 }
 
-static inline void SetTint_801D029C(Sub_801D029C *s, u8 *rgb) {
+static inline void SetTint_801D029C(Sub_801D029C *s, u8 r, u8 g, u8 b) {
     GXColor col;
     col = lbl_8036C530;
-    col.r = rgb[0] >> 1;
-    col.g = rgb[1] >> 1;
-    col.b = rgb[2] >> 1;
+    col.r = r;
+    col.g = g;
+    col.b = b;
     SetColor_801D029C(s, col);
 }
 
 void fn_801D029C(Obj_801D029C *obj, s32 idx, s32 x, s32 y, u8 *rgb, f32 scale) {
     Slot_801D029C *slot;
     Sprite_801D029C *spr;
+    s32 r;
+    s32 g;
+    s32 b;
 
     slot = &obj->slots[idx];
     slot->active = 1;
     slot->x1 = 0;
     spr = fn_8005397C((const char *)(lbl_8027DF20 + 0x1C9), obj->x150);
     slot->sprite = spr;
-    fn_800536B0(spr, x, y, lbl_8036B570);
-    spr->sub->scale = lbl_8036B574 * scale;
-    SetTint_801D029C(spr->sub, rgb);
+    fn_800536B0(spr, x, y, 935.0f);
+    r = rgb[0] >> 1;
+    g = rgb[1] >> 1;
+    b = rgb[2] >> 1;
+    spr->sub->scale = 0.2f * scale;
+    SetTint_801D029C(spr->sub, r, g, b);
     spr->sub->flags |= 0x1004;
 }

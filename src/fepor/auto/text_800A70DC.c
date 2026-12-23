@@ -292,25 +292,28 @@ void fn_800A70DC(void *self)
     extern f32 lbl_80369AD0;
     extern f32 lbl_80369AB8;
 
+    f32 x;
     Position position;
     Position screen;
-    ColorTable corners;
-    ColorTable tints;
-    ColorTable colors;
-    Color c3, c2, c1, c0;
-    u8 *p = (u8 *)self;
-    s32 n;
-    s32 iy;
-    u8 *unit;
     u8 *drawer;
-    s32 count;
-    f32 x;
-    u8 *status;
-    u8 *resource;
-    s32 i;
-    s32 iconX;
+    Color c0;
+    ColorTable tints;
     f32 y;
+    Color c3;
+    Color c2;
+    Color c1;
+    s32 count;
+    s32 iconX;
+    s32 n;
     s32 ix;
+    u8 *resource;
+    u8 *unit;
+    u8 *status;
+    ColorTable corners;
+    ColorTable colors;
+    s32 i;
+    s32 iy;
+    u8 *p = (u8 *)self;
 
     unit = *(u8 **)(p + 0x30);
     if (unit == 0) {

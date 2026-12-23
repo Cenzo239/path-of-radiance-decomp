@@ -554,272 +554,213 @@ void fn_8025539C(void *arg0);
 
 int fn_80256000(u32 arg0);
 #pragma global_optimizer off
-void fn_80256054(void *arg0, u8 arg1) {
- extern u8 lbl_80359710[]; extern u16 lbl_80368A4C;
- void fn_8026171C(s32,s32);
- u8 priority; u32 off; u16 previous, current;
- u8 *base, *node, *old, *n2, *heads, *back, *tbl;
- u32 id; u8 next; u8 prev; u16 p; u16 n;
- base=lbl_80359710;
- id=(u8)*(u32*)((u8*)arg0+0xF4);
- off=(u8)id*4;
- node=base+0x800; node+=off;
- if(*(u16*)(node+2)==1) {
-  if(((u8*)arg0)[0x10C]==arg1) return;
-  old=base+0x800; old+=off;
-  if(*(u16*)(old+2)==1) {
-   prev=old[0];
-   if(prev!=0xFF) {
-    tbl=base+0x800; tbl+=(u8)prev*4; tbl[1]=old[1];
-   } else { tbl=base+0x900; tbl[((u8*)arg0)[0x10C]]=old[1]; }
-   next=old[1];
-   if(next!=0xFF) {
-    tbl=base+0x800; tbl[(u8)next*4]=old[0];
-   } else if(old[0]==0xFF) {
-    n2=base+0xA00; n2+=((u8*)arg0)[0x10C]*4;
-    p=*(u16*)(n2+2);
-    if(p!=0xFFFF) { tbl=base+0xA00; *(u16*)(tbl+(u16)p*4)=*(u16*)n2; }
-    else lbl_80368A4C=*(u16*)n2;
-    n=*(u16*)n2;
-    if(n!=0xFFFF) {
-     tbl=base+0xA00; tbl+=(u16)n*4;
-     *(u16*)(tbl+2)=*(u16*)(n2+2);
+#pragma global_optimizer on
+/* MusyX voice priority lists, one pooled block of statics in the original (lbl_80359710). */
+typedef struct VoiceList { u8 prev, next; u16 user; } VoiceList;
+typedef struct VoiceRootList { u16 next, prev; } VoiceRootList;
+#ifndef TARGET_PC
+static VoiceRootList voicePrioSortRootList[256];
+static u8 voicePrioSortVoicesRoot[256];
+static VoiceList voicePrioSortVoices[64];
+static u8 lbl_80359710[0x800];
+static void StaticPool_80359710(void **p) {
+    *p = lbl_80359710;
+    *p = voicePrioSortVoices;
+    *p = voicePrioSortVoicesRoot;
+    *p = voicePrioSortRootList;
+}
+#else
+extern u8 lbl_80359710[];
+#define voicePrioSortVoices ((VoiceList *)(lbl_80359710 + 0x800))
+#define voicePrioSortVoicesRoot (lbl_80359710 + 0x900)
+#define voicePrioSortRootList ((VoiceRootList *)(lbl_80359710 + 0xA00))
+#endif
+extern u16 lbl_80368A4C;
+
+typedef struct VoicePrioState {
+    u8 pad0[0xF4];
+    u32 id;
+    u8 padF8[8];
+    u32 macroId;   /* 0x100 */
+    u8 pad104[8];
+    u8 prio;       /* 0x10C */
+    u8 pad10D[3];
+    u32 age;       /* 0x110 */
+    u32 cFlags[2]; /* 0x114, one u64 */
+    u8 block;      /* 0x11C */
+    u8 fxFlag;     /* 0x11D */
+    u8 pad11E[0x458 - 0x11E];
+} VoicePrioState;
+
+static inline void VoiceRemovePriority(VoicePrioState *sv) {
+    u32 i = (u8)sv->id;
+    VoiceList *vps = &voicePrioSortVoices[i];
+    VoiceRootList *rps;
+
+    if (vps->user != 1) {
+        return;
     }
-   }
-   *(u16*)(old+2)=0;
-  }
- }
- *(u16*)(node+2)=1;
- priority=arg1;
- heads=base+0x900;
- next=heads[priority];
- node[0]=0xFF; node[1]=next;
- if(next!=0xFF) { tbl=base+0x800; tbl[next*4]=(u8)id; }
- else if(lbl_80368A4C!=0xFFFF) {
-  if((s32)priority>=(s32)lbl_80368A4C) {
-   current=lbl_80368A4C;
-   tbl=base+0xA00;
-   while(current!=0xFFFF) {
-    if((s32)current>(s32)priority) break;
-    previous=current;
-    current=*(u16*)(tbl+(u16)current*4);
-   }
-   tbl=base+0xA00; back=tbl+2;
-   *(u16*)(tbl+(u16)previous*4)=arg1;
-   *(u16*)(back+priority*4)=previous;
-   *(u16*)(tbl+priority*4)=current;
-   if(current!=0xFFFF) *(u16*)(back+(u16)current*4)=arg1;
-  } else {
-   tbl=base+0xA00;
-   *(u16*)(tbl+priority*4)=lbl_80368A4C;
-   *(u16*)(tbl+2+priority*4)=0xFFFF;
-   *(u16*)(tbl+2+(u16)lbl_80368A4C*4)=priority;
-   lbl_80368A4C=priority;
-  }
- } else {
-  tbl=base+0xA00;
-  lbl_80368A4C=priority;
-  *(u16*)(tbl+priority*4)=0xFFFF;
-  *(u16*)(tbl+priority*4+2)=0xFFFF;
- }
- heads[priority]=(u8)id;
- ((u8*)arg0)[0x10C]=arg1;
- /* original: srwi + rlwimi -- priority goes into the top byte of the age key */
- off=(*(u32*)((u8*)arg0+0x110)>>15) | ((u32)arg1<<24);
- fn_8026171C((u8)*(u32*)((u8*)arg0+0xF4),off);
+    if (vps->prev != 0xFF) {
+        voicePrioSortVoices[vps->prev].next = vps->next;
+    } else {
+        voicePrioSortVoicesRoot[sv->prio] = vps->next;
+    }
+    if (vps->next != 0xFF) {
+        voicePrioSortVoices[vps->next].prev = vps->prev;
+    } else if (vps->prev == 0xFF) {
+        rps = &voicePrioSortRootList[sv->prio];
+        if (rps->prev != 0xFFFF) {
+            voicePrioSortRootList[rps->prev].next = rps->next;
+        } else {
+            lbl_80368A4C = rps->next;
+        }
+        if (rps->next != 0xFFFF) {
+            voicePrioSortRootList[rps->next].prev = rps->prev;
+        }
+    }
+    vps->user = 0;
 }
 
-#pragma global_optimizer reset
-s32 fn_802562A0(u8 arg0, u8 arg1, s32 arg2, u8 arg3)
+/* voiceSetPriority */
+void fn_80256054(VoicePrioState *sv, u8 prio) {
+    void fn_8026171C(u32, u32);
+    u32 i;
+    u16 l;
+    u16 li;
+    u32 n;
+    VoiceList *vps;
+
+    i = (u8)sv->id;
+    vps = &voicePrioSortVoices[i];
+    if (vps->user == 1) {
+        if (sv->prio == prio) {
+            return;
+        }
+        VoiceRemovePriority(sv);
+    }
+    vps->user = 1;
+    vps->prev = 0xFF;
+    vps->next = voicePrioSortVoicesRoot[prio];
+    if ((n = voicePrioSortVoicesRoot[prio]) != 0xFF) {
+        voicePrioSortVoices[n].prev = i;
+    } else if (lbl_80368A4C != 0xFFFF) {
+        if (prio >= lbl_80368A4C) {
+            for (l = lbl_80368A4C; l != 0xFFFF; l = voicePrioSortRootList[l].next) {
+                if (l > prio) {
+                    break;
+                }
+                li = l;
+            }
+            voicePrioSortRootList[li].next = prio;
+            voicePrioSortRootList[prio].prev = li;
+            voicePrioSortRootList[prio].next = l;
+            if (l != 0xFFFF) {
+                voicePrioSortRootList[l].prev = prio;
+            }
+        } else {
+            voicePrioSortRootList[prio].next = lbl_80368A4C;
+            voicePrioSortRootList[prio].prev = 0xFFFF;
+            voicePrioSortRootList[lbl_80368A4C].prev = prio;
+            lbl_80368A4C = prio;
+        }
+    } else {
+        lbl_80368A4C = prio;
+        voicePrioSortRootList[prio].next = 0xFFFF;
+        voicePrioSortRootList[prio].prev = 0xFFFF;
+    }
+    voicePrioSortVoicesRoot[prio] = i;
+    sv->prio = prio;
+    fn_8026171C(sv->id & 0xFF, ((u32)prio << 24) | (sv->age >> 15));
+}
+
+/* voiceAllocate search */
+s32 fn_802562A0(u8 priority, u8 maxVoices, u32 allocId, u8 fxFlag)
 {
-    extern u8 lbl_80359710[];
-    extern u16 lbl_80368A4C;
     extern u8 lbl_80368A4E;
     extern u8 lbl_80368A4F;
     extern u8 lbl_80368A51;
-
-    u8 *base;
-    u8 *voices;
-    u8 *voice;
-    u8 *group;
-    u8 *nextTable;
-    u8 *priorityTable;
+    extern s32 lbl_803689A8;
+    s32 i;
+    s32 num;
+    s32 voice;
+    u16 l;
+    u32 type_alloc;
+    VoicePrioState *sv;
     u32 limit;
-    s32 count;
-    u16 groupIndex;
-    u32 next;
-    u32 restricted;
-    u32 flag;
-    s32 candidate;
-    s32 index;
 
-    base = lbl_80359710;
-
-    if (lbl_803689B0 != 0) {
-        goto not_found;
-    }
-
-    if (arg3 != 0) {
-        restricted = 0;
-        limit = lbl_8034C110[0x212];
-
-        if (lbl_80368A4F >= limit) {
-            if (lbl_8034C110[0x210] > limit) {
-                restricted = 1;
-            }
-        }
-
-        if (limit <= arg1) {
-            goto fallback;
-        }
+    if (lbl_803689B0 == 0) {
+    if (fxFlag != 0) {
+        type_alloc = lbl_80368A4F >= lbl_8034C110[0x212] && lbl_8034C110[0x210] > lbl_8034C110[0x212];
+        if (lbl_8034C110[0x212] <= maxVoices) goto skipMaxVoices;
     } else {
-        restricted = 0;
-        limit = lbl_8034C110[0x211];
-
-        if (lbl_80368A4E >= limit) {
-            if (lbl_8034C110[0x210] > limit) {
-                restricted = 1;
-            }
-        }
-
-        if (limit <= arg1) {
-            goto fallback;
-        }
+        type_alloc = lbl_80368A4E >= lbl_8034C110[0x211] && lbl_8034C110[0x210] > lbl_8034C110[0x211];
+        if (lbl_8034C110[0x211] <= maxVoices) goto skipMaxVoices;
     }
-
-    voices = (u8 *)lbl_803689A8;
-    nextTable = base + 0x800;
-    group = base + 0x900;
-    priorityTable = base + 0xA00;
-
-    groupIndex = lbl_80368A4C;
-    count = 0;
-    candidate = -1;
-
-    while (groupIndex != 0xFFFF &&
-           arg0 >= groupIndex &&
-           candidate == -1) {
-
-        index = group[groupIndex];
-
-        while (index != 0xFF) {
-            voice = voices + index * 0x458;
-
-            if ((u32)arg2 == *(u32 *)(voice + 0x100)) {
-                count++;
-
-                if (voice[0x11C] == 0) {
-                    if ((!restricted || voice[0x11D] == arg3) && !(*(u64 *)(voice + 0x114) & 2ULL)) {
-                        if (candidate == -1) {
-                            candidate = index;
-                        } else {
-
-
-                            if ((*(u32 *)(voice + 0x110)) < (*(u32 *)((voices + candidate * 0x458) + 0x110))) {
-                                candidate = index;
+    num = 0;
+    voice = -1;
+    for (l = lbl_80368A4C; l != 0xFFFF && priority >= l && voice == -1; l = voicePrioSortRootList[l].next) {
+        for (i = voicePrioSortVoicesRoot[l]; i != 0xFF; i = voicePrioSortVoices[i].next) {
+            if (allocId == ((VoicePrioState *)lbl_803689A8)[i].macroId) {
+                num++;
+                if (((VoicePrioState *)lbl_803689A8)[i].block == 0 && (type_alloc == 0 || fxFlag == ((VoicePrioState *)lbl_803689A8)[i].fxFlag)) {
+                    if ((*(u64 *)((VoicePrioState *)lbl_803689A8)[i].cFlags & 2) == 0) {
+                        if (voice != -1) {
+                            if (((VoicePrioState *)lbl_803689A8)[i].age < ((VoicePrioState *)lbl_803689A8)[voice].age) {
+                                voice = i;
                             }
+                        } else {
+                            voice = i;
                         }
                     }
                 }
             }
-
-            index = nextTable[index * 4 + 1];
         }
-
-        groupIndex = *(u16 *)(priorityTable + groupIndex * 4);
     }
-
-    if (count >= arg1) {
-        return candidate;
+    if (num >= maxVoices) {
+        return voice;
     }
-
-    /*
-     * Count matching voices in the remaining groups.
-     * The replacement candidate is not changed here.
-     */
-    while (groupIndex != 0xFFFF && count < arg1) {
-        index = group[groupIndex];
-
-        while (index != 0xFF) {
-            voice = voices + index * 0x458;
-
-            if (*(u32 *)(voice + 0x100) == (u32)arg2) {
-                count++;
+    for (; l != 0xFFFF && num < maxVoices; l = voicePrioSortRootList[l].next) {
+        for (i = voicePrioSortVoicesRoot[l]; i != 0xFF; i = voicePrioSortVoices[i].next) {
+            if (allocId == ((VoicePrioState *)lbl_803689A8)[i].macroId) {
+                num++;
             }
-
-            index = nextTable[index * 4 + 1];
         }
-
-        groupIndex = *(u16 *)(priorityTable + groupIndex * 4);
     }
-
-    if (count >= arg1) {
-        return candidate;
+    if (num >= maxVoices) {
+        return voice;
     }
-
-fallback:
-    if (lbl_80368A51 != 0xFF && restricted == 0) {
+skipMaxVoices:
+    if (lbl_80368A51 != 0xFF && type_alloc == 0) {
         return lbl_80368A51;
     }
-
-    if (arg0 < lbl_80368A4C) {
-        goto not_found;
+    if (priority < lbl_80368A4C) {
+        return -1;
     }
-
-    voices = (u8 *)lbl_803689A8;
-    nextTable = base + 0x800;
-    group = base + 0x900;
-    priorityTable = base + 0xA00;
-
-    groupIndex = lbl_80368A4C;
-    candidate = -1;
-
-    while (groupIndex != 0xFFFF) {
-        index = group[groupIndex];
-
-        while (index != 0xFF) {
-            voice = voices + index * 0x458;
-
-            if (voice[0x11C] == 0) {
-                if ((!restricted || voice[0x11D] == arg3) && !(*(u64 *)(voice + 0x114) & 2ULL)) {
-                    if (candidate == -1) {
-                        candidate = index;
-                    } else {
-
-
-                        if ((*(u32 *)(voice + 0x110)) < (*(u32 *)((voices + candidate * 0x458) + 0x110))) {
-                            candidate = index;
+    voice = -1;
+    for (l = lbl_80368A4C; l != 0xFFFF && priority >= l && voice == -1; l = voicePrioSortRootList[l].next) {
+        for (i = voicePrioSortVoicesRoot[l]; i != 0xFF; i = voicePrioSortVoices[i].next) {
+            if (((VoicePrioState *)lbl_803689A8)[i].block == 0 && (type_alloc == 0 || fxFlag == ((VoicePrioState *)lbl_803689A8)[i].fxFlag)) {
+                if ((*(u64 *)((VoicePrioState *)lbl_803689A8)[i].cFlags & 2) == 0) {
+                    if (voice != -1) {
+                        if (((VoicePrioState *)lbl_803689A8)[voice].age > ((VoicePrioState *)lbl_803689A8)[i].age) {
+                            voice = i;
                         }
+                    } else {
+                        voice = i;
                     }
                 }
             }
-
-            index = nextTable[index * 4 + 1];
-        }
-
-        groupIndex = *(u16 *)(priorityTable + groupIndex * 4);
-
-        if (groupIndex == 0xFFFF) {
-            break;
-        }
-
-        if (arg0 < groupIndex || candidate != -1) {
-            break;
         }
     }
-
-    if (candidate == -1) {
-        goto not_found;
+    if (voice == -1) {
+        return -1;
     }
-
-
-    if ((voices + candidate * 0x458)[0x10C] > arg0) {
-        goto not_found;
+    sv = ((VoicePrioState *)lbl_803689A8);
+    sv += voice;
+    if (sv->prio <= priority) {
+        return voice;
     }
-
-    return candidate;
-
-not_found:
+    }
     return -1;
 }
 

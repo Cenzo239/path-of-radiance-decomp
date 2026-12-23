@@ -40,15 +40,15 @@ void fn_801E4D54(void *arg0) {
     struct Iter iter;
     void *data;
     struct Iter copy;
-    void *pos;
-    u16 nextIdx;
-    void *result;
-    struct { u8 value; } initB, initA, key, keyCopy, bCopy, b, aCopy, a;
-    u8 *entry;
     void *end;
+    void *pos;
     s32 index;
+    u8 *entry;
     void *node;
+    void *result;
     u8 found;
+    u16 nextIdx;
+    struct { u8 value; } initB, initA, key, keyCopy, bCopy, b, aCopy, a;
 
     bCopy = initB; b = bCopy;
     fn_801EA430(&((struct Menu *)arg0)->list, &b);

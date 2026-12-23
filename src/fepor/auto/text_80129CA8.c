@@ -181,20 +181,12 @@ void fn_80129CA8(s32 arg0, s32 arg1, u8 arg2, s32 arg3, s32 arg4, u32 arg5) {
     u32 sp8;
     void *obj;
     void *node;
-    s32 y;
-    s32 a3;
-    s32 a4;
-    u32 a5;
     s32 dx;
     s32 dy;
     f32 f42c;
     f32 f420;
     f32 f430;
-    s32 x;
 
-    a3 = arg3;
-    a4 = arg4;
-    a5 = arg5;
     switch (arg2) {
     case 1:
         dx = -1;
@@ -206,7 +198,7 @@ void fn_80129CA8(s32 arg0, s32 arg1, u8 arg2, s32 arg3, s32 arg4, u32 arg5) {
         dx = 0;
         break;
     }
-    x = arg0 + dx;
+    arg0 += dx;
     switch (arg2) {
     case 4:
         dy = 1;
@@ -218,38 +210,35 @@ void fn_80129CA8(s32 arg0, s32 arg1, u8 arg2, s32 arg3, s32 arg4, u32 arg5) {
         dy = 0;
         break;
     }
-    y = arg1 + dy;
-    fn_8010FE08(lbl_8032BB58, x - 1, y, 0xA);
-    fn_8010FE08(lbl_8032BB58, x + 1, y, 0xA);
-    fn_8010FE08(lbl_8032BB58, x, y - 1, 0xA);
-    fn_8010FE08(lbl_8032BB58, x, y + 1, 0xA);
-    fn_8010FEEC(lbl_8032BB58, x, y, 0x27, 0);
-    obj = fn_8004721C(fn_80040844(), x, y, 0x10000, 0);
+    arg1 += dy;
+    fn_8010FE08(lbl_8032BB58, arg0 - 1, arg1, 0xA);
+    fn_8010FE08(lbl_8032BB58, arg0 + 1, arg1, 0xA);
+    fn_8010FE08(lbl_8032BB58, arg0, arg1 - 1, 0xA);
+    fn_8010FE08(lbl_8032BB58, arg0, arg1 + 1, 0xA);
+    fn_8010FEEC(lbl_8032BB58, arg0, arg1, 0x27, 0);
+    obj = fn_8004721C(fn_80040844(), arg0, arg1, 0x10000, 0);
     if (obj == NULL) {
         ConsoleSetVisible(0);
         return;
     }
-    if (a5 != 0) {
-        node = fn_8000CAA0(lbl_80290AE0, a5);
+    if (arg5 != 0) {
+        node = fn_8000CAA0(lbl_80290AE0, arg5);
     } else {
         node = fn_8000CAF0(lbl_80290AE0, 3);
     }
     *(void **)((u8 *)node + 0x30) = fn_800C45B8(-0xAC, lbl_80275740 + 0x164, 0);
-    f42c = (lbl_8036A42C);
-    f420 = (lbl_8036A420);
-    f430 = (lbl_8036A430);
     *(void **)*(void **)((u8 *)node + 0x30) = obj;
-    *(s32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x34) = a4;
+    *(s32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x34) = arg4;
     *(f32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x10) = (f32)(s8)*(u8 *)obj;
     *(f32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x14) = (f32)(s8)*((u8 *)obj + 1);
     *(f32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x18) = *(f32 *)((u8 *)obj + 0xC);
-    *(f32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x1C) = f42c;
+    *(f32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x1C) = 0.05f;
     *(u8 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0xB) = 0;
-    *(f32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x38) = f420;
-    *(f32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x2C) = f430;
-    *(f32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x30) = f420;
+    *(f32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x38) = 0.0f;
+    *(f32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x2C) = 5.0f;
+    *(f32 *)((u8 *)*(void **)((u8 *)node + 0x30) + 0x30) = 0.0f;
     PSMTXIdentity((u8 *)*(void **)((u8 *)node + 0x30) + 0x3C);
-    strcpy((u8 *)*(void **)((u8 *)node + 0x30) + 0x6C, a3);
+    strcpy((u8 *)*(void **)((u8 *)node + 0x30) + 0x6C, arg3);
     fn_8001EEEC((u8 *)*(void **)((u8 *)node + 0x30) + 0x6C);
     fn_80049D30(*(void **)*(void **)((u8 *)node + 0x30));
     sp8 = lbl_8036A408;

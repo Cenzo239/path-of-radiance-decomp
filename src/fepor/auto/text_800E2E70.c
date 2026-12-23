@@ -1875,15 +1875,15 @@ void fn_800E320C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     M2C_UNK fn_8000A258();
     extern f32 lbl_80369F20;
     extern f32 lbl_80369F24;
-    s32 w;
-    s32 h;
     s32 v1;
     s32 u1;
     s32 v0;
-    s32 y2;
-    s32 x2;
-    s32 cols;
     s32 u0;
+    s32 cols;
+    s32 w;
+    s32 x2;
+    s32 y2;
+    s32 h;
 
     w = M2C_FIELD(arg0, s32 *, 0x54);
     h = M2C_FIELD(arg0, s32 *, 0x58);

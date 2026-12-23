@@ -262,23 +262,21 @@ equip:
 #pragma opt_common_subs reset
 
 #pragma use_lmw_stmw on
-void *fn_8009542C(void *unit, s8 slot) {
+typedef struct { u8 b[8]; } Slot8_542C;
+#pragma push
+#pragma optimization_level 4
+void *fn_8009542C(void *self, s8 slot) {
     void fn_8001C76C(void *);
     void fn_8001D580(void *);
     void fn_8001C4FC(void *, void *);
     void *fn_80037BBC(void *, s32);
     void fn_8001C5F8(void*, s16);
     s8 fn_80037E00(void *);
-    u8 items[32];
-    void *self;
-    unsigned long off;
-    u8 *item3;
-    u8 *item2;
-    u8 *item1;
+    Slot8_542C items[4];
     void *result;
     int i;
+    int n;
 
-    self = unit;
     if (slot < 0) {
         slot = fn_80037E00(self);
     }
@@ -287,44 +285,38 @@ void *fn_8009542C(void *unit, s8 slot) {
     }
 
     fn_8001C76C(items);
-    item1 = items + 8;
-    fn_8001C76C(item1);
-    item2 = items + 16;
-    fn_8001C76C(item2);
-    item3 = items + 24;
-    fn_8001C76C(item3);
+    fn_8001C76C(&items[1]);
+    fn_8001C76C(&items[2]);
+    fn_8001C76C(&items[3]);
 
-    off = (s8)slot;
-    fn_8001C4FC(items, fn_80037BBC(self, off));
-    fn_8001D580(fn_80037BBC(self, off));
+    fn_8001C4FC(items, fn_80037BBC(self, slot));
+    fn_8001D580(fn_80037BBC(self, slot));
 
     i = 0;
-    off = 8;
+    n = 1;
     do {
         if (*(u32 *)fn_80037BBC(self, i) != 0) {
-            fn_8001C4FC(items + off, fn_80037BBC(self, i));
-            off += 8;
+            fn_8001C4FC(&items[n++], fn_80037BBC(self, i));
         }
         i += 1;
     } while (i < 4);
 
     i = 0;
-    off = (s32)items;
     do {
-        fn_8001C4FC((u8 *)((s32)self + ((u8)i << 3) + 0x1CC), (void *)off);
+        fn_8001C4FC((u8 *)((s32)self + ((u8)i << 3) + 0x1CC), &items[i]);
         if (*(u32 *)fn_80037BBC(self, i) != 0) {
             if (((((u8 *)fn_80037BBC(self, i))[5] >> 7) & 1) != 0) {
                 result = fn_80037BBC(self, i);
             }
         }
         i += 1;
-        off += 8;
     } while (4 > i);
 
-    fn_8001C5F8(item3, -1);
-    fn_8001C5F8(item2, -1);
-    fn_8001C5F8(item1, -1);
+    fn_8001C5F8(&items[3], -1);
+    fn_8001C5F8(&items[2], -1);
+    fn_8001C5F8(&items[1], -1);
     fn_8001C5F8(items, -1);
     return result;
 }
+#pragma pop
 #pragma use_lmw_stmw reset

@@ -954,8 +954,7 @@ apply_signed:
                 }
                 goto unsigned_mul;
             default:
-                r5 = a3;
-                r5 = (u16)fn_8025FC64(op, a2, (u8)r5);
+                r5 = fn_8025FC64(op, a2, a3);
                 break;
             }
 

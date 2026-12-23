@@ -2991,7 +2991,7 @@ while (voice != 0) {
     ((void **)lbl_8035BE18)[count++] = voice;
     voice = *(u8 **)(voice + 0xC);
 }
-fn_8025A14C(lbl_8035BE18, (s32)count - 1, 0);
+fn_8025A14C(lbl_8035BE18, 0, (s32)count - 1);
 hasDspCommands = 0;
 previousDsp = 0;
 sortedEnd = (u8 **)lbl_8035BE18 + count;

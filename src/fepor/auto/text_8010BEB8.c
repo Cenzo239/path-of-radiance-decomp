@@ -427,6 +427,57 @@ u8 fn_8010BDE0(s32 unit);
 #pragma use_lmw_stmw on
 #pragma optimization_level 2
 #pragma opt_strength_reduction off
+static inline s8 HealPriority_8010BEB8(void *unit, void *item) {
+    extern u8 lbl_80273B40[];
+    void *fn_80019E04(void *);
+    s8 fn_8003B2D0(void *);
+    if (item == fn_80019E04(&lbl_80273B40[0x1D])) return 0xA;
+    if (item == fn_80019E04(&lbl_80273B40[0x2B])) return fn_8003B2D0(unit);
+    return 0;
+}
+static inline s8 HealPriorityB_8010BEB8(void *unit, void *item) {
+    extern u8 lbl_80273B40[];
+    void *fn_80019E04(void *);
+    s8 fn_8003B2D0(void *);
+    if (item == fn_80019E04((u8 *)lbl_80273B40 + 0x1D)) return 0xA;
+    if (item == fn_80019E04((u8 *)lbl_80273B40 + 0x2B)) return fn_8003B2D0(unit);
+    return 0;
+}
+static inline void **PickHeal_8010BEB8(void *unit, void **a, void **b) {
+    s8 fn_8003B2D0(void *);
+    s32 fn_80230BCC(s32);
+    void **other = b;
+    void **pick = a;
+    s8 lo;
+    s8 hi;
+    s8 pa;
+    s8 pb;
+    s32 rem;
+    s32 distHi;
+    s32 distLo;
+    u8 rank;
+    pa = HealPriority_8010BEB8(unit, *a);
+    lo = pa;
+    pb = HealPriorityB_8010BEB8(unit, *b);
+    hi = pb;
+    if (pa != pb) {
+        if (pa > pb) {
+            lo = pb;
+            hi = pa;
+            pick = b;
+            other = a;
+        }
+        rem = (s8)(fn_8003B2D0(unit) - ((u8 *)unit)[0x1A8]);
+        distHi = fn_80230BCC(rem - hi);
+        distLo = fn_80230BCC(rem - lo);
+        if (distLo <= distHi) return pick;
+        return other;
+    }
+    rank = ((u8 *)b)[4];
+    if (((u8 *)a)[4] < rank) return a;
+    if (((u8 *)a)[4] > rank) return b;
+    return a;
+}
 u8 fn_8010BEB8(void *arg0) {
     u8 fn_80092F38(void *);
     void fn_80022DAC(void*, u32, u32);
@@ -439,7 +490,7 @@ u8 fn_8010BEB8(void *arg0) {
     void *fn_80019E04(void *);
     s8 fn_8003B2D0(void *);
     s32 fn_80230BCC(s32);
-    void fn_8010F3F4(void *, s8, s8, s16 *, s16 *);
+    void fn_8010F3F4(void *, s32, s32, s16 *, s16 *);
     void fn_80094ABC(void *, void *);
     s32 fn_80093010(void *, void *);
     void fn_800FB96C(s32, s8, s8, void *, s8, s8, s8, s32, s32);
@@ -450,30 +501,21 @@ u8 fn_8010BEB8(void *arg0) {
     extern u8 lbl_80273B40[];
     extern void fn_800FB60C(void);
 
-    s16 sp12;
-    void *grp;
-    s8 slot;
-    s8 rem;
-    s32 sp8;
-    int distB;
-    int i;
-    s16 sp10;
-    s8 cur;
-    u8 *tbl;
-    s8 lo;
-    register void **pick;
-    void **other;
-    s8 priA;
-    void *key;
-    register u8 *map;
-    void *bestUnit;
-    long distA;
-    s8 bestSlot;
-    s8 hi;
-    void **bestItem;
-    u8 t;
-    void *p;
     void **cand;
+    void **bestItem;
+    s8 rem;
+    u8 t;
+    void **pick;
+    s16 sp12;
+    void *p;
+    u8 *map;
+    s32 i;
+    void *bestUnit;
+    s8 slot;
+    void *grp;
+    u8 *tbl;
+    s8 bestSlot;
+    s16 sp10;
 
     map = lbl_802CA518;
     if ((u8)fn_80092F38(arg0) >= 4U) {
@@ -488,9 +530,9 @@ u8 fn_8010BEB8(void *arg0) {
     }
     fn_8018D7A4(arg0, fn_800FB60C);
     bestUnit = NULL;
-    tbl = lbl_802EF4E0;
     bestItem = NULL;
     i = 0;
+    tbl = lbl_802EF4E0;
     while (i < *(s32 *)tbl) {
         grp = (void *)fn_8002F740((void *)fn_8002F658((s32 *)tbl, i));
         for (slot = 4; slot < 8; slot++) {
@@ -510,54 +552,14 @@ u8 fn_8010BEB8(void *arg0) {
                     if (t == 0x81) {
                         cand = fn_80037BD0(grp, slot);
                         if (bestItem == NULL) {
-                            bestUnit = grp;
                             bestSlot = slot;
+                            bestUnit = grp;
                             bestItem = cand;
                         } else {
-                            key = *(void **)cand;
-                            other = bestItem;
-                            pick = cand;
-                            if (key == fn_80019E04(&lbl_80273B40[0x1D])) {
-                                priA = 0xA;
-                            } else if (key == fn_80019E04(&lbl_80273B40[0x2B])) {
-                                priA = fn_8003B2D0(arg0);
-                            } else {
-                                priA = 0;
-                            }
-                            lo = priA;
-                            key = *(void **)bestItem;
-                            if (key == fn_80019E04((u8 *)lbl_80273B40 + 0x1D)) {
-                                cur = 0xA;
-                            } else if (key == fn_80019E04((u8 *)lbl_80273B40 + 0x2B)) {
-                                cur = fn_8003B2D0(arg0);
-                            } else {
-                                cur = 0;
-                            }
-                            hi = cur;
-                            if (priA != cur) {
-                                if (priA > cur) {
-                                    lo = cur;
-                                    hi = priA;
-                                    pick = bestItem;
-                                    other = cand;
-                                }
-                                rem = (s8)(fn_8003B2D0(arg0) - ((u8 *)arg0)[0x1A8]);
-                                distA = fn_80230BCC(rem - hi);
-                                distB = fn_80230BCC(rem - lo);
-                                pick = (distB > distA) ? other : pick;
-                            } else {
-                                t = *(u8 *)((u8 *)bestItem + 4);
-                                if (*(u8 *)((u8 *)cand + 4) < t) {
-                                    pick = cand;
-                                } else if (*(u8 *)((u8 *)cand + 4) > t) {
-                                    pick = bestItem;
-                                } else {
-                                    pick = cand;
-                                }
-                            }
+                            pick = PickHeal_8010BEB8(arg0, cand, bestItem);
                             if (pick != bestItem) {
-                                bestUnit = grp;
                                 bestSlot = slot;
+                                bestUnit = grp;
                                 bestItem = pick;
                             }
                         }
@@ -573,7 +575,6 @@ u8 fn_8010BEB8(void *arg0) {
         fn_8010F3F4(arg0, (s8)((u8 *)bestUnit)[0x19E], (s8)((u8 *)bestUnit)[0x19F], &sp12, &sp10);
         fn_80094ABC(arg0, bestItem);
         rem = (s8)fn_80093010(arg0, *bestItem);
-        sp8 = 0;
         fn_800949A4(bestUnit, bestSlot);
         fn_800FB96C(0x34, (s8)sp12, (s8)sp10, arg0, (s8)sp12, (s8)sp10, rem, 0, 0);
     }
