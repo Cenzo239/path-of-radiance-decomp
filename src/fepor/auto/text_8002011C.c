@@ -109,735 +109,153 @@ s32 fn_8000CEE4(s32);
 u8 *fn_8001FC7C(void *arg0, u8 *arg1, s8 arg2, s8 arg3);
 
 
-#pragma push
-volatile char fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
+typedef struct {
+    u8 x;
+    u8 y;
+    u8 dir;
+    u16 cost;
+} StepNode;
+
+typedef struct {
+    u8 pad0[0xD];
+    u8 unitId[0x1000];
+    u8 terrainId[0x1000];
+    u8 pad1[0x408E - 0x200D];
+    u16 terrainFlags[0x1000];
+    u8 pad2[0xC18E - 0x608E];
+    u16 marked[0x1000];
+    u8 pad3[0x14190 - 0xE18E];
+    s16 *costs;
+    u8 pad4[0x242D8 - 0x14194];
+    StepNode queue[2][0x100];
+    StepNode *read;
+    StepNode *write;
+    u8 slot;
+    u8 count;
+    u16 limit;
+    u8 pad5[5];
+    u8 minCost;
+} StepMap;
+
+/* Relax the neighbour of (x, y) in direction (dx, dy) and queue it, tagged
+ * with the direction it was entered from. */
+static inline void StepTry(StepMap *self, u32 x, u32 y, s32 dx, s32 dy, u16 wall, u16 open, u8 dir)
 {
-    void fn_80022DAC(void*, u32, u32);
-    register s8 startX = arg1;
-    register u8 *self = (u8 *)arg0;
-    register s8 startY = arg2;
-    u8 *entry;
-    u8 direction;
+    int ty;
+    u16 old;
+    s32 next;
+    u16 cost;
+    int tx;
 
-    self[0x24EE0] = 0;
-    *(u16 *)(self + 0x24EE2) = arg4;
-    *(u8 **)(self + 0x24ED8) = self + 0x242D8;
-    *(u8 **)(self + 0x24EDC) = self + 0x248D8;
-    self[0x24EE9] = arg3;
+    ty = y + dy;
+    tx = x + dx;
+    if ((self->terrainFlags[(s8)x + ((s8)y << 6)] & wall) == 0) {
+        cost = self->costs[(s8)x + ((s8)y << 6)] + 1;
+        if ((self->terrainFlags[(s8)x + ((s8)y << 6)] & open) == 0) {
+            cost++;
+        } else if (self->terrainId[(s8)x + ((s8)y << 6)] == 0x1C) {
+            cost += 2;
+        }
+        next = (s8)tx + ((s8)ty << 6);
+        old = self->costs[next];
+        if (cost < old && cost <= self->limit) {
+            self->write->x = tx;
+            self->write->y = ty;
+            self->write->dir = dir;
+            self->write->cost = cost;
+            self->write++;
+            self->count++;
+            self->costs[next] = cost;
+            if (cost >= self->minCost) {
+                self->marked[next] = 1;
+            }
+        }
+    }
+}
 
-    (*(u8 **)(self + 0x24EDC))[0] = startX;
-    (*(u8 **)(self + 0x24EDC))[1] = startY;
-    (*(u8 **)(self + 0x24EDC))[2] = 0x20;
-    *(u16 *)((*(u8 **)(self + 0x24EDC)) + 4) = 0;
-    *(u8 **)(self + 0x24EDC) = (*(u8 **)(self + 0x24EDC)) + 6;
-    (*(u8 **)(self + 0x24EDC))[2] = 0x10;
+static inline void StepUp(StepMap *self, u8 x, u8 y)
+{
+    StepTry(self, x, y, 0, -1, 0x8080, 0x0808, 0x08);
+}
+
+static inline void StepDown(StepMap *self, u8 x, u8 y)
+{
+    StepTry(self, x, y, 0, 1, 0x4040, 0x0404, 0x04);
+}
+
+static inline void StepLeft(StepMap *self, u8 x, u8 y)
+{
+    StepTry(self, x, y, -1, 0, 0x1010, 0x0101, 0x01);
+}
+
+static inline void StepRight(StepMap *self, u8 x, u8 y)
+{
+    StepTry(self, x, y, 1, 0, 0x2020, 0x0202, 0x02);
+}
+
+#pragma push
+void fn_8002011C(void *arg0, s8 arg1, s8 arg2, u8 arg3, u8 arg4)
+{
+    void fn_80022DAC(void *, s32, s32);
+    StepMap *self = (StepMap *)arg0;
+
+    self->slot = 0;
+    self->limit = arg4;
+    self->read = self->queue[0];
+    self->write = self->queue[1];
+    self->minCost = arg3;
+
+    self->write->x = arg1;
+    self->write->y = arg2;
+    self->write->dir = 0x20;
+    self->write->cost = 0;
+    self->write++;
+    self->write->dir = 0x10;
 
     fn_80022DAC(self, 0xB, -1);
-    (*(s16 **)(self + 0x14190))[(s8)startX + ((s8)startY * 64)] = 0;
+    self->costs[arg1 + (arg2 << 6)] = 0;
 
     for (;;) {
-        *(u8 **)(self + 0x24EDC) = self + (self[0x24EE0] * 0x600 + 0x242D8);
-        self[0x24EE0] ^= 1;
-        *(u8 **)(self + 0x24ED8) = self + (self[0x24EE0] * 0x600 + 0x242D8);
-        self[0x24EE1] = 0;
+        self->write = self->queue[self->slot];
+        self->slot ^= 1;
+        self->read = self->queue[self->slot];
+        self->count = 0;
 
-        entry = *(u8 **)(self + 0x24ED8);
-        if (entry[2] == 0x10) {
+        if (self->read->dir == 0x10) {
             break;
         }
 
-        while ((direction = (entry = *(u8 **)(self + 0x24ED8))[2]) != 0x10) {
-            switch (direction) {
+        while (self->read->dir != 0x10) {
+            switch (self->read->dir) {
             case 0x20:
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x;
-                    nextY = y - 1;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x8080) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0808) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x08;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    entry = *(u8 **)(self + 0x24ED8);
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x;
-                    nextY = y + 1;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x4040) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0404) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x04;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    entry = *(u8 **)(self + 0x24ED8);
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x - 1;
-                    nextY = y;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x1010) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0101) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x01;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    entry = *(u8 **)(self + 0x24ED8);
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x + 1;
-                    nextY = y;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x2020) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0202) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x02;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
+                StepUp(self, self->read->x, self->read->y);
+                StepDown(self, self->read->x, self->read->y);
+                StepLeft(self, self->read->x, self->read->y);
+                StepRight(self, self->read->x, self->read->y);
                 break;
             case 0x08:
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x;
-                    nextY = y - 1;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x8080) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0808) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x08;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    entry = *(u8 **)(self + 0x24ED8);
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x - 1;
-                    nextY = y;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x1010) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0101) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x01;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    entry = *(u8 **)(self + 0x24ED8);
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x + 1;
-                    nextY = y;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x2020) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0202) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x02;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
+                StepUp(self, self->read->x, self->read->y);
+                StepLeft(self, self->read->x, self->read->y);
+                StepRight(self, self->read->x, self->read->y);
                 break;
             case 0x04:
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x;
-                    nextY = y + 1;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x4040) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0404) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x04;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    entry = *(u8 **)(self + 0x24ED8);
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x - 1;
-                    nextY = y;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x1010) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0101) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x01;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    entry = *(u8 **)(self + 0x24ED8);
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x + 1;
-                    nextY = y;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x2020) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0202) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x02;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
+                StepDown(self, self->read->x, self->read->y);
+                StepLeft(self, self->read->x, self->read->y);
+                StepRight(self, self->read->x, self->read->y);
                 break;
             case 0x01:
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x;
-                    nextY = y - 1;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x8080) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0808) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x08;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    entry = *(u8 **)(self + 0x24ED8);
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x;
-                    nextY = y + 1;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x4040) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0404) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x04;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    entry = *(u8 **)(self + 0x24ED8);
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x - 1;
-                    nextY = y;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x1010) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0101) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x01;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
+                StepUp(self, self->read->x, self->read->y);
+                StepDown(self, self->read->x, self->read->y);
+                StepLeft(self, self->read->x, self->read->y);
                 break;
             case 0x02:
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x;
-                    nextY = y - 1;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x8080) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0808) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x08;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    entry = *(u8 **)(self + 0x24ED8);
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x;
-                    nextY = y + 1;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x4040) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0404) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        oldCost = (u16)(*(s16 **)(self + 0x14190))[nextIndex];
-                        if ((u16)cost < oldCost && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[0] = nextX;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[1] = nextY;
-                            q = *(u8 **)(self + 0x24EDC);
-                            q[2] = 0x04;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u16 *)(q + 4) = cost;
-                            q = *(u8 **)(self + 0x24EDC);
-                            *(u8 **)(self + 0x24EDC) = q + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
-                {
-                    u8 x, y;
-                    s32 nextX, nextY;
-                    s32 index, nextIndex;
-                    u16 terrain;
-                    u16 cost;
-                    u16 oldCost;
-                    u8 *q;
-                    entry = *(u8 **)(self + 0x24ED8);
-                    y = entry[1];
-                    x = entry[0];
-                    nextX = x + 1;
-                    nextY = y;
-                    index = (s8)x + ((s8)y * 64);
-                    terrain = *(u16 *)(self + 0x408E + index * 2);
-                    if ((terrain & 0x2020) == 0) {
-                        cost = (u16)((*(s16 **)(self + 0x14190))[index] + 1);
-                        if ((terrain & 0x0202) == 0) {
-                            cost++;
-                        } else if (self[index + 0x100D] == 0x1C) {
-                            cost += 2;
-                        }
-                        nextIndex = (s8)nextX + ((s8)nextY * 64);
-                        if ((u16)cost < ((u16)(*(s16 **)(self + 0x14190))[nextIndex]) && (u16)cost <= *(u16 *)(self + 0x24EE2)) {
-                            (*(u8 **)(self + 0x24EDC))[0] = nextX;
-                            (*(u8 **)(self + 0x24EDC))[1] = nextY;
-                            (*(u8 **)(self + 0x24EDC))[2] = 0x02;
-                            *(u16 *)((*(u8 **)(self + 0x24EDC)) + 4) = cost;
-                            *(u8 **)(self + 0x24EDC) = (*(u8 **)(self + 0x24EDC)) + 6;
-                            self[0x24EE1]++;
-                            (*(s16 **)(self + 0x14190))[nextIndex] = cost;
-                            if ((u16)cost >= self[0x24EE9]) {
-                                *(u16 *)(self + 0xC18E + nextIndex * 2) = 1;
-                            }
-                        }
-                    }
-                }
+                StepUp(self, self->read->x, self->read->y);
+                StepDown(self, self->read->x, self->read->y);
+                StepRight(self, self->read->x, self->read->y);
                 break;
             }
-            (*(u8 **)(self + 0x24EDC))[2] = 0x10;
-            *(u8 **)(self + 0x24ED8) = (*(u8 **)(self + 0x24ED8)) + 6;
+            self->write->dir = 0x10;
+            self->read++;
         }
     }
 }

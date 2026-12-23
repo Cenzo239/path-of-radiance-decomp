@@ -431,6 +431,36 @@ void fn_80245518(void *arg0, s32 *arg1, u8 arg2);
 
 void *fn_80246070(u8 arg0);
 #pragma opt_strength_reduction off
+/* Reads one step of a controller stream: a time delta and a value change. Returns NULL at the end mark (0x80 0x00). */
+static inline u8 *ReadDelta(u8 *p, u16 *time, s16 *change) {
+    u8 first = p[0];
+    u8 second = p[1];
+    s32 v;
+    if (first == 0x80 && second == 0) {
+        return 0;
+    }
+    if (first & 0x80) {
+        *time = ((first & 0x7F) << 8) | second;
+        p += 2;
+    } else {
+        *time = first;
+        p++;
+    }
+    first = p[0];
+    second = p[1];
+    if (first & 0x80) {
+        v = (s16)(((first & 0x7F) << 8) | second);
+        p += 2;
+        v |= (v << 1) & 0x8000;
+        *change = v;
+    } else {
+        v = (s8)(u8)(first | ((first << 1) & 0x80));
+        p++;
+        *change = v;
+    }
+    return p;
+}
+
 StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
 {
     void fn_80245518(void *, s32 *, u8);
@@ -468,7 +498,7 @@ StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
         u32 trackMask[2];
         u8 pad124[0x200];
         u8 trackPrio[0x40];
-        u8 channels[0xB00];
+        struct LocalPattern { u8 raw[0x2C]; } channels[0x40];
         u8 *activeList[2];
         u8 *freeList;
         struct LocalInst chanInst[16];
@@ -477,6 +507,8 @@ StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
         s32 *unkEFC;
         u8 unkF00;
         u8 unkF01;
+        u8 padF02[0x606];
+        struct LocalSection { u8 pad0[0x30]; u8 timeIndex; u8 pad31[7]; } section[16];
     };
 
     u32 command;
@@ -492,17 +524,15 @@ StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
     u32 instrument;
     u32 index;
     u8 *sequence;
-    u8 first;
     u8 *prev;
-    s32 temp;
     u8 *seqOff;
     u32 i;
     u8 *bank;
     u8 *cur;
     u8 *msg;
-    u8 second;
     u8 *next;
     u16 value;
+    u16 time;
     s32 vel;
 
     msg = (u8 *)arg0;
@@ -515,7 +545,7 @@ StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
         bank = state->bank;
         seqOff = (u8 *)(u32)*(u32 *)(bank + 4);
         sequence = bank + *(u32 *)(seqOff + (u32)bank + (index << 2));
-        channel = (u8 *)state + 0x364 + msg[0x15] * 0x2C;
+        channel = (u8 *)&state->channels[msg[0x15]];
 
         *(u32 *)(channel + 8) = (u32)(sequence + 0xC);
         *(u32 *)(channel + 0) = 0;
@@ -525,34 +555,10 @@ StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
         offset = *(u32 *)(sequence + 4);
         if (offset != 0) {
             cursor = ((struct LocalState *)lbl_80368968)->bank + offset;
-            first = cursor[0];
-            second = cursor[1];
-            if (first == 0x80 && second == 0) {
-                cursor = 0;
-            } else {
-                if (first & 0x80) {
-                    value = ((first & 0x7F) << 8) | second;
-                    cursor += 2;
-                } else {
-                    value = first;
-                    cursor++;
-                }
-                first = cursor[0];
-                second = cursor[1];
-                if (first & 0x80) {
-                    temp = (s16)(((first & 0x7F) << 8) | second);
-                    cursor += 2;
-                    temp |= (temp << 1) & 0x8000;
-                    *(s16 *)(channel + 0x16) = temp;
-                } else {
-                    temp = (s8)(u8)(first | ((first << 1) & 0x80));
-                    cursor++;
-                    *(s16 *)(channel + 0x16) = temp;
-                }
-            }
+            cursor = ReadDelta((u8 *)cursor, &time, (s16 *)(channel + 0x16));
             *(u32 *)(channel + 0x10) = (u32)cursor;
             if (cursor != 0) {
-                *(u32 *)(channel + 0x18) = value;
+                *(u32 *)(channel + 0x18) = time;
             } else {
                 *(u32 *)(channel + 0x18) = 0x7FFFFFFF;
             }
@@ -564,34 +570,10 @@ StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
         offset = *(u32 *)(sequence + 8);
         if (offset != 0) {
             cursor = ((struct LocalState *)lbl_80368968)->bank + offset;
-            first = cursor[0];
-            second = cursor[1];
-            if (first == 0x80 && second == 0) {
-                cursor = 0;
-            } else {
-                if (first & 0x80) {
-                    value = ((first & 0x7F) << 8) | second;
-                    cursor += 2;
-                } else {
-                    value = first;
-                    cursor++;
-                }
-                first = cursor[0];
-                second = cursor[1];
-                if (first & 0x80) {
-                    temp = (s16)(((first & 0x7F) << 8) | second);
-                    cursor += 2;
-                    temp |= (temp << 1) & 0x8000;
-                    *(s16 *)(channel + 0x22) = temp;
-                } else {
-                    temp = (s8)(u8)(first | ((first << 1) & 0x80));
-                    cursor++;
-                    *(s16 *)(channel + 0x22) = temp;
-                }
-            }
+            cursor = ReadDelta((u8 *)cursor, &time, (s16 *)(channel + 0x22));
             *(u32 *)(channel + 0x1C) = (u32)cursor;
             if (cursor != 0) {
-                *(u32 *)(channel + 0x24) = value;
+                *(u32 *)(channel + 0x24) = time;
             } else {
                 *(u32 *)(channel + 0x24) = 0x7FFFFFFF;
             }
@@ -750,7 +732,7 @@ StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
                         }
                         *(u32 *)(node + 0xC) = endTime;
                         node[0x10] = arg1;
-                        node[0x11] = ((u8 *)lbl_80368968 + arg1 * 0x38)[0x1538];
+                        node[0x11] = ((struct LocalState *)lbl_80368968)->section[arg1].timeIndex;
                         prev = 0;
                         cur = *(u8 **)((u8 *)lbl_80368968 + (node[0x11] * 4 + 0xE64));
                         while (cur != 0) {
@@ -779,7 +761,6 @@ StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
                 inserted:
                     if (node != 0) {
                         u8 track = msg[0x15];
-                        u8 unkF01 = ((struct LocalState *)lbl_80368968)->unkF01;
                         u32 handle = fn_802488C8(
                             progId,
                             ((struct LocalState *)lbl_80368968)->chanInst[bankIndex].vol,
@@ -795,8 +776,8 @@ StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
                             track,
                             ((struct LocalState *)lbl_80368968)->trackPrio[track],
                             (s16)(lbl_8036895C != 0 ? -1 : 0),
-                            unkF01,
-                            lbl_8034CB64[unkF01 * 2]);
+                            ((struct LocalState *)lbl_80368968)->unkF01,
+                            lbl_8034CB64[((struct LocalState *)lbl_80368968)->unkF01 * 2]);
                         *(u32 *)(node + 8) = handle;
                         if (handle == 0xFFFFFFFF) {
                             if (*(u8 **)(node + 0) != 0) {
@@ -807,8 +788,7 @@ StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
                             } else {
                                 *(u8 **)((u8 *)lbl_80368968 + (node[0x11] * 4 + 0xE64)) = *(u8 **)(node + 0);
                             }
-                            *(u32 *)(node + 0) = lbl_80368964;
-                            if (lbl_80368964 != 0) {
+                            if ((*(u32 *)(node + 0) = lbl_80368964) != 0) {
                                 *(u8 **)((u8 *)lbl_80368964 + 4) = node;
                             }
                             *(u32 *)(node + 4) = 0;
@@ -825,34 +805,10 @@ StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
         *(u16 *)(channel + 0x14) += *(s16 *)(channel + 0x16);
         cursor = *(u8 **)(channel + 0x10);
         if (cursor != 0) {
-            first = cursor[0];
-            second = cursor[1];
-            if (first == 0x80 && second == 0) {
-                cursor = 0;
-            } else {
-                if (first & 0x80) {
-                    value = ((first & 0x7F) << 8) | second;
-                    cursor += 2;
-                } else {
-                    value = first;
-                    cursor++;
-                }
-                first = cursor[0];
-                second = cursor[1];
-                if (first & 0x80) {
-                    temp = (s16)(((first & 0x7F) << 8) | second);
-                    cursor += 2;
-                    temp |= (temp << 1) & 0x8000;
-                    *(s16 *)(channel + 0x16) = temp;
-                } else {
-                    temp = (s8)(u8)(first | ((first << 1) & 0x80));
-                    cursor++;
-                    *(s16 *)(channel + 0x16) = temp;
-                }
-            }
+            cursor = ReadDelta((u8 *)cursor, &time, (s16 *)(channel + 0x16));
             *(u32 *)(channel + 0x10) = (u32)cursor;
             if (cursor != 0) {
-                *(u32 *)(channel + 0x18) += value;
+                *(u32 *)(channel + 0x18) += time;
             } else {
                 *(u32 *)(channel + 0x18) = 0x7FFFFFFF;
             }
@@ -867,34 +823,10 @@ StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2)
         *(u16 *)(channel + 0x20) += *(s16 *)(channel + 0x22);
         cursor = *(u8 **)(channel + 0x1C);
         if (cursor != 0) {
-            first = cursor[0];
-            second = cursor[1];
-            if (first == 0x80 && second == 0) {
-                cursor = 0;
-            } else {
-                if (first & 0x80) {
-                    value = ((first & 0x7F) << 8) | second;
-                    cursor += 2;
-                } else {
-                    value = first;
-                    cursor++;
-                }
-                first = cursor[0];
-                second = cursor[1];
-                if (first & 0x80) {
-                    temp = (s16)(((first & 0x7F) << 8) | second);
-                    cursor += 2;
-                    temp |= (temp << 1) & 0x8000;
-                    *(s16 *)(channel + 0x22) = temp;
-                } else {
-                    temp = (s8)(u8)(first | ((first << 1) & 0x80));
-                    cursor++;
-                    *(s16 *)(channel + 0x22) = temp;
-                }
-            }
+            cursor = ReadDelta((u8 *)cursor, &time, (s16 *)(channel + 0x22));
             *(u32 *)(channel + 0x1C) = (u32)cursor;
             if (cursor != 0) {
-                *(u32 *)(channel + 0x24) += value;
+                *(u32 *)(channel + 0x24) += time;
             } else {
                 *(u32 *)(channel + 0x24) = 0x7FFFFFFF;
             }

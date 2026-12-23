@@ -708,7 +708,6 @@ void fn_80044BE4(void *arg0) {
 
 #pragma opt_common_subs off
 void fn_80045604(s32 unused) {
-    u8 unused2 = unused;
     void *fn_8000D2BC(void *);
     u32 fn_8000D354(void *);
     extern u8 lbl_8026A660[];
@@ -718,20 +717,20 @@ void fn_80045604(s32 unused) {
 
     u16 *fp;
     s32 v;
-    const u8 *p2;
+    const u8 *entry;
     s16 count;
-    const u8 *p3;
-    int n;
-    const s16 *data2;
+    const u8 *cell;
+    int left;
+    const s16 *entries;
     const s16 *data;
     s32 x;
     int y;
-    s16 count2;
+    s16 entryCount;
     const u8 *p;
     int i;
 
-    if (fn_8000D354(0x2D3 + lbl_8026A660) != 0) {
-        data = fn_8000D2BC(0x2D3 + lbl_8026A660);
+    if (fn_8000D354(lbl_8026A660 + 0x2D3) != 0) {
+        data = fn_8000D2BC(lbl_8026A660 + 0x2D3);
         count = *data++;
         p = (u8 *)data;
         for (i = 0; i < count; i++) {
@@ -743,35 +742,34 @@ void fn_80045604(s32 unused) {
         }
     }
 
-    if (fn_8000D354(0x2DB + lbl_8026A660) != 0) {
+    if (fn_8000D354(lbl_8026A660 + 0x2DB) != 0) {
         data = fn_8000D2BC(lbl_8026A660 + 0x2DB);
-        n = *data++;
-        p3 = (u8 *)data;
-        for (; n > 0; n--) {
-            x = (s8)p3[0];
-            v = p3[2];
-            y = (s8)p3[1];
-            p3 += 3;
+        left = *data++;
+        cell = (u8 *)data;
+        for (; left > 0; left--) {
+            x = (s8)cell[0];
+            v = cell[2];
+            y = (s8)cell[1];
+            cell += 3;
             fp = &((FlagTile *)(lbl_802CA518 + ((x + (y << 6)) * 2)))->flags;
             {
- u32 t;
- t = *fp;
- t &= ~0x0F00;
- t |= v << 8;
- *fp = t;
- }
+                u32 t = *fp;
+                t &= ~0x0F00;
+                t |= v << 8;
+                *fp = t;
+            }
         }
     }
 
-    if (fn_8000D354(0x2E5 + lbl_8026A660) != 0) {
-        data2 = fn_8000D2BC(0x2E5 + lbl_8026A660);
-        p2 = (u8 *)(1 + data2);
-        count2 = *data2;
-        for (i = 0; i < count2; i++) {
-            v = p2[2];
-            x = (s8)p2[0];
-            y = (s8)p2[1];
-            p2 += 3;
+    if (fn_8000D354(lbl_8026A660 + 0x2E5) != 0) {
+        entries = fn_8000D2BC(lbl_8026A660 + 0x2E5);
+        entry = (u8 *)(entries + 1);
+        entryCount = *entries;
+        for (i = 0; i < entryCount; i++) {
+            v = entry[2];
+            x = (s8)entry[0];
+            y = (s8)entry[1];
+            entry += 3;
             ((FlagTile *)(lbl_802CA518 + ((x + (y << 6)) * 2)))->flags =
                 (u16)(v + (((~v) << 4) & 0xF0));
         }

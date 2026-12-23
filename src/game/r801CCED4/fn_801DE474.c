@@ -1,7 +1,9 @@
 #include "m2c_prelude.h"
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c, rewritten in round 32 as C++ via #pragma cplusplus: virtual calls, real prototypes, window struct view, inline row-visibility helper, string literals; the line-wrap blocks are gotos because the original places them after the loop body): fn_801DE474. Not built; compiles with cflags_game but does not match (722/1021 words differ, 8 bytes long; diff ~225 ops, mostly register colouring and string-pool offsets). Round 33: the TU's string pool in layout order, RowClipped computes y + 0x1C first, DrawLine args as lineH + (y + pad) / (s16)ty + lineH (693/1021, still 8 bytes long). */
+/* Mission report window: totals, MVP, and the wrapped name lists of units that joined and units that fell. Not exact yet:
+   what is left is register numbering and the order of a few additions. The wrap blocks are gotos because the original
+   places them after the loop body. */
 #pragma cplusplus on
 
 typedef struct Vec2s { s16 x; s16 y; } Vec2s;
@@ -146,28 +148,30 @@ static inline Unit *GetUnit(u8 i) {
 }
 
 extern "C" void fn_801DE474(Report *w, s32 arg1) {
-    u8 flags[12];
-    const char *sep;
-    s16 off;
-    s16 base;
-    s16 left;
-    s16 y;
-    s16 lineH;
-    s16 pad;
-    s16 width;
-    s16 valX;
-    s16 sepW;
-    s32 ty;
-    s32 lx;
-    s16 rowY;
-    s16 nameW;
-    s16 col;
+    s16 prevX2;
     Unit *u;
-    s16 prevY;
-    u8 found;
-    s32 i;
-    s16 prevX;
+    s16 valX;
     Unit *next;
+    s16 base;
+    u8 flags[12];
+    s16 width;
+    s16 rowY;
+    s16 lineH;
+    s16 prevY2;
+    s16 prevX;
+    u8 found;
+    s16 col;
+    int ty;
+    s32 i;
+    int lx;
+    s16 prevY;
+    s16 y;
+    s16 off;
+    const char *sep;
+    s16 pad;
+    s16 nameW;
+    s16 left;
+    s16 sepW;
 
     w->v10();
     w->v3(arg1);
@@ -205,7 +209,7 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
         }
     }
 
-    base = w->scroll + off;
+    base = off + w->scroll;
     left = w->x3C;
     y = base + w->x3E;
     lineH = fn_800102BC(-1, 1.0f);
@@ -319,13 +323,13 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
                 fn_8001019C(lx + col, ty, 2, fn_800A8A88(u->x188));
             }
             prevY = y;
-            prevX = lx + (col + nameW);
-            col = nameW + (sepW + col);
+            prevX = (s16)lx + (col + nameW);
+            col += sepW + nameW;
         }
         continue;
     wrap:
         if (RowVisible(w, y)) {
-            w->DrawLine((s16)ty + lineH);
+            w->DrawLine(lineH + (s16)ty);
         }
         EndLine(w);
         col = 0x80;
@@ -348,12 +352,12 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
     }
     EndLine(w);
 
-    ty = y + pad;
     col = 0x80;
-    u = *(Unit **)(lbl_802CA264 + 0x48);
-    prevX = 0;
-    prevY = 0;
+    prevY2 = 0;
+    prevX2 = 0;
     found = 0;
+    ty = y + pad;
+    u = *(Unit **)(lbl_802CA264 + 0x48);
     for (; u != NULL; u = next) {
         next = u->next;
         if (u->x1A0 & 0x8000) {
@@ -363,20 +367,20 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
                 goto wrap2;
             }
         back2:
-            if (prevX != 0 && RowVisible(w, prevY)) {
-                fn_8001019C(prevX, prevY + pad, 2, fn_8000E0E4(sep));
+            if (prevX2 != 0 && RowVisible(w, prevY2)) {
+                fn_8001019C(prevX2, prevY2 + pad, 2, fn_8000E0E4(sep));
             }
             if (RowVisible(w, y)) {
                 fn_8001019C(lx + col, ty, 2, fn_800A8A88(u->x188));
             }
-            prevY = y;
-            prevX = lx + (col + nameW);
-            col = nameW + (sepW + col);
+            prevY2 = y;
+            prevX2 = (s16)lx + (col + nameW);
+            col += sepW + nameW;
         }
         continue;
     wrap2:
         if (RowVisible(w, y)) {
-            w->DrawLine((s16)ty + lineH);
+            w->DrawLine(lineH + (s16)ty);
         }
         EndLine(w);
         col = 0x80;

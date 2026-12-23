@@ -933,17 +933,20 @@ void fn_80051328(u8 arg0, void *arg1, f32 farg0, f32 farg1, f32 farg2, f32 farg3
 void fn_80051538(s32 *arg0, u8 arg1, f32 fx, f32 fy);
 
 
-#pragma opt_common_subs on
-typedef struct { u8 r, g, b, a; } Col_51564;
+#pragma opt_common_subs off
 extern u8 lbl_802CA518[];
 /* One map tile as a textured quad: corners (x, y), (x+1, y), (x, y+1), (x+1, y+1). */
-static inline void DrawTile_51564(Col_51564 c, s32 x, s32 y, u8 skipWalls)
+static inline void DrawTile_51564(u32 c, s32 x, s32 y, u8 skipWalls)
 {
     void GXBegin(s32, s32, s32);
     f32 fn_8002300C(void*, s8, s8, u8);
     volatile f32 *wgpipe = (volatile f32 *)0xCC008000;
     volatile u8 *colorpipe = (volatile u8 *)0xCC008000;
     f32 height;
+    u8 cr;
+    u8 cg;
+    u8 cb;
+    u8 ca;
 
     if (x >= 0 && y >= 0 &&
         x < *(s32 *)(lbl_802CA518 + 0) &&
@@ -952,40 +955,44 @@ static inline void DrawTile_51564(Col_51564 c, s32 x, s32 y, u8 skipWalls)
         GXBegin(0x98, 0, 4);
 
         height = fn_8002300C(lbl_802CA518, (s8)x, (s8)y, 0);
+        cr = ((u8 *)&c)[0];
+        cg = ((u8 *)&c)[1];
+        cb = ((u8 *)&c)[2];
+        ca = ((u8 *)&c)[3];
         *wgpipe = (f32)x;
         *wgpipe = (f32)y;
         *wgpipe = height;
-        *colorpipe = c.r;
-        *colorpipe = c.g;
-        *colorpipe = c.b;
-        *colorpipe = c.a;
+        *colorpipe = cr;
+        *colorpipe = cg;
+        *colorpipe = cb;
+        *colorpipe = ca;
 
         height = fn_8002300C(lbl_802CA518, (s8)x, (s8)y, 1);
         *wgpipe = (f32)(x + 1);
         *wgpipe = (f32)y;
         *wgpipe = height;
-        *colorpipe = c.r;
-        *colorpipe = c.g;
-        *colorpipe = c.b;
-        *colorpipe = c.a;
+        *colorpipe = cr;
+        *colorpipe = cg;
+        *colorpipe = cb;
+        *colorpipe = ca;
 
         height = fn_8002300C(lbl_802CA518, (s8)x, (s8)y, 2);
         *wgpipe = (f32)x;
         *wgpipe = (f32)(y + 1);
         *wgpipe = height;
-        *colorpipe = c.r;
-        *colorpipe = c.g;
-        *colorpipe = c.b;
-        *colorpipe = c.a;
+        *colorpipe = cr;
+        *colorpipe = cg;
+        *colorpipe = cb;
+        *colorpipe = ca;
 
         height = fn_8002300C(lbl_802CA518, (s8)x, (s8)y, 3);
         *wgpipe = (f32)(x + 1);
         *wgpipe = (f32)(y + 1);
         *wgpipe = height;
-        *colorpipe = c.r;
-        *colorpipe = c.g;
-        *colorpipe = c.b;
-        *colorpipe = c.a;
+        *colorpipe = cr;
+        *colorpipe = cg;
+        *colorpipe = cb;
+        *colorpipe = ca;
     }
 }
 void fn_80051564(u32 *arg0, u8 arg1, f32 fx, f32 fy)
@@ -994,37 +1001,38 @@ void fn_80051564(u32 *arg0, u8 arg1, f32 fx, f32 fy)
     extern f32 lbl_80369050;
     s32 x = (s32)fx;
     s32 y = (s32)fy;
+    f32 dy1;
     f32 dx;
     f32 dy;
 
-    DrawTile_51564(*(Col_51564 *)arg0, x, y, arg1);
+    DrawTile_51564(*arg0, x, y, arg1);
     dx = fx - (f32)x;
     if (dx < lbl_8036904C) {
-        DrawTile_51564(*(Col_51564 *)arg0, x - 1, y, arg1);
-        dy = fy - (f32)y;
-        if (dy < lbl_8036904C) {
-            DrawTile_51564(*(Col_51564 *)arg0, x - 1, y - 1, arg1);
+        DrawTile_51564(*arg0, x - 1, y, arg1);
+        dy1 = fy - (f32)y;
+        if (dy1 < lbl_8036904C) {
+            DrawTile_51564(*arg0, x - 1, y - 1, arg1);
         }
-        if (dy > lbl_80369050) {
-            DrawTile_51564(*(Col_51564 *)arg0, x - 1, y + 1, arg1);
+        if (dy1 > lbl_80369050) {
+            DrawTile_51564(*arg0, x - 1, y + 1, arg1);
         }
     }
     if (dx > lbl_80369050) {
-        DrawTile_51564(*(Col_51564 *)arg0, x + 1, y, arg1);
+        DrawTile_51564(*arg0, x + 1, y, arg1);
         dy = fy - (f32)y;
         if (dy < lbl_8036904C) {
-            DrawTile_51564(*(Col_51564 *)arg0, x + 1, y - 1, arg1);
+            DrawTile_51564(*arg0, x + 1, y - 1, arg1);
         }
         if (dy > lbl_80369050) {
-            DrawTile_51564(*(Col_51564 *)arg0, x + 1, y + 1, arg1);
+            DrawTile_51564(*arg0, x + 1, y + 1, arg1);
         }
     }
     dy = fy - (f32)y;
     if (dy < lbl_8036904C) {
-        DrawTile_51564(*(Col_51564 *)arg0, x, y - 1, arg1);
+        DrawTile_51564(*arg0, x, y - 1, arg1);
     }
     if (dy > lbl_80369050) {
-        DrawTile_51564(*(Col_51564 *)arg0, x, y + 1, arg1);
+        DrawTile_51564(*arg0, x, y + 1, arg1);
     }
 }
 #pragma opt_common_subs off

@@ -1062,7 +1062,32 @@ extern "C" void fn_8013A39C(void *self, void *other) {
 
 #pragma cplusplus on
 #pragma use_lmw_stmw on
+struct Child_8013A5A0 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void Draw(s32 arg);
+};
+struct CNode_8013A5A0 {
+    CNode_8013A5A0 *prev;
+    CNode_8013A5A0 *next;
+    Child_8013A5A0 *val;
+};
+typedef void (Child_8013A5A0::*ChildFn_8013A5A0)(s32);
+struct BoundCall_8013A5A0 {
+    ChildFn_8013A5A0 fn;
+    s32 arg;
+    BoundCall_8013A5A0(const ChildFn_8013A5A0 &f, s32 a) : fn(f), arg(a) {}
+    void operator()(Child_8013A5A0 *c) const { (c->*fn)(arg); }
+};
+static inline void ForEach_8013A5A0(CNode_8013A5A0 *first, CNode_8013A5A0 *last, BoundCall_8013A5A0 f) {
+    for (; first != last; first = first->next) {
+        f(first->val);
+    }
+}
 extern "C" void fn_8013A5A0(void *arg0, s32 arg1) {
+    extern ChildFn_8013A5A0 lbl_80291A68; /* &Child::Draw */
     struct Obj {
         virtual void v0()=0; virtual void v1()=0; virtual void v2()=0;
         virtual void v3(s32)=0; virtual void v4()=0; virtual void v5()=0;
@@ -1085,16 +1110,12 @@ extern "C" void fn_8013A5A0(void *arg0, s32 arg1) {
         virtual void v9(s32)=0;
     };
     struct Node { Node *prev; Node *next; Sub *obj; };
-    typedef void (Sub::*PTMF)(s32);
-    struct Pair { PTMF ptmf; s32 arg; };
     void fn_8013F748(void *,s16 *,s16 *);
     void fn_8000A258(void); void fn_8000A248(void); void fn_80009B98(void);
     void fn_80009C0C(f32); void fn_8013F920(void *);
     void fn_80009BC0(void (*)(void *),s16 *);
     extern f32 lbl_8036A668,lbl_8036A6AC,lbl_8036A670;
     extern f32 lbl_80367098[];
-    extern PTMF lbl_80291A68;
-    Node *it;
     s16 y;
     s16 width;
     s16 x;
@@ -1117,10 +1138,8 @@ extern "C" void fn_8013A5A0(void *arg0, s32 arg1) {
     s16 rows;
     s16 rowH16;
     s16 scroll;
-    Node *sent;
     self=(u8 *)arg0;
     arg=arg1;
-    Pair p[2];
     s16 *rect;
     ((Obj *)self)->v17();
     ((Obj *)self)->v3(arg);
@@ -1186,16 +1205,16 @@ done:
     *(u8 *)(self+0xb8)=((s16)page)<available;
     ((Sub *)(self+0x84))->v9(16); ((Sub *)(self+0xac))->v9(16);
     s32 bw=(rowH16*((rm1+((Obj *)self)->a70)/(u32)rows2));
-    s16 bh=(s16)(rowH16*visible);
     s16 by=(s16)(((Obj *)self)->a56*rowH16-scroll);
+    s16 bh=(s16)(rowH16*visible);
     u8 *bar=*(u8 **)(self+0x48);
     *(s16 *)(bar+0x3c)=bw;
     *(s16 *)(bar+0x3e)=bh;
     *(s16 *)(bar+0x40)=by;
-    p[1].arg=arg; p[1].ptmf=lbl_80291A68;
-    p[0].ptmf=lbl_80291A68; p[0].arg=arg;
-    it=*(Node **)(self+0x44); sent=(Node *)(self+0x40);
-    while(it!=sent) { (it->obj->*p[0].ptmf)(p[0].arg); it=it->next; }
+    {
+        BoundCall_8013A5A0 call(lbl_80291A68, arg);
+        ForEach_8013A5A0(*(CNode_8013A5A0 **)(self + 0x44), (CNode_8013A5A0 *)(self + 0x40), call);
+    }
 }
 #pragma cplusplus reset
 #pragma use_lmw_stmw reset

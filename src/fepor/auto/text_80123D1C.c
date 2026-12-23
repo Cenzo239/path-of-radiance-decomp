@@ -319,6 +319,42 @@ void fn_80123CA0(void *arg0);
 void fn_80123CFC(void *);
 #pragma use_lmw_stmw on
 static inline s8 GetS8_80123D1C(const void *p) { return *(const s8 *)p; }
+typedef struct Rgba_80123D1C { u8 r, g, b, a; } Rgba_80123D1C;
+typedef struct Point_80123D1C { s16 x, y, z; } Point_80123D1C;
+typedef struct Ring_80123D1C { f32 angle, y; } Ring_80123D1C;
+typedef struct Effect_80123D1C {
+    u8 pad0[0x4E];
+    s8 scale;              /* 0x4E */
+    s8 fade;               /* 0x4F, percent */
+    s8 sizeX, sizeZ;       /* 0x50 */
+    u8 ringCount;          /* 0x52 */
+    u8 pad53;
+    u16 pointCount;        /* 0x54 */
+    u16 lineCount;         /* 0x56 */
+    /* 0x58 texture, 0x5C points, 0x60 line points, 0x64 rings: 32-bit pointers, read by offset */
+} Effect_80123D1C;
+static inline void Pos3s_80123D1C(s16 x, s16 y, s16 z) {
+    *(volatile s16 *)0xCC008000 = x;
+    *(volatile s16 *)0xCC008000 = y;
+    *(volatile s16 *)0xCC008000 = z;
+}
+static inline void Color4_80123D1C(u8 r, u8 g, u8 b, u8 a) {
+    *(volatile u8 *)0xCC008000 = r;
+    *(volatile u8 *)0xCC008000 = g;
+    *(volatile u8 *)0xCC008000 = b;
+    *(volatile u8 *)0xCC008000 = a;
+}
+static inline void Tex2_80123D1C(u8 s, u8 t) {
+    *(volatile u8 *)0xCC008000 = s;
+    *(volatile u8 *)0xCC008000 = t;
+}
+static inline void Index_80123D1C(u16 i) { *(volatile u16 *)0xCC008000 = i; }
+extern const Rgba_80123D1C lbl_8036A300;
+extern const Rgba_80123D1C lbl_8036A304;
+void GXSetChanMatColor(s32, void *);
+void GXSetChanAmbColor(s32, void *);
+static inline void SetMat_80123D1C(s32 a) { Rgba_80123D1C c, arg; c = lbl_8036A300; c.a = a; arg = c; GXSetChanMatColor(4, &arg); }
+static inline void SetAmb_80123D1C(s32 a) { Rgba_80123D1C c, arg; c = lbl_8036A304; c.a = a; arg = c; GXSetChanAmbColor(4, &arg); }
 void fn_80123D1C(void *arg0) {
     void fn_8006ECCC(s32, void *, s32);
     s32 fn_800067B4(void);
@@ -344,13 +380,13 @@ void fn_80123D1C(void *arg0) {
     void GXSetBlendMode(s32, s32, s32, s32);
     void GXSetZMode(s32, s32, s32);
     void GXSetCullMode(s32);
-    void GXBegin(s32, s32, s32);
+    void GXBegin(s32, s32, u16);
     void GXSetArray(s32, s32, s32);
     void GXSetChanMatColor(s32, void *);
     void GXSetChanAmbColor(s32, void *);
     void GXSetLineWidth(s32, s32);
-    extern u32 lbl_8036A300;
-    extern u32 lbl_8036A304;
+    extern const Rgba_80123D1C lbl_8036A300;
+    extern const Rgba_80123D1C lbl_8036A304;
     extern f32 lbl_8036A308;
     extern f32 lbl_8036A30C;
     extern f32 lbl_8036A310;
@@ -359,46 +395,33 @@ void fn_80123D1C(void *arg0) {
     extern f32 lbl_8036A31C;
     extern f64 lbl_8036A320;
 
-    u8 sp18[0x20];
-    f32 sp158[3][4];
-    f32 sp128[3][4];
-    f32 spF8[3][4];
-    f32 spC8[3][4];
-    f32 sp98[3][4];
-    f32 sp68[3][4];
-    f32 sp38[3][4];
-    u32 sp14, sp10, spC, sp8;
-    f32 zero;
-    s8 fade;
-    u16 count;
-    u16 n;
-    u8 limit;
-    s32 ring;
-    f32 *pts;
-    s16 *verts;
-    s32 j, k;
-    s16 half;
-    u8 alpha, a2;
-    s8 sx;
-    s16 vx, vy, vz;
+    u8 tex[0x20];
+    f32 view[3][4], model[3][4], size[3][4], move[3][4], turn[3][4], toCenter[3][4], fromCenter[3][4];
+    Effect_80123D1C *self = (Effect_80123D1C *)arg0;
+    s32 phase;
+    s32 count;
+    s32 lines;
+    s8 scale;
+    u8 rings;
+    s32 fade;
     s32 i;
+    Ring_80123D1C *ring;
 
-    fn_8006ECCC(*(s32 *)((u8 *)arg0 + 0x58), sp18, 8);
-    ring = fn_800067B4();
-    sx = *(s8 *)((u8 *)arg0 + 0x4E);
-    fade = GetS8_80123D1C((u8 *)arg0 + 0x4F);
-    ring &= 7;
-    count = *(u16 *)((u8 *)arg0 + 0x54);
-    n = *(u16 *)((u8 *)arg0 + 0x56);
-    limit = *(u8 *)((u8 *)arg0 + 0x52);
-    PSMTXScale(sp158, (f32)sx, (f32)sx, (f32)sx);
-    PSMTXConcat((u8 *)fn_80040844() + 0x70, sp158, sp158);
-    PSMTXConcat(fn_80067FDC(), sp158, sp158);
-    PSMTXScale(spF8, lbl_8036A310, lbl_8036A314, lbl_8036A310);
-    PSMTXTrans(spC8, lbl_8036A30C, lbl_8036A318, lbl_8036A30C);
-    PSMTXConcat(spF8, spC8, sp128);
-    PSMTXConcat(sp158, sp128, sp128);
-    GXLoadPosMtxImm(sp128, 0);
+    fn_8006ECCC(*(s32 *)((u8 *)self + 0x58), tex, 8);
+    phase = fn_800067B4() & 7;
+    scale = self->scale;
+    fade = self->fade;
+    count = self->pointCount;
+    lines = self->lineCount;
+    rings = self->ringCount;
+    PSMTXScale(view, scale, scale, scale);
+    PSMTXConcat((u8 *)fn_80040844() + 0x70, view, view);
+    PSMTXConcat(fn_80067FDC(), view, view);
+    PSMTXScale(size, lbl_8036A310, lbl_8036A314, lbl_8036A310);
+    PSMTXTrans(move, lbl_8036A30C, lbl_8036A318, lbl_8036A30C);
+    PSMTXConcat(size, move, model);
+    PSMTXConcat(view, model, model);
+    GXLoadPosMtxImm(model, 0);
     GXSetCurrentMtx(0);
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
@@ -409,7 +432,7 @@ void fn_80123D1C(void *arg0) {
     GXSetVtxAttrFmt(0, 0xD, 1, 0, 0);
     GXSetNumTexGens(1);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
-    GXLoadTexObj(sp18, 0);
+    GXLoadTexObj(tex, 0);
     GXSetNumChans(1);
     GXSetChanCtrl(4, 0, 1, 1, 0, 0, 2);
     GXSetNumTevStages(1);
@@ -418,130 +441,66 @@ void fn_80123D1C(void *arg0) {
     GXSetBlendMode(1, 4, 5, 0);
     GXSetZMode(1, 3, 0);
     GXSetCullMode(0);
-    GXBegin(0x80, 0, (count & 0x7FF) << 5);
-
-    j = 7;
-    k = 0xD9;
-    do {
-        half = (s16)((j + 1) << 2);
-        alpha = (u8)(((0xFF - k) * (s32)fade) / 100);
-        verts = (s16 *)((u8 *)*(void **)((u8 *)arg0 + 0x5C) + count * ring * 6);
-        for (i = count; i != 0; i--) {
-            vx = verts[0];
-            vy = verts[1];
-            vz = verts[2];
-            *(volatile s16 *)0xCC008000 = (s16)(vx - half);
-            *(volatile s16 *)0xCC008000 = vz;
-            *(volatile s16 *)0xCC008000 = (s16)(vy - half);
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = alpha;
-            *(volatile u8 *)0xCC008000 = 0;
-            *(volatile u8 *)0xCC008000 = 0;
-            *(volatile s16 *)0xCC008000 = (s16)(vx + half);
-            *(volatile s16 *)0xCC008000 = vz;
-            *(volatile s16 *)0xCC008000 = (s16)(vy - half);
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = alpha;
-            *(volatile u8 *)0xCC008000 = 1;
-            *(volatile u8 *)0xCC008000 = 0;
-            *(volatile s16 *)0xCC008000 = (s16)(vx + half);
-            *(volatile s16 *)0xCC008000 = vz;
-            *(volatile s16 *)0xCC008000 = (s16)(vy + half);
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = alpha;
-            *(volatile u8 *)0xCC008000 = 1;
-            *(volatile u8 *)0xCC008000 = 1;
-            *(volatile s16 *)0xCC008000 = (s16)(vx - half);
-            *(volatile s16 *)0xCC008000 = vz;
-            *(volatile s16 *)0xCC008000 = (s16)(half + vy);
-            verts = (s16 *)((u8 *)verts + 6);
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = 0xFF;
-            *(volatile u8 *)0xCC008000 = alpha;
-            *(volatile u8 *)0xCC008000 = 0;
-            *(volatile u8 *)0xCC008000 = 1;
+    GXBegin(0x80, 0, count * 0x20);
+    for (i = 7; i >= 0; i--) {
+        s32 k;
+        s16 half = (i + 1) * 4;
+        u8 alpha = (u8)(0xFF - i * 0x1F) * fade / 100;
+        const Point_80123D1C *p = *(Point_80123D1C **)((u8 *)self + 0x5C) + count * phase;
+        for (k = count - 1; k >= 0; k--, p++) {
+            Pos3s_80123D1C(p->x - half, p->z, p->y - half);
+            Color4_80123D1C(0xFF, 0xFF, 0xFF, alpha);
+            Tex2_80123D1C(0, 0);
+            Pos3s_80123D1C(p->x + half, p->z, p->y - half);
+            Color4_80123D1C(0xFF, 0xFF, 0xFF, alpha);
+            Tex2_80123D1C(1, 0);
+            Pos3s_80123D1C(p->x + half, p->z, p->y + half);
+            Color4_80123D1C(0xFF, 0xFF, 0xFF, alpha);
+            Tex2_80123D1C(1, 1);
+            Pos3s_80123D1C(p->x - half, p->z, p->y + half);
+            Color4_80123D1C(0xFF, 0xFF, 0xFF, alpha);
+            Tex2_80123D1C(0, 1);
         }
-        j -= 1;
-        ring = (ring + 1) & 7;
-        k -= 0x1F;
-    } while (j >= 0);
+        phase = (phase + 1) & 7;
+    }
 
     GXClearVtxDesc();
     GXSetVtxDesc(9, 3);
     GXSetVtxAttrFmt(0, 9, 1, 3, 0);
-    GXSetArray(9, *(s32 *)((u8 *)arg0 + 0x60), 6);
+    GXSetArray(9, *(s32 *)((u8 *)self + 0x60), 6);
     GXSetNumChans(1);
-    a2 = (u8)(((s32)fade << 5) / 100);
-    sp10 = lbl_8036A300;
-    ((u8 *)&sp10)[3] = a2;
-    sp14 = sp10;
-    GXSetChanMatColor(4, &sp14);
-    sp8 = lbl_8036A304;
-    ((u8 *)&sp8)[3] = a2;
-    spC = sp8;
-    GXSetChanAmbColor(4, &spC);
+    {
+        s32 a = fade * 0x20 / 100;
+        SetMat_80123D1C(a);
+        SetAmb_80123D1C(a);
+    }
     GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0, 0xFF, 4);
     GXSetTevOp(0, 4);
-
-    {
-        s8 a = *(s8 *)((u8 *)arg0 + 0x50);
-        s8 b = *(s8 *)((u8 *)arg0 + 0x51);
-        PSMTXTrans(sp68, (f32)((a + (a < 0)) >> 1), lbl_8036A30C, (f32)((b + (b < 0)) >> 1));
-        PSMTXTrans(sp38, (f32)(((-a) + ((-a) < 0)) >> 1), lbl_8036A30C, (f32)(((-b) + ((-b) < 0)) >> 1));
-    }
-    PSMTXScale(spF8, lbl_8036A310, lbl_8036A314, lbl_8036A310);
+    ring = *(Ring_80123D1C **)((u8 *)self + 0x64);
+    PSMTXTrans(toCenter, self->sizeX / 2, lbl_8036A30C, self->sizeZ / 2);
+    PSMTXTrans(fromCenter, -self->sizeX / 2, lbl_8036A30C, -self->sizeZ / 2);
+    PSMTXScale(size, lbl_8036A310, lbl_8036A314, lbl_8036A310);
     GXSetLineWidth(6, 0);
-    zero = lbl_8036A30C;
-    pts = *(f32 **)((u8 *)arg0 + 0x64);
-    for (j = 0; j < (s32)limit; j++, pts += 2) {
-        if (!(pts[1] < zero)) {
-            s16 rem;
-            s32 tot;
-            PSMTXTrans(spC8, zero, pts[1], zero);
-            PSMTXRotRad(sp98, 0x59, lbl_8036A31C * pts[0]);
-            PSMTXConcat(spC8, spF8, sp128);
-            PSMTXConcat(sp38, sp128, sp128);
-            PSMTXConcat(sp98, sp128, sp128);
-            PSMTXConcat(sp68, sp128, sp128);
-            PSMTXConcat(sp158, sp128, sp128);
-            GXLoadPosMtxImm(sp128, 0);
-            GXSetCurrentMtx(0);
-            GXBegin(0xA8, 0, (s32)(u16)(n * 2));
-            rem = (s16)(n * 2 - 1);
-            tot = rem + 1;
-            if (rem >= 0) {
-                if ((tot >> 3) != 0) {
-                    s32 c = tot >> 3;
-                    do {
-                        *(volatile s16 *)0xCC008000 = rem; rem--;
-                        *(volatile s16 *)0xCC008000 = rem; rem--;
-                        *(volatile s16 *)0xCC008000 = rem; rem--;
-                        *(volatile s16 *)0xCC008000 = rem; rem--;
-                        *(volatile s16 *)0xCC008000 = rem; rem--;
-                        *(volatile s16 *)0xCC008000 = rem; rem--;
-                        *(volatile s16 *)0xCC008000 = rem; rem--;
-                        *(volatile s16 *)0xCC008000 = rem; rem--;
-                    } while (--c);
-                    tot &= 7;
-                }
-                if (tot != 0) {
-                    do {
-                        *(volatile s16 *)0xCC008000 = rem; rem--;
-                    } while (--tot);
-                }
-            }
-            pts[1] -= lbl_8036A308;
+    for (i = 0; i < rings; i++) {
+        s32 k;
+        if (ring[i].y < 0.0f) continue;
+        PSMTXTrans(move, 0.0f, ring[i].y, 0.0f);
+        PSMTXRotRad(turn, 0x59, lbl_8036A31C * ring[i].angle);
+        PSMTXConcat(move, size, model);
+        PSMTXConcat(fromCenter, model, model);
+        PSMTXConcat(turn, model, model);
+        PSMTXConcat(toCenter, model, model);
+        PSMTXConcat(view, model, model);
+        GXLoadPosMtxImm(model, 0);
+        GXSetCurrentMtx(0);
+        GXBegin(0xA8, 0, lines * 2);
+        for (k = lines * 2 - 1; k >= 0; k--) {
+            Index_80123D1C(k);
         }
+        ring[i].y -= lbl_8036A308;
     }
 }
 #pragma use_lmw_stmw reset

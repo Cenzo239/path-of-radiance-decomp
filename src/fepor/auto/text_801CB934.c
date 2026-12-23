@@ -1133,220 +1133,142 @@ void *fn_801CB41C(void *arg0, void *arg1, void *arg2);
 int fn_801CB7F0(void *arg0, void *arg1, void *unused);
 #pragma opt_common_subs reset
 #pragma use_lmw_stmw on
-void fn_801CB934(void *arg0, u8 *position, s32 arg2, s32 arg3)
-{
-    struct Vector32 {
-        u32 capacity;
-        u32 size;
-        u8 *data;
-    };
-    struct Raw32 {
-        u32 w0, w1, w2, w3, w4, w5, w6, w7;
-    };
-    struct Float32 {
-        f32 f0, f1, f2, f3, f4, f5, f6;
-        u32 last;
-    };
-
-    void fn_80232058(void *, void *, ...);
-    void fn_8022CF78(void);
+typedef struct Rec_801CB934 { f32 v0, v1, v2, v3, v4, v5, v6; u32 last; } Rec_801CB934;
+static inline void Assign_801CB934(Rec_801CB934 *d, const Rec_801CB934 *s) {
+    d->v0 = s->v0;
+    d->v1 = s->v1;
+    d->v2 = s->v2;
+    d->v3 = s->v3;
+    d->v4 = s->v4;
+    d->v5 = s->v5;
+    d->v6 = s->v6;
+    d->last = s->last;
+}
+typedef struct Block_801CB934 { u32 w[0x20 / 4]; } Block_801CB934;
+static inline void Construct_801CB934(void *d, const Rec_801CB934 *s) {
+    if (d != 0) {
+        *(Block_801CB934 *)d = *(const Block_801CB934 *)s;
+    }
+}
+static inline void Fill_801CB934(Rec_801CB934 *d, u32 k, const Rec_801CB934 *s) {
+    for (; k > 0; d++, k--) {
+        Assign_801CB934(d, s);
+    }
+}
+static inline void Back_801CB934(Rec_801CB934 *first, Rec_801CB934 *last, Rec_801CB934 *d) {
+    while (last > first) {
+        Assign_801CB934(--d, --last);
+    }
+}
+typedef struct Vec_801CB934 { u32 cap; u32 size; Rec_801CB934 *data; } Vec_801CB934;
+static inline u32 Start_801CB934(const Vec_801CB934 *v) { u32 c = 1; if (v->cap != 0) c = v->cap; return c; }
+void fn_801CB934(void *arg0, void *arg1, u32 n, void *arg3) {
     void *fn_800C42D8(s32);
     void fn_800C428C(void *);
     void fn_801CC030(void *);
-    extern u8 __files[];
-    extern u8 lbl_8027DAB0[];
+    void fn_8022CF78(void);
+    s32 fn_80232058(void *, const char *, ...);
+    extern char __files[];
+    extern char lbl_8027DAB0[];
+    Vec_801CB934 *v = (Vec_801CB934 *)arg0;
+    Rec_801CB934 *pos = (Rec_801CB934 *)arg1;
+    const Rec_801CB934 *value = (const Rec_801CB934 *)arg3;
 
-    struct Vector32 *vec;
-    u8 *fill;
-    u8 *end;
-    u8 *src;
-    u8 *dst;
-    u32 count;
-    u32 required;
-    u32 i;
-
-    vec = (struct Vector32 *)arg0;
-    fill = (u8 *)arg3;
-    count = (u32)arg2;
-
-    if (count == 0) {
+    if (n == 0) {
         return;
     }
-
-    if (count > 0x07FFFFFFU || vec->size > 0x07FFFFFFU - count) {
+    if (n > 0x07FFFFFFu || v->size > 0x07FFFFFFu - n) {
         fn_80232058(__files + 0xA0, lbl_8027DAB0 + 0x1A7);
         fn_8022CF78();
     }
-
-    required = vec->size + count;
-    if (required <= vec->capacity) {
-        s32 after;
-        u32 remaining;
-
-        end = vec->data + (vec->size << 5);
-        after = (s32)(end - position) / 0x20;
-
-        if (count > (u32)after) {
-            u32 extra;
-            extra = count - after;
-            dst = end;
-            for (i = 0; i < extra; i++) {
-                if (dst != 0) {
-                    *(struct Raw32 *)dst = *(struct Raw32 *)fill;
-                }
-                vec->size++;
-                dst += 0x20;
-                count--;
+    if (v->size + n <= v->cap) {
+        Rec_801CB934 *end = v->data + v->size;
+        const Rec_801CB934 *src = value;
+        u32 after = end - pos;
+        if (n > after) {
+            Rec_801CB934 *dst = end;
+            Rec_801CB934 *p;
+            for (; n > after; dst++, n--, v->size++) {
+                Construct_801CB934(dst, value);
             }
-
-            src = position;
-            if (src < end) {
-                u32 copies;
-                copies = ((u32)(end + 0x1F) - (u32)src) >> 5;
-                for (i = 0; i < copies; i++) {
-                    if (dst != 0) {
-                        *(struct Raw32 *)dst = *(struct Raw32 *)src;
-                    }
-                    vec->size++;
-                    src += 0x20;
-                    dst += 0x20;
-                }
+            for (p = pos; p < end; p++, dst++, v->size++) {
+                Construct_801CB934(dst, p);
             }
         } else {
-            u8 *shiftFrom;
-            u8 *shiftTo;
-
-            src = end - (count << 5);
-            dst = end;
-            for (i = 0; i < count; i++) {
-                if (dst != 0) {
-                    *(struct Raw32 *)dst = *(struct Raw32 *)src;
-                }
-                vec->size++;
-                src += 0x20;
-                dst += 0x20;
+            Rec_801CB934 *dst = end;
+            Rec_801CB934 *last;
+            u32 shift;
+            Rec_801CB934 *p;
+            for (p = end - n; p < end; p++, dst++, v->size++) {
+                Construct_801CB934(dst, p);
             }
-
-            remaining = (u32)after - count;
-            shiftFrom = position + (remaining << 5);
-            shiftTo = end;
-
-            if ((u32)fill >= (u32)(end - (remaining << 5)) &&
-                (u32)fill < (u32)end) {
-                fill += count << 5;
+            shift = after - n;
+            if (end - shift <= value && value < end) {
+                src += n;
             }
-
-            if (shiftFrom > position) {
-                remaining = ((u32)(shiftFrom + 0x1F) - (u32)position) >> 5;
-                for (i = 0; i < remaining; i++) {
-                    shiftFrom -= 0x20;
-                    shiftTo -= 0x20;
-                    ((struct Float32 *)shiftTo)->f0 = ((struct Float32 *)shiftFrom)->f0;
-                    ((struct Float32 *)shiftTo)->f1 = ((struct Float32 *)shiftFrom)->f1;
-                    ((struct Float32 *)shiftTo)->f2 = ((struct Float32 *)shiftFrom)->f2;
-                    ((struct Float32 *)shiftTo)->f3 = ((struct Float32 *)shiftFrom)->f3;
-                    ((struct Float32 *)shiftTo)->f4 = ((struct Float32 *)shiftFrom)->f4;
-                    ((struct Float32 *)shiftTo)->f5 = ((struct Float32 *)shiftFrom)->f5;
-                    ((struct Float32 *)shiftTo)->f6 = ((struct Float32 *)shiftFrom)->f6;
-                    ((struct Float32 *)shiftTo)->last = ((struct Float32 *)shiftFrom)->last;
-                }
+            for (last = pos + shift; last > pos;) {
+                Assign_801CB934(--end, --last);
             }
         }
-
-        dst = position;
-        for (i = 0; i < count; i++) {
-            ((struct Float32 *)dst)->f0 = ((struct Float32 *)fill)->f0;
-            ((struct Float32 *)dst)->f1 = ((struct Float32 *)fill)->f1;
-            ((struct Float32 *)dst)->f2 = ((struct Float32 *)fill)->f2;
-            ((struct Float32 *)dst)->f3 = ((struct Float32 *)fill)->f3;
-            ((struct Float32 *)dst)->f4 = ((struct Float32 *)fill)->f4;
-            ((struct Float32 *)dst)->f5 = ((struct Float32 *)fill)->f5;
-            ((struct Float32 *)dst)->f6 = ((struct Float32 *)fill)->f6;
-            ((struct Float32 *)dst)->last = ((struct Float32 *)fill)->last;
-            dst += 0x20;
+        {
+            Rec_801CB934 *q = pos;
+            for (; n > 0; q++, n--) {
+                Assign_801CB934(q, src);
+            }
         }
     } else {
-        struct Vector32 tmp;
-        u32 newCapacity;
-        u8 *allocated;
-
-        tmp.capacity = 0;
+        Vec_801CB934 tmp;
+        u32 want = v->size + n;
+        u32 cap;
+        tmp.cap = 0;
         tmp.size = 0;
         tmp.data = 0;
-
-        newCapacity = vec->capacity;
-        if (newCapacity == 0) {
-            newCapacity = 1;
-        }
-        while (required > newCapacity) {
-            if (newCapacity >= 0x03FFFFFFU) {
-                newCapacity = 0x07FFFFFFU;
+        cap = Start_801CB934(v);
+        while (want > cap) {
+            if (cap < 0x03FFFFFFu) {
+                cap *= 2;
             } else {
-                newCapacity <<= 1;
+                cap = 0x07FFFFFFu;
             }
         }
-
-        allocated = fn_800C42D8(newCapacity << 5);
-        if (allocated == 0) {
-            fn_80232058(__files + 0xA0, lbl_8027DAB0 + 0x1C4);
-            fn_8022CF78();
-        }
-        tmp.data = allocated;
-        tmp.capacity = newCapacity;
-
-        src = vec->data;
-        end = src + (vec->size << 5);
-        dst = tmp.data;
-        if (src < position) {
-            u32 copies;
-            copies = ((u32)(position + 0x1F) - (u32)src) >> 5;
-            for (i = 0; i < copies; i++) {
-                if (dst != 0) {
-                    *(struct Raw32 *)dst = *(struct Raw32 *)src;
-                }
-                tmp.size++;
-                dst += 0x20;
-                src += 0x20;
+        {
+            Rec_801CB934 *mem = (Rec_801CB934 *)fn_800C42D8(cap * 0x20);
+            Rec_801CB934 *end;
+            Rec_801CB934 *w;
+            Rec_801CB934 *r;
+            if (mem == 0) {
+                fn_80232058(__files + 0xA0, lbl_8027DAB0 + 0x1C4);
+                fn_8022CF78();
+            }
+            tmp.data = mem;
+            tmp.cap = cap;
+            w = mem;
+            r = v->data;
+            end = r + v->size;
+            for (; r < pos; r++, w++, tmp.size++) {
+                Construct_801CB934(w, r);
+            }
+            for (; n > 0; w++, n--, tmp.size++) {
+                Construct_801CB934(w, value);
+            }
+            for (; r < end; r++, w++, tmp.size++) {
+                Construct_801CB934(w, r);
             }
         }
-
-        for (i = 0; i < count; i++) {
-            if (dst != 0) {
-                *(struct Raw32 *)dst = *(struct Raw32 *)fill;
-            }
-            tmp.size++;
-            dst += 0x20;
+        if (&tmp != v) {
+            u32 c;
+            Rec_801CB934 *d;
+            u32 s;
+            c = tmp.cap;
+            tmp.cap = v->cap;
+            v->cap = c;
+            d = tmp.data;
+            tmp.data = v->data;
+            v->data = d;
+            s = tmp.size;
+            tmp.size = v->size;
+            v->size = s;
         }
-
-        if (src < end) {
-            u32 copies;
-            copies = ((u32)(end + 0x1F) - (u32)src) >> 5;
-            for (i = 0; i < copies; i++) {
-                if (dst != 0) {
-                    *(struct Raw32 *)dst = *(struct Raw32 *)src;
-                }
-                tmp.size++;
-                dst += 0x20;
-                src += 0x20;
-            }
-        }
-
-        if (&tmp != vec) {
-            u32 oldCapacity;
-            u32 oldSize;
-            u8 *oldData;
-
-            oldCapacity = vec->capacity;
-            oldSize = vec->size;
-            oldData = vec->data;
-            vec->capacity = tmp.capacity;
-            vec->size = tmp.size;
-            vec->data = tmp.data;
-            tmp.capacity = oldCapacity;
-            tmp.size = oldSize;
-            tmp.data = oldData;
-        }
-
         fn_801CC030(&tmp);
         if (tmp.data != 0) {
             fn_800C428C(tmp.data);

@@ -115,6 +115,13 @@ s16 fn_8002134C(u8 *map, s8 x, s8 y);
 
 
 typedef struct {
+    u8 x;
+    u8 y;
+    u8 dir;
+    u16 cost;
+} FloodNode;
+
+typedef struct {
     u8 pad0[0xD];
     u8 unitId[0x1000];
     u8 terrainId[0x1000];
@@ -125,9 +132,9 @@ typedef struct {
     u8 pad3[0x14214 - 0x14194];
     u16 terrainCost[0x100];
     u8 pad4[0x242D8 - 0x14414];
-    u8 queue[2][0x600];
-    u8 *read;
-    u8 *write;
+    FloodNode queue[2][0x100];
+    FloodNode *read;
+    FloodNode *write;
     u8 slot;
     u8 count;
     u16 limit;
@@ -142,12 +149,10 @@ extern u8 lbl_802B14E4[];
 /* Relax the neighbour (tx, ty) of (x, y) and queue it, tagged with the
  * direction it was entered from. Cells holding a unit whose class is
  * blocked for this search are skipped. */
-static inline void FloodTryStep(FloodMap *self, s16 oldc, u32 tx, u32 ty, u8 dir)
+static inline void FloodTryStep(FloodMap *self, s16 oldc, int tx, int ty, u8 dir)
 {
-    s16 *costs = self->costs;
-    u8 tid = self->terrainId[(s8)tx + ((s8)ty << 6)];
     u8 uid = self->unitId[(s8)tx + ((s8)ty << 6)];
-    u16 neu = (u16)(oldc + self->terrainCost[tid]);
+    u16 neu = (u16)(oldc + self->terrainCost[self->terrainId[(s8)tx + ((s8)ty << 6)]]);
     u8 *unit;
 
     if (uid != 0) {
@@ -156,12 +161,12 @@ static inline void FloodTryStep(FloodMap *self, s16 oldc, u32 tx, u32 ty, u8 dir
             return;
         }
     }
-    if (neu < (u16)costs[(s8)tx + ((s8)ty << 6)] && neu <= self->limit) {
-        self->write[0] = tx;
-        self->write[1] = ty;
-        self->write[2] = dir;
-        *(u16 *)(self->write + 4) = neu;
-        self->write = self->write + 6;
+    if (neu < (u16)self->costs[(s8)tx + ((s8)ty << 6)] && neu <= self->limit) {
+        self->write->x = tx;
+        self->write->y = ty;
+        self->write->dir = dir;
+        self->write->cost = neu;
+        self->write++;
         self->count++;
         self->costs[(s8)tx + ((s8)ty << 6)] = (s16)neu;
     }
@@ -171,28 +176,24 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
 {
     void fn_80022DAC(void *, s32, s32);
     FloodMap *self = (FloodMap *)map;
-    u8 nx;
-    u8 ny;
-    u8 kind;
     u16 flags;
-    u16 cf;
-    s32 pos;
+    u16 tf;
 
     self->slot = 0;
     self->limit = range;
     self->read = self->queue[0];
     self->write = self->queue[1];
 
-    self->write[0] = x;
-    self->write[1] = y;
-    self->write[2] = 0x20;
-    *(u16 *)(self->write + 4) = 0;
-    self->write = self->write + 6;
-    self->write[2] = 0x10;
+    self->write->x = x;
+    self->write->y = y;
+    self->write->dir = 0x20;
+    self->write->cost = 0;
+    self->write++;
+    self->write->dir = 0x10;
 
-    fn_80022DAC(map, 0xB, -1);
+    fn_80022DAC(self, 0xB, -1);
 
-    ((u8 *)map)[0xC] = 0;
+    self->pad0[0xC] = 0;
     self->costs[(s8)x + ((s8)y << 6)] = 0;
 
     if ((u8)flagB == 0 || (u8)flagA == 0) {
@@ -211,87 +212,80 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
         self->read = self->queue[self->slot];
         self->count = 0;
 
-        if (self->read[2] == 0x10) {
+        if (self->read->dir == 0x10) {
             break;
         }
 
-        while ((kind = self->read[2]) != 0x10) {
-            ny = self->read[1];
-            nx = self->read[0];
-            pos = (s8)nx + ((s8)ny << 6);
-            flags = self->terrainFlags[pos];
+        while (self->read->dir != 0x10) {
+            tf = self->terrainFlags[(s8)self->read->x + ((s8)self->read->y << 6)];
+            flags = tf;
             if (self->flip != 0) {
-                flags = (u16)((flags ^ 0xF0) >> 4) & 0xFFF;
+                flags = (u16)(tf ^ 0xF0) >> 4;
             }
 
-            switch (kind) {
+            switch (self->read->dir) {
             case 0x20:
-                cf = flags;
-                if (cf & 0x8) {
-                    FloodTryStep(self, self->costs[pos], nx, ny - 1, 0x8);
+                if (flags & 0x8) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x, self->read->y - 1, 0x8);
                 }
-                if (cf & 0x4) {
-                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0], self->read[1] + 1, 0x4);
+                if (flags & 0x4) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x, self->read->y + 1, 0x4);
                 }
-                if (cf & 0x1) {
-                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] - 1, self->read[1], 0x1);
+                if (flags & 0x1) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x - 1, self->read->y, 0x1);
                 }
-                if (cf & 0x2) {
-                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] + 1, self->read[1], 0x2);
+                if (flags & 0x2) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x + 1, self->read->y, 0x2);
                 }
                 break;
             case 0x8:
-                cf = flags;
-                if (cf & 0x8) {
-                    FloodTryStep(self, self->costs[pos], nx, ny - 1, 0x8);
+                if (flags & 0x8) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x, self->read->y - 1, 0x8);
                 }
-                if (cf & 0x1) {
-                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] - 1, self->read[1], 0x1);
+                if (flags & 0x1) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x - 1, self->read->y, 0x1);
                 }
-                if (cf & 0x2) {
-                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] + 1, self->read[1], 0x2);
+                if (flags & 0x2) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x + 1, self->read->y, 0x2);
                 }
                 break;
             case 0x4:
-                cf = flags;
-                if (cf & 0x4) {
-                    FloodTryStep(self, self->costs[pos], nx, ny + 1, 0x4);
+                if (flags & 0x4) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x, self->read->y + 1, 0x4);
                 }
-                if (cf & 0x1) {
-                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] - 1, self->read[1], 0x1);
+                if (flags & 0x1) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x - 1, self->read->y, 0x1);
                 }
-                if (cf & 0x2) {
-                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] + 1, self->read[1], 0x2);
+                if (flags & 0x2) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x + 1, self->read->y, 0x2);
                 }
                 break;
             case 0x1:
-                cf = flags;
-                if (cf & 0x8) {
-                    FloodTryStep(self, self->costs[pos], nx, ny - 1, 0x8);
+                if (flags & 0x8) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x, self->read->y - 1, 0x8);
                 }
-                if (cf & 0x4) {
-                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0], self->read[1] + 1, 0x4);
+                if (flags & 0x4) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x, self->read->y + 1, 0x4);
                 }
-                if (cf & 0x1) {
-                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] - 1, self->read[1], 0x1);
+                if (flags & 0x1) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x - 1, self->read->y, 0x1);
                 }
                 break;
             case 0x2:
-                cf = flags;
-                if (cf & 0x8) {
-                    FloodTryStep(self, self->costs[pos], nx, ny - 1, 0x8);
+                if (flags & 0x8) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x, self->read->y - 1, 0x8);
                 }
-                if (cf & 0x4) {
-                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0], self->read[1] + 1, 0x4);
+                if (flags & 0x4) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x, self->read->y + 1, 0x4);
                 }
-                if (cf & 0x2) {
-                    FloodTryStep(self, self->costs[(s8)self->read[0] + ((s8)self->read[1] << 6)], self->read[0] + 1, self->read[1], 0x2);
+                if (flags & 0x2) {
+                    FloodTryStep(self, self->costs[(s8)self->read->x + ((s8)self->read->y << 6)], self->read->x + 1, self->read->y, 0x2);
                 }
                 break;
             }
 
-            self->write[2] = 0x10;
-            self->read = self->read + 6;
+            self->write->dir = 0x10;
+            self->read++;
         }
     }
 }

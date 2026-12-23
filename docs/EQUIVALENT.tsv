@@ -128,7 +128,6 @@ fn_800CE690	regs	48	1244	src/fepor/auto/text_800CE690.c
 fn_800D6374	renamed	2	1136	src/fepor/auto/text_800D6374.c
 fn_800D8928	sched	1	492	src/fepor/auto/text_80101F0C.c
 fn_800D9458	sched	1	940	src/fepor/auto/text_800D9458.c
-fn_800D9B10	slots	16	1980	src/fepor/auto/text_800E81A0.c
 fn_800DA368	sched	1	456	src/fepor/auto/text_800DA368.c
 fn_800DAB50	sched	1	1472	src/fepor/auto/text_80101F0C.c
 fn_800DBAB8	sched	1	160	src/fepor/auto/text_80101F0C.c
@@ -309,7 +308,6 @@ fn_801EA018	regs	17	560	src/fepor/auto/text_801E9E30.c
 fn_801EA618	regs	45	420	src/fepor/auto/text_801EA618.c
 fn_801F0A74	sched	1	336	src/fepor/auto/text_801F0A74.c
 fn_801F5FE0	regs	5	208	src/fepor/auto/text_801F196C.c
-fn_801F690C	sched	1	2184	src/fepor/auto/text_801F196C.c
 fn_801FB5D8	regs	10	1012	src/fepor/auto/text_801F196C.c
 fn_801FF190	sched	1	320	src/game/r801FC634/fn_801FF190.c
 fn_801FF6B8	sched	4	1608	src/game/r801FC634/fn_801FF6B8.c

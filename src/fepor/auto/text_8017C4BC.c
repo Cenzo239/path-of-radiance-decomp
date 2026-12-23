@@ -1599,27 +1599,81 @@ void fn_8017C478(void *arg0);
 
 
 static inline s16 GetS16_8017C4BC(const void *p) { return *(const s16 *)p; }
+#pragma push
+typedef struct Forge_8017C4BC {
+    u8 pad0[0x3C];
+    s16 left;              /* 0x3C */
+    s16 level;             /* 0x3E */
+    s32 unit;              /* 0x40 */
+    u8 pad44[0x51 - 0x44];
+    u8 upFlash;            /* 0x51 */
+    u8 pad52[0x5A - 0x52];
+    s16 upTimer;           /* 0x5A */
+    u8 pad5C[0x79 - 0x5C];
+    u8 downFlash;          /* 0x79 */
+    u8 pad7A[0x82 - 0x7A];
+    s16 downTimer;         /* 0x82 */
+} Forge_8017C4BC;
+typedef struct Party_8017C4BC { u8 pad0[0x1C]; s32 points; } Party_8017C4BC;
+extern u8 lbl_80330708[];
+#define gParty_8017C4BC ((Party_8017C4BC *)lbl_80330708)
+extern u8 lbl_80278838[];
+extern f32 lbl_8036ABD8;
+f32 fn_80037818(s32, u8);
+u8 fn_800386B0(s32);
+u8 fn_8003D13C(s32);
+u8 fn_80105BC0(s32, s32);
+static inline s32 Cost_8017C4BC(s32 unit, s16 level) {
+    s16 cost;
+    if (level == 0) {
+        cost = 0;
+    } else {
+    cost = lbl_8036ABD8 + fn_80037818(unit, level);
+    if (fn_80105BC0(unit + 0x1BC, 0x4B)) {
+        cost = cost * 10 / 7;
+    }
+    if (fn_80105BC0(unit + 0x1BC, 0xB)) {
+        cost = cost / 2;
+    }
+    if (cost < 1) {
+        cost = 1;
+    }
+    }
+    return cost;
+}
+static inline u8 CanPay_8017C4BC(s32 unit, s16 level, s32 points) { return Cost_8017C4BC(unit, level) <= points; }
+static inline s32 Rest_8017C4BC(s32 unit, s16 level, s32 points) { return points - Cost_8017C4BC(unit, level); }
+static inline s16 Level_8017C4BC(const Forge_8017C4BC *p) { return p->level; }
+static inline s32 Room_8017C4BC(const Forge_8017C4BC *p) { return fn_8003D13C(p->unit) - p->level; }
+static inline u8 CanRaise_8017C4BC(const Forge_8017C4BC *p) {
+    return Room_8017C4BC(p) > 0 && CanPay_8017C4BC(p->unit, p->level + 1, gParty_8017C4BC->points);
+}
+static inline u8 CanRaiseFrom_8017C4BC(const Forge_8017C4BC *p, s16 level) {
+    return fn_8003D13C(p->unit) - level > 0 && CanPay_8017C4BC(p->unit, p->level + 1, gParty_8017C4BC->points);
+}
+static inline void SetLevel_8017C4BC(Forge_8017C4BC *p, s16 level) {
+    p->level = level;
+    p->left = Rest_8017C4BC(p->unit, Level_8017C4BC(p), gParty_8017C4BC->points);
+}
+static inline void Up_8017C4BC(Forge_8017C4BC *p) {
+    void fn_801475FC(void *, int);
+    fn_801475FC(lbl_80278838 + 0x1D, 0x64);
+    p->upTimer = 1;
+    p->upFlash = 1;
+}
+static inline void Down_8017C4BC(Forge_8017C4BC *p) {
+    void fn_801475FC(void *, int);
+    fn_801475FC(lbl_80278838 + 0x1D, 0x64);
+    p->downTimer = 1;
+    p->downFlash = 1;
+}
 void fn_8017C4BC(void *arg0) {
-    f32 fn_80037818(s32, u8);
-    u8 fn_800386B0(s32);
-    u8 fn_8003D13C(s32);
-    u8 fn_80105BC0(s32, s32);
-    void fn_801475FC(void*, int);
-    extern u8 lbl_80278838[];
-    extern u8 lbl_80330708[];
     extern u32 lbl_80367110;
     extern void *lbl_80367240;
-    extern f32 lbl_8036ABD8;
-
+    Forge_8017C4BC *self = (Forge_8017C4BC *)arg0;
     u8 skip;
     u32 buttons;
-    u32 can;
-    s32 diff;
-    s16 field;
-    s16 cost;
-    s16 next;
-    s32 unit;
-    int limit;
+    s16 level;
 
     skip = 0;
     if ((lbl_80367110 & 0x10) && !(lbl_80367110 & 0x20)) {
@@ -1628,201 +1682,33 @@ void fn_8017C4BC(void *arg0) {
     if (skip != 0) {
         return;
     }
-
-    {
-        void *p = lbl_80367240;
-        unit = *(s32 *)((u8 *)arg0 + 0x40);
-        buttons = *(u32 *)((u8 *)p + 0x10);
-        diff = (u8)fn_8003D13C(unit);
-        field = *(s16 *)((u8 *)arg0 + 0x3E);
-        diff = diff - field;
-    }
-    can = (u32)(-diff & ~diff) >> 31;
-    if (can != 0) {
-        next = field + 1;
-        unit = *(s32 *)((u8 *)arg0 + 0x40);
-        limit = *(s32 *)(lbl_80330708 + 0x1C);
-        if (next == 0) {
-            cost = 0;
-        } else {
-            cost = (s16)(lbl_8036ABD8 + fn_80037818(unit, (u8)next));
-            if (fn_80105BC0(unit + 0x1BC, 0x4B) != 0) {
-                cost = (s16)((cost * 10) / 7);
-            }
-            if (fn_80105BC0(unit + 0x1BC, 0xB) != 0) {
-                cost = (s16)((s32)(((u32)cost >> 31) + cost) >> 1);
-            }
-            if (cost < 1) {
-                cost = 1;
-            }
-        }
-        can = cost <= limit;
-    }
-    if ((u8)can != 0 && (buttons & 0x08000008)) {
-        field = *(s16 *)((u8 *)arg0 + 0x3E);
-        *(s16 *)((u8 *)arg0 + 0x3E) = field + 1;
-        next = GetS16_8017C4BC((u8 *)arg0 + 0x3E);
-        limit = *(s32 *)(lbl_80330708 + 0x1C);
-        unit = *(s32 *)((u8 *)arg0 + 0x40);
-        if (next == 0) {
-            cost = 0;
-        } else {
-            cost = (s16)(lbl_8036ABD8 + fn_80037818(unit, (u8)next));
-            if (fn_80105BC0(unit + 0x1BC, 0x4B) != 0) {
-                cost = (s16)((cost * 10) / 7);
-            }
-            if (fn_80105BC0(unit + 0x1BC, 0xB) != 0) {
-                cost = (s16)((s32)(((u32)cost >> 31) + cost) >> 1);
-            }
-            if (cost < 1) {
-                cost = 1;
-            }
-        }
-        *(s16 *)((u8 *)arg0 + 0x3C) = (s16)(limit - cost);
-        fn_801475FC(lbl_80278838 + 0x1D, 0x64);
-        *(s16 *)((u8 *)arg0 + 0x5A) = 1;
-        *((u8 *)arg0 + 0x51) = 1;
+    buttons = *(u32 *)((u8 *)lbl_80367240 + 0x10);
+    if (CanRaise_8017C4BC(self) && (buttons & 0x08000008)) {
+        SetLevel_8017C4BC(self, self->level + 1);
+        Up_8017C4BC(self);
         return;
     }
-
-    field = GetS16_8017C4BC((u8 *)arg0 + 0x3E);
-    if (field > 0 && (buttons & 0x04000004)) {
-        *(s16 *)((u8 *)arg0 + 0x3E) = field - 1;
-        next = GetS16_8017C4BC((u8 *)arg0 + 0x3E);
-        limit = *(s32 *)(lbl_80330708 + 0x1C);
-        unit = *(s32 *)((u8 *)arg0 + 0x40);
-        if (next == 0) {
-            cost = 0;
-        } else {
-            cost = (s16)(lbl_8036ABD8 + fn_80037818(unit, (u8)next));
-            if (fn_80105BC0(unit + 0x1BC, 0x4B) != 0) {
-                cost = (s16)((cost * 10) / 7);
-            }
-            if (fn_80105BC0(unit + 0x1BC, 0xB) != 0) {
-                cost = (s16)((s32)(((u32)cost >> 31) + cost) >> 1);
-            }
-            if (cost < 1) {
-                cost = 1;
-            }
-        }
-        *(s16 *)((u8 *)arg0 + 0x3C) = (s16)(limit - cost);
-        fn_801475FC(lbl_80278838 + 0x1D, 0x64);
-        *(s16 *)((u8 *)arg0 + 0x82) = 1;
-        *((u8 *)arg0 + 0x79) = 1;
+    level = Level_8017C4BC(self);
+    if (level > 0 && (buttons & 0x04000004)) {
+        SetLevel_8017C4BC(self, self->level - 1);
+        Down_8017C4BC(self);
         return;
     }
-
-    diff = (u8)fn_8003D13C(*(s32 *)((u8 *)arg0 + 0x40)) - field;
-    can = (u32)(-diff & ~diff) >> 31;
-    if (can != 0) {
-        unit = *(s32 *)((u8 *)arg0 + 0x40);
-        next = (s16)(*(s16 *)((u8 *)arg0 + 0x3E) + 1);
-        limit = *(s32 *)(lbl_80330708 + 0x1C);
-        if (next == 0) {
-            cost = 0;
-        } else {
-            cost = (s16)(lbl_8036ABD8 + fn_80037818(unit, (u8)next));
-            if (fn_80105BC0(unit + 0x1BC, 0x4B) != 0) {
-                cost = (s16)((cost * 10) / 7);
-            }
-            if (fn_80105BC0(unit + 0x1BC, 0xB) != 0) {
-                cost = (s16)((s32)(((u32)cost >> 31) + cost) >> 1);
-            }
-            if (cost < 1) {
-                cost = 1;
-            }
+    if (CanRaiseFrom_8017C4BC(self, level) && (buttons & 0x02000002)) {
+        while (CanRaise_8017C4BC(self)) {
+            SetLevel_8017C4BC(self, self->level + 1);
+            if (fn_800386B0(self->unit) + Level_8017C4BC(self) == 0x64) break;
         }
-        can = cost <= limit;
-    }
-    if ((u8)can != 0 && (buttons & 0x02000002)) {
-        goto check_inc;
-        do {
-            *(s16 *)((u8 *)arg0 + 0x3E) = (s16)(*(s16 *)((u8 *)arg0 + 0x3E) + 1);
-            next = GetS16_8017C4BC((u8 *)arg0 + 0x3E);
-            limit = *(s32 *)(lbl_80330708 + 0x1C);
-            unit = *(s32 *)((u8 *)arg0 + 0x40);
-            if (next == 0) {
-                cost = 0;
-            } else {
-                cost = (s16)(lbl_8036ABD8 + fn_80037818(unit, (u8)next));
-                if (fn_80105BC0(unit + 0x1BC, 0x4B) != 0) {
-                    cost = (s16)((cost * 10) / 7);
-                }
-                if (fn_80105BC0(unit + 0x1BC, 0xB) != 0) {
-                    cost = (s16)((s32)(((u32)cost >> 31) + cost) >> 1);
-                }
-                if (cost < 1) {
-                    cost = 1;
-                }
-            }
-            *(s16 *)((u8 *)arg0 + 0x3C) = (s16)(limit - cost);
-            if ((s32)((u8)fn_800386B0(*(s32 *)((u8 *)arg0 + 0x40)) + GetS16_8017C4BC((u8 *)arg0 + 0x3E)) == 0x64) {
-                break;
-            }
-        check_inc:
-            field = *(s16 *)((u8 *)arg0 + 0x3E);
-            diff = (u8)fn_8003D13C(*(s32 *)((u8 *)arg0 + 0x40)) - field;
-            can = (u32)(-diff & ~diff) >> 31;
-            if (can != 0) {
-                next = field + 1;
-                unit = *(s32 *)((u8 *)arg0 + 0x40);
-                limit = *(s32 *)(lbl_80330708 + 0x1C);
-                if (next == 0) {
-                    cost = 0;
-                } else {
-                    cost = (s16)(lbl_8036ABD8 + fn_80037818(unit, (u8)next));
-                    if (fn_80105BC0(unit + 0x1BC, 0x4B) != 0) {
-                        cost = (s16)((cost * 10) / 7);
-                    }
-                    if (fn_80105BC0(unit + 0x1BC, 0xB) != 0) {
-                        cost = (s16)((s32)(((u32)cost >> 31) + cost) >> 1);
-                    }
-                    if (cost < 1) {
-                        cost = 1;
-                    }
-                }
-                can = cost <= limit;
-            }
-        } while ((u8)can != 0);
-        fn_801475FC(lbl_80278838 + 0x1D, 0x64);
-        *(s16 *)((u8 *)arg0 + 0x5A) = 1;
-        *((u8 *)arg0 + 0x51) = 1;
-        return;
-    }
-
-    if (*(s16 *)((u8 *)arg0 + 0x3E) > 0 && (buttons & 0x01000001)) {
-        goto check_dec;
-        do {
-            *(s16 *)((u8 *)arg0 + 0x3E) = (s16)(*(s16 *)((u8 *)arg0 + 0x3E) - 1);
-            next = GetS16_8017C4BC((u8 *)arg0 + 0x3E);
-            limit = *(s32 *)(lbl_80330708 + 0x1C);
-            unit = *(s32 *)((u8 *)arg0 + 0x40);
-            if (next == 0) {
-                cost = 0;
-            } else {
-                cost = (s16)(lbl_8036ABD8 + fn_80037818(unit, (u8)next));
-                if (fn_80105BC0(unit + 0x1BC, 0x4B) != 0) {
-                    cost = (s16)((cost * 10) / 7);
-                }
-                if (fn_80105BC0(unit + 0x1BC, 0xB) != 0) {
-                    cost = (s16)((s32)(((u32)cost >> 31) + cost) >> 1);
-                }
-                if (cost < 1) {
-                    cost = 1;
-                }
-            }
-            *(s16 *)((u8 *)arg0 + 0x3C) = (s16)(limit - cost);
-        check_dec:
-            if ((s32)((u8)fn_800386B0(*(s32 *)((u8 *)arg0 + 0x40)) + *(s16 *)((u8 *)arg0 + 0x3E)) == 0x64) {
-                break;
-            }
-        } while (*(s16 *)((u8 *)arg0 + 0x3E) > 0);
-        fn_801475FC(lbl_80278838 + 0x1D, 0x64);
-        *(s16 *)((u8 *)arg0 + 0x82) = 1;
-        *((u8 *)arg0 + 0x79) = 1;
+        Up_8017C4BC(self);
+    } else if (Level_8017C4BC(self) > 0 && (buttons & 0x01000001)) {
+        while (Level_8017C4BC(self) > 0) {
+            SetLevel_8017C4BC(self, self->level - 1);
+            if (fn_800386B0(self->unit) + Level_8017C4BC(self) == 0x64) break;
+        }
+        Down_8017C4BC(self);
     }
 }
-
+#pragma pop
 #pragma dont_inline on
 #pragma global_optimizer off
 #pragma optimization_level 3

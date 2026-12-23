@@ -1,13 +1,9 @@
 #include "m2c_prelude.h"
 
 #pragma use_lmw_stmw on
-/* wip draft (round 32 rewrite as C++ via #pragma cplusplus: virtual calls, window/list struct views, list-iterator advance
-   inline, for_each with a bound pointer-to-member, real prototypes and locals): fn_801D2118.
-   Draws a scrolling list window: scrolls the row offset towards 0, draws each visible row's text, then each row's model
-   (rotated, scaled, placed beside the row), then the arrow buttons, the scroll bar extents and the child items. Not built; compiles with cflags_game but does not match
-   (386/454 words differ, 0xC bytes short, ~311 diff ops: register colouring; the original keeps rowH/rows unextended in
-   registers and re-extends at each use, and computes the row y as scroll + ((i*h + y) + rowH), which suggests the two row
-   loops were inlines with s16 parameters). */
+/* Draws a scrolling list window: scrolls the row offset towards 0, draws each visible row's text, then each row's model
+   (rotated, scaled, placed beside the row), then the arrow buttons, the scroll bar extents and the child items.
+   Not exact yet: what is left is register numbering and the place of two sign extensions. */
 #pragma cplusplus on
 
 typedef f32 Mtx[3][4];
@@ -190,25 +186,29 @@ struct ListWin {
 };
 
 extern "C" void fn_801D2118(ListWin *w, s32 arg1) {
-    Mtx m;
-    Mtx rotY;
-    Vec ofs;
-    s16 rows;
     s16 top;
+    s16 x;
+    f32 fx;
+    s16 end;
+    s16 n;
     s16 row;
-    s16 h;
-    s16 scroll;
+    s16 row2;
+    s32 end2;
+    GModel *model;
+    s16 i;
+    s32 scroll;
+    s32 rows;
+    s16 f;
+    f32 fy;
     s32 sign;
     s16 dir;
-    s16 i;
-    s32 end;
-    s16 x;
-    GModel *model;
+    Vec ofs;
+    s16 h;
+    Mtx m;
+    s16 i2;
     s16 ry;
-    f32 fx;
-    f32 fy;
-    s16 n;
-    s16 f;
+    Mtx rotY;
+    s16 x2;
 
     w->vE();
     w->v3(arg1);
@@ -233,18 +233,18 @@ extern "C" void fn_801D2118(ListWin *w, s32 arg1) {
     h = w->RowH();
     scroll = w->scroll;
     if (w->scroll < 0.0f) {
-        if ((w->scroll += h * 0.25f) >= -lbl_80367098[0]) {
+        if ((*(volatile f32 *)&w->scroll += h * 0.25f) >= -lbl_80367098[0]) {
             w->scroll = 0.0f;
         }
     } else if (w->scroll > 0.0f) {
-        if ((w->scroll -= h * 0.25f) <= lbl_80367098[0]) {
+        if ((*(volatile f32 *)&w->scroll -= h * 0.25f) <= lbl_80367098[0]) {
             w->scroll = 0.0f;
         }
     }
-    if (scroll < 0) {
+    if ((s16)scroll < 0) {
         sign = -1;
     } else {
-        sign = scroll > 0;
+        sign = (s16)scroll > 0;
     }
     dir = sign;
     if (dir > 0 && top >= 0) {
@@ -253,9 +253,9 @@ extern "C" void fn_801D2118(ListWin *w, s32 arg1) {
     {
         Iter it(w->head);
         Advance(it, row);
-        x = w->x;
+        x = (s16)w->x;
         i = (dir > 0) ? -1 : 0;
-        end = rows;
+        end = (s16)rows;
         if (dir < 0) {
             end++;
         }
@@ -263,7 +263,7 @@ extern "C" void fn_801D2118(ListWin *w, s32 arg1) {
             if ((u32)row >= w->count) {
                 break;
             }
-            w->DrawRow(x, (s16)(scroll + (i * h + w->y)), it.n->val);
+            w->DrawRow(x, (s16)((s16)scroll + i * h + w->y), it.n->val);
             it.n = it.n->next;
         }
     }
@@ -271,14 +271,14 @@ extern "C" void fn_801D2118(ListWin *w, s32 arg1) {
     fn_80009B98();
     fn_8000A248();
     w->v3(arg1);
-    row = w->first;
-    if (dir > 0 && row >= 0) {
-        row--;
+    row2 = w->first;
+    if (dir > 0 && row2 >= 0) {
+        row2--;
     }
     {
         Iter it(w->head);
-        Advance(it, row);
-        x = w->x - 0x10;
+        Advance(it, row2);
+        x2 = w->x - 0x10;
         PSMTXRotRad(rotY, 'y', -0.5235988f);
         PSMTXRotRad(m, 'x', 3.6651914f);
         PSMTXConcat(m, rotY, m);
@@ -297,19 +297,19 @@ extern "C" void fn_801D2118(ListWin *w, s32 arg1) {
         fn_8000A258();
         fn_80009C0C(-0.1f);
         fn_8000A248();
-        i = (dir > 0) ? -1 : 0;
-        end = rows;
+        i2 = (dir > 0) ? -1 : 0;
+        end2 = (s16)rows;
         if (dir < 0) {
-            end++;
+            end2++;
         }
-        for (; i < end; i++, row++) {
-            if ((u32)row >= w->count) {
+        for (; i2 < (s16)end2; i2++, row2++) {
+            if ((u32)row2 >= w->count) {
                 break;
             }
-            ry = scroll + (i * h + w->y + w->rowH);
+            ry = (s16)scroll + i2 * h + w->y + w->rowH;
             model = it.n->val.model;
             if (model != NULL) {
-                fx = x + w->xA;
+                fx = x2 + w->xA;
                 fy = ry + w->xC;
                 fn_8004BD1C(it.n->val.x8, &ofs, 2.5f);
                 fx += ofs.x;
@@ -340,17 +340,16 @@ extern "C" void fn_801D2118(ListWin *w, s32 arg1) {
     fn_8000A258();
     fn_80009C0C(-3.0f);
     fn_8000A248();
-    w->up.active = w->first > 0;
     n = w->count;
-    f = w->first;
-    w->down.active = f < n - w->VisibleRows();
+    w->up.active = w->first > 0;
+    f = w->First();
+    w->down.active = f < n - (s16)w->VisibleRows();
     w->up.Draw(0x10);
     w->down.Draw(0x10);
-    w->bar->Set(n * h, rows * h, h * w->first - scroll);
+    w->bar->Set(n * h, rows * h, h * w->first - (s16)scroll);
     {
         BoundCall call(&Child::Draw, arg1);
         ForEach(w->children.next, (CNode *)&w->children, call);
     }
 }
-#pragma use_lmw_stmw reset
 #pragma use_lmw_stmw reset

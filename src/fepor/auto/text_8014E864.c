@@ -55,12 +55,56 @@ extern f64 lbl_8036A828;
 extern f64 lbl_8036A830;
 extern u8 lbl_80277320[];
 #pragma use_lmw_stmw on
-void fn_8014E864(void *arg0) {
+typedef struct { f32 x, y, z; } Vec_8014E864;
+typedef struct Node_8014E864 {
+    u32 flags;             /* 0x00 */
+    u8 pad4[8];
+    u32 order;             /* 0x0C */
+    f32 px, py, pz;        /* 0x10, also the start of a ready matrix or a quaternion */
+    f32 rotX, rotY, rotZ;  /* 0x1C */
+    f32 sx, sy, sz;        /* 0x28 */
+} Node_8014E864;
+typedef struct Part_8014E864 {
+    u8 pad0[6];
+    u16 flags;             /* 0x06 */
+    u8 pad8[2];
+    s16 material;          /* 0x0A */
+    u8 padC[4];
+    s16 width;             /* 0x10 */
+    u8 pad12[2];
+    s16 tail;              /* 0x14 */
+    u8 pad16[8];
+    u16 count;             /* 0x1E */
+    u8 pad20[0x14];
+} Part_8014E864;
+typedef struct Mesh_8014E864 { u8 pad0[6]; u16 count; Part_8014E864 parts[1]; } Mesh_8014E864;
+typedef struct Line_8014E864 {
+    Vec_8014E864 pos;      /* 0x00 */
+    Vec_8014E864 dir;      /* 0x0C */
+    u8 pad18[4];
+    f32 len;               /* 0x1C */
+    u8 pad20[8];
+    u8 a, r, g, b;         /* 0x28 */
+} Line_8014E864;
+static inline void Pos3f_8014E864(f32 x, f32 y, f32 z) {
+    *(volatile f32 *)0xCC008000 = x;
+    *(volatile f32 *)0xCC008000 = y;
+    *(volatile f32 *)0xCC008000 = z;
+}
+static inline void Color4_8014E864(u8 r, u8 g, u8 b, u8 a) {
+    *(volatile u8 *)0xCC008000 = r;
+    *(volatile u8 *)0xCC008000 = g;
+    *(volatile u8 *)0xCC008000 = b;
+    *(volatile u8 *)0xCC008000 = a;
+}
+#pragma push
+#pragma opt_loop_invariants off
+void fn_8014E864(Node_8014E864 *self) {
     void *fn_80060638(void *);
     void *fn_80060664(void *);
     void *fn_8006060C(void *);
     void fn_8006C748(void *, s32);
-    void fn_8006C6F8(void *);
+    void fn_8006C6F8(void *, s32);
     void GXSetNumChans(s32);
     void GXSetChanCtrl(s32, s32, s32, s32, s32, s32, s32);
     void GXSetBlendMode(s32, s32, s32, s32);
@@ -88,182 +132,153 @@ void fn_8014E864(void *arg0) {
     void GXSetLineWidth(s32, s32);
     void GXBegin(s32, s32, s32);
 
-    u8 bufF8[0x30];
-    u8 bufC8[0x30];
-    u8 buf98[0x30];
-    u8 buf68[0x30];
-    u8 buf38[0x30];
-    u8 buf8[0x30];
-    void *unk31;
-    void *obj54;
-    void *mesh;
-    u8 *entry;
-    void *unk22;
-    u8 *mtx;
-    s32 i;
-    s32 off;
+    f32 mtx[3][4];
+    f32 rot2[3][4];
+    f32 rot1[3][4];
+    f32 rot0[3][4];
+    f32 trans[3][4];
+    f32 scl[3][4];
     void *vtx;
-    void *base;
-    s32 mode;
-    f32 scale;
+    s32 k;
+    u8 *mat;
+    void *anim;
+    u8 *model;
+    f32 *pose;
     s32 w;
-    s32 vi;
-    u8 *vp;
+    u8 *obj;
+    Line_8014E864 *line;
+    Line_8014E864 *p;
+    f32 fade;
+    Part_8014E864 *part;
+    Mesh_8014E864 *mesh;
+    s32 i;
 
-    unk31 = fn_80060638(arg0);
-    fn_80060664(arg0);
-    obj54 = *(void **)((u8 *)arg0 + 0x54);
-    mesh = *(void **)((u8 *)obj54 + 0x34);
-    entry = (u8 *)mesh + 8;
-    unk22 = fn_8006060C(arg0);
-    fn_8006C748(arg0, 2);
-    mtx = (u8 *)arg0 + 0x10;
-    i = 0;
-    off = 0;
+    model = (u8 *)fn_80060638(self);
+    fn_80060664(self);
+    obj = *(u8 **)((u8 *)self + 0x54);
+    mesh = *(Mesh_8014E864 **)(obj + 0x34);
+    part = mesh->parts;
+    anim = fn_8006060C(self);
+    fn_8006C748(self, 2);
+    pose = &self->px;
+    for (i = 0; i < mesh->count; i++, part++) {
+        if ((self->flags & 0x400000) && !(part->flags & 0x800)) continue;
+        mat = *(u8 **)(model + 0x34) + part->material * 0x20;
+        vtx = (*(void ***)(obj + 0x38))[i];
+        GXSetNumChans(1);
+        GXSetChanCtrl(0, 0, 0, 1, 0, 0, 2);
+        GXSetChanCtrl(2, 0, 1, 1, 0, 0, 2);
+        GXSetBlendMode(1, 4, 5, 0);
+        if (part->flags & 0x1000) {
+            GXSetBlendMode(1, 4, 1, 0);
+        }
+        if (part->flags & 0x2000) {
+            GXSetBlendMode(3, 0, 0, 0);
+        }
+        if (part->flags & 0x4000) {
+            GXSetZMode(0, 3, 0);
+        }
+        if (part->flags & 0x8000) {
+            GXSetChanCtrl(0, 1, 0, 1, 1, 0, 2);
+        }
 
-    for (;;) {
-        if (i >= (s32)*(u16 *)((u8 *)mesh + 6)) {
+        switch (self->order) {
+        case 1:
+            PSMTXRotRad(rot0, 0x58, lbl_8036A818 * self->rotX);
+            PSMTXRotRad(rot1, 0x59, lbl_8036A818 * self->rotY);
+            PSMTXRotRad(rot2, 0x5a, lbl_8036A818 * self->rotZ);
+            goto compose;
+        case 2:
+            PSMTXRotRad(rot0, 0x59, lbl_8036A818 * self->rotY);
+            PSMTXRotRad(rot1, 0x5a, lbl_8036A818 * self->rotZ);
+            PSMTXRotRad(rot2, 0x58, lbl_8036A818 * self->rotX);
+            goto compose;
+        case 3:
+            PSMTXRotRad(rot0, 0x5a, lbl_8036A818 * self->rotZ);
+            PSMTXRotRad(rot1, 0x58, lbl_8036A818 * self->rotX);
+            PSMTXRotRad(rot2, 0x59, lbl_8036A818 * self->rotY);
+            goto compose;
+        case 4:
+            PSMTXRotRad(rot0, 0x58, lbl_8036A818 * self->rotX);
+            PSMTXRotRad(rot1, 0x5a, lbl_8036A818 * self->rotZ);
+            PSMTXRotRad(rot2, 0x59, lbl_8036A818 * self->rotY);
+            goto compose;
+        case 5:
+            PSMTXRotRad(rot0, 0x59, lbl_8036A818 * self->rotY);
+            PSMTXRotRad(rot1, 0x58, lbl_8036A818 * self->rotX);
+            PSMTXRotRad(rot2, 0x5a, lbl_8036A818 * self->rotZ);
+            goto compose;
+        case 6:
+            PSMTXRotRad(rot0, 0x5a, lbl_8036A818 * self->rotZ);
+            PSMTXRotRad(rot1, 0x59, lbl_8036A818 * self->rotY);
+            PSMTXRotRad(rot2, 0x58, lbl_8036A818 * self->rotX);
+            goto compose;
+        case 8:
+            PSMTXScale(scl, self->sx, self->sy, self->sz);
+            PSMTXTrans(trans, self->px, self->py, self->pz);
+            C_QUATMtx(pose, rot0);
+            PSMTXConcat(rot0, scl, mtx);
+            PSMTXConcat(rot0, mtx, mtx);
+            PSMTXConcat(trans, mtx, mtx);
+            break;
+        case 7:
+            PSMTXCopy(pose, mtx);
+            break;
+        default:
+            fn_8006DA64(lbl_80277320, 0xB8, lbl_80277320 + 8);
+        compose:
+            PSMTXScale(scl, self->sx, self->sy, self->sz);
+            PSMTXTrans(trans, self->px, self->py, self->pz);
+            PSMTXConcat(rot0, scl, mtx);
+            PSMTXConcat(rot1, mtx, mtx);
+            PSMTXConcat(rot2, mtx, mtx);
+            PSMTXConcat(trans, mtx, mtx);
             break;
         }
-        if ((*(u32 *)arg0 & 0x00400000) != 0) {
-            if ((*(u16 *)(entry + 6) & 0x0800) != 0) {
-                vtx = *(void **)(*(u8 **)((u8 *)obj54 + 0x38) + off);
-                base = (u8 *)*(void **)((u8 *)unk31 + 0x34) + (*(s16 *)(entry + 0xA) << 5);
-                GXSetNumChans(1);
-                GXSetChanCtrl(0, 0, 0, 1, 0, 0, 2);
-                GXSetChanCtrl(2, 0, 1, 1, 0, 0, 2);
-                GXSetBlendMode(1, 4, 5, 0);
-                if (*(u16 *)(entry + 6) & 0x1000) {
-                    GXSetBlendMode(1, 4, 1, 0);
-                }
-                if (*(u16 *)(entry + 6) & 0x2000) {
-                    GXSetBlendMode(3, 0, 0, 0);
-                }
-                if (*(u16 *)(entry + 6) & 0x4000) {
-                    GXSetZMode(0, 3, 0);
-                }
-                if (*(u16 *)(entry + 6) & 0x8000) {
-                    GXSetChanCtrl(0, 1, 0, 1, 1, 0, 2);
-                }
-
-                switch (*(u32 *)((u8 *)arg0 + 0xC)) {
-                case 1:
-                    PSMTXRotRad(buf68, 0x58, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x1C));
-                    PSMTXRotRad(buf98, 0x59, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x20));
-                    PSMTXRotRad(bufC8, 0x5A, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x24));
-                    goto perm_join;
-                case 2:
-                    PSMTXRotRad(buf68, 0x59, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x20));
-                    PSMTXRotRad(buf98, 0x5A, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x24));
-                    PSMTXRotRad(bufC8, 0x58, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x1C));
-                    goto perm_join;
-                case 3:
-                    PSMTXRotRad(buf68, 0x5A, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x24));
-                    PSMTXRotRad(buf98, 0x58, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x1C));
-                    PSMTXRotRad(bufC8, 0x59, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x20));
-                    goto perm_join;
-                case 4:
-                    PSMTXRotRad(buf68, 0x58, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x1C));
-                    PSMTXRotRad(buf98, 0x5A, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x24));
-                    PSMTXRotRad(bufC8, 0x59, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x20));
-                    goto perm_join;
-                case 5:
-                    PSMTXRotRad(buf68, 0x59, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x20));
-                    PSMTXRotRad(buf98, 0x58, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x1C));
-                    PSMTXRotRad(bufC8, 0x5A, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x24));
-                    goto perm_join;
-                case 6:
-                    PSMTXRotRad(buf68, 0x5A, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x24));
-                    PSMTXRotRad(buf98, 0x59, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x20));
-                    PSMTXRotRad(bufC8, 0x58, lbl_8036A818 * *(f32 *)((u8 *)arg0 + 0x1C));
-                    goto perm_join;
-                case 8:
-                    PSMTXScale(buf8, *(f32 *)((u8 *)arg0 + 0x28), *(f32 *)((u8 *)arg0 + 0x2C), *(f32 *)((u8 *)arg0 + 0x30));
-                    PSMTXTrans(buf38, *(f32 *)((u8 *)arg0 + 0x10), *(f32 *)((u8 *)arg0 + 0x14), *(f32 *)((u8 *)arg0 + 0x18));
-                    C_QUATMtx(mtx, buf68);
-                    PSMTXConcat(buf68, buf8, bufF8);
-                    PSMTXConcat(buf68, bufF8, bufF8);
-                    PSMTXConcat(buf38, bufF8, bufF8);
-                    goto after_mtx;
-                case 7:
-                    PSMTXCopy(mtx, bufF8);
-                    goto after_mtx;
-                case 0:
-                default:
-                    fn_8006DA64(lbl_80277320, 0xB8, lbl_80277320 + 8);
-                perm_join:
-                    PSMTXScale(buf8, *(f32 *)((u8 *)arg0 + 0x28), *(f32 *)((u8 *)arg0 + 0x2C), *(f32 *)((u8 *)arg0 + 0x30));
-                    PSMTXTrans(buf38, *(f32 *)((u8 *)arg0 + 0x10), *(f32 *)((u8 *)arg0 + 0x14), *(f32 *)((u8 *)arg0 + 0x18));
-                    PSMTXConcat(buf68, buf8, bufF8);
-                    PSMTXConcat(buf98, bufF8, bufF8);
-                    PSMTXConcat(bufC8, bufF8, bufF8);
-                    PSMTXConcat(buf38, bufF8, bufF8);
-                after_mtx:
-                    PSMTXConcat(fn_80067FDC(), bufF8, bufF8);
-                    GXLoadPosMtxImm(bufF8, 0);
-                    GXSetCurrentMtx(0);
-
-                    mode = *(u16 *)(entry + 6) & 7;
-                    switch (mode) {
-                    case 1:
-                        fn_801502EC(entry, vtx, base, unk22);
-                        break;
-                    case 2:
-                        base = vtx;
-                        GXClearVtxDesc();
-                        GXSetVtxDesc(9, 1);
-                        GXSetVtxDesc(11, 1);
-                        GXSetVtxAttrFmt(0, 9, 1, 4, 0);
-                        GXSetVtxAttrFmt(0, 11, 1, 5, 0);
-                        GXSetNumTexGens(0);
-                        GXSetNumTevStages(1);
-                        GXSetTevOrder(0, 0xFF, 0xFF, 4);
-                        GXSetTevOp(0, 4);
-                        GXSetCullMode(0);
-                        w = (s32)(lbl_8036A81C * (f32)*(s16 *)(entry + 0x10));
-                        scale = lbl_8036A81C * (f32)*(s16 *)(entry + 0x14);
-                        if (w > 0x28) {
-                            w = 0x28;
-                        }
-                        GXSetLineWidth((s32)(lbl_8036A820 * (f32)w), 0);
-                        for (vi = 0; vi < (s32)*(u16 *)(entry + 0x1E); vi++) {
-                            vp = (u8 *)base;
-                            base = (u8 *)base + 0x2C;
-                            if (vp[0x28] != 0) {
-                                GXBegin(0xA8, 0, 2);
-                                *(volatile f32 *)0xCC008000 = *(f32 *)(vp + 0);
-                                *(volatile f32 *)0xCC008000 = *(f32 *)(vp + 4);
-                                *(volatile f32 *)0xCC008000 = *(f32 *)(vp + 8);
-                                *(volatile u8 *)0xCC008000 = vp[0x29];
-                                *(volatile u8 *)0xCC008000 = vp[0x2A];
-                                *(volatile u8 *)0xCC008000 = vp[0x2B];
-                                *(volatile u8 *)0xCC008000 = vp[0x28];
-                                *(volatile f32 *)0xCC008000 = *(f32 *)(vp + 0) - *(f32 *)(vp + 0xC) * *(f32 *)(vp + 0x1C);
-                                *(volatile f32 *)0xCC008000 = *(f32 *)(vp + 4) - *(f32 *)(vp + 0x10) * *(f32 *)(vp + 0x1C);
-                                *(volatile f32 *)0xCC008000 = *(f32 *)(vp + 8) - *(f32 *)(vp + 0x14) * *(f32 *)(vp + 0x1C);
-                                *(volatile u8 *)0xCC008000 = vp[0x29];
-                                *(volatile u8 *)0xCC008000 = vp[0x2A];
-                                *(volatile u8 *)0xCC008000 = vp[0x2B];
-                                *(volatile u8 *)0xCC008000 = (u8)(s32)((f32)vp[0x28] * scale);
-                            }
-                        }
-                        break;
-                    case 4:
-                        fn_8014EFB8(arg0, entry, vtx, base, unk22);
-                        break;
-                    }
-                }
+        PSMTXConcat(fn_80067FDC(), mtx, mtx);
+        GXLoadPosMtxImm(mtx, 0);
+        GXSetCurrentMtx(0);
+        switch (part->flags & 7) {
+        case 1:
+            fn_801502EC(part, vtx, mat, anim);
+            break;
+        case 2: {
+            line = (Line_8014E864 *)vtx;
+            GXClearVtxDesc();
+            GXSetVtxDesc(9, 1);
+            GXSetVtxDesc(11, 1);
+            GXSetVtxAttrFmt(0, 9, 1, 4, 0);
+            GXSetVtxAttrFmt(0, 11, 1, 5, 0);
+            GXSetNumTexGens(0);
+            GXSetNumTevStages(1);
+            GXSetTevOrder(0, 0xFF, 0xFF, 4);
+            GXSetTevOp(0, 4);
+            GXSetCullMode(0);
+            w = lbl_8036A81C * part->width;
+            fade = lbl_8036A81C * part->tail;
+            if (w > 0x28) w = 0x28;
+            GXSetLineWidth(lbl_8036A820 * w, 0);
+            for (k = 0; k < part->count; k++) {
+                p = line++;
+                if (p->a == 0) continue;
+                GXBegin(0xA8, 0, 2);
+                Pos3f_8014E864(p->pos.x, p->pos.y, p->pos.z);
+                Color4_8014E864(p->r, p->g, p->b, p->a);
+                Pos3f_8014E864(p->pos.x - p->dir.x * p->len, p->pos.y - p->dir.y * p->len, p->pos.z - p->dir.z * p->len);
+                Color4_8014E864(p->r, p->g, p->b, p->a * fade);
             }
+            break;
         }
-        off += 4;
-        i++;
-        entry += 0x34;
+        case 4:
+            fn_8014EFB8(self, part, vtx, mat, anim);
+            break;
+        }
     }
-
     GXSetZMode(1, 3, 0);
     GXSetBlendMode(1, 4, 5, 7);
-    fn_8006C6F8(arg0);
+    fn_8006C6F8(self, 2);
 }
+#pragma pop
 /* Sprite-particle renderer: per sprite a textured quad, positioned by one shared matrix (mode 0x600) or by
  * position matrices loaded in batches of up to 10 sprites (mode 0x400: billboards turned to the camera; others). */
 typedef f32 SprMtx[3][4];

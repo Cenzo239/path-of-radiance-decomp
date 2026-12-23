@@ -524,7 +524,7 @@ void fn_8018D034(void *arg0) {
     int delta;
 
     prev = M2C_FIELD(arg0, s32 *, 0x30);
-    M2C_FIELD(arg0, s32 *, 0x30) = 1 + prev;
+    M2C_FIELD(arg0, s32 *, 0x30) = prev + 1;
     target = M2C_FIELD(arg0, s32 *, 0x40);
     current = M2C_FIELD(arg0, s32 *, 0x34);
     if (target != current) {

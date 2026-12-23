@@ -558,6 +558,12 @@ only the strings the code uses.
 | `Track_97AB4` (round 49) | `fepor/auto/text_80097AB4.c`: the entries of `lbl_803120C0` are 0x14 bytes and start with a pointer. With 64-bit pointers the struct grows to 0x18, while `text_800956D8.c`, `text_80096AB8.c` and `text_800979FC.c` still step by 0x14: the port needs a 32-bit pointer type for `deck` |
 | `Slot_8012B554` (round 49) | `fepor/auto/text_8012B488.c`: slot entries are 0x20 bytes and start with a pointer (`{ u8 *item; u8 pad[0x1C]; }`). With 64-bit pointers the struct grows to 0x28; the older code stepped by 0x20 explicitly |
 | `Win_80164350` (round 49) | `fepor/auto/text_80163E9C.c`: real members after the vtable pointer, so every offset shifts with 64-bit pointers |
+| `ThreatEntry_800FCF74` (round 51) | `fepor/auto/text_800FCF74.c`: real `unit` pointer, stride 8 only with 32-bit pointers; the buffer `lbl_8032B5E0` has 0x4F8 bytes, so a 64-bit build needs a larger one. The copies in `text_800DFAE0.c` and `text_800E378C.c` still step 8 raw bytes |
+| `Vec_800D5DB0`, `Vec_801CB934` (round 51) | `text_800D5DB0.c`, `text_801CB934.c`: vector header with a real data pointer; the records hold none |
+| `GridWin_80135CE8` (round 51) | `fepor/auto/text_8013577C.c`: widget with vtable, list and scroll-bar pointers as real members |
+| `LocalState` (round 51) | `fepor/auto/text_80246288.c`: channel table and section time index are now members behind the pointer fields |
+| `Seq*`, `SndEmitter` / `SndListener`, `StepMap` (round 51) | `text_80246EBC.c`, `text_8025CC38.c`, `text_8002011C.c`: real pointers in the sequencer, 3D-sound and path-search records |
+| unit statics in `text_8025CC38.c` (round 51) | volume and pan tables are defined in the unit (values equal to the original at 0x802A1BD8), not `extern` |
 
 Related: `#pragma force_active on` blocks (14 files) keep otherwise unreferenced data alive;
 drop them.

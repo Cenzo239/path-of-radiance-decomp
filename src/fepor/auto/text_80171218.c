@@ -1005,63 +1005,73 @@ static inline void Convoy_AddAllItems(void *panel, u8 *slot) {
 extern "C" void fn_80171004(void *arg0);
 #pragma cplusplus reset
 #pragma pop
-void *fn_80171218(void *p, s32 x, s32 y, s32 w, s32 style) {
-  extern u16 lbl_8028FDB0[];
-  extern u16 lbl_80292230[];
-  extern u16 lbl_802951B8[];
-  extern u16 lbl_8029518C[];
-  void *new_var;
-  s16 width;
-  s16 height;
-  s16 *new_var2;
-  s8 *new_var3;
-  *((void **) (((s8 *) p) + 0)) = lbl_8028FDB0;
-  new_var2 = (s16 *) (((s8 *) p) + 12);
-  *((s32 *) (((s8 *) p) + 4)) = 0;
-  *((void **) (((s8 *) p) + 0)) = lbl_80292230;
-  *((s16 *) (((s8 *) p) + 8)) = -1;
-  *((s16 *) (((s8 *) p) + 10)) = x;
-  *new_var2 = y;
-  *((s16 *) (((s8 *) p) + 14)) = ((s16) x) + ((s16) w);
-  *((s16 *) (((s8 *) p) + 16)) = ((s16) y) + 44;
-  *((s16 *) (((s8 *) p) + 18)) = 0;
-  *((s16 *) (((s8 *) p) + 20)) = 0;
-  *((s16 *) (((s8 *) p) + 22)) = w;
-  *((s16 *) (((s8 *) p) + 24)) = 44;
-  *((s16 *) (((s8 *) p) + 26)) = 0;
-  *((s16 *) (((s8 *) p) + 28)) = 0;
-  *((u8 *) (((s8 *) p) + 30)) = 255;
-  *((u8 *) (((s8 *) p) + 31)) = 255;
-  *((u8 *) (((s8 *) p) + 32)) = 255;
-  *((u8 *) (((s8 *) p) + 33)) = 255;
-  *((s16 *) (((s8 *) p) + 34)) = style;
-  *((s16 *) (((s8 *) p) + 36)) = 0;
-  *((f32 *) (((s8 *) p) + 40)) = 1.0f;
-  *((f32 *) (((s8 *) p) + 44)) = 1.0f;
-  *((f32 *) (((s8 *) p) + 48)) = 1.0f;
-  *((u32 *) (((s8 *) p) + 52)) = 0;
-  *((u32 *) (((s8 *) p) + 56)) = 0;
-  *((void **) (((s8 *) p) + 0)) = lbl_802951B8;
-  *((s16 *) (((s8 *) p) + 0x3c)) = 0;
-  *((s16 *) (((s8 *) p) + 0x3e)) = 0;
-  height = (*((s16 *) (((s8 *) p) + 0x10))) - (*((s16 *) (((s8 *) p) + 0xc)));
-  width = (*((s16 *) (((s8 *) p) + 0xe))) - (*((s16 *) (((s8 *) p) + 0xa)));
-  *((s16 *) (((s8 *) p) + 0x12)) = 2;
-  new_var3 = ((s8 *) p) + 0x14;
-  *((s16 *) new_var3) = 8;
-  *((s16 *) (((s8 *) p) + 0x18)) = height - 8;
-  *((s16 *) (((s8 *) p) + 0x16)) = width - 2;
-  *((void **) (((s8 *) p) + 0)) = lbl_8029518C;
-  *((s16 *) (((s8 *) p) + 0x3c)) = 0;
-  *((s16 *) (((s8 *) p) + 0x3e)) = 0;
-  new_var = p;
-  height = (*((s16 *) (((s8 *) new_var) + 0x10))) - (*((s16 *) (((s8 *) new_var) + 0xc)));
-  width = (*((s16 *) (((s8 *) new_var) + 0xe))) - (*((s16 *) (((s8 *) new_var) + 0xa)));
-  *((s16 *) (((s8 *) p) + 0x12)) = 0;
-  *((s16 *) (((s8 *) p) + 0x14)) = 0;
-  *((s16 *) (((s8 *) new_var) + 0x16)) = width;
-  *((s16 *) (((s8 *) new_var) + 0x18)) = height;
-  *((u32 *) (((s8 *) new_var) + 0x34)) |= 0x10;
+/* Window base: position, size and display order. */
+static inline void WindowBase_71218(void *p, s16 x, s16 y, s16 w, s16 h, s16 z)
+{
+    extern u8 lbl_8028FDB0[];
+    extern u8 lbl_80292230[];
+
+    M2C_FIELD(p, void **, 0) = lbl_8028FDB0;
+    M2C_FIELD(p, s32 *, 4) = 0;
+    M2C_FIELD(p, void **, 0) = lbl_80292230;
+    M2C_FIELD(p, s16 *, 8) = -1;
+    M2C_FIELD(p, s16 *, 0xA) = x;
+    M2C_FIELD(p, s16 *, 0xC) = y;
+    M2C_FIELD(p, s16 *, 0xE) = x + w;
+    M2C_FIELD(p, s16 *, 0x10) = y + h;
+    M2C_FIELD(p, s16 *, 0x12) = 0;
+    M2C_FIELD(p, s16 *, 0x14) = 0;
+    M2C_FIELD(p, s16 *, 0x16) = w;
+    M2C_FIELD(p, s16 *, 0x18) = h;
+    M2C_FIELD(p, s16 *, 0x1A) = 0;
+    M2C_FIELD(p, s16 *, 0x1C) = 0;
+    M2C_FIELD(p, u8 *, 0x1E) = 0xFF;
+    M2C_FIELD(p, u8 *, 0x1F) = 0xFF;
+    M2C_FIELD(p, u8 *, 0x20) = 0xFF;
+    M2C_FIELD(p, u8 *, 0x21) = 0xFF;
+    M2C_FIELD(p, s16 *, 0x22) = z;
+    M2C_FIELD(p, s16 *, 0x24) = 0;
+    M2C_FIELD(p, f32 *, 0x28) = 1.0f;
+    M2C_FIELD(p, f32 *, 0x2C) = 1.0f;
+    M2C_FIELD(p, f32 *, 0x30) = 1.0f;
+    M2C_FIELD(p, u32 *, 0x34) = 0;
+    M2C_FIELD(p, u32 *, 0x38) = 0;
+}
+
+static inline s16 WindowWidth_71218(void *p)
+{
+    return M2C_FIELD(p, s16 *, 0xE) - M2C_FIELD(p, s16 *, 0xA);
+}
+
+static inline s16 WindowHeight_71218(void *p)
+{
+    return M2C_FIELD(p, s16 *, 0x10) - M2C_FIELD(p, s16 *, 0xC);
+}
+
+/* Set the text area of a window. */
+static inline void WindowArea_71218(void *p, s16 x, s16 y, s16 w, s16 h)
+{
+    M2C_FIELD(p, s16 *, 0x12) = x;
+    M2C_FIELD(p, s16 *, 0x14) = y;
+    M2C_FIELD(p, s16 *, 0x16) = w;
+    M2C_FIELD(p, s16 *, 0x18) = h;
+}
+
+void *fn_80171218(void *p, s32 x, s32 y, s32 w, s32 style)
+{
+    extern u8 lbl_802951B8[];
+    extern u8 lbl_8029518C[];
+
+    WindowBase_71218(p, x, y, w, 0x2C, style);
+    M2C_FIELD(p, void **, 0) = lbl_802951B8;
+    M2C_FIELD(p, s16 *, 0x3C) = 0;
+    M2C_FIELD(p, s16 *, 0x3E) = 0;
+    WindowArea_71218(p, 2, 8, WindowWidth_71218(p) - 2, WindowHeight_71218(p) - 8);
+    M2C_FIELD(p, void **, 0) = lbl_8029518C;
+    M2C_FIELD(p, s16 *, 0x3C) = 0;
+    M2C_FIELD(p, s16 *, 0x3E) = 0;
+    WindowArea_71218(p, 0, 0, WindowWidth_71218(p), WindowHeight_71218(p));
+    M2C_FIELD(p, u32 *, 0x34) |= 0x10;
     return p;
 }
 

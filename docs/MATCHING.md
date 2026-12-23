@@ -3463,3 +3463,50 @@ with a base class), fn_80190C24 / fn_80190D9C (two dead branches after the destr
 fn_80135CE8 / fn_8013A5A0 (same tail); large and not started: fn_8002011C, fn_80247358,
 fn_8025CC38, fn_8025D328. Random search over near-exact functions gave little (3 small gains
 in about 70 tries).
+
+## Round 51
+
+Baseline: Round 50 (`2e2b3da`, 8,693 / 9,251 exact, 1,905,164 B = 75.94%; 315 equiv, 241 draft).
+Result: 8,699 / 9,251 exact (+6), 1,916,188 B matched = 76.38% (+11,024 B); 313 equiv, 237 draft.
+Three agents on file-disjoint lists of large functions, full build against the round baseline: no
+exact function lost, main.dol hash OK. Every diff of a function that stays non-exact was read.
+
+**New exact:** fn_80247358 (2,588 B), fn_801F690C (2,184), fn_800D9B10 (1,980),
+fn_8025D328 (1,660), fn_800E9CE4 (1,432), fn_80246EBC (1,180).
+
+**Improved:** 27 functions, among them fn_800F1C24 69.6 -> 97.9, fn_800FC6B0 73.9 -> 98.8,
+fn_800FCF74 73.5 -> 96.6, fn_80123D1C 83.5 -> 99.5, fn_80195178 84.7 -> 99.4,
+fn_800D5DB0 84.3 -> 99.1, fn_8004CACC 81.0 -> 96.5, fn_8025CC38 85.8 -> 97.2,
+fn_8014E864 89.0 -> 99.2, fn_800E6E5C 95.7 -> 99.98, fn_800D9458 98.9 -> 99.96.
+
+Levers:
+- **Write the source, not the unrolled output:** plain loops, arrays and typed structs with small
+  inlines instead of unrolled statements, raw offsets and walking pointers. This gave most of the
+  gain; the declaration order comes last.
+- **MusyX units in the library's own form** with typed structs and the tables as unit statics.
+- **Vector insert** (fn_800D5DB0, fn_801CB934): construct is a word-block copy, assign is `*d = *s`
+  or member by member; the backward copy has to decrement `end` itself.
+- **`inline_max_size(3000)`** so that a long drawing part can be an inline (fn_801DCD3C).
+- **Narrow parameter and local types** (`u8`, `s8`), `s32` locals cast to `s16` at each use.
+- **`int` loop counters** remove the guard before constant-count loops (seen in fn_801E3CA8).
+- **Bound member-pointer call passed by value to a for-each inline** for widget children.
+
+Pragmas on functions that are not exact: `opt_loop_invariants off` around fn_8014E864 (about 1.1
+points) and fn_801E2620. Both are kept, because `text_80047B00.c` needs the same pragma for the
+same construct, but treat them as unproven.
+
+Behaviour corrected in drafts (checked against the original assembly):
+- fn_8014E864 skips a part only when flag 0x400000 is set and the part lacks 0x800. The draft drew
+  nothing at all without that flag. It also passes 2 as second argument to `fn_8006C6F8`; the
+  definition in this repo still takes one parameter.
+- fn_8017C4BC: the last loop lowers the level first and tests for 100 afterwards.
+- fn_801F690C passes the string to `fn_80010B78` (was NULL in 4 places).
+- fn_8025CC38 compares the pan with 0x800000, not 0x80000000.
+- fn_800E6E5C: buffer for `fn_800C8DCC` is 0x20 bytes, not 12.
+- fn_800D5DB0: the fill writes n copies of one value.
+
+Open ends: fn_801E3CA8 (the original unrolls the 7-slot loop by 3), fn_801DCD3C and fn_801D2118
+(near exact), widget constructors keep an extra `this` copy for the member at 0x3C. Not started:
+fn_8012B7DC, fn_801C36E8, fn_8009D95C, fn_801B484C, fn_800A70DC, fn_800271C8, fn_801BDAF8,
+fn_80133230. text_80246EBC and text_801F676C match completely and could be linked after a hash
+check; text_8025CC38 needs a .data split first.

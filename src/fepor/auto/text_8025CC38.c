@@ -709,360 +709,339 @@ void fn_8025CAE0(void);
 
 f64 fn_802387A8(f64, f64);
 #pragma fp_contract off
-void fn_8025CC38(u8 arg0, f32 *out, u32 arg2, u32 arg3, u32 arg4, u32 arg5, f32 fx, f32 fy, f32 fz) {
+/* Data of this unit at 0x802A1BD8: volume curve and the two pan curves. */
+static f32 salVolTab[129] = {
+    0.0f, 3.05185e-05f, 0.000152593f, 0.000396741f, 0.000701926f, 0.00112918f,
+    0.001648f, 0.00222785f, 0.00292978f, 0.00372326f, 0.00460829f, 0.00558489f,
+    0.00665304f, 0.00784326f, 0.00912503f, 0.0104984f, 0.0119633f, 0.0135502f,
+    0.0151982f, 0.0169988f, 0.0188604f, 0.0208441f, 0.0229194f, 0.0251167f,
+    0.0274056f, 0.0298166f, 0.0323191f, 0.0349437f, 0.0376598f, 0.0404675f,
+    0.0434278f, 0.0464797f, 0.0496231f, 0.0528886f, 0.0562761f, 0.0597858f,
+    0.0633869f, 0.0671102f, 0.0709555f, 0.0749229f, 0.0789819f, 0.0831629f,
+    0.087466f, 0.0919218f, 0.096469f, 0.101138f, 0.10593f, 0.110843f,
+    0.115879f, 0.121036f, 0.126347f, 0.131748f, 0.137303f, 0.142979f,
+    0.148778f, 0.154729f, 0.160772f, 0.166997f, 0.173315f, 0.179785f,
+    0.186407f, 0.193121f, 0.200018f, 0.207007f, 0.214179f, 0.221473f,
+    0.228919f, 0.236488f, 0.244209f, 0.252083f, 0.260079f, 0.268258f,
+    0.276559f, 0.285012f, 0.293649f, 0.302408f, 0.311319f, 0.320383f,
+    0.3296f, 0.339f, 0.348521f, 0.358226f, 0.368084f, 0.378094f,
+    0.388287f, 0.398633f, 0.409131f, 0.419813f, 0.430647f, 0.441664f,
+    0.452864f, 0.464217f, 0.475753f, 0.487442f, 0.499313f, 0.511399f,
+    0.523606f, 0.536027f, 0.548631f, 0.561419f, 0.574389f, 0.587542f,
+    0.600879f, 0.614399f, 0.628132f, 0.642018f, 0.656148f, 0.670431f,
+    0.684927f, 0.699637f, 0.71453f, 0.729637f, 0.744926f, 0.76043f,
+    0.776147f, 0.792077f, 0.808191f, 0.824549f, 0.84109f, 0.857845f,
+    0.874844f, 0.892056f, 0.909452f, 0.927122f, 0.945006f, 0.963073f,
+    0.981414f, 1.0f, 1.0f,
+};
+static f32 salPanTab[4] = {
+    0.0f, 0.7079f, 1.0f, 1.0f,
+};
+static f32 salPanTabDpl2[5] = {
+    0.575f, 0.7079f, 1.0f, 1.0f, 0.0f,
+};
+
+typedef struct SalVolInfo {
+    f32 volL;
+    f32 volR;
+    f32 volS;
+    f32 volAuxAL;
+    f32 volAuxAR;
+    f32 volAuxAS;
+    f32 volAuxBL;
+    f32 volAuxBR;
+    f32 volAuxBS;
+} SalVolInfo;
+
+#define SAL_LERP(table, index, frac) ((1.0f - (frac)) * (table)[index] + (frac) * (table)[(index) + 1])
+
+/* Split the volume, aux A and aux B levels over the output channels. */
+void fn_8025CC38(u8 curve, SalVolInfo *vi, u32 pan, u32 span, u32 itd, u32 dpl2, f32 vol, f32 auxA, f32 auxB)
+{
     extern f32 lbl_8029FF7C[];
-    extern f32 lbl_802A1BD8[];
-    f32 *tbl;
-    f32 *base;
-    f32 f24, f20;
-    f32 f26, f25, f30, f29, f28, f27, f23;
-    f32 f31v, f21v, f22v;
-    s32 r29, r28, r22, r23, r24, r26i;
-    f32 *t204;
-    f32 *t208;
-    f32 *t214;
-    s32 idx;
-    f32 t, a, b, c, d, e, u, v;
-    u32 xa, xb;
+    u32 isp;
+    f32 v;
+    f32 sp;
+    f32 fdm;
+    f32 *volTab;
+    f32 sb;
+    u32 ispm;
+    f32 sa;
+    u32 ip;
+    f32 p;
+    u32 i;
+    f32 pm;
+    f32 fspm;
+    u32 idm;
+    f32 fp;
+    f32 fsp;
+    f32 fpm;
+    f32 f;
+    f32 fd;
+    f32 sv;
+    u32 ipm;
+    u32 id;
 
-    tbl = lbl_8029FF7C;
-    f22v = fx;
-    f31v = fy;
-    f21v = fz;
-    base = lbl_802A1BD8;
-    if (arg0 == 0) {
-        tbl = base;
+    volTab = curve == 0 ? salVolTab : lbl_8029FF7C;
+    if (pan == 0x800000) {
+        pan = 0;
+        span = 0x7F0000;
     }
-    if (arg2 - 0x80000000U == 0) {
-        arg2 = 0;
-        arg3 = 0x7F0000;
+    p = 2.4220301e-07f * (pan <= 0x10000 ? 0 : pan - 0x10000);
+    sp = 2.4220301e-07f * (span <= 0x10000 ? 0 : span - 0x10000);
+    if (dpl2 != 0) {
+        fd = fn_802387A8(p, 1.0);
+        id = __cvt_fp2unsigned(p);
+        pm = 2.0f - p;
+        fdm = fn_802387A8(pm, 1.0);
+        idm = __cvt_fp2unsigned(pm);
     }
-    xa = (arg2 < 0x10000U) ? 0 : (arg2 - 0x10000U);
-    xb = (arg3 < 0x10000U) ? 0 : (arg3 - 0x10000U);
-    f24 = (2.4220301e-07f) * (f32)xa;
-    f20 = (2.4220301e-07f) * (f32)xb;
-
-    f26 = 0.0f;
-    f25 = 0.0f;
-    r29 = 0;
-    r28 = 0;
-    if (arg5 != 0) {
-        f26 = (f32)fn_802387A8(f24, (1.0));
-        r29 = __cvt_fp2unsigned(f24);
-        f23 = (2.0f) - f24;
-        f25 = (f32)fn_802387A8(f23, (1.0));
-        r28 = __cvt_fp2unsigned(f23);
+    if (itd != 0) {
+        p = 1.0f + 0.76604f * (p - 1.0f);
     }
-    if (arg4 != 0) {
-        f24 = (1.0f) + ((0.76604f) * (f24 - (1.0f)));
-    }
-    f30 = (f32)fn_802387A8(f24, (1.0));
-    r22 = __cvt_fp2unsigned(f24);
-    f29 = (f32)fn_802387A8(f20, (1.0));
-    r23 = __cvt_fp2unsigned(f20);
-    f23 = (2.0f) - f24;
-    f20 = (2.0f) - f20;
-    f28 = (f32)fn_802387A8(f23, (1.0));
-    r24 = __cvt_fp2unsigned(f23);
-    f27 = (f32)fn_802387A8(f20, (1.0));
-    r26i = __cvt_fp2unsigned(f20);
+    fp = fn_802387A8(p, 1.0);
+    ip = __cvt_fp2unsigned(p);
+    fsp = fn_802387A8(sp, 1.0);
+    isp = __cvt_fp2unsigned(sp);
+    pm = 2.0f - p;
+    sp = 2.0f - sp;
+    fpm = fn_802387A8(pm, 1.0);
+    ipm = __cvt_fp2unsigned(pm);
+    fspm = fn_802387A8(sp, 1.0);
+    ispm = __cvt_fp2unsigned(sp);
+    if (dpl2 == 0) {
+        sv = 127.0f * vol;
+        i = __cvt_fp2unsigned(sv);
+        f = sv - i;
+        v = SAL_LERP(volTab, i, f);
+        vi->volS = 0.7079f * (v * SAL_LERP(salPanTab, isp, fsp));
+        v *= SAL_LERP(salPanTab, ispm, fspm);
+        vi->volR = v * SAL_LERP(salPanTab, ip, fp);
+        vi->volL = v * SAL_LERP(salPanTab, ipm, fpm);
 
-    if (arg5 == 0) {
-        f20 = (127.0f) * f22v;
-        idx = __cvt_fp2unsigned(f20);
-        t204 = base + (0x204 / 4);
-        t208 = t204 + 1;
-        f26 = (1.0f) - f29;
-        t = f20 - (f32)(u32)idx;
-        u = ((1.0f) - t) * tbl[idx];
-        v = t * tbl[idx + 1];
-        a = u + v;
-        f25 = (127.0f) * f31v;
-        f31v = (1.0f) - f27;
-        f24 = (1.0f) - f30;
-        f23 = (1.0f) - f28;
-        u = f26 * t204[r23];
-        v = f29 * t208[r23];
-        out[2] = (0.7079f) * (a * (u + v));
-        u = f31v * t204[r26i];
-        v = f27 * t208[r26i];
-        c = u + v;
-        a = a * c;
-        u = f24 * t204[r22];
-        v = f30 * t208[r22];
-        out[1] = a * (u + v);
-        u = f23 * t204[r24];
-        v = f28 * t208[r24];
-        out[0] = a * (u + v);
+        sa = 127.0f * auxA;
+        i = __cvt_fp2unsigned(sa);
+        f = sa - i;
+        v = SAL_LERP(volTab, i, f);
+        vi->volAuxAS = 0.7079f * (v * SAL_LERP(salPanTab, isp, fsp));
+        v *= SAL_LERP(salPanTab, ispm, fspm);
+        vi->volAuxAR = v * SAL_LERP(salPanTab, ip, fp);
+        vi->volAuxAL = v * SAL_LERP(salPanTab, ipm, fpm);
 
-        idx = __cvt_fp2unsigned(f25);
-        f22v = (127.0f) * f21v;
-        t = f25 - (f32)(u32)idx;
-        u = ((1.0f) - t) * tbl[idx];
-        v = t * tbl[idx + 1];
-        a = u + v;
-        u = f26 * t204[r23];
-        v = f29 * t208[r23];
-        out[5] = (0.7079f) * (a * (u + v));
-        u = f31v * t204[r26i];
-        v = f27 * t208[r26i];
-        a = a * (u + v);
-        u = f24 * t204[r22];
-        v = f30 * t208[r22];
-        out[4] = a * (u + v);
-        u = f23 * t204[r24];
-        v = f28 * t208[r24];
-        out[3] = a * (u + v);
-
-        idx = __cvt_fp2unsigned(f22v);
-        t = f22v - (f32)(u32)idx;
-        u = ((1.0f) - t) * tbl[idx];
-        v = t * tbl[idx + 1];
-        a = u + v;
-        u = f26 * t204[r23];
-        v = f29 * t208[r23];
-        out[8] = (0.7079f) * (a * (u + v));
-        u = f31v * t204[r26i];
-        v = f27 * t208[r26i];
-        a = a * (u + v);
-        u = f24 * t204[r22];
-        out[7] = a * (u + (f30 * t208[r22]));
-        u = f23 * t204[r24];
-        out[6] = a * (u + (f28 * t208[r24]));
+        sb = 127.0f * auxB;
+        i = __cvt_fp2unsigned(sb);
+        f = sb - i;
+        v = SAL_LERP(volTab, i, f);
+        vi->volAuxBS = 0.7079f * (v * SAL_LERP(salPanTab, isp, fsp));
+        v *= SAL_LERP(salPanTab, ispm, fspm);
+        vi->volAuxBR = v * SAL_LERP(salPanTab, ip, fp);
+        vi->volAuxBL = v * SAL_LERP(salPanTab, ipm, fpm);
     } else {
-        f20 = (127.0f) * f22v;
-        idx = __cvt_fp2unsigned(f20);
-        t204 = base + (0x204 / 4);
-        t208 = t204 + 1;
-        t214 = base + (0x214 / 4);
-        f23 = (1.0f) - f29;
-        f24 = (1.0f) - f27;
-        t = f20 - (f32)(u32)idx;
-        u = ((1.0f) - t) * tbl[idx];
-        a = u + (t * tbl[idx + 1]);
-        f21v = (1.0f) - f30;
-        u = f23 * t204[r23];
-        c = a * (u + (f29 * t208[r23]));
-        u = f24 * t204[r26i];
-        d = a * (u + (f27 * t208[r26i]));
-        e = (1.0f) - f28;
-        f22v = (127.0f) * f31v;
-        u = f21v * t204[r22];
-        out[1] = d * (u + (f30 * t208[r22]));
-        u = e * t204[r24];
-        out[0] = d * (u + (f28 * t208[r24]));
-        u = ((1.0f) - f26) * t214[r29];
-        out[7] = c * (u + (f26 * t208[r29]));
-        u = ((1.0f) - f25) * t214[r28];
-        out[6] = c * (u + (f25 * t208[r28]));
+        f32 vs;
 
-        idx = __cvt_fp2unsigned(f22v);
-        t = f22v - (f32)(u32)idx;
-        u = ((1.0f) - t) * tbl[idx];
-        a = u + (t * tbl[idx + 1]);
-        u = f23 * t204[r23];
-        out[5] = (0.7079f) * (a * (u + (f29 * t208[r23])));
-        u = f24 * t204[r26i];
-        a = a * (u + (f27 * t208[r26i]));
-        u = f21v * t204[r22];
-        out[4] = a * (u + (f30 * t208[r22]));
-        u = e * t204[r24];
-        out[3] = a * (u + (f28 * t208[r24]));
-        out[2] = (0.0f);
-        out[8] = (0.0f);
+        sv = 127.0f * vol;
+        i = __cvt_fp2unsigned(sv);
+        f = sv - i;
+        v = SAL_LERP(volTab, i, f);
+        vs = v * SAL_LERP(salPanTab, isp, fsp);
+        v *= SAL_LERP(salPanTab, ispm, fspm);
+        vi->volR = v * SAL_LERP(salPanTab, ip, fp);
+        vi->volL = v * SAL_LERP(salPanTab, ipm, fpm);
+        vi->volAuxBR = vs * ((1.0f - fd) * salPanTabDpl2[id] + fd * salPanTab[id + 1]);
+        vi->volAuxBL = vs * ((1.0f - fdm) * salPanTabDpl2[idm] + fdm * salPanTab[idm + 1]);
+
+        sa = 127.0f * auxA;
+        i = __cvt_fp2unsigned(sa);
+        f = sa - i;
+        v = SAL_LERP(volTab, i, f);
+        vi->volAuxAS = 0.7079f * (v * SAL_LERP(salPanTab, isp, fsp));
+        v *= SAL_LERP(salPanTab, ispm, fspm);
+        vi->volAuxAR = v * SAL_LERP(salPanTab, ip, fp);
+        vi->volAuxAL = v * SAL_LERP(salPanTab, ipm, fpm);
+        vi->volS = 0.0f;
+        vi->volAuxBS = 0.0f;
     }
 }
 #pragma fp_contract off
-void fn_8025D328(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *arg5, f32 *arg6) {
-    extern void *lbl_80368AB8;
-    extern void (*lbl_80368AA8)(void *, void *, void *, void *, void *, void *, f32 *, f32 *);
+typedef struct SndVec {
+    f32 x;
+    f32 y;
+    f32 z;
+} SndVec;
+
+typedef struct SndMatrix {
+    f32 m[3][3];
+    f32 t[3];
+} SndMatrix;
+
+typedef struct SndEmitter {
+    struct SndEmitter *next; /* 0x00 */
+    struct SndEmitter *prev; /* 0x04 */
+    void *para;              /* 0x08 */
+    u32 flags;               /* 0x0C */
+    SndVec pos;              /* 0x10 */
+    SndVec dir;              /* 0x1C */
+    f32 maxDis;              /* 0x28 */
+    f32 maxVol;              /* 0x2C */
+    f32 minVol;              /* 0x30 */
+    f32 comp;                /* 0x34 */
+} SndEmitter;
+
+typedef struct SndListener {
+    struct SndListener *next; /* 0x00 */
+    struct SndListener *prev; /* 0x04 */
+    u32 flags;                /* 0x08 */
+    SndVec pos;               /* 0x0C */
+    f32 volPosOff;            /* 0x18 */
+    SndVec dir;               /* 0x1C */
+    SndVec heading;           /* 0x28 */
+    SndVec right;             /* 0x34 */
+    SndVec up;                /* 0x40 */
+    SndMatrix mat;            /* 0x4C */
+    f32 surroundDisFront;     /* 0x7C */
+    f32 surroundDisBack;      /* 0x80 */
+    f32 soundSpeed;           /* 0x84 */
+    f32 vol;                  /* 0x88 */
+} SndListener;
+
+static inline f32 SndSqrtf(f32 x)
+{
+    volatile f32 y;
+
+    if (x > 0.0f) {
+        f64 guess = __frsqrte((f64)x);
+
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        guess = 0.5 * guess * (3.0 - guess * guess * x);
+        y = (f32)(x * guess);
+        return y;
+    }
+    return x;
+}
+
+/* Volume, doppler and panning of one emitter, summed over all listeners. */
+void fn_8025D328(SndEmitter *em, f32 *vol, f32 *doppler, f32 *xPan, f32 *yPan, f32 *zPan, f32 *occ)
+{
+    extern SndListener *lbl_80368AB8;
+    extern void (*lbl_80368AA8)(SndEmitter *, SndVec *, SndVec *, SndVec *, SndVec *, SndVec *, f32 *, f32 *);
     extern u8 lbl_80368AAF;
-    void fn_8025ED88(void *, void *, f32 *);
-    void fn_8025EE34(f32 *);
+    void fn_8025ED88(SndMatrix *, SndVec *, SndVec *);
+    void fn_8025EE34(SndVec *);
+    SndListener *li;
+    SndVec p;
+    f32 vo;
+    f32 vd;
+    f32 dis;
+    f32 zp;
+    f32 yp;
+    f32 xp;
+    f32 lowB;
+    f32 lowA;
+    f32 v;
+    f32 disN;
+    f32 relspeed;
+    f32 newDis;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    u32 n;
 
-    f32 sp1C[3];
-    f32 sp14;
-    f32 sp18;
-    f32 spC;
-    f32 var_f28;
-    f32 temp_f0;
-    f32 var_f29;
-    f32 var_f30;
-    f32 var_f26;
-    f32 var_f1;
-    f32 temp_f6;
-    f32 temp_f2;
-    f32 var_f5;
-    f32 temp_f31;
-    f32 var_f0;
-    f32 temp_f3;
-    f32 temp_f8;
-    u32 var_r30;
-    f32 temp_f5;
-    f32 var_f27;
-    f32 var_f24;
-    f32 sp10;
-    void *var_r31;
-    s32 temp_r3;
-    f32 sp8;
-    f32 var_f25;
-    f64 temp_f1d3;
-    f32 temp_f1;
-    f64 temp_f1d2;
-    f32 temp_f4;
-    f64 temp_f1d;
-
-    temp_f31 = (0.0f);
-    *arg1 = temp_f31;
-    var_f29 = temp_f31;
-    var_f25 = (1.0f);
-    *arg2 = (1.0f);
-    var_f26 = (1.0f);
-    var_f28 = temp_f31;
-    var_f27 = temp_f31;
-    var_r31 = lbl_80368AB8;
-    var_r30 = 0;
-    while (var_r31 != NULL) {
-        temp_f6 = *(f32 *)((u8 *)var_r31 + 0x18);
-        temp_f4 = *(f32 *)((u8 *)arg0 + 0x10) - (*(f32 *)((u8 *)var_r31 + 0xC) + (*(f32 *)((u8 *)var_r31 + 0x28) * temp_f6));
-        temp_f2 = *(f32 *)((u8 *)arg0 + 0x14) - (*(f32 *)((u8 *)var_r31 + 0x10) + (*(f32 *)((u8 *)var_r31 + 0x2C) * temp_f6));
-        temp_f3 = *(f32 *)((u8 *)arg0 + 0x18) - (*(f32 *)((u8 *)var_r31 + 0x14) + (*(f32 *)((u8 *)var_r31 + 0x30) * temp_f6));
-        var_f30 = (temp_f3 * temp_f3) + ((temp_f4 * temp_f4) + (temp_f2 * temp_f2));
-        if (var_f30 > temp_f31) {
-            temp_f1d = __frsqrte(var_f30);
-            temp_f1d2 = (0.5) * temp_f1d * ((3.0) - ((f64)var_f30 * (temp_f1d * temp_f1d)));
-            temp_f1d3 = (0.5) * temp_f1d2 * ((3.0) - ((f64)var_f30 * (temp_f1d2 * temp_f1d2)));
-            sp10 = (f32)((f64)var_f30 * ((0.5) * temp_f1d3 * ((3.0) - ((f64)var_f30 * (temp_f1d3 * temp_f1d3)))));
-            var_f30 = sp10;
-        }
-        temp_f0 = *(f32 *)((u8 *)arg0 + 0x28);
-        if (temp_f0 >= var_f30) {
-            temp_f8 = var_f30 / temp_f0;
-            temp_f5 = *(f32 *)((u8 *)arg0 + 0x34);
-            if (temp_f5 >= (0.0f)) {
-                temp_f6 = *(f32 *)((u8 *)arg0 + 0x30);
-                var_f24 = *(f32 *)((u8 *)var_r31 + 0x88) * (temp_f6 + ((*(f32 *)((u8 *)arg0 + 0x2C) - temp_f6) * ((1.0f) - ((((1.0f) - temp_f5) * temp_f8) + (temp_f8 * (temp_f5 * temp_f8))))));
+    *vol = 0.0f;
+    *doppler = 1.0f;
+    lowB = lowA = 1.0f;
+    xp = yp = zp = 0.0f;
+    for (li = lbl_80368AB8, n = 0; li != NULL; li = li->next, n++) {
+        dx = em->pos.x - (li->pos.x + li->heading.x * li->volPosOff);
+        dy = em->pos.y - (li->pos.y + li->heading.y * li->volPosOff);
+        dz = em->pos.z - (li->pos.z + li->heading.z * li->volPosOff);
+        dis = SndSqrtf(dx * dx + dy * dy + dz * dz);
+        if (em->maxDis >= dis) {
+            disN = dis / em->maxDis;
+            if (em->comp >= 0.0f) {
+                v = li->vol * (em->minVol + (em->maxVol - em->minVol) * (1.0f - ((1.0f - em->comp) * disN + disN * (em->comp * disN))));
             } else {
-                temp_f7:
-                ;
-                {
-                    f32 temp_f7 = *(f32 *)((u8 *)arg0 + 0x30);
-                    f32 temp_f6b = (1.0f) - temp_f8;
-                    var_f24 = *(f32 *)((u8 *)var_r31 + 0x88) * (temp_f7 + ((*(f32 *)((u8 *)arg0 + 0x2C) - temp_f7) * ((1.0f) - ((((1.0f) + temp_f5) * temp_f8) - (temp_f5 * ((1.0f) - (temp_f6b * temp_f6b)))))));
-                }
+                v = li->vol * (em->minVol + (em->maxVol - em->minVol) * (1.0f - ((1.0f + em->comp) * disN - em->comp * (1.0f - (1.0f - disN) * (1.0f - disN)))));
             }
-            if ((*(u32 *)((u8 *)arg0 + 0xC) & 0x180) && lbl_80368AA8 != NULL) {
-                lbl_80368AA8(arg0, (u8 *)var_r31 + 0xC, (u8 *)var_r31 + 0x28, (u8 *)var_r31 + 0x40, (u8 *)arg0 + 0x10, (u8 *)arg0 + 0x1C, &sp14, &sp18);
-                var_f24 *= (1.0f) - sp14;
+            if ((em->flags & 0x180) != 0 && lbl_80368AA8 != NULL) {
+                lbl_80368AA8(em, &li->pos, &li->heading, &li->up, &em->pos, &em->dir, &vd, &vo);
+                v *= 1.0f - vd;
             } else {
-                sp18 = (0.0f);
+                vo = 0.0f;
             }
             if (lbl_80368AAF != 0) {
-                *arg1 += var_f24;
-            } else if (*arg1 < var_f24) {
-                *arg1 = var_f24;
+                *vol += v;
+            } else if (*vol < v) {
+                *vol = v;
             }
-            temp_r3 = *(s32 *)((u8 *)arg0 + 0xC);
-            if (!(temp_r3 & 0x80000)) {
-                if ((temp_r3 & 8) || (*(u32 *)((u8 *)var_r31 + 8) & 1)) {
-                    temp_f2 = *(f32 *)((u8 *)var_r31 + 0x1C) - *(f32 *)((u8 *)arg0 + 0x1C);
-                    temp_f4 = *(f32 *)((u8 *)var_r31 + 0x20) - *(f32 *)((u8 *)arg0 + 0x20);
-                    temp_f3 = *(f32 *)((u8 *)var_r31 + 0x24) - *(f32 *)((u8 *)arg0 + 0x24);
-                    var_f1 = (temp_f3 * temp_f3) + ((temp_f2 * temp_f2) + (temp_f4 * temp_f4));
-                    if (var_f1 > (0.0f)) {
-                        temp_f1d = __frsqrte(var_f1);
-                        temp_f1d2 = (0.5) * temp_f1d * ((3.0) - ((f64)var_f1 * (temp_f1d * temp_f1d)));
-                        temp_f1d3 = (0.5) * temp_f1d2 * ((3.0) - ((f64)var_f1 * (temp_f1d2 * temp_f1d2)));
-                        spC = (f32)((f64)var_f1 * ((0.5) * temp_f1d3 * ((3.0) - ((f64)var_f1 * (temp_f1d3 * temp_f1d3)))));
-                        var_f1 = spC;
-                    }
-                    if (var_f1 > (0.0f)) {
-                        temp_f8 = (*(f32 *)((u8 *)arg0 + 0x10) + (*(f32 *)((u8 *)arg0 + 0x1C) * (0.016666668f))) - (*(f32 *)((u8 *)var_r31 + 0xC) + (*(f32 *)((u8 *)var_r31 + 0x1C) * (0.016666668f)));
-                        temp_f6 = (*(f32 *)((u8 *)arg0 + 0x14) + (*(f32 *)((u8 *)arg0 + 0x20) * (0.016666668f))) - (*(f32 *)((u8 *)var_r31 + 0x10) + (*(f32 *)((u8 *)var_r31 + 0x20) * (0.016666668f)));
-                        temp_f4 = (*(f32 *)((u8 *)arg0 + 0x18) + (*(f32 *)((u8 *)arg0 + 0x24) * (0.016666668f))) - (*(f32 *)((u8 *)var_r31 + 0x14) + (*(f32 *)((u8 *)var_r31 + 0x24) * (0.016666668f)));
-                        var_f5 = (temp_f4 * temp_f4) + ((temp_f8 * temp_f8) + (temp_f6 * temp_f6));
-                        if (var_f5 > (0.0f)) {
-                            temp_f1d = __frsqrte(var_f5);
-                            temp_f1d2 = (0.5) * temp_f1d * ((3.0) - ((f64)var_f5 * (temp_f1d * temp_f1d)));
-                            temp_f1d3 = (0.5) * temp_f1d2 * ((3.0) - ((f64)var_f5 * (temp_f1d2 * temp_f1d2)));
-                            sp8 = (f32)((f64)var_f5 * ((0.5) * temp_f1d3 * ((3.0) - ((f64)var_f5 * (temp_f1d3 * temp_f1d3)))));
-                            var_f5 = sp8;
-                        }
-                        if (var_f5 < var_f30) {
-                            temp_f2 = *(f32 *)((u8 *)var_r31 + 0x84);
-                            temp_f1 = temp_f2 - var_f1;
-                            if (temp_f1 >= (1e-05f)) {
-                                *arg2 = temp_f2 / temp_f1;
+            if ((em->flags & 0x80000) == 0) {
+                if ((em->flags & 8) != 0 || (li->flags & 1) != 0) {
+                    dx = li->dir.x - em->dir.x;
+                    dy = li->dir.y - em->dir.y;
+                    dz = li->dir.z - em->dir.z;
+                    relspeed = SndSqrtf(dx * dx + dy * dy + dz * dz);
+                    if (relspeed > 0.0f) {
+                        f32 tick = 0.016666668f;
+
+                        dx = (em->pos.x + em->dir.x * tick) - (li->pos.x + li->dir.x * tick);
+                        dy = (em->pos.y + em->dir.y * tick) - (li->pos.y + li->dir.y * tick);
+                        dz = (em->pos.z + em->dir.z * tick) - (li->pos.z + li->dir.z * tick);
+                        newDis = SndSqrtf(dx * dx + dy * dy + dz * dz);
+                        if (newDis < dis) {
+                            f32 rel = li->soundSpeed - relspeed;
+
+                            if (rel >= 1e-05f) {
+                                *doppler = li->soundSpeed / rel;
                             } else {
-                                *arg2 = (100000.0f) * temp_f2;
+                                *doppler = 100000.0f * li->soundSpeed;
                             }
                         } else {
-                            temp_f2 = *(f32 *)((u8 *)var_r31 + 0x84);
-                            *arg2 = temp_f2 / (temp_f2 + var_f1);
+                            *doppler = li->soundSpeed / (li->soundSpeed + relspeed);
                         }
                     }
                 }
-                if ((0.0f) != var_f30) {
-                    fn_8025ED88((u8 *)var_r31 + 0x4C, (u8 *)arg0 + 0x10, sp1C);
-                    if (sp1C[2] <= (0.0f)) {
-                        temp_f1 = *(f32 *)((u8 *)var_r31 + 0x7C);
-                        if (-temp_f1 < sp1C[2]) {
-                            var_f0 = -sp1C[2] / temp_f1;
-                        } else {
-                            var_f0 = (1.0f);
-                        }
-                        var_f29 += var_f0;
+                if (dis != 0.0f) {
+                    fn_8025ED88(&li->mat, &em->pos, &p);
+                    if (p.z <= 0.0f) {
+                        zp += -li->surroundDisFront < p.z ? -p.z / li->surroundDisFront : 1.0f;
                     } else {
-                        temp_f1 = *(f32 *)((u8 *)var_r31 + 0x80);
-                        if (temp_f1 > sp1C[2]) {
-                            var_f0 = -sp1C[2] / temp_f1;
-                        } else {
-                            var_f0 = (-1.0f);
-                        }
-                        var_f29 += var_f0;
+                        zp += li->surroundDisBack > p.z ? -p.z / li->surroundDisBack : -1.0f;
                     }
-                    if (((0.0f) != sp1C[0]) || ((0.0f) != sp1C[1]) || ((0.0f) != sp1C[2])) {
-                        fn_8025EE34(sp1C);
+                    if (p.x != 0.0f || p.y != 0.0f || p.z != 0.0f) {
+                        fn_8025EE34(&p);
                     }
-                    var_f27 += sp1C[0];
-                    var_f28 -= sp1C[1];
-                    if ((*(u32 *)((u8 *)arg0 + 0xC) & 0x80) && (var_f25 > (0.0f))) {
-                        var_f25 = (0.0f);
+                    xp += p.x;
+                    yp -= p.y;
+                    if ((em->flags & 0x80) != 0 && lowA > 0.0f) {
+                        lowA = 0.0f;
                     }
-                    if (var_f26 > sp18) {
-                        var_f26 = sp18;
+                    if (lowB > vo) {
+                        lowB = vo;
                     }
                 } else {
-                    *arg6 = (0.0f);
+                    *occ = 0.0f;
                 }
             }
         }
-        var_r31 = *(void **)var_r31;
-        var_r30 += 1;
     }
-    if (var_r30 != 0) {
-        *arg3 = var_f27 / (f32)var_r30;
-        *arg4 = var_f28 / (f32)var_r30;
-        *arg5 = var_f29 / (f32)var_r30;
+    if (n != 0) {
+        *xPan = xp / n;
+        *yPan = yp / n;
+        *zPan = zp / n;
     }
-    temp_r3 = *(s32 *)((u8 *)arg0 + 0xC);
-    if (temp_r3 & 0x80) {
-        if (temp_r3 & 0x100) {
-            if (var_f25 < var_f26) {
-                var_f0 = var_f26;
-            } else {
-                var_f0 = var_f25;
-            }
-            *arg6 = var_f0;
+    if ((em->flags & 0x80) != 0) {
+        if ((em->flags & 0x100) != 0) {
+            *occ = lowA < lowB ? lowB : lowA;
         } else {
-            *arg6 = var_f25;
+            *occ = lowA;
         }
-    } else if (temp_r3 & 0x100) {
-        *arg6 = var_f26;
+    } else if ((em->flags & 0x100) != 0) {
+        *occ = lowB;
     } else {
-        *arg6 = (0.0f);
+        *occ = 0.0f;
     }
 }
+
 void fn_8025D9A4(u16 *arg0, u32 arg1);
 #pragma optimization_level reset
 u32 fn_8025DAA0(

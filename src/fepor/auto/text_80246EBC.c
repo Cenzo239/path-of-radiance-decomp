@@ -224,7 +224,6 @@ typedef struct StreamState {
     StreamVoice voiceFlags[1];
 } StreamState;
 
-extern StreamState *lbl_80368968;
 
 typedef struct Voice {
     u8 pad0[0x110];
@@ -440,378 +439,362 @@ void fn_80246D48(void);
 
 #pragma dont_inline reset
 
+/* Sequencer instance as the per-tick handler sees it. */
+typedef struct SeqNote {
+    struct SeqNote *next; /* 0x00 */
+    struct SeqNote *prev; /* 0x04 */
+    u32 id;               /* 0x08 */
+    s32 endTime;          /* 0x0C */
+    u8 section;           /* 0x10 */
+    u8 timeIndex;         /* 0x11 */
+} SeqNote;
+
+typedef struct SeqTime {
+    u32 low;
+    s32 high;
+} SeqTime;
+
+typedef struct SeqMasterEvent {
+    u32 time;
+    u32 bpm;
+} SeqMasterEvent;
+
+typedef struct SeqSection {
+    SeqMasterEvent *trackBase; /* 0x00 */
+    SeqMasterEvent *track;     /* 0x04 */
+    u32 bpm;                   /* 0x08 */
+    SeqTime tickDelta[2];      /* 0x0C */
+    StreamQueueNode *events;   /* 0x1C */
+    SeqTime time[2];           /* 0x20 */
+    u8 timeIndex;              /* 0x30 */
+    u8 pad31;
+    u16 speed;                 /* 0x32 */
+    u16 loopCount;             /* 0x34 */
+} SeqSection;                  /* 0x38 */
+
+typedef struct SeqArrangement {
+    u8 pad0[0x10];
+    u32 info;
+    u32 loopPoint[16];
+} SeqArrangement;
+
+typedef struct SeqInstance {
+    struct SeqInstance *next; /* 0x000 */
+    struct SeqInstance *prev; /* 0x004 */
+    u8 state;                 /* 0x008 */
+    u8 index;                 /* 0x009 */
+    u8 pad00A[0x118 - 0xA];
+    SeqArrangement *arr;      /* 0x118 */
+    u8 pad11C[0xE64 - 0x11C];
+    SeqNote *noteUsed[2];     /* 0xE64 */
+    SeqNote *noteKeyOff;      /* 0xE6C */
+    u8 padE70[0xED0 - 0xE70];
+    u8 group;                 /* 0xED0 */
+    u8 padED1[0xF02 - 0xED1];
+    u8 keyOffCheck;           /* 0xF02 */
+    u8 padF03[0x1504 - 0xF03];
+    u8 *trackSection;         /* 0x1504 */
+    SeqSection section[16];   /* 0x1508 */
+} SeqInstance;
+
+extern SeqInstance *lbl_80368968;
+extern SeqNote *lbl_80368964;
+extern u32 lbl_80368960;
+
+static inline void SeqMasterTrack(u8 secIndex)
+{
+    void fn_80247F1C(u32, u8, u8);
+    SeqSection *section = &lbl_80368968->section[secIndex];
+    SeqMasterEvent *ev;
+
+    if (section->trackBase != NULL) {
+        while ((ev = section->track)->time != 0xFFFFFFFF) {
+            if (ev->time > section->time[section->timeIndex].high) {
+                break;
+            }
+            if ((lbl_80368968->arr->info & 0x40000000) != 0) {
+                fn_80247F1C((section->bpm = ev->bpm) >> 10, lbl_80368960, secIndex);
+            } else {
+                fn_80247F1C(ev->bpm, lbl_80368960, secIndex);
+                section->bpm = section->track->bpm << 10;
+            }
+            section->track++;
+        }
+    }
+}
+
+static inline void SeqSetTickDelta(SeqSection *section, u32 deltaTime)
+{
+    f64 fn_802387A8(f64, f64);
+    f64 floor(f64);
+    f32 tickDelta;
+
+    tickDelta = 2.4414062e-08f * ((f32)section->bpm * (f32)deltaTime);
+    tickDelta *= 0.00390625f * (f32)section->speed;
+    section->tickDelta[section->timeIndex].low = __cvt_fp2unsigned((f32)fn_802387A8(65536.0f * tickDelta, 65536.0));
+    section->tickDelta[section->timeIndex].high = (s32)(f32)floor(tickDelta);
+}
+
 #pragma opt_strength_reduction off
-s32 fn_80246EBC(u8 arg0,u32 arg1){
-StreamQueueNode *fn_80246288(StreamQueueNode*,u8,u32*);void fn_80247F1C(s32,u8,s32);
-extern u32 lbl_80368960;extern f32 lbl_8036C1B0,lbl_8036C1B4,lbl_8036C1B8;extern f64 lbl_8036C1C0;
-f64 fn_802387A8(f64,f64);f64 floor(f64);
-s32 off=arg0*0x38;u32 changed=0;StreamTempo *tempo=(StreamTempo*)((u8*)lbl_80368968+off+0x1508);
-StreamTempo *t;StreamQueueNode *node;u32 time;s32 i,j;u32 *event;f32 f;
-goto check;
-for(;;){
-if(node){StreamQueueNode *next=node->next;tempo->head=next;if(next)tempo->head->prev=0;}
-if(!node){
-if(!changed)return 0;
-changed=0;tempo->active^=1;
-tempo->buffers[tempo->active*2+1]=*(u32*)(*(u8**)((u8*)lbl_80368968+0x118)+0x14+arg0*4);
-tempo->buffers[tempo->active*2]=tempo->buffers[(tempo->active^1)*2];
-t=(StreamTempo*)((u8*)lbl_80368968+off+0x1508);
-if(t->start){
-t->cursor=t->start;
-t=(StreamTempo*)((u8*)lbl_80368968+off+0x1508);
-if(t->start){
-while((event=t->cursor)[0]!=0xffffffffU){
-if(event[0]>t->buffers[t->active*2+1])break;
-if(*(u32*)(*(u8**)((u8*)lbl_80368968+0x118)+0x10)&0x40000000){
-t->value=event[1];fn_80247F1C(event[1]>>10,(u8)lbl_80368960,arg0);
-}else{fn_80247F1C(event[1],(u8)lbl_80368960,arg0);t->value=t->cursor[1]<<10;}
-t->cursor+=2;
+static inline u32 SeqNextEventTime(SeqSection *section)
+{
+    if (section->events == NULL) {
+        return 0;
+    }
+    return section->events->time;
 }
+
+static inline StreamQueueNode *SeqNextEvent(SeqSection *section)
+{
+    StreamQueueNode *ev = section->events;
+
+    if (ev != NULL) {
+        if ((section->events = ev->next) != NULL) {
+            section->events->prev = NULL;
+        }
+    }
+    return ev;
 }
-t=(StreamTempo*)((u8*)lbl_80368968+off+0x1508);
-f=lbl_8036C1B0*((f32)t->value*(f32)arg1)*(lbl_8036C1B4*(f32)t->scale);
-t->timing[t->active*2]=__cvt_fp2unsigned((f32)fn_802387A8(lbl_8036C1B8*f,lbl_8036C1C0));
-t->timing[t->active*2+1]=(s32)(f32)floor(f);
+
+static inline void SeqInsertEvent(SeqSection *section, StreamQueueNode *node)
+{
+    StreamQueueNode *cur = section->events;
+    StreamQueueNode *prev = NULL;
+
+    while (cur != NULL) {
+        if (cur->time > node->time) {
+            node->next = cur;
+            if ((node->prev = prev) != NULL) {
+                prev->next = node;
+            } else {
+                section->events = node;
+            }
+            cur->prev = node;
+            return;
+        }
+        prev = cur;
+        cur = cur->next;
+    }
+    if ((node->prev = prev) != NULL) {
+        prev->next = node;
+    } else {
+        section->events = node;
+    }
+    node->next = NULL;
 }
-tempo->count++;
-if(!lbl_80368968->voices){
-for(i=0;i<64;i++){node=fn_80246070((u8)i);if(node)StreamQueueInsert((StreamQueueNode**)((u8*)lbl_80368968+0x1524),node);}
-}else{
-for(j=0;j<64;j++){if(arg0==lbl_80368968->voices[j]){
-node=fn_80246070((u8)j);if(node){t=(StreamTempo*)((u8*)lbl_80368968+off+0x1508);StreamQueueInsert(&t->head,node);}
-}}
-}
-}else{
-node=fn_80246288(node,arg0,&changed);
-if(node)StreamQueueInsert(&tempo->head,node);
-}
-check:
-node=tempo->head;
-if ((node ? node->time : 0) > tempo->buffers[tempo->active*2+1]) return 1;
-}
+
+s32 fn_80246EBC(u8 secIndex, u32 deltaTime)
+{
+    StreamQueueNode *fn_80246288(StreamQueueNode *, u8, u32 *);
+    SeqSection *section;
+    StreamQueueNode *ev;
+    u32 i;
+    u32 j;
+    u32 loopFlag;
+
+    section = &lbl_80368968->section[secIndex];
+    loopFlag = 0;
+    while (SeqNextEventTime(section) <= section->time[section->timeIndex].high) {
+        if ((ev = SeqNextEvent(section)) == NULL) {
+            if (loopFlag == 0) {
+                return 0;
+            }
+            loopFlag = 0;
+            section->timeIndex ^= 1;
+            section->time[section->timeIndex].high = lbl_80368968->arr->loopPoint[secIndex];
+            section->time[section->timeIndex].low = section->time[section->timeIndex ^ 1].low;
+            if (lbl_80368968->section[secIndex].trackBase != NULL) {
+                lbl_80368968->section[secIndex].track = lbl_80368968->section[secIndex].trackBase;
+                SeqMasterTrack(secIndex);
+                SeqSetTickDelta(&lbl_80368968->section[secIndex], deltaTime);
+            }
+            section->loopCount++;
+            if (lbl_80368968->trackSection == NULL) {
+                for (i = 0; i < 64; i++) {
+                    if ((ev = fn_80246070(i)) != NULL) {
+                        SeqInsertEvent(&lbl_80368968->section[0], ev);
+                    }
+                }
+            } else {
+                for (j = 0; j < 64; j++) {
+                    if (secIndex == lbl_80368968->trackSection[j]) {
+                        if ((ev = fn_80246070(j)) != NULL) {
+                            SeqInsertEvent(&lbl_80368968->section[secIndex], ev);
+                        }
+                    }
+                }
+            }
+        } else {
+            if ((ev = fn_80246288(ev, secIndex, &loopFlag)) != NULL) {
+                SeqInsertEvent(section, ev);
+            }
+        }
+    }
+    return 1;
 }
 
 #pragma push
 #pragma opt_strength_reduction on
-void fn_80247358(u32 arg0) {
-    extern SynthVoice *lbl_80368974;
-    extern SynthVoice *lbl_8036896C;
-    extern VidList *lbl_80368964;
-    extern u8 lbl_8036895C;
-    extern u32 lbl_80368960;
-    extern f32 lbl_8036C1B0, lbl_8036C1B4, lbl_8036C1B8;
-    extern f64 lbl_8036C1C0, lbl_8036C1C8;
-    s32 fn_80246EBC(u8, u32);
-    void fn_80247F1C(u32, u8, u8);
+static inline u32 SeqHandleNotes(void)
+{
     s32 fn_8024A6F8(u32);
-    s32 fn_8024ACB0(u8);
-    s32 fn_8024B7DC(s32);
-    void fn_8025FA50(s32, u8, u8, s32);
-    f64 fn_802387A8(f64, f64);
-    f64 floor(f64);
-    u32 result;
-    SynthVoice *sv;
-    SynthVoice *svNext;
-    VidList *node;
-    VidList *nnext;
-    VidList *tail;
-    u32 *event;
-    u32 val;
-    u32 hasLists;
+    SeqNote *note;
     u32 i;
-    u32 j;
-    u32 off;
-    u32 sum;
-    s32 cmp;
-    f32 f31;
-    f32 f30;
-    f32 f28;
-    f32 f27;
-    u8 *base;
-    u8 *p;
-    u32 ch;
-    u8 v;
 
-    if (arg0 == 0) {
-        return;
-    }
-    sv = lbl_80368974;
-    goto outer_test;
-outer:
-    svNext = sv->next;
-    lbl_80368968 = (StreamState *)sv;
-    lbl_80368960 = sv->id;
-    lbl_8036895C = (u8)fn_8024ACB0(*(u8 *)((u8 *)sv + 0xED0));
-    base = (u8 *)lbl_80368968;
-    if (*(u32 *)(base + 0x1504) == 0) {
-        StreamTempo *t = (StreamTempo *)(base + 0x1508);
-        if (t->start != NULL) {
-            goto ev_check0;
-        ev_body0:
-            if (event[0] > t->buffers[t->active * 2 + 1]) {
-                goto ev_done0;
-            }
-            if ((*(u32 *)(*(u8 **)((u8 *)lbl_80368968 + 0x118) + 0x10) & 0x40000000) != 0) {
-                val = event[1];
-                t->value = val;
-                fn_80247F1C((s32)(val >> 10), (u8)lbl_80368960, 0);
-            } else {
-                fn_80247F1C((s32)event[1], (u8)lbl_80368960, 0);
-                t->value = t->cursor[1] << 10;
-            }
-            t->cursor += 2;
-        ev_check0:
-            event = t->cursor;
-            if (event[0] != 0xFFFFFFFFU) {
-                goto ev_body0;
-            }
+    for (i = 0; i < 2; i++) {
+        if ((note = lbl_80368968->noteUsed[i]) == NULL) {
+            continue;
         }
-    ev_done0:
-        t = (StreamTempo *)((u8 *)lbl_80368968 + 0x1508);
-        f28 = 2.4414062e-08f * ((f32)t->value * (f32)arg0);
-        f28 = f28 * (0.00390625f * (f32)t->scale);
-        t->timing[t->active * 2] = __cvt_fp2unsigned((f32)fn_802387A8(65536.0f * f28, lbl_8036C1C0));
-        t->timing[t->active * 2 + 1] = (s32)(f32)floor(f28);
-        result = (u32)fn_80246EBC(0, arg0);
-        for (i = 0; i < 2; i++) {
-            node = *(VidList **)((u8 *)lbl_80368968 + 0xE64 + i * 4);
-            if (node == NULL) {
-                goto list_next0;
+        while (note->endTime <= lbl_80368968->section[note->section].time[i].high) {
+            fn_8024A6F8(note->id);
+            if ((lbl_80368968->noteUsed[i] = note->next) != NULL) {
+                lbl_80368968->noteUsed[i]->prev = NULL;
             }
-            goto list_cmp0;
-        list_body0:
-            fn_8024A6F8(node->vid);
-            nnext = node->next;
-            *(VidList **)((u8 *)lbl_80368968 + 0xE64 + i * 4) = nnext;
-            if (nnext != NULL) {
-                nnext->prev = NULL;
+            if ((note->next = lbl_80368968->noteKeyOff) != NULL) {
+                lbl_80368968->noteKeyOff->prev = note;
             }
-            node->next = *(VidList **)((u8 *)lbl_80368968 + 0xE6C);
-            if (*(VidList **)((u8 *)lbl_80368968 + 0xE6C) != NULL) {
-                (*(VidList **)((u8 *)lbl_80368968 + 0xE6C))->prev = node;
+            lbl_80368968->noteKeyOff = note;
+            if ((note = lbl_80368968->noteUsed[i]) == NULL) {
+                break;
             }
-            *(VidList **)((u8 *)lbl_80368968 + 0xE6C) = node;
-            node = *(VidList **)((u8 *)lbl_80368968 + 0xE64 + i * 4);
-            if (node == NULL) {
-                goto list_next0;
-            }
-        list_cmp0:
-            cmp = *(s32 *)((u8 *)lbl_80368968 + *(u8 *)((u8 *)node + 0x10) * 0x38 + 0x152C + i * 8);
-            if ((s32)node->root <= cmp) {
-                goto list_body0;
-            }
-        list_next0:
-            ;
-        }
-        hasLists = 0;
-        if (*(u32 *)((u8 *)lbl_80368968 + 0xE64) != 0 || *(u32 *)((u8 *)lbl_80368968 + 0xE68) != 0) {
-            hasLists = 1;
-        }
-        if (*(u8 *)((u8 *)lbl_80368968 + 0xF02) == 0) {
-            node = *(VidList **)((u8 *)lbl_80368968 + 0xE6C);
-            goto free_test0;
-        free_body0:
-            nnext = node->next;
-            if ((u32)(node->vid + 0x10000) != 0xFFFF &&
-                (u32)(fn_8024B7DC((s32)node->vid) + 0x10000) == 0xFFFF) {
-                if (node->next != NULL) {
-                    node->next->prev = node->prev;
-                }
-                if (node->prev != NULL) {
-                    node->prev->next = node->next;
-                } else {
-                    *(VidList **)((u8 *)lbl_80368968 + 0xE6C) = node->next;
-                }
-                node->next = lbl_80368964;
-                if (lbl_80368964 != NULL) {
-                    lbl_80368964->prev = node;
-                }
-                node->prev = NULL;
-                lbl_80368964 = node;
-            }
-            node = nnext;
-        free_test0:
-            if (node != NULL) {
-                goto free_body0;
-            }
-        }
-        v = *(u8 *)((u8 *)lbl_80368968 + 0xF02);
-        *(u8 *)((u8 *)lbl_80368968 + 0xF02) = (u8)((v + 1) % 5);
-        sum = *(u32 *)((u8 *)lbl_80368968 + 0x1528) + *(u32 *)((u8 *)lbl_80368968 + 0x1514);
-        *(u32 *)((u8 *)lbl_80368968 + 0x1528) = sum & 0xFFFF;
-        *(u32 *)((u8 *)lbl_80368968 + 0x152C) =
-            (sum >> 16) + (*(u32 *)((u8 *)lbl_80368968 + 0x1518) + *(u32 *)((u8 *)lbl_80368968 + 0x152C));
-        sum = *(u32 *)((u8 *)lbl_80368968 + 0x1530) + *(u32 *)((u8 *)lbl_80368968 + 0x151C);
-        *(u32 *)((u8 *)lbl_80368968 + 0x1530) = sum & 0xFFFF;
-        *(u32 *)((u8 *)lbl_80368968 + 0x1534) =
-            (sum >> 16) + (*(u32 *)((u8 *)lbl_80368968 + 0x1520) + *(u32 *)((u8 *)lbl_80368968 + 0x1534));
-    } else {
-        StreamTempo *t;
-        f28 = 2.4414062e-08f;
-        f30 = 0.00390625f;
-        f31 = 65536.0f;
-        result = 0;
-        for (ch = 0; ch < 0x10; ch++) {
-            t = (StreamTempo *)((u8 *)lbl_80368968 + ch * 0x38 + 0x1508);
-            if (t->start != NULL) {
-                goto ev_check1;
-            ev_body1:
-                if (event[0] > t->buffers[t->active * 2 + 1]) {
-                    goto ev_done1;
-                }
-                if ((*(u32 *)(*(u8 **)((u8 *)lbl_80368968 + 0x118) + 0x10) & 0x40000000) != 0) {
-                    val = event[1];
-                    t->value = val;
-                    fn_80247F1C((s32)(val >> 10), (u8)lbl_80368960, (u8)ch);
-                } else {
-                    fn_80247F1C((s32)event[1], (u8)lbl_80368960, (u8)ch);
-                    t->value = t->cursor[1] << 10;
-                }
-                t->cursor += 2;
-            ev_check1:
-                if (t->cursor[0] != 0xFFFFFFFFU) {
-                    goto ev_body1;
-                }
-            }
-        ev_done1:
-            t = (StreamTempo *)((u8 *)lbl_80368968 + ch * 0x38 + 0x1508);
-            f27 = f28 * ((f32)t->value * (f32)arg0);
-            f27 = f27 * (f30 * (f32)t->scale);
-            t->timing[t->active * 2] = __cvt_fp2unsigned((f32)fn_802387A8(f31 * f27, lbl_8036C1C0));
-            t->timing[t->active * 2 + 1] = (s32)(f32)floor(f27);
-            result |= (u32)fn_80246EBC((u8)ch, arg0);
-        }
-        for (i = 0; i < 2; i++) {
-            node = *(VidList **)((u8 *)lbl_80368968 + 0xE64 + i * 4);
-            if (node == NULL) {
-                goto list_next1;
-            }
-            goto list_cmp1;
-        list_body1:
-            fn_8024A6F8(node->vid);
-            nnext = node->next;
-            *(VidList **)((u8 *)lbl_80368968 + 0xE64 + i * 4) = nnext;
-            if (nnext != NULL) {
-                nnext->prev = NULL;
-            }
-            node->next = *(VidList **)((u8 *)lbl_80368968 + 0xE6C);
-            if (*(VidList **)((u8 *)lbl_80368968 + 0xE6C) != NULL) {
-                (*(VidList **)((u8 *)lbl_80368968 + 0xE6C))->prev = node;
-            }
-            *(VidList **)((u8 *)lbl_80368968 + 0xE6C) = node;
-            node = *(VidList **)((u8 *)lbl_80368968 + 0xE64 + i * 4);
-            if (node == NULL) {
-                goto list_next1;
-            }
-        list_cmp1:
-            cmp = *(s32 *)((u8 *)lbl_80368968 + *(u8 *)((u8 *)node + 0x10) * 0x38 + 0x152C + i * 8);
-            if ((s32)node->root <= cmp) {
-                goto list_body1;
-            }
-        list_next1:
-            ;
-        }
-        hasLists = 0;
-        if (*(u32 *)((u8 *)lbl_80368968 + 0xE64) != 0 || *(u32 *)((u8 *)lbl_80368968 + 0xE68) != 0) {
-            hasLists = 1;
-        }
-        if (*(u8 *)((u8 *)lbl_80368968 + 0xF02) == 0) {
-            node = *(VidList **)((u8 *)lbl_80368968 + 0xE6C);
-            goto free_test1;
-        free_body1:
-            nnext = node->next;
-            if ((u32)(node->vid + 0x10000) != 0xFFFF &&
-                (u32)(fn_8024B7DC((s32)node->vid) + 0x10000) == 0xFFFF) {
-                if (node->next != NULL) {
-                    node->next->prev = node->prev;
-                }
-                if (node->prev != NULL) {
-                    node->prev->next = node->next;
-                } else {
-                    *(VidList **)((u8 *)lbl_80368968 + 0xE6C) = node->next;
-                }
-                node->next = lbl_80368964;
-                if (lbl_80368964 != NULL) {
-                    lbl_80368964->prev = node;
-                }
-                node->prev = NULL;
-                lbl_80368964 = node;
-            }
-            node = nnext;
-        free_test1:
-            if (node != NULL) {
-                goto free_body1;
-            }
-        }
-        v = *(u8 *)((u8 *)lbl_80368968 + 0xF02);
-        *(u8 *)((u8 *)lbl_80368968 + 0xF02) = (u8)((v + 1) % 5);
-        for (j = 0, off = 0; j < 8; j++, off += 0x70) {
-            p = (u8 *)lbl_80368968 + off;
-            sum = *(u32 *)(p + 0x1528) + *(u32 *)(p + 0x1514);
-            *(u32 *)(p + 0x1528) = sum & 0xFFFF;
-            *(u32 *)(p + 0x152C) = (sum >> 16) + (*(u32 *)(p + 0x1518) + *(u32 *)(p + 0x152C));
-            sum = *(u32 *)(p + 0x1530) + *(u32 *)(p + 0x151C);
-            *(u32 *)(p + 0x1530) = sum & 0xFFFF;
-            *(u32 *)(p + 0x1534) = (sum >> 16) + (*(u32 *)(p + 0x1520) + *(u32 *)(p + 0x1534));
-            p = (u8 *)lbl_80368968 + off + 0x38;
-            sum = *(u32 *)(p + 0x1528) + *(u32 *)(p + 0x1514);
-            *(u32 *)(p + 0x1528) = sum & 0xFFFF;
-            *(u32 *)(p + 0x152C) = (sum >> 16) + (*(u32 *)(p + 0x1518) + *(u32 *)(p + 0x152C));
-            sum = *(u32 *)(p + 0x1530) + *(u32 *)(p + 0x151C);
-            *(u32 *)(p + 0x1530) = sum & 0xFFFF;
-            *(u32 *)(p + 0x1534) = (sum >> 16) + (*(u32 *)(p + 0x1520) + *(u32 *)(p + 0x1534));
         }
     }
-    if (result == 0 && hasLists == 0) {
-        for (ch = 0; ch < 0x10; ch++) {
-            fn_8025FA50(0x40, (u8)ch, (u8)lbl_80368960, 0);
-        }
-        if (sv->prev != NULL) {
-            sv->prev->next = svNext;
-        } else {
-            lbl_80368974 = svNext;
-        }
-        if (svNext != NULL) {
-            svNext->prev = sv->prev;
-        }
-        for (i = 0; i < 2; i++) {
-            tail = *(VidList **)((u8 *)sv + 0xE64 + i * 4);
-            if (tail != NULL) {
-                while (tail->next != NULL) {
-                    tail = tail->next;
+    return lbl_80368968->noteUsed[0] != NULL || lbl_80368968->noteUsed[1] != NULL;
+}
+
+static inline void SeqHandleKeyOffNotes(void)
+{
+    s32 fn_8024B7DC(s32);
+    SeqNote *note;
+    SeqNote *next;
+
+    if (lbl_80368968->keyOffCheck == 0) {
+        for (note = lbl_80368968->noteKeyOff; note != NULL; note = next) {
+            next = note->next;
+            if (note->id != 0xFFFFFFFF && fn_8024B7DC(note->id) == 0xFFFFFFFF) {
+                if (note->next != NULL) {
+                    note->next->prev = note->prev;
                 }
-                if (lbl_80368964 != NULL) {
-                    tail->next = lbl_80368964;
-                    lbl_80368964->prev = tail;
+                if (note->prev != NULL) {
+                    note->prev->next = note->next;
+                } else {
+                    lbl_80368968->noteKeyOff = note->next;
                 }
-                lbl_80368964 = *(VidList **)((u8 *)sv + 0xE64 + i * 4);
-                *(VidList **)((u8 *)sv + 0xE64 + i * 4) = NULL;
+                if ((note->next = lbl_80368964) != NULL) {
+                    lbl_80368964->prev = note;
+                }
+                note->prev = NULL;
+                lbl_80368964 = note;
             }
         }
-        tail = sv->listE6C;
-        if (tail != NULL) {
-            while (tail->next != NULL) {
-                tail = tail->next;
+    }
+    lbl_80368968->keyOffCheck = (lbl_80368968->keyOffCheck + 1) % 5;
+}
+
+static inline void SeqAdvanceTime(u32 x)
+{
+    u32 j;
+    u32 low;
+
+    for (j = 0; j < 2; j++) {
+        low = lbl_80368968->section[x].time[j].low + lbl_80368968->section[x].tickDelta[j].low;
+        lbl_80368968->section[x].time[j].low = low & 0xFFFF;
+        lbl_80368968->section[x].time[j].high += (low >> 16) + lbl_80368968->section[x].tickDelta[j].high;
+    }
+}
+
+static inline void SeqFreeNotes(SeqInstance *seq)
+{
+    SeqNote *note;
+    u32 i;
+
+    for (i = 0; i < 2; i++) {
+        if ((note = seq->noteUsed[i]) != NULL) {
+            while (note->next != NULL) {
+                note = note->next;
             }
             if (lbl_80368964 != NULL) {
-                tail->next = lbl_80368964;
-                lbl_80368964->prev = tail;
+                note->next = lbl_80368964;
+                lbl_80368964->prev = note;
             }
-            lbl_80368964 = sv->listE6C;
-            sv->listE6C = NULL;
+            lbl_80368964 = seq->noteUsed[i];
+            seq->noteUsed[i] = NULL;
         }
-        sv->state = 0;
-        sv->prev = NULL;
-        sv->next = lbl_8036896C;
-        if (lbl_8036896C != NULL) {
-            lbl_8036896C->prev = sv;
-        }
-        lbl_8036896C = sv;
     }
-    sv = svNext;
-outer_test:
-    if (sv != NULL) {
-        goto outer;
+    if ((note = seq->noteKeyOff) != NULL) {
+        while (note->next != NULL) {
+            note = note->next;
+        }
+        if (lbl_80368964 != NULL) {
+            note->next = lbl_80368964;
+            lbl_80368964->prev = note;
+        }
+        lbl_80368964 = seq->noteKeyOff;
+        seq->noteKeyOff = NULL;
+    }
+}
+
+void fn_80247358(u32 deltaTime)
+{
+    extern SeqInstance *lbl_80368974;
+    extern SeqInstance *lbl_8036896C;
+    extern u8 lbl_8036895C;
+    s32 fn_80246EBC(u8, u32);
+    s32 fn_8024ACB0(u8);
+    void fn_8025FA50(s32, u8, u8, s32);
+    u32 eventsActive;
+    u32 notesActive;
+    u32 x;
+    SeqInstance *seq;
+    SeqInstance *next;
+
+    if (deltaTime == 0) {
+        return;
+    }
+    for (seq = lbl_80368974; seq != NULL; seq = next) {
+        next = seq->next;
+        lbl_80368968 = seq;
+        lbl_80368960 = seq->index;
+        lbl_8036895C = fn_8024ACB0(seq->group);
+        if (lbl_80368968->trackSection == NULL) {
+            SeqMasterTrack(0);
+            SeqSetTickDelta(&lbl_80368968->section[0], deltaTime);
+            eventsActive = fn_80246EBC(0, deltaTime);
+            notesActive = SeqHandleNotes();
+            SeqHandleKeyOffNotes();
+            SeqAdvanceTime(0);
+        } else {
+            for (eventsActive = 0, x = 0; x < 16; x++) {
+                SeqMasterTrack(x);
+                SeqSetTickDelta(&lbl_80368968->section[x], deltaTime);
+                eventsActive |= fn_80246EBC(x, deltaTime);
+            }
+            notesActive = SeqHandleNotes();
+            SeqHandleKeyOffNotes();
+            for (x = 0; x < 16; x++) {
+                SeqAdvanceTime(x);
+            }
+        }
+        if (eventsActive == 0 && notesActive == 0) {
+            for (x = 0; x < 16; x++) {
+                fn_8025FA50(0x40, x, lbl_80368960, 0);
+            }
+            if (seq->prev != NULL) {
+                seq->prev->next = next;
+            } else {
+                lbl_80368974 = next;
+            }
+            if (next != NULL) {
+                next->prev = seq->prev;
+            }
+            SeqFreeNotes(seq);
+            seq->state = 0;
+            seq->prev = NULL;
+            if ((seq->next = lbl_8036896C) != NULL) {
+                lbl_8036896C->prev = seq;
+            }
+            lbl_8036896C = seq;
+        }
     }
 }
 #pragma pop

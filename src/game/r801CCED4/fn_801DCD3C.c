@@ -1,7 +1,7 @@
 #include "m2c_prelude.h"
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c, rewritten in round 32: real prototypes, dialog struct view, colour temporaries, string literals, body-text loop as an inline with s16 parameters, line-split loop restructured): fn_801DCD3C. Not built; compiles with cflags_game but does not match (489/865 words differ, 8 bytes short; diff ~420 ops: button positions reassociated (y0 + yOff shared in ours), register colouring, string-pool offsets). */
+/* Not exact yet: the instructions agree except for one register copy (the len = 0 reset in DrawText); the rest is register numbering. */
 
 typedef struct GXColor { u8 r; u8 g; u8 b; u8 a; } GXColor;
 typedef struct TexSize { u16 h; u16 w; } TexSize;
@@ -27,11 +27,11 @@ void fn_8007CFD8(GXColor *color, f32 x, f32 y, f32 w, f32 h);
 void fn_8015A2D8(s16 x, s16 y, s32 w, s32 h, u8 alpha, s32 arg5);
 void *memcpy(void *dst, const void *src, u32 n);
 extern void *lbl_803674F4;
+extern u8 lbl_8027E258[];
 extern GXColor lbl_8036B620;
 extern GXColor lbl_8036B624;
 
 typedef struct Vec2s { s16 x; s16 y; } Vec2s;
-
 
 typedef struct Dialog {
     s16 flags;
@@ -50,30 +50,123 @@ typedef struct Dialog {
 
 static inline u8 HasIcon(Dialog *d) { return (d->flags & 4) != 0; }
 
-static inline void DrawLines(Dialog *dlg, s16 x0, s16 y0, s16 yOff) {
+static inline void DrawText(const char *p, s16 x0, s16 y0, s16 yOff) {
+    char lines[7][0x41];
+    const char *start = p;
     s32 i;
-
-    for (i = 0; i < dlg->nLines; i++) {
-        s32 tw = fn_80010B78(dlg->text[i], -1, 1.0f);
-        fn_8001003C((f32)(x0 + dlg->width / 2) - 0.5f * (f32)tw, yOff + (y0 + 0xE + i * 0x14), 1, 1, 0, 1.0f, 0.0f, dlg->text[i]);
+    s32 n;
+    s32 len;
+    n = len = 0;
+    for (;;) {
+        if (*p == '\0' || *p == '\n') {
+            if (len > 0) {
+                memcpy(lines[n], start, len);
+            }
+            lines[n][len] = 0;
+            n++;
+            if (*p == '\0') {
+                break;
+            }
+            p++;
+            len = 0;
+            start = p;
+        } else {
+            p++;
+            len++;
+        }
+    }
+    for (i = 0; i < n; i++) {
+        fn_8001003C(x0 + 0x28, yOff + (y0 + 0x52 + i * 0x18), 7, 1, 0, 1.0f, 0.0f, lines[i]);
     }
 }
 
-static inline void DrawButton(const Dialog *d, s32 i, s32 x0, s32 y0, s32 yOff, s32 color, const char *str) {
-    s16 x = x0 + d->button[i].x - d->originX;
-    s16 y = y0 + d->button[i].y + yOff - d->originY;
-    fn_8001003C(x, y, color, 1, 0, 1.0f, 0.0f, str);
+/* active up to the caller: DrawBody is only inlined with the larger limit */
+#pragma inline_max_size(3000)
+static inline void DrawBody(Dialog *dlg, s16 x0, s16 y0, s16 yOff) {
+    s32 i;
+    s32 color;
+    for (i = 0; i < dlg->nLines; i++) {
+        f32 tw = fn_80010B78(dlg->text[i], -1, 1.0f);
+        fn_8001003C((f32)(x0 + dlg->width / 2) - 0.5f * tw, yOff + (y0 + 0xE + i * 0x14), 1, 1, 0, 1.0f, 0.0f, dlg->text[i]);
+    }
+    if (dlg->flags & 2) {
+        switch (dlg->type) {
+        case 0:
+            fn_8001003C((x0 + dlg->button[0].x) - dlg->originX, y0 + dlg->button[0].y + yOff - dlg->originY, 1, 1, 0, 1.0f, 0.0f, fn_8000E0E4((const char *)(lbl_8027E258 + 0x5C7) /* "FM_YES" */));
+            fn_8001003C((x0 + dlg->button[1].x) - dlg->originX, y0 + dlg->button[1].y + yOff - dlg->originY, 1, 1, 0, 1.0f, 0.0f, fn_8000E0E4((const char *)(lbl_8027E258 + 0x5CE) /* "FM_NO" */));
+            break;
+        case 1:
+            color = 1;
+            if (dlg->cursor == 0) {
+                color = 7;
+            }
+            fn_8001003C((x0 + dlg->button[0].x) - dlg->originX, y0 + dlg->button[0].y + yOff - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4((const char *)(lbl_8027E258 + 0x5D4) /* "FM_NORMAL" */));
+            /* the original tests the cursor here but uses colour 1 either way */
+            color = 1;
+            if (dlg->cursor == 1) {
+                color = 1;
+            }
+            fn_8001003C((x0 + dlg->button[1].x) - dlg->originX, y0 + dlg->button[1].y + yOff - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4((const char *)(lbl_8027E258 + 0x5DE) /* "FM_HARD" */));
+            color = 1;
+            if (dlg->cursor == 2) {
+                color = 1;
+            }
+            fn_8001003C((x0 + dlg->button[2].x) - dlg->originX, y0 + dlg->button[2].y + yOff - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4((const char *)(lbl_8027E258 + 0x5E6) /* "FM_MANIAC" */));
+            break;
+        case 2:
+            color = 1;
+            if (dlg->cursor == 0) {
+                color = 7;
+            }
+            fn_8001003C((x0 + dlg->button[0].x) - dlg->originX, y0 + dlg->button[0].y + yOff - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4((const char *)(lbl_8027E258 + 0x5F0) /* "FM_RND" */));
+            color = 1;
+            if (dlg->cursor == 1) {
+                color = 7;
+            }
+            fn_8001003C((x0 + dlg->button[1].x) - dlg->originX, y0 + dlg->button[1].y + yOff - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4((const char *)(lbl_8027E258 + 0x5F7) /* "FM_HASUU" */));
+            break;
+        case 3:
+            color = 1;
+            if (dlg->cursor == 0) {
+                color = 7;
+            }
+            fn_8001003C((x0 + dlg->button[0].x) - dlg->originX, y0 + dlg->button[0].y + yOff - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4((const char *)(lbl_8027E258 + 0x600) /* "Prologue" */));
+            color = 1;
+            if (dlg->cursor == 1) {
+                color = 7;
+            }
+            fn_8001003C((x0 + dlg->button[1].x) - dlg->originX, y0 + dlg->button[1].y + yOff - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4((const char *)(lbl_8027E258 + 0x609) /* "Chapter9" */));
+            color = 1;
+            if (dlg->cursor == 2) {
+                color = 7;
+            }
+            fn_8001003C((x0 + dlg->button[2].x) - dlg->originX, y0 + dlg->button[2].y + yOff - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4((const char *)(lbl_8027E258 + 0x612) /* "Chapter13" */));
+            color = 1;
+            if (dlg->cursor == 3) {
+                color = 7;
+            }
+            fn_8001003C((x0 + dlg->button[3].x) - dlg->originX, y0 + dlg->button[3].y + yOff - dlg->originY, color, 1, 0, 1.0f, 0.0f, fn_8000E0E4((const char *)(lbl_8027E258 + 0x61C) /* "Chapter16" */));
+            break;
+        }
+    }
 }
 
 void fn_801DCD3C(Dialog *dlg) {
-    char lines[7][0x41];
-    const char *msg;
-    f32 scale;
+    void *tex;
     s16 x0;
+    TexSize *size;
+    u16 h;
+    f32 scale;
+    s16 iy;
     s16 y0;
+    s16 bx;
+    const char *msg;
+    s16 by;
+    s16 ix;
+    s16 bw;
+    u16 w;
+    s16 bh;
     s32 yOff;
-    s32 i;
-    s32 color;
 
     msg = NULL;
     fn_8000A258();
@@ -108,17 +201,13 @@ void fn_801DCD3C(Dialog *dlg) {
     } else {
         fn_8015A2D8(x0, y0, dlg->width, dlg->height, 0xFF, 0x10);
         if (dlg->type == 1 || dlg->type == 2) {
-            s16 bx;
-            s16 by;
-            s16 bw;
-            s16 bh;
             fn_8000A258();
             fn_80009C0C(-1.0f);
             fn_8000A248();
-            bx = x0 + 0x18;
-            by = y0 + 0x4C;
             bw = dlg->width - 0x30;
             bh = dlg->height - 0x60;
+            bx = x0 + 0x18;
+            by = y0 + 0x4C;
             fn_8000A258();
             fn_8000A174(0, 0x12);
             fn_8000A248();
@@ -155,12 +244,11 @@ void fn_801DCD3C(Dialog *dlg) {
     fn_8000A248();
     yOff = (HasIcon(dlg) == 1) ? 0x28 : 0;
     if (HasIcon(dlg) == 1) {
-        void *tex = lbl_803674F4;
-        TexSize *size = *fn_8006EDD8(tex, 0x4D);
-        s16 iy = y0 + 0x10;
-        u16 w = size->w;
-        u16 h = size->h;
-        s16 ix = x0 + dlg->width / 2 - 0x18;
+        size = *fn_8006EDD8(tex = lbl_803674F4, 0x4D);
+        iy = y0 + 0x10;
+        w = size->w;
+        ix = x0 + dlg->width / 2 - 0x18;
+        h = size->h;
         fn_8000A258();
         fn_80009F90(tex, 0x4D, 0x11);
         fn_8000A248();
@@ -172,120 +260,34 @@ void fn_801DCD3C(Dialog *dlg) {
     fn_8000A258();
     fn_8000A174(0, 0x13);
     fn_8000A248();
-    DrawLines(dlg, x0, y0, yOff);
-    if (dlg->flags & 2) {
-        switch (dlg->type) {
-        case 0:
-            DrawButton(dlg, 0, x0, y0, yOff, 1, fn_8000E0E4("FM_YES"));
-            DrawButton(dlg, 1, x0, y0, yOff, 1, fn_8000E0E4("FM_NO"));
-            break;
-        case 1:
-            color = 1;
-            if (dlg->cursor == 0) {
-                color = 7;
-            }
-            DrawButton(dlg, 0, x0, y0, yOff, color, fn_8000E0E4("FM_NORMAL"));
-            /* the original tests the cursor here but uses colour 1 either way */
-            color = 1;
-            if (dlg->cursor == 1) {
-                color = 1;
-            }
-            DrawButton(dlg, 1, x0, y0, yOff, color, fn_8000E0E4("FM_HARD"));
-            color = 1;
-            if (dlg->cursor == 2) {
-                color = 1;
-            }
-            DrawButton(dlg, 2, x0, y0, yOff, color, fn_8000E0E4("FM_MANIAC"));
-            break;
-        case 2:
-            color = 1;
-            if (dlg->cursor == 0) {
-                color = 7;
-            }
-            DrawButton(dlg, 0, x0, y0, yOff, color, fn_8000E0E4("FM_RND"));
-            color = 1;
-            if (dlg->cursor == 1) {
-                color = 7;
-            }
-            DrawButton(dlg, 1, x0, y0, yOff, color, fn_8000E0E4("FM_HASUU"));
-            break;
-        case 3:
-            color = 1;
-            if (dlg->cursor == 0) {
-                color = 7;
-            }
-            DrawButton(dlg, 0, x0, y0, yOff, color, fn_8000E0E4("Prologue"));
-            color = 1;
-            if (dlg->cursor == 1) {
-                color = 7;
-            }
-            DrawButton(dlg, 1, x0, y0, yOff, color, fn_8000E0E4("Chapter9"));
-            color = 1;
-            if (dlg->cursor == 2) {
-                color = 7;
-            }
-            DrawButton(dlg, 2, x0, y0, yOff, color, fn_8000E0E4("Chapter13"));
-            color = 1;
-            if (dlg->cursor == 3) {
-                color = 7;
-            }
-            DrawButton(dlg, 3, x0, y0, yOff, color, fn_8000E0E4("Chapter16"));
-            break;
-        }
-    }
+    DrawBody(dlg, x0, y0, yOff);
     switch (dlg->type) {
     case 1:
         switch (dlg->cursor) {
         case 0:
-            msg = "FM_NORMAL_EX";
+            msg = (const char *)(lbl_8027E258 + 0x626) /* "FM_NORMAL_EX" */;
             break;
         case 1:
-            msg = "FM_HARD_EX";
+            msg = (const char *)(lbl_8027E258 + 0x633) /* "FM_HARD_EX" */;
             break;
         case 2:
-            msg = "FM_MANIAC_EX";
+            msg = (const char *)(lbl_8027E258 + 0x63E) /* "FM_MANIAC_EX" */;
             break;
         }
         break;
     case 2:
         switch (dlg->cursor) {
         case 0:
-            msg = "FM_RND_EX";
+            msg = (const char *)(lbl_8027E258 + 0x64B) /* "FM_RND_EX" */;
             break;
         case 1:
-            msg = "FM_HASUU_EX";
+            msg = (const char *)(lbl_8027E258 + 0x655) /* "FM_HASUU_EX" */;
             break;
         }
         break;
     }
     if (msg != NULL) {
-        char *p = fn_8000E0E4(msg);
-        s32 len = 0;
-        char *start = p;
-        char *dst = lines[len];
-        s32 n = 0;
-        for (;;) {
-            if (*p == '\0' || *p == '\n') {
-                if (len > 0) {
-                    memcpy(dst, start, len);
-                }
-                n++;
-                dst[len] = '\0';
-                dst += 0x41;
-                if (*p == '\0') {
-                    break;
-                }
-                p++;
-                len = 0;
-                start = p;
-            } else {
-                p++;
-                len++;
-            }
-        }
-        for (i = 0; i < n; i++) {
-            fn_8001003C(x0 + 0x28, yOff + (y0 + 0x52 + i * 0x18), 7, 1, 0, 1.0f, 0.0f, lines[i]);
-        }
+        DrawText(fn_8000E0E4(msg), x0, y0, yOff);
     }
     fn_8000A258();
     fn_80009C0C(13.0f);
@@ -295,3 +297,4 @@ void fn_801DCD3C(Dialog *dlg) {
     fn_8000A248();
 }
 #pragma use_lmw_stmw reset
+#pragma inline_max_size reset

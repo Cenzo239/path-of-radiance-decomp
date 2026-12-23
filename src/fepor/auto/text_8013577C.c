@@ -727,120 +727,233 @@ extern "C" void fn_80135AC0(void *self, void *other) {
 #pragma global_optimizer off
 #pragma cplusplus on
 #pragma use_lmw_stmw on
-extern "C" void fn_80135CE8(void *arg0, s32 arg1) {
-    struct Obj {
-        virtual void v0()=0; virtual void v1()=0; virtual void v2()=0;
-        virtual void v3(s32)=0; virtual void v4()=0; virtual void v5()=0;
-        virtual void v6()=0; virtual void v7()=0; virtual void v8()=0;
-        virtual void v9()=0; virtual s32 v10()=0;
-        virtual s32 v11(void *)=0;
-        virtual void v12(s16,s16,s32,void *,s32)=0;
-        virtual void v13()=0;
-        u8 pad4[14]; s16 a12,a14,a16,a18; u8 pad1a[0x3a]; s16 a54,a56; f32 a58; s16 a5c,a5e; s16 rect[4]; u32 a68;
-    };
-    struct Sub {
-        virtual void v0()=0; virtual void v1()=0; virtual void v2()=0;
-        virtual void v3()=0; virtual void v4()=0; virtual void v5()=0;
-        virtual void v6()=0; virtual void v7()=0; virtual void v8()=0;
-        virtual void v9(s32)=0;
-    };
-    struct Node { Node *prev; Node *next; Sub *obj; };
-    typedef void (Sub::*PTMF)(s32);
-    struct Pair { PTMF ptmf; s32 arg; };
-    void fn_8013F748(void *,s16 *,s16 *);
-    void fn_8000A258(void); void fn_8000A248(void); void fn_80009B98(void);
-    void fn_80009C0C(f32); void fn_8013F920(void *);
-    void fn_80009BC0(void (*)(void *),s16 *);
-    extern f32 lbl_8036A5D8,lbl_8036A5E4,lbl_8036A5E8,lbl_8036A5F4;
-    extern f32 lbl_80367098[];
-    extern PTMF lbl_80291848;
-    u8 *self;
-    int visible;
-    int arg;
-    int rows;
-    s16 width;
-    Node *node;
-    int xpos;
-    s32 ypos;
-    s16 scroll;
-    s32 index;
-    s16 row;
-    s16 endrow;
-    s16 y;
-    s16 col;
-    Node *it,*sent;
-    s16 x;
-    s16 sign;
-    self=(u8 *)arg0; arg=arg1;
-    Pair p[2];
-    s16 *rect;
-    ((Obj *)self)->v13();
-    ((Obj *)self)->v3(arg);
-    rect=(s16 *)(self+0x60);
-    s16 h=((Obj *)self)->a18-((Obj *)self)->a14;
-    s16 w=((Obj *)self)->a16-((Obj *)self)->a12;
-    rect[0]=0; rect[1]=0; rect[2]=w; rect[3]=h;
-    fn_8013F748(self,rect,rect);
-    rect=(s16 *)(self+0x64); fn_8013F748(self,rect,rect);
-    fn_8000A258(); fn_80009C0C(lbl_8036A5D8);
-    fn_80009BC0(fn_8013F920,(s16 *)(self+0x60)); fn_8000A248();
-    rows=((Obj *)self)->a56;
-    visible=((Obj *)self)->v10();
-    width=(s16)((s16)(((Obj *)self)->a16-((Obj *)self)->a12)/ ((Obj *)self)->a56);
-    scroll=(s32)((Obj *)self)->a58;
-    index=((Obj *)self)->a56* ((Obj *)self)->a54;
-    f32 zero=lbl_8036A5E4;
-    if (((Obj *)self)->a58<zero) {
-        f32 value=*(volatile f32 *)&((Obj *)self)->a58+lbl_8036A5E8;
-        ((Obj *)self)->a58=value;
-        if (value>=-lbl_80367098[0]) ((Obj *)self)->a58=zero;
-    } else if (((Obj *)self)->a58>zero) {
-        f32 value=*(volatile f32 *)&((Obj *)self)->a58-lbl_8036A5E8;
-        ((Obj *)self)->a58=value;
-        if (value<=lbl_80367098[0]) ((Obj *)self)->a58=zero;
+struct Item_80135CE8;
+struct Child_80135CE8 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void Draw(s32 arg);
+};
+struct CNode_80135CE8 {
+    CNode_80135CE8 *prev;
+    CNode_80135CE8 *next;
+    Child_80135CE8 *val;
+};
+struct Node_80135CE8 {
+    Node_80135CE8 *prev;
+    Node_80135CE8 *next;
+    Item_80135CE8 *val;
+};
+static inline Node_80135CE8 *Advance_80135CE8(Node_80135CE8 *p, s16 n) {
+    s16 i = n;
+    if (i >= 0) {
+        while (i > 0) {
+            p = p->next;
+            i--;
+        }
+    } else {
+        while (i < 0) {
+            p = p->prev;
+            i++;
+        }
     }
-    sign=(s16)scroll<0 ? -1 : ((s16)scroll>0 ? 1 : 0);
-    if((s16)sign>0 && (s16)index-(s16)rows>=0) index=(s16)index-(s16)rows;
-    node=*(Node **)(self+0x70);
-    s16 n=index;
-    if((s16)index>=0) { while(n>0) {node=node->next; --n;} }
-    else {while(n<0) {node=node->prev; ++n;} }
-    endrow=(s16)visible;
-    row=(-((s16)sign) & ~(s16)sign)>>31;
-    if((s16)sign<0) ++endrow;
-    ypos=(s16)scroll+(row<<5);
-    for(;row<endrow;ypos+=32,++row) {
-        col=0; xpos=0;
-        y=ypos+((Obj *)self)->a5e;
-        while(col<(s16)rows) {
-            if((u32)(s16)index>=((Obj *)self)->a68) goto done;
-            x=xpos+((Obj *)self)->a5c;
-            ((Obj *)self)->v12(x,y,-1,node->obj,((Obj *)self)->v11(node->obj));
-            node=node->next; xpos+=width; ++col; ++index;
+    return p;
+}
+typedef void (Child_80135CE8::*ChildFn_80135CE8)(s32);
+struct BoundCall_80135CE8 {
+    ChildFn_80135CE8 fn;
+    s32 arg;
+    BoundCall_80135CE8(const ChildFn_80135CE8 &f, s32 a) : fn(f), arg(a) {}
+    void operator()(Child_80135CE8 *c) const { (c->*fn)(arg); }
+};
+static inline void ForEach_80135CE8(CNode_80135CE8 *first, CNode_80135CE8 *last, BoundCall_80135CE8 f) {
+    for (; first != last; first = first->next) {
+        f(first->val);
+    }
+}
+struct Button_80135CE8 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void Draw(s32 arg);
+    u8 pad4[8];
+    u8 active;      /* 0x0C */
+    u8 padD[0x1B];
+};
+struct ScrollBar_80135CE8 {
+    u8 pad0[0x3C];
+    s16 total;      /* 0x3C */
+    s16 page;       /* 0x3E */
+    s16 pos;        /* 0x40 */
+    void Set(s16 t, s16 p, s16 q) {
+        total = t;
+        page = p;
+        pos = q;
+    }
+};
+struct Pos_80135CE8 { s16 x; s16 y; };
+/* A scrolling grid of items: "cols" items per row, rows 0x20 pixels high. */
+struct GridWin_80135CE8 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3(s32 arg);
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual s32 VisibleRows();
+    virtual s32 ItemColor(Item_80135CE8 *item);
+    virtual void DrawItem(s16 x, s16 y, s32 width, Item_80135CE8 *item, s32 color);
+    virtual void v13();
+    u8 pad4[0xE];
+    s16 left;       /* 0x12 */
+    s16 top;        /* 0x14 */
+    s16 right;      /* 0x16 */
+    s16 bottom;     /* 0x18 */
+    u8 pad1A[0x26];
+    struct { CNode_80135CE8 *prev; CNode_80135CE8 *next; } children; /* 0x40: list sentinel */
+    ScrollBar_80135CE8 *bar; /* 0x48 */
+    u8 pad4C[0x8];
+    s16 first;      /* 0x54 */
+    s16 cols;       /* 0x56 */
+    f32 scroll;     /* 0x58 */
+    s16 x;          /* 0x5C */
+    s16 y;          /* 0x5E */
+    Pos_80135CE8 org;       /* 0x60 */
+    Pos_80135CE8 size;      /* 0x64 */
+    u32 count;      /* 0x68 */
+    Node_80135CE8 *tail;    /* 0x6C: list sentinel prev */
+    Node_80135CE8 *head;    /* 0x70: list sentinel next */
+    u8 pad74[8];
+    Button_80135CE8 up;     /* 0x7C */
+    Button_80135CE8 down;   /* 0xA4 */
+    s32 First() const { return first; }
+    s32 Pages() const { return (count + (cols - 1)) / (u32)cols; }
+};
+
+extern "C" void fn_80135CE8(void *arg0, s32 arg1) {
+    extern ChildFn_80135CE8 lbl_80291848; /* &Child::Draw */
+    void fn_8013F748(void *, Pos_80135CE8 *, Pos_80135CE8 *);
+    void fn_8000A258(void);
+    void fn_8000A248(void);
+    void fn_80009B98(void);
+    void fn_80009C0C(f32);
+    void fn_8013F920(void *);
+    void fn_80009BC0(void (*)(void *), Pos_80135CE8 *);
+    extern f32 lbl_8036A5D8; /* -1.0f */
+    extern f32 lbl_8036A5E4; /* 0.0f */
+    extern f32 lbl_8036A5E8; /* 8.0f */
+    extern f32 lbl_8036A5F4; /* -2.0f */
+    extern f32 lbl_80367098[];
+    GridWin_80135CE8 *w = (GridWin_80135CE8 *)arg0;
+    Node_80135CE8 *node;
+    s16 cols;
+    s16 width;
+    s16 col;
+    s16 n;
+    s16 xpos;
+    int visible;
+    int ypos;
+    int sign;
+    int scroll;
+    s16 index;
+    s32 row;
+    s16 f;
+    s16 dir;
+    s16 end;
+
+    w->v13();
+    w->v3(arg1);
+    {
+        s16 ht = w->bottom - w->top;
+        s16 wd = w->right - w->left;
+        w->org.x = 0;
+        w->org.y = 0;
+        w->size.x = wd;
+        w->size.y = ht;
+    }
+    fn_8013F748(w, &w->org, &w->org);
+    fn_8013F748(w, &w->size, &w->size);
+    fn_8000A258();
+    fn_80009C0C(lbl_8036A5D8);
+    fn_80009BC0(fn_8013F920, &w->org);
+    fn_8000A248();
+    cols = w->cols;
+    visible = w->VisibleRows();
+    width = (s16)(w->right - w->left) / w->cols;
+    scroll = w->scroll;
+    index = w->first * w->cols;
+    f32 zero = lbl_8036A5E4;
+    if (w->scroll < zero) {
+        if ((*(volatile f32 *)&w->scroll += lbl_8036A5E8) >= -lbl_80367098[0]) {
+            w->scroll = zero;
+        }
+    } else if (w->scroll > zero) {
+        if ((*(volatile f32 *)&w->scroll -= lbl_8036A5E8) <= lbl_80367098[0]) {
+            w->scroll = zero;
+        }
+    }
+    if ((s16)scroll < 0) {
+        sign = -1;
+    } else {
+        sign = (s16)scroll > 0;
+    }
+    dir = sign;
+    if (dir > 0 && index - (s16)cols >= 0) {
+        index -= (s16)cols;
+    }
+    {
+        node = Advance_80135CE8(w->head, index);
+        row = (dir > 0) ? -1 : 0;
+        end = (s16)visible;
+        if (dir < 0) {
+            end++;
+        }
+        ypos = (s16)scroll + (row << 5);
+        for (; row < (s16)end; ypos += 0x20, row++) {
+            s16 y = ypos + w->y;
+            xpos = 0;
+            for (col = 0; col < cols; col++, index++) {
+                if ((u32)(s16)index >= w->count) {
+                    goto done;
+                }
+                s16 x = xpos + w->x;
+                w->DrawItem(x, y, -1, node->val, w->ItemColor(node->val));
+                node = node->next;
+                xpos += width;
+            }
         }
     }
 done:
-    fn_8000A258(); fn_80009B98(); fn_8000A248();
-    fn_8000A258(); fn_80009C0C(lbl_8036A5F4); fn_8000A248();
-    s16 nr=rows;
-    s32 rm1=nr-1;
-    s16 pages=(((Obj *)self)->a68+rm1)/(u32)(s16)rows;
-    *(u8 *)(self+0x88)=((Obj *)self)->a54>0;
-    s16 page=((Obj *)self)->a54;
-    s32 available=pages-(s16)((Obj *)self)->v10();
-    *(u8 *)(self+0xb0)=((s16)page)<available;
-    ((Sub *)(self+0x7c))->v9(16); ((Sub *)(self+0xa4))->v9(16);
-    s16 bw=((((Obj *)self)->a68+rm1)/(u32)(s16)rows)<<5;
-    s32 bh=(s16)visible<<5;
-    s16 by=(((Obj *)self)->a54<<5)-(s16)scroll;
-    u8 *bar=*(u8 **)(self+0x48);
-    *(s16 *)(bar+0x3c)=bw;
-    *(s16 *)(bar+0x3e)=bh;
-    *(s16 *)(bar+0x40)=by;
-    p[1].arg=arg;
-    p[0].ptmf=lbl_80291848; p[0].arg=arg; p[1].ptmf=lbl_80291848;
-    it=*(Node **)(self+0x44); sent=(Node *)(self+0x40);
-    while(it!=sent) { (it->obj->*p[0].ptmf)(p[0].arg); it=it->next; }
+    fn_8000A258();
+    fn_80009B98();
+    fn_8000A248();
+    fn_8000A258();
+    fn_80009C0C(lbl_8036A5F4);
+    fn_8000A248();
+    s16 nc = cols;
+    s32 last = nc - 1;
+    n = (last + w->count) / (u32)nc;
+    w->up.active = w->first > 0;
+    f = w->First();
+    w->down.active = f < n - (s16)w->VisibleRows();
+    w->up.Draw(0x10);
+    w->down.Draw(0x10);
+    w->bar->Set(((last + w->count) / (u32)nc) * 0x20, (s16)visible << 5, w->first * 0x20 - (s16)scroll);
+    {
+        BoundCall_80135CE8 call(lbl_80291848, arg1);
+        ForEach_80135CE8(w->children.next, (CNode_80135CE8 *)&w->children, call);
+    }
 }
 #pragma cplusplus reset
 #pragma global_optimizer reset

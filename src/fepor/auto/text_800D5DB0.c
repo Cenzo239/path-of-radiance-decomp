@@ -1028,153 +1028,148 @@ extern "C" void fn_800D5D04(u32 *arg0, const Str_800D5D04 &str, u32 pos, u32 n);
 #pragma cplusplus reset
 
 #pragma cplusplus on
-extern "C" void fn_800D5DB0(void *arg0, void *arg1, u32 arg2, void *arg3) {
-    void * fn_800C42D8(s32);
+struct Pair_800D5DB0 { u32 a, b; };
+struct Rec_800D5DB0 {
+    u32 w0, w1, w2, w3, w4;            /* 0x00 */
+    u8 flag;                           /* 0x14 */
+    u32 t0, t1, t2, t3, t4, t5;        /* 0x18 */
+    Pair_800D5DB0 p0, p1, p2, p3;      /* 0x30 */
+    u32 u0, u1;                        /* 0x50 */
+};
+static inline void Assign_800D5DB0(Rec_800D5DB0 *d, const Rec_800D5DB0 *s) { *d = *s; }
+struct Block_800D5DB0 { u32 w[0x58 / 4]; };
+static inline void Construct_800D5DB0(void *d, const Rec_800D5DB0 *s) {
+    if (d != 0) {
+        *(Block_800D5DB0 *)d = *(const Block_800D5DB0 *)s;
+    }
+}
+static inline void Fill_800D5DB0(Rec_800D5DB0 *d, u32 k, const Rec_800D5DB0 *s) {
+    for (; k > 0; d++, k--) {
+        Assign_800D5DB0(d, s);
+    }
+}
+static inline void Back_800D5DB0(Rec_800D5DB0 *first, Rec_800D5DB0 *last, Rec_800D5DB0 *d) {
+    while (last > first) {
+        Assign_800D5DB0(--d, --last);
+    }
+}
+struct Vec_800D5DB0 { u32 cap; u32 size; Rec_800D5DB0 *data; };
+static inline u32 Start_800D5DB0(const Vec_800D5DB0 *v) { u32 c = 1; if (v->cap != 0) c = v->cap; return c; }
+#pragma push
+#pragma opt_common_subs on
+extern "C" void fn_800D5DB0(void *arg0, void *arg1, u32 n, void *arg3) {
+    void *fn_800C42D8(s32);
     void fn_800C428C(void *);
     void fn_800D6940(void *);
     void fn_8022CF78(void);
     s32 fn_80232058(void *, const char *, ...);
     extern char __files[];
     extern char lbl_802704F8[];
+    Vec_800D5DB0 *v = (Vec_800D5DB0 *)arg0;
+    Rec_800D5DB0 *pos = (Rec_800D5DB0 *)arg1;
+    const Rec_800D5DB0 *value = (const Rec_800D5DB0 *)arg3;
 
-    typedef struct { char b[0x58]; } Elem;
-    typedef struct { u32 words[5]; u8 flag; u32 tail[16]; } Rec;
-    typedef struct { u32 cap; u32 size; Elem *data; } Vec;
-
-    Vec tmp;
-    Elem *allocp;
-    Vec *v;
-    Elem *end;
-    Elem *dst;
-    Elem *posp;
-    Elem *srcp;
-    Elem *p;
-    Elem *q;
-    u32 room;
-    u32 newCap;
-    u32 n;
-
-    v = (Vec *)arg0;
-    posp = (Elem *)arg1;
-    n = arg2;
-    if (n != 0) {
-        if (n > 0x02E8BA2Eu || v->size > 0x02E8BA2Eu - n) {
-            fn_80232058(__files + 0xA0, lbl_802704F8 + 0x97C);
-            fn_8022CF78();
-        }
-        if (v->size + n <= v->cap) {
-            end = v->data + v->size;
-            room = (u32)(end - posp);
-            srcp = (Elem *)arg3;
-            if (n > room) {
-                dst = end;
-                while (n > room) {
-                    if (dst != 0) { *dst = *srcp; }
-                    dst += 1; n -= 1; v->size += 1;
-                }
-                p = posp;
-                while (p < end) {
-                    if (dst != 0) { *dst = *p; }
-                    p += 1; dst += 1; v->size += 1;
-                }
-            } else {
-                q = end;
-                p = end - n;
-                while (p < end) {
-                    if (q != 0) { *q = *p; }
-                    p += 1; q += 1; v->size += 1;
-                }
-                {
-                    u32 shiftBytes = (room - n) * 0x58;
-                    Elem *from = (Elem *)((u8 *)posp + shiftBytes);
-                    if ((u8 *)end - shiftBytes <= (u8 *)srcp && (u8 *)srcp < (u8 *)end) {
-                        srcp = (Elem *)((u8 *)srcp + n * 0x58);
-                    }
-                    if (from > posp) {
-                        Rec *a = (Rec *)from;
-                        Rec *b = (Rec *)end;
-                        u32 ctr = ((u8 *)from + 0x57 - (u8 *)posp) / 0x58;
-                        do {
-                            a -= 1; b -= 1;
-                            b->words[0] = a->words[0]; b->words[1] = a->words[1];
-                            b->words[2] = a->words[2]; b->words[3] = a->words[3];
-                            b->words[4] = a->words[4]; b->flag = a->flag;
-                            b->tail[0] = a->tail[0]; b->tail[1] = a->tail[1];
-                            b->tail[2] = a->tail[2]; b->tail[3] = a->tail[3];
-                            b->tail[4] = a->tail[4]; b->tail[5] = a->tail[5];
-                            b->tail[6] = a->tail[6]; b->tail[7] = a->tail[7];
-                            b->tail[8] = a->tail[8]; b->tail[9] = a->tail[9];
-                            b->tail[10] = a->tail[10]; b->tail[11] = a->tail[11];
-                            b->tail[12] = a->tail[12]; b->tail[13] = a->tail[13];
-                            b->tail[14] = a->tail[14]; b->tail[15] = a->tail[15];
-                            ctr -= 1;
-                        } while (ctr != 0);
-                    }
-                }
+    if (n == 0) {
+        return;
+    }
+    if (n > 0x02E8BA2Eu || v->size > 0x02E8BA2Eu - n) {
+        fn_80232058(__files + 0xA0, lbl_802704F8 + 0x97C);
+        fn_8022CF78();
+    }
+    if (v->size + n <= v->cap) {
+        Rec_800D5DB0 *end = v->data + v->size;
+        const Rec_800D5DB0 *src = value;
+        u32 after = end - pos;
+        if (n > after) {
+            Rec_800D5DB0 *dst = end;
+            Rec_800D5DB0 *p;
+            for (; n > after; dst++, n--, v->size++) {
+                Construct_800D5DB0(dst, value);
             }
-            {
-                Rec *out = (Rec *)posp;
-                Rec *in = (Rec *)srcp;
-                u32 left = n;
-                if (left != 0) {
-                    do {
-                        out->words[0] = in->words[0]; out->words[1] = in->words[1];
-                        out->words[2] = in->words[2]; out->words[3] = in->words[3];
-                        out->words[4] = in->words[4]; out->flag = in->flag;
-                        out->tail[0] = in->tail[0]; out->tail[1] = in->tail[1];
-                        out->tail[2] = in->tail[2]; out->tail[3] = in->tail[3];
-                        out->tail[4] = in->tail[4]; out->tail[5] = in->tail[5];
-                        out->tail[6] = in->tail[6]; out->tail[7] = in->tail[7];
-                        out->tail[8] = in->tail[8]; out->tail[9] = in->tail[9];
-                        out->tail[10] = in->tail[10]; out->tail[11] = in->tail[11];
-                        out->tail[12] = in->tail[12]; out->tail[13] = in->tail[13];
-                        out->tail[14] = in->tail[14]; out->tail[15] = in->tail[15];
-                        out += 1; in += 1; left -= 1;
-                    } while (left != 0);
-                }
+            for (p = pos; p < end; p++, dst++, v->size++) {
+                Construct_800D5DB0(dst, p);
             }
         } else {
-            tmp.cap = 0; tmp.size = 0; tmp.data = 0;
-            newCap = v->cap;
-            if (newCap == 0) newCap = 1;
-            while (v->size + n > newCap) {
-                if (newCap < 0x01745D17u) newCap *= 2;
-                else newCap = 0x02E8BA2Eu;
+            Rec_800D5DB0 *dst = end;
+            Rec_800D5DB0 *p;
+            u32 shift;
+            for (p = end - n; p < end; p++, dst++, v->size++) {
+                Construct_800D5DB0(dst, p);
             }
-            allocp = (Elem *)fn_800C42D8(newCap * 0x58);
-            if (allocp == 0) {
+            shift = after - n;
+            if (end - shift <= value && value < end) {
+                src += n;
+            }
+            p = pos + shift;
+            while (p > pos) {
+                Assign_800D5DB0(--end, --p);
+            }
+        }
+        {
+            Rec_800D5DB0 *q = pos;
+            for (; n > 0; q++, n--) {
+                Assign_800D5DB0(q, src);
+            }
+        }
+    } else {
+        Vec_800D5DB0 tmp;
+        u32 want = v->size + n;
+        u32 cap;
+        tmp.cap = 0;
+        tmp.size = 0;
+        tmp.data = 0;
+        cap = Start_800D5DB0(v);
+        while (want > cap) {
+            if (cap < 0x01745D17u) {
+                cap *= 2;
+            } else {
+                cap = 0x02E8BA2Eu;
+            }
+        }
+        {
+            Rec_800D5DB0 *mem = (Rec_800D5DB0 *)fn_800C42D8(cap * 0x58);
+            Rec_800D5DB0 *w;
+            Rec_800D5DB0 *r;
+            Rec_800D5DB0 *end;
+            if (mem == 0) {
                 fn_80232058(__files + 0xA0, lbl_802704F8 + 0x999);
                 fn_8022CF78();
             }
-            tmp.data = allocp; tmp.cap = newCap;
-            {
-                Elem *w = allocp;
-                Elem *r = v->data;
-                end = v->data + v->size;
-                while (r < posp) {
-                    if (w != 0) { *w = *r; }
-                    r += 1; w += 1; tmp.size += 1;
-                }
-                while (n != 0) {
-                    if (w != 0) { *w = *srcp; }
-                    w += 1; n -= 1; tmp.size += 1;
-                }
-                while (r < end) {
-                    if (w != 0) { *w = *r; }
-                    r += 1; w += 1; tmp.size += 1;
-                }
+            tmp.data = mem;
+            tmp.cap = cap;
+            w = mem;
+            r = v->data;
+            end = r + v->size;
+            for (; r < pos; r++, w++, tmp.size++) {
+                Construct_800D5DB0(w, r);
             }
-            if (&tmp != v) {
-                u32 t0 = tmp.cap; u32 ts; Elem *td;
-                tmp.cap = v->cap; v->cap = t0;
-                td = tmp.data; tmp.data = v->data; v->data = td;
-                ts = tmp.size; tmp.size = v->size; v->size = ts;
+            for (; n > 0; w++, n--, tmp.size++) {
+                Construct_800D5DB0(w, value);
             }
-            fn_800D6940(&tmp);
-            if (tmp.data != 0) fn_800C428C(tmp.data);
+            for (; r < end; r++, w++, tmp.size++) {
+                Construct_800D5DB0(w, r);
+            }
+        }
+        if (&tmp != v) {
+            u32 c, s;
+            Rec_800D5DB0 *d;
+            c = tmp.cap;
+            tmp.cap = v->cap;
+            v->cap = c;
+            d = tmp.data;
+            tmp.data = v->data;
+            v->data = d;
+            s = tmp.size;
+            tmp.size = v->size;
+            v->size = s;
+        }
+        fn_800D6940(&tmp);
+        if (tmp.data != 0) {
+            fn_800C428C(tmp.data);
         }
     }
 }
+#pragma pop
 #pragma cplusplus reset
 void *fn_800D6314(void *arg0, s16 arg1);
 #pragma use_lmw_stmw on
