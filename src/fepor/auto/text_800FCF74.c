@@ -3598,7 +3598,7 @@ void fn_800FD774(void *arg0) {
     s32 fn_8001DD54(void *, void *);
     void fn_80022DAC(void *, s32, s32);
     void **fn_80037BBC(void *, s32);
-    s32 fn_80037E00(void *);
+    u8 fn_80037E00(void *);
     u8 fn_8009339C(void *, void *);
     u8 fn_80100F10(void *, void *, void *);
     void fn_801A6F34(void *, s32);
@@ -3644,6 +3644,7 @@ void fn_800FD774(void *arg0) {
     s32 a;
     f32 f2;
     u16 *pA;
+    u8 *st;
     s8 *map = (s8 *)lbl_802CA518;
     OutEnt *out = (OutEnt *)lbl_8032B5E0;
     u8 *ui = (u8 *)lbl_80330EAC;
@@ -3717,7 +3718,7 @@ void fn_800FD774(void *arg0) {
                             sp3C.unit = self;
                             sp3C.x = ((u8 *)self)[0x19E];
                             sp3C.y = ((u8 *)self)[0x19F];
-                            sp3C.z = (u8)fn_80037E00(self);
+                            sp3C.z = fn_80037E00(self);
                             sp2C = lbl_80273210;
                             sp2C.unit = unit;
                             sp2C.x = ((u8 *)unit)[0x19E];
@@ -3725,15 +3726,16 @@ void fn_800FD774(void *arg0) {
                             sp2C.z = (u8)bestHi;
                             fn_801A7A68(lbl_80330EAC, &sp2C, &sp3C);
                             fn_801A6F34(lbl_80330EAC, 0xF);
+                            st = (u8 *)lbl_80330EAC;
                             diff = *(s16 *)(ui + 0x298) - *(s16 *)(ui + 0x57A);
                             if (diff < 0) {
                                 diff = 0;
                             }
-                            f1 = lbl_8036A0B0 * (f32)*(s16 *)((u8 *)lbl_80330EAC + 0x2A2);
-                            if (*(s16 *)((u8 *)lbl_80330EAC + 0x29C) >= *(s16 *)(ui + 0x57C) + 4) {
-                                f2 = lbl_8036A0B4 - f1;
+                            f1 = lbl_8036A0B0 * (f32)*(s16 *)(st + 0x2A2);
+                            if (*(s16 *)(st + 0x29C) >= *(s16 *)(ui + 0x57C) + 4) {
+                                f2 = 1.0f - f1;
                                 f2 = f2 * f2;
-                                diff = (s32)(lbl_8036A0B8 * (f32)diff * (lbl_8036A0B4 - f2));
+                                diff = (s32)(lbl_8036A0B8 * (f32)diff * (1.0f - f2));
                             } else {
                                 diff = (s32)((f32)diff * f1);
                             }
@@ -3747,7 +3749,7 @@ void fn_800FD774(void *arg0) {
                             sp1C.unit = self;
                             sp1C.x = ((u8 *)self)[0x19E];
                             sp1C.y = ((u8 *)self)[0x19F];
-                            sp1C.z = (u8)fn_80037E00(self);
+                            sp1C.z = fn_80037E00(self);
                             spC = lbl_80273210;
                             spC.unit = unit;
                             spC.x = ((u8 *)unit)[0x19E];
@@ -3755,15 +3757,16 @@ void fn_800FD774(void *arg0) {
                             spC.z = (u8)bestLo;
                             fn_801A7A68(lbl_80330EAC, &spC, &sp1C);
                             fn_801A6F34(lbl_80330EAC, 0xF);
+                            st = (u8 *)lbl_80330EAC;
                             diff = *(s16 *)(ui + 0x298) - *(s16 *)(ui + 0x57A);
                             if (diff < 0) {
                                 diff = 0;
                             }
-                            f1 = lbl_8036A0B0 * (f32)*(s16 *)((u8 *)lbl_80330EAC + 0x2A2);
-                            if (*(s16 *)((u8 *)lbl_80330EAC + 0x29C) >= *(s16 *)(ui + 0x57C) + 4) {
-                                f2 = lbl_8036A0B4 - f1;
+                            f1 = lbl_8036A0B0 * (f32)*(s16 *)(st + 0x2A2);
+                            if (*(s16 *)(st + 0x29C) >= *(s16 *)(ui + 0x57C) + 4) {
+                                f2 = 1.0f - f1;
                                 f2 = f2 * f2;
-                                diff = (s32)(lbl_8036A0B8 * (f32)diff * (lbl_8036A0B4 - f2));
+                                diff = (s32)(lbl_8036A0B8 * (f32)diff * (1.0f - f2));
                             } else {
                                 diff = (s32)((f32)diff * f1);
                             }

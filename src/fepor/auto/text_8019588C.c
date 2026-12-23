@@ -1120,7 +1120,7 @@ void fn_801959FC(u8 *self) {
     GXBegin(0x98, 0, (*(s16 *)(self + 0xA) << 1) & 0xFFFE);
     alphaByte = (u8)alpha;
     i = 0;
-    f29 = lbl_8036AE74;
+    f29 = 0.3f;
     fifo = (volatile f32 *)0xCC008000;
     while (i < *(s16 *)(self + 0xA)) {
         s32 b;
@@ -1150,7 +1150,7 @@ void fn_801959FC(u8 *self) {
     }
     tip = self + (*(s16 *)(self + 0xA) - 1) * 0xC;
     GXBegin(0x90, 0, 9);
-    s = lbl_8036AE74;
+    s = 0.3f;
     {
         volatile f32 *out = (volatile f32 *)0xCC008000;
         f32 nx, ny, px, py, pz;

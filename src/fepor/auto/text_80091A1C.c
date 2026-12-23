@@ -67,10 +67,10 @@ void fn_80091A1C(void *arg0) {
     lbl_803120A0[lbl_803674F8++] = p;
     index = lbl_803674F8 - 1;
     strcpy((char *)p + 0x58, arg0);
-    *(f32 *)(p + 0x3C) = lbl_803697A4;
-    a = lbl_80369764;
-    b = lbl_803697A8;
-    c = lbl_803697AC;
+    *(f32 *)(p + 0x3C) = 5e+02f;
+    a = 0.0f;
+    b = 432.0f;
+    c = 255.0f;
     *(f32 *)(p + 0x40) = index * 31 + 24;
     *(f32 *)(p + 0x44) = a;
     *(f32 *)(p + 0x48) = b;

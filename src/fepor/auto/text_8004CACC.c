@@ -854,17 +854,17 @@ void fn_8004CACC(u8 *arg0, s32 arg1) {
     x = *(f32 *)(arg0 + 4);
     y = *(f32 *)(arg0 + 8);
     model = arg0 + 0x1C;
-    minW = lbl_80369004 * ((f32)*(s16 *)(arg0 + 0x15E) / lbl_80369008);
+    minW = lbl_80369004 * ((f32)*(s16 *)(arg0 + 0x15E) / 1e+03f);
     z = *(f32 *)(arg0 + 0xC);
     anchor0 = (s8)arg0[0x168];
     anchor1 = (s8)arg0[0x169];
-    minH = lbl_80369004 * ((f32)*(s16 *)(arg0 + 0x162) / lbl_80369008);
+    minH = lbl_80369004 * ((f32)*(s16 *)(arg0 + 0x162) / 1e+03f);
     alpha = arg1 * arg0[0x27] / 255;
     h = -(z - fn_80023068(lbl_802CA518, x, y));
-    if (h > lbl_8036900C) {
-        h = lbl_8036900C;
+    if (h > 5.0f) {
+        h = 5.0f;
     }
-    scale = fn_80059F64(lbl_80368FC0, lbl_80368FBC, lbl_8036900C, h);
+    scale = fn_80059F64(lbl_80368FC0, lbl_80368FBC, 5.0f, h);
 
     if (anchor0 >= 0 && anchor1 >= 0) {
         fn_80060F70(model, anchor0, &p0);
@@ -878,8 +878,8 @@ void fn_8004CACC(u8 *arg0, s32 arg1) {
             ShadowVec axis = {1.0f, 0.0f, 0.0f};
             ShadowVec v = {0.0f, 0.0f, 0.0f};
             ShadowVec e = {0.0f, 0.0f, 0.0f};
-            v.x = (f32)(s32)(lbl_80369008 * w);
-            v.y = (f32)(s32)(lbl_80369008 * h);
+            v.x = (f32)(s32)(1e+03f * w);
+            v.y = (f32)(s32)(1e+03f * h);
             dir = v;
             PSVECNormalize(&dir, &dir);
             cosA = PSVECDotProduct(&axis, &dir);

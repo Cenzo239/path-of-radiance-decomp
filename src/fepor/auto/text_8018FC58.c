@@ -703,8 +703,8 @@ extern "C" s32 fn_8018FC58(void *arg0)
   new_var = *((u8 **) (self + 0x3C));
   {
     u8 *target = new_var;
-    u8 *unit;
     u8 *next;
+    u8 *unit;
     s32 count;
     s32 i;
     u8 *entry;

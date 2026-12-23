@@ -2643,21 +2643,19 @@ u8 fn_800F4954(s32 arg0, u8 arg1) {
     void fn_800FB96C(u8, s8, s8, void *, u8, u8, s8, s32, s32);
 
     u8 *self;
+    u8 ix;
     s32 t;
     u8 *ctx;
     s32 xmin;
     u8 kind;
     u8 *map;
-    s32 index;
     s32 x;
     u8 *entry;
     s8 cx;
+    s32 xmax;
     s32 score;
     s32 callback;
     s32 ymin;
-    u8 ix;
-    u8 *best;
-    s32 xmax;
     u16 bestItem;
     s32 rowOffset;
     u8 bestY;
@@ -2669,10 +2667,12 @@ u8 fn_800F4954(s32 arg0, u8 arg1) {
     u8 *list;
     u8 *cell;
     s8 cy;
+    s32 index;
     u8 iy;
     u8 *row;
     s32 y;
     u8 *tile;
+    u8 *best;
     u8 *candidate;
     struct { s8 x, y; u16 item; void *unit; s32 score; } result;
     struct { void *vtable; s32 callback; } pred;

@@ -1027,15 +1027,15 @@ void *fn_801E2324(void **arg0,s32 arg1);
 #pragma opt_strength_reduction off
 u8 *fn_801E2458(u8 **arg0)
 {
-u8 *best;
 s32 off;
+u8 valid;
 u8 *slot;
 u32 minSize;
+u8 *best;
 s32 i;
-u8 valid;
+minSize=(u32)-1;
 best=NULL;
 i=0;
-minSize=(u32)-1;
 off=0x2000;
 for(;i<6;i++) {
 slot=*arg0+off;

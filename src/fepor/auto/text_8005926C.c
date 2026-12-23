@@ -264,7 +264,7 @@ f32 fn_80059500(f32 farg0, f32 farg1, f32 farg2, f32 farg3, f32 farg4)
   t1m = one - farg4;
   h01 = ((lbl_8036915C - (lbl_80369104 * farg4)) * (farg4 * farg4));
   h00 = ((one + two_t) * (tm1 * tm1));
-  return (f32) ((((f64) (farg4 * (tm1 * farg4))) * (((f64) (farg3 - farg1)) * lbl_80369160)) + ((((f64) (farg4 * (t1m * t1m))) * (((f64) (farg2 - farg0)) * lbl_80369160)) + ((f64) ((h00 * farg1) + (h01 * farg2)))));
+  return (f32) ((((f64) (farg4 * (tm1 * farg4))) * (((f64) (farg3 - farg1)) * 0.5)) + ((((f64) (farg4 * (t1m * t1m))) * (((f64) (farg2 - farg0)) * 0.5)) + ((f64) ((h00 * farg1) + (h01 * farg2)))));
 }
 
 #pragma use_lmw_stmw on

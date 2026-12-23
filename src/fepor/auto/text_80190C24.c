@@ -2,6 +2,122 @@
 // Cut from fepor-decomp unit auto__text_801833E8.c (tools/cut_fepor.py).
 /* Functions from 0x801833E8 to 0x801A2AB4, found by decomp-toolkit. */
 #include "common.h"
+#pragma cplusplus on
+/* Proc scripts of this unit; the original addresses them from one base register, so they are
+   defined here in address order (pooled data). The port uses the shared ones. */
+#ifndef TARGET_PC
+extern char lbl_80279E0D[];
+extern char lbl_80279E25[];
+extern char lbl_80279E33[];
+extern char lbl_80279E41[];
+extern char lbl_80279E4D[];
+extern char lbl_80279E59[];
+extern char lbl_80279E62[];
+extern char lbl_80279E6B[];
+extern char lbl_80279E77[];
+extern char lbl_80279E85[];
+extern char lbl_80279E8E[];
+extern char lbl_80279E9C[];
+extern char lbl_80279EAC[];
+extern char lbl_80279EBF[];
+extern char lbl_80279ED8[];
+extern char lbl_80279EF0[];
+extern char lbl_80279F07[];
+extern char lbl_80279F1B[];
+extern char lbl_80279F37[];
+extern char lbl_80279F50[];
+extern char lbl_80279F66[];
+extern char lbl_80279F81[];
+extern char lbl_80279F97[];
+extern char lbl_80279FB2[];
+extern char lbl_80279FC7[];
+extern char lbl_80279FE1[];
+extern char lbl_80279FF5[];
+extern char lbl_8027A00E[];
+extern char lbl_8027A020[];
+extern char lbl_8027A032[];
+extern char lbl_8027A044[];
+extern char lbl_8027A056[];
+extern char lbl_8027A068[];
+extern char lbl_8027A07A[];
+extern char lbl_8027A08C[];
+extern char lbl_8027A09C[];
+extern char lbl_8027A0AC[];
+extern char lbl_8027A0BF[];
+extern char lbl_8027A0D8[];
+extern char lbl_8027A0F0[];
+extern char lbl_8027A107[];
+extern char lbl_8027A11B[];
+extern char lbl_8027A137[];
+extern char lbl_8027A150[];
+extern char lbl_8027A166[];
+extern char lbl_8027A181[];
+extern char lbl_8027A197[];
+extern char lbl_8027A1B2[];
+extern char lbl_8027A1C7[];
+extern char lbl_8027A1E1[];
+extern char lbl_8027A1F5[];
+extern char lbl_8027A20E[];
+extern char lbl_8027A220[];
+extern char lbl_8027A232[];
+extern char lbl_8027A244[];
+extern char lbl_8027A256[];
+extern char lbl_8027A268[];
+extern char lbl_8027A27A[];
+extern char lbl_8027A28C[];
+void fn_80190F14(void *);
+extern "C" void fn_80190F34(void *panel);
+void fn_801910B4(void *arg0);
+void fn_80191138(void *arg0);
+extern "C" void fn_80191194(void *arg0);
+extern "C" void fn_80191224(void *arg0);
+void fn_8019129C(void *arg0);
+void fn_801912C0(void *arg0);
+void fn_80191374(void *arg0);
+void fn_80191428(void *arg0);
+void fn_801914DC(void *arg0);
+extern "C" void fn_80191590(void *arg0);
+void fn_80191794(void *panel);
+void fn_80191938(void *arg0);
+void fn_801919B8(void *arg0);
+void fn_80191AD0(void *panel);
+void fn_80191C7C(void *arg0);
+extern "C" void fn_80191CFC(void *arg0);
+extern "C" void fn_80191F2C(void *arg0);
+extern "C" void fn_801925A0(void *arg0);
+extern "C" void fn_801927DC(void *arg0);
+void fn_80192DB8(void *arg0);
+void fn_80192E54(void *arg0);
+void fn_80192EE8(void *arg0);
+extern "C" void fn_80192F70(void *arg0);
+extern "C" void fn_80193344(void *arg0);
+void fn_80193540(void *self);
+void fn_80193668(void *arg0);
+static u32 Proc_80296298[96] = {0x2003, (u32)lbl_80279E0D, 0x12103, 0, 0x2004, (u32)fn_80190F34, 0x100a, 0x2005, (u32)fn_80190F14, 0x22103, 0xc8, 0x1001, 0x200f, (u32)fn_80193668, 0x11001, 0x200f, (u32)fn_80193540, 0x1104, 0x21001, 0x200f, (u32)fn_80193344, 0x31001, 0x201a, (u32)fn_80192F70, 0x200f, (u32)fn_80192EE8, 0x200f, (u32)fn_80192E54, 0x41001, 0x200f, (u32)fn_80192DB8, 0x51001, 0x200f, (u32)fn_801927DC, 0x61001, 0x200f, (u32)fn_801925A0, 0x71001, 0x201a, (u32)fn_80191F2C, 0x91001, 0x200f, (u32)fn_80191CFC, 0x200f, (u32)fn_80191C7C, 0x200f, (u32)fn_80191AD0, 0x8100c, 0xa1001, 0x200f, (u32)fn_801919B8, 0x200f, (u32)fn_80191938, 0x200f, (u32)fn_80191794, 0x8100c, 0x81001, 0x200f, (u32)fn_80191590, 0x3100c, 0xf1001, 0x200f, (u32)fn_80191224, 0x1104, 0x200f, (u32)fn_8019129C, 0xf100c, 0x101001, 0x200f, (u32)fn_80191194, 0x10100c, 0xb1001, 0x201a, (u32)fn_801914DC, 0x2100c, 0xc1001, 0x201a, (u32)fn_80191428, 0x6100c, 0xd1001, 0x201a, (u32)fn_80191374, 0x6100c, 0xe1001, 0x201a, (u32)fn_801912C0, 0x6100c, 0x111001, 0x200f, (u32)fn_80191138, 0x201a, (u32)fn_801910B4, 0x32102, 0xc8, 0x1104, 0};
+static u32 Proc_80296418[9] = {(u32)lbl_80279E25, (u32)lbl_80279E33, (u32)lbl_80279E41, (u32)lbl_80279E4D, (u32)lbl_80279E59, (u32)lbl_80279E62, (u32)lbl_80279E6B, (u32)lbl_80279E77, 0};
+static u32 Proc_8029643C[3] = {(u32)lbl_80279E85, (u32)lbl_80279E8E, 0};
+static u32 Proc_80296448[24] = {(u32)lbl_80279E9C, (u32)lbl_80279EAC, (u32)lbl_80279EBF, (u32)lbl_80279ED8, (u32)lbl_80279EF0, (u32)lbl_80279F07, (u32)lbl_80279F1B, (u32)lbl_80279F37, (u32)lbl_80279F50, (u32)lbl_80279F66, (u32)lbl_80279F81, (u32)lbl_80279F97, (u32)lbl_80279FB2, (u32)lbl_80279FC7, (u32)lbl_80279FE1, (u32)lbl_80279FF5, (u32)lbl_8027A00E, (u32)lbl_8027A020, (u32)lbl_8027A032, (u32)lbl_8027A044, (u32)lbl_8027A056, (u32)lbl_8027A068, (u32)lbl_8027A07A, (u32)lbl_8027A08C};
+static u32 Proc_802964A8[49] = {(u32)lbl_8027A09C, (u32)lbl_8027A0AC, (u32)lbl_8027A0BF, (u32)lbl_8027A0D8, (u32)lbl_8027A0F0, (u32)lbl_8027A107, (u32)lbl_8027A11B, (u32)lbl_8027A137, (u32)lbl_8027A150, (u32)lbl_8027A166, (u32)lbl_8027A181, (u32)lbl_8027A197, (u32)lbl_8027A1B2, (u32)lbl_8027A1C7, (u32)lbl_8027A1E1, (u32)lbl_8027A1F5, (u32)lbl_8027A20E, (u32)lbl_8027A220, (u32)lbl_8027A232, (u32)lbl_8027A244, (u32)lbl_8027A256, (u32)lbl_8027A268, (u32)lbl_8027A27A, (u32)lbl_8027A28C, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+static void StaticPool_80296298(void **p) {
+    *p = Proc_80296298;
+    *p = Proc_80296418;
+    *p = Proc_8029643C;
+    *p = Proc_80296448;
+    *p = Proc_802964A8;
+}
+#else
+extern u8 lbl_80296298[];
+#define Proc_80296298 lbl_80296298
+extern u8 lbl_80296298[];
+#define Proc_80296418 (lbl_80296298 + 0x180)
+extern u8 lbl_80296298[];
+#define Proc_8029643C (lbl_80296298 + 0x1A4)
+extern u8 lbl_80296298[];
+#define Proc_80296448 (lbl_80296298 + 0x1B0)
+extern u8 lbl_80296298[];
+#define Proc_802964A8 (lbl_80296298 + 0x210)
+#endif
+#pragma cplusplus reset
 #include "global.h"
 
 
@@ -817,7 +933,6 @@ void *fn_80190C24(void *parent, void **names) {
     void fn_8001C76C(void *);
     void fn_8001D780(void *, void *);
     void fn_8001C5F8(void*, s16);
-    extern u8 lbl_80296298[];
     u8 item[8];
     ListIter end;
     ListIter start;
@@ -826,14 +941,12 @@ void *fn_80190C24(void *parent, void **names) {
     ListIter out;
     void *obj;
     ListNode *sentinel;
-    u8 *base;
     u8 mode;
 
-    base = lbl_80296298;
     if (parent) {
-        obj = fn_8000CAA0(&base[0], parent);
+        obj = fn_8000CAA0(Proc_80296298, parent);
     } else {
-        obj = fn_8000CAF0(&base[0], parent);
+        obj = fn_8000CAF0(Proc_80296298, parent);
     }
     if (obj) {
         fn_801403F0(obj);
@@ -850,10 +963,10 @@ void *fn_80190C24(void *parent, void **names) {
     ((u8 *)obj)[0x5C] = mode;
     switch (mode) {
     case 0:
-        *(void **)((u8 *)obj + 0x68) = base + 0x1B0;
+        *(void **)((u8 *)obj + 0x68) = Proc_80296448;
         break;
     case 1:
-        *(void **)((u8 *)obj + 0x68) = base + 0x210;
+        *(void **)((u8 *)obj + 0x68) = Proc_802964A8;
         break;
     }
     sentinel = (ListNode *)((u8 *)obj + 0x44);
@@ -862,9 +975,9 @@ void *fn_80190C24(void *parent, void **names) {
     fn_80193C3C(&ret, (List *)((u8 *)obj + 0x40), &start, &end);
     fn_8001C76C(item);
     if (!names) {
-        names = (void **)(base + 0x1A4);
+        names = (void **)(Proc_8029643C);
         if (!((u8 *)obj)[0x5C]) {
-            names = (void **)(base + 0x180);
+            names = (void **)(Proc_80296418);
         }
     }
     while (*names) {
@@ -889,7 +1002,6 @@ void *fn_80190D9C(void *parent, void **names) {
     void fn_8001C76C(void *);
     void fn_8001D780(void *, void *);
     void fn_8001C5F8(void*, s16);
-    extern u8 lbl_80296298[];
     extern const f32 lbl_8036AE20;
     ListIter end;
     ListIter start;
@@ -897,12 +1009,11 @@ void *fn_80190D9C(void *parent, void **names) {
     ListIter pos;
     ListIter out;
     u8 item[8];
-    u8 *base = lbl_80296298;
     u8 *obj;
     u8 mode;
     ListNode *sentinel;
 
-    obj = parent != NULL ? fn_8000CAA0(base, parent) : fn_8000CAF0(base, parent);
+    obj = parent != NULL ? fn_8000CAA0(Proc_80296298, parent) : fn_8000CAF0(Proc_80296298, parent);
     if (obj != NULL) {
         fn_801403F0(obj);
         fn_80193DC0(obj + 0x40);
@@ -917,10 +1028,10 @@ void *fn_80190D9C(void *parent, void **names) {
     mode = 0;
     switch (obj[0x5C] = mode) {
     case 0:
-        *(void **)(obj + 0x68) = base + 0x1B0;
+        *(void **)(obj + 0x68) = Proc_80296448;
         break;
     case 1:
-        *(void **)(obj + 0x68) = base + 0x210;
+        *(void **)(obj + 0x68) = Proc_802964A8;
         break;
     }
     sentinel = (ListNode *)(obj + 0x44);
@@ -929,9 +1040,9 @@ void *fn_80190D9C(void *parent, void **names) {
     fn_80193C3C(&ret, (List *)(obj + 0x40), &start, &end);
     fn_8001C76C(item);
     if (names == NULL) {
-        names = (void **)(base + 0x1A4);
+        names = (void **)(Proc_8029643C);
         if (obj[0x5C] == 0) {
-            names = (void **)(base + 0x180);
+            names = (void **)(Proc_80296418);
         }
     }
     while (*names != NULL) {

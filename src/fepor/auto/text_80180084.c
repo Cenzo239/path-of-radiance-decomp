@@ -2002,6 +2002,8 @@ void fn_8017FEF8(void *arg0);
 #pragma use_lmw_stmw off
 #pragma peephole off
 #pragma cplusplus on
+#pragma push
+#pragma opt_propagation on
 extern "C" void fn_80180084(void *arg0)
 {
     void fn_8000C070(void *, s32);
@@ -2156,6 +2158,7 @@ extern "C" void fn_80180084(void *arg0)
         }
     }
 }
+#pragma pop
 
 #pragma global_optimizer on
 #pragma optimization_level 4

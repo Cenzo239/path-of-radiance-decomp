@@ -1225,7 +1225,6 @@ void fn_800DA340(s8 arg0);
 void fn_800DA358(void);
 #pragma global_optimizer off
 #pragma push
-#pragma scheduling off
 void fn_800DA368(void) {
  extern void *lbl_803678B8;
  extern char lbl_802711B0[];

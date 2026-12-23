@@ -3284,3 +3284,48 @@ Open ends: fn_8025A3A4 (register colouring, `studio` wants r16; exact would be 9
 of two in fn_801EC7B8; fn_800951D0 / fn_80094CDC share an r0/r3 swap in the inlined flag check;
 fn_801927DC (scheduling of the inlined constructor); fn_80196558 (`extsb` in every compare);
 fn_8024BCE4, fn_8024866C, fn_802488C8 (registers only). fn_802643C0 is hand-written assembly.
+
+## Round 47
+
+Baseline: Round 46 (`ec31089`, 8,641 / 9,251 exact, 1,873,588 B = 74.68%; 335 equiv, 273 draft).
+Result: 8,657 / 9,251 exact (+16), 1,882,360 B matched = 75.03% (+8,772 B); 328 equiv, 264 draft.
+Two agents on file-disjoint lists, full build against the round baseline: no exact function
+lost; one draft fell by 0.01 (fn_80160F00 93.02 -> 93.01). Float constants and the new static
+data tables were compared by value with the original data.
+
+**New exact:** fn_8018A0A8 (1,612 B), fn_80073E70 (1,280), main (828), fn_800AA89C (672),
+fn_80123988 (544), fn_801049E0 (532), fn_80100D18 (504), fn_80072408 (448), fn_80104BF4 (412),
+fn_801EA8C0 (364), fn_801C9D94 (332), fn_80091A1C (284), fn_800A9384 (260), fn_800F9950 (260),
+fn_800F9A54 (260), fn_80125AE0 (180).
+
+**Improved:** 55 functions, among them fn_8016070C (2,036 B) 82.2 -> 99.0, fn_8010E3F0 85.8 ->
+98.0, fn_800DA368 76.9 -> 99.1 (one wrong `scheduling off` removed), fn_80043A00 66.3 -> 83.5,
+fn_8025A3A4 (9,720 B) 99.09 -> 99.42, fn_801E554C / 601C / 6694 (2 words left each).
+
+Levers:
+- **Pooled .data (proc scripts)** like pooled .bss, but in ascending address order at the top of
+  the file, before the jump tables (fn_80123988, fn_8018A0A8). For .bss: `addi r3,r31,0x0` where
+  ours has `mr` means unit-local statics; gaps come from `aligned(32)` (main, fn_801C9D94).
+- **Static initialisers** (fn_80073E70, fn_80072408): each global as an inline constructor
+  chain, the root constructor stores its vtable first, then the data pointer; own statics in the
+  file, no `optimization_level 2`.
+- **Wrong compiler version**: `text_801049E0.c` is GC/2.0; both functions became exact without a
+  source change. Try the other versions on small units where everything is close.
+- `subfic/orc/srwi/subf/srwi.` is an unsigned `<=`: `s32 flag = 1; t = ((u8)(x - 1) <=
+  (u32)flag); if (t == 0) flag = 0; if ((u8)flag != 0)`.
+- **Callee returns `u8`**: declare it so instead of `s32 fn()` plus a cast (fn_800FD774).
+- `*(s8 *)(p + 9)` instead of `(s8)p[9]`; `s32` loop counters with `(s8)` at each use.
+- Assignment inside the index or condition: `(map + x + (yShift = y << 6))[0xD]`,
+  `if ((rem = x % n) != 0)`.
+- Inlines with `s16` parameters copied to `s32` locals where a coordinate is converted twice
+  (fn_8010E3F0); `k -= 4; k += a; return k;` in an inline keeps `(h - 4) + top` in order.
+- `xoris 0x8000` before an int-to-float conversion means the variable is signed.
+
+Behaviour corrected in drafts: fn_8012CF7C converts its scroll values as signed (index 0 going
+left gave a huge positive number instead of -288); fn_8010E3F0 passes the ninth argument (0) to
+fn_800FB96C.
+
+Open ends: fn_8016070C, fn_8010E3F0, fn_800FD774 (registers only); fn_80190C24 / fn_80190D9C
+(dead `b end; b looptop` after the return); fn_8010D984 / fn_8010D384 (twins, reload of
+`lbl_802CA518` in the loop); fn_800C8328, fn_801EE0C8, fn_80097AB4, fn_8005E12C, fn_800E0728 /
+fn_800E0C44 untouched; fn_800FCF74 (73 %) needs structural work.

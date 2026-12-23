@@ -142,8 +142,8 @@ extern "C" void fn_8012CF7C(void *arg0) {
     u8 idx;
     u8 fr;
     void **table;
-    unsigned int a;
-    register unsigned long b;
+    s32 a;
+    s32 b;
     u32 *pad;
     register Obj *item;
     register void *self;
@@ -159,10 +159,8 @@ extern "C" void fn_8012CF7C(void *arg0) {
 
     if (pressed & 0x800) {
         if (fn_80166D8C(lbl_80330D68) == 0) {
-            table = *(void ***)((u8 *)self + 0x38);
-            col_u = *((u8 *)self + 0x65);
-            item = (Obj *)table[*((u8 *)self + 0x63)];
-            col = (s8)col_u;
+            item = (*(Obj ***)((u8 *)self + 0x38))[*((u8 *)self + 0x63)];
+            col = *(s8 *)((u8 *)self + 0x65);
             base = (u8 *)item;
             base += col * 2;
             xpos = *(s16 *)(base + 0x38);
@@ -221,15 +219,13 @@ extern "C" void fn_8012CF7C(void *arg0) {
                 fn_8000C070(self, 4);
             }
         } else {
-            *((u8 *)self + 0x65) = *((u8 *)self + 0x65) - 1;
+            --*((u8 *)self + 0x65);
             str = lbl_80275AC0 + 0x118;
             fn_801475FC(str, 0x64);
         }
         if (fn_80166D8C(lbl_80330D68) != 0) {
-            table = *(void ***)((u8 *)self + 0x38);
-            col_u = *((u8 *)self + 0x65);
-            item = (Obj *)table[*((u8 *)self + 0x63)];
-            col = (s8)col_u;
+            item = (*(Obj ***)((u8 *)self + 0x38))[*((u8 *)self + 0x63)];
+            col = *(s8 *)((u8 *)self + 0x65);
             base = (u8 *)item;
             base += col * 2;
             register xpos = *(s16 *)(base + 0x38);
@@ -280,10 +276,8 @@ extern "C" void fn_8012CF7C(void *arg0) {
             fn_801475FC(str, 0x64);
         }
         if (fn_80166D8C(lbl_80330D68) != 0) {
-            table = *(void ***)((u8 *)self + 0x38);
-            col_u = *((u8 *)self + 0x65);
-            item = (Obj *)table[*((u8 *)self + 0x63)];
-            col = (s8)col_u;
+            item = (*(Obj ***)((u8 *)self + 0x38))[*((u8 *)self + 0x63)];
+            col = *(s8 *)((u8 *)self + 0x65);
             base = (u8 *)item;
             base += col * 2;
             register xpos = *(s16 *)(base + 0x38);

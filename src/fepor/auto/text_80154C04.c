@@ -301,6 +301,10 @@ void fn_80154C04(s16 x, s16 y, s16 boxW, s16 boxH, s32 unused, s32 flags) {
 }
 
 #pragma optimization_level 3
+typedef struct { s16 x, y, right, bottom; } DigitRect;
+static inline s16 DigitRect_W(DigitRect *r) { return r->right - r->x; }
+static inline s16 DigitRect_H(DigitRect *r) { return r->bottom - r->y; }
+static inline void DigitRect_Move(DigitRect *r, s16 dx) { r->x += dx; r->right += dx; }
 void fn_80154F1C(s32 x, s32 y, s32 align, s32 value, s32 flags) {
     char * fn_80238ABC(s32, char*, u32);
     u32 strlen(char *);
@@ -317,7 +321,7 @@ void fn_80154F1C(s32 x, s32 y, s32 align, s32 value, s32 flags) {
     extern s32 lbl_80367F9C;
     s16 h;
     char buf[16];
-    s16 rect[4];
+    DigitRect rect;
     s16 *base;
     char *p;
     s16 w;
@@ -343,21 +347,17 @@ void fn_80154F1C(s32 x, s32 y, s32 align, s32 value, s32 flags) {
     p = buf;
     flags |= 1;
     while ((s8)*p != 0) {
-        *(s32 *)&rect[0] = *(s32 *)&lbl_80367F98;
-        *(s32 *)&rect[2] = lbl_80367F9C;
+        rect = *(DigitRect *)&lbl_80367F98;
         dig = ((s8)*p) - 0x30;
-        w = (s16)(rect[2] - rect[0] + 1);
-        h = (s16)(rect[3] - rect[1]);
-        w = (s16)(dig * w);
-        rect[0] = (s16)(rect[0] + w);
-        rect[2] = (s16)(rect[2] + w);
-        w = (s16)(rect[2] - rect[0]);
+        h = DigitRect_H(&rect);
+        DigitRect_Move(&rect, dig * (DigitRect_W(&rect) + 1));
+        w = DigitRect_W(&rect);
         if (w != 0 && h != 0) {
             fn_8000A258();
             fn_8000A174(lbl_80330D18, (u16)flags);
             fn_8000A248();
             fn_80007898(1);
-            fn_8000770C((f32)(s16)x, (f32)(s16)y, (f32)rect[0], (f32)rect[1], (f32)w, (f32)h);
+            fn_8000770C((f32)(s16)x, (f32)(s16)y, (f32)rect.x, (f32)rect.y, (f32)w, (f32)h);
             fn_80007884();
         }
         p++;

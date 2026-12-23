@@ -2247,7 +2247,7 @@ config.libs = [
             Object(NonMatching, "fepor/auto/text_801047DC.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_80104930.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_80104970.c"),
-            Object(NonMatching, "fepor/auto/text_801049E0.c"),
+            Object(NonMatching, "fepor/auto/text_801049E0.c", mw_version="GC/2.0"),
             Object(Matching, "fepor/auto/text_80104D90.c", mw_version="GC/2.6"),
             Object(NonMatching, "fepor/auto/text_80104E68.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_800C40F4.c", mw_version="GC/2.0"),

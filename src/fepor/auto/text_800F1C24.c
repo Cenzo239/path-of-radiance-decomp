@@ -2890,7 +2890,7 @@ void fn_800F1C24(void *arg0) {
     f26 = *(f32 *)(ctx + 0x538);
     f27 = *(f32 *)(ctx + 0x534);
     f29 = fn_80023068(lbl_802CA518, f27, f26);
-    PSMTXScale(m168, lbl_8036A030, lbl_8036A030, lbl_8036A030);
+    PSMTXScale(m168, 0.2f, 0.2f, 0.2f);
     PSMTXRotRad(m198, 0x58, lbl_8036A034);
     PSMTXConcat(m198, m168, m138);
     PSMTXTrans(m1C8, f27, f26, f29 - lbl_8036A040);
@@ -2916,7 +2916,7 @@ void fn_800F1C24(void *arg0) {
             *(f32 *)(self + 0x5E8 + i * 4) = f28;
         }
     }
-    PSMTXScale(m48, lbl_8036A030, lbl_8036A030, lbl_8036A030);
+    PSMTXScale(m48, 0.2f, 0.2f, 0.2f);
     PSMTXRotRad(m78, 0x58, lbl_8036A034);
     terrain = fn_80040844();
     for (j = 0; j < 4; j++) {
@@ -2926,7 +2926,7 @@ void fn_800F1C24(void *arg0) {
         if (terrain != 0) {
             fn_80043F9C(terrain, m18, f26, f27);
             C_QUATMtx(q, m18);
-            C_QUATSlerp(self + 0x5F8 + j * 0x10, q, q, lbl_8036A030);
+            C_QUATSlerp(self + 0x5F8 + j * 0x10, q, q, 0.2f);
             *(f32 *)(self + 0x5F8 + j * 0x10) = q[0];
             *(f32 *)(self + 0x5FC + j * 0x10) = q[1];
             *(f32 *)(self + 0x600 + j * 0x10) = q[2];

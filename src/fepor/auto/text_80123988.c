@@ -1,6 +1,64 @@
 // Segment 0x80123988-0x80123ba8 of fepor unit text_80120CCC (tools/carve.py).
 /* Functions from 0x80120CCC to 0x80127D80, found by decomp-toolkit. */
 #include "common.h"
+/* Proc scripts of this unit; the original addresses them from one base register, so they are
+   defined here in address order (pooled data). The port uses the shared ones. */
+#ifndef TARGET_PC
+extern char lbl_80274F89[];
+extern char lbl_80274F94[];
+extern char lbl_80274FA0[];
+extern char lbl_80274FAF[];
+extern char lbl_80274FB9[];
+extern char lbl_80274FC6[];
+extern char lbl_80274FD3[];
+void fn_80123BE8(void);
+void fn_80123BEC(void *arg0);
+void fn_80123C2C(void *arg0);
+void fn_80123CA0(void *arg0);
+void fn_80123CFC(void *);
+void fn_801248E4(void *arg0);
+void fn_8012497C(void *arg0);
+void fn_80125130(void *arg0);
+void fn_801255D4(void *arg0);
+void fn_80125624(void *arg0);
+void fn_80125818(void *arg0);
+void fn_80125AE0(void *arg0);
+void fn_80125B94(void *arg0);
+void fn_80125DD8(void *arg0);
+void fn_80125E5C(void *arg0);
+void fn_80125EB8(void *arg0);
+void fn_80125F3C(void *arg0);
+void fn_80125FC8(void *arg0);
+static u32 Proc_80290328[15] = {0x1007, 0x2003, (u32)lbl_80274F89, 0x100a, 0x2004, (u32)fn_80125FC8, 0x200f, (u32)fn_80125F3C, 0x201a, (u32)fn_80125EB8, 0x201a, (u32)fn_80125E5C, 0x201a, (u32)fn_80125DD8, 0};
+static u32 Proc_80290364[9] = {0x1007, 0x2003, (u32)lbl_80274F94, 0x100a, 0x200f, (u32)fn_80125B94, 0x201a, (u32)fn_80125AE0, 0};
+static u32 Proc_80290388[11] = {0x1007, 0x2003, (u32)lbl_80274FA0, 0x100a, 0x2004, (u32)fn_801255D4, 0x200f, (u32)fn_80125818, 0x201a, (u32)fn_80125624, 0};
+static u32 Proc_802903B4[10] = {0x1007, 0x2003, (u32)lbl_80274FAF, 0x100a, 0x2004, (u32)fn_801248E4, 0x200f, (u32)fn_80125130, 0x201a, (u32)fn_8012497C};
+static u32 Proc_802903DC[11] = {0x2003, (u32)lbl_80274FB9, 0x1007, 0x100a, 0x2004, (u32)fn_80123CA0, 0x200f, (u32)fn_80123CFC, 0x201a, (u32)fn_80123C2C, 0};
+static u32 Proc_80290408[7] = {0x2003, (u32)lbl_80274FC6, 0x2004, (u32)fn_80123BEC, 0x201a, (u32)fn_80123BE8, 0};
+static u32 Proc_80290424[4] = {0x2003, (u32)lbl_80274FD3, 0x100b, 0};
+static void StaticPool_80290328(void **p) {
+    *p = Proc_80290328;
+    *p = Proc_80290364;
+    *p = Proc_80290388;
+    *p = Proc_802903B4;
+    *p = Proc_802903DC;
+    *p = Proc_80290408;
+    *p = Proc_80290424;
+}
+#else
+extern u8 lbl_80290328[];
+#define Proc_80290328 lbl_80290328
+extern u8 lbl_80290328[];
+#define Proc_80290364 (lbl_80290328 + 0x3C)
+extern u8 lbl_80290388[];
+#define Proc_80290388 lbl_80290388
+extern u8 lbl_80290388[];
+#define Proc_802903B4 (lbl_80290388 + 0x2C)
+extern u8 lbl_80290388[];
+#define Proc_802903DC (lbl_80290388 + 0x54)
+extern u8 lbl_80290408[];
+#define Proc_80290424 (lbl_80290408 + 0x1C)
+#endif
 
 typedef struct SkyVector { f32 x, y, z; } SkyVector;
 typedef struct SkyProc {
@@ -302,12 +360,10 @@ void fn_80123988(SkyProc *self)
     void *fn_80040844(void);
 
     extern s32 lbl_80274F68[3];
-    extern u8 lbl_80290328[];
     extern u8 lbl_8036728A;
     extern f32 lbl_8036A308;
     extern f32 lbl_8036A30C;
 
-    u8 *base;
     u8 *proc;
     u8 *map;
     SkyVector sp8;
@@ -319,11 +375,10 @@ void fn_80123988(SkyProc *self)
     self->position.x = sp8.x;
     self->position.y = sp8.y;
     self->position.z = sp8.z;
-    self->scale = lbl_8036A308;
-    self->speed = lbl_8036A30C;
+    self->scale = 1.0f;
+    self->speed = 0.0f;
 
-    base = lbl_80290328;
-    self->parent = fn_8000CAF0(base + 0xFC, self);
+    self->parent = fn_8000CAF0(Proc_80290424, self);
     self->skyIndex = lbl_8036728A;
 
     map = (u8 *)fn_80040844();
@@ -331,25 +386,25 @@ void fn_80123988(SkyProc *self)
         skyIndex = self->skyIndex;
         switch ((s32)skyIndex) {
         case 2:
-            proc = (u8 *)fn_8000CAF0(base + 0xB4, self->parent);
+            proc = (u8 *)fn_8000CAF0(Proc_802903DC, self->parent);
             proc[0x4F] = 0x3C;
             break;
         case 3:
-            proc = (u8 *)fn_8000CAF0(base + 0xB4, self->parent);
+            proc = (u8 *)fn_8000CAF0(Proc_802903DC, self->parent);
             proc[0x4F] = 0x1E;
             break;
         case 4:
-            proc = (u8 *)fn_8000CAF0(base + 0xB4, self->parent);
+            proc = (u8 *)fn_8000CAF0(Proc_802903DC, self->parent);
             proc[0x4F] = 0x64;
             break;
         case 5:
         case 6:
         case 7:
-            proc = (u8 *)fn_8000CAF0(base + 0x8C, self->parent);
+            proc = (u8 *)fn_8000CAF0(Proc_802903B4, self->parent);
             proc[0x4C] = (u8)skyIndex;
             break;
         case 8:
-            proc = (u8 *)fn_8000CAF0(base + 0x60, self->parent);
+            proc = (u8 *)fn_8000CAF0(Proc_80290388, self->parent);
             proc[0x4C] = 0;
             break;
         }
@@ -359,35 +414,35 @@ void fn_80123988(SkyProc *self)
         case 0:
             break;
         case 1:
-            fn_8000CAF0(base + 0, self->parent);
+            fn_8000CAF0(Proc_80290328, self->parent);
             break;
         case 17:
-            fn_8000CAF0(base + 0, self->parent);
+            fn_8000CAF0(Proc_80290328, self->parent);
             break;
         case 2:
-            proc = (u8 *)fn_8000CAF0(base + 0xB4, self->parent);
+            proc = (u8 *)fn_8000CAF0(Proc_802903DC, self->parent);
             proc[0x4F] = 0x3C;
             break;
         case 3:
-            proc = (u8 *)fn_8000CAF0(base + 0xB4, self->parent);
+            proc = (u8 *)fn_8000CAF0(Proc_802903DC, self->parent);
             proc[0x4F] = 0x1E;
             break;
         case 4:
-            proc = (u8 *)fn_8000CAF0(base + 0xB4, self->parent);
+            proc = (u8 *)fn_8000CAF0(Proc_802903DC, self->parent);
             proc[0x4F] = 0x64;
             break;
         case 5:
         case 6:
         case 7:
-            proc = (u8 *)fn_8000CAF0(base + 0x8C, self->parent);
+            proc = (u8 *)fn_8000CAF0(Proc_802903B4, self->parent);
             proc[0x4C] = (u8)skyIndex;
             break;
         case 8:
-            proc = (u8 *)fn_8000CAF0(base + 0x60, self->parent);
+            proc = (u8 *)fn_8000CAF0(Proc_80290388, self->parent);
             proc[0x4C] = 0;
             break;
         case 10:
-            fn_8000CAF0(base + 0x3C, self->parent);
+            fn_8000CAF0(Proc_80290364, self->parent);
             break;
         }
     }

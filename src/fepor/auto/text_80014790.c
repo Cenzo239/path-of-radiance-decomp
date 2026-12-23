@@ -330,6 +330,31 @@ void fn_80014790(void) {
 #pragma pop
 
 #pragma global_optimizer off
+/* Threads, stacks and disc text of main, in reverse address order (pooled bss, one base register). */
+#ifndef TARGET_PC
+static u8 Stack_802B04D8[0x1000];
+static u8 Thread_802B01C0[0x318];
+static u8 Name_802B01A0[0x20];
+static u8 Text_802B0160[0x40] __attribute__((aligned(32)));
+static u8 Stack_802AF158[0x1000];
+static u8 Thread_802AEE40[0x318];
+static void StaticPool_802AEE40(void **p) {
+    *p = Thread_802AEE40;
+    *p = Stack_802AF158;
+    *p = Text_802B0160;
+    *p = Name_802B01A0;
+    *p = Thread_802B01C0;
+    *p = Stack_802B04D8;
+}
+#else
+extern u8 lbl_802AEE40[];
+#define Thread_802AEE40 (lbl_802AEE40)
+#define Stack_802AF158 (lbl_802AEE40 + 0x318)
+#define Text_802B0160 (lbl_802AEE40 + 0x1320)
+#define Name_802B01A0 (lbl_802AEE40 + 0x1360)
+#define Thread_802B01C0 (lbl_802AEE40 + 0x1380)
+#define Stack_802B04D8 (lbl_802AEE40 + 0x1698)
+#endif
 void main(void) {
     u32 OSGetTick(void);
     void ConsolePrintf(char *, ...);
@@ -398,7 +423,6 @@ void main(void) {
     void GXSetAlphaUpdate(s32);
     void strcpy(void *, void *);
     void EXIGetType(s32, s32, void *);
-    extern u8 lbl_802AEE40[];
     extern char lbl_80268000[];
     extern s32 lbl_803671B4;
     extern u8 lbl_803671B8;
@@ -414,7 +438,6 @@ void main(void) {
     s32 sp8;
     s32 tmp;
     u8 *stack;
-    u8 *base = lbl_802AEE40;
 
     lbl_803671B4 = OSGetCurrentThread();
     LCEnable();
@@ -422,17 +445,16 @@ void main(void) {
     fn_801C9460();
     fn_8006E568(5);
     fn_801FBC48();
-    stack = base + 0x1698;
-    OSCreateThread(base + 0x1380, fn_80014790, 0, (u8 *)((u32)stack + 0x1000), 0x1000, 0x10, 1);
-    OSResumeThread(base + 0x1380);
+    OSCreateThread(Thread_802B01C0, fn_80014790, 0, Stack_802B04D8 + 0x1000, 0x1000, 0x10, 1);
+    OSResumeThread(Thread_802B01C0);
     fn_8000D5C8();
     fn_8005BCF0();
     fn_80006314();
     ConsoleInit(0, 0x800);
     ConsoleSetWindow(0x10, 0x20, 0x240, 0x1A0, 0x10);
     ConsoleClear();
-    base[0x1320] = 0;
-    strcpy(base + 0x1360, lbl_80268000);
+    Text_802B0160[0] = 0;
+    strcpy(Name_802B01A0, lbl_80268000);
     ConsolePrintf(lbl_80268000 + 7,
                 *(s8 *)0x80000000, *(s8 *)0x80000001, *(s8 *)0x80000002,
                 *(s8 *)0x80000003, *(s8 *)0x80000004, *(s8 *)0x80000005);
@@ -450,9 +472,8 @@ void main(void) {
     fn_8000A280();
     lbl_803671B8 = 0;
     fn_8014702C(0);
-    stack = base + 0x318;
-    OSCreateThread(base + 0, fn_80014EA8, 0, (u8 *)((u32)stack + 0x1000), 0x1000, 0x10, 1);
-    OSResumeThread(base + 0);
+    OSCreateThread(Thread_802AEE40, fn_80014EA8, 0, Stack_802AF158 + 0x1000, 0x1000, 0x10, 1);
+    OSResumeThread(Thread_802AEE40);
     OSYieldThread();
     fn_801ED52C(0);
     fn_80005C60();

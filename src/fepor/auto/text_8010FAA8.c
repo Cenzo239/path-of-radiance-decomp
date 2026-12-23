@@ -519,6 +519,8 @@ extern u8 lbl_8032BDDC[];
 M2C_UNK *fn_8010FA2C(void *arg0);
 
 
+#pragma push
+#pragma opt_propagation on
 void fn_8010FAA8(void) {
     void fn_8001F91C(void *, u8, u8, s8);
     extern u8 lbl_8032BB58[];
@@ -546,6 +548,7 @@ void fn_8010FAA8(void) {
         i++;
     }
 }
+#pragma pop
 
 void fn_8010FB7C(s32 arg0, s32 arg1);
 

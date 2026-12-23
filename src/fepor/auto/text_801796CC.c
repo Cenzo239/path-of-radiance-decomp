@@ -1448,11 +1448,11 @@ void *fn_80179800(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s16 arg5) 
     void fn_8013F1A0(void *, void *);
     void *fn_80179BC8(void *, s16, s16, s32, s32, s16);
     extern void *lbl_80292434[];
-    s32 y;
-    s32 x;
-    s32 half;
+    s16 x;
     void *panel;
+    s16 y;
     void *child;
+    s32 half;
 
     fn_80179BC8(arg0, arg1, arg2, arg3, arg4, arg5);
     *(void **)arg0 = lbl_80292434;
@@ -1474,8 +1474,8 @@ void *fn_80179800(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s16 arg5) 
         s32 h = *(s16 *)((u8 *)panel + 0x10) - *(s16 *)((u8 *)panel + 0xc);
         *(s16 *)((u8 *)panel + 0xe) = (s16)((s16)x + (s16)w);
         half = p14 + (s16)h;
-        *(s16 *)((u8 *)panel + 0xa) = x;
         y = -half;
+        *(s16 *)((u8 *)panel + 0xa) = x;
     }
     *(s16 *)((u8 *)panel + 0x10) =
         (s16)((s16)y + (s16)(*(s16 *)((u8 *)panel + 0x10) - *(s16 *)((u8 *)panel + 0xc)));

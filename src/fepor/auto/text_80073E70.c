@@ -3,9 +3,231 @@
 #include "common.h"
 
 #pragma cplusplus on
-extern "C" void fn_80073E70(void) {
+#pragma push
 #pragma use_lmw_stmw on
-#pragma opt_propagation off
+extern "C" {
+extern void *lbl_80367398, *lbl_8036739C, *lbl_803673A0, *lbl_803673A4, *lbl_803673A8, *lbl_803673AC,
+    *lbl_803673B0, *lbl_803673B4, *lbl_803673B8, *lbl_803673BC, *lbl_803673C0,
+    *lbl_803673C4, *lbl_803673C8, *lbl_803673CC, *lbl_803673D0, *lbl_803673D4,
+    *lbl_803673D8, *lbl_803673DC, *lbl_803673E0, *lbl_803673E4, *lbl_803673E8,
+    *lbl_803673EC, *lbl_803673F0, *lbl_803673F4, *lbl_803673F8, *lbl_803673FC,
+    *lbl_80367408, *lbl_8036740C, *lbl_80367410, *lbl_8036741C, *lbl_80367424,
+    *lbl_80367428, *lbl_8036742C, *lbl_80367430, *lbl_80367434, *lbl_80367438,
+    *lbl_80367444, *lbl_80367448, *lbl_8036744C, *lbl_80367450, *lbl_80367454,
+    *lbl_80367458, *lbl_8036745C, *lbl_80367460, *lbl_80367474;
+}
+#ifndef TARGET_PC
+/* Unit statics: defined here so that the compiler addresses them through one pool base each. */
+extern "C" void fn_80073A3C();
+extern "C" void fn_80073CA4();
+extern "C" void fn_80073CE4();
+static void *Tbl_80287210[30] = {&lbl_8036739C, &lbl_803673A0, &lbl_803673E4, &lbl_803673A4,
+    &lbl_803673AC, &lbl_803673B4, &lbl_803673CC, &lbl_803673B8, &lbl_803673E8, &lbl_803673FC,
+    &lbl_803673BC, &lbl_803673C0, &lbl_803673C4, &lbl_803673C8, &lbl_803673D0, &lbl_803673D4,
+    &lbl_803673EC, &lbl_803673D8, &lbl_803673E0, &lbl_803673DC, &lbl_803673B0, &lbl_80367408,
+    &lbl_8036740C, &lbl_803673A8, &lbl_803673F8, &lbl_80367410, &lbl_803673F0, &lbl_803673F4,
+    &lbl_80367398, 0};
+static void *Tbl_80287288[5] = {&lbl_8036741C, &lbl_8036741C, &lbl_8036741C, &lbl_8036741C, 0};
+static void *Tbl_8028729C[11] = {&lbl_80367424, &lbl_80367424, &lbl_80367424, &lbl_80367424, 0,
+    (void *)0x200F, (void *)fn_80073CE4, (void *)0x100A, (void *)0x200F, (void *)fn_80073CA4, 0};
+static void *Tbl_802872C8[6] = {&lbl_80367428, &lbl_8036742C, &lbl_80367430, &lbl_80367434,
+    &lbl_80367438, 0};
+static void *Tbl_802872E0[9] = {&lbl_80367444, &lbl_80367444, &lbl_80367444, &lbl_80367444,
+    &lbl_80367444, &lbl_80367444, &lbl_80367444, &lbl_80367444, 0};
+static void *Tbl_80287304[3] = {&lbl_80367448, &lbl_8036744C, 0};
+static void *Tbl_80287310[3] = {&lbl_80367450, &lbl_80367454, 0};
+static void *Tbl_8028731C[3] = {&lbl_80367450, &lbl_80367458, 0};
+static void *Tbl_80287328[9] = {&lbl_8036745C, &lbl_8036745C, &lbl_8036745C, &lbl_8036745C,
+    &lbl_8036745C, &lbl_8036745C, &lbl_8036745C, &lbl_8036745C, 0};
+static void *Tbl_8028734C[5] = {&lbl_80367460, &lbl_80367460, &lbl_80367460, &lbl_80367460, 0};
+static void *Tbl_80287360[9] = {&lbl_80367474, &lbl_80367474, &lbl_80367474, &lbl_80367474,
+    &lbl_80367474, 0, (void *)0x2004, (void *)fn_80073A3C, (void *)0x200F};
+static u32 Rec_80311F40[4];
+static u32 Rec_80311F50[4];
+static u32 Rec_80311F60[4];
+static u32 Rec_80311F70[4];
+static u32 Rec_80311F80[3];
+static u32 Rec_80311F8C[3];
+static u32 Rec_80311F98[3];
+static u32 Rec_80311FA4[3];
+static u32 Rec_80311FB0[3];
+static u32 Rec_80311FBC[3];
+static u32 Rec_80311FC8[4];
+static u32 Rec_80311FD8[4];
+static u32 Rec_80311FE8[3];
+static u32 Rec_80311FF4[3];
+static u32 Rec_80312000[4];
+static void StaticPool_80073E70(void **p) {
+    *p = Rec_80311F40;
+    *p = Rec_80311F50;
+    *p = Rec_80311F60;
+    *p = Rec_80311F70;
+    *p = Rec_80311F80;
+    *p = Rec_80311F8C;
+    *p = Rec_80311F98;
+    *p = Rec_80311FA4;
+    *p = Rec_80311FB0;
+    *p = Rec_80311FBC;
+    *p = Rec_80311FC8;
+    *p = Rec_80311FD8;
+    *p = Rec_80311FE8;
+    *p = Rec_80311FF4;
+    *p = Rec_80312000;
+    *p = Tbl_80287210;
+    *p = Tbl_80287288;
+    *p = Tbl_8028729C;
+    *p = Tbl_802872C8;
+    *p = Tbl_802872E0;
+    *p = Tbl_80287304;
+    *p = Tbl_80287310;
+    *p = Tbl_8028731C;
+    *p = Tbl_80287328;
+    *p = Tbl_8028734C;
+    *p = Tbl_80287360;
+}
+#else
+extern "C" { extern u8 lbl_80287210[], lbl_80311F40[]; }
+#define Rec_80311F40 (lbl_80311F40 + 0x00)
+#define Rec_80311F50 (lbl_80311F40 + 0x10)
+#define Rec_80311F60 (lbl_80311F40 + 0x20)
+#define Rec_80311F70 (lbl_80311F40 + 0x30)
+#define Rec_80311F80 (lbl_80311F40 + 0x40)
+#define Rec_80311F8C (lbl_80311F40 + 0x4C)
+#define Rec_80311F98 (lbl_80311F40 + 0x58)
+#define Rec_80311FA4 (lbl_80311F40 + 0x64)
+#define Rec_80311FB0 (lbl_80311F40 + 0x70)
+#define Rec_80311FBC (lbl_80311F40 + 0x7C)
+#define Rec_80311FC8 (lbl_80311F40 + 0x88)
+#define Rec_80311FD8 (lbl_80311F40 + 0x98)
+#define Rec_80311FE8 (lbl_80311F40 + 0xA8)
+#define Rec_80311FF4 (lbl_80311F40 + 0xB4)
+#define Rec_80312000 (lbl_80311F40 + 0xC0)
+#define Tbl_80287210 (lbl_80287210 + 0x00)
+#define Tbl_80287288 (lbl_80287210 + 0x78)
+#define Tbl_8028729C (lbl_80287210 + 0x8C)
+#define Tbl_802872C8 (lbl_80287210 + 0xB8)
+#define Tbl_802872E0 (lbl_80287210 + 0xD0)
+#define Tbl_80287304 (lbl_80287210 + 0xF4)
+#define Tbl_80287310 (lbl_80287210 + 0x100)
+#define Tbl_8028731C (lbl_80287210 + 0x10C)
+#define Tbl_80287328 (lbl_80287210 + 0x118)
+#define Tbl_8028734C (lbl_80287210 + 0x13C)
+#define Tbl_80287360 (lbl_80287210 + 0x150)
+#endif
+/* Static initialiser of the menu/text record objects: each record is an object with a data table
+ * and a vtable; its constructor chain stores the base vtables, the data and its own vtable. */
+typedef struct MsgRecord {
+    void *data;
+    void *vt;
+} MsgRecord;
+extern u8 lbl_802845E8[];
+extern u8 lbl_80286664[];
+extern u8 lbl_80286510[];
+extern u8 lbl_802863BC[];
+extern u8 lbl_80286338[];
+extern u8 lbl_8028643C[];
+static inline void BaseVtA(MsgRecord *r, void *data) {
+    r->vt = lbl_802845E8;
+    r->data = data;
+}
+static inline void BaseVtAB(MsgRecord *r, void *data) {
+    BaseVtA(r, data);
+    r->vt = lbl_80286664;
+}
+static inline void New_80367414(MsgRecord *r, void *data) {
+    extern u8 lbl_80287FE0[];
+    BaseVtAB(r, data);
+    r->vt = lbl_80287FE0;
+}
+static inline void New_80311F40_00(MsgRecord *r, void *data) {
+    BaseVtAB(r, data);
+    r->vt = lbl_80286510;
+}
+static inline void BaseVtABC(MsgRecord *r, void *data) {
+    BaseVtAB(r, data);
+    r->vt = lbl_80286510;
+}
+static inline void New_80311F40_10(MsgRecord *r, void *data) {
+    extern u8 lbl_80287EB8[];
+    BaseVtABC(r, data);
+    r->vt = lbl_80287EB8;
+}
+static inline void New_80311F40_20(MsgRecord *r, void *data) {
+    BaseVtA(r, data);
+    r->vt = lbl_80286664;
+    r->vt = lbl_80286510;
+}
+static inline void New_8036743C(MsgRecord *r, void *data) {
+    BaseVtA(r, data);
+    r->vt = lbl_80286664;
+}
+static inline void New_80311F40_30(MsgRecord *r, void *data) {
+    BaseVtABC(r, data);
+    r->vt = lbl_8028643C;
+}
+static inline void BaseVtABD(MsgRecord *r, void *data) {
+    BaseVtAB(r, data);
+    r->vt = lbl_802863BC;
+}
+static inline void New_80311F40_40(MsgRecord *r, void *data) {
+    extern u8 lbl_80287AF0[];
+    BaseVtABD(r, data);
+    r->vt = lbl_80287AF0;
+}
+static inline void BaseVtABDE(MsgRecord *r, void *data) {
+    BaseVtABD(r, data);
+    r->vt = lbl_80286338;
+}
+static inline void New_80311F40_4C(MsgRecord *r, void *data) {
+    extern u8 lbl_80287970[];
+    BaseVtABDE(r, data);
+    r->vt = lbl_80287970;
+}
+static inline void New_80311F40_58(MsgRecord *r, void *data) {
+    extern u8 lbl_802878EC[];
+    BaseVtABDE(r, data);
+    r->vt = lbl_802878EC;
+}
+static inline void New_80311F40_64(MsgRecord *r, void *data) {
+    extern u8 lbl_80287868[];
+    BaseVtABDE(r, data);
+    r->vt = lbl_80287868;
+}
+static inline void New_80311F40_70(MsgRecord *r, void *data) {
+    extern u8 lbl_802877E8[];
+    BaseVtABD(r, data);
+    r->vt = lbl_802877E8;
+}
+static inline void New_80311F40_7C(MsgRecord *r, void *data) {
+    extern u8 lbl_80287768[];
+    BaseVtABD(r, data);
+    r->vt = lbl_80287768;
+}
+static inline void BaseVtABCF(MsgRecord *r, void *data) {
+    BaseVtABC(r, data);
+    r->vt = lbl_8028643C;
+}
+static inline void New_80311F40_88(MsgRecord *r, void *data) {
+    extern u8 lbl_80287694[];
+    BaseVtABCF(r, data);
+    r->vt = lbl_80287694;
+}
+static inline void New_80311F40_98(MsgRecord *r, void *data) {
+    extern u8 lbl_802875C0[];
+    BaseVtABC(r, data);
+    r->vt = lbl_802875C0;
+}
+static inline void New_80311F40_B4(MsgRecord *r, void *data) {
+    extern u8 lbl_8028748C[];
+    BaseVtABDE(r, data);
+    r->vt = lbl_8028748C;
+}
+static inline void New_80311F40_C0(MsgRecord *r, void *data) {
+    extern u8 lbl_802873B8[];
+    BaseVtABC(r, data);
+    r->vt = lbl_802873B8;
+}
+extern "C" void fn_80073E70(void) {
     void *fn_8001C76C(void *);
     void *fn_8001C5F8(void *, s16);
     void __register_global_object(s32, s32, void *);
@@ -37,11 +259,6 @@ extern "C" void fn_80073E70(void) {
     extern u32 lbl_80366DF8;
     extern u8 lbl_80367414[8], lbl_8036743C[8], lbl_8036746C[8];
 
-    struct Record {
-        void *data;
-        void *volatile table;
-    };
-
     extern void *lbl_80367398, *lbl_8036739C, *lbl_803673A0;
     extern void *lbl_803673A4, *lbl_803673A8, *lbl_803673AC;
     extern void *lbl_803673B0, *lbl_803673B4, *lbl_803673B8;
@@ -60,250 +277,72 @@ extern "C" void fn_80073E70(void) {
     extern void *lbl_8036745C, *lbl_80367460, *lbl_80367464;
     extern void *lbl_80367474;
 
-    Record *record10, *record7414, *record00, *record20;
-    Record *record30, *record40, *record743C, *record4C;
-    Record *record58, *record64, *record88, *record70;
-    Record *record7C, *record98, *recordB4, *recordC0;
-    u8 *table845E8, *table86664, *table86510, *table88258;
-    u8 *table88204, *table881B0, *table8815C, *table88108;
-    u8 *table880B4, *table88060, *table87FE0, *table87F8C;
-    u8 *table87F38, *table87EB8, *table87E64, *table863BC;
-    u8 *table87E10, *table87DBC, *table87D68, *table87D14;
-    u8 *table87CC0, *table87C18, *table8643C, *table87BC4;
-    u8 *table87B70, *table87AF0, *table87A9C, *table87A48;
-    u8 *table879F4, *table86338, *table87970, *table878EC;
-    u8 *table87868, *table877E8, *table87768, *table87714;
-    u8 *table87694, *table87640, *table875C0, *table87510;
-    u8 *table8748C, *table87438, *table873B8;
-    u8 *sharedData;
-    void *object;
 
-    register u8 *table88A50 = lbl_80288A50;
-    register u8 *table889FC = lbl_802889FC;
-    register u8 *table889A8 = lbl_802889A8;
-    register u8 *table88954 = lbl_80288954;
-    register u8 *table88900 = lbl_80288900;
-    register u8 *table888AC = lbl_802888AC;
-    register u8 *table88858 = lbl_80288858;
-    register u8 *table88804 = lbl_80288804;
-    register u8 *table887B0 = lbl_802887B0;
-    register u8 *table8875C = lbl_8028875C;
-    register u8 *table88708 = lbl_80288708;
-    register u8 *table886B4 = lbl_802886B4;
-    register u8 *table88660 = lbl_80288660;
-    register u8 *table8860C = lbl_8028860C;
-    register u8 *table885B8 = lbl_802885B8;
-    register u8 *table88564 = lbl_80288564;
-    register u8 *table88510 = lbl_80288510;
-    register u8 *table884B0 = lbl_802884B0;
-    register u8 *table88450 = lbl_80288450;
-    register u8 *table883FC = lbl_802883FC;
-    register u8 *table883A8 = lbl_802883A8;
-    register u8 *table88354 = lbl_80288354;
-    register u8 *table88300 = lbl_80288300;
-    register u8 *table882AC = lbl_802882AC;
-    u8 *const pool = lbl_80287210;
-    u8 *const records = lbl_80311F40;
-
-    lbl_80367398 = table88A50;
-    lbl_8036739C = table889FC;
-    lbl_803673A0 = table889A8;
-    lbl_803673A4 = table88954;
-    lbl_803673A8 = table88900;
-    lbl_803673AC = table888AC;
-    lbl_803673B0 = table88858;
-    lbl_803673B4 = table88804;
-    lbl_803673B8 = table887B0;
-    lbl_803673BC = table8875C;
-    lbl_803673C0 = table88708;
-    lbl_803673C4 = table886B4;
-    lbl_803673C8 = table88660;
-    lbl_803673CC = table8860C;
-    lbl_803673D0 = table885B8;
-    lbl_803673D4 = table88564;
-    lbl_803673D8 = table88510;
-    lbl_803673DC = table884B0;
-    lbl_803673E0 = table88450;
-    lbl_803673E4 = table883FC;
-    lbl_803673E8 = table883A8;
-    lbl_803673EC = table88354;
-    lbl_803673F0 = table88300;
-    lbl_803673F4 = table882AC;
-
-    table845E8 = lbl_802845E8;
-    table86664 = lbl_80286664;
-    table86510 = lbl_80286510;
-    table88258 = lbl_80288258;
-    table88204 = lbl_80288204;
-    table881B0 = lbl_802881B0;
-    table8815C = lbl_8028815C;
-    table88108 = lbl_80288108;
-    table880B4 = lbl_802880B4;
-    table88060 = lbl_80288060;
-    table87FE0 = lbl_80287FE0;
-    table87F8C = lbl_80287F8C;
-    table87F38 = lbl_80287F38;
-    table87EB8 = lbl_80287EB8;
-    table87E64 = lbl_80287E64;
-
-    record10 = (Record *)(records + 0x10);
-    record10->table = table845E8;
-    record7414 = (Record *)lbl_80367414;
-    record7414->table = table845E8;
-    record00 = (Record *)(records + 0x00);
-    record00->table = table845E8;
-    record20 = (Record *)(records + 0x20);
-    record20->table = table845E8;
-    record10->table = table86664;
-    record7414->table = table86664;
-    record00->table = table86664;
-    record10->table = table86510;
-    lbl_803673F8 = table88258;
-    lbl_803673FC = table88204;
-    lbl_80367400 = table881B0;
-    lbl_80367404 = table8815C;
-    lbl_80367408 = table88108;
-    lbl_8036740C = table880B4;
-    lbl_80367410 = table88060;
-    record7414->data = pool;
-    record7414->table = table87FE0;
-    lbl_8036741C = table87F8C;
-    *(void **)records = pool + 0x78;
-    record00->table = table86510;
-    lbl_80367420 = table87F38;
-    *(void **)(records + 0x10) = &lbl_80366DF8;
-    record10->table = table87EB8;
-    lbl_80367424 = table87E64;
-    *(void **)(records + 0x20) = pool + 0x8C;
-    record20->table = table86664;
-
-    table863BC = lbl_802863BC;
-    table87E10 = lbl_80287E10;
-    table87DBC = lbl_80287DBC;
-    table87D68 = lbl_80287D68;
-    table87D14 = lbl_80287D14;
-    table87CC0 = lbl_80287CC0;
-    table87C18 = lbl_80287C18;
-    table8643C = lbl_8028643C;
-    table87BC4 = lbl_80287BC4;
-    table87B70 = lbl_80287B70;
-    table87AF0 = lbl_80287AF0;
-    table87A9C = lbl_80287A9C;
-    table87A48 = lbl_80287A48;
-    table879F4 = lbl_802879F4;
-
-    record30 = (Record *)(records + 0x30);
-    record30->table = table845E8;
-    record40 = (Record *)(records + 0x40);
-    record40->table = table845E8;
-    record30->table = table86664;
-    record40->table = table86664;
-    record743C = (Record *)lbl_8036743C;
-    record743C->table = table845E8;
-    record30->table = table86510;
-    record40->table = table863BC;
-    record20->table = table86510;
-    lbl_80367428 = table87E10;
-    lbl_8036742C = table87DBC;
-    lbl_80367430 = table87D68;
-    lbl_80367434 = table87D14;
-    lbl_80367438 = table87CC0;
-    record743C->data = pool + 0xB8;
-    record743C->table = table86664;
-    lbl_80367444 = table87C18;
-    *(void **)(records + 0x30) = pool + 0xD0;
-    record30->table = table8643C;
-    lbl_80367448 = table87BC4;
-    lbl_8036744C = table87B70;
-    *(void **)(records + 0x40) = pool + 0xF4;
-    record40->table = table87AF0;
-    lbl_80367450 = table87A9C;
-    lbl_80367454 = table87A48;
-    lbl_80367458 = table879F4;
-
-    table86338 = lbl_80286338;
-    table87970 = lbl_80287970;
-    table878EC = lbl_802878EC;
-    table87868 = lbl_80287868;
-    table877E8 = lbl_802877E8;
-    table87768 = lbl_80287768;
-    table87714 = lbl_80287714;
-    table87694 = lbl_80287694;
-    table87640 = lbl_80287640;
-    table875C0 = lbl_802875C0;
-    table87510 = lbl_80287510;
-
-    sharedData = pool + 0x100;
-    record4C = (Record *)(records + 0x4C);
-    record4C->table = table845E8;
-    record58 = (Record *)(records + 0x58);
-    record58->table = table845E8;
-    record64 = (Record *)(records + 0x64);
-    record64->table = table845E8;
-    record88 = (Record *)(records + 0x88);
-    record88->table = table845E8;
-    record4C->table = table86664;
-    record58->table = table86664;
-    record64->table = table86664;
-    record70 = (Record *)(records + 0x70);
-    record70->table = table845E8;
-    record7C = (Record *)(records + 0x7C);
-    record7C->table = table845E8;
-    record88->table = table86664;
-    record98 = (Record *)(records + 0x98);
-    record98->table = table845E8;
-    record4C->table = table863BC;
-    record58->table = table863BC;
-    record64->table = table863BC;
-    record70->table = table86664;
-    record7C->table = table86664;
-    record88->table = table86510;
-    record98->table = table86664;
-    record4C->table = table86338;
-    record58->table = table86338;
-    record64->table = table86338;
-    record70->table = table863BC;
-    record7C->table = table863BC;
-    record88->table = table8643C;
-    record98->table = table86510;
-    *(void **)(records + 0x4C) = sharedData;
-    record4C->table = table87970;
-    *(void **)(records + 0x58) = sharedData;
-    record58->table = table878EC;
-    *(void **)(records + 0x64) = sharedData;
-    record64->table = table87868;
-    *(void **)(records + 0x70) = sharedData;
-    record70->table = table877E8;
-    *(void **)(records + 0x7C) = sharedData;
-    record7C->table = table87768;
-    lbl_8036745C = table87714;
-    *(void **)(records + 0x88) = pool + 0x118;
-    record88->table = table87694;
-    lbl_80367460 = table87640;
-    *(void **)(records + 0x98) = pool + 0x13C;
-    record98->table = table875C0;
-    lbl_80367464 = table87510;
-    object = fn_8001C76C(lbl_8036746C);
-    __register_global_object((s32)object, (s32)fn_8001C5F8, records + 0xA8);
-
-    table8748C = lbl_8028748C;
-    table87438 = lbl_80287438;
-    table873B8 = lbl_802873B8;
-
-    recordB4 = (Record *)(records + 0xB4);
-    recordB4->table = table845E8;
-    recordC0 = (Record *)(records + 0xC0);
-    recordC0->table = table845E8;
-    recordB4->table = table86664;
-    recordB4->table = table863BC;
-    recordC0->table = table86664;
-    recordB4->table = table86338;
-    recordC0->table = table86510;
-    *(void **)(records + 0xB4) = pool + 0x10C;
-    recordB4->table = table8748C;
-    lbl_80367474 = table87438;
-    *(void **)(records + 0xC0) = pool + 0x150;
-    recordC0->table = table873B8;
-#pragma opt_propagation reset
-#pragma use_lmw_stmw reset
+    lbl_80367398 = lbl_80288A50;
+    lbl_8036739C = lbl_802889FC;
+    lbl_803673A0 = lbl_802889A8;
+    lbl_803673A4 = lbl_80288954;
+    lbl_803673A8 = lbl_80288900;
+    lbl_803673AC = lbl_802888AC;
+    lbl_803673B0 = lbl_80288858;
+    lbl_803673B4 = lbl_80288804;
+    lbl_803673B8 = lbl_802887B0;
+    lbl_803673BC = lbl_8028875C;
+    lbl_803673C0 = lbl_80288708;
+    lbl_803673C4 = lbl_802886B4;
+    lbl_803673C8 = lbl_80288660;
+    lbl_803673CC = lbl_8028860C;
+    lbl_803673D0 = lbl_802885B8;
+    lbl_803673D4 = lbl_80288564;
+    lbl_803673D8 = lbl_80288510;
+    lbl_803673DC = lbl_802884B0;
+    lbl_803673E0 = lbl_80288450;
+    lbl_803673E4 = lbl_802883FC;
+    lbl_803673E8 = lbl_802883A8;
+    lbl_803673EC = lbl_80288354;
+    lbl_803673F0 = lbl_80288300;
+    lbl_803673F4 = lbl_802882AC;
+    lbl_803673F8 = lbl_80288258;
+    lbl_803673FC = lbl_80288204;
+    lbl_80367400 = lbl_802881B0;
+    lbl_80367404 = lbl_8028815C;
+    lbl_80367408 = lbl_80288108;
+    lbl_8036740C = lbl_802880B4;
+    lbl_80367410 = lbl_80288060;
+    New_80367414((MsgRecord *)(lbl_80367414), Tbl_80287210);
+    lbl_8036741C = lbl_80287F8C;
+    New_80311F40_00((MsgRecord *)(Rec_80311F40), Tbl_80287288);
+    lbl_80367420 = lbl_80287F38;
+    New_80311F40_10((MsgRecord *)(Rec_80311F50), &lbl_80366DF8);
+    lbl_80367424 = lbl_80287E64;
+    New_80311F40_20((MsgRecord *)(Rec_80311F60), Tbl_8028729C);
+    lbl_80367428 = lbl_80287E10;
+    lbl_8036742C = lbl_80287DBC;
+    lbl_80367430 = lbl_80287D68;
+    lbl_80367434 = lbl_80287D14;
+    lbl_80367438 = lbl_80287CC0;
+    New_8036743C((MsgRecord *)(lbl_8036743C), Tbl_802872C8);
+    lbl_80367444 = lbl_80287C18;
+    New_80311F40_30((MsgRecord *)(Rec_80311F70), Tbl_802872E0);
+    lbl_80367448 = lbl_80287BC4;
+    lbl_8036744C = lbl_80287B70;
+    New_80311F40_40((MsgRecord *)(Rec_80311F80), Tbl_80287304);
+    lbl_80367450 = lbl_80287A9C;
+    lbl_80367454 = lbl_80287A48;
+    lbl_80367458 = lbl_802879F4;
+    New_80311F40_4C((MsgRecord *)(Rec_80311F8C), Tbl_80287310);
+    New_80311F40_58((MsgRecord *)(Rec_80311F98), Tbl_80287310);
+    New_80311F40_64((MsgRecord *)(Rec_80311FA4), Tbl_80287310);
+    New_80311F40_70((MsgRecord *)(Rec_80311FB0), Tbl_80287310);
+    New_80311F40_7C((MsgRecord *)(Rec_80311FBC), Tbl_80287310);
+    lbl_8036745C = lbl_80287714;
+    New_80311F40_88((MsgRecord *)(Rec_80311FC8), Tbl_80287328);
+    lbl_80367460 = lbl_80287640;
+    New_80311F40_98((MsgRecord *)(Rec_80311FD8), Tbl_8028734C);
+    lbl_80367464 = lbl_80287510;
+    __register_global_object((s32)fn_8001C76C(lbl_8036746C), (s32)fn_8001C5F8, Rec_80311FE8);
+    New_80311F40_B4((MsgRecord *)(Rec_80311FF4), Tbl_8028731C);
+    lbl_80367474 = lbl_80287438;
+    New_80311F40_C0((MsgRecord *)(Rec_80312000), Tbl_80287360);
 }
+#pragma pop

@@ -394,6 +394,8 @@ void fn_801F09E8(CameraAnimProc *);
 extern "C" void fn_801F0A08(void *arg0);
 
 
+#pragma push
+#pragma opt_propagation on
 extern "C" void fn_801F0A74(void *arg0) {
     void *fn_800C42D8(u32);
     void fn_800C9ABC(void *, void *, void *);
@@ -434,6 +436,7 @@ extern "C" void fn_801F0A74(void *arg0) {
     *(void **)(self+0x44)=fn_800C42D8(0x1C);
     fn_800C9A60(&path,-1);
 }
+#pragma pop
 
 extern "C" void fn_801F0BC4(CameraAnimProc *p);
 #pragma cplusplus reset

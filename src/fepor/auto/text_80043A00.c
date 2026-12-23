@@ -464,7 +464,7 @@ void fn_80043A00(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_r12 = M2C_FIELD(arg0, s16 *, 0);
     temp_r11 = M2C_FIELD(arg0, s16 *, 2);
     temp_r8 = M2C_FIELD(arg0, u8 *, 0x61) * 2;
-    fn_80043838(arg0, (void *)arg3, (f32) temp_r12 * lbl_80368F00, (f32) temp_r11 * lbl_80368F00, (f32) (temp_r12 - temp_r8), (f32) (temp_r11 - temp_r8), (f32) arg1, (f32) arg2);
+    fn_80043838(arg0, (void *)arg3, (f32) temp_r12 * 0.5f, (f32) temp_r11 * 0.5f, (f32) (temp_r12 - temp_r8), (f32) (temp_r11 - temp_r8), (f32) arg1, (f32) arg2);
 }
 
 void fn_80043AC8(void *arg0);

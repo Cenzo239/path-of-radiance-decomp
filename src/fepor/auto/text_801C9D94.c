@@ -1067,6 +1067,22 @@ s32 fn_801C9CBC(void);
 s32 fn_801C9D58(void);
 
 
+typedef struct Str_801C9D94 { u32 size; u32 cap; char *data; } Str_801C9D94;
+/* Text table of this function and its five destructor records, in reverse address order (pooled bss). */
+static Str_801C9D94 Names_80331CC4[5];
+static void *Dtor_80331CB8[3];
+static void *Dtor_80331CAC[3];
+static void *Dtor_80331CA0[3];
+static void *Dtor_80331C94[3];
+static void *Dtor_80331C88[3];
+static void StaticPool_80331C88(void **p) {
+    *p = Dtor_80331C88;
+    *p = Dtor_80331C94;
+    *p = Dtor_80331CA0;
+    *p = Dtor_80331CAC;
+    *p = Dtor_80331CB8;
+    *p = Names_80331CC4;
+}
 void fn_801C9D94(void *dst, void *win) {
     void *__register_global_object(void *, void (*)(void), void *);
     void *fn_800C9ABC(void *, char *, void *);
@@ -1074,31 +1090,29 @@ void fn_801C9D94(void *dst, void *win) {
     void fn_800C9B6C(void *, void *);
     s32 fn_8011C9E4(void *);
     extern char lbl_8027D8B0[];
-    extern u8 lbl_80331C88[];
     extern s8 lbl_803682BC;
 
-    typedef struct Str { u32 size; u32 cap; char *data; } Str;
     void *sp18;
     void *sp14;
     void *sp10;
     void *spC;
     void *sp8;
-    u8 *base = lbl_80331C88;
 
     if ((s8)lbl_803682BC == 0) {
-        __register_global_object(fn_800C9ABC(&(*(Str (*)[5])(base + 0x3C))[0], lbl_8027D8B0 + 0x21, &sp18),
-                                 fn_800C9A60, &base[0]);
-        __register_global_object(fn_800C9ABC(&(*(Str (*)[5])(base + 0x3C))[1], lbl_8027D8B0 + 0x2C, &sp14),
-                                 fn_800C9A60, &base[0xC]);
-        __register_global_object(fn_800C9ABC(&(*(Str (*)[5])(base + 0x3C))[2], lbl_8027D8B0 + 0x37, &sp10),
-                                 fn_800C9A60, &base[0x18]);
-        __register_global_object(fn_800C9ABC(&(*(Str (*)[5])(base + 0x3C))[3], lbl_8027D8B0 + 0x42, &spC),
-                                 fn_800C9A60, &base[0x24]);
-        __register_global_object(fn_800C9ABC(&(*(Str (*)[5])(base + 0x3C))[4], lbl_8027D8B0 + 0x4D, &sp8),
-                                 fn_800C9A60, &base[0x30]);
+        __register_global_object(fn_800C9ABC(&Names_80331CC4[0], lbl_8027D8B0 + 0x21, &sp18),
+                                 fn_800C9A60, Dtor_80331C88);
+        __register_global_object(fn_800C9ABC(&Names_80331CC4[1], lbl_8027D8B0 + 0x2C, &sp14),
+                                 fn_800C9A60, Dtor_80331C94);
+        __register_global_object(fn_800C9ABC(&Names_80331CC4[2], lbl_8027D8B0 + 0x37, &sp10),
+                                 fn_800C9A60, Dtor_80331CA0);
+        __register_global_object(fn_800C9ABC(&Names_80331CC4[3], lbl_8027D8B0 + 0x42, &spC),
+                                 fn_800C9A60, Dtor_80331CAC);
+        __register_global_object(fn_800C9ABC(&Names_80331CC4[4], lbl_8027D8B0 + 0x4D, &sp8),
+                                 fn_800C9A60, Dtor_80331CB8);
         lbl_803682BC = 1;
     }
-    fn_800C9B6C(dst, &(*(Str (*)[5])(base + 0x3C))[fn_8011C9E4(*(void **)((u8 *)win + 0x434))]);
+    { s32 i = fn_8011C9E4(*(void **)((u8 *)win + 0x434));
+    fn_800C9B6C(dst, &Names_80331CC4[i]); }
 }
 
 #pragma use_lmw_stmw on

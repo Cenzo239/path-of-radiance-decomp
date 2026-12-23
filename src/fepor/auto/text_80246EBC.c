@@ -491,6 +491,8 @@ if ((node ? node->time : 0) > tempo->buffers[tempo->active*2+1]) return 1;
 }
 }
 
+#pragma push
+#pragma opt_strength_reduction on
 void fn_80247358(u32 arg0) {
     extern SynthVoice *lbl_80368974;
     extern SynthVoice *lbl_8036896C;
@@ -812,6 +814,7 @@ outer_test:
         goto outer;
     }
 }
+#pragma pop
 
 #pragma opt_common_subs reset
 #pragma opt_loop_invariants reset

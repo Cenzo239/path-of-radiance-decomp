@@ -141,7 +141,12 @@ void fn_801EA514(s32 *arg0, s32 *arg1);
 void fn_801EA618(s32 *arg0,s32 *arg1,u8 *unused) {
 typedef struct Node {struct Node *prev,*next; s8 *data;} Node;
 void fn_80182514(s32 *,Node **,s32 *);
-Node *first,*second,*end1,*end2,*scan,*last;
+    Node *second;
+    Node *end1;
+    Node *end2;
+    Node *first;
+    Node *scan;
+    Node *last;
 s32 count;
 u8 less;
 s8 *data;

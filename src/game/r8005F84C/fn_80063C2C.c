@@ -51,7 +51,9 @@ static inline Track *GetTrack(TrackTable *t, s32 i) {
 
 /* index of the key at or before `frame`, -1 if none */
 static inline s32 FindKey(TKey *k, s32 frame, s32 n) {
-    s32 lo, hi, r;
+    s32 lo;
+    s32 r;
+    s32 hi;
 
     if (n == 0) {
         return -1;
@@ -102,13 +104,15 @@ static inline u8 GetSegment(TKey *k, s32 n, f32 frame, s16 *t0, s16 *t1, s16 *v0
 }
 
 static inline s16 SampleTrack(Track *tr, f32 frame) {
-    s16 v;
-    TKey *keys;
     u16 n;
     s16 t0;
     s16 t1;
-    u16 interp;
     s16 v0;
+    s16 v;
+    s16 v1;
+    TKey *keys;
+    u16 interp;
+    v1 = 0;
 
     n = tr->count;
     t0 = -1;
@@ -120,13 +124,12 @@ static inline s16 SampleTrack(Track *tr, f32 frame) {
     if (n == 0) {
         return v;
     }
-    if (!GetSegment(keys, n, frame, &t0, &t1, &v0, &v)) {
+    if (!GetSegment(keys, n, frame, &t0, &t1, &v0, &v1)) {
         return v0;
     } else {
         switch (interp) {
         case 0:
-            v = v0 + ((f32)(v - v0) * (frame - (f32)t0)) / (f32)(t1 - t0);
-            break;
+            return v0 + ((f32)(v1 - v0) * (frame - (f32)t0)) / (f32)(t1 - t0);
         case 1:
             return v0;
         default:

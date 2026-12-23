@@ -610,8 +610,6 @@ extern u8 lbl_802EF4C8[],lbl_80330EAC[];
 struct Obj { u8 pad[4]; virtual void v0()=0; virtual void v1()=0; virtual void v2()=0; virtual void v3()=0; virtual void v4()=0; virtual void v5()=0; virtual void v6()=0; virtual void v7()=0; virtual void v8()=0; virtual void v9()=0; virtual void v10()=0; virtual s32 get()=0; };
 void *ref;
 register void *unit;
-u32 mode;
-u8 *battle;
 s8 a, b;
 a = (s8)((u8 *)arg1)[0x3E];
 b = (s8)((u8 *)arg1)[0x3F];
@@ -623,10 +621,7 @@ fn_80184A00(fn_8002F740(ref),unit,8,0);
 unit=*(void **)lbl_802EF4C8;
 fn_801A7794(lbl_80330EAC,unit,fn_8002F740(ref));
 fn_801A7528(lbl_80330EAC,((Obj *)arg0)->get());
-battle=lbl_80330EAC;
-mode=15;
-if (lbl_802EF4C8[8]==0x15) mode=0x15;
-fn_801A6F34(battle,(u8)mode);
+fn_801A6F34(lbl_80330EAC,(u8)(lbl_802EF4C8[8]==0x15 ? 0x15 : 0xF));
 }
 #pragma global_optimizer reset
 }

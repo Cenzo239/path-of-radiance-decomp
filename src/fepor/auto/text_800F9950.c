@@ -2820,8 +2820,10 @@ void fn_800F9950(void *arg0) {
         filter = *(u32 *)((u8 *)cmd + 0x14) == 0 ? fn_800FB5C8
             : (*(s32 *)((u8 *)cmd + 0x10) != 0 ? fn_800FB494 : fn_800FB548);
         if (fn_80101D8C(filter, arg0, &x, &y) == 1) {
-            fn_80101448(arg0, x, y, 1, *(u16 *)(lbl_8032B3C0 + 4), 1,
-                             *(s32 *)((u8 *)cmd + 0xC) != 0, -1);
+            s32 h = *(u16 *)(lbl_8032B3C0 + 4);
+
+            fn_80101448(arg0, x, y, 1, h, 1,
+                             (u8)(*(s32 *)((u8 *)cmd + 0xC) != 0), -1);
         }
     }
     if (lbl_803678F4 == 0) {
@@ -2855,8 +2857,9 @@ void fn_800F9A54(void *arg0) {
                        ? fn_800FB494
                        : fn_800FB548),
             arg0, &x, &y) == 1) {
-        fn_801014BC(arg0, x, y, 1, *(u16 *)(lbl_8032B3C0 + 4), 1,
-                         *(s32 *)((u8 *)work + 0xC) != 0, -1);
+        s32 h = *(u16 *)(lbl_8032B3C0 + 4);
+
+        fn_801014BC(arg0, x, y, 1, h, 1, (u8)(*(s32 *)((u8 *)work + 0xC) != 0), -1);
     }
     if (lbl_803678F4 == 0) {
         M2C_FIELD(arg0, u8 *, 0x250) = (u8)(M2C_FIELD(arg0, u8 *, 0x250) + 1);

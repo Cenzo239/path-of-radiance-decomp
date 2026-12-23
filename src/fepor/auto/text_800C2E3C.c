@@ -469,16 +469,16 @@ char *fn_800C2E3C(void *arg0, s32 index) {
 s32 fn_800C2EF8(u8 *slots, s32 index, u8 *str) {
     s32 fn_80010710(u8 *);
     void *memset(void *, s32, u32);
+    u8 is_sjis;
     u8 *src;
     u8 *dst;
-    u32 count;
-    u8 is_sjis;
     u8 flag;
     s32 off;
+    u32 count;
+    u32 b0;
     u8 *end;
     u8 *p;
-    u32 b0;
-    u32 b1;
+    u16 b1;
 
     src = str;
     memset(dst = slots + ((index - 1) * 0x18) + 1, 0, 0xF);
@@ -505,8 +505,8 @@ after_sjis:
     if (is_sjis != 0) {
         u8 a = src[0];
         u8 b = src[1];
-        src += 2;
         dst[0] = a;
+        src += 2;
         dst[1] = b;
         dst += 2;
     } else {
@@ -525,8 +525,8 @@ check:
     }
 done:
     off = index * 0x18;
-    end = slots + off;
     flag = 0;
+    end = slots + off;
     if (((s8)end[-0x17] == 0) && ((s8)end[-0x8] == 0) && ((s8)end[-0x7] == 0) &&
         ((s8)end[-0x6] == 0) && ((s8)end[-0x5] == 0) &&
         (end[-0x4] == 0x80) && (end[-0x3] == 0x80) &&

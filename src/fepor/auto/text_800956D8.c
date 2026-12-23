@@ -61,7 +61,7 @@ void fn_800956D8(u8 *arg0) {
  extern u8 lbl_80330EAC[],lbl_803120C0[];
  extern f32 lbl_803697B8,lbl_803697BC,lbl_803697C0;
  u8 *cam; s32 i; u8 *unit; s32 count; u8 *slot; f32 x,y; f32 minimum;
- cam=fn_80018ADC(); minimum=(lbl_803697B8);
+ cam=fn_80018ADC(); minimum=(4e+01f);
  *(f32 *)(arg0+0x30)=*(f32 *)(cam+8);
  *(u32 *)(arg0+0x60)=*(u32 *)(cam+0x20);
  if(*(f32 *)(cam+8)<minimum) *(f32 *)(cam+8)=minimum;

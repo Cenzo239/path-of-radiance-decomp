@@ -614,7 +614,7 @@ void fn_80049594(void *self)
   f32 t30;
   f32 scale;
   f32 temp_f0;
-  half = (lbl_80368EE4);
+  half = (0.0f);
   *((s32 *) (((u8 *) self) + 0x40)) = (*((s32 *) (((u8 *) self) + 0x40))) + 1;
   *((f32 *) ((*((u8 **) (((u8 *) self) + 0x30))) + 8)) = (f32) ((s32) fn_8005A028(2, *((f32 *) (((u8 *) self) + 0x44)), *((f32 *) (((u8 *) self) + 0x48)), (f32) (*((s32 *) (((u8 *) self) + 0x3C))), (f32) (*((s32 *) (((u8 *) self) + 0x40)))));
   ent = *((u8 **) (((u8 *) self) + 0x30));
@@ -632,10 +632,10 @@ void fn_80049594(void *self)
     f28v -= (f32) a;
     f30v -= (f32) (((s32) ((((u32) ((s32) p0)) >> 31) + ((s32) p0))) >> 1);
   }
-  PSMTXTrans(sp98, (lbl_80368EE8), (lbl_80368EE4), (lbl_80368EE8));
+  PSMTXTrans(sp98, ((-2.5f)), (0.0f), ((-2.5f)));
   PSMTXRotRad(sp68, 0x59, (lbl_80368EEC) * f31v);
   PSMTXConcat(sp68, sp98, sp68);
-  PSMTXTrans(sp98, (lbl_80368EF0), (lbl_80368EE4), (lbl_80368EF0));
+  PSMTXTrans(sp98, (lbl_80368EF0), (0.0f), (lbl_80368EF0));
   PSMTXConcat(sp98, sp68, sp8);
   scale = *((f32 *) (map + 0x6C));
   PSMTXScale(sp38, scale, scale, scale);

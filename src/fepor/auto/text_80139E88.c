@@ -949,6 +949,28 @@ virtual void draw(s16,s16,s32,s16,s32)=0;
 #pragma use_lmw_stmw on
 #pragma cplusplus on
 #pragma global_optimizer off
+static inline u8 IsActive_8013A39C(void *other) {
+    u8 r = 0;
+    if (*(u8 *)((u8 *)other + 0x2D) == 0 && *(u8 *)((u8 *)other + 0x2E) == 0) {
+        r = 1;
+    }
+    return r;
+}
+static inline u8 IsFocus_8013A39C(void *self, void *other) {
+    void *p;
+    u8 r = 0;
+    if (IsActive_8013A39C(other)) {
+        if (*(u32 *)((u8 *)other + 0x34) != 0) {
+            p = (*(void ***)((u8 *)other + 0x38))[2];
+        } else {
+            p = NULL;
+        }
+        if (p == self) {
+            r = 1;
+        }
+    }
+    return r;
+}
 extern "C" void fn_8013A39C(void *self, void *other) {
     struct Obj {
         virtual void v0() = 0;
@@ -1019,23 +1041,7 @@ extern "C" void fn_8013A39C(void *self, void *other) {
         }
     }
     if (*(u8 *)((u8 *)self + 0x4C) != 0 && *(u32 *)((u8 *)self + 0x70) != 0) {
-        r30 = 0;
-        flag = r30;
-        if (*(u8 *)((u8 *)other + 0x2D) == 0) {
-            if (*(u8 *)((u8 *)other + 0x2E) == 0) {
-                flag = 1;
-            }
-        }
-        if (flag) {
-            if (*(u32 *)((u8 *)other + 0x34) != 0) {
-                ptr = (*(void ***)((u8 *)other + 0x38))[2];
-            } else {
-                ptr = 0;
-            }
-            if (ptr == self) {
-                r30 = 1;
-            }
-        }
+        r30 = IsFocus_8013A39C(self, other);
         fn_8000A258();
         fn_80009C0C(lbl_8036A670);
         fn_8000A248();

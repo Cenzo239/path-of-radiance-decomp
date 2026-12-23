@@ -2968,6 +2968,7 @@ void fn_800F2ED8(void) {
     *(s32 *)((u8 *)lbl_8032AC58 + 0x638) = -2;
     *(u8 *)((u8 *)lbl_8032AC58 + 0x65c) = 0;
 }
+typedef struct MapF_800F30E0 { u8 pad[0x300D]; u8 flags[64][64]; } MapF_800F30E0;
 u8 fn_800F30E0(s32 arg0, u8 arg1) {
     extern u8 lbl_8032B3C0[];
     extern u8 lbl_802CA518[];
@@ -3026,7 +3027,7 @@ u8 fn_800F30E0(s32 arg0, u8 arg1) {
             uy = unit[0x19F];
             ux = unit[0x19E];
             dx = ux - tx; dy = uy - ty; nx = dx + ux; ny = dy + uy;
-            if (map[0x300D + nx + (ny << 6)] & 2) {
+            if (((MapF_800F30E0 *)map)->flags[ny][nx] & 2) {
                 score = (u8)fn_8003863C(unit);
                 if (score < bestScore) {
                     bx = tx;

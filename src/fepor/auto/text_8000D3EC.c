@@ -69,8 +69,9 @@ static inline u32 ResHash_31(char *s) {
     return h;
 }
 static inline u32 ResHash_37(char *s) {
-    u32 h37 = 0;
-    u32 h31 = h37;
+    u32 h31, h37;
+    h37 = 0;
+    h31 = h37;
     char c;
     while ((s8)(c = *s) != 0) {
         h37 = (s8)c + h37 * 37;

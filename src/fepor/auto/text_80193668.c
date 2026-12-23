@@ -886,9 +886,9 @@ void fn_80193668(void *arg0) {
         *(u8 *)((u8 *)obj + 0x21) = 0xFF;
         *(s16 *)((u8 *)obj + 0x22) = 0x5A;
         *(s16 *)((u8 *)obj + 0x24) = 0;
-        *(f32 *)((u8 *)obj + 0x28) = lbl_8036AE20;
-        *(f32 *)((u8 *)obj + 0x2C) = lbl_8036AE20;
-        *(f32 *)((u8 *)obj + 0x30) = lbl_8036AE20;
+        *(f32 *)((u8 *)obj + 0x28) = 1.0f;
+        *(f32 *)((u8 *)obj + 0x2C) = 1.0f;
+        *(f32 *)((u8 *)obj + 0x30) = 1.0f;
         *(s32 *)((u8 *)obj + 0x34) = 0;
         *(s32 *)((u8 *)obj + 0x38) = 0;
         *(void **)obj = lbl_80293C84;
@@ -919,7 +919,7 @@ void fn_80193668(void *arg0) {
         fn_801658DC((u32)obj, key);
     }
     found = 0;
-    *(f32 *)((u8 *)self + 0x64) = lbl_8036AE20;
+    *(f32 *)((u8 *)self + 0x64) = 1.0f;
     key = fn_80019E04(lbl_80279DF0 + 0x510);
     fn_80015320(4, sp8);
     for (i = 1; i <= 0x9F; i++) {

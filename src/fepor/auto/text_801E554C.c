@@ -305,14 +305,13 @@ void fn_801E554C(u8 *arg0) {
     loop_chk:
     unk36 = *(s16 *)(self + 0x36);
     page = unk36 / 32;
-    rem = unk36 % 32;
     p = (s8)page;
     lim = p + 8;
-    if (rem != 0) {
+    if ((rem = unk36 % 32) != 0) {
         lim = p + 9;
     }
     {
-        s8 lm = (s8)lim;
+        s32 lm = (s8)lim;
         in_view = (p <= (s8)row && (s8)row <= lm);
     }
     if (in_view != 0 && node != end) {
@@ -672,14 +671,13 @@ void fn_801E601C(u8 *arg0) {
     loop_chk:
     unk36 = *(s16 *)(self + 0x36);
     page = unk36 / 32;
-    rem = unk36 % 32;
     p = (s8)page;
     lim = p + 8;
-    if (rem != 0) {
+    if ((rem = unk36 % 32) != 0) {
         lim = p + 9;
     }
     {
-        s8 lm = (s8)lim;
+        s32 lm = (s8)lim;
         in_view = (p <= (s8)row && (s8)row <= lm);
     }
     if (in_view != 0 && node != end) {
@@ -886,14 +884,13 @@ void fn_801E6694(void *arg0_) {
     loop_chk:
     unk36 = *(s16 *)(self + 0x36);
     page = unk36 / 32;
-    rem = unk36 % 32;
     p = (s8)page;
     lim = p + 8;
-    if (rem != 0) {
+    if ((rem = unk36 % 32) != 0) {
         lim = p + 9;
     }
     {
-        s8 lm = (s8)lim;
+        s32 lm = (s8)lim;
         in_view = (p <= (s8)row && (s8)row <= lm);
     }
     if (in_view != 0 && node != end) {
@@ -1541,11 +1538,10 @@ s32 fn_801E85A4(void *arg0, s32 arg1) {
     }
     f36 = *(s16 *)((u8 *)arg0 + 0x36);
     q = f36 / 32;
-    rem = f36 % 32;
     {
         s8 p = (s8)q;
         band = p + 8;
-        if (rem != 0) {
+        if ((rem = f36 % 32) != 0) {
             band = p + 9;
         }
         {
@@ -1636,10 +1632,9 @@ s32 fn_801E87EC(void *arg0, s32 arg1)
   first = v0;
   last = v1;
   t = (s8) ((last - first) + 1);
-  rem = f36 % 32;
   lower = (s8) q;
   band = lower + 8;
-  if (rem)
+  if ((rem = f36 % 32))
   {
     band = lower + 9;
   }

@@ -380,12 +380,12 @@ void fn_80125AE0(void *arg0)
         b = *(f32 *)((u8 *)arg0 + 0x34);
         a = *(f32 *)((u8 *)arg0 + 0x4C);
         *(f32 *)((u8 *)arg0 + 0x4C) = a + b;
-        limit = lbl_8036A398;
+        limit = 1e+03f;
         a = *(f32 *)((u8 *)arg0 + 0x4C);
         if (a >= limit) {
             *(f32 *)((u8 *)arg0 + 0x4C) = a - limit;
         }
-        s = sin(fn_80059F64(lbl_8036A30C, lbl_8036A39C, lbl_8036A398, *(f32 *)((u8 *)arg0 + 0x4C)));
+        s = sin(fn_80059F64(lbl_8036A30C, lbl_8036A39C, 1e+03f, *(f32 *)((u8 *)arg0 + 0x4C)));
         u = lbl_8036A3A0 + s;
         t = *(f32 *)((u8 *)arg0 + 0x30) * u;
         v = t * lbl_8036A3A8;

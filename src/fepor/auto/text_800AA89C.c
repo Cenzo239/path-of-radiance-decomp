@@ -211,22 +211,35 @@ void fn_800AA80C(void *arg0);
 #pragma use_lmw_stmw on
 
 #pragma opt_strength_reduction on
+extern u8 lbl_802CA518[151280];
+static inline void PaintRange_800AA89C(u8 minR, u8 maxR) {
+    void fn_8002011C(u8 *, s8, s8, u8, u8);
+    s8 y;
+    s8 x;
+
+    for (y = 0; y < *(s32 *)(lbl_802CA518 + 4); y++) {
+        for (x = 0; x < *(s32 *)lbl_802CA518; x++) {
+            if (*(s16 *)(lbl_802CA518 + (((y << 6) + x) << 1) + 0x610E) >= 0 && (s8)lbl_802CA518[(y << 6) + x + 0xE18E] == 0 && lbl_802CA518[(y << 6) + x + 0xD] == 0) {
+                fn_8002011C(lbl_802CA518, x, y, minR, maxR);
+            }
+        }
+    }
+}
 void fn_800AA89C(void *arg0) {
     u8 fn_8001DDBC(void *);
     void fn_8002011C(u8 *, s8, s8, u8, u8);
     void **fn_80037BBC(void *, s32);
     u8 fn_8009339C(void *, void *);
     u8 fn_80105BC0(void *, s32);
-    extern u8 lbl_802CA518[151280];
 
     u8 saved;
     s8 x;
     s8 y;
     void *self;
-    s32 slot;
-    s8 bestMax;
-    s8 bestMin;
     u8 *unitSlot;
+    s8 bestMin;
+    s8 bestMax;
+    s32 slot;
     u32 pp;
     u8 *item;
     u32 atk;
@@ -269,13 +282,7 @@ slot_loop:
         if (bestMax < (s32)atk) {
             bestMax = (s8)atk;
         }
-        for (y = 0; y < *(s32 *)(lbl_802CA518 + 4); y++) {
-            for (x = 0; x < *(s32 *)lbl_802CA518; x++) {
-                if (*(s16 *)(lbl_802CA518 + (((y << 6) + x) << 1) + 0x610E) >= 0 && (s8)lbl_802CA518[(y << 6) + x + 0xE18E] == 0 && lbl_802CA518[(y << 6) + x + 0xD] == 0) {
-                    fn_8002011C(lbl_802CA518, x, y, (u8)pp, (u8)atk);
-                }
-            }
-        }
+        PaintRange_800AA89C((s8)pp, (s8)atk);
     }
 slot_next:
     slot += 1;
@@ -285,13 +292,7 @@ slot_cmp:
     }
 slots_done:
     if (fn_80105BC0((u8 *)self + 0x1BC, 0x43) != 0) {
-        for (y = 0; y < *(s32 *)(lbl_802CA518 + 4); y++) {
-            for (x = 0; x < *(s32 *)lbl_802CA518; x++) {
-                if (*(s16 *)(lbl_802CA518 + (((y << 6) + x) << 1) + 0x610E) >= 0 && (s8)lbl_802CA518[(y << 6) + x + 0xE18E] == 0 && lbl_802CA518[(y << 6) + x + 0xD] == 0) {
-                    fn_8002011C(lbl_802CA518, x, y, 1, 2);
-                }
-            }
-        }
+        PaintRange_800AA89C(1, 2);
     }
 
     unitSlot[(s8)*(u8 *)((u8 *)self + 0x19E) + ((s8)*(u8 *)((u8 *)self + 0x19F) << 6)] = saved;

@@ -481,8 +481,8 @@ s32 fn_8010D384(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     s8 fn_8003A398(void *);
     s8 fn_8003CFF0(void *, void *);
     u8 fn_800934CC(void *, void *);
-    s32 fn_800F7838(void *, s8, s8);
-    s32 fn_800F7994(void *, s8, s8);
+    s32 fn_800F7838(void *, s32, s32);
+    s32 fn_800F7994(void *, s32, s32);
     void fn_800FB96C(s32, s8, s8, void *, u8, u8, s8, s32, s32);
     u32 fn_800FCF48(s8, s8);
     void fn_800FDDBC(s8, s8, u8, u8, s32);
@@ -528,8 +528,8 @@ s32 fn_8010D384(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     s16 chosenY;
     u8 *pMaxX;
     u8 *map11;
-    s8 iy;
-    s8 ix;
+    s32 iy;
+    s32 ix;
 
     flags = lbl_8032B3C0;
     map = lbl_802CA518;
@@ -538,7 +538,7 @@ s32 fn_8010D384(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     if ((flags[1] & 2) || (*(u32 *)((u8 *)arg0 + 0x254) & 0x03000000)) {
         fn_80022DAC(map, 5, -1);
         fn_80022FD8(map, 5);
-        (*(s16 **)(map + 0x14190))[(s8)*((u8 *)arg0 + 0x19e) + ((s8)*((u8 *)arg0 + 0x19f) << 6)] = 0;
+        (*(s16 **)(map + 0x14190))[*((s8 *)arg0 + 0x19e) + (*((s8 *)arg0 + 0x19f) << 6)] = 0;
     } else {
         fn_800FE2A0(arg0, 5, -1);
     }
@@ -628,27 +628,27 @@ ok_done:
             } else {
                 wrange = 0;
             }
-            fn_800FDDBC((s8)*((u8 *)unit + 0x19e), (s8)*((u8 *)unit + 0x19f), wrange, wextra, 6);
+            fn_800FDDBC(*((s8 *)unit + 0x19e), *((s8 *)unit + 0x19f), wrange, wextra, 6);
 
             {
                 u8 *grid2 = lbl_802CA518;
                 bestScore = 0x80000000;
-                for (iy = (s8)map9[9]; iy <= (s8)map11[11] - 1; iy++) {
+                for (iy = *(s8 *)(map9 + 9); iy <= (s8)map11[11] - 1; iy++) {
                     s32 yoff = (s8)iy << 6;
                     u8 *rowY = ((u8 *)lbl_802CA518) + yoff;
                     u8 *rowY2 = grid2 + yoff;
-                    for (ix = (s8)lbl_802CA518[8]; ix <= (s8)*pMaxX - 1; ix++) {
+                    for (ix = *(s8 *)(lbl_802CA518 + 8); ix <= (s8)*pMaxX - 1; ix++) {
                         s32 t = (s8)ix + yoff;
                         s32 t2 = t * 2;
-                        if (*(s16 *)(((u8 *)lbl_802CA518) + t2 + 0x610e) >= 0
-                            && (s8)rowY[(s32)ix + 0xe18e] == 0
-                            && fn_800FE84C(ix, iy) == 0
+                        if ((s16)*(u16 *)(((u8 *)lbl_802CA518) + t2 + 0x610e) >= 0
+                            && (s8)rowY[(s8)ix + 0xe18e] == 0
+                            && fn_800FE84C((s8)ix, (s8)iy) == 0
                             && *(u16 *)(grid2 + t2 + 0xc18e) != 0) {
                             u8 occ = rowY2[(s8)ix + 0xd];
                             if (occ == 0 || occ == *((u8 *)arg0 + 0x198)) {
                                 score = fn_800F7994(arg0, ix, iy);
                                 score += fn_800F7838(arg0, ix, iy);
-                                score -= (fn_800FCF48(ix, iy) >> 4) & 0xfff;
+                                score -= (fn_800FCF48((s8)ix, (s8)iy) >> 4) & 0xfff;
                                 if (bestScore < score) {
                                     bestScore = score;
                                     chosenX = (s16)ix;
@@ -709,8 +709,8 @@ s32 fn_8010D984(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     s8 fn_8003CFF0(void *, void *);
     u8 fn_800934CC(void *, void *);
     u64 *fn_8001CB64(void *);
-    s32 fn_800F7838(void *, s8, s8);
-    s32 fn_800F7994(void *, s8, s8);
+    s32 fn_800F7838(void *, s32, s32);
+    s32 fn_800F7994(void *, s32, s32);
     void fn_800FB96C(s32, s8, s8, void *, u8, u8, s8, s32, s32);
     u32 fn_800FCF48(s8, s8);
     void fn_800FDDBC(s8, s8, u8, u8, s32);
@@ -733,9 +733,9 @@ s32 fn_8010D984(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     s32 slot;
     void **weapon;
     u8 bestRank;
-    void *best;
-    s16 bestY;
     s16 bestX;
+    s16 bestY;
+    void *best;
     s32 minX;
     s32 maxX;
     s32 maxY;
@@ -755,8 +755,8 @@ s32 fn_8010D984(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     s16 chosenY;
     u8 *pMaxX;
     u8 *map11;
-    s8 iy;
-    s8 ix;
+    s32 iy;
+    s32 ix;
 
     flags = lbl_8032B3C0;
     map = lbl_802CA518;
@@ -765,7 +765,7 @@ s32 fn_8010D984(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
     if ((flags[1] & 2) || (*(u32 *)((u8 *)arg0 + 0x254) & 0x03000000)) {
         fn_80022DAC(map, 5, -1);
         fn_80022FD8(map, 5);
-        (*(s16 **)(map + 0x14190))[(s8)*((u8 *)arg0 + 0x19e) + ((s8)*((u8 *)arg0 + 0x19f) << 6)] = 0;
+        (*(s16 **)(map + 0x14190))[*((s8 *)arg0 + 0x19e) + (*((s8 *)arg0 + 0x19f) << 6)] = 0;
     } else {
         fn_800FE2A0(arg0, 5, -1);
     }
@@ -858,27 +858,27 @@ ok_done:
             } else {
                 wrange = 0;
             }
-            fn_800FDDBC((s8)*((u8 *)unit + 0x19e), (s8)*((u8 *)unit + 0x19f), wrange, wextra, 6);
+            fn_800FDDBC(*((s8 *)unit + 0x19e), *((s8 *)unit + 0x19f), wrange, wextra, 6);
 
             {
                 u8 *grid2 = lbl_802CA518;
                 bestScore = 0x80000000;
-                for (iy = (s8)map9[9]; iy <= (s8)map11[11] - 1; iy++) {
+                for (iy = *(s8 *)(map9 + 9); iy <= (s8)map11[11] - 1; iy++) {
                     s32 yoff = (s8)iy << 6;
                     u8 *rowY = ((u8 *)lbl_802CA518) + yoff;
                     u8 *rowY2 = grid2 + yoff;
-                    for (ix = (s8)lbl_802CA518[8]; ix <= (s8)*pMaxX - 1; ix++) {
+                    for (ix = *(s8 *)(lbl_802CA518 + 8); ix <= (s8)*pMaxX - 1; ix++) {
                         s32 t = (s8)ix + yoff;
                         s32 t2 = t * 2;
-                        if (*(s16 *)(((u8 *)lbl_802CA518) + t2 + 0x610e) >= 0
-                            && (s8)rowY[(s32)ix + 0xe18e] == 0
-                            && fn_800FE84C(ix, iy) == 0
+                        if ((s16)*(u16 *)(((u8 *)lbl_802CA518) + t2 + 0x610e) >= 0
+                            && (s8)rowY[(s8)ix + 0xe18e] == 0
+                            && fn_800FE84C((s8)ix, (s8)iy) == 0
                             && *(u16 *)(grid2 + t2 + 0xc18e) != 0) {
                             u8 occ = rowY2[(s8)ix + 0xd];
                             if (occ == 0 || occ == *((u8 *)arg0 + 0x198)) {
                                 score = fn_800F7994(arg0, ix, iy);
                                 score += fn_800F7838(arg0, ix, iy);
-                                score -= (fn_800FCF48(ix, iy) >> 4) & 0xfff;
+                                score -= (fn_800FCF48((s8)ix, (s8)iy) >> 4) & 0xfff;
                                 if (bestScore < score) {
                                     bestScore = score;
                                     chosenX = (s16)ix;
@@ -1027,6 +1027,27 @@ s32 fn_8010DFC0(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
 }
 
 #pragma use_lmw_stmw on
+static inline s32 CanUse_E3F0(void *item, void *unit) {
+    u8 fn_8001DD54(void *, void *);
+    return item != NULL ? fn_8001DD54(item, unit) : 0;
+}
+typedef struct { u8 pad[0x610E]; s16 cost[1]; } MapCost_E3F0;
+/* height of a tile for the unit, minus the terrain part */
+static inline s32 TileCost_E3F0(void *unit, s16 x, s16 y) {
+    s32 fn_800F7838(void *, s16, s16);
+    s32 fn_800F7994(void *, s16, s16);
+    u32 fn_800FCF48(s8, s8);
+    s32 sx = x;
+    s32 sy = y;
+    s32 cost = fn_800F7994(unit, sx, sy);
+    cost += fn_800F7838(unit, sx, sy);
+    cost -= (fn_800FCF48((s8)x, (s8)y) >> 4) & 0xFFF;
+    return cost;
+}
+static inline void *UnitById_E3F0(u8 id) {
+    extern u16 lbl_802B14E4[];
+    return id != 0 ? (u8 *)lbl_802B14E4 + (id - 1) * 0x280 : NULL;
+}
 u32 fn_8010E3F0(void *arg0, s32 arg1) {
     u8 fn_80015610(s32, s32);
     u8 fn_8001DD54(void *, void *);
@@ -1036,7 +1057,7 @@ u32 fn_8010E3F0(void *arg0, s32 arg1) {
     s8 fn_8003A398(void *);
     s32 fn_800F7838(void *, s16, s16);
     s32 fn_800F7994(void *, s16, s16);
-    void fn_800FB96C(s32, s8, s8, s32, s8, s8, s8, s32);
+    void fn_800FB96C(s32, s8, s8, s32, s8, s8, s8, s32, s32);
     u32 fn_800FCF48(s8, s8);
     void fn_800FE2A0(void *, s32, s32);
     u8 fn_800FE84C(s8, s8);
@@ -1045,54 +1066,38 @@ u32 fn_8010E3F0(void *arg0, s32 arg1) {
     extern u8 lbl_802CA518[151280];
     extern u16 lbl_802B14E4[];
 
-    s32 sp14;
-    s32 sp8;
-    s32 sp10;
-    s16 bestY;
-    s16 bestX;
     s32 bestScore;
-    void *list;
-    s8 range;
-    s32 yMax;
-    s32 xMax;
-    s8 yCur;
-    s32 xCur;
-    s32 rowOff;
-    u8 *row;
-    u8 id;
-    u8 ok;
-    s32 score;
-    s32 a;
-    s32 b;
-    s8 y;
-    s8 x;
+    s32 y;
     s32 count;
     void *other;
+    s32 yMin;
+    u8 id;
+    s32 score;
     u8 *mapBase;
-    void *self;
+    s32 yCur;
+    s32 xMin;
+    s32 xCur;
     u8 *map;
-    s32 *pSp10;
+    s16 bestX;
+    s32 x;
+    s32 xMax;
+    void **list;
+    u8 ok;
+    s32 yMax;
+    s16 bestY;
 
     map = lbl_802CA518;
-    self = arg0;
-    sp10 = arg1;
-    pSp10 = &sp10;
-    mapBase = map;
+    mapBase = lbl_802CA518;
     if ((((u8 *)lbl_8032B3C0)[1] & 4) != 0) {
         return 0;
     }
     count = 0;
-    for (y = (s8)map[9]; y <= (s8)map[0xB] - 1; y++) {
-        row = map + ((s8)y << 6);
+    for (y = *(s8 *)(map + 9); y <= (s8)map[0xB] - 1; y++) {
         for (x = *(s8 *)(map + 8); x <= (s8)map[0xA] - 1; x++) {
-            id = row[(s8)x + 0xD];
+            id = (map + ((s8)y << 6))[(s8)x + 0xD];
             if (id != 0) {
-                if (id != 0) {
-                    other = (u8 *)lbl_802B14E4 + (id - 1) * 0x280;
-                } else {
-                    other = NULL;
-                }
-                if ((fn_80015610(*(s32 *)((u8 *)self + 0x190), *(s32 *)((u8 *)other + 0x190)) != 1)
+                other = UnitById_E3F0(id);
+                if ((fn_80015610(*(s32 *)((u8 *)arg0 + 0x190), *(s32 *)((u8 *)other + 0x190)) != 1)
                     && ((*(u32 *)((u8 *)other + 0x254) & 1) != 0)) {
                     count += 1;
                 }
@@ -1102,32 +1107,32 @@ u32 fn_8010E3F0(void *arg0, s32 arg1) {
     if (count < 3) {
         return 0;
     }
-    if (((((u8 *)lbl_8032B3C0)[1] & 2) != 0) || ((*(u32 *)((u8 *)self + 0x254) & 0x03000000) != 0)) {
+    if (((((u8 *)lbl_8032B3C0)[1] & 2) != 0) || ((*(u32 *)((u8 *)arg0 + 0x254) & 0x03000000) != 0)) {
         fn_80022DAC(mapBase, 5, -1);
         fn_80022FD8(mapBase, 5);
         {
-            s8 uy = (s8)((u8 *)self)[0x19F];
-            s8 ux = (s8)((u8 *)self)[0x19E];
+            s32 uy = ((s8 *)arg0)[0x19F];
+            s32 ux = ((s8 *)arg0)[0x19E];
             s16 *tbl = *(s16 **)(mapBase + 0x14190);
-            tbl[(s8)ux + ((s8)uy << 6)] = 0;
+            tbl[ux + (uy << 6)] = 0;
         }
     } else {
-        fn_800FE2A0(self, 5, -1);
+        fn_800FE2A0(arg0, 5, -1);
     }
     bestScore = -1;
     bestX = -1;
-    list = fn_80037BBC(self, sp10);
+    list = fn_80037BBC(arg0, arg1);
     {
-        s8 ux = (s8)((u8 *)self)[0x19E];
-        s8 uy = (s8)((u8 *)self)[0x19F];
-        range = fn_8003A398(self);
-        sp14 = ux - range;
-        if (sp14 < (s8)map[8]) {
-            sp14 = (s8)map[8];
+        s32 ux = ((s8 *)arg0)[0x19E];
+        s32 uy = ((s8 *)arg0)[0x19F];
+        s32 range = fn_8003A398(arg0);
+        xMin = ux - range;
+        if (xMin < (s8)map[8]) {
+            xMin = (s8)map[8];
         }
-        yCur = uy - range;
-        if (yCur < (s8)map[9]) {
-            yCur = (s8)map[9];
+        yMin = uy - range;
+        if (yMin < (s8)map[9]) {
+            yMin = (s8)map[9];
         }
         xMax = ux + range;
         if (xMax > (s8)map[0xA] - 1) {
@@ -1138,33 +1143,25 @@ u32 fn_8010E3F0(void *arg0, s32 arg1) {
             yMax = (s8)map[0xB] - 1;
         }
     }
-    for (; yCur <= yMax; yCur++) {
-        xCur = sp14;
-        rowOff = (s8)yCur << 6;
-        for (; xCur <= xMax; xCur++) {
-            if (((s16 *)(map + 0x610E))[(s8)xCur + rowOff] >= 0
-                && (s8)map[rowOff + ((s8)xCur + 0xE18E)] == 0
+    for (yCur = yMin; yCur <= yMax; yCur++) {
+        for (xCur = xMin; xCur <= xMax; xCur++) {
+            if (((MapCost_E3F0 *)lbl_802CA518)->cost[(s8)xCur + ((s8)yCur << 6)] >= 0
+                && (s8)(lbl_802CA518 + ((s8)yCur << 6))[(s8)xCur + 0xE18E] == 0
                 && fn_800FE84C((s8)xCur, (s8)yCur) == 0) {
-                id = map[rowOff + ((s8)xCur + 0xD)];
-                if (id == 0 || id == ((u8 *)self)[0x198]) {
-                    if (*(u32 *)list != 0) {
-                        ok = fn_8001DD54(*(void **)list, self);
-                    } else {
-                        ok = 0;
-                    }
-                    score = fn_8010E804(self, (s16)xCur, (s16)yCur, 1, ok);
+                id = (mapBase + ((s8)yCur << 6))[(s8)xCur + 0xD];
+                if (id == 0 || id == ((u8 *)arg0)[0x198]) {
+                    ok = CanUse_E3F0(*list, arg0);
+                    score = fn_8010E804(arg0, (s16)xCur, (s16)yCur, 1, ok);
                     if (score != 0 && score > bestScore) {
                         bestScore = score;
-                        bestX = (s16)xCur;
-                        bestY = (s16)yCur;
+                        bestX = xCur;
+                        bestY = yCur;
                     } else if (score == bestScore) {
-                        a = fn_800F7994(self, bestX, bestY) + fn_800F7838(self, bestX, bestY);
-                        a -= (fn_800FCF48((s8)bestX, (s8)bestY) >> 4) & 0xFFF;
-                        b = fn_800F7994(self, (s16)xCur, (s16)yCur) + fn_800F7838(self, (s16)xCur, (s16)yCur);
-                        b -= (fn_800FCF48((s8)(s16)xCur, (s8)(s16)yCur) >> 4) & 0xFFF;
-                        if (a < b) {
-                            bestX = (s16)xCur;
-                            bestY = (s16)yCur;
+                        s32 bestCost = TileCost_E3F0(arg0, bestX, bestY);
+                        s32 cost = TileCost_E3F0(arg0, (s16)xCur, (s16)yCur);
+                        if (bestCost < cost) {
+                            bestX = xCur;
+                            bestY = yCur;
                         }
                     }
                 }
@@ -1172,10 +1169,9 @@ u32 fn_8010E3F0(void *arg0, s32 arg1) {
         }
     }
     if (bestScore != -1) {
-        sp8 = 0;
-        fn_800FB96C(0x10, (s8)bestX, (s8)bestY, 0, (s8)bestX, (s8)bestY, (s8)*pSp10, 0);
+        fn_800FB96C(0x10, (s8)bestX, (s8)bestY, 0, (s8)bestX, (s8)bestY, (s8)arg1, 0, 0);
     }
-    return (u32)((-1 - bestScore) | (bestScore + 1)) >> 31;
+    return bestScore != -1;
 }
 #pragma push
 #pragma optimization_level 3
@@ -1249,6 +1245,8 @@ s32 fn_8010E804(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 #pragma use_lmw_stmw on
 #pragma opt_strength_reduction off
+#pragma push
+#pragma opt_propagation on
 s32 fn_8010EA20(void *arg0, s32 slot, u8 (*arg2)(void *)) {
     u8 fn_8001DD54(void *, void *);
     void fn_80022DAC(void*, u32, u32);
@@ -1421,6 +1419,7 @@ s32 fn_8010EA20(void *arg0, s32 slot, u8 (*arg2)(void *)) {
     }
     return best != NULL;
 }
+#pragma pop
 #pragma opt_strength_reduction reset
 #pragma use_lmw_stmw reset
 

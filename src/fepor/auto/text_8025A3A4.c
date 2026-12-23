@@ -814,49 +814,48 @@ void fn_8025A3A4(void *arg0, u32 arg1)
     extern u32 lbl_80368A98;
     extern u32 lbl_80368A68;
 
-    u8 *studioBase;
-    u8 *studio;
-    u8 *info;
-    u32 sampleLength;
-    u8 *otherVoice;
-    u8 *data;
+    u32 j;
     u8 *voice;
+    u32 loopEnd;
+    s32 count;
+    u32 sampleOffset;
+    u32 tick;
+    u8 *otherStudio;
+    u8 *cmd;
+    u32 sampleLength;
+    u16 lastB;
+    u8 *otherVoice;
+    u32 k;
+    s32 value;
+    u16 steps[5];
+    u8 *dsp;
+    u8 stage;
+    u8 *previousDsp;
+    u32 result;
+    u8 *studio;
+    u32 loopStart;
+    u32 len;
+    u8 *next;
+    u8 *studioBase;
+    u8 *info;
+    u8 *data;
     u8 nextBuf;
     u8 studioIdx;
-    u8 *otherStudio;
-    u32 result;
     u8 *otherNext;
     u32 needMore;
-    u32 tick;
     u32 flags;
     u8 bit;
     u32 tmp;
     u8 *aux;
-    u32 addr;
     u32 hasDspCommands;
     u32 addr2;
     u8 *savedVoice;
-    u32 loopStart;
-    s32 count;
-    u8 *next;
-    u32 sampleOffset;
     u32 i;
-    u8 *dsp;
-    u32 j;
-    u32 k;
     u32 rate;
     s32 changed;
-    u32 len;
-    u8 *previousDsp;
-    s32 value;
-    u16 steps[5];
-    u8 *cmd;
     u16 adsrA;
     u16 adsrB;
-    u16 lastB;
     u8 otherIdx;
-    u32 loopEnd;
-    u8 stage;
 
     aux = lbl_80368A88;
     lbl_80368A6C = 0;
@@ -1134,47 +1133,51 @@ default:
 *(u16 *)(dsp + 0x7C) = (u16)sampleLength;
 *(u32 *)(voice + 0x20) = sampleLength;
 if (*(u32 *)(voice + 0x8C) != 0) {
+    u32 ls;
+    u32 le;
+    u32 pos;
     /* looped sample: loop start / end addresses (ADPCM in nibbles, PCM8 in bytes, PCM16 in samples) */
     *(u16 *)(dsp + 0x6E) = 1;
     switch (voice[0x90]) {
     case 0:
     case 1:
     case 4:
-        tmp = *(u32 *)(voice + 0x88);
-        loopStart = (tmp / 14) * 16 + 2;
-        loopStart += tmp % 14;
-        loopStart = sampleOffset + loopStart;
-        loopEnd = *(u32 *)(voice + 0x88) + *(u32 *)(voice + 0x8C) - 1;
-        tmp = (loopEnd / 14) * 16 + 2;
-        tmp += sampleOffset;
-        tmp -= (loopEnd / 14) * 14;
-        loopEnd += tmp;
+        pos = *(u32 *)(voice + 0x88);
+        ls = (pos / 14) * 16 + 2;
+        ls += pos % 14;
+        ls = sampleOffset + ls;
+        pos = *(u32 *)(voice + 0x88) + *(u32 *)(voice + 0x8C) - 1;
+        le = (pos / 14) * 16 + 2;
+        le = sampleOffset + le;
+        le -= (pos / 14) * 14;
+        le = pos + le;
         break;
     case 5:
-        loopStart = *(u32 *)(voice + 0x94) * 2 + 2;
-        loopEnd = *(u32 *)(voice + 0x88) + *(u32 *)(voice + 0x8C) - 1;
-        tmp = (loopEnd / 14) * 16 + 2;
-        tmp += sampleOffset;
-        tmp -= (loopEnd / 14) * 14;
-        loopEnd += tmp;
+        ls = *(u32 *)(voice + 0x94) * 2 + 2;
+        pos = *(u32 *)(voice + 0x88) + *(u32 *)(voice + 0x8C) - 1;
+        le = (pos / 14) * 16 + 2;
+        le = sampleOffset + le;
+        le -= (pos / 14) * 14;
+        le = pos + le;
         voice[0x9C] = 0;
         break;
     case 6:
-        loopStart = *(u32 *)(voice + 0x94) >> 1;
-        loopEnd = *(u32 *)(voice + 0x88) + *(u32 *)(voice + 0x8C) - 1;
-        loopEnd += sampleOffset;
+        ls = *(u32 *)(voice + 0x94) >> 1;
+        le = *(u32 *)(voice + 0x8C) + sampleOffset;
+        le -= 1;
+        le += *(u32 *)(voice + 0x88);
         voice[0x9C] = 0;
         break;
     default:
-        tmp = *(u32 *)(voice + 0x88) + sampleOffset;
-        loopEnd = tmp + *(u32 *)(voice + 0x8C) - 1;
-        loopStart = tmp;
+        ls = sampleOffset + *(u32 *)(voice + 0x88);
+        le = *(u32 *)(voice + 0x8C);
+        le += ls - 1;
         break;
     }
-    *(u16 *)(dsp + 0x72) = (u16)(loopStart >> 16);
-    *(u16 *)(dsp + 0x74) = (u16)loopStart;
-    *(u16 *)(dsp + 0x76) = (u16)(loopEnd >> 16);
-    *(u16 *)(dsp + 0x78) = (u16)loopEnd;
+    *(u16 *)(dsp + 0x72) = (u16)(ls >> 16);
+    *(u16 *)(dsp + 0x74) = (u16)ls;
+    *(u16 *)(dsp + 0x76) = (u16)(le >> 16);
+    *(u16 *)(dsp + 0x78) = (u16)le;
     *(u16 *)(dsp + 0xC2) = 0;
 } else {
     /* one-shot sample: the loop points the DSP needs anyway (start from lbl_80368A68, end = last sample) */
@@ -1266,22 +1269,23 @@ voice[0xF0] = 2;
 if (voice[0x90] == 4 || voice[0x90] == 5) {
     *(u16 *)(dsp + 0xB4) = voice[0xA0];
     if (voice[0x90] == 5 && voice[0x9C] == 0 && *(u16 *)(dsp + 0xC2) != 0) {
-        tmp = *(u32 *)(voice + 0x98) - 1;
-        sampleOffset = *(u32 *)(voice + 0x94) * 2;
+        u32 pos = *(u32 *)(voice + 0x98) - 1;
+        u32 base;
+        base = *(u32 *)(voice + 0x94) * 2;
         *(u32 *)(voice + 0x78) = *(u32 *)(voice + 0x94);
-        addr = (tmp / 14) * 16 + 2;
-        addr += tmp % 14;
-        addr = sampleOffset + addr;
-        *(u16 *)(dsp + 0x76) = (u16)(addr >> 16);
-        *(u16 *)(dsp + 0x78) = (u16)addr;
+        loopEnd = (pos / 14) * 16 + 2;
+        loopEnd += pos % 14;
+        loopEnd = base + loopEnd;
+        *(u16 *)(dsp + 0x76) = (u16)(loopEnd >> 16);
+        *(u16 *)(dsp + 0x78) = (u16)loopEnd;
         voice[0x9C] = 1;
     }
 } else if (voice[0x90] == 6 && voice[0x9C] == 0 && *(u16 *)(dsp + 0xC2) != 0) {
-    addr = *(u32 *)(voice + 0x98) + (*(u32 *)(voice + 0x94) >> 1);
+    loopEnd = *(u32 *)(voice + 0x98) + (*(u32 *)(voice + 0x94) >> 1);
     *(u32 *)(voice + 0x78) = *(u32 *)(voice + 0x94);
-    addr -= 1;
-    *(u16 *)(dsp + 0x76) = (u16)(addr >> 16);
-    *(u16 *)(dsp + 0x78) = (u16)addr;
+    loopEnd -= 1;
+    *(u16 *)(dsp + 0x76) = (u16)(loopEnd >> 16);
+    *(u16 *)(dsp + 0x78) = (u16)loopEnd;
     voice[0x9C] = 1;
 }
 if (*(u32 *)(voice + 0x8C) == 0 && *(u32 *)(voice + 0xDC) >= *(u32 *)(voice + 0x84)) {
@@ -1332,7 +1336,7 @@ if ((*(u32 *)(voice + 0x24) & 1) != 0) {
         if (*(s32 *)(studio + 0x54) == 0) {
             changed = fn_80259BE4(dsp + 0x2E, dsp + 0x30, voice + 0x62,
                                            *(u16 *)(voice + 0x50), steps, 4);
-            if ((changed | *(u16 *)(dsp + 0x2E)) == 0)
+            if ((*(u16 *)(dsp + 0x2E) | changed) == 0)
                 *(u16 *)(dsp + 0xC) &= ~4;
             else
                 *(u16 *)(dsp + 0xC) |= 8;
@@ -1376,7 +1380,7 @@ if ((*(u32 *)(voice + 0x24) & 2) != 0) {
     if ((*(u16 *)(dsp + 0xC) & 0x80) != 0) {
         changed = fn_80259BE4(dsp + 0x32, dsp + 0x34, voice + 0x68,
                                        *(u16 *)(voice + 0x56), steps, 0x20);
-        if ((changed | *(u16 *)(dsp + 0x32)) == 0)
+        if ((*(u16 *)(dsp + 0x32) | changed) == 0)
             *(u16 *)(dsp + 0xC) &= ~0x80;
         else
             *(u16 *)(dsp + 0xC) |= 0x100;
@@ -1430,7 +1434,7 @@ if ((*(u32 *)(voice + 0x24) & 4) != 0) {
         if ((*(u16 *)(dsp + 0xC) & 0x1000) != 0) {
             changed = fn_80259BE4(dsp + 0x2A, dsp + 0x2C, voice + 0x6E,
                                            *(u16 *)(voice + 0x5C), steps, 0x100);
-            if ((changed | *(u16 *)(dsp + 0x2A)) == 0)
+            if ((*(u16 *)(dsp + 0x2A) | changed) == 0)
                 *(u16 *)(dsp + 0xC) &= ~0x1000;
             else
                 *(u16 *)(dsp + 0xC) |= 0x2000;

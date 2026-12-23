@@ -3154,8 +3154,10 @@ s32 fn_80100BA4(s16 x, s16 y, s16 x2, s16 y2);
 #pragma use_lmw_stmw reset
 s32 fn_80100CC8(const char *name);
 #pragma optimization_level 3
-#pragma dont_inline on
-#pragma global_optimizer off
+static inline void PaintCell_80100D18(u8 *base, s8 x, s8 y, u8 minRange, u8 maxRange) {
+    void fn_8002011C(void *, s8, s8, u8, u8);
+    fn_8002011C(base, x, y, minRange, maxRange);
+}
 void fn_80100D18(void *arg0, void **arg1, s32 arg2) {
     extern u8 lbl_802CA518[];
     u8 fn_8001DD54(void *, void *);
@@ -3166,15 +3168,19 @@ void fn_80100D18(void *arg0, void **arg1, s32 arg2) {
     void fn_80022FD8(void *, s32);
     s8 fn_8003A398(void *);
     u8 fn_800FE84C(s8,s8);
-    s32 row;
-    u8 *rowp;
-    MapCostCell *cost;
+    s8 maxRange;
+    s32 minY;
     u8 *tile;
+    s8 minRange;
     s32 uy;
-    s32 minRange, maxRange;
     u8 *base;
-    s32 minX,maxX,maxY,y,x,ux,sx;
+    s32 minX;
+    s32 maxX;
+    s32 ux;
+    s32 maxY;
     register s32 mov;
+    s32 y;
+    s32 x;
     void *item=*arg1;
     base=lbl_802CA518;
     minRange=(s8)(u8)(item ? *((u8 *)item+0x1D) : 0);
@@ -3186,25 +3192,20 @@ void fn_80100D18(void *arg0, void **arg1, s32 arg2) {
     mov=fn_8003A398(arg0);
     minX=ux-mov;
     if(minX<(s8)lbl_802CA518[8]) minX=(s8)lbl_802CA518[8];
-    y=uy-mov;
-    if(y<(s8)lbl_802CA518[9]) y=(s8)lbl_802CA518[9];
+    minY=uy-mov;
+    if(minY<(s8)lbl_802CA518[9]) minY=(s8)lbl_802CA518[9];
     maxX=ux+mov;
     if(maxX>(s8)lbl_802CA518[10]-1) maxX=(s8)lbl_802CA518[10]-1;
     maxY=uy+mov;
     if(maxY>(s8)lbl_802CA518[11]-1) maxY=(s8)lbl_802CA518[11]-1;
-    maxRange=(u8)maxRange; minRange=(u8)minRange;
-    for(;y<=maxY;y++) {
-        row=(s8)y<<6;
-        rowp=((u8 *)lbl_802CA518)+row;
+    for(y=minY;y<=maxY;y++) {
         for(x=minX;x<=maxX;x++) {
-            sx=(s8)x;
-            cost=(MapCostCell *)(((u8 *)lbl_802CA518)+2*(sx+row));
-            if(cost->cost<0) continue;
-            tile=rowp+sx;
+            if(((MapCostCell *)(lbl_802CA518+2*((s8)x+((s8)y<<6))))->cost<0) continue;
+            tile=lbl_802CA518+((s8)y<<6)+(s8)x;
             if(*(s8 *)(tile+0xE18E)) continue;
-            if(fn_800FE84C(sx,(s8)y)) continue;
+            if(fn_800FE84C(x,y)) continue;
             if(tile[13]) continue;
-            fn_8002011C(base,(s8)x,(s8)y,minRange,maxRange);
+            PaintCell_80100D18(base, x, y, minRange, maxRange);
         }
     }
     fn_80022FD8(base,5);
