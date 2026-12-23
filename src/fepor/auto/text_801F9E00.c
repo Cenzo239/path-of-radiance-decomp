@@ -420,6 +420,12 @@ loop_check:
 }
 
 #pragma global_optimizer off
+/* Is a row of height h at y (partly) on the 448 line screen? */
+static inline u8 RowVisible_801FA00C(f32 y, f32 h) {
+    u8 visible = 0;
+    if (y <= 448.0f && 0.0f < y + h) visible = 1;
+    return visible;
+}
 void fn_801FA00C(void *arg0) {
 void fn_8000A258(void); void fn_80009D74(f32,f32,f32,f32);
 void fn_80009B8C(s32); void fn_80009B80(s32); void fn_8000A248(void);
@@ -430,57 +436,51 @@ void fn_8001003C(s16, s16, u8, u8, u8, f32, f32, const char *, ...);
 void sprintf(void*,void*,...); f64 pow(f64,f64);
 extern s32 lbl_80367110;
 extern u8 lbl_80281028[];
-extern f32 lbl_8036BA18,lbl_8036BA1C,lbl_8036BA20,lbl_8036BA38,lbl_8036BA00,lbl_8036BA04,lbl_8036BA88,lbl_8036BA94,lbl_8036BA98,lbl_8036BA9C,lbl_8036BAA0,lbl_8036BAA4,lbl_8036BAA8;
+extern const f32 lbl_8036BA98 /* 16.0f, text inset */, lbl_8036BA1C, lbl_8036BA94;
 extern f64 lbl_8036BA28,lbl_8036BA30;
-f32 limit, y, scroll, step, x, period, offset;
+f32 y, scroll, x, period, offset;
 u8 *end, *ent, *base;
 void *str, *a, *b, *obj;
 u8 flag;
 u32 time, hours, minutes, seconds;
-f32 tx, scale, zero;
 if(lbl_80367110 & 1) {fn_8000C070(arg0,1);return;}
 fn_8000A258();
-fn_80009D74(lbl_8036BA18,lbl_8036BA18,lbl_8036BA1C,lbl_8036BA20);
+fn_80009D74(0.0f,0.0f,lbl_8036BA1C,1.0f);
 fn_80009B8C(255); fn_80009B80(128); fn_8000A248();
 scroll=*(f32*)((u8*)arg0+0x3c);
 period=(f32)pow(lbl_8036BA28,lbl_8036BA30);
-scroll=(f32)(s32)(period*(scroll+lbl_8036BA38/period))/period;
+scroll=(f32)(s32)(period*(scroll+0.5f/period))/period;
 obj=*(void**)((u8*)arg0+0x4c);
 if(obj) {
-flag=0;
-if(scroll<=lbl_8036BA00) { if(lbl_8036BA18<scroll+lbl_8036BA04) flag=1;}
-if(flag) {*(f32*)((u8*)obj+0x40)=lbl_8036BA94;*(f32*)((u8*)obj+0x44)=scroll;}
+if(RowVisible_801FA00C(scroll,96.0f)) {*(f32*)((u8*)obj+0x40)=lbl_8036BA94;*(f32*)((u8*)obj+0x44)=scroll;}
 else goto clear;
 } else {
 clear:
 fn_80109020(lbl_80281028+0x301);*(void**)((u8*)arg0+0x4c)=0;
 }
-y=scroll+lbl_8036BA04;
-offset=lbl_8036BA38*(f32)(64-fn_800102BC(-1,lbl_8036BA20));
+y=scroll;
+y+=96.0f;
+offset=0.5f*(f32)(64-fn_800102BC(-1,1.0f));
 y=y+offset;
 base=*(u8**)((u8*)arg0+0x38);
 ent=base;
 end=base+*(u32*)((u8*)arg0+0x34)*8;
-limit=lbl_8036BA00;step=lbl_8036BA88;
-for(;ent!=end;ent+=8,y+=step){
-flag=0;
-if(y<=limit) {if(lbl_8036BA18<y+lbl_8036BA88)flag=1;}
-if(flag){
+for(;ent!=end;ent+=8,y+=64.0f){
+if(RowVisible_801FA00C(y,64.0f)){
 a=lbl_80281028+0x30c;b=lbl_80281028+0x31b;
 sprintf(a,lbl_80281028+0x32c,*ent);
 sprintf(b,lbl_80281028+0x33d,*ent);
 fn_8000A258();fn_8000A174(0,19);fn_8000A248();
 str=fn_8000E0E4(a);
-fn_8001003C((s16)((f32)(128-(fn_80010B78(str,-1,lbl_8036BA20)>>1))-lbl_8036BA98),(s16)y,1,1,0,lbl_8036BA20,lbl_8036BA18,str);
-fn_8001003C((s16)(lbl_8036BA9C+lbl_8036BA98),(s16)y,1,1,0,lbl_8036BA20,lbl_8036BA18,fn_8000E0E4(b));
-x=lbl_8036BAA0;
+fn_8001003C((s16)((f32)(128-(fn_80010B78(str,-1,1.0f)>>1))-lbl_8036BA98),(s16)y,1,1,0,1.0f,0.0f,str);
+fn_8001003C((s16)(178.0f+lbl_8036BA98),(s16)y,1,1,0,1.0f,0.0f,fn_8000E0E4(b));
+x=360.0f;
 x=x+lbl_8036BA98;
-fn_8001003C((s16)x,(s16)y,1,1,0,lbl_8036BA20,lbl_8036BA18,(const char *)(lbl_80281028+0x350),*(u16*)(ent+2));
-fn_8001003C((s16)(lbl_8036BAA4+x),(s16)y,32,1,0,lbl_8036BA20,lbl_8036BA18,(const char *)(lbl_80281028+0x354),fn_8000E0E4(lbl_80281028+0x357));
-tx=lbl_8036BAA8+lbl_8036BA98;scale=lbl_8036BA20;zero=lbl_8036BA18;
+fn_8001003C((s16)x,(s16)y,1,1,0,1.0f,0.0f,(const char *)(lbl_80281028+0x350),*(u16*)(ent+2));
+fn_8001003C((s16)(24.0f+x),(s16)y,32,1,0,1.0f,0.0f,(const char *)(lbl_80281028+0x354),fn_8000E0E4(lbl_80281028+0x357));
 time=*(u32*)(ent+4);
-hours=time/3600;time%=3600;seconds=time%60;minutes=time/60;
-fn_8001003C((s16)tx,(s16)y,33,1,0,scale,zero,(const char *)(lbl_80281028+0x364),hours,minutes,seconds);
+hours=time/3600;minutes=time%3600/60;seconds=time%3600%60;
+fn_8001003C((s16)(440.0f+lbl_8036BA98),(s16)y,33,1,0,1.0f,0.0f,(const char *)(lbl_80281028+0x364),hours,minutes,seconds);
 }
 }
 }

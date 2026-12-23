@@ -908,257 +908,153 @@ static inline void DrawRect(Rect *r) {
 }
 /* fn_801E5C1C's opt_propagation off (pushed above, never popped) ends here. */
 #pragma opt_propagation reset
-void fn_801E6CEC(void *arg0) {
-    typedef struct { u8 r, g, b, a; } Color;
-    void fn_80007358(f32, f32);
-    void fn_80007668(Color *);
-    void fn_8000770C(f32, f32, f32, f32, f32, f32);
-    void fn_80007790(f32, f32, f32, f32);
-    void fn_800077B0(f32, f32, f32, f32);
-    void fn_800077D8(f32, f32, f32, f32);
-    void fn_80007884(void);
+typedef struct { u8 r, g, b, a; } Color;
+typedef struct FramePanel {
+    u8 pad0[0x30];
+    s8 page;        /* 0x30 */
+    u8 pad31[0x2B];
+    void *cursor;   /* 0x5C */
+    u8 pad60[4];
+    void *sheet;    /* 0x64 */
+} FramePanel;
+void fn_80007358(f32, f32);
+void fn_80007668(Color);
+void fn_80007790(f32, f32, f32, f32);
+void fn_800077D8(f32, f32, f32, f32);
+void fn_80007884(void);
+void fn_80009C0C(f32);
+void fn_8006ECCC(void *, void *, s32);
+extern u8 lbl_80332000[];
+extern Rect lbl_80368304;
+extern Rect lbl_8036831C;
+extern Rect lbl_80368324;
+extern Rect lbl_8036832C;
+extern Rect lbl_80368334;
+extern Rect lbl_80368344;
+extern Rect lbl_8036834C;
+extern Rect lbl_80368354;
+
+static inline s16 RectW(Rect *r) { return r->x2 - r->x; }
+static inline s16 RectH(Rect *r) { return r->y2 - r->y; }
+static inline void SetFrame(FramePanel *p, s32 n) {
+    fn_8006ECCC(p->sheet, lbl_80332000, n);
+}
+static inline void SetMode(void *tex, s32 chan, s32 prim) {
     void fn_80007898(s32);
-    void fn_80009B8C(s32);
-    void fn_80009C0C(f32);
-    void fn_80009D74(f32, f32, f32, f32);
     void fn_8000A174(void *, s32);
     void fn_8000A248(void);
     void fn_8000A258(void);
+    fn_8000A258();
+    fn_8000A174(tex, chan);
+    fn_8000A248();
+    fn_80007898(prim);
+}
+/* One frame of the sheet at its own size. */
+static inline void DrawFrame(Rect *r, s16 x, s16 y) {
+    SetMode(lbl_80332000, 0x11, 1);
+    DrawSub(r, (f32)x, (f32)y);
+}
+/* One frame of the sheet repeated over w x h. */
+static inline void DrawTiled(Rect *r, s16 x, s16 y, s16 w, s16 h) {
+    SetMode(lbl_80332000, 0x11, 9);
+    fn_800077D8((f32)x, (f32)y, (f32)w, (f32)h);
+    DrawRect(r);
+    fn_80007358(0.0f, 0.0f);
+    fn_80007884();
+}
+static inline void DrawVLine(f32 x, f32 y0, f32 y1, Color *c) {
+    SetMode(NULL, 0x12, 4);
+    fn_80007790(x, y0, x, y1);
+    fn_80007668(*c);
+    fn_80007884();
+}
+/* Column separator: top piece, stretched middle, bottom piece. */
+static inline void DrawColumn(FramePanel *p, s16 x) {
+    s16 top;
+    s16 bottom;
+    s16 mid;
+    s16 w;
+    SetFrame(p, 9);
+    DrawFrame(&lbl_80368324, x, 4);
+    SetFrame(p, 0xA);
+    top = RectH(&lbl_80368324);
+    bottom = RectH(&lbl_80368334);
+    mid = 0x12E - top - bottom;
+    w = RectW(&lbl_8036832C);
+    DrawTiled(&lbl_8036832C, x, top + 4, w, mid);
+    SetFrame(p, 0xB);
+    top = 0x132 - RectH(&lbl_80368334);
+    DrawFrame(&lbl_80368334, x, top);
+}
+/* Bottom edge: left corner, stretched middle, right corner. */
+static inline void DrawBottom(FramePanel *self, s16 y) {
+    s32 w1;
+    s16 w2;
+    s16 h;
+    s16 w;
+    SetFrame(self, 0xD);
+    DrawFrame(&lbl_80368344, 0, y);
+    SetFrame(self, 0xE);
+    h = RectH(&lbl_8036834C);
+    w2 = RectW(&lbl_80368354);
+    w1 = RectW(&lbl_80368344);
+    w = 0x220 - w1 - w2;
+    DrawTiled(&lbl_8036834C, w1, y, w, h);
+    SetFrame(self, 0xF);
+    w = 0x220 - RectW(&lbl_80368354);
+    DrawFrame(&lbl_80368354, w, y);
+}
+void fn_801E6CEC(void *arg0) {
+    void fn_80009B8C(s32);
+    void fn_80009D74(f32, f32, f32, f32);
+    void fn_8000A248(void);
+    void fn_8000A258(void);
     void fn_80057020(void *);
-    void fn_8006ECCC(void *, void *, s32);
-    extern u8 lbl_80332000[];
-    extern Rect lbl_80368304;
-    extern Rect lbl_8036831C;
-    extern Rect lbl_80368324;
-    extern Rect lbl_8036832C;
-    extern Rect lbl_80368334;
-    extern Rect lbl_80368344;
-    extern Rect lbl_8036834C;
-    extern Rect lbl_80368354;
     extern u16 lbl_8036B6D8;
     extern u8 lbl_8036B6DA;
-    extern f32 lbl_8036B6E8;
-    extern f32 lbl_8036B6EC;
-    extern f32 lbl_8036B6F0;
-    extern f32 lbl_8036B70C;
-    extern f32 lbl_8036B710;
-    extern f32 lbl_8036B71C;
-    extern f32 lbl_8036B728;
-    extern f32 lbl_8036B72C;
-    extern f32 lbl_8036B730;
-    extern f32 lbl_8036B734;
-    extern f32 lbl_8036B738;
-    extern f32 lbl_8036B73C;
-    extern f32 lbl_8036B740;
-    extern f32 lbl_8036B744;
-    extern f32 lbl_8036B748;
-    extern f32 lbl_8036B74C;
-    extern f32 lbl_8036B750;
-    extern f32 lbl_8036B754;
 
+    FramePanel *self;
     u8 pal[3];
-    Color c0, c1;
-    f32 fy1, fy0;
-    Color tmp0, tmp1, tmp2, tmp3;
-    s16 xL;
-    s16 xR;
-    s16 w3_2;
+    Color light, dark;
     s16 h;
-    s16 h2_3;
-    s16 h2_1;
-    s16 w1_1;
-    s32 y0;
-    s16 w2;
-    s16 h2;
-    s16 w1;
-    s16 w3_3;
-    s16 w3_1;
-    s16 h2_2;
-    s16 w1_2;
-    s16 w1_3;
-    s16 w2_1;
-    s16 w2_3;
-    s16 w2_2;
-    s16 w3;
 
+    self = arg0;
     fn_8000A258();
-    fn_80009D74(lbl_8036B70C, lbl_8036B728, lbl_8036B6F0, lbl_8036B6E8);
+    fn_80009D74(32.0f, 64.0f, 500.0f, 1.0f);
     fn_80009B8C(0xFF);
     fn_8000A248();
     *(u16 *)pal = lbl_8036B6D8;
     pal[2] = lbl_8036B6DA;
-    fn_8006ECCC(*(void **)((u8 *)arg0 + 0x64), lbl_80332000, pal[(s8)((u8 *)arg0)[0x30]]);
+    SetFrame(self, pal[self->page]);
+    DrawFrame(&lbl_80368304, 0, 0);
+    h = RectH(&lbl_80368304);
+    light.r = 0xC5; light.g = 0xA6; light.b = 0x4B; light.a = 0xFF;
+    dark.r = 0x66; dark.g = 0x45; dark.b = 0x18; dark.a = 0xFF;
+    DrawVLine(0.5f, 0.5f + (f32)h, 0.5f + (f32)(s16)(h + 0x136), &light);
+    DrawVLine(1.5f, 0.5f + (f32)h, 0.5f + (f32)(s16)(h + 0x136), &dark);
+    DrawVLine(542.5f, 0.5f + (f32)h, 0.5f + (f32)(s16)(h + 0x136), &light);
+    DrawVLine(543.5f, 0.5f + (f32)h, 0.5f + (f32)(s16)(h + 0x136), &dark);
+    DrawBottom(self, h + 0x136);
     fn_8000A258();
-    fn_8000A174(lbl_80332000, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    DrawSub(&lbl_80368304, 0.0f, 0.0f);
-    h = (s16)(lbl_80368304.y2 - lbl_80368304.y);
-    c0.r = 0xC5; c0.g = 0xA6; c0.b = 0x4B; c0.a = 0xFF;
-    c1.r = 0x66; c1.g = 0x45; c1.b = 0x18; c1.a = 0xFF;
-    fn_8000A258();
-    fn_8000A174(NULL, 0x12);
-    fn_8000A248();
-    fn_80007898(4);
-    y0 = h + 0x136;
-    fy0 = lbl_8036B71C + (f32)h;
-    fy1 = lbl_8036B71C + (f32)(s16)y0;
-    fn_80007790(lbl_8036B71C, fy0, lbl_8036B71C, fy1);
-    tmp0 = c0;
-    fn_80007668(&tmp0);
-    fn_80007884();
-    fn_8000A258();
-    fn_8000A174(NULL, 0x12);
-    fn_8000A248();
-    fn_80007898(4);
-    fn_80007790(lbl_8036B72C, fy0, lbl_8036B72C, fy1);
-    tmp1 = c1;
-    fn_80007668(&tmp1);
-    fn_80007884();
-    fn_8000A258();
-    fn_8000A174(NULL, 0x12);
-    fn_8000A248();
-    fn_80007898(4);
-    fn_80007790(lbl_8036B730, fy0, lbl_8036B730, fy1);
-    tmp2 = c0;
-    fn_80007668(&tmp2);
-    fn_80007884();
-    fn_8000A258();
-    fn_8000A174(NULL, 0x12);
-    fn_8000A248();
-    fn_80007898(4);
-    fn_80007790(lbl_8036B734, fy0, lbl_8036B734, fy1);
-    tmp3 = c1;
-    fn_80007668(&tmp3);
-    fn_80007884();
-    fn_8006ECCC(*(void **)((u8 *)arg0 + 0x64), lbl_80332000, 0xD);
-    fn_8000A258();
-    fn_8000A174(lbl_80332000, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    DrawSub(&lbl_80368344, lbl_8036B6EC, (f32)(s16)y0);
-    fn_8006ECCC(*(void **)((u8 *)arg0 + 0x64), lbl_80332000, 0xE);
-    w1 = (s16)(lbl_80368344.x2 - lbl_80368344.x);
-    w2 = (s16)(lbl_80368354.x2 - lbl_80368354.x);
-    h2 = (s16)(lbl_8036834C.y2 - lbl_8036834C.y);
-    w3 = (s16)((0x220 - w1) - w2);
-    fn_8000A258();
-    fn_8000A174(lbl_80332000, 0x11);
-    fn_8000A248();
-    fn_80007898(9);
-    fn_800077D8((f32)w1, (f32)(s16)y0, (f32)w3, (f32)h2);
-    DrawRect(&lbl_8036834C);
-    fn_80007358(lbl_8036B6EC, lbl_8036B6EC);
-    fn_80007884();
-    fn_8006ECCC(*(void **)((u8 *)arg0 + 0x64), lbl_80332000, 0xF);
-    xR = (s16)(0x220 - (s16)(lbl_80368354.x2 - lbl_80368354.x));
-    fn_8000A258();
-    fn_8000A174(lbl_80332000, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    DrawSub(&lbl_80368354, (f32)xR, (f32)(s16)y0);
-    fn_8000A258();
-    fn_80009D74(lbl_8036B70C, lbl_8036B710, lbl_8036B6F0, lbl_8036B6E8);
+    fn_80009D74(32.0f, 90.0f, 500.0f, 1.0f);
     fn_8000A248();
     fn_8000A258();
-    fn_80009C0C(lbl_8036B738);
+    fn_80009C0C(10.0f);
     fn_8000A248();
-    fn_8006ECCC(*(void **)((u8 *)arg0 + 0x64), lbl_80332000, 8);
+    SetFrame(self, 8);
+    DrawTiled(&lbl_8036831C, 0, 0, 0x220, 0x13A);
     fn_8000A258();
-    fn_8000A174(lbl_80332000, 0x11);
-    fn_8000A248();
-    fn_80007898(9);
-    fn_800077D8(lbl_8036B6EC, lbl_8036B6EC, lbl_8036B73C, lbl_8036B740);
-    DrawRect(&lbl_8036831C);
-    fn_80007358(lbl_8036B6EC, lbl_8036B6EC);
-    fn_80007884();
-    fn_8000A258();
-    fn_80009D74(lbl_8036B6EC, lbl_8036B6EC, lbl_8036B6F0, lbl_8036B6E8);
+    fn_80009D74(0.0f, 0.0f, 500.0f, 1.0f);
     fn_8000A248();
     fn_8000A258();
-    fn_80009D74(lbl_8036B70C, lbl_8036B710, lbl_8036B744, lbl_8036B6E8);
+    fn_80009D74(32.0f, 90.0f, 290.0f, 1.0f);
     fn_8000A248();
-    fn_8006ECCC(*(void **)((u8 *)arg0 + 0x64), lbl_80332000, 9);
-    fn_8000A258();
-    fn_8000A174(lbl_80332000, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    DrawSub(&lbl_80368324, lbl_8036B748, lbl_8036B74C);
-    fn_8006ECCC(*(void **)((u8 *)arg0 + 0x64), lbl_80332000, 0xA);
-    h2_1 = (s16)(lbl_80368324.y2 - lbl_80368324.y);
-    w2_1 = (s16)(lbl_80368334.y2 - lbl_80368334.y);
-    w3_1 = (s16)((0x12E - h2_1) - w2_1);
-    w1_1 = (s16)(lbl_8036832C.x2 - lbl_8036832C.x);
-    fn_8000A258();
-    fn_8000A174(lbl_80332000, 0x11);
-    fn_8000A248();
-    fn_80007898(9);
-    fn_800077D8(lbl_8036B748, (f32)(s16)(h2_1 + 4), (f32)w1_1, (f32)w3_1);
-    DrawRect(&lbl_8036832C);
-    fn_80007358(lbl_8036B6EC, lbl_8036B6EC);
-    fn_80007884();
-    fn_8006ECCC(*(void **)((u8 *)arg0 + 0x64), lbl_80332000, 0xB);
-    xL = (s16)(0x132 - (s16)(lbl_80368334.y2 - lbl_80368334.y));
-    fn_8000A258();
-    fn_8000A174(lbl_80332000, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    DrawSub(&lbl_80368334, lbl_8036B748, (f32)xL);
-    fn_8006ECCC(*(void **)((u8 *)arg0 + 0x64), lbl_80332000, 9);
-    fn_8000A258();
-    fn_8000A174(lbl_80332000, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    DrawSub(&lbl_80368324, lbl_8036B750, lbl_8036B74C);
-    fn_8006ECCC(*(void **)((u8 *)arg0 + 0x64), lbl_80332000, 0xA);
-    h2_2 = (s16)(lbl_80368324.y2 - lbl_80368324.y);
-    w2_2 = (s16)(lbl_80368334.y2 - lbl_80368334.y);
-    w3_2 = (s16)((0x12E - h2_2) - w2_2);
-    w1_2 = (s16)(lbl_8036832C.x2 - lbl_8036832C.x);
-    fn_8000A258();
-    fn_8000A174(lbl_80332000, 0x11);
-    fn_8000A248();
-    fn_80007898(9);
-    fn_800077D8(lbl_8036B750, (f32)(s16)(h2_2 + 4), (f32)w1_2, (f32)w3_2);
-    DrawRect(&lbl_8036832C);
-    fn_80007358(lbl_8036B6EC, lbl_8036B6EC);
-    fn_80007884();
-    fn_8006ECCC(*(void **)((u8 *)arg0 + 0x64), lbl_80332000, 0xB);
-    xL = (s16)(0x132 - (s16)(lbl_80368334.y2 - lbl_80368334.y));
-    fn_8000A258();
-    fn_8000A174(lbl_80332000, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    DrawSub(&lbl_80368334, lbl_8036B750, (f32)xL);
-    if ((s32)((u8 *)arg0)[0x30] == 2) {
-        fn_8006ECCC(*(void **)((u8 *)arg0 + 0x64), lbl_80332000, 9);
-        fn_8000A258();
-        fn_8000A174(lbl_80332000, 0x11);
-        fn_8000A248();
-        fn_80007898(1);
-        DrawSub(&lbl_80368324, lbl_8036B754, lbl_8036B74C);
-        fn_8006ECCC(*(void **)((u8 *)arg0 + 0x64), lbl_80332000, 0xA);
-        h2_3 = (s16)(lbl_80368324.y2 - lbl_80368324.y);
-        w2_3 = (s16)(lbl_80368334.y2 - lbl_80368334.y);
-        w3_3 = (s16)((0x12E - h2_3) - w2_3);
-        w1_3 = (s16)(lbl_8036832C.x2 - lbl_8036832C.x);
-        fn_8000A258();
-        fn_8000A174(lbl_80332000, 0x11);
-        fn_8000A248();
-        fn_80007898(9);
-        fn_800077D8(lbl_8036B754, (f32)(s16)(h2_3 + 4), (f32)w1_3, (f32)w3_3);
-        DrawRect(&lbl_8036832C);
-        fn_80007358(lbl_8036B6EC, lbl_8036B6EC);
-        fn_80007884();
-        fn_8006ECCC(*(void **)((u8 *)arg0 + 0x64), lbl_80332000, 0xB);
-        xL = (s16)(0x132 - (s16)(lbl_80368334.y2 - lbl_80368334.y));
-        fn_8000A258();
-        fn_8000A174(lbl_80332000, 0x11);
-        fn_8000A248();
-        fn_80007898(1);
-        DrawSub(&lbl_80368334, lbl_8036B754, (f32)xL);
+    DrawColumn(self, 120);
+    DrawColumn(self, 320);
+    if (self->page == 2) {
+        DrawColumn(self, 408);
     }
-    fn_80057020(*(void **)((u8 *)arg0 + 0x5C));
+    fn_80057020(self->cursor);
 }
 #pragma push
 #pragma global_optimizer off

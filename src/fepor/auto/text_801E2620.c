@@ -1014,7 +1014,7 @@ void fn_801E2594(u32 *arg0);
 
 void fn_801E25EC(void);
 #pragma use_lmw_stmw on
-#pragma opt_strength_reduction off
+#pragma opt_strength_reduction on
 typedef struct Save_801E2620 {
     u8 pad00[0x40];
     u32 magic;                  /* 0x40 */
@@ -1071,6 +1071,15 @@ static inline u32 Size_801E2620(Save_801E2620 *s) {
     return size & ~-(size > 0x100000U);
 }
 
+/* Six chapter saves of 0x4000 bytes, then the two 0x6000 copies of the suspended game. */
+static inline Save_801E2620 *SaveAt_801E2620(void **image, s32 i) {
+    return (Save_801E2620 *)((u8 *)*image + (0x2000 + i * 0x4000));
+}
+
+static inline Save_801E2620 *PairAt_801E2620(void **image, s32 i) {
+    return (Save_801E2620 *)((u8 *)*image + (0x1A000 + i * 0x6000));
+}
+
 void fn_801E2620(void **arg0, u8 arg1) {
 #pragma opt_loop_invariants off
     u8 fn_800EB520(void *);
@@ -1088,32 +1097,27 @@ void fn_801E2620(void **arg0, u8 arg1) {
     extern u8 lbl_8027E980[];
     extern u8 lbl_80331FB8[72];
 
-    u8 *more;
-    u8 idx;
-    u32 best_val[5];
-    u8 *src;
     u8 counts[5];
-    s32 j;
-    s8 lang;
-    s32 moff;
-    u8 *blk;
     s8 best_idx[5];
-    u8 *dst;
+    u8 idx;
     u8 hist[6];
-    u8 *slots[2];
-    u8 *best;
-    u8 *less;
-    u8 *sys;
-    s32 off;
-    s32 n;
-    u64 serial;
+    u8 *src;
+    s32 j;
+    Save_801E2620 *more;
     s32 i;
+    Save_801E2620 *slots[2];
+    s8 lang;
     u32 capped;
     s32 m;
+    u32 best_val[5];
+    s32 k;
     u32 bestc;
-    u8 *seen;
+    Save_801E2620 *less;
+    u8 *dst;
+    s32 n;
     u8 temp_r3;
-    s32 pos;
+    u64 serial;
+    u8 *best;
 
     if (fn_800EB520(*arg0) == 0) {
         fn_800EB760(-4);
@@ -1126,71 +1130,54 @@ void fn_801E2620(void **arg0, u8 arg1) {
         best_val[i] = 0;
     }
 
-    i = 0;
-    off = 0x2000;
-    do {
-        blk = (u8 *)*arg0 + off;
-        if (IsSave_801E2620((Save_801E2620 *)blk) && !IsIntact_801E2620((Save_801E2620 *)blk)) {
-            *(u32 *)(blk + 0x40) = 0;
+    for (i = 0; i < 6; i++) {
+        Save_801E2620 *s = SaveAt_801E2620(arg0, i);
+
+        if (IsSave_801E2620(s) && !IsIntact_801E2620(s)) {
+            s->magic = 0;
             fn_800EB760(-0x42);
         } else {
-            idx = blk[0x62];
-            capped = Size_801E2620((Save_801E2620 *)blk);
+            idx = s->slotNo;
             counts[idx]++;
+            capped = Size_801E2620(s);
             if (best_val[idx] < capped) {
-                best_idx[idx] = (s8)i;
-                best_val[idx] = Size_801E2620((Save_801E2620 *)blk);
+                best_val[idx] = Size_801E2620(s);
+                best_idx[idx] = i;
             }
         }
-        i += 1;
-        off += 0x4000;
-    } while (i < 6);
+    }
 
-    seen = hist;
     for (i = 0; i < 6; i++) {
         hist[i] = 0;
     }
     for (i = 0; i < 5; i++) {
         if (best_idx[i] >= 0) {
-            seen[best_idx[i]]++;
+            hist[best_idx[i]]++;
         }
     }
 
-    for (pos = 0x2000, n = 0; n < 6; n++, seen++, pos += 0x4000) {
-        u8 *slot = (u8 *)*arg0 + pos;
-        if (*seen == 0) {
-            *(u32 *)(slot + 0x40) = 0;
-        } else if (slot[0x60] == 1) {
-            *(u32 *)(slot + 0x40) = 0;
+    for (n = 0; n < 6; n++) {
+        Save_801E2620 *s = SaveAt_801E2620(arg0, n);
+
+        if (hist[n] == 0) {
+            s->magic = 0;
+        } else if (s->unused == 1) {
+            s->magic = 0;
+        }
+    }
+
+    for (k = 0; k < 2; k++) {
+        slots[k] = PairAt_801E2620(arg0, k);
+        if (IsSave_801E2620(slots[k]) && !IsIntact_801E2620(slots[k])) {
+            slots[k]->magic = 0;
+            fn_800EB760(-0x42);
+            goto after_pair;
         }
     }
 
     {
-        u8 **sp = slots;
-        s32 poff;
-        s32 k;
-        u8 *pair;
-        poff = 0x1A000;
-        k = 0;
-        do {
-            *sp = (u8 *)*arg0 + poff;
-            pair = *sp;
-            if (IsSave_801E2620((Save_801E2620 *)pair)) {
-                if (!IsIntact_801E2620((Save_801E2620 *)pair)) {
-                    *(u32 *)(slots[k] + 0x40) = 0;
-                    fn_800EB760(-0x42);
-                    goto after_pair;
-                }
-            }
-            k += 1;
-            poff += 0x6000;
-            sp += 1;
-        } while (k < 2);
-    }
-
-    {
-        u32 ca = save_slot_size(slots[0]);
-        u32 cb = save_slot_size(slots[1]);
+        u32 ca = Size_801E2620(slots[0]);
+        u32 cb = Size_801E2620(slots[1]);
         if (ca < cb) {
             less = slots[0];
             more = slots[1];
@@ -1198,31 +1185,30 @@ void fn_801E2620(void **arg0, u8 arg1) {
             less = slots[1];
             more = slots[0];
         }
-        *(u32 *)(less + 0x40) = 0;
-        if (more[0x60] == 1) {
-            *(u32 *)(more + 0x40) = 0;
+        less->magic = 0;
+        if (more->unused == 1) {
+            more->magic = 0;
         }
     }
 
 after_pair:
     bestc = 0;
     best = NULL;
-    for (m = 0, moff = 0x2000; m < 6; m++) {
-        sys = (u8 *)*arg0 + moff;
-        if (IsSystem_801E2620((Save_801E2620 *)sys) && bestc < save_slot_size(sys)) {
-            best = sys;
-            bestc = save_slot_size(sys);
+    for (m = 0; m < 6; m++) {
+        Save_801E2620 *s = SaveAt_801E2620(arg0, m);
+
+        if (IsSystem_801E2620(s) && bestc < Size_801E2620(s)) {
+            best = (u8 *)s;
+            bestc = Size_801E2620(s);
         }
-        moff += 0x4000;
     }
-    moff = 0x1A000;
     for (m = 0; m < 2; m++) {
-        sys = (u8 *)*arg0 + moff;
-        if (IsSystem_801E2620((Save_801E2620 *)sys) && bestc < save_slot_size(sys)) {
-            best = sys;
-            bestc = save_slot_size(sys);
+        Save_801E2620 *s = PairAt_801E2620(arg0, m);
+
+        if (IsSystem_801E2620(s) && bestc < Size_801E2620(s)) {
+            best = (u8 *)s;
+            bestc = Size_801E2620(s);
         }
-        moff += 0x6000;
     }
 
     if (arg1 != 0) {
@@ -1246,8 +1232,8 @@ after_pair:
         dst[0x43] = src[0x43];
         dst[0x44] = src[0x44];
         dst[0x47] = src[0x47];
-        dst = lbl_80331FB8;
         j = 0;
+        dst = lbl_80331FB8;
         for (i = 5; i != 0; i--) {
             u8 *p = src + 0x12 + j;
             j += 6;

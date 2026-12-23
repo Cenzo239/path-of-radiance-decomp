@@ -99,16 +99,17 @@ u8 fn_80128D98(void *arg0, s32 arg1) {
     u8 fn_80105BC0(void *,s32);
     u8 fn_80100130(void *,s32,s16 *,s16 *);
     u8 fn_800BE968(s32,s8,s8);
-    u8 fn_80100BA4(s16,s16,s8,s8);
+    u8 fn_80100BA4(s16,s16,s32,s32);
     void fn_801014BC(void*, s32, s32, s32, s32, s32, s32, s32);
     void *fn_8002F658(void *,s32);
-    void fn_800FB96C(s32,u8,u8,s32,s32,s32,s8,s32,s32);
-    extern u8 lbl_802CA518[],lbl_8032B3C0[],lbl_802EF4C8[],lbl_802EF4E0[];
+    void fn_800FB96C(s32,s8,s8,s32,s8,s8,s8,s32,s32);
+    extern u8 lbl_802CA518[],lbl_8032B3C0[],lbl_802EF4E0[];
+    extern s8 lbl_802EF4C8[];
     s16 x,y;
     s32 py,px;
     u8 *path;
     u8 found,out;
-    u8 *target;
+    s8 *target;
     int i;
     if (!(M2C_FIELD(arg0,u32 *,0x254)&0x20000000)) return 0;
     if (fn_80105BC0((u8 *)arg0+0x1bc,0x5b)) {
@@ -133,8 +134,8 @@ u8 fn_80128D98(void *arg0, s32 arg1) {
 checked:
         if (found) {
             fn_801014BC(arg0,x,y,1,*(u16 *)(lbl_8032B3C0+4),0,0,-1);
-            if (lbl_8032B3C0[0x21c] && fn_80100BA4(x,y,(s8)lbl_802EF4C8[13],(s8)lbl_802EF4C8[14]))
-                fn_800FB96C(11,lbl_802EF4C8[13],lbl_802EF4C8[14],*(s32 *)(lbl_802EF4C8+4),(s8)x,(s8)y,(s8)(arg1<0?arg1:arg1+4),0,0);
+            if (lbl_8032B3C0[0x21c] && fn_80100BA4(x,y,lbl_802EF4C8[13],lbl_802EF4C8[14]))
+                fn_800FB96C(11,lbl_802EF4C8[13],lbl_802EF4C8[14],*(s32 *)(lbl_802EF4C8+4),x,y,(s8)(arg1<0?arg1:arg1+4),0,0);
             return lbl_8032B3C0[0x21c];
         }
     } else if (!fn_80100130(arg0,0,&x,&y)) return 0;

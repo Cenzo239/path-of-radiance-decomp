@@ -184,6 +184,17 @@ static inline u32 ColFromHash(u32 hash) {
 }
 
 #pragma use_lmw_stmw on
+static inline u32 Hash_8005B580(u8 **p) {
+    u8 b;
+    u32 hash = 0;
+    u8 *s = *p;
+    while ((b = *s, (s8)b != 0)) {
+        hash += b;
+        s++;
+        hash <<= 4;
+    }
+    return hash;
+}
 u32 fn_8005B580(void *arg0, u8 *name, u8 flag) {
     s32 fn_8000D2BC(void *);
     u16 fn_8001B91C(s32 *);
@@ -191,8 +202,6 @@ u32 fn_8005B580(void *arg0, u8 *name, u8 flag) {
     s32 strcmp(void *, void *);
     extern u8 lbl_8026B308[];
     s32 sp[3];
-    u32 h;
-    u32 var_r0;
     u32 off;
     u8 col;
     s32 idx;
@@ -201,9 +210,7 @@ u32 fn_8005B580(void *arg0, u8 *name, u8 flag) {
     s32 j;
     u32 result;
 
-    h = HashString(*(u8 **)arg0);
-    var_r0 = ColFromHash(h);
-    col = (u8)var_r0;
+    col = (u8)ColFromHash(Hash_8005B580((u8 **)arg0));
     idx = -1;
     sp[2] = fn_8000D2BC(lbl_8026B308 + 0x16);
     stride = (u16)fn_8001B91C(&sp[2]);
@@ -230,8 +237,7 @@ u32 fn_8005B580(void *arg0, u8 *name, u8 flag) {
         }
         idx = 0;
     }
-    off = (stride + 1) * idx + 1;
-    sp[0] = sp[2] + ((col + off) * 4);
+    sp[0] = sp[2] + ((col + (off = (stride + 1) * idx + 1)) * 4);
     result = fn_8001B894(&sp[0]);
     if (result == 0) {
         if (flag != 0) {

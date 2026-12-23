@@ -836,30 +836,51 @@ extern "C" void fn_80193344(void *arg0);
 void fn_80193540(void *self);
 
 
+static inline u8 *UnitAt_80193668(u8 i) {
+    extern u8 lbl_802B14E4[];
+    return i ? lbl_802B14E4 + (i - 1) * 0x280 : NULL;
+}
+/* Does any unit of the given sides, or the convoy, hold the named item? */
+static inline u8 Owned_80193668(char *name) {
+    s32 fn_80019E04(void *);
+    void fn_80015320(s32, void *);
+    s8 fn_80091DE0(void *, s32);
+    s32 fn_800C39A4(void *, s32);
+    extern u8 lbl_803200AC[];
+    u8 sides[8];
+    s32 item;
+    void *unit;
+    s32 i;
+    u8 found = 0;
+    item = fn_80019E04(name);
+    fn_80015320(4, sides);
+    for (i = 1; i <= 0x9F; i++) {
+        unit = UnitAt_80193668(i);
+        if (*(u32 *)((u8 *)unit + 0x188) != 0 && sides[(*(u8 **)((u8 *)unit + 0x190))[8]] != 0 &&
+            (s8)fn_80091DE0(unit, item) >= 0) {
+            found = 1;
+            break;
+        }
+    }
+    if (found == 0) {
+        if (fn_800C39A4(lbl_803200AC, item) >= 0) found = 1;
+    }
+    return found;
+}
 void fn_80193668(void *arg0) {
     void *fn_800C42D8(s32);
     void fn_800C96F8(void *, char *, u32);
     void fn_801400F4(void *, void *);
     void *fn_8013FF94(void *, s32, s32);
     void fn_801658DC(u32, s32);
-    s32 fn_80019E04(void *);
-    void fn_80015320(s32, void *);
-    s8 fn_80091DE0(void *, s32);
-    s32 fn_800C39A4(void *, s32);
     extern u8 lbl_8028FDB0[];
     extern u8 lbl_80292230[];
     extern u8 lbl_80293C84[];
     extern u8 lbl_80293C58[];
     extern u8 lbl_80279DF0[];
-    extern u8 lbl_802B14E4[];
-    extern u8 lbl_803200AC[];
     extern f32 lbl_8036AE20;
     extern f32 lbl_8036AE30;
-    u8 sp8[8];
-    void *unit;
-    s32 i;
     s32 key;
-    u8 found;
     void *obj;
     void *self;
 
@@ -918,29 +939,8 @@ void fn_80193668(void *arg0) {
     if (obj != NULL) {
         fn_801658DC((u32)obj, key);
     }
-    found = 0;
     *(f32 *)((u8 *)self + 0x64) = 1.0f;
-    key = fn_80019E04(lbl_80279DF0 + 0x510);
-    fn_80015320(4, sp8);
-    for (i = 1; i <= 0x9F; i++) {
-        if ((u8)i != 0) {
-            unit = lbl_802B14E4 + ((u8)i - 1) * 0x280;
-        } else {
-            unit = NULL;
-        }
-        if (*(u32 *)((u8 *)unit + 0x188) != 0 &&
-            sp8[*(u8 *)(*(u8 **)((u8 *)unit + 0x190) + 8)] != 0 &&
-            (s8)fn_80091DE0(unit, key) >= 0) {
-            found = 1;
-            break;
-        }
-    }
-    if (found == 0) {
-        if (fn_800C39A4(lbl_803200AC, key) >= 0) {
-            found = 1;
-        }
-    }
-    if (found != 0) {
+    if (Owned_80193668((char *)lbl_80279DF0 + 0x510)) {
         *(f32 *)((u8 *)self + 0x64) *= lbl_8036AE30;
     }
 }

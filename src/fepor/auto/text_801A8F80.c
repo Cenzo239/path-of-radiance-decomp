@@ -63,6 +63,9 @@ void fn_801A8F14(void *arg0, void *arg1);
 
 
 static inline s16 GetS16_801A8F80(const void *p) { return *(const s16 *)p; }
+/* One stat plus the other, in the order the original adds them. */
+static inline s32 Sum_801A8F80(s32 a, s32 b) { return a + b; }
+static inline s32 AvoidBase_801A8F80(void *self) { return *(s16 *)((u8 *)self + 0x2C4) + *(s16 *)((u8 *)self + 0x29E); }
 void fn_801A8F80(void *arg0, void *arg1) {
     void *fn_8001CB64(void *);
     u8 fn_8001D37C(void *);
@@ -142,7 +145,7 @@ void fn_801A8F80(void *arg0, void *arg1) {
         } else {
             base = (u8 *)self + 0x284;
         }
-        *(s16 *)((u8 *)self + 0x298) = (s16)((u8)fn_8001D500(base) + t2c2);
+        *(s16 *)((u8 *)self + 0x298) = Sum_801A8F80((u8)fn_8001D500(base), t2c2);
         if (*(u8 *)((u8 *)self + 0x296) != 0) {
             *(s16 *)((u8 *)self + 0x298) = (s16)(*(s16 *)((u8 *)self + 0x298) * 2);
         }
@@ -203,11 +206,9 @@ void fn_801A8F80(void *arg0, void *arg1) {
         base = (u8 *)self + 0x284;
     }
     tmp = fn_8003AF28(self) * 2;
-    *(s16 *)((u8 *)self + 0x29E) = (s16)((u8)fn_8001D47C(base) + tmp);
-
-    t = fn_8003ACF8(self);
-    *(s16 *)((u8 *)self + 0x29E) =
-        (s16)(t + (GetS16_801A8F80((u8 *)self + 0x2C4) + *(s16 *)((u8 *)self + 0x29E)));
+    kind = (u8)fn_8001D47C(base);
+    *(s16 *)((u8 *)self + 0x29E) = (s16)(kind + tmp);
+    *(s16 *)((u8 *)self + 0x29E) = (s16)(fn_8003ACF8(self) + (s16)AvoidBase_801A8F80(self));
     *(s16 *)((u8 *)self + 0x29E) =
         (s16)(*(s16 *)((u8 *)self + 0x29E) + (s8)ret.b2);
 

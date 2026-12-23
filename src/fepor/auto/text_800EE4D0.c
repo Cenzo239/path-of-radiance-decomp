@@ -2493,67 +2493,49 @@ void fn_800EE124(void *arg0);
 
 s32 fn_800EE490(void);
 #pragma fp_contract off
+typedef struct Texel_800EE4D0 { u8 i; u8 a; } Texel_800EE4D0;
+
+typedef struct WaveProc_800EE4D0 {
+    u8 pad00[0x30];
+    s32 time;                   /* 0x30 */
+    f32 scroll;                 /* 0x34 */
+    u8 pad38[4];
+    u32 visible;                /* 0x3C */
+} WaveProc_800EE4D0;
+
 void fn_800EE4D0(void *arg0) {
-    extern void *lbl_803678DC;
-    extern void *lbl_803678E0;
+    extern Texel_800EE4D0 *lbl_803678DC;
+    extern Texel_800EE4D0 *lbl_803678E0;
     void fn_800F047C(void);
     f64 sin(f64);
     void DCFlushRange(void *, u32);
     void fn_80067708(s32, s32, void (*)(void), s32);
-    void *bufA;
-    void *self;
-    s32 i;
-    u8 *bufB;
-    f32 time;
-    f64 conv;
-    f64 twoPi;
-    f32 step;
-    f32 amp;
-    f32 bias;
-    f32 phase;
-    f32 s;
-    s32 idx;
-    s32 base;
+    WaveProc_800EE4D0 *self = arg0;
+    Texel_800EE4D0 *front = lbl_803678DC;
 
-    bufA = lbl_803678DC;
-    self = arg0;
-    if (bufA != 0) {
-        i = 0;
-        conv = (4503601774854144.0);
-        time = (f32)*(s32 *)((u8 *)self + 0x30) * (0.015625f);
-        bufB = (u8 *)lbl_803678E0;
-        twoPi = (6.28318);
-        step = (0.0625f);
-        amp = (64.0f);
-        bias = (128.0f);
-        do {
-            phase = (f32)i * step + time;
-            s = (f32)sin((f64)(f32)(twoPi * (f64)phase));
-            s = bias + amp * (f32)s;
-            base = ((i & 3) << 2) + ((i >> 2) << 4);
-            i++;
-            idx = base;
-            bufB[idx * 2] = (u8)(s32)s;
-            bufB[idx * 2 + 1] = 0x80;
-            idx = base + 1;
-            bufB[idx * 2] = (u8)(s32)s;
-            bufB[idx * 2 + 1] = 0x80;
-            idx = base + 2;
-            bufB[idx * 2] = (u8)(s32)s;
-            bufB[idx * 2 + 1] = 0x80;
-            idx = base + 3;
-            bufB[idx * 2] = (u8)(s32)s;
-            bufB[idx * 2 + 1] = 0x80;
-        } while (i < 16);
-        DCFlushRange(bufB, 0x80);
-        lbl_803678E0 = bufA;
-        lbl_803678DC = bufB;
+    if (front != NULL) {
+        Texel_800EE4D0 *back = lbl_803678E0;
+        f32 time = self->time / 64.0f;
+        f32 s;
+        s32 i;
+        s32 j;
+
+        for (i = 0; i < 16; i++) {
+            s = 128.0f + 64.0f * (f32)sin((f32)(6.28318 * (i / 16.0f + time)));
+            for (j = 0; j < 4; j++) {
+                back[(i & 3) * 4 + (i >> 2) * 16 + j].i = s;
+                back[(i & 3) * 4 + (i >> 2) * 16 + j].a = 0x80;
+            }
+        }
+        DCFlushRange(back, 0x80);
+        lbl_803678E0 = front;
+        lbl_803678DC = back;
     }
-    if (*(u32 *)((u8 *)self + 0x3C) != 0) {
+    if (self->visible != 0) {
         fn_80067708(3, 1, fn_800F047C, 0);
     }
-    *(s32 *)((u8 *)self + 0x30) = *(s32 *)((u8 *)self + 0x30) + 1;
-    *(f32 *)((u8 *)self + 0x34) = *(f32 *)((u8 *)self + 0x34) + (0.01f);
+    self->time++;
+    self->scroll += 0.01f;
 }
 #pragma fp_contract on
 void fn_800EE6BC(void);

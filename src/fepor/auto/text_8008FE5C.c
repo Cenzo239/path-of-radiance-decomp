@@ -58,21 +58,38 @@ extern f32 lbl_803697E4;
 
 #pragma scheduling reset
 
+typedef struct Color_8008FE5C {
+    u8 r, g, b, a;
+} Color_8008FE5C;
+typedef struct Obj_8008FE5C {
+    u8 pad[0x30];
+    Color_8008FE5C *colors;
+} Obj_8008FE5C;
+static inline void Copy_8008FE5C(Color_8008FE5C *to, Color_8008FE5C *from) {
+    to->r = from->r;
+    to->g = from->g;
+    to->b = from->b;
+    to->a = from->a;
+}
+/* gradient: 16 colours, mirrored into the upper half */
+static inline void Fill_8008FE5C(Obj_8008FE5C *obj) {
+    s32 i;
+
+    for (i = 0; i < 16; i++) {
+        obj->colors[i].r = 255;
+        obj->colors[i].g = i * 14;
+        obj->colors[i].b = i * 8;
+        obj->colors[i].a = 255;
+        Copy_8008FE5C(&obj->colors[31 - i], &obj->colors[i]);
+    }
+}
 void fn_8008FE5C(u8 *arg0) {
- extern u8 lbl_8026CD60[];
- void *MemAlloc(s32,void *,s32);
- u8 *dst,*src;
- s32 i;
- *(void **)(arg0+0x30)=MemAlloc(128,lbl_8026CD60+0xF9,0);
- for(i=0;i<16;i++) {
- (*(u8 **)(arg0+0x30))[i*4]=255;
- (*(u8 **)(arg0+0x30))[i*4+1]=i*14;
- (*(u8 **)(arg0+0x30))[i*4+2]=i*8;
- (*(u8 **)(arg0+0x30))[i*4+3]=255;
- src=*(u8 **)(arg0+0x30)+i*4;
- dst=*(u8 **)(arg0+0x30)+(31-i)*4;
- dst[0]=src[0];dst[1]=src[1];dst[2]=src[2];dst[3]=src[3];
- }
+    extern u8 lbl_8026CD60[];
+    void *MemAlloc(s32, void *, s32);
+    Obj_8008FE5C *obj = (Obj_8008FE5C *)arg0;
+
+    obj->colors = MemAlloc(128, lbl_8026CD60 + 0xF9, 0);
+    Fill_8008FE5C(obj);
 }
 
 #pragma use_lmw_stmw on

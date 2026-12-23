@@ -842,82 +842,85 @@ extern "C" void *fn_801938F8(void *arg0, s16 arg1, s16 arg2, s16 arg3);
 
 
 
+extern "C" {
+void fn_80142060(void *);
+extern u8 lbl_8028FDB0[]; extern u8 lbl_80292230[]; extern u8 lbl_80292208[]; extern u8 lbl_80293BB8[]; extern u8 lbl_80293B74[];
+}
+struct WidgetVirt {
+    virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0; virtual void v3() = 0;
+    virtual void v4() = 0; virtual void v5() = 0; virtual void v6() = 0; virtual void v7() = 0;
+    virtual void v8() = 0; virtual void v9() = 0; virtual void v10() = 0; virtual void v11(void *) = 0;
+    virtual void v12(s32) = 0;
+};
+struct WidgetRoot {
+    void *vtable;
+    s32 refCount;
+    WidgetRoot() { *(void **)this = lbl_8028FDB0; refCount = 0; }
+};
+struct Widget : WidgetRoot {
+    s16 id;
+    s16 left, top, right, bottom;
+    s16 x12, x14, w, h, x1A, x1C;
+    u8 c1E, c1F, c20, c21;
+    s16 pri;
+    s16 x24;
+    f32 x28, x2C, x30;
+    s32 x34, x38;
+    Widget(s16 x, s16 y, s16 ww, s16 hh, s16 p) {
+        s32 r = x + ww;
+        s32 b = y + hh;
+        *(void **)this = lbl_80292230; id = -1;
+        left = x; top = y; right = r; bottom = b;
+        x12 = 0; x14 = 0; w = ww; h = hh; x1A = 0; x1C = 0;
+        c1E = 0xFF; c1F = 0xFF; c20 = 0xFF; c21 = 0xFF;
+        pri = p; x24 = 0;
+        x28 = 1.0f; x2C = 1.0f; x30 = 1.0f;
+        x34 = 0; x38 = 0;
+    }
+};
+struct PlainWidget : Widget {
+    ~PlainWidget();
+    PlainWidget(s16 x, s16 y, s16 ww, s16 hh, s16 p) : Widget(x, y, ww, hh, p) { *(void **)this = lbl_80292208; }
+};
+struct GroupWidget : PlainWidget {
+    u8 hold[0xC]; /* 0x3C */
+    ~GroupWidget();
+    GroupWidget(s16 x, s16 y, s16 ww, s16 hh, s16 p) : PlainWidget(x, y, ww, hh, p) { fn_80142060(hold); }
+};
+struct ListWidget : GroupWidget {
+    u8 c48, c49, c4A, c4B;
+    s32 pad4C;
+    s16 x50, x52, x54;
+    s32 x58, x5C, x60;
+    s16 x64, x66;
+    u8 pad68[8];
+    s32 x70;
+    ~ListWidget();
+    ListWidget(s16 x, s16 y, s16 ww, s16 hh, s16 p) : GroupWidget(x, y, ww, hh, p) {
+        *(void **)this = lbl_80293BB8;
+        c48 = 1; c49 = 0; c4A = 1; c4B = 0;
+        x50 = -1; x52 = -1; x54 = 0x20;
+        x58 = 0; x5C = 0; x60 = 3;
+        x64 = 0x14; x66 = 0; x70 = 0;
+        ((WidgetVirt *)this)->v8();
+    }
+};
+struct List108 : ListWidget {
+    void *operator new(unsigned long, void *at) { return at; }
+    ~List108();
+    List108(s16 x, s16 y, s16 p) : ListWidget(x, y, 0x108, 0x88, p) {
+        *(void **)this = lbl_80293B74;
+        x64 = 0x18; x66 = 0xA; x54 = 0x1C; x60 = 1;
+        ((WidgetVirt *)this)->v8();
+    }
+};
 extern "C" void *fn_80193950(void *arg0, s16 arg1, s16 arg2, s16 arg3) {
-    void fn_80142060(void *);
-    extern u8 lbl_8028FDB0[];
-    extern u8 lbl_80292230[];
-    extern u8 lbl_80292208[];
-    extern u8 lbl_80293BB8[];
-    extern u8 lbl_80293B74[];
-    extern f32 lbl_8036AE20;
-    struct Obj {
-        virtual void m08() = 0;
-        virtual void m0C() = 0;
-        virtual void m10() = 0;
-        virtual void m14() = 0;
-        virtual void m18() = 0;
-        virtual void m1C() = 0;
-        virtual void m20() = 0;
-        virtual void m24() = 0;
-        virtual void m28() = 0;
-    };
-    s32 z = 0;
-    
-    void *self = arg0;
-    s32 e2 = (s16)arg2;
-    s32 e1 = (s16)arg1;
-
-    *(void **)self = lbl_8028FDB0;
-    *(s32 *)((u8 *)self + 4) = z;
-    *(void **)self = lbl_80292230;
-    *(s16 *)((u8 *)self + 8) = -1;
-    *(s16 *)((u8 *)self + 0xA) = arg1;
-    *(s16 *)((u8 *)self + 0xC) = arg2;
-    *(s16 *)((u8 *)self + 0xE) = (s16)(e1 + 0x108);
-    *(s16 *)((u8 *)self + 0x10) = (s16)(e2 + 0x88);
-    *(s16 *)((u8 *)self + 0x12) = z;
-    *(s16 *)((u8 *)self + 0x14) = z;
-    *(s16 *)((u8 *)self + 0x16) = 0x108;
-    *(s16 *)((u8 *)self + 0x18) = 0x88;
-    *(s16 *)((u8 *)self + 0x1A) = z;
-    *(s16 *)((u8 *)self + 0x1C) = z;
-    *(u8 *)((u8 *)self + 0x1E) = 0xFF;
-    *(u8 *)((u8 *)self + 0x1F) = 0xFF;
-    *(u8 *)((u8 *)self + 0x20) = 0xFF;
-    *(u8 *)((u8 *)self + 0x21) = 0xFF;
-    *(s16 *)((u8 *)self + 0x22) = arg3;
-    *(s16 *)((u8 *)self + 0x24) = z;
-    *(f32 *)((u8 *)self + 0x28) = lbl_8036AE20;
-    *(f32 *)((u8 *)self + 0x2C) = lbl_8036AE20;
-    *(f32 *)((u8 *)self + 0x30) = lbl_8036AE20;
-    *(s32 *)((u8 *)self + 0x34) = z;
-    *(s32 *)((u8 *)self + 0x38) = z;
-    *(void **)self = lbl_80292208;
-    fn_80142060((u8 *)arg0 + 0x3C);
-
-    *(void **)self = lbl_80293BB8;
-    *(u8 *)((u8 *)self + 0x48) = 1;
-    *(u8 *)((u8 *)self + 0x49) = 0;
-    *(u8 *)((u8 *)self + 0x4A) = 1;
-    *(u8 *)((u8 *)self + 0x4B) = 0;
-    *(s16 *)((u8 *)self + 0x50) = -1;
-    *(s16 *)((u8 *)self + 0x52) = -1;
-    *(s16 *)((u8 *)self + 0x54) = 0x20;
-    *(s32 *)((u8 *)self + 0x58) = 0;
-    *(s32 *)((u8 *)self + 0x5C) = 0;
-    *(s32 *)((u8 *)self + 0x60) = 3;
-    *(s16 *)((u8 *)self + 0x64) = 0x14;
-    *(s16 *)((u8 *)self + 0x66) = 0;
-    *(s32 *)((u8 *)self + 0x70) = 0;
-    ((Obj *)self)->m28();
-
-    *(void **)self = lbl_80293B74;
-    *(s16 *)((u8 *)self + 0x64) = 0x18;
-    *(s16 *)((u8 *)self + 0x66) = 0xA;
-    *(s16 *)((u8 *)self + 0x54) = 0x1C;
-    *(s32 *)((u8 *)self + 0x60) = 1;
-    ((Obj *)self)->m28();
-    return self;
+#ifdef __MWERKS__
+    ((List108 *)arg0)->__ct(arg1, arg2, arg3); /* the constructor itself, without the null check of placement new */
+#else
+    new (arg0) List108(arg1, arg2, arg3);
+#endif
+    return arg0;
 }
 
 #pragma cplusplus reset
@@ -1948,11 +1951,6 @@ extern f32 lbl_8036AF00;
 extern f32 lbl_8036AF20;
 #include "common.h"
 #include "global.h"
-extern u32 lbl_8028FDB0;
-extern u32 lbl_80292208;
-extern u32 lbl_80292230;
-extern u32 lbl_80293B74;
-extern u32 lbl_80293BB8;
 #include "global.h"
 #include "common.h"
 

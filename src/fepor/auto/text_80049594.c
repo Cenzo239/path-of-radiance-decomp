@@ -605,8 +605,6 @@ void fn_80049594(void *self)
   f32 half;
   u8 *ent;
   u8 *map;
-  u8 *p0;
-  s32 a;
   f32 f31v;
   f32 f30v;
   f32 f29v;
@@ -626,11 +624,8 @@ void fn_80049594(void *self)
   f30v = t30 + half;
   if ((*((u8 *) (map + 0x68))) == 1)
   {
-    a = *((s16 *) map);
-    p0 = (u8 *) ((s32) (*((s16 *) (map + 2))));
-    a = ((s32) ((((u32) a) >> 31) + a)) >> 1;
-    f28v -= (f32) a;
-    f30v -= (f32) (((s32) ((((u32) ((s32) p0)) >> 31) + ((s32) p0))) >> 1);
+    f28v -= ((s16 *) map)[0] / 2;
+    f30v -= ((s16 *) map)[1] / 2;
   }
   PSMTXTrans(sp98, ((-2.5f)), (0.0f), ((-2.5f)));
   PSMTXRotRad(sp68, 0x59, (lbl_80368EEC) * f31v);

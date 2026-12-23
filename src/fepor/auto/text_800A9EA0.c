@@ -248,7 +248,11 @@ s32 fn_800AA078(void *arg0) {
     fn_80016DE0();
     fn_8014D698(&lbl_80330708, (u8)(fn_8000CEE4(0x1E) + 1), 0, 0, 1);
     s[0xA6] = saved;
-    { u8 ph = ((struct BS *)fn_80019ED0(M2C_FIELD(arg0, s8 *, 4)))->phase; fn_8014D2B0(&lbl_80330708, ph); }
+    {
+        struct BS *unit = fn_80019ED0(M2C_FIELD(arg0, s8 *, 4));
+        s32 phase = unit->phase;
+        fn_8014D2B0(&lbl_80330708, phase);
+    }
     lbl_80331FB8[1] = 0x0123456789ABCDEFULL;
     fn_80006220(0xA);
     return 5;

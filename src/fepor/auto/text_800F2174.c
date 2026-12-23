@@ -2568,26 +2568,229 @@ void fn_800F2174(void *);
 void fn_800F214C(void);
 
 
-void fn_800F2174(void *arg0)
-{
-s32 fn_80040844(void);u8 fn_80047AF8(void *arg0);void *fn_80068548(void);void fn_801475FC(void*,s32);void fn_8014CAD4(void*,f32,f32);f64 cos(f32);f64 sin(f32);
-extern s8 lbl_80272CE8[];extern u8 lbl_80272D08[];extern u8 lbl_802CA518[];extern u8 lbl_80330708[];extern s32 lbl_80367110;extern u8 lbl_803671C1;extern u8 *lbl_80367240;
-u8 *self=(u8*)arg0;f32 f30,f31,f3,f2,f4,f1;f32 var_f30,var_f31,var_f1,var_f2;f32 f26,f27,f28,f29;s32 r22,r0;u8 *stick;s32 held;s16 *grid;s32 ox,oy;s32 cx,cy,nx,ny;
-if(*(s32*)(lbl_80367240+0xC)&0xF){self[0x63C]=1;}stick=*(u8**)lbl_80367240;if(((s8)stick[3]|(s8)stick[2])!=0){self[0x63C]=0;}
-f4=(f32)fn_80047AF8((void *)fn_80040844());f3=*(f32*)(lbl_80330708+0x534);f2=*(f32*)(lbl_80330708+0x538);if(*(f32*)(lbl_80330708+0x534)<f4){f3=f4;}f1=(f32)*(s32*)lbl_802CA518-f4;if(f3>=f1){f3=f1-0.5f;}if(*(f32*)(lbl_80330708+0x538)<f4){f2=f4;}f1=(f32)*(s32*)(lbl_802CA518+4)-f4;if(f2>=f1){f2=f1-0.5f;}if(f3!=*(f32*)(lbl_80330708+0x534)||f2!=*(f32*)(lbl_80330708+0x538)){*(f32*)(lbl_80330708+0x534)=f3;*(f32*)(lbl_80330708+0x524)=f3;*(f32*)(lbl_80330708+0x528)=f2;*(f32*)(lbl_80330708+0x538)=f2;}
-f30=*(f32*)(lbl_80330708+0x534);f31=*(f32*)(lbl_80330708+0x538);ox=(s32)f30;oy=(s32)f31;lbl_803671C1=0;
-if(self[0x63C]!=0){*(f32*)(lbl_80330708+0x524)=(f32)(s32)*(f32*)(lbl_80330708+0x524)+0.5f;*(f32*)(lbl_80330708+0x528)=(f32)(s32)*(f32*)(lbl_80330708+0x528)+0.5f;held=*(s32*)(lbl_80367240+4);if(held&0x200){if(held&(*(s32*)(lbl_80367240+8)^held)&0x200){lbl_80367240[0x1F]=0;}if(lbl_80367240[0x1F]&1){r0=0;}else{r0=*(s32*)(lbl_80367240+4);}r22=r0&0xF;if(r22!=0&&!(lbl_80367110&0x80)){
-var_f30=(f32)lbl_80272CE8[r22*2]+*(f32*)(lbl_80330708+0x524);var_f31=(f32)lbl_80272CE8[r22*2+1]+*(f32*)(lbl_80330708+0x528);f2=(f32)fn_80047AF8((void *)fn_80040844());if(var_f30<=f2||var_f30>=(f32)*(s32*)lbl_802CA518-f2){var_f30-=(f32)lbl_80272CE8[r22*2];}if(var_f31<=f2||var_f31>=(f32)*(s32*)(lbl_802CA518+4)-f2){var_f31-=(f32)lbl_80272CE8[r22*2+1];}
-if(!(lbl_80367110&0x400)||(cx=(s32)*(f32*)(lbl_80330708+0x524),cy=(s32)*(f32*)(lbl_80330708+0x528),nx=(s32)var_f30,ny=(s32)var_f31,grid=*(s16**)(lbl_802CA518+0x14190),(s16)grid[(s8)cx+((s8)cy<<6)]<0)||grid[(s8)nx+((s8)ny<<6)]>=0||(u32)r22==(u32)(*(s32*)(lbl_80367240+4)&(*(s32*)(lbl_80367240+8)^*(s32*)(lbl_80367240+4))&0xF))
+typedef struct MapCursor {
+    u8 pad0[0x524];
+    f32 goalX;      /* 0x524 */
+    f32 goalY;      /* 0x528 */
+    u8 pad52C[8];
+    f32 x;          /* 0x534 */
+    f32 y;          /* 0x538 */
+} MapCursor;
+typedef struct PadInput {
+    s8 *stick;      /* 0x00, x at +2 and y at +3 */
+    s32 held;       /* 0x04 */
+    s32 previous;   /* 0x08 */
+    s32 repeat;     /* 0x0C */
+    u8 pad10[0xF];
+    u8 flags;       /* 0x1F */
+} PadInput;
+s32 fn_80040844(void);
+u8 fn_80047AF8(void *arg0);
+void *fn_80068548(void);
+void fn_801475FC(void *, s32);
+void fn_8014CAD4(void *, f32, f32);
+f64 cos(f32);
+f64 sin(f32);
+extern s8 lbl_80272CE8[][2];
+extern u8 lbl_80272D08[];
+extern u8 lbl_802CA518[];
+extern MapCursor lbl_80330708;
+extern s32 lbl_80367110;
+extern u8 lbl_803671C1;
+extern PadInput *lbl_80367240;
+#define MAP_W (*(s32 *)lbl_802CA518)
+#define MAP_H (*(s32 *)(lbl_802CA518 + 4))
 
-{*(f32*)(lbl_80330708+0x524)=var_f30;*(f32*)(lbl_80330708+0x528)=var_f31;*(f32*)(lbl_80330708+0x538)=0.5f+(f32)(s32)*(f32*)(lbl_80330708+0x538);*(f32*)(lbl_80330708+0x534)=0.5f+(f32)(s32)*(f32*)(lbl_80330708+0x534);}}var_f1=*(f32*)(lbl_80330708+0x534);var_f2=*(f32*)(lbl_80330708+0x538);if(*(f32*)(lbl_80330708+0x524)<var_f1-0.001f){var_f1-=0.5f;}if(*(f32*)(lbl_80330708+0x524)>var_f1+0.001f){var_f1+=0.5f;}if(*(f32*)(lbl_80330708+0x528)<var_f2-0.001f){var_f2-=0.5f;}if(*(f32*)(lbl_80330708+0x528)>var_f2+0.001f){var_f2+=0.5f;}*(f32*)(lbl_80330708+0x534)=var_f1;*(f32*)(lbl_80330708+0x538)=var_f2;fn_8014CAD4(lbl_80330708,var_f1,var_f2);lbl_803671C1=1;}else{r22=*(s32*)(lbl_80367240+0xC)&0xF;if(r22!=0&&!(lbl_80367110&0x80)){
-var_f31=(f32)lbl_80272CE8[r22*2]+*(f32*)(lbl_80330708+0x524);var_f30=(f32)lbl_80272CE8[r22*2+1]+*(f32*)(lbl_80330708+0x528);f2=(f32)fn_80047AF8((void *)fn_80040844());if(var_f31<=f2||var_f31>=(f32)*(s32*)lbl_802CA518-f2){var_f31-=(f32)lbl_80272CE8[r22*2];}if(var_f30<=f2||var_f30>=(f32)*(s32*)(lbl_802CA518+4)-f2){var_f30-=(f32)lbl_80272CE8[r22*2+1];}
-if(!(lbl_80367110&0x400)||(cx=(s32)*(f32*)(lbl_80330708+0x524),cy=(s32)*(f32*)(lbl_80330708+0x528),nx=(s32)var_f31,ny=(s32)var_f30,grid=*(s16**)(lbl_802CA518+0x14190),(s16)grid[(s8)cx+((s8)cy<<6)]<0)||grid[(s8)nx+((s8)ny<<6)]>=0||(u32)r22==(u32)(*(s32*)(lbl_80367240+4)&(*(s32*)(lbl_80367240+8)^*(s32*)(lbl_80367240+4))&0xF))
-
-{*(f32*)(lbl_80330708+0x524)=var_f31;*(f32*)(lbl_80330708+0x528)=var_f30;*(f32*)(lbl_80330708+0x538)=0.5f+(f32)(s32)*(f32*)(lbl_80330708+0x538);*(f32*)(lbl_80330708+0x534)=0.5f+(f32)(s32)*(f32*)(lbl_80330708+0x534);}}var_f1=*(f32*)(lbl_80330708+0x534);var_f2=*(f32*)(lbl_80330708+0x538);if(*(f32*)(lbl_80330708+0x524)<var_f1-0.001f){var_f1-=0.25f;}if(*(f32*)(lbl_80330708+0x524)>var_f1+0.001f){var_f1+=0.25f;}if(*(f32*)(lbl_80330708+0x528)<var_f2-0.001f){var_f2-=0.25f;}if(*(f32*)(lbl_80330708+0x528)>var_f2+0.001f){var_f2+=0.25f;}*(f32*)(lbl_80330708+0x534)=var_f1;*(f32*)(lbl_80330708+0x538)=var_f2;fn_8014CAD4(lbl_80330708,var_f1,var_f2);}}
-else{stick=*(u8**)lbl_80367240;if(((s8)stick[3]|(s8)stick[2])!=0){if(*(s32*)(lbl_80367240+4)&0x200){if(!(lbl_80367110&0x80)){f26=0.017453292f*-*(f32*)((u8*)fn_80068548()+0xFC);stick=*(u8**)lbl_80367240;f28=(f32)(s8)stick[2]/133.33333f;f29=(f32)(s8)stick[3]/133.33333f;f27=(f32)cos(f26);f2=(f32)sin(f26);f1=(f27*f28)-(f2*f29);f28=f31-((f2*f28)+(f27*f29));f29=f30+f1;f2=(f32)fn_80047AF8((void *)fn_80040844());if(f29<f2){f29=f2;}f1=(f32)*(s32*)lbl_802CA518-f2;if(f29>=f1){f29=f1-0.01f;}if(f28<f2){f28=f2;}f1=(f32)*(s32*)(lbl_802CA518+4)-f2;if(f28>=f1){f28=f1-0.01f;}*(f32*)(lbl_80330708+0x524)=f29;*(f32*)(lbl_80330708+0x528)=f28;*(f32*)(lbl_80330708+0x534)=f29;*(f32*)(lbl_80330708+0x538)=f28;fn_8014CAD4(lbl_80330708,f29,f28);}lbl_803671C1=1;}else if(!(lbl_80367110&0x80)){f26=0.017453292f*-*(f32*)((u8*)fn_80068548()+0xFC);stick=*(u8**)lbl_80367240;f29=(f32)(s8)stick[2]/400.0f;f28=(f32)(s8)stick[3]/400.0f;f27=(f32)cos(f26);f2=(f32)sin(f26);f1=(f27*f29)-(f2*f28);f28=f31-((f2*f29)+(f27*f28));f29=f30+f1;f2=(f32)fn_80047AF8((void *)fn_80040844());if(f29<f2){f29=f2;}f1=(f32)*(s32*)lbl_802CA518-f2;if(f29>=f1){f29=f1-0.01f;}if(f28<f2){f28=f2;}f1=(f32)*(s32*)(lbl_802CA518+4)-f2;if(f28>=f1){f28=f1-0.01f;}*(f32*)(lbl_80330708+0x524)=f29;*(f32*)(lbl_80330708+0x528)=f28;*(f32*)(lbl_80330708+0x534)=f29;*(f32*)(lbl_80330708+0x538)=f28;fn_8014CAD4(lbl_80330708,f29,f28);}}else{fn_8014CAD4(lbl_80330708,*(f32*)(lbl_80330708+0x524),*(f32*)(lbl_80330708+0x528));*(f32*)(self+4)=0.0f;*(f32*)self=0.0f;f3=*(f32*)(lbl_80330708+0x534);f2=*(f32*)(lbl_80330708+0x538);f4=0.5f+(f32)(s32)f3;f1=0.5f+(f32)(s32)f2;f29=((3.0f*f3)+f4)*0.25f;f28=((3.0f*f2)+f1)*0.25f;*(f32*)(lbl_80330708+0x534)=f29;*(f32*)(lbl_80330708+0x538)=f28;*(f32*)(lbl_80330708+0x524)=f29;*(f32*)(lbl_80330708+0x528)=f28;fn_8014CAD4(lbl_80330708,f29,f28);}}
-if(ox!=(s32)*(f32*)(lbl_80330708+0x534)||oy!=(s32)*(f32*)(lbl_80330708+0x538)){fn_801475FC(lbl_80272D08+0x37,0x64);}self[0x65C]=0;
+static inline s8 Stick_X(PadInput *pad) { return pad->stick[2]; }
+static inline s8 Stick_Y(PadInput *pad) { return pad->stick[3]; }
+static inline s32 Pad_StickMoved(void) {
+    return Stick_X(lbl_80367240) | Stick_Y(lbl_80367240);
 }
+static inline f32 Map_Margin(void) {
+    return (f32)fn_80047AF8((void *)fn_80040844());
+}
+static inline f32 Sum(f32 a, f32 b) {
+    a += b;
+    return a;
+}
+/* Middle of the tile a coordinate lies in. */
+static inline f32 TileCenter(f32 v) {
+    return Sum((f32)(s32)v, 0.5f);
+}
+static inline s32 Pad_Pressed(s32 mask) {
+    s32 held = lbl_80367240->held;
+    return held & (lbl_80367240->previous ^ held) & mask;
+}
+/* Keep a position inside the map's margin. */
+static inline void Cursor_Clamp(f32 *x, f32 *y, f32 margin, f32 gap) {
+    f32 limit;
+    if (*x < margin) *x = margin;
+    limit = (f32)MAP_W - margin;
+    if (*x >= limit) *x = limit - gap;
+    if (*y < margin) *y = margin;
+    limit = (f32)MAP_H - margin;
+    if (*y >= limit) *y = limit - gap;
+}
+/* Move the goal one tile, unless that leaves the map or the allowed area. */
+static inline void Cursor_Step(s32 dir) {
+    f32 margin;
+    f32 x;
+    f32 y;
+    f32 dx = lbl_80272CE8[dir][0];
+    f32 dy = lbl_80272CE8[dir][1];
+    x = dx + lbl_80330708.goalX;
+    y = dy + lbl_80330708.goalY;
+    margin = Map_Margin();
+    if (x <= margin || x >= (f32)MAP_W - margin) x -= (f32)lbl_80272CE8[dir][0];
+    if (y <= margin || y >= (f32)MAP_H - margin) y -= (f32)lbl_80272CE8[dir][1];
+    if (lbl_80367110 & 0x400) {
+        s32 fromX;
+        s16 *grid;
+        s32 toX;
+        s32 fromY;
+        s32 toY;
+        fromX = (s32)lbl_80330708.goalX;
+        fromY = (s32)lbl_80330708.goalY;
+        toX = (s32)x;
+        toY = (s32)y;
+        grid = *(s16 **)(lbl_802CA518 + 0x14190);
+        /* a closed tile is entered from a closed one or with a fresh press */
+        if ((s16)grid[(s8)fromX + ((s8)fromY << 6)] >= 0 && grid[(s8)toX + ((s8)toY << 6)] < 0
+            && (u32)dir != (u32)(lbl_80367240->held & (lbl_80367240->previous ^ lbl_80367240->held) & 0xF)) {
+            return;
+        }
+    }
+    lbl_80330708.goalX = x;
+    lbl_80330708.goalY = y;
+    lbl_80330708.y = 0.5f + (f32)(s32)lbl_80330708.y;
+    lbl_80330708.x = 0.5f + (f32)(s32)lbl_80330708.x;
+}
+/* Let the shown position follow the goal. */
+static inline void Cursor_Follow(f32 speed) {
+    f32 x = lbl_80330708.x;
+    f32 y = lbl_80330708.y;
+    if (lbl_80330708.goalX < x - 0.001f) x -= speed;
+    if (lbl_80330708.goalX > Sum(x, 0.001f)) x += speed;
+    if (lbl_80330708.goalY < y - 0.001f) y -= speed;
+    if (lbl_80330708.goalY > Sum(y, 0.001f)) y += speed;
+    lbl_80330708.x = x;
+    lbl_80330708.y = y;
+    fn_8014CAD4(&lbl_80330708, x, y);
+}
+static inline void Cursor_Set(f32 x, f32 y) {
+    lbl_80330708.goalX = x;
+    lbl_80330708.goalY = y;
+    lbl_80330708.x = x;
+    lbl_80330708.y = y;
+    fn_8014CAD4(&lbl_80330708, x, y);
+}
+static inline void Cursor_Put(f32 x, f32 y) {
+    lbl_80330708.x = x;
+    lbl_80330708.y = y;
+    lbl_80330708.goalX = x;
+    lbl_80330708.goalY = y;
+    fn_8014CAD4(&lbl_80330708, x, y);
+}
+
+/* Pull the shown position back inside the map. */
+static inline void Cursor_KeepInside(void) {
+    f32 margin;
+    f32 nx;
+    f32 ny;
+    f32 limit;
+    margin = Map_Margin();
+    nx = lbl_80330708.x;
+    ny = lbl_80330708.y;
+    if (lbl_80330708.x < margin) nx = margin;
+    limit = (f32)MAP_W - margin;
+    if (nx >= limit) nx = limit - 0.5f;
+    if (lbl_80330708.y < margin) ny = margin;
+    limit = (f32)MAP_H - margin;
+    if (ny >= limit) ny = limit - 0.5f;
+    if (nx != lbl_80330708.x || ny != lbl_80330708.y) {
+        lbl_80330708.x = nx;
+        lbl_80330708.goalX = nx;
+        lbl_80330708.goalY = ny;
+        lbl_80330708.y = ny;
+    }
+}
+void fn_800F2174(void *arg0) {
+    u8 *self = (u8 *)arg0;
+    f32 x, y, cx, cy, margin, dx, s, angle, c, ny, nx;
+    s32 dir;
+    s8 *stick;
+    s32 ox, oy;
+
+    if (lbl_80367240->repeat & 0xF) self[0x63C] = 1;
+    if (Pad_StickMoved() != 0) self[0x63C] = 0;
+    Cursor_KeepInside();
+    x = lbl_80330708.x;
+    y = lbl_80330708.y;
+    ox = (s32)x;
+    oy = (s32)y;
+    lbl_803671C1 = 0;
+    if (self[0x63C] != 0) {
+        nx = TileCenter(lbl_80330708.goalX);
+        ny = TileCenter(lbl_80330708.goalY);
+        lbl_80330708.goalX = nx;
+        lbl_80330708.goalY = ny;
+        if (lbl_80367240->held & 0x200) {
+            if (Pad_Pressed(0x200)) lbl_80367240->flags = 0;
+            dir = ((lbl_80367240->flags & 1) ? 0 : lbl_80367240->held) & 0xF;
+            if (dir != 0 && !(lbl_80367110 & 0x80)) Cursor_Step(dir);
+            Cursor_Follow(0.5f);
+            lbl_803671C1 = 1;
+        } else {
+            dir = lbl_80367240->repeat & 0xF;
+            if (dir != 0 && !(lbl_80367110 & 0x80)) Cursor_Step(dir);
+            Cursor_Follow(0.25f);
+        }
+    } else if (Pad_StickMoved() != 0) {
+        if (lbl_80367240->held & 0x200) {
+            if (!(lbl_80367110 & 0x80)) {
+                angle = 0.017453292f * -*(f32 *)((u8 *)fn_80068548() + 0xFC);
+                stick = lbl_80367240->stick;
+                ny = (f32)stick[2] / 133.33333f;
+                nx = (f32)stick[3] / 133.33333f;
+                c = (f32)cos(angle);
+                s = (f32)sin(angle);
+                dx = c * ny - s * nx;
+                ny = y - (s * ny + c * nx);
+                nx = x + dx;
+                Cursor_Clamp(&nx, &ny, Map_Margin(), 0.01f);
+                Cursor_Set(nx, ny);
+            }
+            lbl_803671C1 = 1;
+        } else if (!(lbl_80367110 & 0x80)) {
+            angle = 0.017453292f * -*(f32 *)((u8 *)fn_80068548() + 0xFC);
+            stick = lbl_80367240->stick;
+            nx = (f32)stick[2] / 400.0f;
+            ny = (f32)stick[3] / 400.0f;
+            c = (f32)cos(angle);
+            s = (f32)sin(angle);
+            dx = c * nx - s * ny;
+            ny = y - (s * nx + c * ny);
+            nx = x + dx;
+            Cursor_Clamp(&nx, &ny, Map_Margin(), 0.01f);
+            Cursor_Set(nx, ny);
+        }
+    } else {
+        fn_8014CAD4(&lbl_80330708, lbl_80330708.goalX, lbl_80330708.goalY);
+        *(f32 *)(self + 4) = 0.0f;
+        *(f32 *)self = 0.0f;
+        cx = lbl_80330708.x;
+        cy = lbl_80330708.y;
+        margin = 0.5f + (f32)(s32)cx;
+        dx = 0.5f + (f32)(s32)cy;
+        nx = (3.0f * cx + margin) * 0.25f;
+        ny = (3.0f * cy + dx) * 0.25f;
+        Cursor_Put(nx, ny);
+    }
+    if (ox != (s32)lbl_80330708.x || oy != (s32)lbl_80330708.y) fn_801475FC(lbl_80272D08 + 0x37, 0x64);
+    self[0x65C] = 0;
+}
+#undef MAP_W
+#undef MAP_H
 
 void fn_800F2E50(s8 arg0);
 
@@ -3266,7 +3469,6 @@ extern f32 PSVECSubtract(f32*, f32*, f32*);
 extern f32 PSVECScale(f32*, f32*, f32);
 extern f32 PSVECNormalize(f32*, f32*);
 
-extern u16 lbl_802CA518;
 extern u8 lbl_802723E8[136]; // Size determined from assembly
 #include "common.h"
 #include "structs.h"

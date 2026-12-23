@@ -104,6 +104,83 @@ void fn_8012CCA4(void *arg0);
 
 void fn_8012CE34(void *proc);
 #pragma cplusplus on
+/* number of items on the page that is shown */
+static inline s32 ItemCount_8012CF7C(u8 *self) {
+    u8 *page = (*(u8 ***)(self + 0x38))[self[0x63]];
+    return page[0x21];
+}
+extern "C" void fn_8000C070(void *, u32);
+extern "C" f32 fn_8005A028(s32, f32, f32, f32, f32);
+static inline s32 StepUp_8012CF7C(u8 *state)
+{
+    u8 idx;
+    u8 fr;
+    s32 a;
+    s32 b;
+
+    if (state[0x64] == 0) {
+        if (state[0x63] == 0) {
+            return 0;
+        }
+        state[0x63]--;
+        if ((s8)state[0x62] < 0) {
+            state[0x65] = ItemCount_8012CF7C(state) - 1;
+        } else {
+            state[0x65] = 0;
+        }
+    }
+
+    state[0x64]++;
+    idx = state[0x63];
+    fr = state[0x64];
+    a = (idx + 1) * 0x120;
+    b = idx * 0x120;
+    *(s16 *)(state + 0x68) = (s16)fn_8005A028(2, (f32)a, (f32)b, 16.0f, (f32)fr);
+
+    if (state[0x64] == 0x10) {
+        state[0x64] = 0;
+        if ((s8)state[0x62] < 0) {
+            fn_8000C070(state, 6);
+        } else {
+            fn_8000C070(state, 1);
+        }
+    }
+
+    return 1;
+}
+static inline s32 StepDown_8012CF7C(u8 *state)
+{
+    u8 idx;
+    u8 fr;
+    s32 a;
+    s32 b;
+
+    if (state[0x64] == 0) {
+        if (state[0x63] == (s32)(state[0x6D] - 1)) {
+            return 0;
+        }
+        state[0x63]++;
+        state[0x65] = 0;
+    }
+
+    state[0x64]++;
+    idx = state[0x63];
+    fr = state[0x64];
+    a = (idx - 1) * 0x120;
+    b = idx * 0x120;
+    *(s16 *)(state + 0x68) = (s16)fn_8005A028(2, (f32)a, (f32)b, 16.0f, (f32)fr);
+
+    if (state[0x64] == 0x10) {
+        state[0x64] = 0;
+        if ((s8)state[0x62] < 0) {
+            fn_8000C070(state, 6);
+        } else {
+            fn_8000C070(state, 1);
+        }
+    }
+
+    return 1;
+}
 extern "C" void fn_8012CF7C(void *arg0) {
     void fn_8000C070(void*, u32);
     void fn_8000C188(void *);
@@ -130,7 +207,6 @@ extern "C" void fn_8012CF7C(void *arg0) {
 
     long pressed;
     u32 trig;
-    u8 col_u;
     s16 xpos;
     s8 col;
     u32 cur;
@@ -139,15 +215,9 @@ extern "C" void fn_8012CF7C(void *arg0) {
     s32 sel;
     u8 flag;
     u8 *base;
-    u8 idx;
-    u8 fr;
-    void **table;
-    s32 a;
-    s32 b;
     u32 *pad;
     register Obj *item;
     register void *self;
-    u8 *entry;
     u8 *str;
 
     self = arg0;
@@ -181,38 +251,7 @@ extern "C" void fn_8012CF7C(void *arg0) {
 
     if (trig & 0x01000001) {
         if ((s8)*((u8 *)self + 0x65) == 0) {
-            if (*((u8 *)self + 0x64) == 0) {
-                if (*((u8 *)self + 0x63) == 0) {
-                    flag = 0;
-                } else {
-                    *((u8 *)self + 0x63) = *((u8 *)self + 0x63) - 1;
-                    if ((s8)*((u8 *)self + 0x62) < 0) {
-                        table = *(void ***)((u8 *)self + 0x38);
-                        entry = (u8 *)table[*((u8 *)self + 0x63)];
-                        *((u8 *)self + 0x65) = entry[0x21] - 1;
-                    } else {
-                        *((u8 *)self + 0x65) = 0;
-                    }
-                    goto anim_left;
-                }
-            } else {
-            anim_left:
-                *((u8 *)self + 0x64) = *((u8 *)self + 0x64) + 1;
-                idx = *((u8 *)self + 0x63);
-                fr = *((u8 *)self + 0x64);
-                a = (idx + 1) * 0x120;
-                b = idx * 0x120;
-                *(s16 *)((u8 *)self + 0x68) = (s16)fn_8005A028(2, (f32)a, (f32)b, (16.0f), (f32)fr);
-                if (*((u8 *)self + 0x64) == 0x10) {
-                    *((u8 *)self + 0x64) = 0;
-                    if ((s8)*((u8 *)self + 0x62) < 0) {
-                        fn_8000C070(self, 6);
-                    } else {
-                        fn_8000C070(self, 1);
-                    }
-                }
-                flag = 1;
-            }
+            flag = StepUp_8012CF7C((u8 *)self);
             if (flag) {
                 fn_801475FC(lbl_80275AC0 + 0xFC, 0x64);
                 fn_80057E6C(*(void **)((u8 *)self + 0x44));
@@ -233,45 +272,15 @@ extern "C" void fn_8012CF7C(void *arg0) {
             fn_80167190(lbl_80330D68, text, (f32)xpos, lbl_8036A4E8);
         }
     } else if (trig & 0x02000002) {
-        idx = *((u8 *)self + 0x63);
-        table = *(void ***)((u8 *)self + 0x38);
-        col_u = *((u8 *)self + 0x65);
-        entry = (u8 *)table[idx];
-        col = (s8)col_u;
-        if (col == (s32)(entry[0x21] - 1)) {
-            if (*((u8 *)self + 0x64) == 0) {
-                if (idx == (s32)(*((u8 *)self + 0x6D) - 1)) {
-                    flag = 0;
-                } else {
-                    *((u8 *)self + 0x63) = idx + 1;
-                    *((u8 *)self + 0x65) = 0;
-                    goto anim_right;
-                }
-            } else {
-            anim_right:
-                *((u8 *)self + 0x64) = *((u8 *)self + 0x64) + 1;
-                idx = *((u8 *)self + 0x63);
-                fr = *((u8 *)self + 0x64);
-                a = (idx - 1) * 0x120;
-                b = idx * 0x120;
-                *(s16 *)((u8 *)self + 0x68) = (s16)fn_8005A028(2, (f32)a, (f32)b, (16.0f), (f32)fr);
-                if (*((u8 *)self + 0x64) == 0x10) {
-                    *((u8 *)self + 0x64) = 0;
-                    if ((s8)*((u8 *)self + 0x62) < 0) {
-                        fn_8000C070(self, 6);
-                    } else {
-                        fn_8000C070(self, 1);
-                    }
-                }
-                flag = 1;
-            }
+        if (*(s8 *)((u8 *)self + 0x65) == ItemCount_8012CF7C((u8 *)self) - 1) {
+            flag = StepDown_8012CF7C((u8 *)self);
             if (flag) {
                 fn_801475FC(lbl_80275AC0 + 0xFC, 0x64);
                 fn_80057E6C(*(void **)((u8 *)self + 0x48));
                 fn_8000C070(self, 5);
             }
         } else {
-            *((u8 *)self + 0x65) = col + 1;
+            ++*((u8 *)self + 0x65);
             str = lbl_80275AC0 + 0x118;
             fn_801475FC(str, 0x64);
         }

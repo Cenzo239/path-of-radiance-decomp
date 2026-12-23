@@ -1,9 +1,8 @@
 #include "m2c_prelude.h"
 
 #pragma use_lmw_stmw on
-/* wip draft (m2c, rewritten in round 32: real prototypes, no fake arguments, item struct view, GXColor locals, sprite/table inline helpers, string literals): fn_801D9FA4. Not built; compiles with cflags_game but does not match (round 33: float constants as literals so the glow loop hoists 520/56, s32 bx/by in the timer block, TU string pool
-   StringPool_8027E258 for "%02d"/":" at lbl_8027E258+0x5C0; 250/1412 words differ, right size, 2 scheduling ops,
-   the rest register colouring: original has item in r31, x/y in r29/r30, sprite-helper locals lower). */
+/* Not exact yet (102 of 1412 words): the instructions agree except for one swapped store; the rest is
+   register numbering (the original keeps item in r31 above x/y and the loop counters). */
 
 typedef struct GXColor { u8 r; u8 g; u8 b; u8 a; } GXColor;
 typedef struct TexSize { u16 h; u16 w; } TexSize;
@@ -31,8 +30,6 @@ GXColor *fn_8018D900(u8 arg0);
 extern TexEntry lbl_80299A78[40];
 extern void *lbl_803682E4;
 
-
-
 typedef struct Item {          /* 0x4C */
     s16 flags;
     u8 pad2[8];
@@ -50,14 +47,11 @@ typedef struct Item {          /* 0x4C */
     s32 val[3];
 } Item;
 
-static inline void DrawSprite(s32 id, f32 x, f32 y) {
-    TexSize *size = *fn_8006EDD8(lbl_803682E4, id);
-    f32 h = size->h;
-    f32 w = size->w;
+static inline void DrawSpriteWH(s32 id, f32 x, f32 y, f32 w, f32 h) {
     GXColor c = *fn_8018D900(1);
-    TexSize *size2 = *fn_8006EDD8(lbl_803682E4, id);
-    u16 w2 = size2->w;
-    u16 h2 = size2->h;
+    TexSize *size = *fn_8006EDD8(lbl_803682E4, id);
+    u16 w2 = size->w;
+    u16 h2 = size->h;
     fn_8000A258();
     fn_80009F90(lbl_803682E4, id, 0x11);
     fn_8000A248();
@@ -68,6 +62,17 @@ static inline void DrawSprite(s32 id, f32 x, f32 y) {
     fn_800076AC(c.r, c.g, c.b, 0xFF);
     fn_800075D8();
     fn_80007884();
+}
+
+static inline void DrawSprite(s32 id, f32 x, f32 y) {
+    TexSize *size = *fn_8006EDD8(lbl_803682E4, id);
+    f32 h = size->h;
+    f32 w = size->w;
+    DrawSpriteWH(id, x, y, w, h);
+}
+
+static inline void DrawSpriteAt(u16 id, f32 x, f32 y) {
+    DrawSprite(id, x, y);
 }
 
 static inline void DrawGlow(s32 id, f32 x, f32 y, f32 w, f32 h, u8 alpha) {
@@ -98,25 +103,28 @@ static inline TexEntry *FindEntry(s32 key) {
     return NULL;
 }
 
-static inline void *FindTex(s32 key) {
-    TexEntry *e = FindEntry(key);
-    if (e != NULL) {
-        return e->tex;
-    }
-    return NULL;
-}
-
-static inline void DrawTex(void *tex, s16 x, s16 y) {
-    TexSize *size = *fn_8006EDD8(tex, 0);
-    u16 w = size->w;
-    u16 h = size->h;
-    fn_8000A258();
-    fn_80009F90(tex, 0, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
+static inline void DrawTexAt(s32 x, s32 y, u16 w, u16 h) {
     fn_80007838(x, y, 0.0f, 0.0f);
     fn_80007818(x + w, y + h, w, h);
-    fn_80007884();
+}
+
+/* fn_801DDE88 */
+static inline void DrawChapTex(s16 x, s16 y, s32 key) {
+    TexEntry *e = FindEntry(key);
+    void *tex = e != NULL ? e->tex : NULL;
+
+    if (tex != NULL) {
+        TexSize *size = *fn_8006EDD8(tex, 0);
+        u16 w = size->w;
+        u16 h = size->h;
+
+        fn_8000A258();
+        fn_80009F90(tex, 0, 0x11);
+        fn_8000A248();
+        fn_80007898(1);
+        DrawTexAt(x, y, w, h);
+        fn_80007884();
+    }
 }
 
 static void StringPool_8027E258(const char **p) {
@@ -249,9 +257,6 @@ static void StringPool_8027E258(const char **p) {
 
 void fn_801D9FA4(Item *item) {
     s32 i;
-    void *tex;
-    s16 x;
-    s16 y;
 
     fn_8000A258();
     fn_80009D74(0.0f, 0.0f, 120.0f, 1.0f);
@@ -272,30 +277,27 @@ void fn_801D9FA4(Item *item) {
     fn_8000A258();
     fn_80009B8C(item->fade);
     fn_8000A248();
-    DrawSprite(item->sprite1, item->x, item->y);
+    DrawSpriteAt(item->sprite1, item->x, item->y);
     fn_8000A258();
     fn_80009C0C(-2.0f);
     fn_8000A248();
-    DrawSprite(5, item->x, item->y);
-    x = item->x + 0x61;
-    y = item->y + 0xD;
-    if (item->flags & 4) {
-        tex = FindTex(item->key1);
-        if (tex != NULL) {
-            DrawTex(tex, x, y);
-        }
-        if (item->name1[0] != 0) {
-            s32 tw;
-            fn_8000A258();
-            fn_8000A174(0, 0x13);
-            fn_8000A248();
-            tw = fn_80010B78(item->name1, -1, 1.2f);
-            fn_8001003C((f32)(item->x + 0x1BE) - 0.5f * (f32)tw, item->y + 0xC, 6, 1, 0, 1.2f, 0.0f, item->name1);
-        }
-    } else {
-        tex = FindTex(99);
-        if (tex != NULL) {
-            DrawTex(tex, x, y);
+    DrawSpriteAt(5, item->x, item->y);
+    {
+        s16 x = item->x + 0x61;
+        s16 y = item->y + 0xD;
+
+        if (item->flags & 4) {
+            DrawChapTex(x, y, item->key1);
+            if (item->name1[0] != 0) {
+                f32 tw;
+                fn_8000A258();
+                fn_8000A174(0, 0x13);
+                fn_8000A248();
+                tw = fn_80010B78(item->name1, -1, 1.2f);
+                fn_8001003C((f32)(item->x + 0x1BE) - 0.5f * tw, item->y + 0xC, 6, 1, 0, 1.2f, 0.0f, item->name1);
+            }
+        } else {
+            DrawChapTex(x, y, 99);
         }
     }
     fn_8000A258();
@@ -306,33 +308,30 @@ void fn_801D9FA4(Item *item) {
         fn_8000A258();
         fn_80009B8C(0xFF);
         fn_8000A248();
-        DrawSprite(item->sprite2, item->x, item->y);
+        DrawSpriteAt(item->sprite2, item->x, item->y);
         fn_8000A258();
         fn_80009C0C(-1.0f);
         fn_8000A248();
-        DrawSprite(5, item->x, item->y);
+        DrawSpriteAt(5, item->x, item->y);
         fn_8000A258();
         fn_80009B8C(0xFF - item->fade);
         fn_8000A248();
-        x = item->x + 0x61;
-        y = item->y + 0xD;
-        if (item->flags & 0x40) {
-            tex = FindTex(item->key2);
-            if (tex != NULL) {
-                DrawTex(tex, x, y);
-            }
-            if (item->name2[0] != 0) {
-                s32 tw;
-                fn_8000A258();
-                fn_8000A174(0, 0x13);
-                fn_8000A248();
-                tw = fn_80010B78(item->name2, -1, 1.2f);
-                fn_8001003C((f32)(item->x + 0x1BE) - 0.5f * (f32)tw, item->y + 0xC, 6, 1, 0, 1.2f, 0.0f, item->name2);
-            }
-        } else {
-            tex = FindTex(99);
-            if (tex != NULL) {
-                DrawTex(tex, x, y);
+        {
+            s16 x = item->x + 0x61;
+            s16 y = item->y + 0xD;
+
+            if (item->flags & 0x40) {
+                DrawChapTex(x, y, item->key2);
+                if (item->name2[0] != 0) {
+                    f32 tw;
+                    fn_8000A258();
+                    fn_8000A174(0, 0x13);
+                    fn_8000A248();
+                    tw = fn_80010B78(item->name2, -1, 1.2f);
+                    fn_8001003C((f32)(item->x + 0x1BE) - 0.5f * tw, item->y + 0xC, 6, 1, 0, 1.2f, 0.0f, item->name2);
+                }
+            } else {
+                DrawChapTex(x, y, 99);
             }
         }
         fn_8000A258();
@@ -382,10 +381,11 @@ void fn_801D9FA4(Item *item) {
     if ((item->flags & 4) && (item->flags & 2)) {
         s32 bx = item->x + 0x1AC;
         s32 by = item->y + 0x28;
+
         fn_8000A258();
         fn_80009C0C(-5.0f);
         fn_8000A248();
-        DrawSprite(6, bx, by);
+        DrawSpriteAt(6, bx, by);
         fn_8000A258();
         fn_80009C0C(-1.0f);
         fn_8000A248();

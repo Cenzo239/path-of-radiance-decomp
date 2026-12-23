@@ -282,94 +282,65 @@ void fn_801302F4(void *arg0) {
     fn_80056B0C(*(void **)((u8 *)arg0 + 0x50));
 }
 #pragma cplusplus on
+struct UnitListPair_801305F8 {
+    s32 v[2];
+};
+struct UnitListSlot_801305F8 {
+    void *unit;
+    void *model;
+    void *item;
+    UnitListPair_801305F8 pairC;
+    UnitListPair_801305F8 pair14;
+    u8 stats[8];
+    UnitListSlot_801305F8 &operator=(const UnitListSlot_801305F8 &o) {
+        unit = o.unit;
+        model = o.model;
+        item = o.item;
+        pairC = o.pairC;
+        pair14 = o.pair14;
+        stats[0] = o.stats[0];
+        stats[1] = o.stats[1];
+        stats[2] = o.stats[2];
+        stats[3] = o.stats[3];
+        stats[4] = o.stats[4];
+        stats[5] = o.stats[5];
+        stats[6] = o.stats[6];
+        stats[7] = o.stats[7];
+        return *this;
+    }
+};
+struct UnitListPage_801305F8 {
+    u8 pad[0x4C];
+    virtual void v0() = 0;
+    virtual s32 SortKey(UnitListSlot_801305F8 *slot, s32 column) = 0;
+};
+struct UnitList_801305F8 {
+    u8 pad00[0x38];
+    UnitListPage_801305F8 **pages;
+    UnitListSlot_801305F8 *slots;
+    u8 pad40[0x21];
+    u8 count;
+    u8 pad62[4];
+    u8 sortColumn;
+    s8 sortOrder;
+};
+static inline s32 SortKey_801305F8(UnitList_801305F8 *list, s32 row) {
+    return list->sortOrder * list->pages[list->sortColumn / 10]->SortKey(&list->slots[row], list->sortColumn % 10);
+}
+/* bubble sort of the unit list by the selected column */
 extern "C" void fn_801305F8(void *arg0) {
-    struct Obj {
-        u8 pad[0x4C];
-        virtual void v0() = 0;
-        virtual s32 v1(void *, s32) = 0;
-    };
-    s32 var_r30;
-    s32 temp_r29;
-    s32 var_r28;
-    s32 var_r27;
-    s32 factor;
-    s32 result1;
-    s32 other;
-    s32 w14;
-    s32 w18;
-    s32 t18;
-    u8 digit;
-    void **table;
-    Obj *item;
-    Obj *item2;
-    u8 tmp[0x24];
+    UnitList_801305F8 *list = (UnitList_801305F8 *)arg0;
+    s32 i;
+    s32 j;
 
-    var_r28 = 0;
-    while (var_r28 < *((u8 *)arg0 + 0x61)) {
-        var_r27 = 0;
-        var_r30 = 0;
-        while (var_r27 < (*((u8 *)arg0 + 0x61) - 1 - var_r28)) {
-            temp_r29 = (var_r27 + 1) * 0x24;
-            digit = *((u8 *)arg0 + 0x66);
-            table = *(void ***)((u8 *)arg0 + 0x38);
-            item = (Obj *)table[digit / 10];
-            result1 = item->v1((u8 *)*(void **)((u8 *)arg0 + 0x3C) + temp_r29, digit % 10);
-            digit = *((u8 *)arg0 + 0x66);
-            factor = (s8)*((u8 *)arg0 + 0x67);
-            t18 = result1 * factor;
-            table = *(void ***)((u8 *)arg0 + 0x38);
-            item2 = (Obj *)table[digit / 10];
-            other = ((s8)*((u8 *)arg0 + 0x67)) * item2->v1((u8 *)*(void **)((u8 *)arg0 + 0x3C) + var_r30, digit % 10);
-            if (other < t18) {
-                u8 *pa = (u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x3C) + var_r30);
-                u8 *pb = (u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x3C) + temp_r29);
-                *(s32 *)&tmp[0] = *(s32 *)&pa[0];
-                *(s32 *)&tmp[4] = *(s32 *)&pa[4];
-                *(s32 *)&tmp[8] = *(s32 *)&pa[8];
-                *(s32 *)&tmp[0xC] = *(s32 *)&pa[0xC];
-                *(s32 *)&tmp[0x10] = *(s32 *)&pa[0x10];
-                *(s32 *)&tmp[0x14] = *(s32 *)&pa[0x14];
-                *(s32 *)&tmp[0x18] = *(s32 *)&pa[0x18];
-                *(s32 *)&tmp[0x1C] = *(s32 *)&pa[0x1C];
-                *(s32 *)&tmp[0x20] = *(s32 *)&pa[0x20];
-                *(s32 *)&pa[0] = *(s32 *)&pb[0];
-                *(s32 *)&pa[4] = *(s32 *)&pb[4];
-                *(s32 *)&pa[8] = *(s32 *)&pb[8];
-                *(s32 *)&pa[0xC] = *(s32 *)&pb[0xC];
-                *(s32 *)&pa[0x10] = *(s32 *)&pb[0x10];
-                w18 = *(s32 *)&pb[0x18];
-                w14 = *(s32 *)&pb[0x14];
-                *(s32 *)&pa[0x14] = w14;
-                *(s32 *)&pa[0x18] = w18;
-                pa[0x1C] = pb[0x1C];
-                pa[0x1D] = pb[0x1D];
-                pa[0x1E] = pb[0x1E];
-                pa[0x1F] = pb[0x1F];
-                pa[0x20] = pb[0x20];
-                pa[0x21] = pb[0x21];
-                pa[0x22] = pb[0x22];
-                pa[0x23] = pb[0x23];
-                pb = (u8 *)((u8 *)*(void **)((u8 *)arg0 + 0x3C) + temp_r29);
-                *(s32 *)&pb[0] = *(s32 *)&tmp[0];
-                *(s32 *)&pb[4] = *(s32 *)&tmp[4];
-                *(s32 *)&pb[8] = *(s32 *)&tmp[8];
-                *(s32 *)&pb[0xC] = *(s32 *)&tmp[0xC];
-                *(s32 *)&pb[0x10] = *(s32 *)&tmp[0x10];
-                *(s32 *)&pb[0x14] = *(s32 *)&tmp[0x14];
-                *(s32 *)&pb[0x18] = *(s32 *)&tmp[0x18];
-                pb[0x1C] = tmp[0x1C];
-                pb[0x1D] = tmp[0x1D];
-                pb[0x1E] = tmp[0x1E];
-                pb[0x1F] = tmp[0x1F];
-                pb[0x20] = tmp[0x20];
-                pb[0x21] = tmp[0x21];
-                pb[0x22] = tmp[0x22];
-                pb[0x23] = tmp[0x23];
+    for (i = 0; i < list->count; i++) {
+        for (j = 0; j < list->count - 1 - i; j++) {
+            if (SortKey_801305F8(list, j) < SortKey_801305F8(list, j + 1)) {
+                UnitListSlot_801305F8 tmp = list->slots[j];
+                list->slots[j] = list->slots[j + 1];
+                list->slots[j + 1] = tmp;
             }
-            var_r30 += 0x24;
-            var_r27 += 1;
         }
-        var_r28 += 1;
     }
 }
 #pragma use_lmw_stmw reset

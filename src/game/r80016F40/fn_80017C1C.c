@@ -39,12 +39,6 @@ struct CamState {
         pos2.y = pos.y;
         pos2.z = pos.z;
     }
-
-    inline void SetTarget(Vec3 p) {
-        target.x = p.x;
-        target.y = p.y;
-        target.z = p.z;
-    }
 };
 
 extern "C" f32 fn_80059500(f32 p0, f32 p1, f32 p2, f32 p3, f32 t);
@@ -55,16 +49,20 @@ static inline bool HasKeys(u8 count) {
     return count ? true : false;
 }
 
+static inline Vec3 Zero() {
+    Vec3 v = lbl_80268318;
+    return v;
+}
+
 static inline Vec3 EvalTrack(CamKey *const *keysPtr, s32 count, f32 frame) {
-    Vec3 v0 = lbl_80268318;
-    Vec3 v1 = lbl_80268318;
-    Vec3 out = lbl_80268318;
+    Vec3 zero = Zero();
+    Vec3 out = Zero();
     CamKey *k;
     s32 i;
     Vec3 *last;
 
     if (count == 0) {
-        return v0;
+        return zero;
     }
 
     k = *keysPtr;
@@ -107,11 +105,15 @@ extern "C" void fn_80017C1C(CamTrackData *data, f32 frame) {
     CamState *cam = lbl_803671C4;
 
     if (HasKeys(data->posCount)) {
-        cam->SetPos(EvalTrack(&data->posKeys, data->posCount, frame));
+        Vec3 pos = EvalTrack(&data->posKeys, data->posCount, frame);
+        cam->SetPos(pos);
     }
 
     if (HasKeys(data->tgtCount)) {
-        cam->SetTarget(EvalTrack(&data->tgtKeys, data->tgtCount, frame));
+        Vec3 target = EvalTrack(&data->tgtKeys, data->tgtCount, frame);
+        cam->target.x = target.x;
+        cam->target.y = target.y;
+        cam->target.z = target.z;
     }
 }
 #pragma use_lmw_stmw reset

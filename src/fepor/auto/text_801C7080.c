@@ -929,7 +929,6 @@ void fn_801C7080(void) {
     u32 tmp2;
     u32 tmp;
     s32 i;
-    u32 zero;
 
     proc = fn_8000C0C0(lbl_802981D0);
     if (proc == NULL)
@@ -954,48 +953,18 @@ void fn_801C7080(void) {
         data[3] = ((u8 *)&tmp2)[3];
 
         fog = fn_800675E0();
-        {
-            u8 b1 = fog[1];
-            zero = 0;
-            data[8] = b1;
-            data[9] = fog[2];
-            data[10] = fog[3];
-        }
-
-        for (i = 0; i < 2; i++) {
-            *(u32 *)(data + 0x0c) = zero;
-            *(u32 *)(data + 0x10) = zero;
-            *(u32 *)(data + 0x14) = zero;
-            *(u32 *)(data + 0x18) = zero;
-            *(u32 *)(data + 0x1c) = zero;
-            *(u32 *)(data + 0x20) = zero;
-            *(u32 *)(data + 0x24) = zero;
-            *(u32 *)(data + 0x28) = zero;
-            *(u32 *)(data + 0x2c) = zero;
-            *(u32 *)(data + 0x30) = zero;
-            *(u32 *)(data + 0x34) = zero;
-            *(u32 *)(data + 0x38) = zero;
-            *(u32 *)(data + 0x3c) = zero;
-            *(u32 *)(data + 0x40) = zero;
-            *(u32 *)(data + 0x44) = zero;
-            *(u32 *)(data + 0x48) = zero;
-            *(u32 *)(data + 0x4c) = zero;
-            *(u32 *)(data + 0x50) = zero;
-            *(u32 *)(data + 0x54) = zero;
-            *(u32 *)(data + 0x58) = zero;
-            *(u32 *)(data + 0x5c) = zero;
-            *(u32 *)(data + 0x60) = zero;
-            *(u32 *)(data + 0x64) = zero;
-            *(u32 *)(data + 0x68) = zero;
-            *(u32 *)(data + 0x6c) = zero;
-            *(u32 *)(data + 0x70) = zero;
-            *(u32 *)(data + 0x74) = zero;
-            *(u32 *)(data + 0x78) = zero;
-            *(u32 *)(data + 0x7c) = zero;
-            *(u32 *)(data + 0x80) = zero;
-            *(u32 *)(data + 0x84) = zero;
-            *(u32 *)(data + 0x88) = zero;
-            data += 0x80;
+        data[8] = fog[1];
+        data[9] = fog[2];
+        data[10] = fog[3];
+        for (i = 0; i < 8; i++, data += 0x20) {
+            *(u32 *)(data + 0x0c) = 0;
+            *(u32 *)(data + 0x10) = 0;
+            *(u32 *)(data + 0x14) = 0;
+            *(u32 *)(data + 0x18) = 0;
+            *(u32 *)(data + 0x1c) = 0;
+            *(u32 *)(data + 0x20) = 0;
+            *(u32 *)(data + 0x24) = 0;
+            *(u32 *)(data + 0x28) = 0;
         }
     }
 }

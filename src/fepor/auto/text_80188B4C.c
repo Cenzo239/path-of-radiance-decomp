@@ -1049,6 +1049,16 @@ static inline void StartTurn(void *obj, s8 dir, s32 frames) {
         }
     }
 }
+/* Ground height in the middle of a map tile. */
+static inline f32 TileHeight(s32 x, s32 y) {
+    f32 fn_80023430(void *, f32, f32);
+    extern u8 lbl_802CA518[];
+    return fn_80023430(lbl_802CA518, 0.5f + (f32)x, 0.5f + (f32)y);
+}
+/* The unit's position in its movement script. */
+static inline u8 *CurCmd(void *self) {
+    return M2C_FIELD(self, u8 **, 0x54) + M2C_FIELD(self, u8 *, 0x58);
+}
 void fn_80189698(void *self) {
     void fn_8000A388(void *, void *, void *);
     void *fn_8000CA64(void *, void *);
@@ -1146,7 +1156,7 @@ void fn_80189698(void *self) {
     oy = M2C_FIELD(self, s8 *, 0x41);
     {
         u8 mapId;
-        bump = M2C_FIELD(self, u8 **, 0x54)[M2C_FIELD(self, u8 *, 0x58) + 1];
+        bump = CurCmd(self)[1];
         mapId = (lbl_802CA518 + x + (yShift = y << 6))[0xD];
         if (mapId != 0)
             unit = lbl_802B14E4 + (mapId - 1) * 0x280;
@@ -1194,14 +1204,8 @@ void fn_80189698(void *self) {
             M2C_FIELD(self, f32 *, 0x48) = *(f32 *)(p + 0x10);
         }
     } else {
-        f32 h0;
-        f32 mapX;
-        void *obj;
-        obj = M2C_FIELD(self, void **, 0x30);
-        h0 = M2C_FIELD(obj, f32 *, 0xC);
-        mapX = 0.5f + (f32)x;
-        M2C_FIELD(self, f32 *, 0x44) = h0;
-        M2C_FIELD(self, f32 *, 0x48) = fn_80023430(lbl_802CA518, mapX, 0.5f + (f32)y);
+        M2C_FIELD(self, f32 *, 0x44) = M2C_FIELD(M2C_FIELD(self, void **, 0x30), f32 *, 0xC);
+        M2C_FIELD(self, f32 *, 0x48) = TileHeight(x, y);
         fn_8012B3C0(x, y, 0);
     }
 
@@ -1253,7 +1257,10 @@ void fn_80189698(void *self) {
             frames = frames / 2;
     }
 
-    StartTurn(M2C_FIELD(self, void **, 0x30), dir, frames);
+    {
+        void *obj = M2C_FIELD(self, void **, 0x30);
+        StartTurn(obj, dir, frames);
+    }
 }
 #pragma global_optimizer reset
 #pragma dont_inline reset

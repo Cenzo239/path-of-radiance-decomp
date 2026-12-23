@@ -581,6 +581,17 @@ only the strings the code uses.
 | `UnitPanel`, `SkillPanel` (round 53) | `text_8007F844.c`, `text_80083F08.c`: real pointers |
 | virtual calls of fn_8017CE1C and `TextList_DC9E0` (round 53) | the slot layout depends on the host ABI; earlier drafts called through raw offsets |
 | `sprintf` arguments of fn_8009D95C (round 53) | the draft had the float and the integer swapped. PowerPC does not care, a native build prints wrong values; the port may still have that version (not checked) |
+| `LzRequest` (round 54) | `fepor/auto/text_80006388.c`: queue at 0x802A51C0 as structs with three pointers; other code that uses raw 0x10 offsets on it disagrees on 64-bit |
+| `DrawPrim`, `DrawState` (round 54) | `fepor/auto/text_80007898.c`: real pointers, pointer array with 4-byte entries on the console |
+| `ListLine_16C3C8` (round 54) | `fepor/auto/text_8016C3C8.c`: real pointers, but still allocated as 0x3C bytes, which is too small on 64-bit |
+| `PadInput` of fn_800F2174 (round 54) | `fepor/auto/text_800F2174.c`: starts with a pointer, later offsets are only right with 32-bit pointers |
+| `MapEntry_*`, `MapData_*`, `Map_8004781C`, `Unit_8010CF28`, `Unit_800381EC` (round 54) | `text_80044BE4.c`, `text_800472D4.c`, `text_8010CACC.c`, `text_8003816C.c`: real pointers in game structs, strides 0xB4 and 0xC0 only on 32-bit |
+| `SkillCheck_8010B30C` (round 54) | `fepor/auto/text_8010B01C.c`: table entry with a function pointer, stride 8 only on 32-bit |
+| `MapCursor`, `MapPlace`, `FontTable`, `FramePanel`, `UnitPlate`, `UnitList_801305F8`, `TerrainBox_8009B028` (round 54) | `text_8002F0D0.c`, `text_801FB5D8.c`, `text_801E554C.c`, `text_8017E8C0.c`, `text_801302F4.c`, `text_8009A970.c`: real pointers |
+| `fn_80007668(Color)` by value (round 54) | `fepor/auto/text_801E554C.c`: MWCC passes a pointer to the copy, a native compiler passes the 4 bytes in a register; the other files declare a pointer parameter |
+| constructor call in fn_80193950 (round 54) | `__ct` under `__MWERKS__`, placement new in the `#else` (not compiled yet) |
+| argument order in fn_8013729C (round 54) | getter calls are nested arguments now; another compiler may call them in a different order |
+| vertices in fn_8004A2EC (round 54) | the draft had x and y swapped in vertices 1 and 2 of both quads; the port may still have that version (not checked) |
 
 Related: `#pragma force_active on` blocks (14 files) keep otherwise unreferenced data alive;
 drop them.

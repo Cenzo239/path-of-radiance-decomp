@@ -160,7 +160,7 @@ static inline u8 TryMove_801287C0(u8 *self) {
     u8 *ai;
     s8 *ui;
     u8 *target;
-    s32 i;
+    int i;
     u8 *ai2;
     s8 *ui2;
     u8 cx, cy;

@@ -109,6 +109,93 @@ s32 fn_8012D554(void);
 
 
 void fn_8012D55C(void *proc);
+/* fn_8012DD94 and fn_8012DC74 (below), inlined here. */
+static inline s32 StepUp_8012D6A4(void *arg0)
+{
+    void fn_8000C070(void *, s32);
+    f32 fn_8005A028(s32, f32, f32, f32, f32);
+    extern f32 lbl_8036A4EC;
+    u8 *state;
+    u8 *table;
+    u8 *entry;
+    u8 idx;
+    u8 fr;
+    s32 a;
+    s32 b;
+
+    state = (u8 *)arg0;
+
+    if (state[0x64] == 0) {
+        if (state[0x63] == 0) {
+            return 0;
+        }
+        state[0x63]--;
+        if ((s8)state[0x62] < 0) {
+            table = *(u8 **)(state + 0x38);
+            entry = *(u8 **)(table + state[0x63] * 4);
+            state[0x65] = entry[0x21] - 1;
+        } else {
+            state[0x65] = 0;
+        }
+    }
+
+    state[0x64]++;
+    idx = state[0x63];
+    fr = state[0x64];
+    a = (idx + 1) * 0x120;
+    b = idx * 0x120;
+    *(s16 *)(state + 0x68) = (s16)fn_8005A028(2, (f32)a, (f32)b, lbl_8036A4EC, (f32)fr);
+
+    if (state[0x64] == 0x10) {
+        state[0x64] = 0;
+        if ((s8)state[0x62] < 0) {
+            fn_8000C070(state, 6);
+        } else {
+            fn_8000C070(state, 1);
+        }
+    }
+
+    return 1;
+}
+static inline s32 StepDown_8012D6A4(void *arg0)
+{
+    void fn_8000C070(void *, s32);
+    f32 fn_8005A028(s32, f32, f32, f32, f32);
+    extern f32 lbl_8036A4EC;
+    u8 *state;
+    u8 idx;
+    u8 fr;
+    s32 a;
+    s32 b;
+
+    state = (u8 *)arg0;
+
+    if (state[0x64] == 0) {
+        if (state[0x63] == (s32)(state[0x6D] - 1)) {
+            return 0;
+        }
+        state[0x63]++;
+        state[0x65] = 0;
+    }
+
+    state[0x64]++;
+    idx = state[0x63];
+    fr = state[0x64];
+    a = (idx - 1) * 0x120;
+    b = idx * 0x120;
+    *(s16 *)(state + 0x68) = (s16)fn_8005A028(2, (f32)a, (f32)b, lbl_8036A4EC, (f32)fr);
+
+    if (state[0x64] == 0x10) {
+        state[0x64] = 0;
+        if ((s8)state[0x62] < 0) {
+            fn_8000C070(state, 6);
+        } else {
+            fn_8000C070(state, 1);
+        }
+    }
+
+    return 1;
+}
 void fn_8012D6A4(void *arg0) {
     void fn_8000C070(void *, s32);
     s32 fn_8000E0E4(void *);
@@ -116,13 +203,11 @@ void fn_8012D6A4(void *arg0) {
     void fn_80056AE0(void *, s32);
     void fn_80057860(void *, s32);
     void fn_80057E6C(void *);
-    f32 fn_8005A028(s32, f32, f32, f32, f32);
     void fn_8011ABC0(void *);
     void fn_801475FC(void *, s32);
     void fn_801EAA38(void *);
     extern u8 lbl_80275AC0[];
     extern void *lbl_80367240;
-    extern f32 lbl_8036A4EC;
 
     void *self;
     u32 *pad;
@@ -134,12 +219,6 @@ void fn_8012D6A4(void *arg0) {
     s16 pos;
     u8 (*cb)(void *, void *);
     void *item;
-    void **table;
-    u8 *entry;
-    u8 idx;
-    u8 fr;
-    s32 a;
-    s32 b;
     u32 trig;
 
     self = arg0;
@@ -170,70 +249,14 @@ void fn_8012D6A4(void *arg0) {
     } else if (pressed & 0x800) {
         fn_8000C070(self, 7);
     } else if (trig & 0x01000001) {
-        if (*((u8 *)self + 0x64) == 0) {
-            if (*((u8 *)self + 0x63) == 0) {
-                flag = 0;
-            } else {
-                *((u8 *)self + 0x63) = *((u8 *)self + 0x63) - 1;
-                if ((s8)*((u8 *)self + 0x62) < 0) {
-                    table = *(void ***)((u8 *)self + 0x38);
-                    entry = (u8 *)table[*((u8 *)self + 0x63)];
-                    *((u8 *)self + 0x65) = entry[0x21] - 1;
-                } else {
-                    *((u8 *)self + 0x65) = 0;
-                }
-                goto anim_up;
-            }
-        } else {
-        anim_up:
-            *((u8 *)self + 0x64) = *((u8 *)self + 0x64) + 1;
-            idx = *((u8 *)self + 0x63);
-            fr = *((u8 *)self + 0x64);
-            a = (idx + 1) * 0x120;
-            b = idx * 0x120;
-            *(s16 *)((u8 *)self + 0x68) = (s16)fn_8005A028(2, (f32)a, (f32)b, lbl_8036A4EC, (f32)fr);
-            if (*((u8 *)self + 0x64) == 0x10) {
-                *((u8 *)self + 0x64) = 0;
-                if ((s8)*((u8 *)self + 0x62) < 0) {
-                    fn_8000C070(self, 6);
-                } else {
-                    fn_8000C070(self, 1);
-                }
-            }
-            flag = 1;
-        }
+        flag = StepUp_8012D6A4(self);
         if (flag != 0) {
             fn_801475FC(lbl_80275AC0 + 0xFC, 0x64);
             fn_80057E6C(*(void **)((u8 *)self + 0x44));
             fn_8000C070(self, 4);
         }
     } else if (trig & 0x02000002) {
-        if (*((u8 *)self + 0x64) == 0) {
-            if ((s32)*((u8 *)self + 0x63) == (s32)(*((u8 *)self + 0x6D) - 1)) {
-                flag = 0;
-            } else {
-                *((u8 *)self + 0x63) = *((u8 *)self + 0x63) + 1;
-                *((u8 *)self + 0x65) = 0;
-                goto anim_down;
-            }
-        } else {
-        anim_down:
-            *((u8 *)self + 0x64) = *((u8 *)self + 0x64) + 1;
-            idx = *((u8 *)self + 0x63);
-            fr = *((u8 *)self + 0x64);
-            a = (idx - 1) * 0x120;
-            b = idx * 0x120;
-            *(s16 *)((u8 *)self + 0x68) = (s16)fn_8005A028(2, (f32)a, (f32)b, lbl_8036A4EC, (f32)fr);
-            if (*((u8 *)self + 0x64) == 0x10) {
-                *((u8 *)self + 0x64) = 0;
-                if ((s8)*((u8 *)self + 0x62) < 0) {
-                    fn_8000C070(self, 6);
-                } else {
-                    fn_8000C070(self, 1);
-                }
-            }
-            flag = 1;
-        }
+        flag = StepDown_8012D6A4(self);
         if (flag != 0) {
             fn_801475FC(lbl_80275AC0 + 0xFC, 0x64);
             fn_80057E6C(*(void **)((u8 *)self + 0x48));

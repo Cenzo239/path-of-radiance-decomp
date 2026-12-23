@@ -231,6 +231,7 @@ void fn_800A70A0(void *arg0);
 
 
 #pragma opt_loop_invariants off
+static inline s32 Faction_800A70DC(u8 *p) { return (*(u8 **)(*(u8 **)(p + 0x30) + 0x190))[8]; }
 void fn_800A70DC(u8 *p)
 {
     typedef struct {
@@ -292,20 +293,21 @@ void fn_800A70DC(u8 *p)
     extern f32 lbl_80369AD0;
     extern f32 lbl_80369AB8;
 
-    f32 x;
     Position position;
-    u8 *status;
-    s32 count;
     Position screen;
+    s32 count;
     ColorTable corners;
+    u8 *status;
     ColorTable tints;
-    u8 *resource;
-    ColorTable colors;
+    s32 slot;
     s32 iy;
-    s32 iconX;
-    f32 y;
+    u8 *resource;
     s32 ix;
     s32 i;
+    f32 x;
+    f32 y;
+    s32 iconX;
+    ColorTable colors;
     s32 n;
     u8 *unit;
 
@@ -362,9 +364,9 @@ void fn_800A70DC(u8 *p)
     status = *(u8 **)(p + 0x30) + 0x1A4;
     count = fn_8010424C(status);
     for (i = 0; i < count; i++) {
-        n = count - i - 1;
-        fn_8005AC24(lbl_802F0308, iconX, -0x8C, fn_8010418C(status, n));
-        switch (fn_8010418C(status, n)) {
+        slot = count - i - 1;
+        fn_8005AC24(lbl_802F0308, iconX, -0x8C, fn_8010418C(status, slot));
+        switch (fn_8010418C(status, slot)) {
         case 0x1B:
             n = (status[0] >> 5) & 7;
             break;
@@ -491,26 +493,21 @@ void fn_800A70DC(u8 *p)
     {
         Color *base;
         Color *out;
-        const Color *tint;
+        Color *tint;
         s32 j;
-        s32 faction = (*(u8 **)(*(u8 **)(p + 0x30) + 0x190))[8];
+        u8 faction;
 
+        faction = Faction_800A70DC(p);
         colors = lbl_8026E358;
         tints = lbl_8026E368;
         base = colors.v;
         out = corners.v;
         tint = &tints.v[faction];
-        for (j = 0; j < 2; j++) {
-            out[0].rgba.r = tint->rgba.r * base[0].rgba.r / 255;
-            out[0].rgba.g = tint->rgba.g * base[0].rgba.g / 255;
-            out[0].rgba.b = tint->rgba.b * base[0].rgba.b / 255;
-            out[0].rgba.a = tint->rgba.a;
-            out[1].rgba.r = tint->rgba.r * base[1].rgba.r / 255;
-            out[1].rgba.g = tint->rgba.g * base[1].rgba.g / 255;
-            out[1].rgba.b = tint->rgba.b * base[1].rgba.b / 255;
-            out[1].rgba.a = tint->rgba.a;
-            base += 2;
-            out += 2;
+        for (j = 0; j < 4; j++, base++, out++) {
+            out->rgba.r = tint->rgba.r * base->rgba.r / 255;
+            out->rgba.g = tint->rgba.g * base->rgba.g / 255;
+            out->rgba.b = tint->rgba.b * base->rgba.b / 255;
+            out->rgba.a = tint->rgba.a;
         }
     }
     {

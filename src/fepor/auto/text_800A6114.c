@@ -141,17 +141,17 @@ void fn_800A6114(void *arg0)
         u8 unk6;
     } sp10;
     u32 spC;
-    u32 sp8;
-    s32 temp_r0;
-    u16 temp_r8;
     s32 var_r7;
+    u16 temp_r8;
+    s32 temp_r0;
+    u32 sp8;
     u8 *var_r9;
-    s32 count;
-    s32 temp_r7;
     unsigned int var_ctr;
     u8 *var_r8;
     void *temp_r3;
     void *self;
+    s32 temp_r7;
+    s32 count;
 
     self = arg0;
     if (lbl_803682A4 & 0x40) {

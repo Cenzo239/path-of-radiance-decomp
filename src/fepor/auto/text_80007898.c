@@ -206,7 +206,6 @@ static inline void *FindCached_80007898(void *self) {
 void fn_80007898(u8 arg0) {
     extern void *lbl_80367140;
     extern f32 lbl_80368B98;
-    extern f32 lbl_80368B94;
     extern char lbl_80267C70[];
     s32 fn_80006AF4(void *);
     s32 fn_80006264(void*, void*, u32);
@@ -289,11 +288,9 @@ void fn_80007898(u8 arg0) {
         case 10: {
             void *e;
             u8 *p;
-            f32 f1 = lbl_80368B94;
-            f32 f0 = lbl_80368B98;
             e = *(void **)((u8 *)*(void **)((u8 *)lbl_80367140 + 0xC) + 4);
-            *(f32 *)((u8 *)e + 0x1C) = f1;
-            *(f32 *)((u8 *)e + 0x20) = f0;
+            *(f32 *)((u8 *)e + 0x1C) = 1.0f;
+            *(f32 *)((u8 *)e + 0x20) = 0.0f;
             *(s16 *)((u8 *)e + 0x24) = 0;
             *(s16 *)((u8 *)e + 0x26) = 0;
             p = fn_8018D900(1);
@@ -308,15 +305,39 @@ void fn_80007898(u8 arg0) {
 }
 
 #pragma global_optimizer on
-typedef struct {
-    u8 *next;          /* 0x00 */
-    void *res;         /* 0x04 */
+#pragma push
+#pragma inline_max_size(3000)
+#pragma inline_max_total_size(20000)
+typedef void (*DrawPrimCallback)(u32, void *, void *, void *, u8);
+typedef struct DrawPrim {
+    struct DrawPrim *next;  /* 0x00 */
+    void *res;              /* 0x04 */
     u8 pad8[4];
-    s16 mtx;           /* 0x0C */
+    s16 mtx;                /* 0x0C, matrix slot; -1 = not loaded */
     u8 padE[2];
-    u16 flags;         /* 0x10 */
-    u8 x12, x13, x14;  /* 0x12..0x14 */
+    u16 flags;              /* 0x10 */
+    u8 x12, x13, x14;
+    u8 pad15[3];
+    f32 z;                  /* 0x18 */
+    DrawPrimCallback callback; /* 0x1C */
+    void *arg;              /* 0x20 */
+    u8 x24[0x20];
+    u8 x44[0xC];
+    f32 pos[3][4];          /* 0x50 */
 } DrawPrim;
+typedef struct DrawState {
+    u8 pad0[8];
+    DrawPrim **heap;        /* 0x08 */
+    DrawPrim *list;         /* 0x0C */
+    u8 pad10[0x80];
+    s16 count;              /* 0x90 */
+    u8 pad92[2];
+    f32 nearA, farA;        /* 0x94 */
+    f32 nearB, farB;        /* 0x9C */
+    u32 ticks;              /* 0xA4 */
+    u8 padA8;
+    u8 alpha;               /* 0xA9 */
+} DrawState;
 
 static inline void DrawPrim_Setup2D(void)
 {
@@ -363,167 +384,178 @@ static inline void DrawPrim_SetTranslucent(void)
     GXSetAlphaCompare(7, 0, 1, 7, 0);
 }
 
-typedef void (*DrawPrimCallback)(u32, void *, void *, void *, u8);
-
-/* Draws the primitive at *cursor (scissor restore, callbacks, matrices). */
-#define DRAW_PRIM_BODY()                                                                   \
-    GXGetScissor(&curLeft, &curTop, &curWidth, &curHeight);                                \
-    if (left != curLeft || top != curTop || width != curWidth || height != curHeight) {    \
-        GXSetScissor(left, top, width, height);                                            \
-    }                                                                                      \
-    node = *cursor;                                                                        \
-    if (node->flags & 0x1000) {                                                            \
-        (*(DrawPrimCallback *)((u8 *)node + 0x1C))(node->flags, *(void **)((u8 *)node + 0x20), (u8 *)node + 0x24, (u8 *)node + 0x44, node->x12); \
-    } else {                                                                               \
-        fn_80009728(node->flags, (u8 *)node + 0x24, (u8 *)node + 0x44, node->x12);         \
-    }                                                                                      \
-    if ((*cursor)->mtx < 0) {                                                              \
-        walker = cursor;                                                                   \
-        \
-        j = 0;                                                                             \
-        while (*walker != 0 && j < 10) {                                                   \
-            if ((*walker)->flags & 0x400) {                                                \
-                (*walker)->mtx = lbl_802837B0[j];                                          \
-                GXLoadPosMtxImm((u8 *)*walker + 0x50, lbl_802837B0[j]);                    \
-                break;                                                                     \
-            }                                                                              \
-            (*walker)->mtx = lbl_802837B0[j];                                              \
-            GXLoadPosMtxImm((u8 *)*walker + 0x50, lbl_802837B0[j]);                        \
-            walker++;                                                                      \
-            j++;                                                                           \
-        }                                                                                  \
-    }                                                                                      \
-    GXSetCurrentMtx((*cursor)->mtx);                                                       \
-    node = *cursor;                                                                        \
-    if (node->flags & 0x2000) {                                                            \
-        (*(DrawPrimCallback *)((u8 *)node + 0x1C))(node->flags, *(void **)((u8 *)node + 0x20), (u8 *)node + 0x24, (u8 *)node + 0x44, node->x12); \
-    }                                                                                      \
-    alpha = lbl_80367140[0xA9];                                                            \
-    if (alpha == 0xFF || ((*cursor)->flags & 0x400)) {                                     \
-        fn_80009008((*cursor)->res, (*cursor)->x13, (*cursor)->x14);                       \
-    } else if (alpha != 0) {                                                               \
-        node = *cursor;                                                                    \
-        fn_80009008(node->res, (u8)((s32)(alpha * node->x13) >> 8), node->x14);            \
-    }                                                                                      \
-    node = *cursor;                                                                        \
-    if (node->flags & 0x4000) {                                                            \
-        (*(DrawPrimCallback *)((u8 *)node + 0x1C))(node->flags, *(void **)((u8 *)node + 0x20), (u8 *)node + 0x24, (u8 *)node + 0x44, node->x12); \
-    }                                                                                      \
-    flags = (*cursor)->flags;                                                              \
-    if (flags & 0x400) {                                                                   \
-        if (!(flags & 0xF0)) {                                                             \
-            DrawPrim_SetOpaque();                                                          \
-        } else {                                                                           \
-            DrawPrim_SetTranslucent();                                                     \
-        }                                                                                  \
-        DrawPrim_Setup2D();                                                                \
-    }
-
-void fn_80007B04(void)
-{
-    extern u8 *lbl_80367140;
+#define DRAW_STATE (*(DrawState **)&lbl_80367140)
+/* Load the matrices of the next primitives into the ten slots. */
+static inline void DrawPrim_LoadMatrices(DrawPrim **p) {
     extern s16 lbl_802837B0[];
-    u32 OSGetTick(void);
-    void GXSetViewport(f32, f32, f32, f32, f32, f32);
-    void GXSetScissor(u32, u32, u32, u32);
     void GXLoadPosMtxImm(void *, s32);
+    s32 i;
+    for (i = 0; *p != 0 && i < 10; i++) {
+        if ((*p)->flags & 0x400) {
+            (*p)->mtx = lbl_802837B0[i];
+            GXLoadPosMtxImm((*p)->pos, lbl_802837B0[i]);
+            break;
+        }
+        (*p)->mtx = lbl_802837B0[i];
+        GXLoadPosMtxImm((*p)->pos, lbl_802837B0[i]);
+        p++;
+    }
+}
+static inline void DrawPrim_Call(DrawPrim *p) {
+    p->callback(p->flags, p->arg, p->x24, p->x44, p->x12);
+}
+/* Draw the primitive at *cursor (scissor restore, callbacks, matrices). */
+static inline void DrawPrim_Draw(DrawPrim **cursor, u32 *left, u32 *top, u32 *width, u32 *height,
+                                 u32 *curLeft, u32 *curTop, u32 *curWidth, u32 *curHeight) {
+    extern u8 *lbl_80367140;
+    void GXSetScissor(u32, u32, u32, u32);
     void GXSetCurrentMtx(s32);
     void GXGetScissor(u32 *, u32 *, u32 *, u32 *);
     void fn_80009728(u32, void *, void *, s32);
     void fn_80009008(void *, u8, u8);
+    u32 alpha;
+    u32 flags;
+    DrawPrim *p;
 
+    GXGetScissor(curLeft, curTop, curWidth, curHeight);
+    if (*left != *curLeft || *top != *curTop || *width != *curWidth || *height != *curHeight) {
+        GXSetScissor(*left, *top, *width, *height);
+    }
+    p = *cursor;
+    if (p->flags & 0x1000) {
+        DrawPrim_Call(p);
+    } else {
+        fn_80009728(p->flags, p->x24, p->x44, p->x12);
+    }
+    if ((*cursor)->mtx < 0) {
+        DrawPrim_LoadMatrices(cursor);
+    }
+    GXSetCurrentMtx((*cursor)->mtx);
+    p = *cursor;
+    if (p->flags & 0x2000) {
+        DrawPrim_Call(p);
+    }
+    alpha = DRAW_STATE->alpha;
+    if (alpha == 0xFF || ((*cursor)->flags & 0x400)) {
+        fn_80009008((*cursor)->res, (*cursor)->x13, (*cursor)->x14);
+    } else if (alpha != 0) {
+        fn_80009008((*cursor)->res, (u8)((s32)(alpha * (*cursor)->x13) >> 8), (*cursor)->x14);
+    }
+    p = *cursor;
+    if (p->flags & 0x4000) {
+        DrawPrim_Call(p);
+    }
+    flags = (*cursor)->flags;
+    if (flags & 0x400) {
+        if (!(flags & 0xF0)) {
+            DrawPrim_SetOpaque();
+        } else {
+            DrawPrim_SetTranslucent();
+        }
+        DrawPrim_Setup2D();
+    }
+}
+/* Take the pointer array for the frame's primitives (plus the end mark) off the heap. */
+static inline DrawPrim **DrawPrim_AllocList(void) {
+    extern u8 *lbl_80367140;
+    DrawPrim **mem = DRAW_STATE->heap;
+    DRAW_STATE->heap = mem + (DRAW_STATE->count + 1);
+    return mem;
+}
+/* Collect the frame's primitives in an array, far ones first. */
+static inline DrawPrim **DrawPrim_Sort(void) {
+    extern u8 *lbl_80367140;
+    DrawPrim **items;
+    DrawPrim **p;
+    DrawPrim **q;
+    DrawPrim *node;
+    DrawPrim *a;
     u8 changed;
+    s32 i;
+
+    items = DrawPrim_AllocList();
+    changed = 1;
+    p = items;
+    for (node = DRAW_STATE->list; node != 0; node = node->next) {
+        *p++ = node;
+        if ((node->flags & 0xF0) == 0) {
+            if (node->flags & 0x800)
+                node->z = 2000.0f;
+            else
+                node->z = 2001.0f;
+        } else if (node->flags & 0x800) {
+            node->z += 1000.0f;
+        }
+    }
+    while (changed) {
+        changed = 0;
+        q = items;
+        for (i = 0; i < DRAW_STATE->count - 1; i++) {
+            if (q[0]->z < q[1]->z) {
+                a = q[0];
+                q[0] = q[1];
+                q[1] = a;
+                changed = 1;
+            }
+            q++;
+        }
+    }
+    items[DRAW_STATE->count] = 0;
+    return items;
+}
+
+void fn_80007B04(void) {
+    extern u8 *lbl_80367140;
+    u32 OSGetTick(void);
+    void GXSetViewport(f32, f32, f32, f32, f32, f32);
+    void GXGetScissor(u32 *, u32 *, u32 *, u32 *);
     u32 left;
     u32 top;
-    u32 alpha;
     u32 width;
     u32 height;
     u32 curLeft;
-    DrawPrim *a;
-    DrawPrim **items;
-    DrawPrim *node;
     u32 curTop;
-    s32 j;
-    s32 k;
-    DrawPrim **walker;
-    u32 flags;
-    DrawPrim **cursor;
     u32 curWidth;
-    u8 *prim;
-    DrawPrim *b;
     u32 curHeight;
+    DrawPrim **cursor;
 
-    *(u32 *)(lbl_80367140 + 0xA4) = OSGetTick();
+    DRAW_STATE->ticks = OSGetTick();
     DrawPrim_Setup2D();
-
-    items = *(DrawPrim ***)(lbl_80367140 + 8);
-    *(DrawPrim ***)(lbl_80367140 + 8) = items + (*(s16 *)(lbl_80367140 + 0x90) + 1);
-    cursor = items;
-    changed = 1;
-    for (node = *(DrawPrim **)(lbl_80367140 + 0xC); node != 0; node = (DrawPrim *)node->next) {
-        *cursor++ = node;
-        flags = node->flags;
-        if ((flags & 0xF0) == 0) {
-            if (flags & 0x800)
-                *(f32 *)((u8 *)node + 0x18) = 2000.0f;
-            else
-                *(f32 *)((u8 *)node + 0x18) = 2001.0f;
-        } else if (flags & 0x800) {
-            *(f32 *)((u8 *)node + 0x18) += 1000.0f;
-        }
-    }
-
-    while (changed) {
-        changed = 0;
-        cursor = items;
-        for (k = 0; k < *(s16 *)(lbl_80367140 + 0x90) - 1; k++, cursor++) {
-            a = cursor[0];
-            b = cursor[1];
-            if (*(f32 *)((u8 *)a + 0x18) < *(f32 *)((u8 *)b + 0x18)) {
-                cursor[0] = b;
-                changed = 1;
-                cursor[1] = a;
-            }
-        }
-    }
-
-    items[*(s16 *)(lbl_80367140 + 0x90)] = 0;
-    cursor = items;
+    cursor = DrawPrim_Sort();
     GXGetScissor(&left, &top, &width, &height);
-    GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, *(f32 *)(lbl_80367140 + 0x9C), *(f32 *)(lbl_80367140 + 0xA0));
+    GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, DRAW_STATE->nearB, DRAW_STATE->farB);
     DrawPrim_SetOpaque();
     while (*cursor != 0) {
-        flags = (*cursor)->flags;
-        if (flags & 0xF0) goto pass3;
-        if (flags & 0x800) goto pass2;
-        DRAW_PRIM_BODY()
+        if ((*cursor)->flags & 0xF0) goto pass3;
+        if ((*cursor)->flags & 0x800) goto pass2;
+        DrawPrim_Draw(cursor, &left, &top, &width, &height, &curLeft, &curTop, &curWidth, &curHeight);
         cursor++;
     }
 pass2:
-    GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, *(f32 *)(lbl_80367140 + 0x94), *(f32 *)(lbl_80367140 + 0x98));
+    GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, DRAW_STATE->nearA, DRAW_STATE->farA);
     while (*cursor != 0) {
         if ((*cursor)->flags & 0xF0) goto pass3;
-        DRAW_PRIM_BODY()
+        DrawPrim_Draw(cursor, &left, &top, &width, &height, &curLeft, &curTop, &curWidth, &curHeight);
         cursor++;
     }
 pass3:
-    GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, *(f32 *)(lbl_80367140 + 0x94), *(f32 *)(lbl_80367140 + 0x98));
+    GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, DRAW_STATE->nearA, DRAW_STATE->farA);
     DrawPrim_SetTranslucent();
     while (*cursor != 0) {
         if (!((*cursor)->flags & 0x800)) goto pass4;
-        DRAW_PRIM_BODY()
+        DrawPrim_Draw(cursor, &left, &top, &width, &height, &curLeft, &curTop, &curWidth, &curHeight);
         cursor++;
     }
 pass4:
-    GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, *(f32 *)(lbl_80367140 + 0x9C), *(f32 *)(lbl_80367140 + 0xA0));
+    GXSetViewport(0.0f, 0.0f, 640.0f, 480.0f, DRAW_STATE->nearB, DRAW_STATE->farB);
     while (*cursor != 0) {
-        DRAW_PRIM_BODY()
+        DrawPrim_Draw(cursor, &left, &top, &width, &height, &curLeft, &curTop, &curWidth, &curHeight);
         cursor++;
     }
-    prim = lbl_80367140;
-    *(u32 *)(prim + 0xA4) = OSGetTick() - *(u32 *)(prim + 0xA4);
-    lbl_80367140[0xA9] = 0xFF;
+    DRAW_STATE->ticks = OSGetTick() - DRAW_STATE->ticks;
+    DRAW_STATE->alpha = 0xFF;
 }
+#pragma pop
 
 #pragma global_optimizer on
 void fn_80008B94(void);

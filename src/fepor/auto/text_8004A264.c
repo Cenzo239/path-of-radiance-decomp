@@ -658,7 +658,50 @@ void fn_8004A264(void *arg0) {
 }
 
 #pragma use_lmw_stmw on
-#pragma global_optimizer off
+#pragma global_optimizer reset
+typedef struct MapWork_8004A2EC {
+    s32 width;                  /* 0x0000 */
+    s32 height;                 /* 0x0004 */
+    u8 pad0008[0x6106];
+    s16 zone[0x1000];           /* 0x610E: >= 0 on tiles drawn in the first colour set */
+    u8 pad810E[0x4080];
+    u16 zone2[0x1000];          /* 0xC18E: != 0 on tiles drawn in the second colour set */
+    s8 hidden[0x1000];          /* 0xE18E: != 0 on tiles that are not drawn */
+} MapWork_8004A2EC;
+
+typedef struct GridProc_8004A2EC {
+    u8 pad00[0x30];
+    s32 timer;
+    f32 grow;                   /* 0x34: 0 -> 1 while the tiles open */
+} GridProc_8004A2EC;
+
+static inline void Corner_8004A2EC(f32 x, f32 y, f32 z, u8 *c) {
+    *(volatile f32 *)0xCC008000 = x;
+    *(volatile f32 *)0xCC008000 = y;
+    *(volatile f32 *)0xCC008000 = z;
+    *(volatile u8 *)0xCC008000 = c[0];
+    *(volatile u8 *)0xCC008000 = c[1];
+    *(volatile u8 *)0xCC008000 = c[2];
+    *(volatile u8 *)0xCC008000 = c[3];
+}
+
+/* One tile, opened from its corner (x, y + 1) by grow; c holds a colour per vertex. */
+static inline void Quad_8004A2EC(s8 x, s8 y, f32 grow, u8 *c) {
+    f32 fn_8002300C(void *, s8, s8, s32);
+    void GXBegin(s32, s32, s32);
+    extern u8 lbl_802CA518[];
+    f32 left = x;
+    f32 top = 1.0f + y - grow;
+    f32 right = left + grow;
+    f32 bottom = y + 1;
+
+    GXBegin(0x98, 0, 4);
+    Corner_8004A2EC(left, top, fn_8002300C(lbl_802CA518, x, y, 0), c);
+    Corner_8004A2EC(right, top, fn_8002300C(lbl_802CA518, x, y, 1), c + 4);
+    Corner_8004A2EC(left, bottom, fn_8002300C(lbl_802CA518, x, y, 2), c + 8);
+    Corner_8004A2EC(right, bottom, fn_8002300C(lbl_802CA518, x, y, 3), c + 12);
+}
+
 void fn_8004A2EC(void *arg0) {
 u8 fn_800AA188(void);
 void GXClearVtxDesc(void);
@@ -678,28 +721,12 @@ void PSMTXConcat(void *, void *, void *);
 void GXLoadPosMtxImm(void *, s32);
 void GXSetCurrentMtx(s32);
 void GXSetBlendMode(s32, s32, s32, s32);
-void GXBegin(s32, s32, s32);
-f32 fn_8002300C(void *, s8, s8, s32);
 void fn_80066D00(s32);
 extern u8 lbl_802CA518[];
 extern u8 lbl_80285828[];
-    f32 sp8[12];
-    register f32 f31v;
-    s32 idx;
-    unsigned yOff;
-    register u8 *ca;
     s8 y;
-    u8 *cell;
-    register f32 k8c;
     s8 x;
-    f64 k90;
-    register f32 z;
-    register u8 *pal;
-    f32 margin;
-    u8 *row;
-    int y1;
-    f32 f25v, f26v, f27v, f28v;
-    s32 th;
+    f32 mtx[12];
 
     if (fn_800AA188() != 0) {
         GXClearVtxDesc();
@@ -715,121 +742,22 @@ extern u8 lbl_80285828[];
         GXSetNumTexGens(0);
         GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
         GXSetCullMode(0);
-        PSMTXTrans(sp8, (0.0f), (0.0f), (-0.02f));
-        PSMTXConcat(fn_80067FDC(), sp8, sp8);
-        GXLoadPosMtxImm(sp8, 0);
+        PSMTXTrans(mtx, (0.0f), (0.0f), (-0.02f));
+        PSMTXConcat(fn_80067FDC(), mtx, mtx);
+        GXLoadPosMtxImm(mtx, 0);
         GXSetCurrentMtx(0);
         GXSetBlendMode(1, 4, 1, 0);
-        pal = lbl_80285828;
-        ca = lbl_802CA518;
-        k8c = (1.0f);
-        k90 = (4503601774854144.0);
-        y = *(s32 *)(ca + 4) - 1;
-        yOff = y << 6;
-        row = ca + yOff;
-        goto y_test;
-        do {
-            x = *(s32 *)ca - 1;
-            y1 = (s8)y + 1;
-            f31v = k8c + (f32)(s8)y;
-            idx = x + yOff;
-            cell = row + x;
-            goto x_test;
-            do {
-                if ((s8)*(cell + 0xE18E) == 0) {
-                    th = *(s16 *)(lbl_802CA518 + (idx << 1) + 0x610E);
-                    if (th >= 0) {
-                        margin = *(f32 *)((u8 *)arg0 + 0x34);
-                        f26v = f31v - margin;
-                        f25v = (f32)x;
-                        f27v = f25v + margin;
-                        f28v = (f32)y1;
-                        GXBegin(0x98, 0, 4);
-                        z = fn_8002300C(lbl_802CA518, x, y, 0);
-                        *(f32 *)0xCC008000 = f25v;
-                        *(f32 *)0xCC008000 = f26v;
-                        *(f32 *)0xCC008000 = z;
-                        *(u8 *)0xCC008000 = pal[0x10];
-                        *(u8 *)0xCC008000 = pal[0x11];
-                        *(u8 *)0xCC008000 = pal[0x12];
-                        *(u8 *)0xCC008000 = pal[0x13];
-                        z = fn_8002300C(lbl_802CA518, x, y, 1);
-                        *(f32 *)0xCC008000 = f26v;
-                        *(f32 *)0xCC008000 = f27v;
-                        *(f32 *)0xCC008000 = z;
-                        *(u8 *)0xCC008000 = pal[0x14];
-                        *(u8 *)0xCC008000 = pal[0x15];
-                        *(u8 *)0xCC008000 = pal[0x16];
-                        *(u8 *)0xCC008000 = pal[0x17];
-                        z = fn_8002300C(lbl_802CA518, x, y, 2);
-                        *(f32 *)0xCC008000 = f28v;
-                        *(f32 *)0xCC008000 = f25v;
-                        *(f32 *)0xCC008000 = z;
-                        *(u8 *)0xCC008000 = pal[0x18];
-                        *(u8 *)0xCC008000 = pal[0x19];
-                        *(u8 *)0xCC008000 = pal[0x1A];
-                        *(u8 *)0xCC008000 = pal[0x1B];
-                        z = fn_8002300C(lbl_802CA518, x, y, 3);
-                        *(f32 *)0xCC008000 = f27v;
-                        *(f32 *)0xCC008000 = f28v;
-                        *(f32 *)0xCC008000 = z;
-                        *(u8 *)0xCC008000 = pal[0x1C];
-                        *(u8 *)0xCC008000 = pal[0x1D];
-                        *(u8 *)0xCC008000 = pal[0x1E];
-                        *(u8 *)0xCC008000 = pal[0x1F];
-                    } else if (*(u16 *)(lbl_802CA518 + (idx << 1) + 0xC18E) != 0) {
-                        margin = *(f32 *)((u8 *)arg0 + 0x34);
-                        f27v = f31v - margin;
-                        f28v = (f32)x;
-                        f26v = f28v + margin;
-                        f25v = (f32)y1;
-                        GXBegin(0x98, 0, 4);
-                        z = fn_8002300C(lbl_802CA518, x, y, 0);
-                        *(f32 *)0xCC008000 = f28v;
-                        *(f32 *)0xCC008000 = f27v;
-                        *(f32 *)0xCC008000 = z;
-                        *(u8 *)0xCC008000 = pal[0x20];
-                        *(u8 *)0xCC008000 = pal[0x21];
-                        *(u8 *)0xCC008000 = pal[0x22];
-                        *(u8 *)0xCC008000 = pal[0x23];
-                        z = fn_8002300C(lbl_802CA518, x, y, 1);
-                        *(f32 *)0xCC008000 = f27v;
-                        *(f32 *)0xCC008000 = f26v;
-                        *(f32 *)0xCC008000 = z;
-                        *(u8 *)0xCC008000 = pal[0x24];
-                        *(u8 *)0xCC008000 = pal[0x25];
-                        *(u8 *)0xCC008000 = pal[0x26];
-                        *(u8 *)0xCC008000 = pal[0x27];
-                        z = fn_8002300C(lbl_802CA518, x, y, 2);
-                        *(f32 *)0xCC008000 = f25v;
-                        *(f32 *)0xCC008000 = f28v;
-                        *(f32 *)0xCC008000 = z;
-                        *(u8 *)0xCC008000 = pal[0x28];
-                        *(u8 *)0xCC008000 = pal[0x29];
-                        *(u8 *)0xCC008000 = pal[0x2A];
-                        *(u8 *)0xCC008000 = pal[0x2B];
-                        z = fn_8002300C(lbl_802CA518, x, y, 3);
-                        *(f32 *)0xCC008000 = f26v;
-                        *(f32 *)0xCC008000 = f25v;
-                        *(f32 *)0xCC008000 = z;
-                        *(u8 *)0xCC008000 = pal[0x2C];
-                        *(u8 *)0xCC008000 = pal[0x2D];
-                        *(u8 *)0xCC008000 = pal[0x2E];
-                        *(u8 *)0xCC008000 = pal[0x2F];
+        for (y = ((MapWork_8004A2EC *)lbl_802CA518)->height - 1; y >= 0; y--) {
+            for (x = ((MapWork_8004A2EC *)lbl_802CA518)->width - 1; x >= 0; x--) {
+                if (((MapWork_8004A2EC *)lbl_802CA518)->hidden[x + (y << 6)] == 0) {
+                    if (((MapWork_8004A2EC *)lbl_802CA518)->zone[x + (y << 6)] >= 0) {
+                        Quad_8004A2EC(x, y, ((GridProc_8004A2EC *)arg0)->grow, lbl_80285828 + 0x10);
+                    } else if (((MapWork_8004A2EC *)lbl_802CA518)->zone2[x + (y << 6)] != 0) {
+                        Quad_8004A2EC(x, y, ((GridProc_8004A2EC *)arg0)->grow, lbl_80285828 + 0x20);
                     }
                 }
-                cell--;
-                idx -= 1;
-                x -= 1;
-            x_test:
-                ;
-            } while ((s8)x >= 0);
-            row -= 0x40;
-            yOff -= 0x40;
-            y--;
-        y_test:
-            ;
-        } while ((s8)y >= 0);
+            }
+        }
         fn_80066D00(-1);
     }
 }

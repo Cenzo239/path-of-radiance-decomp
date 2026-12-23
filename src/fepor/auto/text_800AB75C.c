@@ -340,91 +340,52 @@ void fn_800AB75C(void *arg0) { Body_fn_800AB75C(arg0); }
 #pragma pop
 
 #pragma cplusplus on
-#pragma opt_strength_reduction off
+#pragma opt_strength_reduction reset
 extern "C" void *fn_8001C4FC(void *, void *);
 extern "C" void fn_8001D580(void *);
 #pragma cplusplus off
-void fn_800ABA3C(void) {
+typedef struct { u32 id; u32 unk4; } Item_800ABA3C;
+
+typedef struct {                /* 0x10 */
+    u32 unk0;
+    Item_800ABA3C item;         /* 0x04: id 0 = empty */
+    u8 usable;                  /* 0x0C */
+    u8 pad0D[3];
+} Slot_800ABA3C;
+
+/* Closes the gaps in one group of four slots: its items move to the front, in order. */
+static inline void Pack_800ABA3C(s32 group) {
     void fn_8001C76C(void *);
     void fn_8001D580(void *);
     void fn_8001C4FC(void *, void *);
     void fn_8001C5F8(void*, s16);
-    typedef struct {
-        u32 unk0;
-        u32 unk4;
-    } Item;
     extern u8 lbl_80312ACC[];
-    u8 *base;
-    s32 i, n;
-    Item *q;
-    Item *qa;
-    u8 *p;
-    u8 *dst;
-    u8 *check;
-    {
-        Item a[4];
-        fn_8001C76C(&a[0]); fn_8001C76C(&a[1]); fn_8001C76C(&a[2]); fn_8001C76C(&a[3]);
-
-        q = a;
-        for (i = 0, qa = q; i < 4; i++, qa++) fn_8001D580(qa);
-        base = lbl_80312ACC;
-        for (i = 0, n = 0, p = base; i < 4; i++, p += 16) {
-            if (*(u32 *)(p + 4) != 0) {
-                fn_8001C4FC(&a[n++], p + 4);
-            }
-            fn_8001D580(p + 4);
+    Item_800ABA3C a[4];
+    s32 i;
+    s32 n;
+    fn_8001C76C(&a[0]);
+    fn_8001C76C(&a[1]);
+    fn_8001C76C(&a[2]);
+    fn_8001C76C(&a[3]);
+    for (i = 0; i < 4; i++) fn_8001D580(&a[i]);
+    for (i = 0, n = 0; i < 4; i++) {
+        if (((Slot_800ABA3C *)lbl_80312ACC + group * 4)[i].item.id != 0) {
+            fn_8001C4FC(&a[n++], &((Slot_800ABA3C *)lbl_80312ACC + group * 4)[i].item);
         }
-        for (i = 0, p = base; i < n; q++, p += 16, i++) fn_8001C4FC(p + 4, q);
-        fn_8001C5F8(&a[3], -1); fn_8001C5F8(&a[2], -1); fn_8001C5F8(&a[1], -1); fn_8001C5F8(&a[0], -1);
+        fn_8001D580(&((Slot_800ABA3C *)lbl_80312ACC + group * 4)[i].item);
     }
-    {
-        Item a[4];
-        fn_8001C76C(&a[0]); fn_8001C76C(&a[1]); fn_8001C76C(&a[2]); fn_8001C76C(&a[3]);
+    for (i = 0; i < n; i++) fn_8001C4FC(&((Slot_800ABA3C *)lbl_80312ACC + group * 4)[i].item, &a[i]);
+    fn_8001C5F8(&a[3], -1);
+    fn_8001C5F8(&a[2], -1);
+    fn_8001C5F8(&a[1], -1);
+    fn_8001C5F8(&a[0], -1);
+}
 
-        q = a;
-        for (i = 0, qa = q; i < 4; i++, qa++) fn_8001D580(qa);
-        dst = lbl_80312ACC + 64;
-        for (i = 0, n = 0, p = dst, check = base; i < 4; i++, p += 16, check += 16) {
-            if (*(u32 *)(check + 68) != 0) {
-                fn_8001C4FC(&a[n++], p + 4);
-            }
-            fn_8001D580(p + 4);
-        }
-        for (i = 0; i < n; q++, dst += 16, i++) fn_8001C4FC(dst + 4, q);
-        fn_8001C5F8(&a[3], -1); fn_8001C5F8(&a[2], -1); fn_8001C5F8(&a[1], -1); fn_8001C5F8(&a[0], -1);
-    }
-    {
-        Item a[4];
-        fn_8001C76C(&a[0]); fn_8001C76C(&a[1]); fn_8001C76C(&a[2]); fn_8001C76C(&a[3]);
-
-        q = a;
-        for (i = 0, qa = q; i < 4; i++, qa++) fn_8001D580(qa);
-        dst = lbl_80312ACC + 128;
-        for (i = 0, n = 0, p = dst, check = base; i < 4; i++, p += 16, check += 16) {
-            if (*(u32 *)(check + 132) != 0) {
-                fn_8001C4FC(&a[n++], p + 4);
-            }
-            fn_8001D580(p + 4);
-        }
-        for (i = 0; i < n; q++, dst += 16, i++) fn_8001C4FC(dst + 4, q);
-        fn_8001C5F8(&a[3], -1); fn_8001C5F8(&a[2], -1); fn_8001C5F8(&a[1], -1); fn_8001C5F8(&a[0], -1);
-    }
-    {
-        Item a[4];
-        fn_8001C76C(&a[0]); fn_8001C76C(&a[1]); fn_8001C76C(&a[2]); fn_8001C76C(&a[3]);
-
-        q = a;
-        for (i = 0, qa = q; i < 4; i++, qa++) fn_8001D580(qa);
-        dst = lbl_80312ACC + 192;
-        for (i = 0, n = 0, p = dst, check = base; i < 4; i++, p += 16, check += 16) {
-            if (*(u32 *)(check + 196) != 0) {
-                fn_8001C4FC(&a[n++], p + 4);
-            }
-            fn_8001D580(p + 4);
-        }
-        for (i = 0; i < n; q++, dst += 16, i++) fn_8001C4FC(dst + 4, q);
-        fn_8001C5F8(&a[3], -1); fn_8001C5F8(&a[2], -1); fn_8001C5F8(&a[1], -1); fn_8001C5F8(&a[0], -1);
-    }
+void fn_800ABA3C(void) {
+    Pack_800ABA3C(0);
+    Pack_800ABA3C(1);
+    Pack_800ABA3C(2);
+    Pack_800ABA3C(3);
 }
 void fn_800ABE74(void *arg0) {
     void fn_800AC0C0(void *);

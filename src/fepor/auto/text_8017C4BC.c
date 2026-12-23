@@ -1892,25 +1892,27 @@ void fn_8017CE1C(void *self, void *arg1) {
     extern f32 lbl_8036ABF0;
     extern f32 lbl_8036ABF4;
     extern f64 lbl_8036ABF8;
-    u8 flag;
+    void *title;
     void *unit;
-    s16 t29;
     u32 tpm;
-    f32 f2;
-    s16 t26;
-    u32 ms;
+    u32 tick;
     s32 t31;
     u32 bus;
-    u32 tick;
+    s16 t30;
+    f32 f2;
+    s16 t29;
+    s16 t26;
     s16 x;
     s16 y;
-    f32 ftmp;
-    s16 t30;
+    u32 ms;
     s16 h;
     void *str;
-    void *title;
+    void *str2;
+    u8 flag;
+    f32 ftmp;
     u8 v;
     s16 halfW;
+    s16 add;
 
     DrawFrame_8017CE1C(self);
     fn_80154C04(0, 0,
@@ -1936,8 +1938,7 @@ void fn_8017CE1C(void *self, void *arg1) {
     fn_8000A248();
     t30 = (s16)((s16)(*(s16 *)((u8 *)self + 0x16) - *(s16 *)((u8 *)self + 0x12)) >> 2);
     h = (s16)(*(s16 *)((u8 *)self + 0x18) - *(s16 *)((u8 *)self + 0x14));
-    ftmp = (f32)(fn_800102BC(-1, lbl_8036ABE0) >> 1);
-    t29 = (s16)((0.6666667f) * (f32)h - ftmp);
+    t29 = (s16)((0.6666667f) * (f32)h - (f32)(fn_800102BC(-1, lbl_8036ABE0) >> 1));
     t26 = (s16)((0.6666667f) * (f32)(s16)(*(s16 *)((u8 *)self + 0x18) - *(s16 *)((u8 *)self + 0x14)) - lbl_8036ABE4);
     fn_8001019C((s16)(t30 - 0x20), t29, 0x10, (u8 *)lbl_80278838 + 0x4B);
     fn_80154F1C((s16)(t30 + 0x20), (s16)(t26 + 2), 2, GetS16_8017CE1C((u8 *)self + 0x3E), 0x10);
@@ -1971,13 +1972,14 @@ void fn_8017CE1C(void *self, void *arg1) {
     fn_8000A258();
     fn_8000A174(0, (u16)(*(u32 *)((u8 *)self + 0x34) | 3));
     fn_8000A248();
-    str = fn_8000E0E4((u8 *)lbl_80278838 + 0x58);
-    t31 = fn_80010B78(str, -1, lbl_8036ABE0);
-    fn_8001003C(halfW, t29, 0x10, 1, 0, lbl_8036ABE0, lbl_8036ABE8, str);
-    t26 = *(s16 *)((u8 *)self + 0x3E);
+    str2 = fn_8000E0E4((u8 *)lbl_80278838 + 0x58);
+    t31 = fn_80010B78(str2, -1, lbl_8036ABE0);
+    fn_8001003C(halfW, t29, 0x10, 1, 0, lbl_8036ABE0, lbl_8036ABE8, str2);
+    add = *(s16 *)((u8 *)self + 0x3E);
     halfW += t31 + 4;
-    if (t26 != 0) {
-        v = (u8)(fn_800386B0(unit) + t26);
+    if ((s16)add != 0) {
+        v = fn_800386B0(unit);
+        v += (s16)add;
         if (v >= 0x64) {
             if (fn_8003863C(unit) == 0x27) {
                 v = 0xFF;

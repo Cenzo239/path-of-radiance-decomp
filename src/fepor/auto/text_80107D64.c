@@ -280,9 +280,9 @@ static inline s32 CellCost_80107D64(void *self, s32 x, s32 y, u8 useCost, u8 *hi
     void *fn_80019DBC(u8);
     extern u8 lbl_802CA518[];
     extern u16 lbl_802B14E4[];
-    s32 row = (s8)y << 6;
     s32 col = (s8)x;
-    u8 *cell = lbl_802CA518 + col + row;
+    s32 row;
+    u8 *cell = lbl_802CA518 + col + (row = (s8)y << 6);
     void *unit;
     if (*(u8 *)(*(u8 **)((u8 *)fn_80019DBC(cell[0x100D]) + 8) + 7) != 0) {
         return -1;
@@ -302,7 +302,8 @@ static inline s32 CellCost_80107D64(void *self, s32 x, s32 y, u8 useCost, u8 *hi
     }
     return 0;
 }
-static inline s32 PlaceCost_80107D64(void *self, s32 x, s32 y, u8 terrain, u8 useCost, s32 n, PlaceEntry *list, u8 *hi, u8 *m) {
+static inline s32 PlaceCost_80107D64(void *self, s32 x, s32 y, u8 terrain, u8 useCost, s32 n, PlaceEntry *list, u8 *m) {
+    u8 *hi = m + 0x10000;
     void *fn_80040844(void);
     u8 fn_80040B1C(void *, s32, s32);
     extern u8 lbl_802CA518[];
@@ -352,7 +353,6 @@ s32 fn_80107D64(void *arg0, s8 *arg1, s8 *arg2, u8 arg3, s32 arg4, void *arg5) {
     }
     if (PlaceCost0_80107D64(arg0, x, y, terrain, arg3) < 0) {
         u8 *m = lbl_802CA518;
-        u8 *hi = m + 0x10000;
         ring = 0;
         do {
             bestX = -1;
@@ -361,7 +361,7 @@ s32 fn_80107D64(void *arg0, s8 *arg1, s8 *arg2, u8 arg3, s32 arg4, void *arg5) {
             ring += 1;
             y -= 1;
             for (i = 0; i < ring; i++, x -= 1, y += 1) {
-                cost = PlaceCost_80107D64(arg0, x, y, terrain, arg3, arg4, (PlaceEntry *)arg5, hi, m);
+                cost = PlaceCost_80107D64(arg0, x, y, terrain, arg3, arg4, (PlaceEntry *)arg5, m);
                 if (cost >= 0 && cost < bestCost) {
                     bestCost = cost;
                     bestX = x;
@@ -369,7 +369,7 @@ s32 fn_80107D64(void *arg0, s8 *arg1, s8 *arg2, u8 arg3, s32 arg4, void *arg5) {
                 }
             }
             for (i = 0; i < ring; i++, x += 1, y += 1) {
-                cost = PlaceCost_80107D64(arg0, x, y, terrain, arg3, arg4, (PlaceEntry *)arg5, hi, m);
+                cost = PlaceCost_80107D64(arg0, x, y, terrain, arg3, arg4, (PlaceEntry *)arg5, m);
                 if (cost >= 0 && cost < bestCost) {
                     bestCost = cost;
                     bestX = x;
@@ -377,7 +377,7 @@ s32 fn_80107D64(void *arg0, s8 *arg1, s8 *arg2, u8 arg3, s32 arg4, void *arg5) {
                 }
             }
             for (i = 0; i < ring; i++, x += 1, y -= 1) {
-                cost = PlaceCost_80107D64(arg0, x, y, terrain, arg3, arg4, (PlaceEntry *)arg5, hi, m);
+                cost = PlaceCost_80107D64(arg0, x, y, terrain, arg3, arg4, (PlaceEntry *)arg5, m);
                 if (cost >= 0 && cost < bestCost) {
                     bestCost = cost;
                     bestX = x;
@@ -385,7 +385,7 @@ s32 fn_80107D64(void *arg0, s8 *arg1, s8 *arg2, u8 arg3, s32 arg4, void *arg5) {
                 }
             }
             for (i = 0; i < ring; i++, x -= 1, y -= 1) {
-                cost = PlaceCost_80107D64(arg0, x, y, terrain, arg3, arg4, (PlaceEntry *)arg5, hi, m);
+                cost = PlaceCost_80107D64(arg0, x, y, terrain, arg3, arg4, (PlaceEntry *)arg5, m);
                 if (cost >= 0 && cost < bestCost) {
                     bestCost = cost;
                     bestX = x;

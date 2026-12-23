@@ -270,154 +270,85 @@ fn_80050C50(child,fx,fy);
 }
 }
 
-static inline s32 GetU8w_800381EC(const void *p) { return *(const u8 *)p; }
-void fn_800381EC(void *arg0, s8 arg1) {
-    s8 var_r4;
-    s8 var_r5;
-    s8 var_r9;
-    s8 idx;
-    s32 ptr;
-    u8 var_r10;
-    u8 var_r6;
-    u8 lim_u;
-    u8 b;
-    s32 s;
-    s8 lim;
-
-    var_r4 = arg1;
-    {
-        void *c;
-        void *u;
-        c = *(void **)((u8 *)arg0 + 0x18C);
-        u = *(void **)((u8 *)arg0 + 0x188);
-        b = *(u8 *)((u8 *)arg0 + 0x1AB);
-        s = *(u8 *)((u8 *)c + 0x44);
-        lim_u = *(u8 *)((u8 *)c + 0x4C);
-        s = s + b;
-        b = *(u8 *)((u8 *)u + 0x1D);
-        lim = (s8)lim_u;
-        var_r9 = (s8)(b + s);
-    }
-    if (var_r9 > lim) {
-        var_r9 = lim;
-    }
-    if (var_r9 < 0) {
-        var_r9 = 0;
-    }
-    lim = 0;
-    if ((((*(u8 *)((u8 *)arg0 + 0x1D1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1CC) != 0)) {
-        idx = lim;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1D9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1D4) != 0)) {
-        idx = 1;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1E1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1DC) != 0)) {
-        idx = 2;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1E9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1E4) != 0)) {
-        idx = 3;
-    } else {
-        idx = -1;
-    }
-    if (idx < 0) {
-        ptr = 0;
-    } else {
-        ptr = (s8)idx * 8;
-        ptr = ptr + 0x1CC;
-        ptr = ptr + (s32)arg0;
-    }
-    var_r10 = 0;
-    if ((u32)ptr != 0) {
-        var_r10 = *(u8 *)((u8 *)*(void **)ptr + 0x1F);
-    }
-    if ((((*(u8 *)((u8 *)arg0 + 0x1F1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1EC) != 0)) {
-        idx = 0;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x1F9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1F4) != 0)) {
-        idx = 1;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x201) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1FC) != 0)) {
-        idx = 2;
-    } else if ((((*(u8 *)((u8 *)arg0 + 0x209) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x204) != 0)) {
-        idx = 3;
-    } else {
-        idx = -1;
-    }
-    if (idx < 0) {
-        ptr = 0;
-    } else {
-        ptr = (s8)idx * 8;
-        ptr = ptr + 0x1EC;
-        ptr = ptr + (s32)arg0;
-    }
-    if ((u32)ptr != 0) {
-        var_r10 = (u8)(s8)(var_r10 + *(u8 *)((u8 *)*(void **)ptr + 0x1F));
-    }
-    if (var_r4 > (s8)(var_r9 + (s8)var_r10)) {
-        {
-            void *c;
-            void *u;
-            c = *(void **)((u8 *)arg0 + 0x18C);
-            u = *(void **)((u8 *)arg0 + 0x188);
-            b = *(u8 *)((u8 *)arg0 + 0x1AB);
-            s = GetU8w_800381EC((u8 *)c + 0x44);
-            lim_u = *(u8 *)((u8 *)c + 0x4C);
-            s = b + s;
-            b = *(u8 *)((u8 *)u + 0x1D);
-            lim = (s8)lim_u;
-            var_r5 = (s8)(b + s);
+struct ItemSlot_800381EC {
+    s8 *item;
+    u8 pad;
+    u8 flags;
+    u8 pad2[2];
+};
+struct ClassData_800381EC { u8 pad[0x44]; u8 base[8]; s8 cap[8]; };
+struct CharData_800381EC { u8 pad[0x1D]; u8 base[8]; };
+struct Unit_800381EC {
+    u8 pad[0x188];
+    struct CharData_800381EC *chr;
+    struct ClassData_800381EC *cls;
+    u8 pad190[0x18];
+    s8 hp;
+    u8 pad1A9[2];
+    s8 bonus[8];
+    u8 pad1B3[0x19];
+    struct ItemSlot_800381EC weapons[4];
+    struct ItemSlot_800381EC items[4];
+};
+static inline struct ItemSlot_800381EC *Weapon_800381EC(struct Unit_800381EC *u) {
+    s8 index;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (((u->weapons[i].flags >> 7) & 1) && u->weapons[i].item != 0) {
+            index = i;
+            goto found;
         }
-        if (var_r5 > lim) {
-            var_r5 = lim;
-        }
-        if (var_r5 < 0) {
-            var_r5 = 0;
-        }
-        lim = 0;
-        if ((((*(u8 *)((u8 *)arg0 + 0x1D1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1CC) != 0)) {
-            idx = lim;
-        } else if ((((*(u8 *)((u8 *)arg0 + 0x1D9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1D4) != 0)) {
-            idx = 1;
-        } else if ((((*(u8 *)((u8 *)arg0 + 0x1E1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1DC) != 0)) {
-            idx = 2;
-        } else if ((((*(u8 *)((u8 *)arg0 + 0x1E9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1E4) != 0)) {
-            idx = 3;
-        } else {
-            idx = -1;
-        }
-        if (idx < 0) {
-            ptr = 0;
-        } else {
-            ptr = (s8)idx * 8;
-            ptr = ptr + 0x1CC;
-            ptr = ptr + (s32)arg0;
-        }
-        var_r6 = 0;
-        if ((u32)ptr != 0) {
-            var_r6 = *(u8 *)((u8 *)*(void **)ptr + 0x1F);
-        }
-        if ((((*(u8 *)((u8 *)arg0 + 0x1F1) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1EC) != 0)) {
-            idx = 0;
-        } else if ((((*(u8 *)((u8 *)arg0 + 0x1F9) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1F4) != 0)) {
-            idx = 1;
-        } else if ((((*(u8 *)((u8 *)arg0 + 0x201) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x1FC) != 0)) {
-            idx = 2;
-        } else if ((((*(u8 *)((u8 *)arg0 + 0x209) >> 7) & 1) != 0) && (*(u32 *)((u8 *)arg0 + 0x204) != 0)) {
-            idx = 3;
-        } else {
-            idx = -1;
-        }
-        if (idx < 0) {
-            ptr = 0;
-        } else {
-            ptr = (s8)idx * 8;
-            ptr = ptr + 0x1EC;
-            ptr = ptr + (s32)arg0;
-        }
-        if ((u32)ptr != 0) {
-            var_r6 = (u8)(s8)(var_r6 + *(u8 *)((u8 *)*(void **)ptr + 0x1F));
-        }
-        var_r4 = (s8)(var_r5 + (s8)var_r6);
     }
-    if (var_r4 < 0) {
-        var_r4 = 0;
+    index = -1;
+found:
+    if (index < 0) return 0;
+    return &u->weapons[index];
+}
+static inline struct ItemSlot_800381EC *Item_800381EC(struct Unit_800381EC *u) {
+    s8 index;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (((u->items[i].flags >> 7) & 1) && u->items[i].item != 0) {
+            index = i;
+            goto found;
+        }
     }
-    *(s8 *)((u8 *)arg0 + 0x1A8) = var_r4;
+    index = -1;
+found:
+    if (index < 0) return 0;
+    return &u->items[index];
+}
+static inline s8 HpBonus_800381EC(struct Unit_800381EC *u) {
+    s8 bonus = 0;
+    struct ItemSlot_800381EC *slot = Weapon_800381EC(u);
+    if (slot) bonus = slot->item[0x1F];
+    slot = Item_800381EC(u);
+    if (slot) bonus += slot->item[0x1F];
+    return bonus;
+}
+static inline s8 Limit_800381EC(s8 value, s32 cap) {
+    if (value > cap) value = cap;
+    if (value < 0) value = 0;
+    return value;
+}
+static inline s32 ClassBase_800381EC(struct ClassData_800381EC *c, s32 i) { return c->base[i]; }
+static inline s32 ChrBase_800381EC(struct CharData_800381EC *c, s32 i) { return c->base[i]; }
+static inline s8 BaseHp_800381EC(struct Unit_800381EC *u) {
+    struct ClassData_800381EC *cls = u->cls;
+    struct CharData_800381EC *chr = u->chr;
+    s32 grown = ChrBase_800381EC(chr, 0) + ClassBase_800381EC(cls, 0);
+    s8 value = u->bonus[0] + grown;
+    return Limit_800381EC(value, u->cls->cap[0]);
+}
+static inline s8 MaxHp_800381EC(struct Unit_800381EC *u) {
+    return BaseHp_800381EC(u) + HpBonus_800381EC(u);
+}
+/* Set the current HP, kept between 0 and the maximum. */
+void fn_800381EC(void *arg0, s32 hp) {
+    struct Unit_800381EC *u = (struct Unit_800381EC *)arg0;
+    if (hp > MaxHp_800381EC(u)) hp = MaxHp_800381EC(u);
+    if (hp < 0) hp = 0;
+    u->hp = hp;
 }
 
 u8 fn_80038570(s32 arg0);

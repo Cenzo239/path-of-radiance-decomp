@@ -5,21 +5,6 @@ void fn_801481CC(void *, s32);
 
 void fn_8002F6E8(void *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4);
 
-static inline void *map_find_xy(s32 *arg0, s8 arg1, s8 arg2) {
-    s32 *p;
-    s32 i;
-    s32 n;
-
-    n = *arg0;
-    p = arg0;
-    for (i = 0; i < n; p = (s32 *)((char *)p + 0x14), i++) {
-        if (arg1 == *(s8 *)((char *)p + 8) && arg2 == *(s8 *)((char *)p + 9)) {
-            return (void *)((char *)arg0 + i * 0x14 + 8);
-        }
-    }
-    return NULL;
-}
-
 static inline u8 *map_first(s32 *m) {
     s32 c;
     u8 *e;
@@ -388,17 +373,50 @@ extern "C" void fn_8002EF10(u8 *self);
 
 void fn_8002F0B0(void);
 #pragma cplusplus on
+/* One place on the base map: its position and the places next to it. */
+struct MapPlace { s8 x; s8 y; u8 pad2[2]; MapPlace *next; MapPlace *prev; u8 padC[8]; };
+struct MapPlaceTable { s32 count; s32 pad4; MapPlace places[1]; };
+struct MapCursor {
+    u8 pad0[0x34]; f32 posX; f32 posY; s8 oldX; s8 oldY; s8 x; s8 y; MapPlace *place; MapPlace *last;
+    inline void SetPlace(MapPlace *p) { place = p; if (p != 0) last = p; }
+    inline bool Moved() { return x != oldX || y != oldY; }
+    inline void MoveTo(f32 nx, f32 ny);
+};
+extern "C" {
+static inline MapPlace *FindPlace(s8 x, s8 y) {
+    extern s32 lbl_802EF4E0[];
+    for (s32 i = 0; i < ((MapPlaceTable *)lbl_802EF4E0)->count; i++) {
+        if (x == ((MapPlaceTable *)lbl_802EF4E0)->places[i].x && y == ((MapPlaceTable *)lbl_802EF4E0)->places[i].y) return &((MapPlaceTable *)lbl_802EF4E0)->places[i];
+    }
+    return 0;
+}
+}
+inline void MapCursor::MoveTo(f32 nx, f32 ny) {
+    oldX = x;
+    oldY = y;
+    posX = nx;
+    posY = ny;
+    x = (s8)posX;
+    y = (s8)posY;
+    if (oldX != x || oldY != y) SetPlace(FindPlace(x, y));
+}
+static inline MapPlace *StepPlace(MapPlace *cur, s32 buttons) {
+    MapPlace *to = 0;
+    if (buttons & 9) to = cur->next;
+    if (buttons & 6) to = cur->prev;
+    return to;
+}
+/* Move the base-map cursor: to the camera position without a direction held, else to the next or
+   previous place; tell the owner when the cursor has changed its place. */
 extern "C" void fn_8002F0D0(void *arg0, void *arg1) {
     void fn_800F214C(void);
     void fn_8014CBD8(void *, f32, f32);
     void fn_801475FC(void*, int);
     extern s32 *lbl_80367240;
     extern u8 lbl_80330708[];
-    extern s32 lbl_802EF4E0[];
-    extern f32 lbl_80368E08;
     extern u8 lbl_802694B8[];
     struct Obj {
-        u8 pad[4];
+        s32 state;
         virtual void v0(void *) = 0;
         virtual void v1(void *) = 0;
         virtual void v2(void *) = 0;
@@ -406,95 +424,28 @@ extern "C" void fn_8002F0D0(void *arg0, void *arg1) {
         virtual void v4(void *) = 0;
         virtual void v5(void *) = 0;
     };
-    void *found;
-    void *var_r31;
-    void *cur;
-    s32 flags;
-    u8 changed;
-    u8 temp_r4;
-    f32 fa;
-    f32 fb;
-    u8 t0;
-    u8 t1;
+    MapCursor *cursor = (MapCursor *)arg1;
 
     if ((lbl_80367240[1] & 0xF) == 0) {
         fn_800F214C();
-        t0 = ((u8 *)arg1)[0x3E];
-        fa = *(f32 *)(lbl_80330708 + 0x538);
-        fb = *(f32 *)(lbl_80330708 + 0x534);
-        ((u8 *)arg1)[0x3C] = t0;
-        t1 = ((u8 *)arg1)[0x3F];
-        ((u8 *)arg1)[0x3D] = t1;
-        *(f32 *)((u8 *)arg1 + 0x34) = fb;
-        *(f32 *)((u8 *)arg1 + 0x38) = fa;
-        ((u8 *)arg1)[0x3E] = (u8)(s32)*(f32 *)((u8 *)arg1 + 0x34);
-        ((u8 *)arg1)[0x3F] = (u8)(s32)*(f32 *)((u8 *)arg1 + 0x38);
-        if ((s8)((u8 *)arg1)[0x3C] != (s8)(temp_r4 = ((u8 *)arg1)[0x3E]) ||
-            (s8)((u8 *)arg1)[0x3D] != (s8)((u8 *)arg1)[0x3F]) {
-            found = map_find_xy(lbl_802EF4E0, temp_r4, ((u8 *)arg1)[0x3F]);
-            *(void **)((u8 *)arg1 + 0x40) = found;
-            if (found != NULL) {
-                *(void **)((u8 *)arg1 + 0x44) = found;
-            }
-        }
+        f32 my = *(f32 *)(lbl_80330708 + 0x538);
+        f32 mx = *(f32 *)(lbl_80330708 + 0x534);
+        cursor->MoveTo(mx, my);
     } else {
-        flags = lbl_80367240[3];
-        var_r31 = NULL;
-        cur = *(void **)((u8 *)arg1 + 0x44);
-        if (flags & 9) {
-            var_r31 = *(void **)((u8 *)cur + 4);
-        }
-        if (flags & 6) {
-            var_r31 = *(void **)((u8 *)cur + 8);
-        }
-        if (var_r31 == NULL) {
-            goto end;
-        }
-        if (var_r31 != cur) {
-            goto do_body;
-        }
-        goto end;
-    do_body:
-        {
-            s8 c0 = ((u8 *)var_r31)[0];
-            s8 c1 = ((u8 *)var_r31)[1];
-            t0 = ((u8 *)arg1)[0x3E];
-            ((u8 *)arg1)[0x3C] = t0;
-            t1 = ((u8 *)arg1)[0x3F];
-            ((u8 *)arg1)[0x3D] = t1;
-            *(f32 *)((u8 *)arg1 + 0x34) = lbl_80368E08 + (f32)c0;
-            *(f32 *)((u8 *)arg1 + 0x38) = lbl_80368E08 + (f32)c1;
-        }
-        ((u8 *)arg1)[0x3E] = (u8)(s32)*(f32 *)((u8 *)arg1 + 0x34);
-        ((u8 *)arg1)[0x3F] = (u8)(s32)*(f32 *)((u8 *)arg1 + 0x38);
-        temp_r4 = ((u8 *)arg1)[0x3E];
-        if ((s8)((u8 *)arg1)[0x3C] != (s8)temp_r4 ||
-            (s8)((u8 *)arg1)[0x3D] != (s8)((u8 *)arg1)[0x3F]) {
-            found = map_find_xy(lbl_802EF4E0, temp_r4, ((u8 *)arg1)[0x3F]);
-            *(void **)((u8 *)arg1 + 0x40) = found;
-            if (found != NULL) {
-                *(void **)((u8 *)arg1 + 0x44) = found;
-            }
-        }
-        fn_8014CBD8(lbl_80330708, (f32)(s8)((u8 *)var_r31)[0], (f32)(s8)((u8 *)var_r31)[1]);
+        s32 buttons = lbl_80367240[3];
+        MapPlace *to = StepPlace(cursor->last, buttons);
+        if (to == 0 || to == cursor->last) return;
+        s8 px = to->x;
+        s8 py = to->y;
+        cursor->MoveTo(0.5f + px, 0.5f + py);
+        fn_8014CBD8(lbl_80330708, (f32)to->x, (f32)to->y);
         fn_801475FC(lbl_802694B8 + 0x10C, 0x64);
-        *(void **)((u8 *)arg1 + 0x40) = var_r31;
-        if (var_r31 != NULL) {
-            *(void **)((u8 *)arg1 + 0x44) = var_r31;
-        }
+        cursor->SetPlace(to);
     }
-
-    changed = 0;
-    if ((s8)((u8 *)arg1)[0x3E] != (s8)((u8 *)arg1)[0x3C] ||
-        (s8)((u8 *)arg1)[0x3F] != (s8)((u8 *)arg1)[0x3D]) {
-        changed = 1;
+    if (cursor->Moved()) {
+        ((Obj *)arg0)->v5(cursor);
+        ((Obj *)arg0)->state = 0;
     }
-    if (changed) {
-        ((Obj *)arg0)->v5(arg1);
-        *(s32 *)arg0 = 0; /* only after a move (the draft cleared it always, also on the early exits) */
-    }
-end:
-    ;
 }
 #pragma cplusplus reset
 

@@ -348,6 +348,7 @@ void fn_80016628(s32 arg0) {
     s32 var_r29;
     u8 *temp_r27;
     s32 var_r27;
+    s32 unit_index;
 
     c.context = arg0;
     fn_8001594C(lbl_802CA264, 0);
@@ -387,14 +388,14 @@ void fn_80016628(s32 arg0) {
         var_r27 += 1;
         var_r28 += 0xC;
     } while (var_r27 < 8);
-    var_r27 = 0;
+    unit_index = 0;
     do {
         if (((u32) M2C_FIELD(c.units, u32 *, 0x180) == 0U) && ((u32) M2C_FIELD(c.units, u32 *, 0x184) == 0U)) {
             fn_80015718(lbl_802CA264 + (M2C_FIELD(M2C_FIELD(c.units, void **, 0x190), u8 *, 8) * 0xC), c.units);
         }
-        var_r27 += 1;
+        unit_index += 1;
         c.units += 0x280;
-    } while (var_r27 < 0x9F);
+    } while (unit_index < 0x9F);
 }
 #pragma optimization_level 3
 void fn_800167E4(void *arg0);

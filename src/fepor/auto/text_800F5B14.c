@@ -2785,6 +2785,7 @@ void fn_800F6550(s32 arg0, void *arg1) {
 #pragma optimization_level reset
 #pragma push
 #pragma fp_contract off
+#pragma opt_lifetimes off
 s32 fn_800F6B10(void *arg0, u8 arg1) {
 void **fn_801A7FF4(void *);
 void *fn_8001CB64(void *);
@@ -2805,7 +2806,10 @@ extern s32 lbl_80366E6C;
 extern f32 lbl_8036A06C, lbl_8036A078, lbl_8036A080, lbl_8036A090;
 extern f64 lbl_8036A088;
 
+    s32 var_r31;
     u8 *unit2;
+    u8 crit;
+    s32 var_r25;
     void **list;
     void *wpn;
     f32 temp_f0;
@@ -2818,7 +2822,6 @@ extern f64 lbl_8036A088;
     f32 var_f1;
     s32 *var_r3;
     void *temp_r30;
-    u8 flag_u8;
     void *temp_r31;
     s32 flag2;
     f32 temp_f1;
@@ -2826,15 +2829,14 @@ extern f64 lbl_8036A088;
     u8 ux;
     u8 uy;
     u8 bx;
+    u8 flag_u8;
     s16 t_y;
     u8 by;
     s32 sp8;
     u8 *base;
-    s32 var_r25;
     s32 flag;
     void *temp_r3;
     f32 var_f1_2;
-    s32 var_r31;
 
     base = (u8 *)lbl_80330EAC;
     unit2 = base + 0x2E0;
@@ -2868,13 +2870,13 @@ extern f64 lbl_8036A088;
         if (*fn_801A7FF4(unit2) != 0) {
             flag = (s32)(*(s16 *)(base + 0x29C) + 4) <= *(s16 *)(unit2 + 0x29C);
             temp_r3 = fn_8001CB64(fn_801A7FF4(unit2));
-            flag_u8 = flag | (u8)((*(u64 *)temp_r3 & 0x20ULL) != 0);
+            crit = flag | (u8)((*(u64 *)temp_r3 & 0x20ULL) != 0);
             var_r31 = *(s16 *)(unit2 + 0x298) - *(s16 *)(base + 0x29A);
             if (var_r31 < 0) {
                 var_r31 = 0;
             }
             var_f1 = lbl_8036A078 * (f32)*(s16 *)(unit2 + 0x2A2);
-            if (flag_u8 != 0) {
+            if (crit != 0) {
                 temp_f0 = lbl_8036A07C - var_f1;
                 var_f1_2 = lbl_8036A07C - (temp_f0 * temp_f0);
                 if (var_f1_2 > lbl_8036A07C) {

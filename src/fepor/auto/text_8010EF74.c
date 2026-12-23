@@ -639,7 +639,6 @@ static inline s32 fn_8010F3F4_inline(void *arg0, s16 arg1, s16 arg2, s16 *arg3, 
     extern s32 fn_800F7838(void *, s32, s32);
     extern u16 fn_800FCF48(s8, s8);
     u8 *base = lbl_802CA518;
-    const s16 *direction = lbl_80273B78;
     s32 ax = arg1;
     s32 ay = arg2;
     s16 x, y;
@@ -648,10 +647,10 @@ static inline s32 fn_8010F3F4_inline(void *arg0, s16 arg1, s16 arg2, s16 *arg3, 
     s32 i;
     bestScore = (s32)0x80000000;
     score = 0;
-    for (i = 0; i < 4; i++, score = 0, direction += 2) {
+    for (i = 0; i < 4; i++, score = 0) {
         s32 index;
-        x = ax + direction[0];
-        y = ay + direction[1];
+        x = ax + lbl_80273B78[i * 2];
+        y = ay + lbl_80273B78[i * 2 + 1];
         if ((s16)(*(s16 **)(base + 0x14190))[(index = (s8)x + ((s8)y << 6))] < 0) continue;
         if ((s8)base[0xE18E + index] != 0) continue;
         {
@@ -718,7 +717,7 @@ s32 fn_8010EF74(void *arg0, s32 arg1, u8 (*arg2)(void *)) {
         for(x=minX;x<=maxX;x++) {
             u8 id=map[((s8)row<<6)+(s8)x+13];
             if(id && id!=*((u8 *)arg0+0x198)) {
-                if(id) unit=(u8 *)lbl_802B14E4+(id-1)*0x280; else unit=NULL;
+                unit=id ? (u8 *)lbl_802B14E4+(id-1)*0x280 : NULL;
                 if(!(flags[1]&4) && arg2 && arg2(unit)) continue;
                 if((*(u32 *)((u8 *)unit+0x254)&1)==0) continue;
                 {

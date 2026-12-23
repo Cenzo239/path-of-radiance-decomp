@@ -15018,6 +15018,67 @@ extern "C" void fn_8017AACC(void *arg0) { Body_fn_8017AACC(arg0); }
 
 #pragma use_lmw_stmw on
 #pragma cplusplus on
+#pragma global_optimizer off
+/* Does the cursor list `m` accept input, and which window is in front of it. */
+static inline u8 Cursor_IsFree(void *m) {
+    u8 r = 0;
+    if (*(u8 *)((u8 *)m + 0x2D) == 0 && *(u8 *)((u8 *)m + 0x2E) == 0) r = 1;
+    return r;
+}
+static inline void *Cursor_Window(void *m) {
+    if (*(u32 *)((u8 *)m + 0x34) != 0) return *(void **)((u8 *)*(void **)((u8 *)m + 0x38) + 8);
+    return 0;
+}
+static inline u8 Cursor_IsOn(void *m, void *window) {
+    u8 on = 0;
+    if (Cursor_IsFree(m) && Cursor_Window(m) == window) on = 1;
+    return on;
+}
+extern "C" {
+static inline u8 SkillWindow_ClassHas(void *self, void *skill) {
+    u8 fn_80105BC0(void *, u8);
+    if (*(u8 *)((u8 *)skill + 0x19) != 0) {
+        return fn_80105BC0((u8 *)*(void **)((u8 *)*(void **)((u8 *)self + 0x4C) + 0x18C) + 0x1C, *(u8 *)((u8 *)skill + 0x18));
+    } else {
+        return 0;
+    }
+}
+static inline u8 Skill_IsFixed(void *skill) {
+    if (*(u8 *)((u8 *)skill + 0x19) != 0) {
+        u8 r = 0;
+        if (*(u8 *)((u8 *)skill + 0x19) != 0 && *(u8 *)((u8 *)skill + 0x1A) == 0) r = 1;
+        return r;
+    } else {
+        return 0;
+    }
+}
+static inline u32 SkillWindow_CountFixed(void *self) {
+    void *fn_80105C5C(void *, u8);
+    u32 n; void *unit; s32 i; void *skill;
+    n = 0; unit = *(void **)((u8 *)self + 0x4C);
+    for (i = 0; i < 0x62; i++) {
+        skill = fn_80105C5C((u8 *)unit + 0x1BC, (u8)i);
+        if (skill && *(u8 *)((u8 *)skill + 0x19) != 0) {
+            if (!SkillWindow_ClassHas(self, skill) && Skill_IsFixed(skill)) n++;
+        }
+    }
+    return n;
+}
+static inline u32 SkillWindow_CountFree(void *self) {
+    void *fn_80105C5C(void *, u8);
+    u32 n; void *unit; s32 i; void *skill;
+    n = 0; unit = *(void **)((u8 *)self + 0x4C);
+    for (i = 0; i < 0x62; i++) {
+        skill = fn_80105C5C((u8 *)unit + 0x1BC, (u8)i);
+        if (skill && *(u8 *)((u8 *)skill + 0x19) != 0) {
+            if (!SkillWindow_ClassHas(self, skill) && !Skill_IsFixed(skill)) n++;
+        }
+    }
+    return n;
+}
+static inline s32 SkillWindow_Row(void *s) { return *(s16 *)((u8 *)s + 0x3E); }
+static inline s16 Avg(s16 p, s16 a) { return (p + a + 1) >> 1; }
+}
 extern "C" void fn_8017AC8C(void *arg0, void *arg1) {
     void fn_80009C0C(f32);
     void fn_8000A248(void);
@@ -15025,8 +15086,6 @@ extern "C" void fn_8017AC8C(void *arg0, void *arg1) {
     s32 fn_800102BC(s32, f32);
     void fn_8008AB7C(s32, s32, s32, s32, s32, s32, u8);
     void fn_8008BF68(s16, s32, u8);
-    u8 fn_80105BC0(void *, u8);
-    void *fn_80105C5C(void *, u8);
     extern f32 lbl_8036AB90;
     extern f32 lbl_8036AB94;
     extern f32 lbl_8036AB98;
@@ -15036,109 +15095,30 @@ extern "C" void fn_8017AC8C(void *arg0, void *arg1) {
         virtual void v2() = 0;
         virtual void v3() = 0;
     };
-    s16 temp_r25;
-    s32 var_r26;
-    void *temp_r27;
-    void *temp_r28;
+    s16 row;
     void *self;
     void *other;
-    s32 var_r31;
-    s16 temp_r4;
-    u8 var_r3;
-    u8 var_r3_2;
+    s32 y;
     u8 flag;
-    u8 check;
-    u32 var_r0;
-    s32 avg_a;
-    s32 avg_b;
+    s32 x;
 
     self = arg0;
     other = arg1;
     ((Obj *)arg0)->v3();
-    temp_r25 = *(s16 *)((u8 *)self + 0x3E);
-    if (temp_r25 >= 0) {
-        var_r26 = 0;
-        for (var_r31 = 0; var_r31 < 0x62; var_r31++) {
-            temp_r28 = fn_80105C5C((u8 *)*(void **)((u8 *)self + 0x4C) + 0x1BC, (u8)var_r31);
-            if (temp_r28 != NULL) {
-                if (*(u8 *)((u8 *)temp_r28 + 0x19) != 0) {
-                    if (*(u8 *)((u8 *)temp_r28 + 0x19) != 0) {
-                        var_r3 = fn_80105BC0((u8 *)*(void **)((u8 *)*(void **)((u8 *)self + 0x4C) + 0x18C) + 0x1C,
-                                             *(u8 *)((u8 *)temp_r28 + 0x18));
-                    } else {
-                        var_r3 = 0;
-                    }
-                    if (var_r3 == 0) {
-                        if (*(u8 *)((u8 *)temp_r28 + 0x19) != 0) {
-                            var_r3_2 = 0;
-                            if (*(u8 *)((u8 *)temp_r28 + 0x19) != 0 && *(u8 *)((u8 *)temp_r28 + 0x1A) == 0) {
-                                var_r3_2 = 1;
-                            }
-                        } else {
-                            var_r3_2 = 0;
-                        }
-                        if (var_r3_2 != 0) {
-                            var_r26 += 1;
-                        }
-                    }
-                }
-            }
-        }
-        temp_r4 = *(s16 *)((u8 *)self + 0x40);
-        var_r31 = (s16)(((temp_r25 + var_r26) << 5) + 0x46);
-        if (temp_r4 < 0 || *(s16 *)((u8 *)self + 0x42) < 0) {
+    row = SkillWindow_Row(self);
+    if (row >= 0) {
+        y = (s16)(((row + SkillWindow_CountFixed(self)) << 5) + 0x46);
+        x = *(s16 *)((u8 *)self + 0x40);
+        if ((s16)x < 0 || *(s16 *)((u8 *)self + 0x42) < 0) {
             *(s16 *)((u8 *)self + 0x40) = 0x8B;
-            *(s16 *)((u8 *)self + 0x42) = (s16)var_r31;
+            *(s16 *)((u8 *)self + 0x42) = (s16)y;
         } else {
-            avg_a = temp_r4 + 0x8C;
-            avg_b = var_r31 + 1;
-            *(s16 *)((u8 *)self + 0x40) = (s16)(avg_a >> 1);
-            *(s16 *)((u8 *)self + 0x42) = (s16)((*(s16 *)((u8 *)self + 0x42) + avg_b) >> 1);
+            *(s16 *)((u8 *)self + 0x40) = Avg(x, 0x8B);
+            *(s16 *)((u8 *)self + 0x42) = Avg(*(s16 *)((u8 *)self + 0x42), y);
         }
         if (*(u8 *)((u8 *)self + 0x3C) != 0) {
-            temp_r25 = 0;
-            for (var_r26 = 0; var_r26 < 0x62; var_r26++) {
-                temp_r28 = fn_80105C5C((u8 *)*(void **)((u8 *)self + 0x4C) + 0x1BC, (u8)var_r26);
-                if (temp_r28 != NULL) {
-                    if (*(u8 *)((u8 *)temp_r28 + 0x19) != 0) {
-                        if (*(u8 *)((u8 *)temp_r28 + 0x19) != 0) {
-                            var_r3 = fn_80105BC0((u8 *)*(void **)((u8 *)*(void **)((u8 *)self + 0x4C) + 0x18C) + 0x1C,
-                                                 *(u8 *)((u8 *)temp_r28 + 0x18));
-                        } else {
-                            var_r3 = 0;
-                        }
-                        if (var_r3 == 0) {
-                            if (*(u8 *)((u8 *)temp_r28 + 0x19) != 0) {
-                                var_r3_2 = 0;
-                                if (*(u8 *)((u8 *)temp_r28 + 0x19) != 0 && *(u8 *)((u8 *)temp_r28 + 0x1A) == 0) {
-                                    var_r3_2 = 1;
-                                }
-                            } else {
-                                var_r3_2 = 0;
-                            }
-                            if (var_r3_2 == 0) {
-                                temp_r25 += 1;
-                            }
-                        }
-                    }
-                }
-            }
-            if (temp_r25 != 0) {
-                flag = 0;
-                check = flag;
-                if (*(u8 *)((u8 *)other + 0x2D) == 0 && *(u8 *)((u8 *)other + 0x2E) == 0) {
-                    check = 1;
-                }
-                if (check != 0) {
-                    if (*(u32 *)((u8 *)other + 0x34) != 0) {
-                        var_r0 = *(u32 *)((u8 *)*(void **)((u8 *)other + 0x38) + 8);
-                    } else {
-                        var_r0 = 0;
-                    }
-                    if ((void *)var_r0 == self) {
-                        flag = 1;
-                    }
-                }
+            if (SkillWindow_CountFree(self) != 0) {
+                flag = Cursor_IsOn(other, self);
                 fn_8000A258();
                 fn_80009C0C(lbl_8036AB90);
                 fn_8000A248();
@@ -15148,15 +15128,22 @@ extern "C" void fn_8017AC8C(void *arg0, void *arg1) {
                 fn_8000A258();
                 fn_80009C0C(lbl_8036AB98);
                 fn_8000A248();
-                fn_8008AB7C(0xD9, (s16)var_r31 + 0x10, 0x9C, 0x18, 0x19, 0x4C, flag);
+                fn_8008AB7C(0xD9, (s16)y + 0x10, 0x9C, 0x18, 0x19, 0x4C, flag);
             }
         }
     }
 }
+#pragma global_optimizer on
 
 #pragma cplusplus on
 #pragma global_optimizer off
-extern "C" void fn_8017AF30(void *arg0, void *arg1) {
+/* The body is an inline of its own: only then the second zero (Cursor_IsFree) is copied from
+   the first one (`li r30, 0; mr r3, r30`). */
+#pragma push
+#pragma always_inline on
+#pragma inline_max_size(3000)
+extern "C" {
+static inline void SkillWindow_Draw(void *arg0, void *arg1) {
     void fn_80009B98(void);
     void fn_80009BC0(void (*)(void *), s16 *);
     void fn_80009C0C(f32);
@@ -15209,23 +15196,23 @@ extern "C" void fn_8017AF30(void *arg0, void *arg1) {
         void *unk5C;
         f32 unk60;
     };
-    s16 y_off;
-    s16 w, h;
+    u8 var_r3;
+    void *other;
+    s16 w;
     s16 *rect;
     s16 j;
-    void *panel;
-    s32 y2;
-    s32 flag;
-    u8 check;
-    u32 var_r0;
-    void *item;
     s32 i;
-    s32 y;
+    void *item;
+    s32 flag;
+    s16 h;
+    u32 var_r0;
+    s32 y2;
+    void *panel;
     s32 x_add;
-    u8 var_r3;
+    s16 y_off;
+    s32 y;
     u8 var_r3_2;
     Obj *self;
-    void *other;
 
     self = (Obj *)arg0;
     other = arg1;
@@ -15259,20 +15246,7 @@ extern "C" void fn_8017AF30(void *arg0, void *arg1) {
 
     flag = 0;
     panel = self->unk4C;
-    check = flag;
-    if (*(u8 *)((u8 *)other + 0x2D) == 0 && *(u8 *)((u8 *)other + 0x2E) == 0) {
-        check = 1;
-    }
-    if (check != 0) {
-        if (*(u32 *)((u8 *)other + 0x34) != 0) {
-            var_r0 = *(u32 *)((u8 *)*(void **)((u8 *)other + 0x38) + 8);
-        } else {
-            var_r0 = 0;
-        }
-        if ((void *)var_r0 == self) {
-            flag = 1;
-        }
-    }
+    if (Cursor_IsFree(other) && Cursor_Window(other) == self) flag = 1;
 
     i = 0;
     y = 0x48;
@@ -15381,6 +15355,11 @@ extern "C" void fn_8017AF30(void *arg0, void *arg1) {
     fn_80009B98();
     fn_8000A248();
 }
+}
+extern "C" void fn_8017AF30(void *arg0, void *arg1) {
+    SkillWindow_Draw(arg0, arg1);
+}
+#pragma pop
 #pragma global_optimizer on
 #pragma cplusplus reset
 

@@ -540,6 +540,13 @@ loop_slot:
     }
     return 0;
 }
+typedef struct Actor_8010B30C { u8 pad000[0x190]; s32 side; u8 pad194[0x28]; u8 skills[0xC4]; } Actor_8010B30C;
+
+typedef struct SkillCheck_8010B30C {
+    s32 id;
+    u8 (*test)(void *self, void *unit);
+} SkillCheck_8010B30C;
+
 u8 fn_8010B30C(void *arg0, s16 arg1, s16 arg2) {
     u8 fn_80015610(s32, s32);
     void fn_8001F9C4(u8 *, s8, s8, s8, s32);
@@ -552,31 +559,33 @@ u8 fn_8010B30C(void *arg0, s16 arg1, s16 arg2) {
     extern u8 lbl_802CA518[151280];
     extern u16 lbl_802B14E4[];
     extern s32 lbl_8036A158;
-    extern s32 lbl_80273B30[];
+    extern SkillCheck_8010B30C lbl_80273B30[];
     extern u8 lbl_8032B3C0[];
 
-    s32 xShift;
-    s32 *scan;
+    s32 id;
+    u8 *map;
     u8 *cell;
-    s32 bestPri;
-    s32 *ent;
-    s32 yMin;
+    u8 found;
     s32 pri;
     s32 bestId;
-    s32 sp8;
     void *bestUnit;
     s32 xMin;
+    s32 *scan;
     s32 xMax;
+    SkillCheck_8010B30C *ent;
+    void *unit;
     s32 yMax;
     s32 y;
-    u8 found;
-    s32 id;
+    s32 yMin;
     s32 x;
-    void *unit;
-    u8 *map = lbl_802CA518;
+    Actor_8010B30C *self;
+    s32 bestPri;
+
+    self = arg0;
+    map = lbl_802CA518;
     found = 0;
     for (scan = &lbl_8036A158; (id = *scan) != -1; scan++) {
-        if (fn_80105BC0((u8 *)arg0 + 0x1BC, (u8)id) != 0) {
+        if (fn_80105BC0(self->skills, (u8)id) != 0) {
             found = 1;
             break;
         }
@@ -607,71 +616,40 @@ u8 fn_8010B30C(void *arg0, s16 arg1, s16 arg2) {
         yMax = (s8)lbl_802CA518[0xB] - 1;
     }
 
-    y = yMin;
-    goto outer_cmp;
-outer:
-    x = xMin;
-    xShift = (s8)y << 6;
-    goto inner_cmp;
-inner:
-    if ((*(s16 **)(lbl_802CA518 + 0x14190))[(s8)x + xShift] >= 0) {
-        cell = lbl_802CA518 + xShift + (s8)x;
-        if ((s8)cell[0xE18E] == 0 && fn_800FE84C((s8)x, (s8)y) == 0) {
-            if (cell[0xD] != 0) {
-                if (cell[0xD] != 0) {
-                    unit = (u8 *)lbl_802B14E4 + (cell[0xD] - 1) * 0x280;
-                } else {
-                    unit = NULL;
-                }
-                if (fn_80015610(*(s32 *)((u8 *)arg0 + 0x190), *(s32 *)((u8 *)unit + 0x190)) == 0) {
-                    pri = 0;
-                    ent = lbl_80273B30;
-                    goto tab_cmp;
-tab_loop:
-                    if (fn_80105BC0((u8 *)arg0 + 0x1BC, (u8)ent[0]) == 0
-                        || ((u8 (*)(void *, void *))ent[1])(arg0, unit) == 0) {
-                        ent += 2;
-                        pri += 1;
-                        goto tab_cmp;
+    for (y = yMin; y <= yMax; y++) {
+        for (x = xMin; x <= xMax; x++) {
+            if ((*(s16 **)(lbl_802CA518 + 0x14190))[(s8)x + ((s8)y << 6)] < 0) {
+                continue;
+            }
+            cell = lbl_802CA518 + ((s8)y << 6) + (s8)x;
+            if ((s8)cell[0xE18E] == 0 && fn_800FE84C((s8)x, (s8)y) == 0 && cell[0xD] != 0) {
+                unit = cell[0xD] != 0 ? (u8 *)lbl_802B14E4 + (cell[0xD] - 1) * 0x280 : NULL;
+
+                if (fn_80015610(self->side, *(s32 *)((u8 *)unit + 0x190)) == 0) {
+                    for (pri = 0, ent = lbl_80273B30; ent->test != NULL; ent++, pri++) {
+                        if (fn_80105BC0(self->skills, (u8)ent->id) != 0
+                            && ent->test(arg0, unit) != 0) {
+                            break;
+                        }
                     }
-                    goto tab_found;
-tab_cmp:
-                    if ((u32)ent[1] != 0) {
-                        goto tab_loop;
-                    }
-tab_found:
-                    id = (s8)ent[0];
-                    if (id >= 0) {
-                        if ((s8)pri <= (s8)bestPri) {
-                            if ((s8)pri != (s8)bestPri
-                                || fn_8003863C(unit) >= fn_8003863C(bestUnit)) {
-                                bestPri = pri;
-                                bestId = id;
-                                bestUnit = unit;
-                            }
+                    id = (s8)ent->id;
+                    if (id >= 0 && (s8)pri <= (s8)bestPri) {
+                        if ((s8)pri != (s8)bestPri || fn_8003863C(unit) >= fn_8003863C(bestUnit)) {
+                            bestPri = pri;
+                            bestId = id;
+                            bestUnit = unit;
                         }
                     }
                 }
             }
         }
     }
-    x += 1;
-inner_cmp:
-    if (x <= xMax) {
-        goto inner;
-    }
-    y += 1;
-outer_cmp:
-    if (y <= yMax) {
-        goto outer;
-    }
 
     if ((s8)bestPri != 0x7F) {
-        sp8 = 0;
         fn_800FB96C(0x12, (s8)arg1, (s8)arg2, bestUnit,
                     *(u8 *)((u8 *)bestUnit + 0x19E),
                     *(u8 *)((u8 *)bestUnit + 0x19F),
-                    (s8)(bestId - 0x18), 0, sp8);
+                    (s8)(bestId - 0x18), 0, 0);
     }
     return lbl_8032B3C0[0x21C];
 }

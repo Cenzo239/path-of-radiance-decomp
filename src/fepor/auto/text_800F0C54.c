@@ -2921,39 +2921,42 @@ z=fn_8002300C(lbl_802CA518,x,y,3);
 }fn_80066D00(-1);
 }
 #pragma pop
-static inline s8 PathFind_F0F90(u8 *path, s8 x, s8 y) {
+/* Route the player is drawing: tile, spent movement and arrow frame per step. */
+typedef struct UnitPath {
+    s8 x[0x40];
+    s8 y[0x40];
+    s8 cost[0x40];
+    u8 frame[0x40];
+    s8 last;        /* 0x100, index of the last step */
+} UnitPath;
+static inline s8 PathFind_F0F90(UnitPath *path, s8 x, s8 y) {
     s32 i;
-    for (i = 0; i < (s8)path[0x100]; i++) {
-        if (x == (s8)path[i] && (s8)path[i + 0x40] == y) {
+    for (i = 0; i < path->last; i++) {
+        if (x == path->x[i] && path->y[i] == y) {
             return i;
         }
     }
     return -1;
 }
-#define ABS_F0F90(v) ((v) < 0 ? -(v) : (v))
-static inline void PathFill_F0F90(u8 *path) {
-    extern u8 lbl_802CA518[];
+/* Mark the tiles that can still be reached from the last step. */
+static inline void PathFill_F0F90(u8 *map, UnitPath *path) {
     void fn_80022FD8(void *, s32);
-    void fn_800213D0(void *, s32, s32, s32, s32, s32);
-    s32 len;
-    fn_80022FD8(lbl_802CA518, 6);
-    len = (s8)path[0x100];
-    fn_800213D0(lbl_802CA518, path[len], path[len + 0x40], ((s8 *)path)[len + 0x80], 1, 1);
+    void fn_800213D0(void *, s8, s8, s32, s32, s32);
+    fn_80022FD8(map, 6);
+    fn_800213D0(map, path->x[path->last], path->y[path->last], path->cost[path->last], 1, 1);
 }
-static inline void PathFollow_F0F90(u8 *path, s32 tx, s32 ty) {
-    extern u8 lbl_802CA518[];
-    void fn_800F1494(void *, s32, s32);
-    u8 *fn_8001FC40(void *, s32, s32);
+/* Append the steps of the shortest way to (tx, ty). */
+static inline void PathFollow_F0F90(u8 *map, UnitPath *path, s8 tx, s8 ty) {
+    u8 *fn_8001FC40(void *, s8, s8);
     void fn_80022FD8(void *, s32);
-    s32 len;
-    s32 cy;
-    s32 cx;
+    void fn_800F1494(void *, s8, s8);
+    s8 cy;
+    s8 cx;
     u8 *route;
-    route = fn_8001FC40(lbl_802CA518, tx, ty);
-    fn_80022FD8(lbl_802CA518, 5);
-    len = (s8)path[0x100];
-    cx = path[len];
-    cy = path[len + 0x40];
+    route = fn_8001FC40(map, tx, ty);
+    fn_80022FD8(map, 5);
+    cy = path->y[path->last];
+    cx = path->x[path->last];
     for (;;) {
         switch (*route++) {
         case 8:
@@ -2974,112 +2977,75 @@ static inline void PathFollow_F0F90(u8 *path, s32 tx, s32 ty) {
         fn_800F1494(path, cx, cy);
     }
 }
-static inline u8 PathRepeats_F0F90(u8 *path) {
+static inline void PathRestart_F0F90(u8 *map, UnitPath *path, s8 x, s8 y) {
+    path->last = 0;
+    PathFill_F0F90(map, path);
+    PathFollow_F0F90(map, path, x, y);
+}
+static inline u8 PathRepeats_F0F90(UnitPath *path) {
     s32 i;
     s32 j;
-    for (i = (s8)path[0x100]; i >= 0; i--) {
+    for (i = path->last; i >= 0; i--) {
         for (j = i - 1; j >= 0; j--) {
-            if ((s8)path[i] == (s8)path[j] && (s8)path[i + 0x40] == (s8)path[j + 0x40]) {
+            if (path->x[i] == path->x[j] && path->y[i] == path->y[j]) {
                 return 1;
             }
         }
     }
     return 0;
 }
-void fn_800F0F90(u16 *arg0, s32 arg1, s32 arg2)
+#define ABS_F0F90(v) ((v) < 0 ? -(v) : (v))
+void fn_800F0F90(UnitPath *path, s8 x, s8 y)
 {
     extern u8 lbl_802CA518[];
-    void fn_800F1494(void *, s32, s32);
-    s32 fn_8002134C(void *, s32, s32);
-    s32 fn_8001F85C(void *, s32, u8, s32, s32);
-    u8 *fn_8001FC40(void *, s32, s32);
+    void fn_800F1494(void *, s8, s8);
+    s16 fn_8002134C(void *, s8, s8);
+    u8 fn_8001F85C(void *, s8, s8, s8, s8);
     void fn_80022FD8(void *, s32);
-    void fn_800213D0(void *, s32, s32, s32, s32, s32);
-
-    u8 *path;
-    u8 *route;
-    s32 length;
     s8 found;
-    s32 i;
-    s32 j;
-    s32 x;
-    s32 y;
-    s32 oldX;
-    s32 oldY;
-    s32 dx;
-    s32 dy;
-    s32 distance;
-    s32 cmd;
-    s32 repeated;
-    s32 tileOffset;
+    s16 dist;
 
-    path = (u8 *)arg0;
-    if ((s8)arg1 == (s8)path[(s8)path[0x100]] &&
-        (s8)arg2 == (s8)path[(s8)path[0x100] + 0x40]) {
+    if (x == path->x[path->last] && y == path->y[path->last]) {
         return;
     }
-
-    x = (s8)arg1;
-    y = (s8)arg2;
-
-    tileOffset = x + (y << 6);
-    if (((s16 *)(lbl_802CA518 + 0x610E))[tileOffset] < 0) {
+    if (((s16 *)(lbl_802CA518 + 0x610E))[x + (y << 6)] < 0) {
         return;
     }
 
     found = PathFind_F0F90(path, x, y);
     if (found >= 0) {
-        path[0x100] = found - 1;
-
-        if ((s8)path[0x100] < 0) {
-            path[0] = (u8)arg1;
-            path[0x40] = (u8)arg2;
-            path[0xC0] = 0x14;
-            path[0x100] = 0;
+        path->last = found - 1;
+        if (path->last < 0) {
+            path->x[0] = x;
+            path->y[0] = y;
+            path->frame[0] = 0x14;
+            path->last = 0;
         } else {
-            fn_800F1494(path, arg1, arg2);
+            fn_800F1494(path, x, y);
         }
         return;
     }
 
-    distance = (s16)fn_8002134C(lbl_802CA518, arg1, arg2);
-    length = (s8)path[0x100];
-
-    if ((s8)path[length + 0x80] >= distance) {
-        dy = y - (s8)path[length + 0x40];
-        if (dy >= 0) {
-        } else {
-            dy = -dy;
-        }
-        dx = x - (s8)path[length];
-        if (dx >= 0) {
-        } else {
-            dx = -dx;
-        }
-
-        if (dx + dy == 1) {
-            if ((u8)fn_8001F85C(lbl_802CA518, arg1, arg2, path[length], path[length + 0x40]) != 0) {
-                fn_800F1494(path, arg1, arg2);
+    dist = fn_8002134C(lbl_802CA518, x, y);
+    if (path->cost[path->last] >= dist) {
+        if (ABS_F0F90(x - path->x[path->last]) + ABS_F0F90(y - path->y[path->last]) == 1) {
+            if (fn_8001F85C(lbl_802CA518, x, y, path->x[path->last], path->y[path->last])) {
+                fn_800F1494(path, x, y);
                 return;
             }
         }
     }
 
-    PathFill_F0F90(path);
+    PathFill_F0F90(lbl_802CA518, path);
     fn_80022FD8(lbl_802CA518, 5);
-
-    if (((s16 *)(lbl_802CA518 + 0x818E))[tileOffset] < 0) {
-        path[0x100] = 0;
-        PathFill_F0F90(path);
-        PathFollow_F0F90(path, arg1, arg2);
+    if (((s16 *)(lbl_802CA518 + 0x818E))[x + (y << 6)] < 0) {
+        PathRestart_F0F90(lbl_802CA518, path, x, y);
         return;
     }
     fn_80022FD8(lbl_802CA518, 6);
-    PathFollow_F0F90(path, arg1, arg2);
+    PathFollow_F0F90(lbl_802CA518, path, x, y);
     if (PathRepeats_F0F90(path)) {
-        path[0x100] = 0;
-        PathFill_F0F90(path);
-        PathFollow_F0F90(path, arg1, arg2);
+        PathRestart_F0F90(lbl_802CA518, path, x, y);
     }
 }
 

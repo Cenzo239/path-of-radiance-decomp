@@ -745,9 +745,10 @@ extern "C" void fn_8018F6E8(void *arg0, s32 arg1) {
     s32 spC;
     s32 sp8;
     s16 y;
-    s32 y2;
     s32 d;
     s16 h;
+    s32 row;
+    s32 color;
     s16 x;
     s16 a;
     s16 b;
@@ -774,29 +775,28 @@ extern "C" void fn_8018F6E8(void *arg0, s32 arg1) {
 
     fn_8001019C(h, x, 0xF, fn_8000E0E4(lbl_80279C40 + 0xBE));
     fn_8001019C(y + 8, x, 0xF, fn_8000E0E4(lbl_80279C40 + 0xD1));
-    y2 = y + 8;
 
     if (*(s32 *)((u8 *)arg0 + 0x3C) >= 0) {
-        arg1 = 0;
+        color = 0;
         if (*(s32 *)((u8 *)arg0 + 0x3C) <= *(s32 *)(lbl_80330708 + 0x18)) {
-            arg1 = 2;
+            color = 2;
         }
         fn_80007898(6);
-        spC = *fn_8018D900((u8)arg1);
+        spC = *fn_8018D900((u8)color);
         fn_80007668(&spC);
-        fn_80006B18(y, (s16)x, 0, 0, *(s32 *)((u8 *)arg0 + 0x3C));
+        fn_80006B18(y, x, 0, 0, *(s32 *)((u8 *)arg0 + 0x3C));
         fn_80007884();
     } else {
-        arg1 = (s32)(lbl_80279C40 + 0xE4);
-        fn_8001019C((s16)(y - (s16)fn_80010B78((void *)arg1, -1, lbl_8036ADF0)), x, 0, (void *)arg1);
+        u8 *str = lbl_80279C40 + 0xE4;
+        fn_8001019C((s16)(y - (s16)fn_80010B78(str, -1, lbl_8036ADF0)), x, 0, str);
     }
     /* the second column is drawn in both cases (the draft drew it only without +0x3C) */
-    fn_8001019C(h, (s16)((arg1 = (s16)x) + 0x20), 0xF, fn_8000E0E4(lbl_80279C40 + 0xED));
-    fn_8001019C(y2, (s16)(arg1 + 0x20), 0xF, fn_8000E0E4((u8 *)lbl_80279C40 + 209));
+    fn_8001019C(h, (s16)((row = (s16)x) + 0x20), 0xF, fn_8000E0E4(lbl_80279C40 + 0xED));
+    fn_8001019C(y + 8, (s16)(row + 0x20), 0xF, fn_8000E0E4((u8 *)lbl_80279C40 + 209));
     fn_80007898(6);
     sp8 = *fn_8018D900(2);
     fn_80007668(&sp8);
-    fn_80006B18(y, (s16)(arg1 + 0x20), 0, 0, *(s32 *)(lbl_80330708 + 0x18));
+    fn_80006B18(y, (s16)(row + 0x20), 0, 0, *(s32 *)(lbl_80330708 + 0x18));
     fn_80007884();
 }
 

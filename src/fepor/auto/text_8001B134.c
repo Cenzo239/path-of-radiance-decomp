@@ -22,6 +22,28 @@ static inline void Person_ReadWeaponLevels(void *levels, u8 **cursor) {
     fn_8001CC48(levels, Bin_ReadU32In(cursor));
 }
 
+/* Read a big-endian word and step over it. */
+static inline s32 Bin_Take(u8 **cursor) {
+    u8 *p = *cursor;
+    *cursor = p + 4;
+    return (p[0] << 24) + (p[1] << 16) + (p[2] << 8) + p[3];
+}
+extern char lbl_80268510[];
+void ConsolePrintf(char *, ...);
+/* Print the two header words of the data file. */
+static inline void Data_PrintHeader(u8 *head) {
+    s32 val;
+    if (head == 0) {
+        val = 0;
+    } else {
+        val = (head[0] << 24) + (head[1] << 16) + (head[2] << 8) + head[3];
+        head += 4;
+    }
+    ConsolePrintf(lbl_80268510 + 0xA1, val);
+    ConsolePrintf(lbl_80268510 + 0xB6,
+        head == 0 ? 0 : (head[0] << 24) + (head[1] << 16) + (head[2] << 8) + head[3]);
+}
+
 void *fn_800195BC(void);
 
 
@@ -167,29 +189,19 @@ void fn_8001B134(const char *path) {
         u8 pad2[3];
         void *vt;
     } tmp;
-    u8 *s0;
     u8 *src;
     u8 *rec;
-    u8 *p;
     s32 n;
-    s32 i;
+    s32 size;
+    u8 *p;
     s32 val;
+    s32 i;
 
     fn_8003FCCC(path);
     fn_8003FCCC(lbl_80268510 + 0xCF);
     fn_8003FCCC(lbl_80268510 + 0xDB);
 
-    s0 = fn_8000D2BC(lbl_80268510 + 0x94) + 4;
-    if (s0 == 0) {
-        val = 0;
-    } else {
-        val = (s0[0] << 24) + (s0[1] << 16) + (s0[2] << 8) + s0[3];
-        s0 += 4;
-    }
-    ConsolePrintf(lbl_80268510 + 0xA1, val);
-
-    ConsolePrintf(lbl_80268510 + 0xB6,
-        s0 == 0 ? 0 : (s0[0] << 24) + (s0[1] << 16) + (s0[2] << 8) + s0[3]);
+    Data_PrintHeader(fn_8000D2BC(lbl_80268510 + 0x94) + 4);
     ConsolePrintf(lbl_80268510 + 0xCB);
     ConsolePrintf(lbl_80268510 + 0xE9);
 
@@ -245,10 +257,9 @@ void fn_8001B134(const char *path) {
     ConsolePrintf(lbl_80268510 + 0x1AB);
 
     p = fn_8000D2BC(lbl_80268510 + 0x53);
-    src = p + 4;
-    n = (p[0] << 24) + (p[1] << 16) + (p[2] << 8) + p[3];
-    lbl_803671F0 = src;
-    fn_8003B844(src, n);
+    size = Bin_Take(&p);
+    lbl_803671F0 = p;
+    fn_8003B844(p, size);
 
     ConsolePrintf(lbl_80268510 + 0x10B);
     ConsolePrintf(lbl_80268510 + 0x1CD);
@@ -298,8 +309,8 @@ void fn_8001B134(const char *path) {
 
     fn_8017A7D4(&tmp, fn_8000D2BC(lbl_80268510 + 0x27));
     lbl_80367208 = fn_8017A950(&tmp);
-    tmp.vt = lbl_802842B8;
     lbl_80367204 = tmp.unk4;
+    tmp.vt = lbl_802842B8;
     tmp.vt = lbl_802842A4;
     if (tmp.flag != 0) {
         fn_800C4588((s32)tmp.ptr);

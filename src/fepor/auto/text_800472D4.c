@@ -1303,199 +1303,89 @@ typedef struct {
 #pragma push
 #pragma global_optimizer on
 #pragma optimization_level 4
-void fn_8004781C(void *arg0)
-{
-    struct EntryTail {
-        u32 data[40];
-    };
-
-    struct MapEntry {
-        u8 bytes[8];
-        f32 x;
-        f32 y;
-        void *object;
-        struct EntryTail tail;
-    };
-
-    u8 *map;
-    u8 *base;
-    u8 *node;
-    struct MapEntry temp;
-    struct MapEntry *first;
-    struct MapEntry *second;
+typedef struct MapNode_8004781C {
+    u8 pad[0xBC];
     u32 flags;
-    u32 firstPriority;
-    u32 secondPriority;
+} MapNode_8004781C;
+typedef struct MapEntryTail_8004781C {
+    u32 data[40];
+} MapEntryTail_8004781C;
+typedef struct MapEntry_8004781C {
+    u8 bytes[8];
+    f32 x;
+    f32 y;
+    MapNode_8004781C *node;
+    MapEntryTail_8004781C tail;
+} MapEntry_8004781C;
+typedef struct Map_8004781C {
+    u8 pad0[4];
+    s16 nodeCount;
+    s16 entryCount;
+    u8 pad8[8];
+    MapNode_8004781C *nodes;
+    MapEntry_8004781C *entries;
+} Map_8004781C;
+/* drawing order: the higher the value, the later the node is drawn */
+static inline u32 Priority_8004781C(MapNode_8004781C *node) {
+    u32 priority = 0;
+    u32 flags = node->flags;
+    if (flags & 0x10) {
+        priority = 1;
+    }
+    if (flags & 0x80) {
+        priority += 2;
+    }
+    if (flags & 0x20000) {
+        priority += 0x10000;
+    }
+    if (flags & 0x800) {
+        priority += 0x20000;
+    }
+    if (flags & 0x2000) {
+        priority += 0x40000;
+    }
+    if (flags & 0x20) {
+        priority += 0x80000;
+    }
+    return priority;
+}
+static inline void CopyEntry_8004781C(MapEntry_8004781C *to, MapEntry_8004781C *from) {
+    to->bytes[0] = from->bytes[0];
+    to->bytes[1] = from->bytes[1];
+    to->bytes[2] = from->bytes[2];
+    to->bytes[3] = from->bytes[3];
+    to->bytes[4] = from->bytes[4];
+    to->bytes[5] = from->bytes[5];
+    to->bytes[6] = from->bytes[6];
+    to->bytes[7] = from->bytes[7];
+    to->x = from->x;
+    to->y = from->y;
+    to->node = from->node;
+    to->tail = from->tail;
+}
+void fn_8004781C(void *arg0) {
+    Map_8004781C *map = (Map_8004781C *)arg0;
+    MapNode_8004781C *node;
     s32 i;
     s32 j;
-    s32 offset;
-    s32 count;
+    s32 k;
 
-    map = (u8 *)arg0;
-
-    i = 0;
-    goto outer_test;
-
-outer_loop:
-    j = 0;
-    offset = 0;
-    goto inner_test;
-
-inner_loop:
-    base = *(u8 *volatile *)(map + 0x14);
-    first = (struct MapEntry *)(base + offset);
-
-    flags = *(u32 *)(*(u8 **)((u8 *)first + 0x10) + 0xBC);
-
-    firstPriority = 0;
-
-    if (flags & 0x10) {
-        firstPriority = 1;
-    }
-
-    if (flags & 0x80) {
-        firstPriority += 2;
-    }
-
-    if (flags & 0x20000) {
-        firstPriority += 0x10000;
-    }
-
-    if (flags & 0x800) {
-        firstPriority += 0x20000;
-    }
-
-    if (flags & 0x2000) {
-        firstPriority += 0x40000;
-    }
-
-    if (flags & 0x20) {
-        firstPriority += 0x80000;
-    }
-
-    flags = *(u32 *)(*(u8 **)((u8 *)first + 0xC4) + 0xBC);
-
-    secondPriority = 0;
-
-    if (flags & 0x10) {
-        secondPriority = 1;
-    }
-
-    if (flags & 0x80) {
-        secondPriority += 2;
-    }
-
-    if (flags & 0x20000) {
-        secondPriority += 0x10000;
-    }
-
-    if (flags & 0x800) {
-        secondPriority += 0x20000;
-    }
-
-    if (flags & 0x2000) {
-        secondPriority += 0x40000;
-    }
-
-    if (flags & 0x20) {
-        secondPriority += 0x80000;
-    }
-
-    if (firstPriority > secondPriority) {
-        temp = *first;
-
-        base = *(u8 *volatile *)(map + 0x14);
-        first = (struct MapEntry *)(base + offset);
-        second = (struct MapEntry *)(base + (j + 1) * 0xB4);
-
-        first->bytes[0] = second->bytes[0];
-        first->bytes[1] = second->bytes[1];
-        first->bytes[2] = second->bytes[2];
-        first->bytes[3] = second->bytes[3];
-        first->bytes[4] = second->bytes[4];
-        first->bytes[5] = second->bytes[5];
-        first->bytes[6] = second->bytes[6];
-        first->bytes[7] = second->bytes[7];
-
-        first->x = second->x;
-        first->y = second->y;
-        first->object = second->object;
-        first->tail = second->tail;
-
-        base = *(u8 *volatile *)(map + 0x14);
-        second = (struct MapEntry *)(base + (j + 1) * 0xB4);
-
-        second->bytes[0] = temp.bytes[0];
-        second->bytes[1] = temp.bytes[1];
-        second->bytes[2] = temp.bytes[2];
-        second->bytes[3] = temp.bytes[3];
-        second->bytes[4] = temp.bytes[4];
-        second->bytes[5] = temp.bytes[5];
-        second->bytes[6] = temp.bytes[6];
-        second->bytes[7] = temp.bytes[7];
-
-        second->x = temp.x;
-        second->y = temp.y;
-        second->object = temp.object;
-        second->tail = temp.tail;
-    }
-
-    offset += 0xB4;
-    j++;
-
-inner_test:
-    count = *(s16 *)(map + 6);
-
-    if (j < count - 1 - i) {
-        goto inner_loop;
-    }
-
-    i++;
-
-outer_test:
-    if (i < *(s16 *)(map + 6)) {
-        goto outer_loop;
-    }
-
-    node = *(u8 **)(map + 0x10);
-    j = 0;
-
-    while (j < *(s16 *)(map + 4)) {
-        flags = *(u32 *)(node + 0xBC);
-        firstPriority = 0;
-
-        if (flags & 0x10) {
-            firstPriority = 1;
+    for (i = 0; i < map->entryCount; i++) {
+        for (j = 0; j < map->entryCount - 1 - i; j++) {
+            if (Priority_8004781C(map->entries[j].node) > Priority_8004781C(map->entries[j + 1].node)) {
+                MapEntry_8004781C temp = map->entries[j];
+                CopyEntry_8004781C(&map->entries[j], &map->entries[j + 1]);
+                CopyEntry_8004781C(&map->entries[j + 1], &temp);
+            }
         }
-
-        if (flags & 0x80) {
-            firstPriority += 2;
-        }
-
-        if (flags & 0x20000) {
-            firstPriority += 0x10000;
-        }
-
-        if (flags & 0x800) {
-            firstPriority += 0x20000;
-        }
-
-        if (flags & 0x2000) {
-            firstPriority += 0x40000;
-        }
-
-        if (flags & 0x20) {
-            firstPriority += 0x80000;
-        }
-
-        if (firstPriority >= 0x10000) {
-            *(u32 *)(node + 0xBC) |= 1;
+    }
+    node = map->nodes;
+    for (k = 0; k < map->nodeCount; k++, node++) {
+        if (Priority_8004781C(node) >= 0x10000) {
+            node->flags |= 1;
         } else {
-            *(u32 *)(node + 0xBC) &= ~1U;
+            node->flags &= ~1;
         }
-
-        j++;
-        node += 0xC0;
     }
 }
 #pragma pop

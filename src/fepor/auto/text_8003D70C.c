@@ -421,7 +421,6 @@ void fn_8003D70C(s32 arg0) {
     s8 fn_801F1A2C(void);
     s32 fn_8000CEE4(s32);
 
-    s32 bonus;
     void *partner;
     s16 s7;
     s16 s6;
@@ -434,6 +433,7 @@ void fn_8003D70C(s32 arg0) {
     s32 level;
     u8 *cls;
     s32 factor;
+    s32 bonus;
 
     level = fn_801661CC(fn_8014D8FC(lbl_80330708));
     if (*(u8 *)(*(u8 **)(arg0 + 0x190) + 8) != 1) {
@@ -468,7 +468,8 @@ void fn_8003D70C(s32 arg0) {
 
     if (partner != NULL && fn_80105BC0(arg0 + 0x1BC, 2) != 0 && fn_80105BC0(arg0 + 0x1BC, 8) == 0 && fn_80105BC0((s32)partner + 0x1C, 2) == 0) {
         u8 *p = (u8 *)partner;
-        bonus = (s8)fn_801F1A2C();
+        s8 turns = fn_801F1A2C();
+        bonus = turns;
         bonus += fn_801661CC(fn_8014D8FC(lbl_80330708));
         s0 = (s16)(s0 + bonus * p[0x54]);
         s1 = (s16)(s1 + bonus * p[0x55]);

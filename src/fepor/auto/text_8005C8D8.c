@@ -432,10 +432,6 @@ s8 arg0;
         }
     }
 }
-#pragma opt_loop_invariants reset
-#pragma opt_common_subs reset
-#pragma push
-#pragma global_optimizer off
 void fn_8005CBC8(void)
 {
     extern char lbl_8026B330[];
@@ -446,10 +442,10 @@ void fn_8005CBC8(void)
     extern void ConsolePrintf(const char *, ...);
     extern long long OSGetTime(void);
 
-    unsigned char *entry;
     int count;
     int total;
     int i;
+    FileEnt_8005C8D8 *entry;
     unsigned short flags;
     char buffer[16];
     char *p;
@@ -459,12 +455,10 @@ void fn_8005CBC8(void)
     ConsolePrintf(lbl_8026B330 + 0x69);
 
     count = 0;
-    entry = lbl_802F04E0;
     total = 0;
-    i = 0;
-
-    do {
-        if ((signed char)*entry != 0) {
+    for (i = 0; i < 0x400; i++) {
+        entry = &((FileEnt_8005C8D8 *)lbl_802F04E0)[i];
+        if (entry->name[0] != 0) {
             unsigned int ticks;
 
             ticks = (unsigned int)(
@@ -474,14 +468,14 @@ void fn_8005CBC8(void)
 
             ConsolePrintf(
                 lbl_8026B330 + 0x8C,
-                *(unsigned short *)(entry + 0x32),
-                ticks - *(unsigned int *)(entry + 0x34),
-                *(unsigned int *)(entry + 0x38),
-                *(unsigned int *)(entry + 0x3C)
+                entry->refs,
+                ticks - entry->time,
+                entry->data,
+                entry->size
             );
 
-            if (*(volatile unsigned short *)(entry + 0x30) & 0x5E07) {
-                flags = *(volatile unsigned short *)(entry + 0x30);
+            if (*(volatile u16 *)&entry->flags & 0x5E07) {
+                flags = *(volatile u16 *)&entry->flags;
 
                 p = buffer;
                 *p++ = '[';
@@ -501,15 +495,12 @@ void fn_8005CBC8(void)
                 ConsolePrintf(buffer);
             }
 
-            ConsolePrintf(lbl_8026B330 + 0x9C, entry);
+            ConsolePrintf(lbl_8026B330 + 0x9C, entry->name);
 
             count++;
-            total += *(unsigned int *)(entry + 0x3C);
+            total += entry->size;
         }
-
-        i++;
-        entry += 0x7C;
-    } while (i < 0x400);
+    }
 
     ConsolePrintf(lbl_8026B330 + 0xA0);
     ConsolePrintf(lbl_8026B330 + 0xCF);
@@ -525,7 +516,8 @@ void fn_8005CBC8(void)
     ConsolePrintf(lbl_8026B330 + 0x1F1, (float)total / lbl_803691A8, lbl_803691AC * ((float)total / lbl_803691B0));
     ConsolePrintf(lbl_8026B330 + 0x21D);
 }
-#pragma pop
+#pragma opt_loop_invariants reset
+#pragma opt_common_subs reset
 
 #pragma global_optimizer on
 void *fn_8005CEC0(void);

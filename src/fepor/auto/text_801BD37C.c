@@ -869,41 +869,98 @@ extern "C" void fn_801BD8B4(void *arg0) {
 }
 
 #pragma cplusplus on
-static inline void WidgetBase_DAF8(void *p, s16 x, s16 y, s16 w, s16 h, s16 style) {
-    extern u8 lbl_8028FDB0[];
-    extern u8 lbl_80292230[];
-    extern const f32 lbl_8036B2D8;
-    f32 zero;
-    *(void **)p = lbl_8028FDB0;
-    *(s32 *)((u8 *)p + 4) = 0;
-    *(void **)p = lbl_80292230;
-    *(s16 *)((u8 *)p + 8) = -1;
-    *(s16 *)((u8 *)p + 0xA) = x;
-    *(s16 *)((u8 *)p + 0xC) = y;
-    *(s16 *)((u8 *)p + 0xE) = x + w;
-    *(s16 *)((u8 *)p + 0x10) = y + h;
-    *(s16 *)((u8 *)p + 0x12) = 0;
-    *(s16 *)((u8 *)p + 0x14) = 0;
-    *(s16 *)((u8 *)p + 0x16) = w;
-    *(s16 *)((u8 *)p + 0x18) = h;
-    *(s16 *)((u8 *)p + 0x1A) = 0;
-    *(s16 *)((u8 *)p + 0x1C) = 0;
-    *(u8 *)((u8 *)p + 0x1E) = 0xFF;
-    *(u8 *)((u8 *)p + 0x1F) = 0xFF;
-    *(u8 *)((u8 *)p + 0x20) = 0xFF;
-    *(u8 *)((u8 *)p + 0x21) = 0xFF;
-    *(s16 *)((u8 *)p + 0x22) = style;
-    *(s16 *)((u8 *)p + 0x24) = 0;
-    zero = lbl_8036B2D8;
-    *(f32 *)((u8 *)p + 0x28) = zero;
-    *(f32 *)((u8 *)p + 0x2C) = zero;
-    *(f32 *)((u8 *)p + 0x30) = zero;
-    *(s32 *)((u8 *)p + 0x34) = 0;
-    *(s32 *)((u8 *)p + 0x38) = 0;
+/* Widgets: every constructor level stores its own vtable. The declared root destructor
+   matters: with it MWCC keeps the constructor's `this` as its own copy, which delays the
+   derived vtable's address in the schedule. */
+extern "C" {
+void *fn_800C42D8(s32);
+extern u8 lbl_8028FDB0[]; extern u8 lbl_80292230[]; extern u8 lbl_80292178[]; extern u8 lbl_80291A3C[];
+extern u8 lbl_80291A0C[]; extern u8 lbl_802919B0[];
+}
+struct WidgetVirt {
+    virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0; virtual void v3() = 0;
+    virtual void v4() = 0; virtual void v5() = 0; virtual void v6() = 0; virtual void v7() = 0;
+    virtual void v8() = 0; virtual void v9() = 0; virtual void v10() = 0; virtual void v11(void *) = 0;
+    virtual void v12(s32) = 0;
+};
+struct WidgetRoot {
+    void *vtable;
+    s32 refCount;
+    ~WidgetRoot();
+    WidgetRoot() { *(void **)this = lbl_8028FDB0; refCount = 0; }
+    void *operator new(unsigned long n) { return fn_800C42D8(n); }
+};
+struct Widget : WidgetRoot {
+    s16 id;
+    s16 left, top, right, bottom;
+    s16 x12, x14, w, h, x1A, x1C;
+    u8 c1E, c1F, c20, c21;
+    s16 pri;
+    s16 x24;
+    f32 x28, x2C, x30;
+    s32 x34, x38;
+    ~Widget();
+    s16 GetW() const { return right - left; }
+    s16 GetH() const { return bottom - top; }
+    s16 GetTop() const { return top; }
+    void SetPos(s16 x, s16 y) { SetX(x); SetY(y); }
+    void SetX(s16 x) { right = x + GetW(); left = x; }
+    void SetY(s16 y) { bottom = y + GetH(); top = y; }
+    Widget(s16 x, s16 y, s16 ww, s16 hh, s16 p) {
+        *(void **)this = lbl_80292230; id = -1;
+        left = x; top = y; right = x + ww; bottom = y + hh;
+        x12 = 0; x14 = 0; w = ww; h = hh; x1A = 0; x1C = 0;
+        c1E = 0xFF; c1F = 0xFF; c20 = 0xFF; c21 = 0xFF;
+        pri = p; x24 = 0;
+        x28 = 1.0f; x2C = 1.0f; x30 = 1.0f;
+        x34 = 0; x38 = 0;
+    }
+};
+struct Label50 : Widget {
+    u8 r, g, b, a; s32 x40; s16 x44, x46; s32 x48, x4C;
+    Label50(s16 x, s16 y, s16 ww, s16 hh) : Widget(x, y, ww, hh, 0x1FE) {
+        *(void **)this = lbl_80292178; r = 0xFF; g = 0xFF; b = 0xFF; a = 0xFF; x40 = 0; x44 = 0; x46 = 0;
+        ((WidgetVirt *)this)->v8();
+    }
+};
+struct Panel4C : Widget {
+    s32 x3C, x40, x44, x48, x4C, x50;
+    Panel4C(s16 x, s16 y, s16 ww, s16 hh) : Widget(x, y, ww, hh, 0x1F4) {
+        *(void **)this = lbl_80291A3C; x3C = 0; x40 = 0x1003C; x4C = 0; x50 = 0;
+        ((WidgetVirt *)this)->v8();
+    }
+};
+struct Panel54 : Widget {
+    s32 x3C, x40, x44; u8 x48; 
+    Panel54(s16 x, s16 y, s16 ww, s16 hh) : Widget(x, y, ww, hh, 0x1F4) {
+        *(void **)this = lbl_80291A0C; x44 = 0; x48 = 1;
+        ((WidgetVirt *)this)->v8();
+    }
+};
+struct Panel58 : Widget {
+    s32 x3C;
+    Panel58(s16 x, s16 y, s16 ww, s16 hh) : Widget(x, y, ww, hh, 0x1F4) {
+        *(void **)this = lbl_802919B0; x3C = 0;
+        ((WidgetVirt *)this)->v8();
+    }
+};
+extern "C" void fn_8013B064(void *, void *);
+/* set a counted child pointer of the menu */
+static inline void Hold_801BDAF8(void **slot, void *w) {
+    *slot = w;
+    if (*slot != NULL) ((WidgetRoot *)*slot)->refCount++;
+}
+/* add every unit of a list */
+static inline void AddUnits_801BDAF8(void *l, u8 *u) {
+    void *list = l;
+    u8 *unit = u;
+    while (unit != NULL) {
+        fn_8013B064(list, unit);
+        unit = *(u8 **)(unit + 0x184);
+    }
 }
 extern "C" void fn_801BDAF8(void *arg0) {
 #pragma opt_common_subs off
-    void *fn_800C42D8(s32);
     void *fn_8013AC54(void *);
     void fn_8013B064(void *, void *);
     void *fn_8013FF94(void *, s32, s32);
@@ -916,14 +973,7 @@ extern "C" void fn_801BDAF8(void *arg0) {
     void fn_80137EA0(void *, void *);
     void fn_801BC71C(void);
     extern u8 lbl_8027C698[];
-    extern u8 lbl_8028FDB0[];
-    extern u8 lbl_802919B0[];
-    extern u8 lbl_80291A0C[];
-    extern u8 lbl_80291A3C[];
-    extern u8 lbl_80292178[];
-    extern u8 lbl_80292230[];
     extern u8 lbl_802CA264[];
-    extern const f32 lbl_8036B2D8;
     extern f32 lbl_8036B2E0;
 
     struct Obj {
@@ -935,11 +985,8 @@ extern "C" void fn_801BDAF8(void *arg0) {
     };
 
     void *self = arg0;
-    void *entry;
     void *p;
-    void *hold;
     void *q;
-    f32 zero;
 
     fn_8014004C(self, fn_8013FF94(self, 0x80, 0));
     fn_8014004C(self, fn_8013FF94(self, 0x81, 0));
@@ -948,11 +995,7 @@ extern "C" void fn_801BDAF8(void *arg0) {
     if (p != NULL) {
         p = fn_80179F8C(p, 0x38, 0x10, 0x1F0, 0x90, 0x226);
     }
-    *(void **)((u8 *)self + 0x48) = p;
-    q = *(void **)((u8 *)self + 0x48);
-    if (q != NULL) {
-        *(s32 *)((u8 *)q + 4) = *(s32 *)((u8 *)q + 4) + 1;
-    }
+    Hold_801BDAF8((void **)((u8 *)self + 0x48), p);
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x48) + 0x24) = 8;
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x48) + 0x64) = 8;
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x48) + 8) = 0x100;
@@ -960,45 +1003,18 @@ extern "C" void fn_801BDAF8(void *arg0) {
     ((Obj *)*(void **)((u8 *)self + 0x48))->v12(4);
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x48) + 0x58) = 3;
 
-    hold = *(void **)((u8 *)self + 0x48);
-    entry = *(void **)lbl_802CA264;
-    while (entry != NULL) {
-        fn_8013B064(hold, entry);
-        entry = *(void **)((u8 *)entry + 0x184);
-    }
-    hold = *(void **)((u8 *)self + 0x48);
-    q = *(void **)(lbl_802CA264 + 0x3C);
-    while (q != NULL) {
-        fn_8013B064(hold, q);
-        q = *(void **)((u8 *)q + 0x184);
-    }
+    AddUnits_801BDAF8(*(void **)((u8 *)self + 0x48), *(u8 **)lbl_802CA264);
+    AddUnits_801BDAF8(*(void **)((u8 *)self + 0x48), *(u8 **)(lbl_802CA264 + 0x3C));
     q = *(void **)((u8 *)self + 0x48);
     *(void **)((u8 *)q + 0x7C) = (void *)fn_801BC71C;
     *(s32 *)((u8 *)q + 0x80) = 0;
     fn_801400F4(self, *(void **)((u8 *)self + 0x48));
 
-    p = fn_800C42D8(0x50);
-    if (p != NULL) {
-        WidgetBase_DAF8(p, 0x130, 0xA8, 0x118, 0x40, 0x1FE);
-        *(void **)p = lbl_80292178;
-        *(u8 *)((u8 *)p + 0x3C) = 0xFF;
-        *(u8 *)((u8 *)p + 0x3D) = 0xFF;
-        *(u8 *)((u8 *)p + 0x3E) = 0xFF;
-        *(u8 *)((u8 *)p + 0x3F) = 0xFF;
-        *(s32 *)((u8 *)p + 0x40) = 0;
-        *(s16 *)((u8 *)p + 0x44) = 0;
-        *(s16 *)((u8 *)p + 0x46) = 0;
-        ((Obj *)p)->v8();
-    }
-    *(void **)((u8 *)self + 0x50) = p;
-    q = *(void **)((u8 *)self + 0x50);
-    if (q != NULL) {
-        *(s32 *)((u8 *)q + 4) = *(s32 *)((u8 *)q + 4) + 1;
-    }
+    p = new Label50(0x130, 0xA8, 0x118, 0x40);
+    Hold_801BDAF8((void **)((u8 *)self + 0x50), p);
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x50) + 0x24) = 8;
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x50) + 8) = 0x102;
-    q = *(void **)((u8 *)self + 0x50);
-    *(u32 *)((u8 *)q + 0x34) |= 0x10;
+    *(u32 *)((u8 *)*(void **)((u8 *)self + 0x50) + 0x34) |= 0x10;
     {
         u8 col[4];
         u8 *color = fn_8018D900(2);
@@ -1019,65 +1035,28 @@ extern "C" void fn_801BDAF8(void *arg0) {
     *(void **)((u8 *)*(void **)((u8 *)self + 0x50) + 0x40) = lbl_8027C698 + 0x1B7;
     fn_801400F4(self, *(void **)((u8 *)self + 0x50));
 
-    p = fn_800C42D8(0x54);
-    if (p != NULL) {
-        WidgetBase_DAF8(p, 0x20, 0x98, 0x108, 0x55, 0x1F4);
-        *(void **)p = lbl_80291A3C;
-        *(s32 *)((u8 *)p + 0x3C) = 0;
-        *(s32 *)((u8 *)p + 0x40) = 0x1003C;
-        *(s32 *)((u8 *)p + 0x4C) = 0;
-        *(s32 *)((u8 *)p + 0x50) = 0;
-        ((Obj *)p)->v8();
-    }
-    *(void **)((u8 *)self + 0x4C) = p;
-    q = *(void **)((u8 *)self + 0x4C);
-    if (q != NULL) {
-        *(s32 *)((u8 *)q + 4) = *(s32 *)((u8 *)q + 4) + 1;
-    }
+    p = new Panel4C(0x20, 0x98, 0x108, 0x55);
+    Hold_801BDAF8((void **)((u8 *)self + 0x4C), p);
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x4C) + 8) = 0x101;
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x4C) + 0x24) = 8;
     *(s32 *)((u8 *)*(void **)((u8 *)self + 0x4C) + 0x4C) = 1;
-    q = *(void **)((u8 *)self + 0x4C);
-    *(u32 *)((u8 *)q + 0x34) |= 0x10;
+    *(u32 *)((u8 *)*(void **)((u8 *)self + 0x4C) + 0x34) |= 0x10;
     fn_80138808(*(void **)((u8 *)self + 0x4C), fn_8013AC54(*(void **)((u8 *)self + 0x48)));
     fn_801400F4(self, *(void **)((u8 *)self + 0x4C));
 
-    p = fn_800C42D8(0x4C);
-    if (p != NULL) {
-        WidgetBase_DAF8(p, 0x20, 0xF8, 0x108, 0x95, 0x1F4);
-        *(void **)p = lbl_80291A0C;
-        *(s32 *)((u8 *)p + 0x44) = 0;
-        *(u8 *)((u8 *)p + 0x48) = 1;
-        ((Obj *)p)->v8();
-    }
-    *(void **)((u8 *)self + 0x54) = p;
-    q = *(void **)((u8 *)self + 0x54);
-    if (q != NULL) {
-        *(s32 *)((u8 *)q + 4) = *(s32 *)((u8 *)q + 4) + 1;
-    }
+    p = new Panel54(0x20, 0xF8, 0x108, 0x95);
+    Hold_801BDAF8((void **)((u8 *)self + 0x54), p);
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x54) + 8) = 0x103;
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x54) + 0x24) = 8;
-    q = *(void **)((u8 *)self + 0x54);
-    *(u32 *)((u8 *)q + 0x34) |= 0x10;
+    *(u32 *)((u8 *)*(void **)((u8 *)self + 0x54) + 0x34) |= 0x10;
     fn_80137EA0(*(void **)((u8 *)self + 0x54), fn_8013AC54(*(void **)((u8 *)self + 0x48)));
     fn_801400F4(self, *(void **)((u8 *)self + 0x54));
 
-    p = fn_800C42D8(0x40);
-    if (p != NULL) {
-        WidgetBase_DAF8(p, 0x134, 0x110, 0x110, 0x7D, 0x1F4);
-        *(void **)p = lbl_802919B0;
-        *(s32 *)((u8 *)p + 0x3C) = 0;
-        ((Obj *)p)->v8();
-    }
-    *(void **)((u8 *)self + 0x58) = p;
-    q = *(void **)((u8 *)self + 0x58);
-    if (q != NULL) {
-        *(s32 *)((u8 *)q + 4) = *(s32 *)((u8 *)q + 4) + 1;
-    }
+    p = new Panel58(0x134, 0x110, 0x110, 0x7D);
+    Hold_801BDAF8((void **)((u8 *)self + 0x58), p);
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x58) + 8) = 0x104;
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x58) + 0x24) = 8;
-    q = *(void **)((u8 *)self + 0x58);
-    *(u32 *)((u8 *)q + 0x34) |= 0x10;
+    *(u32 *)((u8 *)*(void **)((u8 *)self + 0x58) + 0x34) |= 0x10;
     *(void **)((u8 *)*(void **)((u8 *)self + 0x58) + 0x3C) = fn_8013AC54(*(void **)((u8 *)self + 0x48));
     fn_801400F4(self, *(void **)((u8 *)self + 0x58));
     fn_8013FF00(self, *(void **)((u8 *)self + 0x48));

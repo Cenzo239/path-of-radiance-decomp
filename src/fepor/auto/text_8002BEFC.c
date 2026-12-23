@@ -234,7 +234,8 @@ extern "C" void fn_8002BD44(u8 *arg0, u8 *src);
 #pragma opt_strength_reduction on
 #pragma opt_common_subs on
 #pragma opt_loop_invariants on
-extern "C" void fn_8002BEFC(void *arg0, u8 *item) {
+extern "C" void fn_8002BEFC(void *arg0, void *arg1) {
+    u8 *item = (u8 *)arg1;
     extern u8 lbl_80284E20[], lbl_802EF4E0[], lbl_802CA518[], lbl_8032BB58[], lbl_80284CE0[], lbl_80284CD0[], lbl_80284CC0[];
     void *fn_8010FF24(void *, s32, s32, s32);
     void *fn_80019E24(s32);
@@ -251,9 +252,12 @@ extern "C" void fn_8002BEFC(void *arg0, u8 *item) {
     fn_8002F728(lbl_802EF4E0);
     fn_80022FD8(lbl_802CA518, 6);
     {
-        u8 r = item[0x1d];
-        u8 y = v.unit[0x19f];
-        u8 x = v.unit[0x19e];
+        u8 x;
+        u8 y;
+        u8 r;
+        r = item[0x1d];
+        y = v.unit[0x19f];
+        x = v.unit[0x19e];
         fn_8002011C(lbl_802CA518, x, y, r, fn_8001DDBC(item));
     }
     v.range = item[0x1d];

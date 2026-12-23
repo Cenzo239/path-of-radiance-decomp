@@ -647,6 +647,11 @@ void fn_801378E8(void *arg0, s32 arg1);
 void *fn_801378F0(void *arg0, s16 arg1);
 #pragma cplusplus on
 #pragma use_lmw_stmw on
+static inline void SetLeftHalf_8013795C(void *obj, u16 on) {
+    *(u16 *)((u8 *)obj + 0x46) &= ~1;
+    *(u16 *)((u8 *)obj + 0x46) |= on;
+}
+
 extern "C" void fn_8013795C(void *arg0, s32 arg1) {
     struct Obj {
         virtual void v0() = 0;
@@ -715,11 +720,9 @@ extern "C" void fn_8013795C(void *arg0, s32 arg1) {
     int idx;
     register void *unit;
     void *obj;
-    s16 mid;
     s16 dw;
     s16 dh;
     void *info;
-    register s32 lim;
 
     self = (Obj *)arg0;
     idx = arg1;
@@ -772,10 +775,8 @@ extern "C" void fn_8013795C(void *arg0, s32 arg1) {
         fn_80009C0C(lbl_8036A624);
         fn_8000A248();
         obj = fn_8007BA4C(fn_8003A114(unit), 0x100);
-        lim = 0x130;
-        register mid = (s16)(self->unkA + ((s16)(self->unkE - self->unkA) >> 1));
-        *(u16 *)((u8 *)obj + 0x46) &= (u16)~1;
-        *(u16 *)((u8 *)obj + 0x46) |= (u16)(lim > mid);
+        /* bit 0: panel centre lies left of x = 0x130 */
+        SetLeftHalf_8013795C(obj, (s16)(self->unkA + ((s16)(self->unkE - self->unkA) >> 1)) < 0x130);
         x0 = self->unk12;
         x1 = self->unk16;
         info = *(void **)((u8 *)obj + 0x34);

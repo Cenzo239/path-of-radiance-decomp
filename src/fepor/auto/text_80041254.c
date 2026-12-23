@@ -613,6 +613,25 @@ void fn_80041254(void *arg0) {
 #pragma global_optimizer off
 extern u8 lbl_80367289;
 static inline u8 IsMode12(void) { u8 r = 1; if (((u8)(lbl_80367289 - 1) <= 1) == 0) r = 0; return r; }
+/* Resource of a map directory that not every map has. */
+static inline char *MapPath(char *dir, void *name) {
+    void strcpy(void *, char *);
+    void strcat(void *, void *);
+    extern u8 lbl_802EFE20[];
+    strcpy(lbl_802EFE20, dir);
+    strcat(lbl_802EFE20, name);
+    return (char *)lbl_802EFE20;
+}
+static inline void LoadOptional(char *path, s32 *out) {
+    u16 fn_8005C144(void *);
+    s32 fn_8003FCCC(void *);
+    if (fn_8005C144(path) != 0x8000) *out = fn_8003FCCC(path);
+}
+static inline void LoadOptionalArc(char *path, void **out) {
+    u16 fn_8005C144(void *);
+    void *fn_8003F87C(void *, u32);
+    if (fn_8005C144(path) != 0x8000) *out = fn_8003F87C(path, 8);
+}
 void fn_80041514(void *arg0, char *arg1)
 {
     s64 OSGetTime(void);
@@ -675,7 +694,6 @@ void fn_80041514(void *arg0, char *arg1)
     extern u8 lbl_80367289;
 
     s64 t0;
-    void *fname;
     u8 sp18[0x30];
     void *hdr1;
     void *ent1;
@@ -729,36 +747,11 @@ void fn_80041514(void *arg0, char *arg1)
         M2C_FIELD(arg0, f32 *, 0x6C) = (0.2f);
         PSMTXCopy(sp18, (u8 *)arg0 + 0x70);
 
-        strcpy(lbl_802EFE20, arg1);
-        strcat(lbl_802EFE20, lbl_8026A660 + 0x122);
-        fname = lbl_802EFE20;
-        if (fn_8005C144(fname) != 0x8000) {
-            M2C_FIELD(arg0, void **, 0x18) = fn_8003F87C(fname, 8);
-        }
-        strcpy(lbl_802EFE20, arg1);
-        strcat(lbl_802EFE20, lbl_8026A660 + 0x12D);
-        fname = lbl_802EFE20;
-        if (fn_8005C144(fname) != 0x8000) {
-            M2C_FIELD(arg0, s32 *, 0x1C) = fn_8003FCCC(fname);
-        }
-        strcpy(lbl_802EFE20, arg1);
-        strcat(lbl_802EFE20, lbl_8026A660 + 0x13A);
-        fname = lbl_802EFE20;
-        if (fn_8005C144(fname) != 0x8000) {
-            M2C_FIELD(arg0, s32 *, 0x20) = fn_8003FCCC(fname);
-        }
-        strcpy(lbl_802EFE20, arg1);
-        strcat(lbl_802EFE20, lbl_8026A660 + 0x147);
-        fname = lbl_802EFE20;
-        if (fn_8005C144(fname) != 0x8000) {
-            M2C_FIELD(arg0, s32 *, 0x24) = fn_8003FCCC(fname);
-        }
-        strcpy(lbl_802EFE20, arg1);
-        strcat(lbl_802EFE20, lbl_8026A660 + 0x154);
-        fname = lbl_802EFE20;
-        if (fn_8005C144(fname) != 0x8000) {
-            M2C_FIELD(arg0, s32 *, 0x28) = fn_8003FCCC(fname);
-        }
+        LoadOptionalArc(MapPath(arg1, lbl_8026A660 + 0x122), &M2C_FIELD(arg0, void **, 0x18));
+        LoadOptional(MapPath(arg1, lbl_8026A660 + 0x12D), &M2C_FIELD(arg0, s32 *, 0x1C));
+        LoadOptional(MapPath(arg1, lbl_8026A660 + 0x13A), &M2C_FIELD(arg0, s32 *, 0x20));
+        LoadOptional(MapPath(arg1, lbl_8026A660 + 0x147), &M2C_FIELD(arg0, s32 *, 0x24));
+        LoadOptional(MapPath(arg1, lbl_8026A660 + 0x154), &M2C_FIELD(arg0, s32 *, 0x28));
 
         scale = (1.0f);
         if (fn_8000D354(lbl_8026A660 + 0x171) != 0) {
@@ -862,7 +855,7 @@ void fn_80041514(void *arg0, char *arg1)
             bytes = (u8 *)fn_8000D2BC(lbl_8026A660 + 0x1C1);
             b = (s8)bytes[0] != 0;
             c2 = bytes[1];
-            lbl_8036728C = (u8)((s8)c2 + 1) & ((s32)(-b | b) >> 31);
+            lbl_8036728C = b ? (u8)((s8)c2 + 1) : (u8)0;
             lbl_8036728D = bytes[2];
             lbl_8036728E = bytes[3];
             lbl_80367290.r = bytes[4];
@@ -1008,7 +1001,7 @@ void fn_80041514(void *arg0, char *arg1)
             bytes = (u8 *)fn_8000D2BC(lbl_8026A660 + 0x214);
             b = (s8)bytes[0] != 0;
             c2 = bytes[1];
-            lbl_8036728C = (u8)((s8)c2 + 1) & ((s32)(-b | b) >> 31);
+            lbl_8036728C = b ? (u8)((s8)c2 + 1) : (u8)0;
             lbl_8036728D = bytes[2];
             lbl_8036728E = bytes[3];
             lbl_80367290.r = bytes[4];

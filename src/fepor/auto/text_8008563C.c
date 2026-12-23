@@ -67,50 +67,147 @@ void fn_80085360(void *proc);
 
 
 typedef struct { u8 r, g, b, a; } Color_563C;
-static inline void DrawTexAt_563C(s32 id, s32 n, f32 x0, f32 y0, f32 x1, f32 y1, Color_563C c) {
-    void fn_8000A258(void);
-    void fn_8000A248(void);
-    void fn_80007898(s32);
-    void fn_80007838(f32, f32, f32, f32);
-    void fn_80007818(f32, f32, f32, f32);
-    void fn_800076AC(s32, s32, s32, s32);
-    void fn_80007884(void);
-    u16 **fn_8006EDD8(s32, s32);
-    void fn_80009F90(s32, s32, s32);
-    void fn_80007870(f32);
-    void fn_800075D8(void);
+void fn_80007838(f32, f32, f32, f32);
+void fn_80007818(f32, f32, f32, f32);
+void fn_800076AC(s32, s32, s32, s32);
+void fn_80007884(void);
+void fn_800075D8(void);
+void fn_8000A258(void);
+void fn_8000A248(void);
+void fn_80007898(s32);
+void fn_80009F90(s32, s32, s32);
+void fn_80007870(f32);
+u16 **fn_8006EDD8(s32, s32);
+Color_563C *fn_8018D900(u8);
+extern s32 lbl_803674F4;
+/* Size of a frame of the texture sheet. */
+static inline void TexSize_563C(s32 n, f32 scale, f32 *w, f32 *h) {
+    u16 *tex = *fn_8006EDD8(lbl_803674F4, n);
+    *h = (f32)tex[0] * scale;
+    *w = (f32)tex[1] * scale;
+}
+static inline void TexBind_563C(s32 id, s32 n, f32 *w, f32 *h) {
     u16 *tex = *fn_8006EDD8(id, n);
-    f32 th;
+    *w = (f32)tex[1];
+    *h = (f32)tex[0];
+    fn_8000A258();
+    fn_80009F90(id, n, 0x11);
+    fn_8000A248();
+    fn_80007898(1);
+    fn_80007870(0.0f);
+}
+/* The helpers below are flat on purpose: the inline depth of a tile decides the
+   order in which its locals get registers and stack slots. */
+/* Draw a frame of the sheet stretched to w x h. */
+static inline void DrawEdge_563C(s32 n, f32 x, f32 y, f32 w, f32 h) {
     f32 tw;
+    f32 th;
+    u16 *tex;
+    s32 id;
+    Color_563C c;
+    c = *fn_8018D900(1);
+    id = lbl_803674F4;
+    tex = *fn_8006EDD8(id, n);
     tw = (f32)tex[1];
     th = (f32)tex[0];
     fn_8000A258();
     fn_80009F90(id, n, 0x11);
     fn_8000A248();
     fn_80007898(1);
-    fn_80007870((0.0f));
-    fn_80007838(x0, y0, (0.0f), (0.0f));
-    fn_80007818(x1, y1, tw, th);
+    fn_80007870(0.0f);
+    fn_80007838(x, y, 0.0f, 0.0f);
+    fn_80007818(x + w, y + h, tw, th);
     fn_800076AC(c.r, c.g, c.b, 0xFF);
     fn_800075D8();
     fn_80007884();
 }
-
-static inline void DrawEdge_563C(s32 n, f32 x, f32 y, f32 w, f32 h) {
-    Color_563C *fn_8018D900(s32);
-    extern s32 lbl_803674F4;
-    DrawTexAt_563C(lbl_803674F4, n, x, y, x + w, y + h, *fn_8018D900(1));
+/* Mirrored left to right. */
+static inline void DrawEdgeH_563C(s32 n, f32 x, f32 y, f32 w, f32 h) {
+    f32 tw;
+    f32 th;
+    u16 *tex;
+    s32 id;
+    Color_563C c;
+    c = *fn_8018D900(1);
+    id = lbl_803674F4;
+    tex = *fn_8006EDD8(id, n);
+    th = (f32)tex[0];
+    tw = (f32)tex[1];
+    fn_8000A258();
+    fn_80009F90(id, n, 0x11);
+    fn_8000A248();
+    fn_80007898(1);
+    fn_80007870(0.0f);
+    fn_80007838(x, y, tw, 0.0f);
+    fn_80007818(x + w, y + h, 0.0f, th);
+    fn_800076AC(c.r, c.g, c.b, 0xFF);
+    fn_800075D8();
+    fn_80007884();
 }
-
+/* Mirrored top to bottom. */
+static inline void DrawEdgeV_563C(s32 n, f32 x, f32 y, f32 w, f32 h) {
+    f32 th;
+    f32 tw;
+    u16 *tex;
+    s32 id;
+    Color_563C c;
+    c = *fn_8018D900(1);
+    id = lbl_803674F4;
+    tex = *fn_8006EDD8(id, n);
+    tw = (f32)tex[1];
+    th = (f32)tex[0];
+    fn_8000A258();
+    fn_80009F90(id, n, 0x11);
+    fn_8000A248();
+    fn_80007898(1);
+    fn_80007870(0.0f);
+    fn_80007838(x, y, 0.0f, th);
+    fn_80007818(x + w, y + h, tw, 0.0f);
+    fn_800076AC(c.r, c.g, c.b, 0xFF);
+    fn_800075D8();
+    fn_80007884();
+}
+/* With its own alpha and colour index. */
+static inline void DrawEdgeA_563C(s32 alpha, s32 ci, s32 n, f32 x, f32 y, f32 w, f32 h) {
+    f32 tw;
+    f32 th;
+    u16 *tex;
+    s32 id;
+    Color_563C c;
+    c = *fn_8018D900(ci);
+    id = lbl_803674F4;
+    tex = *fn_8006EDD8(id, n);
+    tw = (f32)tex[1];
+    th = (f32)tex[0];
+    fn_8000A258();
+    fn_80009F90(id, n, 0x11);
+    fn_8000A248();
+    fn_80007898(1);
+    fn_80007870(0.0f);
+    fn_80007838(x, y, 0.0f, 0.0f);
+    fn_80007818(x + w, y + h, tw, th);
+    fn_800076AC(c.r, c.g, c.b, alpha);
+    fn_800075D8();
+    fn_80007884();
+}
+/* Draw a frame of the sheet at its own size. */
+static inline void DrawPart_563C(s32 n, f32 x, f32 y, f32 scale) {
+    f32 sh;
+    f32 sw;
+    f32 tw;
+    f32 th;
+    Color_563C c;
+    TexSize_563C(n, scale, &sw, &sh);
+    c = *fn_8018D900(1);
+    TexBind_563C(lbl_803674F4, n, &tw, &th);
+    fn_80007838(x, y, 0.0f, 0.0f);
+    fn_80007818(x + sw, y + sh, tw, th);
+    fn_800076AC(c.r, c.g, c.b, 0xFF);
+    fn_800075D8();
+    fn_80007884();
+}
 static inline void DrawCorner_563C(s32 n, f32 x, f32 y, f32 scale) {
-    u16 **fn_8006EDD8(s32, s32);
-    Color_563C *fn_8018D900(s32);
-    extern s32 lbl_803674F4;
-    extern f32 lbl_80369430;
-    u16 *tex = *fn_8006EDD8(lbl_803674F4, n);
-    f32 sh = (f32)tex[0] * scale;
-    f32 sw = (f32)tex[1] * scale;
-    DrawEdge_563C(n, x, y, sw, sh);
+    DrawPart_563C(n, x, y, scale);
 }
 
 void fn_8008563C(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
@@ -125,7 +222,6 @@ void fn_8008563C(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
     void fn_80007884(void);
     void fn_80009C0C(f32);
     u16 **fn_8006EDD8(s32, s32);
-    Color_563C *fn_8018D900(s32);
     void fn_80009F90(s32, s32, s32);
     void fn_80007870(f32);
     void fn_800075D8(void);
@@ -170,157 +266,6 @@ void fn_8008563C(u8 *arg0, f32 x, f32 y, f32 w, f32 h) {
 }
 
 
-static inline void DrawTexA_563C(s32 id, s32 n, f32 x0, f32 y0, f32 x1, f32 y1, Color_563C c, s32 alpha) {
-    void fn_8000A258(void);
-    void fn_8000A248(void);
-    void fn_80007898(s32);
-    void fn_80007838(f32, f32, f32, f32);
-    void fn_80007818(f32, f32, f32, f32);
-    void fn_800076AC(s32, s32, s32, s32);
-    void fn_80007884(void);
-    u16 **fn_8006EDD8(s32, s32);
-    void fn_80009F90(s32, s32, s32);
-    void fn_80007870(f32);
-    void fn_800075D8(void);
-    u16 *tex = *fn_8006EDD8(id, n);
-    f32 th;
-    f32 tw;
-    tw = (f32)tex[1];
-    th = (f32)tex[0];
-    fn_8000A258();
-    fn_80009F90(id, n, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    fn_80007870((0.0f));
-    fn_80007838(x0, y0, (0.0f), (0.0f));
-    fn_80007818(x1, y1, tw, th);
-    fn_800076AC(c.r, c.g, c.b, alpha);
-    fn_800075D8();
-    fn_80007884();
-}
-
-static inline void DrawTexH_563C(s32 id, s32 n, f32 x0, f32 y0, f32 x1, f32 y1, Color_563C c) {
-    void fn_8000A258(void);
-    void fn_8000A248(void);
-    void fn_80007898(s32);
-    void fn_80007838(f32, f32, f32, f32);
-    void fn_80007818(f32, f32, f32, f32);
-    void fn_800076AC(s32, s32, s32, s32);
-    void fn_80007884(void);
-    u16 **fn_8006EDD8(s32, s32);
-    void fn_80009F90(s32, s32, s32);
-    void fn_80007870(f32);
-    void fn_800075D8(void);
-    u16 *tex = *fn_8006EDD8(id, n);
-    f32 th;
-    f32 tw;
-    th = (f32)tex[0];
-    tw = (f32)tex[1];
-    fn_8000A258();
-    fn_80009F90(id, n, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    fn_80007870((0.0f));
-    fn_80007838(x0, y0, tw, (0.0f));
-    fn_80007818(x1, y1, (0.0f), th);
-    fn_800076AC(c.r, c.g, c.b, 0xFF);
-    fn_800075D8();
-    fn_80007884();
-}
-
-static inline void DrawTexV_563C(s32 id, s32 n, f32 x0, f32 y0, f32 x1, f32 y1, Color_563C c) {
-    void fn_8000A258(void);
-    void fn_8000A248(void);
-    void fn_80007898(s32);
-    void fn_80007838(f32, f32, f32, f32);
-    void fn_80007818(f32, f32, f32, f32);
-    void fn_800076AC(s32, s32, s32, s32);
-    void fn_80007884(void);
-    u16 **fn_8006EDD8(s32, s32);
-    void fn_80009F90(s32, s32, s32);
-    void fn_80007870(f32);
-    void fn_800075D8(void);
-    u16 *tex = *fn_8006EDD8(id, n);
-    f32 th;
-    f32 tw;
-    tw = (f32)tex[1];
-    th = (f32)tex[0];
-    fn_8000A258();
-    fn_80009F90(id, n, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    fn_80007870((0.0f));
-    fn_80007838(x0, y0, (0.0f), th);
-    fn_80007818(x1, y1, tw, (0.0f));
-    fn_800076AC(c.r, c.g, c.b, 0xFF);
-    fn_800075D8();
-    fn_80007884();
-}
-
-static inline void DrawEdgeA_563C(s32 alpha, s32 ci, s32 n, f32 x, f32 y, f32 w, f32 h) {
-    Color_563C *fn_8018D900(u8);
-    extern s32 lbl_803674F4;
-    DrawTexA_563C(lbl_803674F4, n, x, y, x + w, y + h, *fn_8018D900((u8)ci), alpha);
-}
-static inline void DrawEdgeH_563C(s32 n, f32 x, f32 y, f32 w, f32 h) {
-    Color_563C *fn_8018D900(s32);
-    extern s32 lbl_803674F4;
-    DrawTexH_563C(lbl_803674F4, n, x, y, x + w, y + h, *fn_8018D900(1));
-}
-static inline void DrawEdgeV_563C(s32 n, f32 x, f32 y, f32 w, f32 h) {
-    Color_563C *fn_8018D900(s32);
-    extern s32 lbl_803674F4;
-    DrawTexV_563C(lbl_803674F4, n, x, y, x + w, y + h, *fn_8018D900(1));
-}
-
-/* Same helpers with tw declared before th: only the float register colouring of
-   fn_80086020 differs; the single true form is not found yet. */
-static inline void DrawTexAtB_563C(s32 id, s32 n, f32 x0, f32 y0, f32 x1, f32 y1, Color_563C c) {
-    void fn_8000A258(void);
-    void fn_8000A248(void);
-    void fn_80007898(s32);
-    void fn_80007838(f32, f32, f32, f32);
-    void fn_80007818(f32, f32, f32, f32);
-    void fn_800076AC(s32, s32, s32, s32);
-    void fn_80007884(void);
-    u16 **fn_8006EDD8(s32, s32);
-    void fn_80009F90(s32, s32, s32);
-    void fn_80007870(f32);
-    void fn_800075D8(void);
-    u16 *tex = *fn_8006EDD8(id, n);
-    f32 tw;
-    f32 th;
-    tw = (f32)tex[1];
-    th = (f32)tex[0];
-    fn_8000A258();
-    fn_80009F90(id, n, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    fn_80007870((0.0f));
-    fn_80007838(x0, y0, (0.0f), (0.0f));
-    fn_80007818(x1, y1, tw, th);
-    fn_800076AC(c.r, c.g, c.b, 0xFF);
-    fn_800075D8();
-    fn_80007884();
-}
-
-static inline void DrawEdgeB_563C(s32 n, f32 x, f32 y, f32 w, f32 h) {
-    Color_563C *fn_8018D900(s32);
-    extern s32 lbl_803674F4;
-    DrawTexAtB_563C(lbl_803674F4, n, x, y, x + w, y + h, *fn_8018D900(1));
-}
-
-static inline void DrawCornerB_563C(s32 n, f32 x, f32 y, f32 scale) {
-    u16 **fn_8006EDD8(s32, s32);
-    Color_563C *fn_8018D900(s32);
-    extern s32 lbl_803674F4;
-    extern f32 lbl_80369430;
-    u16 *tex = *fn_8006EDD8(lbl_803674F4, n);
-    f32 sh = (f32)tex[0] * scale;
-    f32 sw = (f32)tex[1] * scale;
-    DrawEdgeB_563C(n, x, y, sw, sh);
-}
-
 void fn_80086020(s32 arg0, s32 arg1, f32 x, f32 y, f32 w, f32 h) {
     void fn_80009C0C(f32);
     void fn_8000A248(void);
@@ -330,17 +275,17 @@ void fn_80086020(s32 arg0, s32 arg1, f32 x, f32 y, f32 w, f32 h) {
     fn_8000A258();
     fn_80009C0C((-1.0f));
     fn_8000A248();
-    DrawCornerB_563C(0xC, x, y, (1.0f));
-    DrawCornerB_563C(0xD, (x + w) - (32.0f), y, (1.0f));
-    DrawCornerB_563C(0xE, x, (y + h) - (11.0f), (1.0f));
-    DrawCornerB_563C(0xF, (x + w) - (32.0f), (y + h) - (35.0f), (1.0f));
-    DrawEdgeB_563C(4, (32.0f) + x, y, (w - (32.0f)) - (32.0f), (8.0f));
-    DrawEdgeB_563C(0x10, (32.0f) + x, (y + h) - (6.0f), (w - (32.0f)) - (32.0f), (8.0f));
-    DrawEdgeB_563C(0x11, x, (37.0f) + y, (8.0f), (h - (37.0f)) - (11.0f));
-    DrawEdgeB_563C(0x12, (x + w) - (5.0f), (13.0f) + y, (8.0f), (h - (13.0f)) - (35.0f));
+    DrawCorner_563C(0xC, x, y, (1.0f));
+    DrawCorner_563C(0xD, (x + w) - (32.0f), y, (1.0f));
+    DrawCorner_563C(0xE, x, (y + h) - (11.0f), (1.0f));
+    DrawCorner_563C(0xF, (x + w) - (32.0f), (y + h) - (35.0f), (1.0f));
+    DrawEdge_563C(4, (32.0f) + x, y, (w - (32.0f)) - (32.0f), (8.0f));
+    DrawEdge_563C(0x10, (32.0f) + x, (y + h) - (6.0f), (w - (32.0f)) - (32.0f), (8.0f));
+    DrawEdge_563C(0x11, x, (37.0f) + y, (8.0f), (h - (37.0f)) - (11.0f));
+    DrawEdge_563C(0x12, (x + w) - (5.0f), (13.0f) + y, (8.0f), (h - (13.0f)) - (35.0f));
     if (h >= (200.0f)) {
-        DrawCornerB_563C(0x13, x, ((h - (24.0f)) * (0.5f)) + y, (1.0f));
-        DrawCornerB_563C(0x14, (1.0f) + ((x + w) - (32.0f)), ((h - (24.0f)) * (0.5f)) + y, (1.0f));
+        DrawCorner_563C(0x13, x, (h - 24.0f) / 2.0f + y, (1.0f));
+        DrawCorner_563C(0x14, (1.0f) + ((x + w) - (32.0f)), (h - 24.0f) / 2.0f + y, (1.0f));
     }
     fn_8000A258();
     fn_80009C0C(lbl_80369430);
@@ -477,119 +422,65 @@ void fn_80087F50(s32 arg0, f32 farg0, f32 farg1) {
     }
 }
 
+/* One selectable item of the status screen: neighbours per direction and kind. */
+typedef struct {
+    u8 pad0[8];
+    s8 dir[4];
+    s8 next;
+    u8 type;
+    u8 padE[6];
+} CursorItem_88300;
+#define ITEMS_88300 ((CursorItem_88300 (*)[37])lbl_80288FE8)
+
+/* Is there anything to show for an item of this kind? */
+static inline s32 ItemShown_88300(void *self, u32 type) {
+    u32 *fn_80037BD0(void *, s32);
+    if (type >= 10 && type <= 14) {
+        if (M2C_FIELD((u8 *)self + (type - 10) * 2, s16 *, 0x24) == -1) return 0;
+        return 1;
+    } else if (type >= 2 && type <= 9) {
+        if (*fn_80037BD0(M2C_FIELD(self, void **, 0x58), type - 2) != 0) return 1;
+        return 0;
+    } else if (type >= 15 && type <= 22) {
+        if (M2C_FIELD((u8 *)self + (type - 15) * 4, u32 *, 0x38) == 0) return 0;
+        return 1;
+    }
+    return 1;
+}
+
+/* Move the cursor to the next shown item in direction d. */
+static inline void MoveCursor_88300(void *self, s32 d) {
+    void fn_8007DAC4(void *, void *);
+    void fn_801475FC(void *, s32);
+    extern u8 lbl_8026C86C[];
+    extern Menu888Entry lbl_80288FE8[][37];
+    s32 index = M2C_FIELD(self, s32 *, 0x1C);
+    do {
+        index = (s8)ITEMS_88300[M2C_FIELD(self, s8 *, 9)][index].dir[d];
+        if (index == -1) return;
+    } while (!ItemShown_88300(self, ITEMS_88300[M2C_FIELD(self, s8 *, 9)][index].type));
+    M2C_FIELD(self, s32 *, 0x1C) = index;
+    fn_8007DAC4(self, &lbl_80288FE8[M2C_FIELD(self, s8 *, 9)][M2C_FIELD(self, s32 *, 0x1C)]);
+    fn_801475FC(lbl_8026C86C + 0x19b, 100);
+}
+
 void fn_80088300(void *arg0) {
-typedef struct { u8 pad[8]; s8 dir[4]; s8 next; u8 type; u8 pad2[6]; } LocalEntry;
-u32 *fn_80037BD0(void *, s32);
-void fn_8007DAC4(void *, void *);
-void fn_801475FC(void *, s32);
-void fn_801673D0(void *);
-extern u8 lbl_8026C86C[];
-extern Menu888Entry lbl_80288FE8[][37];
-extern u8 lbl_80330D68[];
-extern void *lbl_80367240;
-void *self = M2C_FIELD(arg0, void **, 0x30);
-u32 pressed = M2C_FIELD(lbl_80367240,u32 *,4);
-u32 repeat = M2C_FIELD(lbl_80367240,u32 *,12);
-pressed &= M2C_FIELD(lbl_80367240,u32 *,8) ^ pressed;
-if ((pressed & 0x200) || (pressed & 0x800)) {
-M2C_FIELD(self,s16 *,4)=0; fn_801673D0(lbl_80330D68); return;
-}
-if (repeat & 0x08000008) {
-LocalEntry (*base)[37];
-LocalEntry *row;
-s32 index=M2C_FIELD(self,s32 *,0x1c);
-u32 type;
-s32 valid;
-base = (LocalEntry (*)[37])lbl_80288FE8;
-for (;;) {
-row = base[M2C_FIELD(self,s8 *,9)];
-if ((index = row[index].dir[0]) == -1) return;
-type = row[index].type;
-if(type>=10 && type<=14) {
-if(M2C_FIELD((u8 *)self + (type-10)*2, s16 *, 0x24)==-1) valid=0; else valid=1;
-} else if(type>=2 && type<=9) {
-if(*fn_80037BD0(M2C_FIELD(self,void **,0x58),type-2)!=0) valid=1; else valid=0;
-} else if(type>=15 && type<=22) {
-if(M2C_FIELD((u8 *)self + (type-15)*4, u32 *, 0x38)==0) valid=0; else valid=1;
-} else valid=1;
-if(valid) break;
-}
-M2C_FIELD(self,s32 *,0x1c)=index;
-fn_8007DAC4(self,(u8 *)lbl_80288FE8+M2C_FIELD(self,s8 *,9)*0x2e4+M2C_FIELD(self,s32 *,0x1c)*20);
-fn_801475FC(lbl_8026C86C+0x19b,100);
-}
-else if (repeat & 0x04000004) {
-LocalEntry (*base)[37];
-LocalEntry *row;
-s32 index=M2C_FIELD(self,s32 *,0x1c);
-u32 type;
-s32 valid;
-base = (LocalEntry (*)[37])lbl_80288FE8;
-for (;;) {
-row = base[M2C_FIELD(self,s8 *,9)];
-if ((index = row[index].dir[1]) == -1) return;
-type = row[index].type;
-if(type>=10 && type<=14) {
-if(M2C_FIELD((u8 *)self + (type-10)*2, s16 *, 0x24)==-1) valid=0; else valid=1;
-} else if(type>=2 && type<=9) {
-if(*fn_80037BD0(M2C_FIELD(self,void **,0x58),type-2)!=0) valid=1; else valid=0;
-} else if(type>=15 && type<=22) {
-if(M2C_FIELD((u8 *)self + (type-15)*4, u32 *, 0x38)==0) valid=0; else valid=1;
-} else valid=1;
-if(valid) break;
-}
-M2C_FIELD(self,s32 *,0x1c)=index;
-fn_8007DAC4(self,(u8 *)lbl_80288FE8+M2C_FIELD(self,s8 *,9)*0x2e4+M2C_FIELD(self,s32 *,0x1c)*20);
-fn_801475FC(lbl_8026C86C+0x19b,100);
-}
-else if (repeat & 0x01000001) {
-LocalEntry (*base)[37];
-LocalEntry *row;
-s32 index=M2C_FIELD(self,s32 *,0x1c);
-u32 type;
-s32 valid;
-base = (LocalEntry (*)[37])lbl_80288FE8;
-for (;;) {
-row = base[M2C_FIELD(self,s8 *,9)];
-if ((index = row[index].dir[2]) == -1) return;
-type = row[index].type;
-if(type>=10 && type<=14) {
-if(M2C_FIELD((u8 *)self + (type-10)*2, s16 *, 0x24)==-1) valid=0; else valid=1;
-} else if(type>=2 && type<=9) {
-if(*fn_80037BD0(M2C_FIELD(self,void **,0x58),type-2)!=0) valid=1; else valid=0;
-} else if(type>=15 && type<=22) {
-if(M2C_FIELD((u8 *)self + (type-15)*4, u32 *, 0x38)==0) valid=0; else valid=1;
-} else valid=1;
-if(valid) break;
-}
-M2C_FIELD(self,s32 *,0x1c)=index;
-fn_8007DAC4(self,(u8 *)lbl_80288FE8+M2C_FIELD(self,s8 *,9)*0x2e4+M2C_FIELD(self,s32 *,0x1c)*20);
-fn_801475FC(lbl_8026C86C+0x19b,100);
-}
-else if (repeat & 0x02000002) {
-LocalEntry (*base)[37];
-LocalEntry *row;
-s32 index=M2C_FIELD(self,s32 *,0x1c);
-u32 type;
-s32 valid;
-base = (LocalEntry (*)[37])lbl_80288FE8;
-for (;;) {
-row = base[M2C_FIELD(self,s8 *,9)];
-if ((index = row[index].dir[3]) == -1) return;
-type = row[index].type;
-if(type>=10 && type<=14) {
-if(M2C_FIELD((u8 *)self + (type-10)*2, s16 *, 0x24)==-1) valid=0; else valid=1;
-} else if(type>=2 && type<=9) {
-if(*fn_80037BD0(M2C_FIELD(self,void **,0x58),type-2)!=0) valid=1; else valid=0;
-} else if(type>=15 && type<=22) {
-if(M2C_FIELD((u8 *)self + (type-15)*4, u32 *, 0x38)==0) valid=0; else valid=1;
-} else valid=1;
-if(valid) break;
-}
-M2C_FIELD(self,s32 *,0x1c)=index;
-fn_8007DAC4(self,(u8 *)lbl_80288FE8+M2C_FIELD(self,s8 *,9)*0x2e4+M2C_FIELD(self,s32 *,0x1c)*20);
-fn_801475FC(lbl_8026C86C+0x19b,100);
-}
+    void fn_801673D0(void *);
+    extern u8 lbl_80330D68[];
+    extern void *lbl_80367240;
+    void *self = M2C_FIELD(arg0, void **, 0x30);
+    u32 pressed = M2C_FIELD(lbl_80367240, u32 *, 4);
+    u32 repeat = M2C_FIELD(lbl_80367240, u32 *, 12);
+    pressed &= M2C_FIELD(lbl_80367240, u32 *, 8) ^ pressed;
+    if ((pressed & 0x200) || (pressed & 0x800)) {
+        M2C_FIELD(self, s16 *, 4) = 0;
+        fn_801673D0(lbl_80330D68);
+        return;
+    }
+    if (repeat & 0x08000008) MoveCursor_88300(self, 0);
+    else if (repeat & 0x04000004) MoveCursor_88300(self, 1);
+    else if (repeat & 0x01000001) MoveCursor_88300(self, 2);
+    else if (repeat & 0x02000002) MoveCursor_88300(self, 3);
 }
 
 #pragma optimization_level 3

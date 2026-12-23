@@ -365,17 +365,29 @@ void fn_80023A4C(void *arg0) {
     s32 margin = (u8)fn_80047AF8(fn_80040844());
     s32 m = (s8)margin;
     s32 x, y;
+    u16 *p;
+    u16 flags;
+    s32 column;
     for (x = margin; x < g->w - margin; x++) {
-        u16 *p = &g->tiles[(s8)x + (m << 6)];
-        *p = (u16)(*p & ~0x808) | 0x80;
+        p = &g->tiles[(s8)x + (m << 6)];
+        flags = *p;
+        flags = flags & ~0x808;
+        *p = flags | 0x80;
         p = &g->tiles[(s8)x + ((s8)(g->h - margin - 1) << 6)];
-        *p = (u16)(*p & ~0x404) | 0x40;
+        flags = *p;
+        flags = flags & ~0x404;
+        *p = flags | 0x40;
     }
     for (y = margin; y < g->h - margin; y++) {
-        u16 *p = &g->tiles[m + ((s8)y << 6)];
-        *p = (u16)(*p & ~0x101) | 0x10;
-        p = &g->tiles[(s8)(g->w - margin - 1) + ((s8)y << 6)];
-        *p = (u16)(*p & ~0x202) | 0x20;
+        p = &g->tiles[m + ((s8)y << 6)];
+        flags = *p;
+        flags = flags & ~0x101;
+        *p = flags | 0x10;
+        column = (s8)(g->w - margin - 1);
+        p = &g->tiles[column + ((s8)y << 6)];
+        flags = *p;
+        flags = flags & ~0x202;
+        *p = flags | 0x20;
     }
 }
 #pragma push
@@ -398,25 +410,18 @@ struct Dims_80023B80 { s16 w, h; };
 struct Terrain_80023B80 { u32 x0, x4; u8 *data; };
 struct Rect_80023B80 { u8 pad[8]; s8 x0, y0, x1, y1; };
 
+static inline u16 EdgeFlags_80023B80(u8 *map, s8 x, s8 y) {
+    u16 f = x == 0 ? 0x10 : 1;
+    f |= y == 0 ? 0x80 : 8;
+    f |= x == *(s32 *)map - 1 ? 0x20 : 2;
+    f |= y == *(s32 *)(map + 4) - 1 ? 0x40 : 4;
+    return f;
+}
 static inline void Edges_80023B80(u8 *map) {
     s8 y, x;
     for (y = 0; y < *(s32 *)(map + 4); y++) {
         for (x = 0; x < *(s32 *)map; x++) {
-            u16 f;
-            s32 t;
-            t = 1;
-            if (x == 0) t = 0x10;
-            f = t;
-            t = 8;
-            if (y == 0) t = 0x80;
-            f |= t;
-            t = 2;
-            if (x == *(s32 *)map - 1) t = 0x20;
-            f |= t;
-            t = 4;
-            if (y == *(s32 *)(map + 4) - 1) t = 0x40;
-            f |= t;
-            *(u16 *)(map + (y * 64 + x) * 2 + 0x408e) = f;
+            *(u16 *)(map + (y * 64 + x) * 2 + 0x408e) = EdgeFlags_80023B80(map, x, y);
         }
     }
 }
@@ -435,14 +440,12 @@ extern "C" void fn_80023B80(u8 *map) {
     fn_800062B0(map + 0x400e, 0x00f000f0, 0x80);
     fn_800237A0(map);
     {
-        Rect_80023B80 *r = (Rect_80023B80 *)&lbl_802CA518;
-        for (yb = r->y0; yb <= r->y1 - 1; yb++) {
-            u8 *row = map + ((s8)yb << 6);
-            for (xb = r->x0; xb <= r->x1 - 1; xb++) {
-                u8 *cell = row + (s8)xb;
-                cell[0xe18e] = fn_80019DBC(cell[0x100d])->data[7];
-            }
+    Rect_80023B80 *r = (Rect_80023B80 *)&lbl_802CA518;
+    for (yb = r->y0; yb <= r->y1 - 1; yb++) {
+        for (xb = r->x0; xb <= r->x1 - 1; xb++) {
+            map[((s8)yb << 6) + (s8)xb + 0xe18e] = fn_80019DBC(map[((s8)yb << 6) + (s8)xb + 0x100d])->data[7];
         }
+    }
     }
 }
 #pragma use_lmw_stmw reset

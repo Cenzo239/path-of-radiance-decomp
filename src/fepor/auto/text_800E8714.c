@@ -2223,7 +2223,11 @@ String name;
 s32 scratch, item, owner;
 s32 mode=0, dx=0, dy=0;
 if(M2C_FIELD(arg0,u8 *,0x71)){mode=1;dy=2;dx=2;}
-((Window*)arg0)->draw(M2C_FIELD(arg0,s32 *,0x48)+(M2C_FIELD(arg0,s32 *,0x68)+dx),M2C_FIELD(arg0,s32 *,0x4C)+(M2C_FIELD(arg0,s32 *,0x6C)+dy),(u8*)arg0+0xAC,1,255,lbl_80369F70);
+{
+s32 x=M2C_FIELD(arg0,s32 *,0x48)+dx;
+s32 y=M2C_FIELD(arg0,s32 *,0x4C)+dy;
+((Window*)arg0)->draw(x+M2C_FIELD(arg0,s32 *,0x68),y+M2C_FIELD(arg0,s32 *,0x6C),(u8*)arg0+0xAC,1,255,lbl_80369F70);
+}
 owner=*(s32*)arg0;
 fn_800C9ABC(&name,lbl_802723E8,&scratch);
 item=fn_800E7FB4(owner,&name);

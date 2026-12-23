@@ -339,288 +339,195 @@ void fn_8007E764(void *panel)
     fn_8000A248();
 }
 
-#pragma push
-#pragma optimization_level 4
-#pragma use_lmw_stmw on
-#pragma opt_common_subs off
-#pragma opt_propagation off
-#pragma opt_loop_invariants off
-void fn_8007EAD8(void *arg0) {
-    typedef struct { u8 r, g, b, a; } Color;
-    void fn_800875B4(s32, s32, f32, f32, f32, f32);
-    void fn_8000A258(void);
-    void fn_80009C0C(f32);
-    void fn_8000A248(void);
-    void *fn_8000E0E4(void *);
-    void fn_8000A174(s32, u32);
-    void fn_80007898(s32);
-    void fn_800077D8(f32, f32, f32, f32);
-    void fn_800075D8(void);
-    void fn_800076AC(s32, s32, s32, s32);
-    void fn_80007884(void);
-    u16 **fn_8006EDD8(s32, s32);
-    Color * fn_8018D900(u8);
-    void fn_80009F90(s32, s32, u16);
-    void fn_80007870(f32);
-    void fn_80007838(f32, f32, f32, f32);
-    void fn_80007818(f32, f32, f32, f32);
-    void fn_8001003C(s16, s16, u8, u8, u8, f32, f32, const char *, ...);
-    f32 fn_800067BC(s32, f32, f32, f32, f32);
-    f32 fn_80037904(void *, s32);
-    s32 fn_801660A8(void *);
-    extern u8 lbl_8026C86C[];
-    extern u8 lbl_80330708[1400];
-    extern s32 lbl_803674D4;
-    extern u8 lbl_803674D8;
-    extern s32 lbl_803674F4;
-    extern f32 lbl_80369418;
-    extern f32 lbl_8036942C;
-    extern f32 lbl_80369430;
-    extern f32 lbl_80369434;
-    extern f32 lbl_80369438;
-    extern f32 lbl_8036943C;
-    extern f64 lbl_80369440;
-    extern f32 lbl_8036946C;
-    extern f64 lbl_80369470;
-    extern f32 lbl_803694C4;
-    extern f32 lbl_803694DC;
-    extern f32 lbl_803694E0;
-    extern f32 lbl_803694E4;
-    extern f32 lbl_803694E8;
-    extern f32 lbl_803694EC;
-    extern f32 lbl_803694F0;
-    extern f32 lbl_803694F4;
-    extern f32 lbl_803694F8;
-    extern f32 lbl_803694FC;
-    extern f32 lbl_80369500;
-    extern f64 lbl_80369508;
-    extern f32 lbl_80369510;
-    extern f32 lbl_80369514;
-    extern f32 lbl_80369518;
-    extern f32 lbl_8036951C;
+typedef struct { u8 r, g, b, a; } Color;
+void fn_800875B4(s32, s32, f32, f32, f32, f32);
+void fn_800077D8(f32, f32, f32, f32);
+void fn_80009C0C(f32);
+void fn_8000A174(s32, s32);
+void fn_8001003C(s16, s16, u8, u8, u8, f32, f32, const char *, ...);
+void *fn_8000E0E4(void *);
+void fn_8000A258(void);
+void fn_8000A248(void);
+void fn_80007898(s32);
+void fn_80007838(f32, f32, f32, f32);
+void fn_80007818(f32, f32, f32, f32);
+void fn_800076AC(s32, s32, s32, s32);
+void fn_80007884(void);
+u16 **fn_8006EDD8(s32, s32);
+void fn_80009F90(s32, u16, s32);
+void fn_80007870(f32);
+void fn_800075D8(void);
+Color *fn_8018D900(s32);
+f32 fn_800067BC(s32, f32, f32, f32, f32);
+extern s32 lbl_803674F4;
 
-    f32 barX2;
-    f32 f26v;
-    u32 c4;
-    void *unit;
-    u32 c2;
-    u32 c3;
-    u32 c1;
-    f32 barBaseY;
-    f32 f29v;
-    s32 id;
-    f32 f27v;
-    s32 j;
+/* Size of a frame of the panel's texture sheet. */
+static inline void TexSize(s32 n, f32 scale, f32 *w, f32 *h) {
+    u16 *tex = *fn_8006EDD8(lbl_803674F4, n);
+    *h = (f32)tex[0] * scale;
+    *w = (f32)tex[1] * scale;
+}
+static inline void TexBind(s32 id, u16 n, f32 *w, f32 *h) {
+    u16 *tex = *fn_8006EDD8(id, n);
+    *w = (f32)tex[1];
+    *h = (f32)tex[0];
+    fn_8000A258();
+    fn_80009F90(id, n, 0x11);
+    fn_8000A248();
+    fn_80007898(1);
+    fn_80007870(0.0f);
+}
+/* Draw one frame of the sheet as a tinted quad. */
+static inline void DrawPart(s32 ci, u16 n, f32 x, f32 y, f32 scale, s32 alpha) {
+    f32 sh;
     f32 sw;
     f32 tw;
-    s32 n;
-    void *table;
-    s32 i;
-    s32 alpha;
-    f32 by;
-    f32 barX;
-    f32 posY;
-    f32 barW;
-    f64 magic_u;
-    f32 step;
-    u32 c0;
-    u16 *tex;
-    f32 f24v;
-    f32 x;
-    f32 scaleA;
-    f32 y;
-    s32 a;
-    void *str;
-    f32 sh;
-    f64 magic_s;
+    Color c;
     f32 th;
-    f32 tx;
-    f32 posX;
-    f32 f28v;
-    f32 t23;
-    s32 k;
-    f32 bx;
-    s32 t;
-    f32 f31v;
-    u16 tw0;
-    u16 th0;
-    f32 barY;
-
-    magic_u = lbl_80369440;
-    magic_s = lbl_80369470;
-    (void)magic_u;
-    (void)magic_s;
-
-    unit = *(void **)((u8 *)arg0 + 0x58);
-    if ((s8)lbl_803674D8 == 0) {
-        lbl_803674D4 = 0;
-        lbl_803674D8 = 1;
-    }
-    a = lbl_803674D4;
-    x = *(f32 *)((u8 *)arg0 + 0x14);
-    y = lbl_803694DC + *(f32 *)((u8 *)arg0 + 0x18);
-    lbl_803674D4 = a == 30 ? 0 : a + 1;
-    fn_800875B4(0xB3, 0, x, y, lbl_803694C4, lbl_803694E0);
-    fn_8000A258();
-    fn_80009C0C(lbl_8036942C);
-    fn_8000A248();
-    str = fn_8000E0E4(lbl_8026C86C + 0x22D);
+    TexSize(n, scale, &sw, &sh);
+    c = *fn_8018D900(ci);
+    TexBind(lbl_803674F4, n, &tw, &th);
+    fn_80007838(x, y, 0.0f, 0.0f);
+    fn_80007818(x + sw, y + sh, tw, th);
+    fn_800076AC(c.r, c.g, c.b, alpha);
+    fn_800075D8();
+    fn_80007884();
+}
+/* Section heading: black strip of width w with the rounded end piece, text on top. */
+static inline void DrawLabel(const char *str, f32 x, f32 y, f32 w) {
     fn_8000A258();
     fn_8000A174(0, 0x12);
     fn_8000A248();
     fn_80007898(1);
-    bx = lbl_803694E4 + x;
-    by = lbl_80369438 + y;
-    fn_800077D8(bx, by, lbl_803694E8, lbl_80369434);
+    fn_800077D8(x, y, w, 18.0f);
     fn_800075D8();
     fn_800076AC(0, 0, 0, 0xFF);
     fn_80007884();
-    tex = *fn_8006EDD8(lbl_803674F4, 0x1D);
-    sh = (f32)tex[0] * lbl_80369430;
-    sw = (f32)tex[1] * lbl_80369430;
-    c0 = *(u32 *)fn_8018D900(1);
-    id = lbl_803674F4;
-    tex = *fn_8006EDD8(id, 0x1D);
-    tw = (f32)tex[1];
-    th = (f32)tex[0];
+    DrawPart(1, 0x1D, x + w, y, 1.0f, 0xFF);
     fn_8000A258();
-    fn_80009F90(id, 0x1D, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    fn_80007870(lbl_80369418);
-    tx = bx + lbl_803694E8;
-    fn_80007838(tx, by, lbl_80369418, lbl_80369418);
-    fn_80007818(tx + sw, by + sh, tw, th);
-    fn_800076AC(((u8 *)&c0)[0], ((u8 *)&c0)[1], ((u8 *)&c0)[2], 0xFF);
-    fn_800075D8();
-    fn_80007884();
-    fn_8000A258();
-    fn_80009C0C(lbl_8036942C);
+    fn_80009C0C(-1.0f);
     fn_8000A248();
     fn_8000A258();
     fn_8000A174(0, 0x13);
     fn_8000A248();
-    fn_8001003C((s16)(lbl_80369438 + bx), (s16)(by - lbl_8036943C), 9, 0, 0, lbl_80369430, lbl_80369418, str);
+    fn_8001003C((s16)(10.0f + x), (s16)(y - 4.0f), 9, 0, 0, 1.0f, 0.0f, str);
     fn_8000A258();
-    fn_80009C0C(lbl_80369430);
+    fn_80009C0C(1.0f);
     fn_8000A248();
+}
+/* Line from (x0, y0) to (x1, y1) in palette colour ci. */
+static inline void DrawLine(s32 ci, f32 x0, f32 y0, f32 x1, f32 y1) {
+    Color c = *fn_8018D900(ci);
+    fn_8000A258();
+    fn_8000A174(0, 0x12);
+    fn_8000A248();
+    fn_80007898(4);
+    fn_800077D8(x0, y0, x1 - x0, y1 - y0);
+    fn_800076AC(c.r, c.g, c.b, c.a);
+    fn_800075D8();
+    fn_80007884();
+}
+static inline void SetPos(f32 *d, f32 v) { *d = v; }
+#pragma push
+#pragma optimization_level 4
+#pragma use_lmw_stmw on
+/* Biorhythm panel: five grid lines, the curve of 40 days, and today's pulsing marker. */
+void fn_8007EAD8(void *arg0) {
+    f32 fn_80037904(void *, s32);
+    s32 fn_801660A8(void *);
+    extern u32 lbl_803674D4;
+    extern s8 lbl_803674D8;
+    extern u8 lbl_8026C86C[];
+    f32 mid;
+    s32 alpha;
+    void *unit;
+    f32 py;
+    f32 px;
+    f32 v;
+    s32 t;
+    f32 left;
+    f32 lx;
+    f32 cx;
+    u16 *tex;
+    f32 cy;
+    u16 w;
+    f32 scale;
+    f32 from;
+    f32 v1;
+    f32 ly;
+    f32 base;
+    s32 i;
+    f32 x;
+    f32 to;
+    u16 h;
+    s32 j;
+    f32 y;
+    f32 v0;
 
-    barX = lbl_803694EC + x;
-    barBaseY = lbl_803694F4 + y;
-    step = lbl_803694FC;
-    barX2 = barX;
-    barY = lbl_803694F0 + barBaseY;
-    barW = (lbl_803694F8 + barX) - barX;
-    for (i = 0; i < 5; i++) {
-        c1 = *(u32 *)fn_8018D900((u8)(i == 2));
-        fn_8000A258();
-        fn_8000A174(0, 0x12);
-        fn_8000A248();
-        fn_80007898(4);
-        fn_800077D8(barX2, barY, barW, barY - barY);
-        fn_800076AC(((u8 *)&c1)[0], ((u8 *)&c1)[1], ((u8 *)&c1)[2], ((u8 *)&c1)[3]);
-        fn_800075D8();
-        fn_80007884();
-        barY += step;
+    unit = *(void **)((u8 *)arg0 + 0x58);
+    if (lbl_803674D8 == 0) {
+        lbl_803674D4 = 0;
+        lbl_803674D8 = 1;
     }
+    x = *(f32 *)((u8 *)arg0 + 0x14);
+    y = 44.0f + *(f32 *)((u8 *)arg0 + 0x18);
+    lbl_803674D4 = (s32)lbl_803674D4 == 30 ? 0 : lbl_803674D4 + 1;
+    fn_800875B4(0xB3, 0, x, y, 274.0f, 167.0f);
+    fn_8000A258();
+    fn_80009C0C(-1.0f);
+    fn_8000A248();
+    DrawLabel(fn_8000E0E4(lbl_8026C86C + 0x22D), 5.0f + x, 10.0f + y, 100.0f);
 
-    f29v = lbl_803694F4;
-    k = 0;
-    x = f29v + barBaseY;
-    t = k;
-    table = lbl_80330708 + 0x3C0;
-    do {
-        y = fn_80037904(unit, k + (fn_801660A8(table) - 0x14));
-        f26v = fn_80037904(unit, (fn_801660A8(table) + k) - 0x13);
+    left = 16.0f + x;
+    mid = 48.0f + y;
+    SetPos(&lx, left);
+    ly = 9.6f + mid;
+    for (i = 0; i < 5; i++) {
+        DrawLine((u8)(i == 2), lx, ly, 240.0f + left, ly);
+        ly += 19.2f;
+    }
+    base = 48.0f + mid;
+    for (i = 0; i < 40; i++) {
+        from = fn_80037904(unit, fn_801660A8(lbl_80330708 + 0x3C0) + i - 0x14);
+        to = fn_80037904(unit, i + (fn_801660A8(lbl_80330708 + 0x3C0) - 0x13));
         fn_8000A258();
-        fn_80009C0C(lbl_8036942C);
+        fn_80009C0C(-1.0f);
         fn_8000A248();
-        f24v = barX + (f32)t;
-        i = 0;
-        j = 0;
-        do {
-            f28v = fn_800067BC(0, y, f26v, (f32)j, lbl_80369500);
-            f27v = fn_800067BC(0, y, f26v, (f32)(j + 3), lbl_80369500);
-            c2 = *(u32 *)fn_8018D900(1);
-            fn_8000A258();
-            fn_8000A174(0, 0x12);
-            fn_8000A248();
-            fn_80007898(4);
-            {
-                f32 y0 = x - f29v * f28v;
-                f32 y1 = x - f29v * f27v;
-                f32 x0 = (f32)j + f24v;
-                f32 x1 = (f32)(j + 3) + f24v;
-                fn_800077D8(x0, y0, x1 - x0, y1 - y0);
-            }
-            fn_800076AC(((u8 *)&c2)[0], ((u8 *)&c2)[1], ((u8 *)&c2)[2], ((u8 *)&c2)[3]);
-            fn_800075D8();
-            fn_80007884();
-            i += 1;
-            j += 3;
-        } while (i < 2);
-        fn_8000A258();
-        fn_80009C0C(lbl_8036942C);
-        fn_8000A248();
-        if (k == 0x14) {
-            tex = *fn_8006EDD8(lbl_803674F4, 0x28);
-            th0 = tex[1];
-            tw0 = tex[0];
-            f31v = fn_800067BC(0, y, f26v, lbl_80369418, lbl_80369500);
-            t23 = x - lbl_803694F4 * f31v;
-            posY = t23 - (f32)(s32)((tw0 >> 1) & 0x7FFF);
-            posX = f24v - (f32)(s32)((th0 >> 1) & 0x7FFF);
-            tex = *fn_8006EDD8(lbl_803674F4, 0x28);
-            sh = (f32)tex[0] * lbl_80369430;
-            sw = (f32)tex[1] * lbl_80369430;
-            c3 = *(u32 *)fn_8018D900(1);
-            id = lbl_803674F4;
-            tex = *fn_8006EDD8(id, 0x28);
-            tw = (f32)tex[1];
-            th = (f32)tex[0];
-            fn_8000A258();
-            fn_80009F90(id, 0x28, 0x11);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_80007870(lbl_80369418);
-            fn_80007838(posX, posY, lbl_80369418, lbl_80369418);
-            fn_80007818(posX + sw, posY + sh, tw, th);
-            fn_800076AC(((u8 *)&c3)[0], ((u8 *)&c3)[1], ((u8 *)&c3)[2], 0xFF);
-            fn_800075D8();
-            fn_80007884();
-            scaleA = fn_800067BC(0, lbl_80369418,
-                (f32)(lbl_80369508 + (f64)(lbl_80369510 * (lbl_80369514 * f31v + lbl_80369514))),
-                (f32)(u32)lbl_803674D4, lbl_80369518);
-            alpha = (s32)fn_800067BC(0, lbl_8036946C, lbl_80369418, (f32)(u32)lbl_803674D4, lbl_80369518);
-            posY = t23 - ((f32)tw0 * scaleA) * lbl_80369514;
-            posX = f24v - ((f32)th0 * scaleA) * lbl_80369514;
-            tex = *fn_8006EDD8(lbl_803674F4, 0x28);
-            sh = (f32)tex[0] * scaleA;
-            sw = (f32)tex[1] * scaleA;
-            c4 = *(u32 *)fn_8018D900(1);
-            id = lbl_803674F4;
-            tex = *fn_8006EDD8(id, 0x28);
-            tw = (f32)tex[1];
-            th = (f32)tex[0];
-            fn_8000A258();
-            fn_80009F90(id, 0x28, 0x11);
-            fn_8000A248();
-            fn_80007898(1);
-            fn_80007870(lbl_80369418);
-            fn_80007838(posX, posY, lbl_80369418, lbl_80369418);
-            fn_80007818(posX + sw, posY + sh, tw, th);
-            fn_800076AC(((u8 *)&c4)[0], ((u8 *)&c4)[1], ((u8 *)&c4)[2], alpha);
-            fn_800075D8();
-            fn_80007884();
+        cx = left + (f32)(i * 6);
+        for (j = 0; j < 2; j++) {
+            t = j * 3;
+            v0 = fn_800067BC(0, from, to, (f32)t, 6.0f);
+            v1 = fn_800067BC(0, from, to, (f32)(t + 3), 6.0f);
+            DrawLine(1, (f32)t + cx, base - 48.0f * v0, (f32)(t + 3) + cx, base - 48.0f * v1);
         }
         fn_8000A258();
-        fn_80009C0C(lbl_8036951C);
+        fn_80009C0C(-1.0f);
         fn_8000A248();
-        k += 1;
-        t += 6;
-    } while (k < 0x28);
+        if (i == 20) {
+            tex = *fn_8006EDD8(lbl_803674F4, 0x28);
+            w = tex[1];
+            h = tex[0];
+            v = fn_800067BC(0, from, to, 0.0f, 6.0f);
+            cy = base - 48.0f * v;
+            px = cx;
+            py = cy;
+            py -= (f32)(h / 2);
+            px -= (f32)(w / 2);
+            DrawPart(1, 0x28, px, py, 1.0f, 0xFF);
+            scale = fn_800067BC(0, 0.0f, 1.0 + 2.5f * (0.5f * v + 0.5f), (f32)lbl_803674D4, 30.0f);
+            alpha = (s32)fn_800067BC(0, 255.0f, 0.0f, (f32)lbl_803674D4, 30.0f);
+            px = cx;
+            py = cy;
+            py -= (f32)h * scale / 2.0f;
+            px -= (f32)w * scale / 2.0f;
+            DrawPart(1, 0x28, px, py, scale, alpha);
+        }
+        fn_8000A258();
+        fn_80009C0C(2.0f);
+        fn_8000A248();
+    }
     fn_8000A258();
-    fn_80009C0C(lbl_80369430);
+    fn_80009C0C(1.0f);
     fn_8000A248();
 }
 #pragma pop

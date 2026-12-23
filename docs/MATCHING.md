@@ -3618,3 +3618,72 @@ fn_80246288, fn_801F3E60, fn_80051564, fn_801EC7B8. Not started: fn_801C14B4, fn
 fn_80179BC8, fn_801BDAF8, fn_801AFF9C, fn_801B1ED4, fn_8010CACC, fn_8010C674, fn_8010EF74,
 fn_80046424, fn_801C36E8, fn_8007EAD8, fn_800F2174, fn_801A64F8, fn_800CCEBC, fn_801A601C.
 fn_802643C0 is hand-written assembly.
+
+## Round 54
+
+Baseline: Round 53 (`b4949b5`, 8,736 / 9,251 exact, 1,990,572 B = 79.34%; 302 equiv, 211 draft).
+Result: 8,795 / 9,251 exact (+59), 2,077,320 B matched = 82.80% (+86,748 B); 262 equiv, 192 draft.
+Eight agents on file-disjoint lists for one hour, full build against the round baseline: no exact
+function lost, no fuzzy score fell, main.dol hash OK. Every diff of a function that stays non-exact
+was read.
+
+**New exact (bytes):** fn_8008DA80 (6,528), fn_80007B04 (4,240), fn_80041514 (4,164), fn_80082298 (4,064),
+fn_80086020 (3,060), fn_80189698 (2,576), fn_8008563C (2,532), fn_80086C14 (2,464), fn_800875B4 (2,460),
+fn_80107D64 (2,312), fn_800A70DC (2,140), fn_801A64F8 (1,824), fn_8001B134 (1,816), fn_801BDAF8 (1,780),
+fn_8017CE1C (1,692), fn_801EC7B8 (1,672), fn_800CCEBC (1,664), fn_8016D5A8 (1,532), fn_8003712C (1,508),
+fn_801927DC (1,500), fn_8012CF7C (1,496), fn_8012D6A4 (1,488), fn_80088300 (1,444), fn_8017E8C0 (1,404),
+fn_8017AF30 (1,400), fn_8004A2EC (1,400), fn_8009B028 (1,332), fn_801A601C (1,244), fn_80017C1C (1,240),
+fn_800F6B10 (1,156), fn_8010EF74 (1,152), fn_801FA00C (1,132), fn_8010CACC (1,116), fn_8009A970 (1,104),
+fn_800ABA3C (1,080), fn_8010C674 (1,056), and 23 smaller ones: fn_8003D70C, fn_801CEC68, fn_8002F0D0,
+fn_800561EC, fn_800381EC, fn_801B1ED4, fn_80128D98, fn_8018851C, fn_8005CBC8, fn_8004781C, fn_8017AC8C,
+fn_801BA47C, fn_80049594, fn_80193668, fn_8005CF6C, fn_801E91E8, fn_8005B580, fn_800E8504, fn_80023B80,
+fn_80081CF4, fn_8008FE5C, fn_80023A4C, fn_800AA078.
+
+**Improved:** 37 functions, among them fn_80193950 83.3 -> 97.9, fn_8010B30C 89.8 -> 98.9,
+fn_800EE4D0 89.4 -> 96.1, fn_80006388 91.6 -> 96.7, fn_8010CF28 93.2 -> 99.7, fn_801FB5D8 96.4 -> 99.8,
+fn_800F0F90 96.5 -> 99.1, fn_800B4C20 96.7 -> 99.4, fn_8007EAD8 97.6 -> 99.8, fn_8004EB14 97.4 -> 99.8,
+fn_80045D50 97.0 -> 99.6, fn_801E6CEC 99.2 -> 99.96, fn_801DE474 98.8 -> 99.8.
+
+Levers:
+- **`opt_common_subs off` / `opt_propagation off` / `global_optimizer off` in a draft is often a crutch.**
+  Remove it and write loops, inlines and pooled strings (fn_80082298, fn_801A601C, fn_8004A2EC,
+  fn_800ABA3C). A later function may depend on the leak: fn_800832C0 did.
+- **Inline depth sets register order and stack slots:** locals of shallower inlines come first
+  (text_8008563C: edges one level, corners two; fn_800F0F90; fn_801D9FA4).
+- **A local in the wrong saved register that no declaration order fixes:** move the block that uses
+  it into an inline; a plain inner scope does nothing (fn_8001B134).
+- **AI target search:** `unit = id ? base + (id - 1) * 0x280 : NULL`, indexed direction table
+  (`tbl[i * 2]`), strength reduction on (fn_8010EF74, fn_8010CACC, fn_8010C674).
+- **Capped stats:** base stat through a getter inline that returns `s32`, the clamp as
+  `Limit(s8 value, s32 cap)`, the cap read again through the unit (fn_8003712C, fn_800381EC).
+- **A flag `made = 0; ... if (made) destroy()` is a C++ temporary** built inside the call expression.
+- **Undo manual unrolling:** a plain copy loop gives the 8x unroll with `mtctr`/`bdnz` (fn_80006388).
+- **`((T *)p)->__ct(args)`** calls an inline constructor without the null check (MWCC only;
+  fn_80193950 has placement new in the `#else`).
+- **Out-pointer inlines** (`*out = line; strcpy(*out, buf)`), a loaded byte held in `s32`, `/ 2`
+  instead of a hand-written shift, `int` instead of `s32` for an index parameter.
+
+Behaviour corrected in drafts (checked against the original assembly, or by the exact match):
+- fn_8004A2EC: vertices 1 and 2 of both quads had x and y swapped.
+- fn_800DE73C: the two size checks are unsigned (`cmplwi`), so they never fire; the draft tested
+  signed `< 0`.
+- fn_800381EC takes `s32` as second argument; fn_8005CF6C returns nothing.
+
+Pragmas on functions that are not exact: fn_801E2620 has `opt_strength_reduction on` instead of
+`off`; `pool_strings on` around fn_80045604 and fn_80045D50 for their string literals. Removed: three
+`off` pragmas of fn_8007EAD8 and `global_optimizer off` of fn_80045D50.
+fn_801C7080, fn_801A8F80 and fn_8013795C count a few more differing words but score higher.
+fn_801DE474 keeps `0x1CL` and `(u32)left`: they do not change a value, and without them the score
+drops by 1 point.
+
+Open ends: fn_80195178 (2 words), fn_8012B7DC (8), fn_801287C0 (2), fn_800E8714 (2), fn_801E8D34 (2),
+fn_801E6CEC (7), fn_80007898 (9), fn_8010B30C (moving the table loop into an inline gives the right
+size and 22 words but a lower score), fn_800ACD18 (99.2 with `opt_common_subs off`, not installed),
+fn_801A8F80 (99.4 with the same pragma, not installed). fn_801E4A60 has a line
+`p->sp64 = p->sp60;` that the original lacks (it reads the slot uninitialised for other modes).
+Tried without gain: fn_801D0480, fn_8016070C, fn_8014BC10, fn_801F6294, fn_80036248, fn_8007386C,
+fn_801396C4, fn_8010BEB8, fn_8017A000, fn_8005A79C, fn_80164350, fn_800C19E8, fn_80054C14,
+fn_8002011C, fn_800CD79C, fn_800F5B14, fn_800F60D4, fn_800F6550, fn_80123D1C, fn_8015547C,
+fn_80155F20. Not started: fn_8000E7FC, fn_801676AC, fn_8002FC64, fn_801C36E8, fn_8014EFB8,
+fn_80180084, fn_80181840, fn_800A3DBC, fn_801BADB0, fn_80009008, fn_80196F10, fn_800581A4,
+fn_801AFF9C, fn_801761F8, fn_800DAB50.

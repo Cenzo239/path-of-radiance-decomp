@@ -682,6 +682,7 @@ void fn_801877C4(void *arg0) {
     s32 who;
     void *tmp;
     u8 *base;
+    void *parent;
 
     if (fn_8005F9B8((u8 *)*(void **)((u8 *)arg0 + 0x30) + 0x1C, 0) != 0) {
         pos = *(void **)((u8 *)arg0 + 0x34);
@@ -723,13 +724,13 @@ void fn_801877C4(void *arg0) {
                 }
             }
             who = (s32)*(void **)((u8 *)arg0 + 0x34);
-            obj = arg0;
+            parent = arg0;
             *(s32 *)(spC + 0x30) = who;
             fn_8000A388(Proc_80295AC0, fn_80185078, spC);
             if (arg0 == 0) {
-                obj = (void *)3;
+                parent = (void *)3;
             }
-            tmp = fn_8000CAF0(Proc_80295AC0, (s32)obj);
+            tmp = fn_8000CAF0(Proc_80295AC0, (s32)parent);
             *(s32 *)((u8 *)tmp + 0x30) = who;
             *(s32 *)((u8 *)tmp + 0x40) = 2;
             sp8 = fn_80052B30(1);
@@ -739,13 +740,11 @@ void fn_801877C4(void *arg0) {
             *(u8 *)((u8 *)tmp + 0x3B) = ((u8 *)&sp8)[3];
             fn_8000CAF0(Proc_80295C38, (s32)arg0);
         } else {
-            f32 t8;
             f31 = lbl_8036ACD8 + (f32)*(s8 *)((u8 *)arg0 + 0x3A);
             f30 = lbl_8036ACD8 + (f32)*(s8 *)((u8 *)arg0 + 0x3B);
             f29 = fn_80023430(lbl_802CA518, f31, f30);
             tmp = *(void **)((u8 *)arg0 + 0x30);
-            t8 = *(f32 *)((u8 *)tmp + 8);
-            f28 = fn_80059440(*(f32 *)((u8 *)tmp + 4), t8, f31, f30);
+            f28 = fn_80059440(*(f32 *)((u8 *)tmp + 4), *(f32 *)((u8 *)tmp + 8), f31, f30);
         }
         count = fn_80230BCC((s32)*(s8 *)((u8 *)arg0 + 0x3A) - (s32)*(s8 *)((u8 *)arg0 + 0x38));
         count += fn_80230BCC((s32)*(s8 *)((u8 *)arg0 + 0x3B) - (s32)*(s8 *)((u8 *)arg0 + 0x39));
@@ -1029,43 +1028,72 @@ void fn_80188368(void *arg0) {
 }
 
 void fn_8018851C(void *arg0) {
-f32 fn_80023430(void *,f32,f32); f32 fn_80059F64(f32,f32,f32,f32);
-extern u8 lbl_802CA518[]; extern const f32 lbl_8036ACD8,lbl_8036ACEC;
-u8 *self=arg0;
-PathHeightPoint *point; PathHeightPoint *anchor; u8 *dir;
-s32 x,y,count; f32 delta,offset,zero;
-if(*(u16 *)(self+0x52)&0x8000) {
-f32 *pos=*(f32 **)(self+0x30);
-{ PathHeightPoint *initial=*(PathHeightPoint **)(self+0x6C); point=initial; anchor=initial; }
-dir=*(u8 **)(self+0x54); x=(s32)pos[1]; y=(s32)pos[2]; offset=(0.5f); zero=(0.0f);
-for(count=0;count<128;count++,dir++,point++) {
-point->rawHeight=fn_80023430(lbl_802CA518,offset+(f32)x,offset+(f32)y);
-point->index=count; point->height=point->rawHeight;
-delta=point->height-anchor->height;
-if(delta<zero) {
-s32 i,off; PathHeightPoint *sample;
-for(i=anchor->index+1,off=i*12;i<point->index;off+=12,i++) {
-sample=(PathHeightPoint *)((u8 *)*(PathHeightPoint **)(self+0x6C)+off);
-sample->height=fn_80059F64(anchor->height,point->height,(f32)(point->index-anchor->index),(f32)(sample->index-anchor->index));
-} anchor=point;
-}
-if(delta>zero) {
-if(*dir==16) {
-s32 i,off; PathHeightPoint *sample;
-for(i=point->index;i>=anchor->index;i--) {
-sample=*(PathHeightPoint **)(self+0x6C)+i;
-if(point->rawHeight>sample->rawHeight) {anchor=sample;break;}
-}
-for(i=anchor->index+1,off=i*12;i<point->index;i++, off+=12) {
-sample=(PathHeightPoint *)((u8 *)*(PathHeightPoint **)(self+0x6C)+off);
-sample->height=fn_80059F64(anchor->height,point->height,(f32)(point->index-anchor->index),(f32)(sample->index-anchor->index));
-}
-} else point->height=anchor->height;
-}
-if(*dir==16) break;
-switch(*dir) {case 8:y--;break;case 4:y++;break;case 1:x--;break;case 2:x++;break;}
-}
-}
+    f32 fn_80059F64(f32, f32, f32, f32);
+    f32 fn_80023430(void *, f32, f32);
+    extern u8 lbl_802CA518[];
+    u8 *self = arg0;
+    u8 *dir;
+    PathHeightPoint *point;
+    PathHeightPoint *anchor;
+    s32 x;
+    s32 y;
+    s32 count;
+    f32 delta;
+    s32 i;
+    f32 *pos;
+    if (*(u16 *)(self + 0x52) & 0x8000) {
+        pos = *(f32 **)(self + 0x30);
+        point = (*(PathHeightPoint **)(self + 0x6C));
+        anchor = (*(PathHeightPoint **)(self + 0x6C));
+        dir = *(u8 **)(self + 0x54);
+        x = pos[1];
+        y = pos[2];
+        for (count = 0; count < 128; count++, dir++, point++) {
+            point->rawHeight = fn_80023430(lbl_802CA518, 0.5f + (f32)x, 0.5f + (f32)y);
+            point->index = count;
+            point->height = point->rawHeight;
+            delta = point->height - anchor->height;
+            if (delta < 0.0f) {
+                s32 i;
+                PathHeightPoint *sample;
+                for (i = anchor->index + 1; i < point->index; i++) {
+                    sample = &(*(PathHeightPoint **)(self + 0x6C))[i];
+                    sample->height = fn_80059F64(anchor->height, point->height, point->index - anchor->index, sample->index - anchor->index);
+                }
+                anchor = point;
+            }
+            if (delta > 0.0f) {
+                if (*dir == 16) {
+                    for (i = point->index; i >= anchor->index; i--) {
+                        PathHeightPoint *sample = &(*(PathHeightPoint **)(self + 0x6C))[i];
+                        if (point->rawHeight > sample->rawHeight) {
+                            anchor = sample;
+                            break;
+                        }
+                    }
+                    {
+                        s32 i;
+                        PathHeightPoint *sample;
+                        for (i = anchor->index + 1; i < point->index; i++) {
+                            sample = &(*(PathHeightPoint **)(self + 0x6C))[i];
+                            sample->height = fn_80059F64(anchor->height, point->height, point->index - anchor->index, sample->index - anchor->index);
+                        }
+                    }
+                } else {
+                    point->height = anchor->height;
+                }
+            }
+            if (*dir == 16) {
+                break;
+            }
+            switch (*dir) {
+                case 8: y--; break;
+                case 4: y++; break;
+                case 1: x--; break;
+                case 2: x++; break;
+            }
+        }
+    }
 }
 void fn_80188820(void *anim);
 

@@ -800,7 +800,6 @@ extern "C" void fn_8013729C(void *arg0, s32 arg1) {
     s16 dh;
     void *info;
     register s32 lim;
-    s32 pair[2];
 
     self = (Obj *)arg0;
     idx = arg1;
@@ -826,35 +825,23 @@ extern "C" void fn_8013729C(void *arg0, s32 arg1) {
     fn_8000A248();
 
     unit = self->unk44;
-    idx = fn_8003B2D0(unit);
-    self->v9(0xC, 0x22, lbl_802767E0 + 0x48, fn_8003B658(unit), idx,
+    self->v9(0xC, 0x22, lbl_802767E0 + 0x48, fn_8003B658(unit), fn_8003B2D0(unit),
              (s8)(*(u8 **)((u8 *)unit + 0x18C))[0x4C]);
-    idx = fn_8003B258(unit);
-    self->v9(0xC, 0x42, lbl_802767E0 + 0x4E, fn_8003B614(unit), idx,
+    self->v9(0xC, 0x42, lbl_802767E0 + 0x4E, fn_8003B614(unit), fn_8003B258(unit),
              (s8)(*(u8 **)((u8 *)unit + 0x18C))[0x4D]);
-    idx = fn_8003AFA0(unit);
-    self->v9(0xC, 0x62, lbl_802767E0 + 0x55, fn_8003B5D0(unit), idx,
+    self->v9(0xC, 0x62, lbl_802767E0 + 0x55, fn_8003B5D0(unit), fn_8003AFA0(unit),
              (s8)(*(u8 **)((u8 *)unit + 0x18C))[0x4E]);
-    idx = fn_8003AF28(unit);
-    self->v9(0xC, 0x82, lbl_802767E0 + 0x5D, fn_8003B58C(unit), idx,
+    self->v9(0xC, 0x82, lbl_802767E0 + 0x5D, fn_8003B58C(unit), fn_8003AF28(unit),
              (s8)(*(u8 **)((u8 *)unit + 0x18C))[0x4F]);
-    pair[1] = fn_8003A398(unit);
-    pair[0] = fn_8003A398(unit);
-    self->v9(0xC, 0xA2, lbl_802767E0 + 0x65, (s8)(pair[0] - fn_80038748(unit)), pair[1], 0x14);
-    idx = fn_8003AEB0(unit);
-    self->v9(0x8C, 0x22, lbl_802767E0 + 0x6C, fn_8003B548(unit), idx,
+    self->v9(0xC, 0xA2, lbl_802767E0 + 0x65, (s8)(fn_8003A398(unit) - fn_80038748(unit)), fn_8003A398(unit), 0x14);
+    self->v9(0x8C, 0x22, lbl_802767E0 + 0x6C, fn_8003B548(unit), fn_8003AEB0(unit),
              (s8)(*(u8 **)((u8 *)unit + 0x18C))[0x50]);
-    idx = fn_8003ACF8(unit);
-    self->v9(0x8C, 0x42, lbl_802767E0 + 0x75, fn_8003B518(unit), idx, 0x28);
-    idx = fn_8003AA40(unit);
-    self->v9(0x8C, 0x62, lbl_802767E0 + 0x7D, fn_8003B4D4(unit), idx,
+    self->v9(0x8C, 0x42, lbl_802767E0 + 0x75, fn_8003B518(unit), fn_8003ACF8(unit), 0x28);
+    self->v9(0x8C, 0x62, lbl_802767E0 + 0x7D, fn_8003B4D4(unit), fn_8003AA40(unit),
              (s8)(*(u8 **)((u8 *)unit + 0x18C))[0x52]);
-    idx = fn_8003A778(unit);
-    self->v9(0x8C, 0x82, lbl_802767E0 + 0x84, fn_8003B490(unit), idx,
+    self->v9(0x8C, 0x82, lbl_802767E0 + 0x84, fn_8003B490(unit), fn_8003A778(unit),
              (s8)(*(u8 **)((u8 *)unit + 0x18C))[0x53]);
-    idx = fn_8003A5B4(unit);
-    pair[0] = fn_8003A5B4(unit);
-    self->v9(0x8C, 0xA2, lbl_802767E0 + 0x8C, (s8)(pair[0] - fn_800388C8(unit)), idx, 0x63);
+    self->v9(0x8C, 0xA2, lbl_802767E0 + 0x8C, (s8)(fn_8003A5B4(unit) - fn_800388C8(unit)), fn_8003A5B4(unit), 0x63);
 
     if (self->unk48 != 0) {
         s16 x0, x1, y0, y1, t;

@@ -937,8 +937,8 @@ static inline void PlayEntry800CE690(u8 *self, s32 index)
     void fn_800558D8(char *);
     void fn_80232138(char *, ...);
     void ConsoleSetVisible(s32);
-    s32 offset;
     String *entry;
+    s32 offset;
     char *name;
     u32 length;
 

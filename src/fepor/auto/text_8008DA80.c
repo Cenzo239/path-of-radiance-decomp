@@ -49,432 +49,104 @@ extern f32 lbl_803697E4;
 #pragma scheduling reset
 
 void fn_8008DA60(void *);
-#pragma use_lmw_stmw on
-void fn_8008DA80(void *self) {
-    void fn_8000A258(void);
-    void fn_80009D74(f32, f32, f32, f32);
-    void fn_8000A174(s32, s32);
-    void fn_8000A248(void);
-    void fn_80007898(s32);
-    void fn_800077D8(f32, f32, f32, f32);
-    void fn_800072B0(BorderColor *, BorderColor *, BorderColor *, BorderColor *);
-    void fn_800075D8(void);
-    void fn_80007884(void);
-    void Prim2D_End(void);
-    s32 fn_80230BCC(s32);
-    s32 fn_800067B4(void);
-    extern f32 lbl_80369764, lbl_80369778, lbl_80369754, lbl_8036977C;
-    extern f64 lbl_80369770;
-    BorderColor d3_1, d2_1, d1_1, d0_1, c3_1, c2_1, c1_1, c0_1;
-    BorderColor d3_2, d2_2, d1_2, d0_2, c3_2, c2_2, c1_2, c0_2;
-    BorderColor d3_3, d2_3, d1_3, d0_3, c3_3, c2_3, c1_3, c0_3;
-    BorderColor d3_4, d2_4, d1_4, d0_4, c3_4, c2_4, c1_4, c0_4;
-    BorderColor d3_5, d2_5, d1_5, d0_5, c3_5, c2_5, c1_5, c0_5;
-    BorderColor d3_6, d2_6, d1_6, d0_6, c3_6, c2_6, c1_6, c0_6;
-    BorderColor d3_7, d2_7, d1_7, d0_7, c3_7, c2_7, c1_7, c0_7;
-    BorderColor d3_8, d2_8, d1_8, d0_8, c3_8, c2_8, c1_8, c0_8;
-    BorderColor d3_9, d2_9, d1_9, d0_9, c3_9, c2_9, c1_9, c0_9;
-    BorderColor d3_10, d2_10, d1_10, d0_10, c3_10, c2_10, c1_10, c0_10;
-    BorderColor d3_11, d2_11, d1_11, d0_11, c3_11, c2_11, c1_11, c0_11;
-    BorderColor d3_12, d2_12, d1_12, d0_12, c3_12, c2_12, c1_12, c0_12;
-    u8 *s;
-    s32 i, n, idx, next;
-    f32 nstep, c, step, a, b, zero;
+/* Animated frame: 32 border colours run along the edges. */
+typedef struct FrameWidget {
+    u8 pad0[0x30];
+    BorderColor *colors; /* 0x30 */
+    s32 x;               /* 0x34 */
+    s32 y;               /* 0x38 */
+    s32 w[2];            /* 0x3C */
+    s32 h[2];            /* 0x44 */
+    u8 open;             /* 0x4C */
+} FrameWidget;
 
-    s = (u8 *)self;
+void fn_8000A258(void);
+void fn_80009D74(f32, f32, f32, f32);
+void fn_8000A174(s32, s32);
+void fn_8000A248(void);
+void fn_80007898(s32);
+void fn_800077D8(f32, f32, f32, f32);
+void fn_800072B0(BorderColor *, BorderColor *, BorderColor *, BorderColor *);
+void fn_800075D8(void);
+void fn_80007884(void);
+s32 fn_80230BCC(s32);
+s32 fn_800067B4(void);
+
+static inline BorderColor FrameColor(FrameWidget *self, int idx) {
+    return self->colors[(idx - fn_800067B4()) & 31];
+}
+
+static inline void SetQuadColors(BorderColor c0, BorderColor c1, BorderColor c2, BorderColor c3) {
+    fn_800072B0(&c0, &c1, &c2, &c3);
+}
+
+static inline void DrawEdgeH(FrameWidget *self, f32 x, f32 end, f32 y, s32 idx, s32 count) {
+    s32 i;
+    s32 n = fn_80230BCC(count);
+    f32 step = (end - x) / n;
+
+    for (i = 0; i < n; i++) {
+        fn_80007898(3);
+        if (step >= 0.0f) {
+            fn_800077D8(x, y, step, 2.0f);
+            SetQuadColors(FrameColor(self, idx), FrameColor(self, idx + 1),
+                          FrameColor(self, idx), FrameColor(self, idx + 1));
+        } else {
+            fn_800077D8(x + step, y, -step, 2.0f);
+            SetQuadColors(FrameColor(self, idx + 1), FrameColor(self, idx),
+                          FrameColor(self, idx + 1), FrameColor(self, idx));
+        }
+        fn_800075D8();
+        fn_80007884();
+        x += step;
+        idx++;
+    }
+}
+
+static inline void DrawEdgeV(FrameWidget *self, f32 y, f32 end, f32 x, s32 idx, s32 count) {
+    s32 i;
+    s32 n = fn_80230BCC(count);
+    f32 step = (end - y) / n;
+
+    for (i = 0; i < n; i++) {
+        fn_80007898(3);
+        if (step >= 0.0f) {
+            fn_800077D8(x, y, 2.0f, step);
+            SetQuadColors(FrameColor(self, idx), FrameColor(self, idx),
+                          FrameColor(self, idx + 1), FrameColor(self, idx + 1));
+        } else {
+            fn_800077D8(x, y + step, 2.0f, -step);
+            SetQuadColors(FrameColor(self, idx + 1), FrameColor(self, idx + 1),
+                          FrameColor(self, idx), FrameColor(self, idx));
+        }
+        fn_800075D8();
+        fn_80007884();
+        y += step;
+        idx++;
+    }
+}
+
+#pragma use_lmw_stmw on
+void fn_8008DA80(FrameWidget *self) {
     fn_8000A258();
-    fn_80009D74(lbl_80369764, lbl_80369764, lbl_80369778, lbl_80369754);
+    fn_80009D74(0.0f, 0.0f, 20.0f, 1.0f);
     fn_8000A174(0, 0);
     fn_8000A248();
 
-    if (s[0x4C] != 0) {
-    {
-        s32 firstIndex, firstCount;
-        f32 firstEnd, firstY, firstX, firstStep, firstNegative;
-        firstIndex=0;
-        firstY=(f32)(*(s32 *)(s + 0x38));
-        firstEnd=(f32)(*(s32 *)(s + 0x34)+*(s32 *)(s + 0x3C));
-        firstX=(f32)(*(s32 *)(s + 0x34));
-        n=fn_80230BCC(5);
-        firstStep=(firstEnd-firstX)/(f32)n;
-        firstNegative=-firstStep;
-        zero=lbl_80369764;
-        for (firstCount = 0; firstCount < n; firstCount++) {
-            fn_80007898(3);
-            if (firstStep >= zero) {
-                fn_800077D8(firstX, firstY, firstStep, lbl_8036977C);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=firstIndex+1) - fn_800067B4()) & 31]; c3_1 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((firstIndex) - fn_800067B4()) & 31]; c2_1 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; c1_1 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((firstIndex) - fn_800067B4()) & 31]; c0_1 = color; }
-                fn_800072B0(&c0_1, &c1_1, &c2_1, &c3_1);
-            } else {
-                fn_800077D8(firstX + firstStep, firstY, firstNegative, lbl_8036977C);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((firstIndex) - fn_800067B4()) & 31]; d3_1 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=firstIndex+1) - fn_800067B4()) & 31]; d2_1 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((firstIndex) - fn_800067B4()) & 31]; d1_1 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; d0_1 = color; }
-                fn_800072B0(&d0_1, &d1_1, &d2_1, &d3_1);
-            }
-            fn_800075D8();
-            fn_80007884();
-            firstX += firstStep;
-            firstIndex++;
-        }
-    }
-    {
-        idx=5;
-        b=(f32)(*(s32 *)(s + 0x34)+*(s32 *)(s + 0x3C));
-        c=(f32)(*(s32 *)(s + 0x38)+*(s32 *)(s + 0x44));
-        a=(f32)(*(s32 *)(s + 0x38));
-        n=fn_80230BCC(11);
-        step=(c-a)/(f32)n;
-        nstep=-step;
-        zero=lbl_80369764;
-        for (i = 0; i < n; i++) {
-            fn_80007898(3);
-            if (step >= zero) {
-                fn_800077D8(b, a, lbl_8036977C, step);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; c3_2 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; c2_2 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c1_2 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c0_2 = color; }
-                fn_800072B0(&c0_2, &c1_2, &c2_2, &c3_2);
-            } else {
-                fn_800077D8(b, a + step, lbl_8036977C, nstep);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d3_2 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d2_2 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; d1_2 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; d0_2 = color; }
-                fn_800072B0(&d0_2, &d1_2, &d2_2, &d3_2);
-            }
-            fn_800075D8();
-            fn_80007884();
-            a += step;
-            idx++;
-        }
-    }
-    {
-        idx=16;
-        b=(f32)(*(s32 *)(s + 0x38)+*(s32 *)(s + 0x44));
-        c=(f32)(*(s32 *)(s + 0x40)+(*(s32 *)(s + 0x34)+*(s32 *)(s + 0x3C)));
-        a=(f32)(*(s32 *)(s + 0x34)+*(s32 *)(s + 0x3C));
-        n=fn_80230BCC(11);
-        step=(c-a)/(f32)n;
-        nstep=-step;
-        zero=lbl_80369764;
-        for (i = 0; i < n; i++) {
-            fn_80007898(3);
-            if (step >= zero) {
-                fn_800077D8(a, b, step, lbl_8036977C);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; c3_3 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c2_3 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; c1_3 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c0_3 = color; }
-                fn_800072B0(&c0_3, &c1_3, &c2_3, &c3_3);
-            } else {
-                fn_800077D8(a + step, b, nstep, lbl_8036977C);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d3_3 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; d2_3 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d1_3 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; d0_3 = color; }
-                fn_800072B0(&d0_3, &d1_3, &d2_3, &d3_3);
-            }
-            fn_800075D8();
-            fn_80007884();
-            a += step;
-            idx++;
-        }
-    }
-    {
-        idx=27;
-        b=(f32)(*(s32 *)(s + 0x34)+(*(s32 *)(s + 0x3C)+*(s32 *)(s + 0x40)));
-        c=(f32)(*(s32 *)(s + 0x48)+(*(s32 *)(s + 0x38)+*(s32 *)(s + 0x44)));
-        a=(f32)(*(s32 *)(s + 0x38)+*(s32 *)(s + 0x44));
-        n=fn_80230BCC(5);
-        step=(c-a)/(f32)n;
-        nstep=-step;
-        zero=lbl_80369764;
-        for (i = 0; i < n; i++) {
-            fn_80007898(3);
-            if (step >= zero) {
-                fn_800077D8(b, a, lbl_8036977C, step);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; c3_4 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; c2_4 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c1_4 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c0_4 = color; }
-                fn_800072B0(&c0_4, &c1_4, &c2_4, &c3_4);
-            } else {
-                fn_800077D8(b, a + step, lbl_8036977C, nstep);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d3_4 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d2_4 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; d1_4 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; d0_4 = color; }
-                fn_800072B0(&d0_4, &d1_4, &d2_4, &d3_4);
-            }
-            fn_800075D8();
-            fn_80007884();
-            a += step;
-            idx++;
-        }
-    }
-    {
-        idx=0;
-        b=(f32)(*(s32 *)(s + 0x38)+(*(s32 *)(s + 0x44)+*(s32 *)(s + 0x48)));
-        c=(f32)(*(s32 *)(s + 0x34));
-        a=(f32)(*(s32 *)(s + 0x34)+(*(s32 *)(s + 0x3C)+*(s32 *)(s + 0x40)));
-        n=fn_80230BCC(16);
-        step=(c-a)/(f32)n;
-        nstep=-step;
-        zero=lbl_80369764;
-        for (i = 0; i < n; i++) {
-            fn_80007898(3);
-            if (step >= zero) {
-                fn_800077D8(a, b, step, lbl_8036977C);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; c3_5 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c2_5 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; c1_5 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c0_5 = color; }
-                fn_800072B0(&c0_5, &c1_5, &c2_5, &c3_5);
-            } else {
-                fn_800077D8(a + step, b, nstep, lbl_8036977C);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d3_5 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; d2_5 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d1_5 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; d0_5 = color; }
-                fn_800072B0(&d0_5, &d1_5, &d2_5, &d3_5);
-            }
-            fn_800075D8();
-            fn_80007884();
-            a += step;
-            idx++;
-        }
-    }
-    {
-        idx=16;
-        b=(f32)(*(s32 *)(s + 0x34));
-        c=(f32)(*(s32 *)(s + 0x38));
-        a=(f32)(*(s32 *)(s + 0x38)+(*(s32 *)(s + 0x44)+*(s32 *)(s + 0x48)));
-        n=fn_80230BCC(16);
-        step=(c-a)/(f32)n;
-        nstep=-step;
-        zero=lbl_80369764;
-        for (i = 0; i < n; i++) {
-            fn_80007898(3);
-            if (step >= zero) {
-                fn_800077D8(b, a, lbl_8036977C, step);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; c3_6 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; c2_6 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c1_6 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c0_6 = color; }
-                fn_800072B0(&c0_6, &c1_6, &c2_6, &c3_6);
-            } else {
-                fn_800077D8(b, a + step, lbl_8036977C, nstep);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d3_6 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d2_6 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; d1_6 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; d0_6 = color; }
-                fn_800072B0(&d0_6, &d1_6, &d2_6, &d3_6);
-            }
-            fn_800075D8();
-            fn_80007884();
-            a += step;
-            idx++;
-        }
-    }
+    if (self->open != 0) {
+        DrawEdgeH(self, self->x, self->x + self->w[0], self->y, 0, 5);
+        DrawEdgeV(self, self->y, self->y + self->h[0], self->x + self->w[0], 5, 11);
+        DrawEdgeH(self, self->x + self->w[0], self->x + self->w[0] + self->w[1], self->y + self->h[0], 16, 11);
+        DrawEdgeV(self, self->y + self->h[0], self->y + self->h[0] + self->h[1], self->x + self->w[0] + self->w[1], 27, 5);
+        DrawEdgeH(self, self->x + self->w[0] + self->w[1], self->x, self->y + self->h[0] + self->h[1], 0, 16);
+        DrawEdgeV(self, self->y + self->h[0] + self->h[1], self->y, self->x, 16, 16);
     } else {
-    {
-        idx=0;
-        b=(f32)(*(s32 *)(s + 0x38));
-        c=(f32)(*(s32 *)(s + 0x34)+(*(s32 *)(s + 0x3C)+*(s32 *)(s + 0x40)));
-        a=(f32)(*(s32 *)(s + 0x34));
-        n=fn_80230BCC(16);
-        step=(c-a)/(f32)n;
-        nstep=-step;
-        zero=lbl_80369764;
-        for (i = 0; i < n; i++) {
-            fn_80007898(3);
-            if (step >= zero) {
-                fn_800077D8(a, b, step, lbl_8036977C);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; c3_7 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c2_7 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; c1_7 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c0_7 = color; }
-                fn_800072B0(&c0_7, &c1_7, &c2_7, &c3_7);
-            } else {
-                fn_800077D8(a + step, b, nstep, lbl_8036977C);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d3_7 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; d2_7 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d1_7 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; d0_7 = color; }
-                fn_800072B0(&d0_7, &d1_7, &d2_7, &d3_7);
-            }
-            fn_800075D8();
-            fn_80007884();
-            a += step;
-            idx++;
-        }
-    }
-    {
-        idx=16;
-        b=(f32)(*(s32 *)(s + 0x34)+(*(s32 *)(s + 0x3C)+*(s32 *)(s + 0x40)));
-        c=(f32)(*(s32 *)(s + 0x38)+(*(s32 *)(s + 0x44)+*(s32 *)(s + 0x48)));
-        a=(f32)(*(s32 *)(s + 0x38));
-        n=fn_80230BCC(16);
-        step=(c-a)/(f32)n;
-        nstep=-step;
-        zero=lbl_80369764;
-        for (i = 0; i < n; i++) {
-            fn_80007898(3);
-            if (step >= zero) {
-                fn_800077D8(b, a, lbl_8036977C, step);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; c3_8 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; c2_8 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c1_8 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c0_8 = color; }
-                fn_800072B0(&c0_8, &c1_8, &c2_8, &c3_8);
-            } else {
-                fn_800077D8(b, a + step, lbl_8036977C, nstep);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d3_8 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d2_8 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; d1_8 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; d0_8 = color; }
-                fn_800072B0(&d0_8, &d1_8, &d2_8, &d3_8);
-            }
-            fn_800075D8();
-            fn_80007884();
-            a += step;
-            idx++;
-        }
-    }
-    {
-        idx=0;
-        b=(f32)(*(s32 *)(s + 0x38)+(*(s32 *)(s + 0x44)+*(s32 *)(s + 0x48)));
-        c=(f32)(*(s32 *)(s + 0x34)+*(s32 *)(s + 0x3C));
-        a=(f32)(*(s32 *)(s + 0x40)+(*(s32 *)(s + 0x34)+*(s32 *)(s + 0x3C)));
-        n=fn_80230BCC(5);
-        step=(c-a)/(f32)n;
-        nstep=-step;
-        zero=lbl_80369764;
-        for (i = 0; i < n; i++) {
-            fn_80007898(3);
-            if (step >= zero) {
-                fn_800077D8(a, b, step, lbl_8036977C);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; c3_9 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c2_9 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; c1_9 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c0_9 = color; }
-                fn_800072B0(&c0_9, &c1_9, &c2_9, &c3_9);
-            } else {
-                fn_800077D8(a + step, b, nstep, lbl_8036977C);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d3_9 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; d2_9 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d1_9 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; d0_9 = color; }
-                fn_800072B0(&d0_9, &d1_9, &d2_9, &d3_9);
-            }
-            fn_800075D8();
-            fn_80007884();
-            a += step;
-            idx++;
-        }
-    }
-    {
-        idx=5;
-        b=(f32)(*(s32 *)(s + 0x34)+*(s32 *)(s + 0x3C));
-        c=(f32)(*(s32 *)(s + 0x38)+*(s32 *)(s + 0x44));
-        a=(f32)(*(s32 *)(s + 0x48)+(*(s32 *)(s + 0x38)+*(s32 *)(s + 0x44)));
-        n=fn_80230BCC(11);
-        step=(c-a)/(f32)n;
-        nstep=-step;
-        zero=lbl_80369764;
-        for (i = 0; i < n; i++) {
-            fn_80007898(3);
-            if (step >= zero) {
-                fn_800077D8(b, a, lbl_8036977C, step);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; c3_10 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; c2_10 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c1_10 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c0_10 = color; }
-                fn_800072B0(&c0_10, &c1_10, &c2_10, &c3_10);
-            } else {
-                fn_800077D8(b, a + step, lbl_8036977C, nstep);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d3_10 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d2_10 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; d1_10 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; d0_10 = color; }
-                fn_800072B0(&d0_10, &d1_10, &d2_10, &d3_10);
-            }
-            fn_800075D8();
-            fn_80007884();
-            a += step;
-            idx++;
-        }
-    }
-    {
-        idx=16;
-        b=(f32)(*(s32 *)(s + 0x38)+*(s32 *)(s + 0x44));
-        c=(f32)(*(s32 *)(s + 0x34));
-        a=(f32)(*(s32 *)(s + 0x34)+*(s32 *)(s + 0x3C));
-        n=fn_80230BCC(11);
-        step=(c-a)/(f32)n;
-        nstep=-step;
-        zero=lbl_80369764;
-        for (i = 0; i < n; i++) {
-            fn_80007898(3);
-            if (step >= zero) {
-                fn_800077D8(a, b, step, lbl_8036977C);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; c3_11 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c2_11 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; c1_11 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c0_11 = color; }
-                fn_800072B0(&c0_11, &c1_11, &c2_11, &c3_11);
-            } else {
-                fn_800077D8(a + step, b, nstep, lbl_8036977C);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d3_11 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; d2_11 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d1_11 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; d0_11 = color; }
-                fn_800072B0(&d0_11, &d1_11, &d2_11, &d3_11);
-            }
-            fn_800075D8();
-            fn_80007884();
-            a += step;
-            idx++;
-        }
-    }
-    {
-        idx=27;
-        b=(f32)(*(s32 *)(s + 0x34));
-        c=(f32)(*(s32 *)(s + 0x38));
-        a=(f32)(*(s32 *)(s + 0x38)+*(s32 *)(s + 0x44));
-        n=fn_80230BCC(5);
-        step=(c-a)/(f32)n;
-        nstep=-step;
-        zero=lbl_80369764;
-        for (i = 0; i < n; i++) {
-            fn_80007898(3);
-            if (step >= zero) {
-                fn_800077D8(b, a, lbl_8036977C, step);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; c3_12 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; c2_12 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c1_12 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; c0_12 = color; }
-                fn_800072B0(&c0_12, &c1_12, &c2_12, &c3_12);
-            } else {
-                fn_800077D8(b, a + step, lbl_8036977C, nstep);
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d3_12 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((idx) - fn_800067B4()) & 31]; d2_12 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next=idx+1) - fn_800067B4()) & 31]; d1_12 = color; }
-                { BorderColor color = (*(BorderColor **)(s + 0x30))[((next) - fn_800067B4()) & 31]; d0_12 = color; }
-                fn_800072B0(&d0_12, &d1_12, &d2_12, &d3_12);
-            }
-            fn_800075D8();
-            fn_80007884();
-            a += step;
-            idx++;
-        }
-    }
+        DrawEdgeH(self, self->x, self->x + self->w[0] + self->w[1], self->y, 0, 16);
+        DrawEdgeV(self, self->y, self->y + self->h[0] + self->h[1], self->x + self->w[0] + self->w[1], 16, 16);
+        DrawEdgeH(self, self->x + self->w[0] + self->w[1], self->x + self->w[0], self->y + self->h[0] + self->h[1], 0, 5);
+        DrawEdgeV(self, self->y + self->h[0] + self->h[1], self->y + self->h[0], self->x + self->w[0], 5, 11);
+        DrawEdgeH(self, self->x + self->w[0], self->x, self->y + self->h[0], 16, 11);
+        DrawEdgeV(self, self->y + self->h[0], self->y, self->x, 27, 5);
     }
 }
 s32 fn_8008F400(s32 arg0, s32 arg1, s32 arg2, s32 arg3);

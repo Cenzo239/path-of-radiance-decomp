@@ -1713,144 +1713,145 @@ void fn_8017E5B0(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 void fn_8017E8A0(void *);
 
 
-static inline u32 W1_fn_80098170(void * w0) {
-    u32 fn_80098170(void *);
-    return fn_80098170(w0);
+typedef struct { u8 pad0[4]; f32 hp; f32 maxHp; } HpInfo;
+typedef struct UnitPlate {
+    u8 pad0[0x30];
+    f32 x;          /* 0x30 */
+    f32 y;          /* 0x34 */
+    HpInfo *info;   /* 0x38 */
+    void *tex;      /* 0x3C */
+    u8 alpha;       /* 0x40 */
+    u8 moveTime;    /* 0x41 */
+    u8 moveLen;     /* 0x42 */
+    u8 pad43;
+    u8 flashTime;   /* 0x44 */
+    u8 flashLen;    /* 0x45 */
+} UnitPlate;
+static inline void DrawFrame_8017E8C0(s32 prim, f32 w, f32 h) {
+    void fn_80007898(s32);
+    void fn_8000770C(f32, f32, f32, f32, f32, f32);
+    void fn_800075D8(void);
+    void fn_80007884(void);
+    fn_80007898(prim);
+    fn_8000770C(0.0f, 0.0f, 0.0f, 0.0f, w, h);
+    fn_800075D8();
+    fn_80007884();
+}
+/* Plate background, frame n of the sheet. */
+static inline void DrawBase(void *tex, s32 n, s32 alpha, s32 x, s32 y, u8 glow) {
+    void fn_8000A258(void);
+    void fn_80009D74(f32, f32, f32, f32);
+    void fn_80009F90(void *, s32, s32);
+    void fn_80009B8C(u8);
+    void fn_8000A248(void);
+    void fn_80009B28(void);
+    f32 z = 420.0f;
+    s32 flags = 0x10;
+    if (glow) {
+        flags = 0x20;
+        z -= 1.0f;
+    }
+    fn_8000A258();
+    fn_80009D74((f32)x, (f32)y, z, 1.0f);
+    fn_80009F90(tex, n, flags | 1);
+    fn_80009B8C(alpha);
+    fn_8000A248();
+    DrawFrame_8017E8C0(1, 272.0f, 80.0f);
+    fn_80009B28();
+}
+/* Name, centred in its 0xB0 wide field, and the field's frame. */
+static inline void DrawName(void *tex, u8 alpha, char *name, s32 x, s32 y) {
+    void fn_8000A258(void);
+    void fn_80009D74(f32, f32, f32, f32);
+    void fn_80009F90(void *, s32, s32);
+    void fn_80009B8C(u8);
+    void fn_8000A248(void);
+    void fn_8000A174(s32, s32);
+    void fn_80009B28(void);
+    void fn_8001019C(s16, s32, s32, char *, ...);
+    s32 fn_80010B78(char *, s32, f32);
+    if (name != NULL) {
+        fn_8000A258();
+        fn_80009D74((f32)(x + 0x2E), (f32)(y - 0xC), 430.0f, 1.0f);
+        fn_8000A174(0, 0x13);
+        fn_80009B8C(alpha);
+        fn_8000A248();
+        fn_8001019C((0xB0 - fn_80010B78(name, -1, 1.0f)) / 2, 0, 1, name);
+        fn_8000A258();
+        fn_80009D74((f32)(x + 0x2E), (f32)(y - 0xC), 440.0f, 1.0f);
+        fn_80009F90(tex, 4, 0x11);
+        fn_80009B8C(alpha);
+        fn_8000A248();
+        DrawFrame_8017E8C0(2, 176.0f, 24.0f);
+        fn_80009B28();
+    }
+}
+/* Current HP as digits. */
+static inline void DrawHp(void *tex, u8 alpha, s32 hp, s32 x, s32 y) {
+    void fn_8000A258(void);
+    void fn_80009D74(f32, f32, f32, f32);
+    void fn_80009F90(void *, s32, s32);
+    void fn_80009B8C(u8);
+    void fn_8000A248(void);
+    void fn_80009B28(void);
+    void fn_8005926C(s32, s32, s32, s32, s32, s32, s32, s32);
+    fn_8000A258();
+    fn_80009D74((f32)(x + 0x1F), (f32)(y + 0x17), 410.0f, 1.0f);
+    fn_80009F90(tex, 7, 0x11);
+    fn_80009B8C(alpha);
+    fn_8000A248();
+    fn_8005926C(0, 0, 0, 0, 0x14, 0x1C, 0xF, hp);
+    fn_80009B28();
 }
 void fn_8017E8C0(void *arg0) {
-    M2C_UNK fn_800075D8();
-    M2C_UNK fn_8000770C(f32, f32, f32, f32, f32, f32);
-    M2C_UNK fn_80009B28();
-    M2C_UNK fn_80009F90(u32, s32, M2C_UNK);
-    M2C_UNK fn_8001019C(s16, M2C_UNK, M2C_UNK, u32);
-    s32 fn_80010B78(u32, M2C_UNK, f32);
-    M2C_UNK fn_8005926C(M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, s32);
     f32 fn_80059EB8(s32, s32, f32, f32);
     f32 fn_80059F64(f32, f32, f32, f32);
-    u32 fn_80098170(void *);
-    s32 fn_800981D0(void **);
-    M2C_UNK fn_8017EE3C(u32, u8, M2C_UNK, s32, s32, M2C_UNK, f32, f32);
-    M2C_UNK cos(f32);
-    M2C_UNK sin(f32);
-    extern f32 lbl_8036AC30;
-    extern f32 lbl_8036AC40;
-    extern f32 lbl_8036AC48;
-    extern f32 lbl_8036AC5C;
-    extern f32 lbl_8036AC60;
-    extern f32 lbl_8036AC64;
-    extern f32 lbl_8036AC68;
-    extern f32 lbl_8036AC6C;
-    extern f32 lbl_8036AC70;
-    extern f32 lbl_8036AC74;
-    extern f32 lbl_8036AC78;
-    u32 temp_r3_2;
-    u8 temp_r3;
-    u32 temp_r31_2;
-    f32 temp_f1;
-    s32 temp_r29;
-    u32 temp_r26_2;
-    f32 temp_f31;
-    u8 temp_r26_3;
-    s32 temp_r24;
-    s32 temp_r31;
-    u32 temp_r23;
-    f32 temp_f3;
-    u32 temp_r28;
-    f32 temp_f31_2;
-    u8 temp_r30_2;
-    u8 temp_r28_2;
-    u32 temp_r30;
-    u8 temp_r4_2;
-    void *temp_r4;
-    s32 temp_r26;
-    s32 temp_r25;
-    s32 temp_r27;
+    char *fn_80098170(void *);
+    s32 fn_800981D0(void *);
+    void fn_8017EE3C(void *, u8, s32, s32, s32, s32, f32, f32);
+    f64 cos(f32);
+    f64 sin(f32);
+    UnitPlate *self = arg0;
+    s32 frame;
+    char *name;
+    s32 hp;
+    s32 maxHp;
+    s32 x;
+    s32 y;
+    f32 t;
+    f32 dx = 0.0f;
+    f32 dy = 0.0f;
 
-    if (((void *) M2C_FIELD(arg0, void **, 0x38) != NULL) && ((u32) M2C_FIELD(arg0, u32 *, 0x3C) != 0U) && ((u8) M2C_FIELD(arg0, u8 *, 0x40) != 0)) {
-        temp_r29 = fn_800981D0(M2C_FIELD(arg0, void **, 0x38));
-        temp_r28 = W1_fn_80098170(M2C_FIELD(arg0, void **, 0x38));
-        temp_r4 = M2C_FIELD(arg0, void **, 0x38);
-        temp_r27 = (s32) M2C_FIELD(temp_r4, f32 *, 4);
-        temp_r26 = (s32) M2C_FIELD(temp_r4, f32 *, 8);
-        temp_r25 = (s32) (M2C_FIELD(arg0, f32 *, 0x30) + lbl_8036AC30);
-        temp_r24 = (s32) (M2C_FIELD(arg0, f32 *, 0x34) + lbl_8036AC30);
-        if ((u8) M2C_FIELD(arg0, u8 *, 0x42) != 0) {
-            M2C_FIELD(arg0, u8 *, 0x41) = (u8) (M2C_FIELD(arg0, u8 *, 0x41) + 1);
-            temp_r4_2 = M2C_FIELD(arg0, u8 *, 0x42);
-            temp_f31 = fn_80059F64(lbl_8036AC30, ((20.0f) * (f32) temp_r4_2) / lbl_8036AC40, (f32) temp_r4_2, (f32) M2C_FIELD(arg0, u8 *, 0x41));
-            sin(temp_f31);
-            cos(temp_f31);
-            if ((u8) M2C_FIELD(arg0, u8 *, 0x41) >= (u8) M2C_FIELD(arg0, u8 *, 0x42)) {
-                M2C_FIELD(arg0, u8 *, 0x42) = 0U;
+    if (self->info != NULL && self->tex != NULL && self->alpha != 0) {
+        frame = fn_800981D0(self->info);
+        name = fn_80098170(self->info);
+        hp = self->info->hp;
+        maxHp = self->info->maxHp;
+        x = self->x + dx;
+        y = self->y + dy;
+        if (self->moveLen != 0) {
+            self->moveTime++;
+            t = fn_80059F64(0.0f, 20.0f * self->moveLen / 10.0f, self->moveLen, self->moveTime);
+            sin(t);
+            cos(t);
+            if (self->moveTime >= self->moveLen) {
+                self->moveLen = 0;
             }
         }
-        if ((u8) M2C_FIELD(arg0, u8 *, 0x45) != 0) {
-            M2C_FIELD(arg0, u8 *, 0x44) = (u8) (M2C_FIELD(arg0, u8 *, 0x44) + 1);
-            temp_f1 = fn_80059EB8(M2C_FIELD(arg0, u8 *, 0x45), M2C_FIELD(arg0, u8 *, 0x44), lbl_8036AC30, (255.0f));
-            if ((u8) M2C_FIELD(arg0, u8 *, 0x44) >= (u8) M2C_FIELD(arg0, u8 *, 0x45)) {
-                M2C_FIELD(arg0, u8 *, 0x45) = 0U;
+        if (self->flashLen != 0) {
+            self->flashTime++;
+            t = fn_80059EB8(self->flashLen, self->flashTime, 0.0f, 255.0f);
+            if (self->flashTime >= self->flashLen) {
+                self->flashLen = 0;
             } else {
-                temp_r3 = M2C_FIELD(arg0, u8 *, 0x40);
-                temp_f3 = (f32) temp_r3;
-                temp_r30 = M2C_FIELD(arg0, u32 *, 0x3C);
-                temp_f31_2 = lbl_8036AC5C - lbl_8036AC48;
-                temp_r31 = (s32) ((temp_f3 * temp_f1) / (255.0f));
-                fn_8000A258();
-                fn_80009D74((f32) temp_r25, (f32) temp_r24, temp_f31_2, lbl_8036AC48);
-                fn_80009F90(temp_r30, temp_r29, 0x21);
-                fn_80009B8C((u8) temp_r31);
-                fn_8000A248();
-                fn_80007898(1);
-                fn_8000770C(lbl_8036AC30, lbl_8036AC30, lbl_8036AC30, lbl_8036AC30, lbl_8036AC60, lbl_8036AC64);
-                fn_800075D8();
-                fn_80007884();
-                fn_80009B28();
+                DrawBase(self->tex, frame, (s32)(self->alpha * t / 255.0f), x, y, 1);
             }
         }
-        temp_r30_2 = M2C_FIELD(arg0, u8 *, 0x40);
-        temp_r31_2 = M2C_FIELD(arg0, u32 *, 0x3C);
-        if (temp_r28 != 0U) {
-            fn_8000A258();
-            fn_80009D74((f32) (temp_r25 + 0x2E), (f32) (temp_r24 - 0xC), lbl_8036AC68, lbl_8036AC48);
-            fn_8000A174(0, 0x13);
-            fn_80009B8C(temp_r30_2);
-            fn_8000A248();
-            temp_r3_2 = 0xB0 - fn_80010B78(temp_r28, -1, lbl_8036AC48);
-            fn_8001019C((s16) ((s32) ((temp_r3_2 >> 0x1FU) + temp_r3_2) >> 1), 0, 1, temp_r28);
-            fn_8000A258();
-            fn_80009D74((f32) (temp_r25 + 0x2E), (f32) (temp_r24 - 0xC), lbl_8036AC6C, lbl_8036AC48);
-            fn_80009F90(temp_r31_2, 4, 0x11);
-            fn_80009B8C(temp_r30_2);
-            fn_8000A248();
-            fn_80007898(2);
-            fn_8000770C(lbl_8036AC30, lbl_8036AC30, lbl_8036AC30, lbl_8036AC30, lbl_8036AC70, lbl_8036AC74);
-            fn_800075D8();
-            fn_80007884();
-            fn_80009B28();
-        }
-        fn_8017EE3C(M2C_FIELD(arg0, u32 *, 0x3C), M2C_FIELD(arg0, u8 *, 0x40), 0xFF, temp_r27, temp_r26, 0, (f32) (temp_r25 + 0x32), (f32) (temp_r24 + 0x1E));
-        fn_8017EE3C(M2C_FIELD(arg0, u32 *, 0x3C), M2C_FIELD(arg0, u8 *, 0x40), 0x60, temp_r26, temp_r26, 0, (f32) (temp_r25 + 0x32), (f32) (temp_r24 + 0x1E));
-        temp_r28_2 = M2C_FIELD(arg0, u8 *, 0x40);
-        temp_r26_2 = M2C_FIELD(arg0, u32 *, 0x3C);
-        fn_8000A258();
-        fn_80009D74((f32) (temp_r25 + 0x1F), (f32) (temp_r24 + 0x17), lbl_8036AC78, lbl_8036AC48);
-        fn_80009F90(temp_r26_2, 7, 0x11);
-        fn_80009B8C(temp_r28_2);
-        fn_8000A248();
-        fn_8005926C(0, 0, 0, 0, 0x14, 0x1C, 0xF, temp_r27);
-        fn_80009B28();
-        temp_r26_3 = M2C_FIELD(arg0, u8 *, 0x40);
-        temp_r23 = M2C_FIELD(arg0, u32 *, 0x3C);
-        fn_8000A258();
-        fn_80009D74((f32) temp_r25, (f32) temp_r24, lbl_8036AC5C, lbl_8036AC48);
-        fn_80009F90(temp_r23, temp_r29, 0x11);
-        fn_80009B8C(temp_r26_3);
-        fn_8000A248();
-        fn_80007898(1);
-        fn_8000770C(lbl_8036AC30, lbl_8036AC30, lbl_8036AC30, lbl_8036AC30, lbl_8036AC60, lbl_8036AC64);
-        fn_800075D8();
-        fn_80007884();
-        fn_80009B28();
+        DrawName(self->tex, self->alpha, name, x, y);
+        fn_8017EE3C(self->tex, self->alpha, 0xFF, hp, maxHp, 0, (f32)(x + 0x32), (f32)(y + 0x1E));
+        fn_8017EE3C(self->tex, self->alpha, 0x60, maxHp, maxHp, 0, (f32)(x + 0x32), (f32)(y + 0x1E));
+        DrawHp(self->tex, self->alpha, hp, x, y);
+        DrawBase(self->tex, frame, self->alpha, x, y, 0);
     }
 }
 

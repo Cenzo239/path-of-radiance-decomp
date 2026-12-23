@@ -2198,7 +2198,13 @@ extern "C" s32 fn_800E82D8(void *arg0, void *arg1);
 #pragma cplusplus reset
 void *fn_800E8488(void *arg0, s16 arg1);
 #pragma cplusplus on
-#pragma dont_inline on
+/* String built for one call; its destructor runs at the end of the full expression. */
+struct TempString_800E8504 {
+    String s;
+    TempString_800E8504(void *text, const u32 &alloc) { fn_800C9ABC((void *)this, (char *)text, (void *)&alloc); }
+    void *ptr() { return this; }
+    ~TempString_800E8504() { fn_800C9A60(this, -1); }
+};
 extern "C" void *fn_800E8504(void *arg0, s32 arg1, String *arg2) {
 extern u8 lbl_8028E200[];
 extern u8 lbl_80272230[];
@@ -2206,8 +2212,7 @@ void *fn_800E01C8(void *);
 void fn_800C96F8(void *, void *, u32);
 u32 strlen(void *);
 void * fn_800C42D8(s32);
-void fn_800C9ABC(void *, void *, void *);
-void *fn_800DC1E4(void *, void *, void *, s32);void fn_800C9A60(void*, s16);;
+void *fn_800DC1E4(void *, void *, void *, s32);
 s32 fn_800C9400(void*, u32, u32, void*, u32);
 struct Obj {
   u8 pad[0x10];
@@ -2225,16 +2230,10 @@ struct Obj {
   virtual void v11() = 0;
   virtual void v12(void *) = 0;
 };
-String temp;
 u32 scratch;
 void *layer;
 u8 *key;
 u32 length;
-String *name;
-s32 owner;
-s8 made;
-name = arg2;
-owner = arg1;
 fn_800E01C8(arg0);
 *(void **)((u8 *)arg0 + 0x10) = lbl_8028E200;
 *(u32 *)((u8 *)arg0 + 0x14) = 0;
@@ -2246,30 +2245,23 @@ fn_800E01C8(arg0);
 *(u32 *)((u8 *)arg0 + 0x38) = 0;
 *(u32 *)((u8 *)arg0 + 0x34) = 0;
 *(u32 *)((u8 *)arg0 + 0x20) = 0;
-*(s32 *)((u8 *)arg0 + 0x24) = owner;
+*(s32 *)((u8 *)arg0 + 0x24) = arg1;
 *(u32 *)((u8 *)arg0 + 0x44) = 0;
 fn_800C96F8((u8 *)arg0 + 0x30, lbl_80272230 + 0xb3, strlen(lbl_80272230 + 0xb3));
 *((u8 *)arg0 + 0x3c) = 1;
 *((u8 *)arg0 + 0x3d) = 1;
-made = 0;
-layer = fn_800C42D8(0x78);
-if (layer) {
-  fn_800C9ABC(&temp, lbl_80272230 + 0xb4, &scratch);
-  made = 1;
-  layer = fn_800DC1E4(layer, arg0, &temp, 0);
-}
-((Obj *)arg0)->v5(layer);
-if (made) fn_800C9A60(&temp, -1);
+((Obj *)arg0)->v5(((layer = fn_800C42D8(0x78)) != NULL
+    ? (void)(layer = fn_800DC1E4(layer, arg0, TempString_800E8504(lbl_80272230 + 0xb4, scratch).ptr(), 0))
+    : (void)0, layer));
 key = lbl_80272230;
 length = strlen(key + 0xb3);
-if (fn_800C9400(name, 0, name->size, key + 0xb3, length)) {
-  ((Obj *)arg0)->v12(name);
+if (fn_800C9400(arg2, 0, arg2->size, key + 0xb3, length)) {
+  ((Obj *)arg0)->v12(arg2);
   ((Obj *)arg0)->v0();
 }
 *((u8 *)arg0 + 0x2c) = 0;
 return arg0;
 }
-#pragma dont_inline reset
 #pragma cplusplus reset
 void *fn_800E86A4(void *arg0, s16 arg1);
 

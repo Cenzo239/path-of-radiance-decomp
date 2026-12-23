@@ -810,6 +810,60 @@ extern "C" void fn_801925A0(void *arg0);
 #pragma cplusplus on
 #pragma use_lmw_stmw off
 extern "C" void *fn_80193B60(void *, s16 *, s16 *, s32);
+/* Widgets: every constructor level stores its own vtable. The declared root destructor
+   matters: with it MWCC keeps the constructor's `this` as its own copy, which delays the
+   derived vtable's address in the schedule. */
+extern "C" {
+void *fn_800C42D8(s32);
+extern u8 lbl_8028FDB0[]; extern u8 lbl_80292230[]; extern u8 lbl_8029625C[]; extern u8 lbl_80296150[];
+}
+struct WidgetVirt {
+    virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0; virtual void v3() = 0;
+    virtual void v4() = 0; virtual void v5() = 0; virtual void v6() = 0; virtual void v7() = 0;
+    virtual void v8() = 0; virtual void v9() = 0; virtual void v10() = 0; virtual void v11(void *) = 0;
+    virtual void v12(s32) = 0;
+};
+struct WidgetRoot {
+    void *vtable;
+    s32 refCount;
+    ~WidgetRoot();
+    WidgetRoot() { *(void **)this = lbl_8028FDB0; refCount = 0; }
+    void *operator new(unsigned long n) { return fn_800C42D8(n); }
+};
+struct Widget : WidgetRoot {
+    s16 id;
+    s16 left, top, right, bottom;
+    s16 x12, x14, w, h, x1A, x1C;
+    u8 c1E, c1F, c20, c21;
+    s16 pri;
+    s16 x24;
+    f32 x28, x2C, x30;
+    s32 x34, x38;
+    ~Widget();
+    Widget(s16 x, s16 y, s16 ww, s16 hh, s16 p) {
+        *(void **)this = lbl_80292230; id = -1;
+        left = x; top = y; right = x + ww; bottom = y + hh;
+        x12 = 0; x14 = 0; w = ww; h = hh; x1A = 0; x1C = 0;
+        c1E = 0xFF; c1F = 0xFF; c20 = 0xFF; c21 = 0xFF;
+        pri = p; x24 = 0;
+        x28 = 1.0f; x2C = 1.0f; x30 = 1.0f;
+        x34 = 0; x38 = 0;
+    }
+};
+struct Panel50 : Widget {
+    void *unit; s32 x40; u8 x44; s16 x46; u8 x48; s16 x4A, x4C;
+    Panel50(s16 x, s16 y, s16 ww, s16 hh, s16 p) : Widget(x, y, ww, hh, p) {
+        *(void **)this = lbl_8029625C; unit = 0; x40 = 0; x44 = 0; x46 = 0x20; x48 = 0; x4A = 0x14; x4C = 0;
+        ((WidgetVirt *)this)->v8();
+    }
+};
+struct Panel48 : Widget {
+    s32 x3C, x40, x44;
+    Panel48(s16 x, s16 y, s16 ww, s16 hh, s16 p) : Widget(x, y, ww, hh, p) {
+        *(void **)this = lbl_80296150; x3C = 0; x40 = 0;
+        ((WidgetVirt *)this)->v8();
+    }
+};
 /* The list constructor behind one inline level (the original's result goes through r0 once). */
 static inline void *ListCreate_801927DC(void *list, s16 *from, s16 *to, s32 speed) {
     return fn_80193B60(list, from, to, speed);
@@ -831,9 +885,7 @@ extern "C" void fn_801927DC(void *arg0) {
     void fn_8011D79C(void *);
     void * fn_8013FF94(void*, s16, u8);
     void fn_801658DC(void *, void *);
-    extern u8 lbl_8028FDB0[], lbl_80292230[], lbl_8029625C[], lbl_80296150[];
     extern u8 lbl_802CA264[], lbl_802EF4C8[], lbl_80330708[];
-    extern const f32 lbl_8036AE20;
 
     struct Obj {
         virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0;
@@ -865,45 +917,7 @@ extern "C" void fn_801927DC(void *arg0) {
 
     self = arg0;
     unit = *fn_80143A84(*(void **)((u8 *)self + 0x4C));
-    panel = fn_800C42D8(0x50);
-    if (panel != 0) {
-        x = *(s16 *)((u8 *)self + 0x5E);
-        y = *(s16 *)((u8 *)self + 0x60);
-        *(void **)panel = lbl_8028FDB0;
-        *(s32 *)((u8 *)panel + 4) = 0;
-        *(void **)panel = lbl_80292230;
-        *(s16 *)((u8 *)panel + 8) = -1;
-        *(s16 *)((u8 *)panel + 0xA) = x;
-        *(s16 *)((u8 *)panel + 0xC) = y;
-        *(s16 *)((u8 *)panel + 0xE) = (s16)(x + 0xE8);
-        *(s16 *)((u8 *)panel + 0x10) = y;
-        *(s16 *)((u8 *)panel + 0x12) = 0;
-        *(s16 *)((u8 *)panel + 0x14) = 0;
-        *(s16 *)((u8 *)panel + 0x16) = 0xE8;
-        *(s16 *)((u8 *)panel + 0x18) = 0;
-        *(s16 *)((u8 *)panel + 0x1A) = 0;
-        *(s16 *)((u8 *)panel + 0x1C) = 0;
-        *(u8 *)((u8 *)panel + 0x1E) = 0xFF;
-        *(u8 *)((u8 *)panel + 0x1F) = 0xFF;
-        *(u8 *)((u8 *)panel + 0x20) = 0xFF;
-        *(u8 *)((u8 *)panel + 0x21) = 0xFF;
-        *(s16 *)((u8 *)panel + 0x22) = 0x32;
-        *(s16 *)((u8 *)panel + 0x24) = 0;
-        *(f32 *)((u8 *)panel + 0x28) = lbl_8036AE20;
-        *(f32 *)((u8 *)panel + 0x2C) = lbl_8036AE20;
-        *(f32 *)((u8 *)panel + 0x30) = lbl_8036AE20;
-        *(s32 *)((u8 *)panel + 0x34) = 0;
-        *(s32 *)((u8 *)panel + 0x38) = 0;
-        *(void **)panel = lbl_8029625C;
-        *(s32 *)((u8 *)panel + 0x3C) = 0;
-        *(s32 *)((u8 *)panel + 0x40) = 0;
-        *(u8 *)((u8 *)panel + 0x44) = 0;
-        *(s16 *)((u8 *)panel + 0x46) = 0x20;
-        *(u8 *)((u8 *)panel + 0x48) = 0;
-        *(s16 *)((u8 *)panel + 0x4A) = 0x14;
-        *(s16 *)((u8 *)panel + 0x4C) = 0;
-        ((Obj *)panel)->v8();
-    }
+    panel = new Panel50(*(s16 *)((u8 *)self + 0x5E), *(s16 *)((u8 *)self + 0x60), 0xE8, 0, 0x32);
     *(s16 *)((u8 *)panel + 8) = 2;
     *(s16 *)((u8 *)panel + 0x24) = 8;
     *(s16 *)((u8 *)panel + 0x4A) = 8;
@@ -972,38 +986,7 @@ extern "C" void fn_801927DC(void *arg0) {
     *(s16 *)((u8 *)*(void **)((u8 *)self + 0x54) + 0x24) = 8;
     *(u8 *)((u8 *)*(void **)((u8 *)self + 0x54) + 0x48) = 0;
 
-    panel2 = fn_800C42D8(0x48);
-    if (panel2 != 0) {
-        *(void **)panel2 = lbl_8028FDB0;
-        *(s32 *)((u8 *)panel2 + 4) = 0;
-        *(void **)panel2 = lbl_80292230;
-        *(s16 *)((u8 *)panel2 + 8) = -1;
-        *(s16 *)((u8 *)panel2 + 0xA) = 0x260;
-        *(s16 *)((u8 *)panel2 + 0xC) = 0x108;
-        *(s16 *)((u8 *)panel2 + 0xE) = 0x370;
-        *(s16 *)((u8 *)panel2 + 0x10) = 0x188;
-        *(s16 *)((u8 *)panel2 + 0x12) = 0;
-        *(s16 *)((u8 *)panel2 + 0x14) = 0;
-        *(s16 *)((u8 *)panel2 + 0x16) = 0x110;
-        *(s16 *)((u8 *)panel2 + 0x18) = 0x80;
-        *(s16 *)((u8 *)panel2 + 0x1A) = 0;
-        *(s16 *)((u8 *)panel2 + 0x1C) = 0;
-        *(u8 *)((u8 *)panel2 + 0x1E) = 0xFF;
-        *(u8 *)((u8 *)panel2 + 0x1F) = 0xFF;
-        *(u8 *)((u8 *)panel2 + 0x20) = 0xFF;
-        *(u8 *)((u8 *)panel2 + 0x21) = 0xFF;
-        *(s16 *)((u8 *)panel2 + 0x22) = 0x1F4;
-        *(s16 *)((u8 *)panel2 + 0x24) = 0;
-        *(f32 *)((u8 *)panel2 + 0x28) = lbl_8036AE20;
-        *(f32 *)((u8 *)panel2 + 0x2C) = lbl_8036AE20;
-        *(f32 *)((u8 *)panel2 + 0x30) = lbl_8036AE20;
-        *(s32 *)((u8 *)panel2 + 0x34) = 0;
-        *(s32 *)((u8 *)panel2 + 0x38) = 0;
-        *(void **)panel2 = lbl_80296150;
-        *(s32 *)((u8 *)panel2 + 0x3C) = 0;
-        *(s32 *)((u8 *)panel2 + 0x40) = 0;
-        ((Obj *)panel2)->v8();
-    }
+    panel2 = new Panel48(0x260, 0x108, 0x110, 0x80, 0x1F4);
     *(void **)((u8 *)self + 0x58) = panel2;
     q = *(void **)((u8 *)self + 0x58);
     if (q != 0)
@@ -2099,12 +2082,6 @@ extern f32 lbl_8036AF00;
 extern f32 lbl_8036AF20;
 #include "common.h"
 #include "global.h"
-extern u32 lbl_8028FDB0;
-extern u32 lbl_80292208;
-extern u32 lbl_80292230;
-extern u32 lbl_80293B74;
-extern u32 lbl_80293BB8;
-extern f32 lbl_8036AE20;
 #include "global.h"
 #include "common.h"
 

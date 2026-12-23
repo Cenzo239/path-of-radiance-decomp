@@ -171,49 +171,47 @@ void fn_801E8D34(u8 *arg0) {
     extern u8 lbl_80330D68[];
     extern u8 lbl_8027EB78[];
     extern f64 lbl_8036B6E0;
-    s32 mode;
-    s32 max;
-    s32 old32;
-    u32 cur;
-    u32 buttons;
-    u32 held;
-    u32 *pad;
-    u8 t;
-    s32 pos32;
-    s32 tgt32;
-    s16 t36;
-    s8 lo;
-    s8 hi;
-    void *str;
     s16 sp14[2];
+    u32 held;
     s16 sp10[2];
+    s32 mode;
+    s8 hi;
+    u32 *pad;
+    void *str;
+    s32 max;
+    u32 buttons;
+    u32 cur;
+    s8 lo;
     s16 spC[2];
+    s32 tgt32;
+    s32 old32;
     s16 sp8[2];
+    u8 t;
+    s16 t36;
+    s32 pos32;
     max = fn_801E9410(arg0);
     pad = lbl_80367240;
     held = pad[3];
     cur = pad[1];
-    old32 = *(s8 *)(arg0 + 0x32);
+    old32 = (s8)*(const u8 *)(arg0 + 0x32);
     buttons = cur & (pad[2] ^ cur);
 
     if (held & 0x08000008U) {
-        t = *(u8 *)(arg0 + 0x32);
-        if ((s8)t == 0) {
+        if (*(s8 *)(arg0 + 0x32) == 0) {
             if (buttons == held) {
-                *(u8 *)(arg0 + 0x32) = (u8)(max - 1);
+                *(s8 *)(arg0 + 0x32) = max - 1;
             }
         } else {
-            *(u8 *)(arg0 + 0x32) = t - 1;
+            *(s8 *)(arg0 + 0x32) -= 1;
         }
     } else if (held & 0x04000004U) {
-        t = *(u8 *)(arg0 + 0x32);
         max = max - 1;
-        if ((u32)max == (u32)(s8)t) {
+        if ((u32)max == (u32)*(s8 *)(arg0 + 0x32)) {
             if (buttons == held) {
-                *(u8 *)(arg0 + 0x32) = 0;
+                *(s8 *)(arg0 + 0x32) = 0;
             }
         } else {
-            *(u8 *)(arg0 + 0x32) = t + 1;
+            *(s8 *)(arg0 + 0x32) += 1;
         }
     }
 
@@ -326,39 +324,27 @@ void fn_801E8D34(u8 *arg0) {
     }
 }
 #pragma pop
-s32 fn_801E91E8(void *arg0, u8 *arg1) {
-    s32 top, bottom, position;
-    
-    u8 var_r7;
-    void *var_r5;
-    s32 var_r0;
-    s32 var_r8;
-    s32 temp_r7;
-    s32 scroll;
+/* Move the scroll target so that the row *arg1 is visible, going on to the next row that can be
+   selected; ScrollUp for a row above the window, ScrollDown for one below it. */
+#pragma push
+#pragma always_inline on
+static inline s32 ScrollUp(void *arg0, u8 *arg1) {
     u8 temp_r8;
-    s32 temp_r9;
-    s32 temp_r6;
-    s8 var_r6_2;
-
-    position = *(s16 *)((u8 *)arg0 + 0x36);
-    top = (s8)(position / 32);
-    bottom = top + 8;
-    if (position % 32) bottom = top + 9;
-    bottom = (s8)bottom;
-    var_r7 = *arg1;
-    var_r8 = 0;
-    if ((s8)var_r7 <= top) {
-        var_r5 = *(void **)((u8 *)arg0 + 0x58);
-        var_r0 = 0;
-        if ((s8)var_r7 >= 0) {
-            while ((s8)var_r7 > 0) {
-                var_r5 = *(void **)((u8 *)var_r5 + 4);
-                var_r7 -= 1;
+    void *node;
+    s32 moved;
+    s32 temp_r7;
+    u8 row = *arg1;
+        node = *(void **)((u8 *)arg0 + 0x58);
+        moved = 0;
+        if ((s8)row >= 0) {
+            while ((s8)row > 0) {
+                node = *(void **)((u8 *)node + 4);
+                row -= 1;
             }
         } else {
-            while ((s8)var_r7 < 0) {
-                var_r5 = *(void **)var_r5;
-                var_r7 += 1;
+            while ((s8)row < 0) {
+                node = *(void **)node;
+                row += 1;
             }
         }
         do {
@@ -366,28 +352,36 @@ s32 fn_801E91E8(void *arg0, u8 *arg1) {
             if ((((s8)temp_r8 >= 0) && ((s8)(temp_r8 - (*(s16 *)((u8 *)arg0 + 0x38) / 32)) < 0))
                 || (((s8)temp_r8 > 0) && ((s8)(temp_r8 - (*(s16 *)((u8 *)arg0 + 0x38) / 32)) == 0))) {
                 temp_r7 = *(s16 *)((u8 *)arg0 + 0x36);
-                var_r0 = 1;
+                moved = 1;
                 *(s16 *)((u8 *)arg0 + 0x38) = (s16)(temp_r7 - ((s8)(((s8)(temp_r7 / 32) - temp_r8) + 1) << 5));
             }
-            if ((s8)*(u8 *)(*(void **)((u8 *)var_r5 + 8)) >= 0) {
+            if ((s8)*(u8 *)(*(void **)((u8 *)node + 8)) >= 0) {
                 break;
             }
-            var_r5 = *(void **)var_r5;
+            node = *(void **)node;
             *arg1 -= 1;
         } while (1);
-        var_r8 = var_r0;
-    } else if (bottom <= (s8)var_r7) {
-        var_r5 = *(void **)((u8 *)arg0 + 0x58);
-        var_r8 = 0;
-        if ((s8)var_r7 >= 0) {
-            while ((s8)var_r7 > 0) {
-                var_r5 = *(void **)((u8 *)var_r5 + 4);
-                var_r7 -= 1;
+    return moved;
+}
+static inline s32 ScrollDown(void *arg0, u8 *arg1) {
+    void *node;
+    s8 var_r6_2;
+    s32 temp_r9;
+    s32 scroll;
+    s32 moved;
+    s32 temp_r6;
+    u8 row = *arg1;
+        node = *(void **)((u8 *)arg0 + 0x58);
+        moved = 0;
+        if ((s8)row >= 0) {
+            while ((s8)row > 0) {
+                node = *(void **)((u8 *)node + 4);
+                row -= 1;
             }
         } else {
-            while ((s8)var_r7 < 0) {
-                var_r5 = *(void **)var_r5;
-                var_r7 += 1;
+            while ((s8)row < 0) {
+                node = *(void **)node;
+                row += 1;
             }
         }
         do {
@@ -400,18 +394,36 @@ s32 fn_801E91E8(void *arg0, u8 *arg1) {
                 if ((u32)temp_r9 < (u32)temp_r6) {
                     var_r6_2 += 1;
                 }
-                var_r8 = 1;
+                moved = 1;
                 *(s16 *)((u8 *)arg0 + 0x38) = (s16)((var_r6_2 << 5) + scroll);
             }
-            if ((s8)*(u8 *)(*(void **)((u8 *)var_r5 + 8)) >= 0) {
+            if ((s8)*(u8 *)(*(void **)((u8 *)node + 8)) >= 0) {
                 break;
             }
-            var_r5 = *(void **)((u8 *)var_r5 + 4);
+            node = *(void **)((u8 *)node + 4);
             *arg1 += 1;
         } while (1);
-    }
-    return var_r8;
+    return moved;
 }
+s32 fn_801E91E8(void *arg0, u8 *arg1) {
+    s32 bottom;
+    s32 position;
+    s32 moved;
+    s32 top;
+    moved = 0;
+    position = *(s16 *)((u8 *)arg0 + 0x36);
+    top = (s8)(position / 32);
+    bottom = top + 8;
+    if (position % 32) bottom = top + 9;
+    bottom = (s8)bottom;
+    if (*(s8 *)arg1 <= top) {
+        moved = ScrollUp(arg0, arg1);
+    } else if (bottom <= *(s8 *)arg1) {
+        moved = ScrollDown(arg0, arg1);
+    }
+    return moved;
+}
+#pragma pop
 #pragma push
 #pragma optimization_level 2
 #pragma scheduling on

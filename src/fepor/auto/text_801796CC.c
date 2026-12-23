@@ -1567,7 +1567,7 @@ extern "C" void *fn_8017992C(void *arg0, s16 arg1, s16 arg2, s16 arg3) {
     *(s16 *)((u8 *)r29 + 8) = n1;
     *(s16 *)((u8 *)r29 + 0xA) = arg1;
     *(s16 *)((u8 *)r29 + 0xC) = arg2;
-    *(s16 *)((u8 *)r29 + 0xE) = (s16)(e1 + 0x108);
+    *(s16 *)((u8 *)r29 + 0xE) = (s16)((s16)e1 + 0x108);
     *(s16 *)((u8 *)r29 + 0x10) = arg2;
     *(s16 *)((u8 *)r29 + 0x12) = z;
     *(s16 *)((u8 *)r29 + 0x14) = z;
@@ -1640,7 +1640,7 @@ extern "C" void *fn_8017992C(void *arg0, s16 arg1, s16 arg2, s16 arg3) {
     }
     tmp = self->mid.v15();
     {
-        s32 t = tmp;
+        s32 t = (s16)tmp;
         *(s16 *)((u8 *)self + 0x10) = (s16)(*(s16 *)((u8 *)self + 0xC) + t);
     }
     t29 = (s16)((s16)(*(s16 *)((u8 *)self + 0x10) - *(s16 *)((u8 *)self + 0xC)) >> 1);

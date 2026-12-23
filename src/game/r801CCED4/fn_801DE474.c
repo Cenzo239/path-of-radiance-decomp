@@ -2,7 +2,7 @@
 
 #pragma use_lmw_stmw on
 /* Mission report window: totals, MVP, and the wrapped name lists of units that joined and units that fell. Not exact yet:
-   what is left is register numbering and the order of a few additions. The wrap blocks are gotos because the original
+   what is left is register numbering (44 words). The wrap blocks are gotos because the original
    places them after the loop body. */
 #pragma cplusplus on
 
@@ -126,8 +126,9 @@ static inline u8 RowVisible(Report *w, s16 y) {
 }
 
 static inline u8 RowClipped(Report *w, s16 y) {
+    s16 b;
     u8 r = 0;
-    s16 b = y + 0x1C;
+    b = y + 0x1C;
     if (y < 0 || b >= (s16)(w->bottom - w->top)) {
         r = 1;
     }
@@ -148,30 +149,33 @@ static inline Unit *GetUnit(u8 i) {
 }
 
 extern "C" void fn_801DE474(Report *w, s32 arg1) {
-    s16 prevX2;
-    Unit *u;
-    s16 valX;
-    Unit *next;
-    s16 base;
-    u8 flags[12];
-    s16 width;
-    s16 rowY;
     s16 lineH;
-    s16 prevY2;
-    s16 prevX;
-    u8 found;
-    s16 col;
-    int ty;
-    s32 i;
-    int lx;
-    s16 prevY;
-    s16 y;
-    s16 off;
-    const char *sep;
-    s16 pad;
-    s16 nameW;
-    s16 left;
+    s16 nameWidth2;
+    u32 ty;
     s16 sepW;
+    u8 found;
+    s16 prevY;
+    s16 off;
+    s16 lx;
+    s16 col;
+    Unit *next;
+    s16 valX;
+    s16 y;
+    s16 pad;
+    const char *sep;
+    s16 prevX;
+    s32 i;
+    u32 lineTop2;
+    s16 rowY;
+    s16 left;
+    s16 width;
+    u8 flags[12];
+    s16 base;
+    s16 prevY2;
+    Unit *u;
+    s16 nameW;
+    Unit *unit2;
+    s16 prevX2;
 
     w->v10();
     w->v3(arg1);
@@ -230,7 +234,7 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
         w->DrawLine(lineH + (y + pad));
         EndLine(w);
     }
-    rowY = y + 0x1C;
+    rowY = y + 0x1CL;
     if (RowVisible(w, rowY)) {
         s32 c;
         fn_8001019C(left, rowY + pad, 0xF, fn_8000E0E4("MESS_REPO_LOSS"));
@@ -305,14 +309,14 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
     prevY = 0;
     found = 0;
     fn_800152F8(1, 0, 0, 0, 0, 1, 1, 0, flags);
+    lx = (u32)left;
     ty = y + pad;
-    lx = left;
     for (i = 1; i <= 0x9F; i++) {
         u = GetUnit(i);
         if (u->x188 != NULL && flags[u->x190[8]] != 0 && (u->x1A0 & 0x80000)) {
             found = 1;
             nameW = fn_80010B78(fn_800A8A88(u->x188), -1, 1.0f);
-            if (col + (nameW + sepW) > width) {
+            if (col + nameW + sepW > width) {
                 goto wrap;
             }
         back:
@@ -323,13 +327,13 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
                 fn_8001019C(lx + col, ty, 2, fn_800A8A88(u->x188));
             }
             prevY = y;
-            prevX = (s16)lx + (col + nameW);
-            col += sepW + nameW;
+            prevX = (s16)lx + col + nameW;
+            col += nameW + sepW;
         }
         continue;
     wrap:
         if (RowVisible(w, y)) {
-            w->DrawLine(lineH + (s16)ty);
+            w->DrawLine(lineH + (s32)ty);
         }
         EndLine(w);
         col = 0x80;
@@ -338,7 +342,7 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
         goto back;
     }
     if (!found && RowVisible(w, y)) {
-        fn_8001019C(left + 0x80, y + pad, 0xF, "\x81\x7C\x81\x7C\x81\x7C\x81\x7C");
+        fn_8001019C(lx + 0x80, y + pad, 0xF, "\x81\x7C\x81\x7C\x81\x7C\x81\x7C");
     }
     if (RowVisible(w, y)) {
         w->DrawLine(lineH + (y + pad));
@@ -353,17 +357,17 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
     EndLine(w);
 
     col = 0x80;
-    prevY2 = 0;
     prevX2 = 0;
+    prevY2 = 0;
     found = 0;
-    ty = y + pad;
-    u = *(Unit **)(lbl_802CA264 + 0x48);
-    for (; u != NULL; u = next) {
-        next = u->next;
-        if (u->x1A0 & 0x8000) {
+    lineTop2 = y + pad;
+    unit2 = *(Unit **)(lbl_802CA264 + 0x48);
+    for (; unit2 != NULL; unit2 = next) {
+        next = unit2->next;
+        if (unit2->x1A0 & 0x8000) {
             found = 1;
-            nameW = fn_80010B78(fn_800A8A88(u->x188), -1, 1.0f);
-            if (col + (nameW + sepW) > width) {
+            nameWidth2 = fn_80010B78(fn_800A8A88(unit2->x188), -1, 1.0f);
+            if (col + nameWidth2 + sepW > width) {
                 goto wrap2;
             }
         back2:
@@ -371,25 +375,25 @@ extern "C" void fn_801DE474(Report *w, s32 arg1) {
                 fn_8001019C(prevX2, prevY2 + pad, 2, fn_8000E0E4(sep));
             }
             if (RowVisible(w, y)) {
-                fn_8001019C(lx + col, ty, 2, fn_800A8A88(u->x188));
+                fn_8001019C(lx + col, lineTop2, 2, fn_800A8A88(unit2->x188));
             }
             prevY2 = y;
-            prevX2 = (s16)lx + (col + nameW);
-            col += sepW + nameW;
+            prevX2 = (s16)lx + col + nameWidth2;
+            col += nameWidth2 + sepW;
         }
         continue;
     wrap2:
         if (RowVisible(w, y)) {
-            w->DrawLine(lineH + (s16)ty);
+            w->DrawLine(lineH + (s32)lineTop2);
         }
         EndLine(w);
         col = 0x80;
-        ty += 0x1C;
+        lineTop2 += 0x1C;
         y += 0x1C;
         goto back2;
     }
     if (!found && RowVisible(w, y)) {
-        fn_8001019C(left + 0x80, y + pad, 0xF, "\x81\x7C\x81\x7C\x81\x7C\x81\x7C");
+        fn_8001019C(lx + 0x80, y + pad, 0xF, "\x81\x7C\x81\x7C\x81\x7C\x81\x7C");
     }
     if (RowVisible(w, y)) {
         w->DrawLine(lineH + (y + pad));

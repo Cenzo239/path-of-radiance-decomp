@@ -386,6 +386,29 @@ void fn_801FB548(u32 *arg0);
 #pragma peephole reset
 void fn_801FB580(u32 *arg0, void **arg1, void *arg2);
 #pragma use_lmw_stmw on
+/* One picture of the debug font: 24 x 24 dots, its character code and its width. */
+typedef struct { u8 image[0x120]; u16 code; u16 width; u8 pad124[0x1C]; } FontGlyph;
+typedef struct { FontGlyph *glyphs; u32 count; } FontTable;
+static inline u8 IsSjis_801FB5D8(const u8 *p) {
+    if (((p[0] >= 0x81 && p[0] <= 0x9F) || (p[0] >= 0xE0 && p[0] <= 0xFC)) && ((p[1] >= 0x40 && p[1] <= 0x7E) || (p[1] >= 0x80 && p[1] <= 0xFC))) return 1;
+    return 0;
+}
+static inline FontGlyph *FindGlyph_801FB5D8(u16 wanted) {
+    void *fn_801FBF98(void *, void *, u16 *, u32 (*)(void *, u16));
+    u32 fn_801FB9CC(void *, u16);
+    extern u32 lbl_80368410[2];
+    FontGlyph *found; u16 code; FontGlyph *first; FontGlyph *end;
+    code = wanted;
+    first = ((FontTable *)lbl_80368410)->glyphs;
+    end = first + ((FontTable *)lbl_80368410)->count;
+    found = fn_801FBF98(first, end, &code, fn_801FB9CC);
+    if (end == found || found->code != code) found = first;
+    return found;
+}
+typedef union { volatile u8 b; volatile s16 h; } FontFifo;
+#define FONT_FIFO (*(FontFifo *)0xCC008000)
+static inline void FontPos_801FB5D8(s16 x, s16 y, s16 z) { FONT_FIFO.h = x; FONT_FIFO.h = y; FONT_FIFO.h = z; }
+static inline void FontTex_801FB5D8(u8 s, u8 t) { FONT_FIFO.b = s; FONT_FIFO.b = t; }
 void fn_801FB5D8(s32 *arg0, u8 *arg1, f32 farg0, f32 farg1, f32 farg2, f32 farg3) {
     void GXClearVtxDesc(void);
     void GXSetVtxDesc(s32, s32);
@@ -411,37 +434,20 @@ void fn_801FB5D8(s32 *arg0, u8 *arg1, f32 farg0, f32 farg1, f32 farg2, f32 farg3
     extern f64 lbl_8036BAC0;
     extern u32 lbl_80368410[2];
 
-    u8 temp_r0;
-    s32 conv_lo;
-    s16 var_r26;
-    u32 *var_r29;
-    s16 var_r28;
     s32 color;
-    void *var_r31;
-    s32 var_r25;
-    u8 temp_r3;
-    f32 fadv;
-    s32 var_r30;
-    s32 var_r23;
-    f32 temp_f1;
-    s16 var_r27;
-    s16 temp_r6;
-    s32 var_r24;
-    u8 *var_r22;
-    void *found;
-    u16 var_r4;
-    u8 temp_r0_2;
-    s32 *var_r21;
-    void *end;
-    u8 *var_r20;
-    u16 code;
-    s32 conv_hi;
-    volatile u8 *wg;
     u8 tex[0x20];
-    u8 var_r0;
-
-    var_r21 = arg0;
-    var_r20 = arg1;
+    s16 z;
+    s16 w;
+    s32 right;
+    s16 h;
+    s32 x;
+    s32 y;
+    s32 rowH;
+    char *s;
+    s32 bottom;
+    FontGlyph *glyph;
+    u16 code;
+    u8 ch;
 
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
@@ -450,7 +456,7 @@ void fn_801FB5D8(s32 *arg0, u8 *arg1, f32 farg0, f32 farg1, f32 farg2, f32 farg3
     GXSetVtxAttrFmt(0, 0xD, 1, 0, 0);
     GXSetNumChans(1);
     GXSetChanCtrl(4, 0, 0, 0, 0, 0, 2);
-    color = *var_r21;
+    color = *arg0;
     GXSetChanMatColor(4, &color);
     GXSetNumTevStages(1);
     GXSetTevOrder(0, 0, 0, 4);
@@ -461,84 +467,40 @@ void fn_801FB5D8(s32 *arg0, u8 *arg1, f32 farg0, f32 farg1, f32 farg2, f32 farg3
     GXSetNumTexGens(1);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
 
-    var_r22 = var_r20;
-    var_r25 = (s32)farg0;
-    var_r24 = (s32)farg1;
-    var_r27 = (s16)(s32)(lbl_8036BAB8 * farg3);
-    var_r23 = (s32)(farg3 * lbl_8036BAB8);
-    var_r28 = (s16)(s32)farg2;
-    var_r26 = (s16)var_r23;
-    var_r30 = (s16)var_r24 + var_r26;
-    var_r29 = lbl_80368410;
-
-    goto loop_check;
-loop_body:
-    if ((s8)temp_r3 == 0xA) {
-        var_r30 += var_r26;
-        var_r24 += var_r23;
-        var_r22 += 1;
-        var_r25 = (s32)farg0;
-        goto loop_check;
-    }
-    if (OSGetFontEncode() != 1) {
-        var_r4 = *(s8 *)var_r22;
-        var_r22 += 1;
-    } else {
-        temp_r0 = var_r22[0];
-        if (((temp_r0 >= 0x81U && temp_r0 <= 0x9FU) || (temp_r0 >= 0xE0U && temp_r0 <= 0xFCU))
-            && (((temp_r0_2 = var_r22[1], temp_r0_2 >= 0x40U) && (temp_r0_2 <= 0x7EU))
-                || ((temp_r0_2 >= 0x80U) && (temp_r0_2 <= 0xFCU)))) {
-            var_r0 = 1;
-        } else {
-            var_r0 = 0;
+    s = (char *)arg1;
+    x = (s32)farg0;
+    y = (s32)farg1;
+    w = (s16)(s32)(lbl_8036BAB8 * farg3);
+    rowH = (s32)(farg3 * lbl_8036BAB8);
+    h = (s16)rowH;
+    bottom = (s16)y + h;
+    z = (s16)(s32)farg2;
+    while ((s8)(ch = *s) != 0) {
+        if ((s8)ch == 0xA) {
+            bottom += h;
+            y += rowH;
+            s += 1;
+            x = (s32)(f64)farg0;
+            continue;
         }
-        if (var_r0 == 0) {
-            var_r4 = *(s8 *)var_r22;
-            var_r22 += 1;
+        if (OSGetFontEncode() != 1) {
+            code = *s++;
+        } else if (!IsSjis_801FB5D8((u8 *)s)) {
+            code = *s++;
         } else {
-            var_r4 = *(u16 *)var_r22;
-            var_r22 += 2;
+            code = *(u16 *)s;
+            s += 2;
         }
-    }
-    var_r31 = (void *)lbl_80368410[0];
-    code = (u16)var_r4;
-    end = (u8 *)var_r31 + var_r29[1] * 0x140;
-    found = fn_801FBF98(var_r31, end, &code, fn_801FB9CC);
-    if (end == found || *(u16 *)((u8 *)found + 0x120) != code) {
-        found = var_r31;
-    }
-    GXInitTexObj(tex, found, 0x18, 0x18, 0, 0, 0, 0);
-    GXLoadTexObj(tex, 0);
-    GXBegin(0x80, 0, 4);
-    wg = (volatile u8 *)0xCC010000;
-    temp_r6 = (s16)var_r25 + (s16)var_r27;
-    *(volatile s16 *)(wg - 0x8000) = (s16)var_r25;
-    *(volatile s16 *)(wg - 0x8000) = (s16)var_r24;
-    *(volatile s16 *)(wg - 0x8000) = (s16)var_r28;
-    *(wg - 0x8000) = 0;
-    *(wg - 0x8000) = 0;
-    *(volatile s16 *)(wg - 0x8000) = temp_r6;
-    *(volatile s16 *)(wg - 0x8000) = (s16)var_r24;
-    *(volatile s16 *)(wg - 0x8000) = (s16)var_r28;
-    *(wg - 0x8000) = 1;
-    *(wg - 0x8000) = 0;
-    *(volatile s16 *)(wg - 0x8000) = temp_r6;
-    *(volatile s16 *)(wg - 0x8000) = (s16)var_r30;
-    *(volatile s16 *)(wg - 0x8000) = (s16)var_r28;
-    *(wg - 0x8000) = 1;
-    *(wg - 0x8000) = 1;
-    *(volatile s16 *)(wg - 0x8000) = (s16)var_r25;
-    *(volatile s16 *)(wg - 0x8000) = (s16)var_r30;
-    *(volatile s16 *)(wg - 0x8000) = (s16)var_r28;
-    *(wg - 0x8000) = 0;
-    *(wg - 0x8000) = 1;
-    fadv = (f32)*(u16 *)((u8 *)found + 0x122);
-    fadv = fadv * farg3;
-    var_r25 = var_r25 + (s32)fadv;
-loop_check:
-    temp_r3 = *var_r22;
-    if ((s8)temp_r3 != 0) {
-        goto loop_body;
+        glyph = FindGlyph_801FB5D8(code);
+        GXInitTexObj(tex, glyph, 0x18, 0x18, 0, 0, 0, 0);
+        GXLoadTexObj(tex, 0);
+        GXBegin(0x80, 0, 4);
+        right = (s16)x + w;
+        FontPos_801FB5D8(x, y, z); FontTex_801FB5D8(0, 0);
+        FontPos_801FB5D8(right, y, z); FontTex_801FB5D8(1, 0);
+        FontPos_801FB5D8(right, bottom, z); FontTex_801FB5D8(1, 1);
+        FontPos_801FB5D8(x, bottom, z); FontTex_801FB5D8(0, 1);
+        x += (s32)((f32)glyph->width * farg3);
     }
 }
 u32 fn_801FB9CC(void *arg0, u16 arg1);

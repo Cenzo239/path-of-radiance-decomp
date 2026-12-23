@@ -165,9 +165,6 @@ static inline s32 W3_fn_8001DDBC(void * w0) {
     s32 fn_8001DDBC(void *);
     return fn_8001DDBC(w0);
 }
-static inline void * G10_8012DFA8(const void *p) {
-    return *(void * *)((u8 *)p + 0x184);
-}
 void fn_8012DFA8(u8 *self) {
     typedef struct { s16 a; s16 b; } S16Pair;
     void fn_8000C070(void*, u32);
@@ -225,7 +222,6 @@ void fn_8012DFA8(u8 *self) {
     void *node;
     void *tmp;
     void *entry;
-    void *next;
     void *item;
     s32 i;
     s32 mask;
@@ -302,71 +298,85 @@ void fn_8012DFA8(u8 *self) {
     switch (mode) {
     case 1:
         mask = 0x010000DC;
-        node = *(void **)lbl_802CA264;
-        while (node != NULL) {
+        {
+            void *node;
+            void *next;
+            for (node = *(void **)lbl_802CA264; node != NULL; node = next) {
             next = *(void **)((u8 *)node + 0x184);
             if (!(*(s32 *)((u8 *)node + 0x1A0) & mask)) {
                 SlotInit(slot, node);
                 slot += 0x24;
             }
-            node = next;
+            }
         }
-        node = *(void **)lbl_802CA264;
-        while (node != NULL) {
+        {
+            void *node;
+            void *next;
+            for (node = *(void **)lbl_802CA264; node != NULL; node = next) {
             next = *(void **)((u8 *)node + 0x184);
             if (*(s32 *)((u8 *)node + 0x1A0) & mask) {
                 SlotInit(slot, node);
                 slot += 0x24;
             }
-            node = next;
+            }
         }
         break;
     case 2:
-        node = *(void **)(lbl_802CA264 + 0x3C);
-        while (node != NULL) {
-            next = G10_8012DFA8(node);
+        {
+            void *node;
+            void *next;
+            for (node = *(void **)(lbl_802CA264 + 0x3C); node != NULL; node = next) {
+            next = *(void **)((u8 *)node + 0x184);
             if (*(s32 *)((u8 *)node + 0x1A0) & 0x400000) {
                 SlotInit(slot, node);
                 slot += 0x24;
             }
-            node = next;
+            }
         }
-        node = *(void **)(lbl_802CA264 + 0x3C);
-        while (node != NULL) {
+        {
+            void *node;
+            void *next;
+            for (node = *(void **)(lbl_802CA264 + 0x3C); node != NULL; node = next) {
             next = *(void **)((u8 *)node + 0x184);
             if (!(*(s32 *)((u8 *)node + 0x1A0) & 0x400000)) {
                 SlotInit(slot, node);
                 slot += 0x24;
             }
-            node = next;
+            }
         }
         break;
     case 3:
-        node = *(void **)lbl_802CA264;
-        while (node != NULL) {
+        {
+            void *node;
+            void *next;
+            for (node = *(void **)lbl_802CA264; node != NULL; node = next) {
             next = *(void **)((u8 *)node + 0x184);
             SlotInit(slot, node);
             slot += 0x24;
-            node = next;
+            }
         }
-        node = *(void **)(lbl_802CA264 + 0x3C);
-        while (node != NULL) {
+        {
+            void *node;
+            void *next;
+            for (node = *(void **)(lbl_802CA264 + 0x3C); node != NULL; node = next) {
             next = *(void **)((u8 *)node + 0x184);
             SlotInit(slot, node);
             slot += 0x24;
-            node = next;
+            }
         }
         break;
     default:
-        node = *(void **)(lbl_802CA264 + self[0x60] * 0xC);
-        while (node != NULL) {
+        {
+            void *node;
+            void *next;
+            for (node = *(void **)(lbl_802CA264 + self[0x60] * 0xC); node != NULL; node = next) {
             flags = *(s32 *)((u8 *)node + 0x1A0);
             next = *(void **)((u8 *)node + 0x184);
             if (!(flags & 8) && !(flags & 0x10)) {
                 SlotInit(slot, node);
                 slot += 0x24;
             }
-            node = next;
+            }
         }
         break;
     }

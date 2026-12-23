@@ -789,11 +789,12 @@ void fn_80044BE4(void *arg0) {
 }
 #pragma pop
 
+#pragma push
+#pragma pool_strings on
 #pragma opt_common_subs off
 void fn_80045604(s32 unused) {
     void *fn_8000D2BC(void *);
     u32 fn_8000D354(void *);
-    extern u8 lbl_8026A660[];
     extern u8 lbl_802CA518[];
 
     typedef struct { u8 pad[0x408E]; u16 flags; } FlagTile;
@@ -814,8 +815,8 @@ void fn_80045604(s32 unused) {
     s32 v;
     int y2;
 
-    if (fn_8000D354(lbl_8026A660 + 0x2D3) != 0) {
-        data = fn_8000D2BC(lbl_8026A660 + 0x2D3);
+    if (fn_8000D354("maplink") != 0) {
+        data = fn_8000D2BC("maplink");
         count = *data++;
         p = (u8 *)data;
         for (i = 0; i < count; i++) {
@@ -827,8 +828,8 @@ void fn_80045604(s32 unused) {
         }
     }
 
-    if (fn_8000D354(lbl_8026A660 + 0x2DB) != 0) {
-        highData = fn_8000D2BC(lbl_8026A660 + 0x2DB);
+    if (fn_8000D354("maplinkAt") != 0) {
+        highData = fn_8000D2BC("maplinkAt");
         left = *highData++;
         p = (u8 *)highData;
         for (; left > 0; left--) {
@@ -846,8 +847,8 @@ void fn_80045604(s32 unused) {
         }
     }
 
-    if (fn_8000D354(lbl_8026A660 + 0x2E5) != 0) {
-        pairData = fn_8000D2BC(lbl_8026A660 + 0x2E5);
+    if (fn_8000D354("maplinkAbs") != 0) {
+        pairData = fn_8000D2BC("maplinkAbs");
         count = *pairData++;
         entry = (u8 *)pairData;
         for (j = 0; j < count; j++) {
@@ -861,7 +862,7 @@ void fn_80045604(s32 unused) {
     }
 }
 
-#pragma opt_common_subs reset
+#pragma pop
 void fn_80045B9C(void *arg0) {
     M2C_UNK fn_80067480();
     M2C_UNK fn_800675C8(M2C_UNK);
@@ -912,7 +913,53 @@ void fn_80045C68(s32 arg0)
     fn_8006720C((u8 *)arg0 + 0x70);
 }
 
-#pragma global_optimizer off
+#pragma push
+#pragma pool_strings on
+/* One placed object of a map: tile position, footprint corners, turn and height, and its model instance. */
+typedef struct {
+    u32 flags;
+    void *data;
+    u8 pad8[8];
+    f32 mtx[3][4];
+    u8 pad40[0x47];
+    u8 mode; /* 0x87 */
+    u8 pad88[0x18];
+} MapObj_80045D50;
+
+typedef struct {
+    u8 head[4];
+    u8 data[0xB8]; /* 0x04 */
+    u32 flags;     /* 0xBC */
+} MapModel_80045D50;
+
+typedef struct {
+    s8 x, z;
+    u8 flags;
+    u8 pad3;
+    s8 x0, z0, x1, z1;
+    f32 turn;
+    f32 height;
+    MapModel_80045D50 *model; /* 0x10 */
+    MapObj_80045D50 obj;      /* 0x14 */
+} MapEntry_80045D50;
+
+typedef struct {
+    s16 w, h;
+    u8 pad4[2];
+    s16 count; /* 0x06 */
+    u8 pad8[8];
+    MapModel_80045D50 *models; /* 0x10 */
+    MapEntry_80045D50 *entries; /* 0x14 */
+    u8 pad18[0x4C];
+    u32 flags; /* 0x64 */
+    u8 kind;   /* 0x68 */
+    u8 pad69[3];
+    f32 scale;     /* 0x6C */
+    f32 mtx[3][4]; /* 0x70 */
+} MapData_80045D50;
+
+/* Read the placed objects of a map, set up their matrices and flags, and spread the
+   animation phase of runs of equal objects on the same tile. */
 void fn_80045D50(void *arg0, void *arg1) {
     void *fn_8000D2BC(void *);
     f32 fn_8001B84C(u8 **);
@@ -928,209 +975,137 @@ void fn_80045D50(void *arg0, void *arg1) {
     void PSMTXRotRad(void *, s32, f32);
     void PSMTXTrans(void *, f32, f32, f32);
     void PSMTXScale(void *, f32, f32, f32);
-    extern u8 lbl_8026A660[];
-    extern f64 lbl_80368EF8;
-    extern f32 lbl_80368EE4;
-    extern f32 lbl_80368EE8;
-    extern f32 lbl_80368EEC;
-    extern f32 lbl_80368EF0;
-    extern f32 lbl_80368EF4;
 
-    s32 r29v;
-    u8 sp9C[0x30];
-    u8 sp6C[0x30];
-    u8 sp3C[0x30];
-    u8 spC[0x30];
-    f32 f30v;
-    u8 *t4;
-    s32 m;
-    s32 idx;
-    f32 f27v;
-    f32 f26v;
-    f32 temp_f0;
-    f32 f25v;
-    f32 f24v;
-    u8 *sub;
-    s32 i;
-    u8 *ent;
-    s32 r26v;
-    u8 *sp8;
-    void *self;
-    u8 *other;
+    f32 turn;
+    MapObj_80045D50 *obj;
+    f32 pz;
+    f32 trans[3][4];
+    f32 py;
+    f32 rot[3][4];
     u8 *p;
-    u8 *base;
-    u8 *t5;
-    f32 f29v;
-    s32 h;
-    s32 count;
-    f32 scale;
-    s32 tmp;
-    u8 *t6;
-    void *ref;
-    s32 a;
-    s32 ctr;
-    f32 f28v;
+    f32 zero;
+    u32 id;
+    s32 i;
+    MapEntry_80045D50 *ent;
+    s32 angle;
+    MapData_80045D50 *self;
+    f32 scl[3][4];
+    f32 px;
+    s32 step;
+    u32 flags;
+    s32 j;
+    s32 run;
+    MapObj_80045D50 *o2;
+    f32 mtx[3][4];
 
     self = arg0;
-    sp8 = fn_8000D2BC(arg1);
-    *(void **)((u8 *)self + 0x14) = fn_800C42AC(*(s16 *)((u8 *)self + 6) * 0xB4);
-    i = 0;
-    ent = *(u8 **)((u8 *)self + 0x14);
-    f28v = lbl_80368EE4;
-    f29v = lbl_80368EEC;
-    f30v = lbl_80368EF4;
-    goto loop1_test;
-loop1_body:
-    sub = ent + 0x14;
-    fn_80061824(sub);
-    p = sp8;
-    sp8 = p + 1;
-    ent[0] = *p;
-    p = sp8;
-    sp8 = p + 1;
-    ent[1] = *p;
-    t6 = sp8;
-    t5 = t6 + 1;
-    sp8 = t5;
-    t4 = t5 + 1;
-    tmp = (s32)(t4 + 1);
-    r26v = (u8)t6[0];
-    sp8 = t4;
-    r29v = (u8)t6[1];
-    sp8 = (u8 *)tmp;
-    ent[4] = t6[2];
-    p = sp8;
-    sp8 = p + 1;
-    ent[5] = *p;
-    p = sp8;
-    sp8 = p + 1;
-    ent[6] = *p;
-    p = sp8;
-    sp8 = p + 1;
-    ent[7] = *p;
-    *(f32 *)(ent + 0xC) = fn_8001B84C(&sp8);
-    r29v *= 0xC0;
-    *(void **)(ent + 0x10) = (u8 *)*(void **)((u8 *)self + 0x10) + r29v;
-    *(f32 *)(ent + 8) = (f32)(0x168 - ((s32)(r26v * 0x168) >> 8));
-    ent[2] = 0;
-    f25v = -(*(f32 *)(ent + 0xC) + f28v);
-    f27v = *(f32 *)(ent + 8) + f28v;
-    f24v = (f32)(s8)ent[0] + f28v;
-    f26v = (f32)(s8)ent[1] + f28v;
-    if (*(u8 *)((u8 *)self + 0x68) == 1) {
-        a = *(s16 *)self;
-        h = *(s16 *)((u8 *)self + 2);
-        a = ((u32)a >> 31) + a;
-        a >>= 1;
-        f24v -= (f32)a;
-        f26v -= (f32)((s32)(((u32)h >> 31) + h) >> 1);
-    }
-    PSMTXTrans(sp9C, lbl_80368EE8, lbl_80368EE4, lbl_80368EE8);
-    PSMTXRotRad(sp6C, 0x59, f29v * f27v);
-    PSMTXConcat(sp6C, sp9C, sp6C);
-    PSMTXTrans(sp9C, lbl_80368EF0, lbl_80368EE4, lbl_80368EF0);
-    PSMTXConcat(sp9C, sp6C, spC);
-    scale = *(f32 *)((u8 *)self + 0x6C);
-    PSMTXScale(sp3C, scale, scale, scale);
-    PSMTXConcat(sp3C, spC, spC);
-    temp_f0 = *(f32 *)((u8 *)self + 0x6C);
-    PSMTXTrans(sp9C, f30v * (f24v * temp_f0), f30v * (f25v * temp_f0), f30v * (f26v * temp_f0));
-    PSMTXConcat(sp9C, spC, spC);
-    PSMTXConcat((u8 *)self + 0x70, spC, ent + 0x24);
-    tmp = r29v + 4;
-    *(void **)(sub + 4) = (u8 *)*(void **)((u8 *)self + 0x10) + tmp;
-    fn_8006140C(sub);
-    r26v = *(s32 *)(*(u8 **)(ent + 0x10) + 0xBC);
-    if (*(u8 *)((u8 *)self + 0x68) == 1) {
-        if (fn_80068CFC(fn_80060638(sub), lbl_8026A660 + 0x2F0) != 0) {
-            sub[0x87] = 0;
+    p = fn_8000D2BC(arg1);
+    self->entries = fn_800C42AC(self->count * sizeof(MapEntry_80045D50));
+    zero = 0.0f;
+    for (i = 0, ent = self->entries; i < self->count; i++, ent++) {
+        obj = &ent->obj;
+        fn_80061824(obj);
+        ent->x = *p++;
+        ent->z = *p++;
+        angle = *p++;
+        id = *p++;
+        ent->x0 = *p++;
+        ent->z0 = *p++;
+        ent->x1 = *p++;
+        ent->z1 = *p++;
+        ent->height = fn_8001B84C(&p);
+        ent->model = &self->models[id];
+        ent->turn = (f32)(360 - (angle * 360 >> 8));
+        ent->flags = 0;
+        px = (f32)ent->x + zero;
+        pz = (f32)ent->z + zero;
+        py = -(ent->height + zero);
+        turn = ent->turn + zero;
+        if (self->kind == 1) {
+            px -= (f32)(self->w / 2);
+            pz -= (f32)(self->h / 2);
+        }
+        PSMTXTrans(trans, -2.5f, 0.0f, -2.5f);
+        PSMTXRotRad(rot, 'Y', 0.017453292f * turn);
+        PSMTXConcat(rot, trans, rot);
+        PSMTXTrans(trans, 2.5f, 0.0f, 2.5f);
+        PSMTXConcat(trans, rot, mtx);
+        PSMTXScale(scl, self->scale, self->scale, self->scale);
+        PSMTXConcat(scl, mtx, mtx);
+        PSMTXTrans(trans, 5.0f * (px * self->scale), 5.0f * (py * self->scale), 5.0f * (pz * self->scale));
+        PSMTXConcat(trans, mtx, mtx);
+        PSMTXConcat(self->mtx, mtx, ent->obj.mtx);
+        obj->data = self->models[id].data;
+        fn_8006140C(obj);
+        flags = ent->model->flags;
+        if (self->kind == 1) {
+            if (fn_80068CFC(fn_80060638(obj), "kbsand")) {
+                obj->mode = 0;
+            } else {
+                obj->mode = 3;
+            }
         } else {
-            sub[0x87] = 3;
+            if (flags & 0x2000) {
+                obj->flags |= 0x200000;
+            }
+            if (flags & 0x2020) {
+                obj->mode = 2;
+            } else {
+                obj->mode = 1;
+            }
         }
-    } else {
-        if (r26v & 0x2000) {
-            *(u32 *)sub |= 0x200000;
+        if (flags & 0x800) {
+            obj->mode = 2;
         }
-        if (r26v & 0x2020) {
-            sub[0x87] = 2;
-        } else {
-            sub[0x87] = 1;
+        if (flags & 0x40) {
+            obj->flags |= 0x40400;
         }
-    }
-    if (r26v & 0x800) {
-        sub[0x87] = 2;
-    }
-    if (r26v & 0x40) {
-        *(u32 *)sub |= 0x40000 | 0x400;
-    }
-    if (r26v & 0x40000) {
-        *(u32 *)sub |= 0x400;
-    }
-    if (r26v & 0x20000) {
-        ent[2] |= 1;
-    }
-    if (((s32)((s8)ent[6] - (s8)ent[4]) >= 2) || ((s32)((s8)ent[7] - (s8)ent[5]) >= 2)) {
-        u8 *t = *(u8 **)(ent + 0x10);
-        *(u32 *)(t + 0xBC) |= 8;
-    }
-    i += 1;
-    ent += 0xB4;
-loop1_test:
-    if (i < *(s16 *)((u8 *)self + 6)) {
-        goto loop1_body;
+        if (flags & 0x40000) {
+            obj->flags |= 0x400;
+        }
+        if (flags & 0x20000) {
+            ent->flags |= 1;
+        }
+        if (ent->x1 - ent->x0 >= 2 || ent->z1 - ent->z0 >= 2) {
+            ent->model->flags |= 8;
+        }
     }
 
-    r29v = 0;
-    r26v = 0;
-    sub = (u8 *)r29v;
     i = 0;
-    goto loop2_test;
-loop2_body:
-    base = *(u8 **)((u8 *)self + 0x14);
-    ent = base + (s32)sub;
-    if (*(u32 *)(*(u8 **)(ent + 0x10) + 0xBC) & 0x400) {
-        if (r26v == 0) {
-            m = r29v + 1;
-            ctr = count - m;
-            idx = m * 0xB4;
-            if (m < count) {
-                for (; ctr != 0; ctr--) {
-                    other = base + idx;
-                    if (*(void **)(ent + 0x10) != *(void **)(other + 0x10)
-                        || (s8)ent[0] != (s8)other[0]
-                        || (s8)ent[1] != (s8)other[1]) {
+    run = 0;
+    step = 0;
+    for (; i < self->count; i++) {
+        ent = &self->entries[i];
+        if (((const MapEntry_80045D50 *)ent)->model->flags & 0x400) {
+            if (run == 0) {
+                for (j = i + 1; j < self->count; j++) {
+                    if (ent->model != self->entries[j].model || ent->x != self->entries[j].x || ent->z != self->entries[j].z) {
                         break;
                     }
-                    r26v += 1;
-                    idx += 0xB4;
-                    m += 1;
+                    run++;
+                }
+                step = 0;
+            }
+            if (run > 0) {
+                s32 len;
+                s32 n = run + 1;
+                o2 = &ent->obj;
+                len = *(s32 *)((u8 *)fn_80060664(o2) + 0x18);
+                fn_8005FEE8(o2, (f32)(step * len / n));
+                step++;
+                if (step > run) {
+                    run = 0;
                 }
             }
-            i = 0;
         }
-        if (r26v > 0) {
-            u8 *s2 = ent + 0x14;
-            ref = fn_80060664(s2);
-            fn_8005FEE8(s2, (f32)((s32)(i * *(s32 *)((u8 *)ref + 0x18)) / (r26v + 1)));
-            i += 1;
-            if (i > r26v) {
-                r26v = 0;
-            }
-        }
-    }
-    sub += 0xB4;
-    r29v += 1;
-loop2_test:
-    count = *(s16 *)((u8 *)self + 6);
-    if (r29v < count) {
-        goto loop2_body;
     }
 
-    if (!(*(u32 *)((u8 *)self + 0x64) & 0x20000000)) {
+    if (!(self->flags & 0x20000000)) {
         fn_8004781C(self);
-        *(u32 *)((u8 *)self + 0x64) |= 0x20000000;
+        self->flags |= 0x20000000;
     }
 }
+#pragma pop
 #pragma global_optimizer on
 
 void fn_800462FC(void *arg0, void *arg1, void *arg2);

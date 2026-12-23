@@ -42,88 +42,77 @@ void fn_800561A8(void *);
 void fn_800561C8(void *arg0);
 
 
-void fn_800561EC(void *arg0) {
-#pragma opt_common_subs off
-    void fn_8000C188(void *);
-    extern u32 lbl_80369100;
-    extern f64 lbl_80369118;
-    extern f64 lbl_80369120;
-    extern const f32 lbl_80369108;
-    extern f32 lbl_8036910C;
-    extern f32 lbl_80369110;
-    extern f32 lbl_80369114;
-    u8 sp8[4];
-    s32 half;
-    s32 period;
-    s32 pos;
-    s32 t;
-    f32 f;
-    f32 scale;
-    f32 zero;
-    u8 *dst;
-    u8 c0, c1, c2;
-    u8 r, g, b;
+typedef struct Color_800561EC { u8 r; u8 g; u8 b; u8 a; } Color_800561EC;
 
-    *(u32 *)sp8 = lbl_80369100;
-    switch (*(u8 *)((u8 *)arg0 + 0x31)) {
+typedef struct Light_800561EC { u8 pad00[4]; Color_800561EC color; } Light_800561EC;
+
+typedef struct ColorFade_800561EC {
+    u8 pad00[0x31];
+    u8 kind;                    /* 0x31: 0 = one pulse up and down, 1 = follow the counter */
+    s8 step;                    /* 0x32 */
+    u8 pad33;
+    s16 duration;               /* 0x34 */
+    s16 time;                   /* 0x36 */
+    u8 r;                       /* 0x38: full colour */
+    u8 g;
+    u8 b;
+    u8 pad3B[0x11];
+    Light_800561EC *light;      /* 0x4C */
+} ColorFade_800561EC;
+
+static inline f32 Lerp_800561EC(f32 from, f32 to, s32 t, s32 duration) {
+    return from + t * (to - from) / duration;
+}
+
+static inline void SetColor_800561EC(Color_800561EC *dst, Color_800561EC *c) {
+    dst->r = c->r;
+    dst->g = c->g;
+    dst->b = c->b;
+    dst->a = c->a;
+}
+
+/* 0 -> 256 -> 0 over one duration */
+static inline f32 Pulse_800561EC(s32 t, s32 duration) {
+    s32 half = duration >> 1;
+    t %= duration;
+    if (t < half) {
+        return Lerp_800561EC(0.0f, 256.0f, t, half);
+    }
+    return Lerp_800561EC(256.0f, 0.0f, t - half, half);
+}
+
+void fn_800561EC(void *arg0) {
+    void fn_8000C188(void *);
+    ColorFade_800561EC *self = arg0;
+    Color_800561EC c = {0xFF, 0xFF, 0xFF, 0xFF};
+    s32 level;
+
+    switch (self->kind) {
     case 0:
-        *(s16 *)((u8 *)arg0 + 0x36) += 1;
-        if (*(s16 *)((u8 *)arg0 + 0x36) >= *(s16 *)((u8 *)arg0 + 0x34)) {
-            *(s16 *)((u8 *)arg0 + 0x36) = *(s16 *)((u8 *)arg0 + 0x34);
-            fn_8000C188(arg0);
+        self->time++;
+        if (self->time >= self->duration) {
+            self->time = self->duration;
+            fn_8000C188(self);
         }
-        period = *(s16 *)((u8 *)arg0 + 0x34);
-        pos = *(s16 *)((u8 *)arg0 + 0x36);
-        half = period >> 1;
-        pos = pos % period;
-        if (pos < half) {
-            f = lbl_80369108 + (((f32)pos * lbl_8036910C) / (f32)half);
-        } else {
-            f = lbl_8036910C + (((f32)(pos - half) * lbl_80369110) / (f32)half);
-        }
-        t = (s32)f;
-        c0 = *(u8 *)((u8 *)arg0 + 0x38);
-        c1 = *(u8 *)((u8 *)arg0 + 0x39);
-        c2 = *(u8 *)((u8 *)arg0 + 0x3A);
-        dst = *(u8 **)((u8 *)arg0 + 0x4C);
-        scale = lbl_80369114;
-        zero = lbl_80369108;
-        r = (u8)(((f32)t * ((f32)c0 - zero)) * scale + zero);
-        g = (u8)(((f32)t * ((f32)c1 - zero)) * scale + zero);
-        b = (u8)(((f32)t * ((f32)c2 - zero)) * scale + zero);
-        dst[4] = r;
-        sp8[0] = r;
-        dst[5] = g;
-        sp8[1] = g;
-        dst[6] = b;
-        sp8[2] = b;
-        dst[7] = sp8[3];
+        level = Pulse_800561EC(self->time, self->duration);
+        c.r = Lerp_800561EC(0.0f, self->r, level, 256);
+        c.g = Lerp_800561EC(0.0f, self->g, level, 256);
+        c.b = Lerp_800561EC(0.0f, self->b, level, 256);
+        SetColor_800561EC(&self->light->color, &c);
         break;
     case 1:
-        *(s16 *)((u8 *)arg0 + 0x36) += *(s8 *)((u8 *)arg0 + 0x32);
-        if (*(s16 *)((u8 *)arg0 + 0x36) <= 0) {
-            *(s16 *)((u8 *)arg0 + 0x36) = 0;
-            fn_8000C188(arg0);
+        self->time += self->step;
+        if (self->time <= 0) {
+            self->time = 0;
+            fn_8000C188(self);
         }
-        if (*(s16 *)((u8 *)arg0 + 0x36) >= *(s16 *)((u8 *)arg0 + 0x34)) {
-            *(s16 *)((u8 *)arg0 + 0x36) = *(s16 *)((u8 *)arg0 + 0x34);
+        if (self->time >= self->duration) {
+            self->time = self->duration;
         }
-        c1 = *(u8 *)((u8 *)arg0 + 0x39);
-        c0 = *(u8 *)((u8 *)arg0 + 0x38);
-        pos = *(s16 *)((u8 *)arg0 + 0x36);
-        c2 = *(u8 *)((u8 *)arg0 + 0x3A);
-        period = *(s16 *)((u8 *)arg0 + 0x34);
-        dst = *(u8 **)((u8 *)arg0 + 0x4C);
-        r = (u8)(lbl_80369108 + ((f32)pos * ((f32)c0 - lbl_80369108)) / (f32)period);
-        g = (u8)(lbl_80369108 + ((f32)pos * ((f32)c1 - lbl_80369108)) / (f32)period);
-        b = (u8)(lbl_80369108 + ((f32)pos * ((f32)c2 - lbl_80369108)) / (f32)period);
-        dst[4] = r;
-        dst[5] = g;
-        dst[6] = b;
-        sp8[0] = r;
-        sp8[1] = g;
-        sp8[2] = b;
-        dst[7] = sp8[3];
+        c.r = Lerp_800561EC(0.0f, self->r, self->time, self->duration);
+        c.g = Lerp_800561EC(0.0f, self->g, self->time, self->duration);
+        c.b = Lerp_800561EC(0.0f, self->b, self->time, self->duration);
+        SetColor_800561EC(&self->light->color, &c);
         break;
     }
 }

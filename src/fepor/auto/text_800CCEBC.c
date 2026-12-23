@@ -897,6 +897,13 @@ static inline void *LoadFile_CCEBC(String *nm) {
     fn_800C9A60(nm, -1);
     return 0;
 }
+/* String::compare against a C string. */
+static inline s32 Compare_CCEBC(String *s, char *text) {
+    s32 fn_800C9400(String *, s32, u32, char *, u32);
+    u32 strlen(const char *);
+    u32 n = strlen(text);
+    return fn_800C9400(s, 0, s->size, text, n);
+}
 #pragma push
 extern "C" void *fn_800CCEBC(void *self, char *path, char *name, void *arg3) {
     void fn_8008CDE0(void *, void *);
@@ -1018,7 +1025,7 @@ extern "C" void *fn_800CCEBC(void *self, char *path, char *name, void *arg3) {
         sp34.data = 0;
         sp34.cap = 0;
         fn_800C96F8(&sp34, lbl_802704F8 + 0x1C7, strlen(lbl_802704F8 + 0x1C7));
-        if (fn_800C9400(&sp94, 0, sp94.size, lbl_802704F8 + 0x1B0, strlen(lbl_802704F8 + 0x1B0)) != 0) {
+        if (Compare_CCEBC(&sp94, lbl_802704F8 + 0x1B0) != 0) {
             fn_800CB90C(&sp40, &sp94, lbl_802704F8 + 0x1CD);
             fn_800C99A0(&sp34, &sp40, 0, -1);
             fn_800C9A60(&sp40, -1);
@@ -1043,7 +1050,7 @@ extern "C" void *fn_800CCEBC(void *self, char *path, char *name, void *arg3) {
         sp1C.data = 0;
         sp1C.cap = 0;
         fn_800C96F8(&sp1C, lbl_802704F8 + 0x1C7, strlen(lbl_802704F8 + 0x1C7));
-        if (fn_800C9400(&sp70, 0, sp70.size, lbl_802704F8 + 0x1B0, strlen(lbl_802704F8 + 0x1B0)) != 0) {
+        if (Compare_CCEBC(&sp70, lbl_802704F8 + 0x1B0) != 0) {
             fn_800CB90C(&sp28, &sp70, lbl_802704F8 + 0x1CD);
             fn_800C99A0(&sp1C, &sp28, 0, -1);
             fn_800C9A60(&sp28, -1);

@@ -273,7 +273,15 @@ s32 fn_801EC79C(void);
 void fn_801EC7B4(void);
 #pragma push
 #pragma use_lmw_stmw on
-#pragma opt_propagation off
+static inline void Aram_ClearSlots(void) {
+    extern u8 lbl_80332270[];
+    u8 *p = lbl_80332270;
+    s32 i;
+    for (i = 0; i < 256; i++, p += 0x6C) {
+        *(s32 *)(p + 0x64) = 0;
+        p[0x53] = 0;
+    }
+}
 void fn_801EC7B8(void) {
     void ConsolePrintf(void *, ...);
     s32 OSGetTick(void);
@@ -294,8 +302,6 @@ void fn_801EC7B8(void) {
     extern s32 lbl_803683D0;
 
     s32 tick;
-    void **slot;
-    void **arr;
     s32 half;
     void *buf;
     void *buf0;
@@ -305,11 +311,6 @@ void fn_801EC7B8(void) {
     void *node;
     void *best;
     u32 bestPri;
-    u8 *p;
-    s32 zero;
-    s32 ctr;
-    s32 j;
-    u8 flg;
     u32 bus;
     u32 dt;
 
@@ -320,11 +321,7 @@ void fn_801EC7B8(void) {
     if (fn_800C44F4(fn_8005BA00()) >= (u32)half) {
         buf = fn_800C45B8(-half, lbl_8027F1D0 + 0x18, 0);
     } else {
-    p = lbl_80332270;
-    for (j=0;j<256;j++,p+=0x6C) {
-       *(s32 *)(p+0x64)=0;
-       p[0x53]=0;
-    }
+    Aram_ClearSlots();
     lbl_803683C0 = 0;
     lbl_803683C4 = AramFindFreeSlot();
     *(s32 *)((u8 *)lbl_803683C4 + 0x60) = 0;
@@ -338,8 +335,6 @@ void fn_801EC7B8(void) {
         for (node = lbl_803683C0; node != 0; node = *(void **)((u8 *)node + 0x60)) {
             *(u8 *)((u8 *)node + 0x53) = (u8)(*(u8 *)((u8 *)node + 0x53) & 0xFE);
         }
-        arr = lbl_80338E70;
-        slot = arr;
         i = 0;
         for (;;) {
             node = lbl_803683C0;
@@ -357,8 +352,8 @@ void fn_801EC7B8(void) {
             if (best != 0) {
                 *(u8 *)((u8 *)best + 0x53) = (u8)(*(u8 *)((u8 *)best + 0x53) | 1);
             }
-            *slot = best;
-            entry = *slot;
+            lbl_80338E70[i] = best;
+            entry = lbl_80338E70[i];
             if (entry == 0) {
                 break;
             }
@@ -370,11 +365,10 @@ void fn_801EC7B8(void) {
             lbl_803683D0 += 1;
             ARQPostRequest(entry, 0, 1, 1, *(s32 *)((u8 *)entry + 0x68), (s32)buf,
                         *(s32 *)((u8 *)entry + 0x64), fn_801ED838);
-            i += 1;
-            *(s32 *)((u8 *)*slot + 0x68) = lbl_803683C8 + used;
+            *(s32 *)((u8 *)lbl_80338E70[i] + 0x68) = lbl_803683C8 + used;
             {
-                s32 sz = *(s32 *)((u8 *)*slot + 0x64);
-                slot += 1;
+                s32 sz = *(s32 *)((u8 *)lbl_80338E70[i] + 0x64);
+                i += 1;
                 used += sz;
                 buf = (u8 *)buf + sz;
             }
@@ -384,18 +378,16 @@ void fn_801EC7B8(void) {
         }
         {
         void *nullNode;
-        void **sp;
         s32 j;
-        sp = arr;
         j=0;
         nullNode = 0;
-        for(;j<256;sp++,j++) {
-            node=*sp;
+        for (; j < 256; j++) {
+            node=lbl_80338E70[j];
             if(node==0) break;
             if(j==0) *(void **)((u8 *)node+0x5C)=nullNode;
-            else *(void **)((u8 *)node+0x5C)=sp[-1];
-            if(j<255) *(void **)((u8 *)*sp+0x60)=sp[1];
-            else *(void **)((u8 *)*sp+0x60)=nullNode;
+            else *(void **)((u8 *)node+0x5C)=lbl_80338E70[j-1];
+            if(j<255) *(void **)((u8 *)lbl_80338E70[j]+0x60)=lbl_80338E70[j+1];
+            else *(void **)((u8 *)lbl_80338E70[j]+0x60)=nullNode;
         }
         }
         lbl_803683C0 = lbl_80338E70[0];
@@ -405,7 +397,8 @@ void fn_801EC7B8(void) {
             AramSlot *scan;
             s32 j;
             empty=0;
-            for(j=0,scan=(AramSlot *)lbl_80332270;j<256;scan++,j++) {
+            for(j=0;j<256;j++) {
+                scan=&((AramSlot *)lbl_80332270)[j];
                 flags=scan->flags;
                 if(flags&1) scan->flags = flags & ~1;
                 else { scan->size=empty; scan->flags=empty; }
@@ -418,8 +411,8 @@ void fn_801EC7B8(void) {
         *(s32 *)((u8 *)lbl_803683C4 + 0x64) = lbl_803683CC - used;
         {
         s32 j;
-        for(j=0;j<256;arr++,j++) {
-            node=*arr;
+        for(j=0;j<256;j++) {
+            node=lbl_80338E70[j];
             if(node==0) break;
             *(s32 *)((u8 *)node+0x68)+=*(s32 *)((u8 *)lbl_803683C4+0x64);
         }

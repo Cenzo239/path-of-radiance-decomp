@@ -1653,6 +1653,16 @@ void *fn_800DDD08(u8 *self, s16 arg1);
 void *fn_800DDE28(void *arg0, void *unused, void *arg2);
 #pragma pop
 void *fn_800DE4F0(u8 *self, void *arg1, String *arg2, String *arg3);
+/* basic_string::compare(pos, ...) range check; pos is always 0 here, so it never fires */
+static inline void CheckPos_800DE73C(u32 size, u32 pos, char *file) {
+    void fn_8022CF78(void);
+    s32 fn_80232058(void *, const char *, ...);
+    extern char lbl_80271860[];
+    if (pos > size) {
+        fn_80232058(file, lbl_80271860 + 0x46);
+        fn_8022CF78();
+    }
+}
 #pragma global_optimizer off
 fn_800DE73C(arg0, arg1)
 void *arg0;
@@ -1710,10 +1720,7 @@ void *arg1;
         parent = cur;
         st.sp24 = *(u32 *)(cur + 0xC);
         st.sp28 = keySize;
-        if ((s32)keySize < 0) {
-            fn_80232058(errFile, lbl_80271860 + 0x46);
-            fn_8022CF78();
-        }
+        CheckPos_800DE73C(keySize, 0, errFile);
         st.sp30 = keySize;
         minPtr = StrMin(&st.sp30, &st.sp28);
         st.sp2C = *minPtr;
@@ -1744,10 +1751,7 @@ void *arg1;
         st.sp18 = *(u32 *)(best + 0xC);
         st.sp14 = *(u32 *)key;
         nodeData = *(char **)((u8 *)key + 8);
-        if ((s32)*(u32 *)(best + 0xC) < 0) {
-            fn_80232058(errFile, lbl_80271860 + 0x46);
-            fn_8022CF78();
-        }
+        CheckPos_800DE73C(*(u32 *)(best + 0xC), 0, errFile);
         st.sp20 = *(u32 *)(best + 0xC);
         minPtr = StrMin(&st.sp20, &st.sp18);
         st.sp1C = *minPtr;
