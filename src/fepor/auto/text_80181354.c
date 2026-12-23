@@ -1916,13 +1916,16 @@ extern "C" void fn_80181454(void *arg0, void *arg1) {
     extern f32 lbl_8036ACAC;
     extern f32 lbl_8036ACA8;
     extern f32 lbl_8036ACB0;
+    struct VObj {
+        virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0; virtual void v3() = 0;
+    };
     void *self = arg0;
     s16 temp_r31;
-    s16 temp_r30;
+    s32 temp_r30;
     s16 temp_r29;
     u8 flag;
     s16 temp_r27;
-    s16 temp_r26;
+    s32 temp_r26;
     u8 check;
     void *ptr;
     s16 t4e;
@@ -1933,7 +1936,7 @@ extern "C" void fn_80181454(void *arg0, void *arg1) {
     s32 prod;
     void *other;
 
-    ((void (*)(void *))(*(void ***)self)[5])(self);
+    ((VObj *)self)->v3();
     other = arg1;
 
     t4e = *(s16 *)((u8 *)self + 0x4E);
@@ -1943,7 +1946,7 @@ extern "C" void fn_80181454(void *arg0, void *arg1) {
     t58 = *(s16 *)((u8 *)self + 0x58);
     t12 = *(s16 *)((u8 *)self + 0x12);
     t16 = *(s16 *)((u8 *)self + 0x16);
-    temp_r30 = *(s16 *)((u8 *)self + 0x56);
+    temp_r30 = (s16)*(s16 *)((u8 *)self + 0x56);
     temp_r29 = (s16)(t16 - t12);
     temp_r27 = (s16)(prod + t58);
 
@@ -1978,9 +1981,9 @@ extern "C" void fn_80181454(void *arg0, void *arg1) {
         fn_80009C0C(lbl_8036ACAC);
         fn_8000A248();
 
-        temp_r26 = *(s16 *)((u8 *)self + 0x54);
+        temp_r26 = (s16)*(s16 *)((u8 *)self + 0x54);
         fn_8008BF68(*(s16 *)((u8 *)self + 0x50),
-                           (s16)((s32)(*(s16 *)((u8 *)self + 0x52) + ((temp_r26 - ((s16)fn_800102BC(-1, lbl_8036ACA8))) >> 1))),
+                           *(s16 *)((u8 *)self + 0x52) + (s16)(((s16)temp_r26 - fn_800102BC(-1, lbl_8036ACA8)) >> 1),
                            flag);
 
         fn_8000A258();

@@ -397,8 +397,8 @@ extern "C" void fn_8013475C(void *arg0) {
         u8 pad40[4];
         s16 unk44;
     };
-    s16 cols;
-    s16 count;
+    s32 cols;
+    s32 count;
     s16 cursor;
     s16 row;
     s16 rows;
@@ -416,15 +416,16 @@ extern "C" void fn_8013475C(void *arg0) {
     u8 skip;
     s16 prev;
 
-    cols = ((Obj *)arg0)->unk44;
-    count = ((Obj *)arg0)->v10();
+    cols = (s16)((Obj *)arg0)->unk44;
+    count = (s16)((Obj *)arg0)->v10();
     skip = 0;
     cursor = ((Obj *)arg0)->unk3E;
-    cols32 = cols;
-    count32 = count;
+    cols32 = (s16)cols;
+    count32 = (s16)count;
     row = (s16)(cursor / cols32);
-    rows = (s16)((cols32 + count32 + -1) / cols32);
-    rem = (s16)(cursor - row * cols32);
+    tmp = cols32 + count32;
+    rows = (s16)((tmp - 1) / cols32);
+    rem = (s16)(cursor % cols32);
     if ((lbl_80367110 & 0x10) && !(lbl_80367110 & 0x20)) {
         skip = 1;
     }
@@ -433,7 +434,7 @@ extern "C" void fn_8013475C(void *arg0) {
         held = *(s32 *)((u8 *)lbl_80367240 + 4);
         repeat = *(s32 *)((u8 *)lbl_80367240 + 0xC);
         trig = held & (*(s32 *)((u8 *)lbl_80367240 + 8) ^ held);
-        cols_cmp = cols;
+        cols_cmp = (s16)cols;
         if (cols_cmp > 1) {
             width = count32 - (row * cols32);
             if (width > cols32) {

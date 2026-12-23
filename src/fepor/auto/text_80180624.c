@@ -1811,6 +1811,11 @@ extern "C" void fn_8018054C(void *arg0);
 void fn_80180620(void);
 #pragma use_lmw_stmw on
 #pragma cplusplus on
+struct Ref80180AC8 { void *p; Ref80180AC8(void *q) : p(q) {} };
+extern "C" void fn_80181DF0(void *, void *);
+static inline void Set3_80180AC8(void *list, Ref80180AC8 r) { fn_80181DF0(list, &r); }
+static inline void Set2_80180AC8(void *list, Ref80180AC8 r) { Set3_80180AC8(list, r); }
+static inline void Set1_80180AC8(void *list, Ref80180AC8 r) { Set2_80180AC8(list, r); }
 extern "C" void fn_80180624(void *arg0) {
     void fn_8000C070(void*, u32);
     void fn_8000C188(void *);
@@ -1825,15 +1830,14 @@ extern "C" void fn_80180624(void *arg0) {
     void fn_801694AC(void *, void *);
     void fn_801695BC(void *, void *, s32);
     void fn_80176888(void *, void *, f32, f32);
-    void fn_80181DF0(void *, void * const *);
     extern u8 lbl_802789F0[];
     extern u32 lbl_80367110;
     extern void *lbl_80367240;
     struct PairBig {
         s16 x;
         s16 y;
-        s32 _pad;
-        s32 _pad2;
+        PairBig() {}
+        PairBig(const PairBig &o) { *(s32 *)this = *(const s32 *)&o; }
     };
     struct Obj {
         virtual void v0() = 0;
@@ -1854,23 +1858,18 @@ extern "C" void fn_80180624(void *arg0) {
     };
     s32 sp8;
     void *spC;
-    void *spArgs[3];
     s32 sp1C;
     s32 sp20;
     void *sp24;
     void *sp28;
-    void *sp2C;
-    s16 sp30[2];
-    s16 sp34[2];
-    s16 sp38[2];
     void *obj81;
     void *obj82;
     void *unit;
-    void *listHd;
     s32 i;
+    void *listHd;
     u8 idx;
-    register u32 flags;
-    register u8 gate;
+    u8 gate;
+    u32 flags;
     s32 a;
     s32 btn;
     s16 t0, t1;
@@ -1902,11 +1901,7 @@ extern "C" void fn_80180624(void *arg0) {
             if ((u8)i < fn_8003701C(unit)) {
                 goto loop;
             }
-            sp2C = unit;
-            spArgs[2] = unit;
-            spArgs[1] = unit;
-            spArgs[0] = unit;
-            fn_80181DF0((void *)((u8 *)obj82 + 92), spArgs);
+            Set1_80180AC8((u8 *)obj82 + 92, Ref80180AC8(unit));
         }
         *(s16 *)((u8 *)obj82 + 0x4E) = 0;
         *(s16 *)((u8 *)obj82 + 0x50) = -1;
@@ -1922,17 +1917,20 @@ extern "C" void fn_80180624(void *arg0) {
         btn = a & (*(s32 *)((u8 *)lbl_80367240 + 8) ^ a);
         if ((btn & 0x100) && unit != 0) {
             if (((Obj *)obj81)->v14(unit) == 0) {
-                *(PairBig *)sp30 = ((Obj *)obj81)->v9();
-                *(u32 *)sp38 = *(u32 *)sp30;
-                fn_80176888(lbl_802789F0 + 0xCB, arg0, (f32)sp38[0], (f32)sp38[1]);
+                {
+                    PairBig pos = ((Obj *)obj81)->v9();
+                    fn_80176888(lbl_802789F0 + 0xCB, arg0, (f32)pos.x, (f32)pos.y);
+                }
             } else {
                 tmp = fn_8013FF94(arg0, 0x82, 0);
-                *(s32 *)&sp34[0] = *(s32 *)((u8 *)obj81 + 0x52);
-                t0 = *(s16 *)((u8 *)tmp + 0xA);
-                t1 = sp34[0] + (*(s16 *)((u8 *)obj81 + 0xA) - t0);
-                *(s16 *)((u8 *)tmp + 0x50) = t1;
-                *(s16 *)((u8 *)tmp + 0x52) = sp34[1];
-                sp34[0] = t1;
+                {
+                    PairBig q = *(PairBig *)((u8 *)obj81 + 0x52);
+                    t0 = *(s16 *)((u8 *)tmp + 0xA);
+                    t1 = q.x + (*(s16 *)((u8 *)obj81 + 0xA) - t0);
+                    *(s16 *)((u8 *)tmp + 0x50) = t1;
+                    *(s16 *)((u8 *)tmp + 0x52) = q.y;
+                    q.x = t1;
+                }
                 fn_8000C188(arg0);
                 fn_801475FC(lbl_802789F0 + 0x84, 0x64);
             }
@@ -1965,7 +1963,6 @@ extern "C" void fn_80180928(void *arg0) {
     void fn_8013FCE0(void *, void *, void **, void **);
     void *fn_80037004(void *, u8);
     u8 fn_8003701C(void *);
-    void fn_80181DF0(void *, void * const *);
     void fn_801658DC(void *, void *);
     void fn_8013FF00(void *, void *);
     void *fn_8000E0E4(void *);
@@ -2035,18 +2032,30 @@ extern "C" void fn_80180928(void *arg0) {
 
 #pragma use_lmw_stmw on
 #pragma cplusplus on
+struct Node80180AC8 {
+    u8 pad[0x184];
+    Node80180AC8 *next;
+    u8 check(void);
+};
+typedef u8 (Node80180AC8::*Pred80180AC8)(void);
+extern "C" void fn_8013B064(void *, void *);
+static inline u8 Call80180AC8(Node80180AC8 *n, Pred80180AC8 g) { return (n->*g)(); }
+struct Fun80180AC8 { Pred80180AC8 f; Fun80180AC8(Pred80180AC8 p) : f(p) {} u8 operator()(Node80180AC8 *n) const { return Call80180AC8(n, f); } };
+static inline void Each_80180AC8(Node80180AC8 *node, void *obj, Fun80180AC8 fn) {
+    for (; node != NULL; node = node->next) {
+        if (fn(node)) fn_8013B064(obj, node);
+    }
+}
 extern "C" void fn_80180AC8(void *arg0) {
     void * fn_800C42D8(s32);
     void *fn_80181D88(void *, s32, s32, s32, s32);
-    void fn_8013B064(void *, void *);
     void fn_801400F4(void *, void *);
     void fn_80142060(void *);
     void *fn_8013AC54(void *);
     void fn_80136F2C(void *, void *, void *, void *);
    void * fn_80037004(void*, s32);;
-    u8 fn_8003701C(void *);
+    s32 fn_8003701C(void *);
     void fn_8013FCE0(void *, void *, void *, void *);
-    void fn_80181DF0(void *, void *);
     extern u8 lbl_802955A8[];
     extern u8 lbl_802CA264[];
     extern u8 lbl_8028FDB0[];
@@ -2065,21 +2074,12 @@ extern "C" void fn_80180AC8(void *arg0) {
         virtual void v9() = 0;
     };
     typedef u8 (Node::*Pred)(void);
-    Node *node;
-    s32 pm2;
-    s32 pm1;
-    void *obj;
     s32 pm0;
+    void *obj;
     void *base;
-    Pred pred;
-    Pred predDup;
-    Pred live0;
-    Pred live1;
-    Pred live2;
-    Pred live3;
     void *ret;
     void *link;
-    u8 i;
+    s32 i;
     s32 sp8;
     void *spC;
     void *sp10;
@@ -2098,53 +2098,8 @@ extern "C" void fn_80180AC8(void *arg0) {
     }
     *(s16 *)((u8 *)obj + 8) = 0x81;
 
-    pm0 = *(s32 *)((u8 *)base + 0xF8);
-    pm1 = *(s32 *)((u8 *)base + 0xFC);
-    pm2 = *(s32 *)((u8 *)base + 0x100);
-    ((s32 *)&pred)[0] = pm0;
-    ((s32 *)&pred)[1] = pm1;
-    ((s32 *)&pred)[2] = pm2;
-    ((s32 *)&predDup)[0] = pm0;
-    ((s32 *)&predDup)[1] = pm1;
-    ((s32 *)&predDup)[2] = pm2;
-    live0 = pred;
-    live1 = predDup;
-    live2 = pred;
-    live3 = predDup;
-    node = *(Node **)lbl_802CA264;
-    while (node != NULL) {
-        Pred tmp;
-        ((s32 *)&tmp)[0] = pm0;
-        ((s32 *)&tmp)[1] = pm1;
-        ((s32 *)&tmp)[2] = pm2;
-        if ((node->*tmp)()) {
-            fn_8013B064(obj, node);
-        }
-        node = node->next;
-    }
-
-    pm2 = *(s32 *)((u8 *)base + 0x104);
-    pm1 = *(s32 *)((u8 *)base + 0x108);
-    pm0 = *(s32 *)((u8 *)base + 0x10C);
-    ((s32 *)&pred)[0] = pm2;
-    ((s32 *)&pred)[1] = pm1;
-    ((s32 *)&pred)[2] = pm0;
-    ((s32 *)&predDup)[0] = pm2;
-    ((s32 *)&predDup)[1] = pm1;
-    ((s32 *)&predDup)[2] = pm0;
-    live0 = pred;
-    live1 = predDup;
-    node = *(Node **)(lbl_802CA264 + 0x3C);
-    while (node != NULL) {
-        Pred tmp;
-        ((s32 *)&tmp)[0] = pm2;
-        ((s32 *)&tmp)[1] = pm1;
-        ((s32 *)&tmp)[2] = pm0;
-        if ((node->*tmp)()) {
-            fn_8013B064(obj, node);
-        }
-        node = node->next;
-    }
+    Each_80180AC8(*(Node80180AC8 **)lbl_802CA264, obj, Fun80180AC8(*(Pred80180AC8 *)((u8 *)base + 0xF8)));
+    Each_80180AC8(*(Node80180AC8 **)(lbl_802CA264 + 0x3C), obj, Fun80180AC8(*(Pred80180AC8 *)((u8 *)base + 0x104)));
 
     *(void **)((u8 *)obj + 0x7C) = (void *)&fn_80180E2C;
     *(u32 *)((u8 *)obj + 0x80) = 0;
@@ -2205,26 +2160,18 @@ extern "C" void fn_80180AC8(void *arg0) {
             sp24 = link;
             sp20 = *(void **)((u8 *)panel + 0x64);
             fn_80136F2C(&sp1C, (u8 *)panel + 0x5C, &sp20, &sp24);
-            i = 0;
-            while (i < fn_8003701C(ret)) {
-                if (fn_80037004(ret, i) != NULL) {
-                    sp28 = fn_80037004(ret, i);
+            for (i = 0; (u8)i < (u8)fn_8003701C(ret); i++) {
+                u8 k = i;
+                if (fn_80037004(ret, k) != NULL) {
+                    sp28 = fn_80037004(ret, k);
                     spC = link;
                     fn_8013FCE0(&sp8, (u8 *)panel + 0x5C, &spC, &sp28);
                 }
-                i = (u8)(i + 1);
             }
-            sp2C = ret;
-            sp18 = ret;
-            sp14 = ret;
-            sp10 = ret;
-            fn_80181DF0((u8 *)panel + 0x5C, &sp10);
+            Set1_80180AC8((u8 *)panel + 0x5C, Ref80180AC8(ret));
         }
         *(u32 *)((u8 *)panel + 0x34) |= 0x10;
         fn_801400F4(arg0, panel);
-    }
-    if (((s32 *)&live2)[0] == ((s32 *)&live3)[0]) {
-        /* keep live2/live3 across function */
     }
 }
 #pragma cplusplus reset

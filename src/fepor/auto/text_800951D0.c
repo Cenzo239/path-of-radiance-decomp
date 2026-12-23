@@ -190,28 +190,50 @@ static inline u8 CanAutoEquip_800951D0(void *unit, void *item) {
     return 1;
 }
 
+static inline u8 UnitFlags_51D0(void *unit, u64 flags) {
+    u8 fn_80105BC0(void *, s32);
+    if (flags & 0x200) {
+        if (fn_80105BC0(((struct UnitSk_51D0 { u8 pad[0x1BC]; u8 skills[4]; } *)unit)->skills, 9)) return 1;
+        return 0;
+    }
+    if (((*((u8 *)unit + 0x1A5) >> 4) & 7) == 0) return 1;
+    if (flags & 2) return 0;
+    if (flags & 4) return 0;
+    if (flags & 0x40) return 1;
+    return 1;
+}
+
+static inline u8 Use_51D0(void *unit, void *item, u64 flags, u64 mask) {
+    u8 fn_800940B0(void *, void *);
+    if (!(flags & mask)) return 0;
+    if (!fn_800940B0(unit, item)) return 0;
+    return 1;
+}
+static inline u8 UseMask_51D0(void *unit, void *item, u64 flags, u64 mask) {
+    u8 fn_800940B0(void *, void *);
+    if (!(flags & mask)) return 0;
+    if (!UnitFlags_51D0(unit, flags)) return 0;
+    if (!fn_800940B0(unit, item)) return 0;
+    return 1;
+}
+typedef struct ItemSlot_51D0 { void *item; u8 pad4; u8 used : 1; u8 rest : 7; u8 pad6[2]; } ItemSlot_51D0;
 #pragma opt_common_subs off
 void *fn_800951D0(void *arg0, s32 arg1) {
     void **fn_80037BBC(void *, s32);
     void *fn_8009542C(void *, s32);
     u8 fn_80105BC0(void *, s32);
-    void **slot;
     s32 i;
-    s32 zero;
     void *obj;
+    void **slot;
+    s32 j;
 
     if (fn_80105BC0((u8 *)arg0 + 0x1BC, 8) != 0) {
         return fn_80037BBC(arg0, 0);
     }
     i = 0;
-    zero = 0;
     do {
-        slot = fn_80037BBC(arg0, i);
-        {
-            u8 t = *((u8 *)slot + 5);
-            i += 1;
-            *((u8 *)slot + 5) = (u8)__rlwimi(t, zero, 7, 24, 24);
-        }
+        ((ItemSlot_51D0 *)fn_80037BBC(arg0, i))->used = 0;
+        i += 1;
     } while (i < 4);
     if (arg1 >= 0) {
         slot = fn_80037BBC(arg0, arg1);
@@ -219,26 +241,22 @@ void *fn_800951D0(void *arg0, s32 arg1) {
             return NULL;
         }
     } else {
-        i = 0;
+        j = 0;
         do {
-            slot = fn_80037BBC(arg0, i);
+            slot = fn_80037BBC(arg0, j);
             obj = *slot;
             if (obj == NULL) {
                 break;
             }
-            if (CanAutoEquip_800951D0(arg0, obj)) {
+            if (UseMask_51D0(arg0, obj, *(u64 *)((u8 *)obj + 0x38), 1)) {
                 goto equip;
             }
-            i += 1;
-        } while (i < 4);
+            j += 1;
+        } while (j < 4);
         return NULL;
     }
 equip:
-    {
-        u8 t = *((u8 *)slot + 5);
-        s32 one = 1;
-        *((u8 *)slot + 5) = (u8)__rlwimi(t, one, 7, 24, 24);
-    }
+    ((ItemSlot_51D0 *)slot)->used = 1;
     return fn_8009542C(arg0, -1);
 }
 #pragma opt_common_subs reset

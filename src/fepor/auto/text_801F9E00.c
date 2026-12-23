@@ -321,7 +321,6 @@ void *fn_801F9D50(void *arg0);
 
 void fn_801F9DC0(u32 arg0);
 #pragma use_lmw_stmw on
-#pragma global_optimizer off
 void fn_801F9E00(void *arg0) {
     s32 fn_80109180(void *, void *);
     void fn_8014DBE0(void *, s32, u8 *, u16 *, s32 *);

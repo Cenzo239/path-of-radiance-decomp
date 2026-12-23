@@ -223,7 +223,6 @@ typedef struct StreamState {
     StreamVoice voiceFlags[1];
 } StreamState;
 
-extern StreamState *lbl_80368968;
 
 typedef struct Voice {
     u8 pad0[0x110];
@@ -377,482 +376,355 @@ extern f64 lbl_8036C148;
 
 #pragma optimization_level reset
 
-static inline u32 SynthFindVoice(u32 arg0) {
-    extern SynthVoice *lbl_80368970;
-    extern SynthVoice *lbl_80368974;
-    SynthVoice *p;
-    for (p = lbl_80368974; p != NULL; p = p->next) {
-        if (p->vid == (arg0 & 0x7FFFFFFF)) {
-            return p->id | (arg0 & 0x80000000);
+/* MusyX seq.c StartSequence: take a free sequencer instance and set it up for a song. */
+typedef struct Page_3FB8 {
+    u16 macro;
+    u8 prio;
+    u8 maxVoices;
+    u8 index;
+    u8 reserved;
+} Page_3FB8;
+
+typedef struct MidiChannelSetup_3FB8 {
+    u8 program;
+    u8 volume;
+    u8 panning;
+    u8 reverb;
+    u8 chorus;
+} MidiChannelSetup_3FB8;
+
+typedef struct MidiSetup_3FB8 {
+    u16 songId;
+    u16 reserved;
+    MidiChannelSetup_3FB8 channel[16];
+} MidiSetup_3FB8;
+
+typedef struct SeqVolDef_3FB8 {
+    u8 track;
+    u8 volGroup;
+} SeqVolDef_3FB8;
+
+typedef struct PlayPara_3FB8 {
+    u32 flags;
+    u32 trackMute[2];
+    u16 speed;
+    struct {
+        u16 time;
+        u8 target;
+    } volume;
+    u8 numSeqVolDef;
+    SeqVolDef_3FB8 *seqVolDef;
+    u8 numFaded;
+    u8 *faded;
+} PlayPara_3FB8;
+
+typedef struct Arr_3FB8 {
+    u32 tTab;
+    u32 pTab;
+    u32 tmTab;
+    u32 mTrack;
+    u32 info;
+    u32 loopPoint[16];
+    u32 tsTab;
+} Arr_3FB8;
+
+typedef struct SeqSection_3FB8 {
+    void *mTrackBase;
+    void *mTrackAddr;
+    u32 bpm;
+    u8 padC[0x10];
+    u32 unk1C;
+    u64 unk20;
+    u64 unk28;
+    u8 unk30;
+    u16 speed;
+    u16 loopCnt;
+    u8 loopDisable;
+} SeqSection_3FB8;
+
+typedef struct SeqInstance_3FB8 {
+    struct SeqInstance_3FB8 *next;
+    struct SeqInstance_3FB8 *prev;
+    u8 state;
+    u8 index;
+    u16 groupID;
+    u32 publicId;
+    Page_3FB8 *normtab;
+    u8 normTrans[128];
+    Page_3FB8 *drumtab;
+    u8 drumTrans[128];
+    Arr_3FB8 *arrbase;
+    u32 trackMute[2];
+    struct {
+        void *base;
+        void *addr;
+    } track[64];
+    u8 trackVolGroup[64];
+    struct {
+        u8 pad0[8];
+        void *addr;
+        u8 padC[0x20];
+    } pattern[64];
+    u32 unkE64;
+    u32 unkE68;
+    u32 unkE6C;
+    struct {
+        u16 macId;
+        u8 priority;
+        u8 maxVoices;
+        u8 program;
+    } prgState[16];
+    u8 defVGroup;
+    u8 padED1[0xF00 - 0xED1];
+    u8 syncActive;
+    u8 defStudio;
+    u8 unkF02;
+    u8 padF03[0x1504 - 0xF03];
+    void *tsTab;
+    SeqSection_3FB8 section[16];
+} SeqInstance_3FB8;
+
+extern SeqInstance_3FB8 lbl_8033F990[];
+extern u16 lbl_8034BDD0[][16];
+extern u8 lbl_8034C924[64];
+extern u32 lbl_80368958;
+extern u32 lbl_80368960;
+extern SeqInstance_3FB8 *lbl_80368968;
+extern SeqInstance_3FB8 *lbl_8036896C;
+extern SeqInstance_3FB8 *lbl_80368970;
+extern SeqInstance_3FB8 *lbl_80368974;
+
+void fn_80244A84(SeqInstance_3FB8 *);
+void fn_80246D48(void);
+void fn_80247F1C(u32, u8, u8);
+void fn_8024A780(u8, u16, u8, u8, s32);
+void fn_8024AD04(u8, s32);
+void fn_8025F534(u8, u8, u8, u8);
+void fn_8025FB74(u8, u8, u8);
+void fn_8025FF6C(u8, u8);
+
+/* Offsets in the song file are relative to its start. The integer form is what the original
+ * compiler was given (operand order matters for the match); the PC build needs real pointer maths. */
+#ifndef TARGET_PC
+#define ARR_GET_3FB8(arr, offset) ((void *)((offset) + (u32)(arr)))
+#else
+#define ARR_GET_3FB8(arr, offset) ((void *)((u8 *)(arr) + (offset)))
+#endif
+
+static inline void DoPrgChange_3FB8(SeqInstance_3FB8 *seq, u8 prg, u8 midi)
+{
+    lbl_8034BDD0[lbl_80368960][midi] = 0xFFFF;
+    if (midi != 9) {
+        if ((prg = seq->normTrans[prg]) != 0xFF) {
+            seq->prgState[midi].macId = seq->normtab[prg].macro;
+            seq->prgState[midi].priority = seq->normtab[prg].prio;
+            seq->prgState[midi].maxVoices = seq->normtab[prg].maxVoices;
+            seq->prgState[midi].program = prg;
+        }
+    } else {
+        if ((prg = seq->drumTrans[prg]) != 0xFF) {
+            seq->prgState[midi].macId = seq->drumtab[prg].macro;
+            seq->prgState[midi].priority = seq->drumtab[prg].prio;
+            seq->prgState[midi].maxVoices = seq->drumtab[prg].maxVoices;
+            seq->prgState[midi].program = prg;
         }
     }
-    for (p = lbl_80368970; p != NULL; p = p->next) {
-        if (p->vid == (arg0 & 0x7FFFFFFF)) {
-            return p->id | (arg0 & 0x80000000);
-        }
-    }
-    return -1;
 }
 
-u32 fn_80243F50(u32 arg0);
-
-
-s32 fn_80243FB8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4, u8 arg5, s16 arg6) {
-    void fn_80244A84(void *);
-    void fn_80246D48(void);
-    void fn_80247F1C(s32, u8, s32);
-    void fn_8024A780(u8, u16, u8, u8, s32);
-    void fn_8024AD04(u8, s32);
-    void fn_8025F534(s32, s32, u8, s32);
-    void fn_8025FB74(u8, u8, u8);
-    void fn_8025FF6C(u8, u8);
-    extern SynthVoice lbl_8033F990[];
-    extern u8 lbl_8034BDD0[];
-    extern u8 lbl_8034C924[];
-    extern u32 lbl_80368958;
-    extern s32 lbl_80368960;
-    extern StreamState *lbl_80368968;
-    extern SynthVoice *lbl_8036896C;
-    extern SynthVoice *lbl_80368970;
-    extern SynthVoice *lbl_80368974;
-
-    SynthVoice *n;
-    u8 *base;
-    u8 *p;
-    u8 *q;
-    u8 *ep;
-    u8 *row;
-    u8 *src;
-    u8 *dst;
-    u8 *tab;
-    StreamState *saved;
-    u8 id;
-    u8 i;
-    u8 j;
-    u8 v;
-    s32 k;
-    s32 off;
-    u32 flags;
-    u32 size;
-    u32 vid;
-    u16 val;
-    s32 z;
-    s32 ctr;
-    SynthVoice *sv;
-
-    sv = lbl_8036896C;
-    if (sv == NULL) {
-        return -1;
-    }
-    n = sv->next;
-    lbl_8036896C = n;
-    if (n != NULL) {
-        n->prev = NULL;
-    }
-    sv->next = lbl_80368974;
-    if (lbl_80368974 != NULL) {
-        lbl_80368974->prev = sv;
-    }
-    z = 0;
-    sv->prev = NULL;
-    if (z < 0x10) {
-        base = (u8 *)sv;
-        *(s32 *)(base + 0x1524) = z;
-        *(s32 *)(base + 0x155C) = z;
-        *(s32 *)(base + 0x1594) = z;
-        *(s32 *)(base + 0x15CC) = z;
-        *(s32 *)(base + 0x1604) = z;
-        *(s32 *)(base + 0x163C) = z;
-        *(s32 *)(base + 0x1674) = z;
-        *(s32 *)(base + 0x16AC) = z;
-        *(s32 *)(base + 0x16E4) = z;
-        *(s32 *)(base + 0x171C) = z;
-        *(s32 *)(base + 0x1754) = z;
-        *(s32 *)(base + 0x178C) = z;
-        *(s32 *)(base + 0x17C4) = z;
-        *(s32 *)(base + 0x17FC) = z;
-        *(s32 *)(base + 0x1834) = z;
-        *(s32 *)(base + 0x186C) = z;
-    }
-    lbl_80368974 = sv;
-    sv->state = 1;
-
-    base = (u8 *)sv;
-    id = sv->id;
-    base[0xF00] = 0;
-    *(void **)(base + 0x10) = arg0;
-    *(void **)(base + 0x94) = arg1;
-    *(void **)(base + 0x118) = arg3;
-    sv->unkA = arg6;
-
-    i = 0;
-    do {
-        base[0x14 + i] = 0xFF;
-        base[0x14 + (u8)(i + 1)] = 0xFF;
-        base[0x14 + (u8)(i + 2)] = 0xFF;
-        base[0x14 + (u8)(i + 3)] = 0xFF;
-        base[0x14 + (u8)(i + 4)] = 0xFF;
-        base[0x14 + (u8)(i + 5)] = 0xFF;
-        base[0x14 + (u8)(i + 6)] = 0xFF;
-        base[0x14 + (u8)(i + 7)] = 0xFF;
-        i += 8;
-    } while (i < 0x80);
-
-    j = 0;
-    p = *(u8 **)(base + 0x10);
-    while (p[4] != 0xFF) {
-        base[0x14 + p[4]] = j;
-        p += 6;
-        j++;
-    }
-
-    i = 0;
-    do {
-        base[0x98 + i] = 0xFF;
-        base[0x98 + (u8)(i + 1)] = 0xFF;
-        base[0x98 + (u8)(i + 2)] = 0xFF;
-        base[0x98 + (u8)(i + 3)] = 0xFF;
-        base[0x98 + (u8)(i + 4)] = 0xFF;
-        base[0x98 + (u8)(i + 5)] = 0xFF;
-        base[0x98 + (u8)(i + 6)] = 0xFF;
-        base[0x98 + (u8)(i + 7)] = 0xFF;
-        i += 8;
-    } while (i < 0x80);
-
-    j = 0;
-    p = *(u8 **)(base + 0x94);
-    while (p[4] != 0xFF) {
-        base[0x98 + p[4]] = j;
-        p += 6;
-        j++;
-    }
-
-    base[0xED0] = (u8)(id + 0x17);
-    off = 0;
-    if (0 < 0x40) {
-        for (ctr = 4; ctr != 0; ctr--) {
-            q = base + off + 0x324;
-            v = base[0xED0];
-            q[0] = v; q[1] = v; q[2] = v; q[3] = v;
-            q[4] = v; q[5] = v; q[6] = v; q[7] = v;
-            q = base + off + 0x32C;
-            off += 0x10;
-            q[0] = v; q[1] = v; q[2] = v; q[3] = v;
-            q[4] = v; q[5] = v; q[6] = v; q[7] = v;
-        }
-    }
-
-    base[0xF01] = arg5;
-    if (arg4 == NULL) {
-        *(s32 *)(base + 0x11C) = -1;
-        *(s32 *)(base + 0x120) = -1;
-        z = 0;
-        if (z < 0x10) {
-            *(u16 *)(base + 0x153A) = 0x100;
-            *(u16 *)(base + 0x1572) = 0x100;
-            *(u16 *)(base + 0x15AA) = 0x100;
-            *(u16 *)(base + 0x15E2) = 0x100;
-            *(u16 *)(base + 0x161A) = 0x100;
-            *(u16 *)(base + 0x1652) = 0x100;
-            *(u16 *)(base + 0x168A) = 0x100;
-            *(u16 *)(base + 0x16C2) = 0x100;
-            *(u16 *)(base + 0x16FA) = 0x100;
-            *(u16 *)(base + 0x1732) = 0x100;
-            *(u16 *)(base + 0x176A) = 0x100;
-            *(u16 *)(base + 0x17A2) = 0x100;
-            *(u16 *)(base + 0x17DA) = 0x100;
-            *(u16 *)(base + 0x1812) = 0x100;
-            *(u16 *)(base + 0x184A) = 0x100;
-            *(u16 *)(base + 0x1882) = 0x100;
-        }
-        fn_8024A780(0x7F, 0, base[0xED0], 0, -1);
-    } else {
-        if (*(u32 *)arg4 & 1) {
-            *(s32 *)(base + 0x11C) = *(s32 *)((u8 *)arg4 + 4);
-            *(s32 *)(base + 0x120) = *(s32 *)((u8 *)arg4 + 8);
-        } else {
-            *(s32 *)(base + 0x11C) = -1;
-            *(s32 *)(base + 0x120) = -1;
-        }
-        if (*(u32 *)arg4 & 2) {
-            z = 0;
-            if (z < 0x10) {
-                val = *(u16 *)((u8 *)arg4 + 0xC);
-                *(u16 *)(base + 0x153A) = val;
-                *(u16 *)(base + 0x1572) = val;
-                *(u16 *)(base + 0x15AA) = val;
-                *(u16 *)(base + 0x15E2) = val;
-                *(u16 *)(base + 0x161A) = val;
-                *(u16 *)(base + 0x1652) = val;
-                *(u16 *)(base + 0x168A) = val;
-                *(u16 *)(base + 0x16C2) = val;
-                *(u16 *)(base + 0x16FA) = val;
-                *(u16 *)(base + 0x1732) = val;
-                *(u16 *)(base + 0x176A) = val;
-                *(u16 *)(base + 0x17A2) = val;
-                *(u16 *)(base + 0x17DA) = val;
-                *(u16 *)(base + 0x1812) = val;
-                *(u16 *)(base + 0x184A) = val;
-                *(u16 *)(base + 0x1882) = val;
-            }
-        } else {
-            z = 0;
-            if (z < 0x10) {
-                *(u16 *)(base + 0x153A) = 0x100;
-                *(u16 *)(base + 0x1572) = 0x100;
-                *(u16 *)(base + 0x15AA) = 0x100;
-                *(u16 *)(base + 0x15E2) = 0x100;
-                *(u16 *)(base + 0x161A) = 0x100;
-                *(u16 *)(base + 0x1652) = 0x100;
-                *(u16 *)(base + 0x168A) = 0x100;
-                *(u16 *)(base + 0x16C2) = 0x100;
-                *(u16 *)(base + 0x16FA) = 0x100;
-                *(u16 *)(base + 0x1732) = 0x100;
-                *(u16 *)(base + 0x176A) = 0x100;
-                *(u16 *)(base + 0x17A2) = 0x100;
-                *(u16 *)(base + 0x17DA) = 0x100;
-                *(u16 *)(base + 0x1812) = 0x100;
-                *(u16 *)(base + 0x184A) = 0x100;
-                *(u16 *)(base + 0x1882) = 0x100;
-            }
-        }
-        if (*(u32 *)arg4 & 8) {
-            k = 0;
-            off = 0;
-            while (k < ((u8 *)arg4)[0x12]) {
-                src = *(u8 **)((u8 *)arg4 + 0x14) + off;
-                base[0x324 + src[0]] = src[1];
-                fn_8024AD04((*(u8 **)((u8 *)arg4 + 0x14))[off + 1], 0);
-                off += 2;
-                k++;
-            }
-        }
-        if (*(u32 *)arg4 & 4) {
-            fn_8024A780(((u8 *)arg4)[0x10], *(u16 *)((u8 *)arg4 + 0xE), base[0xED0], 0, -1);
-            k = 0;
-            while (k < ((u8 *)arg4)[0x18]) {
-                fn_8024A780(((u8 *)arg4)[0x10], *(u16 *)((u8 *)arg4 + 0xE),
-                            (*(u8 **)((u8 *)arg4 + 0x1C))[k], 0, -1);
-                k++;
-            }
-        }
-    }
-
-    if (*(u32 *)((u8 *)arg3 + 0x10) & 0x80000000) {
-        *(u8 **)(base + 0x1504) = (u8 *)arg3 + *(u32 *)((u8 *)arg3 + 0x54);
-    } else {
-        *(u8 **)(base + 0x1504) = NULL;
-    }
-    flags = *(u32 *)((u8 *)arg3 + 0x10);
-    size = flags & 0x0FFFFFFF;
-    if (!(flags & 0x40000000)) {
-        size <<= 10;
-    }
-    row = base;
-    for (i = 0; i < 0x10; i++) {
-        *(u32 *)(row + 0x1510) = size;
-        fn_80247F1C((s32)(size >> 10), id, i);
-        if (*(u32 *)((u8 *)arg3 + 0xC) != 0) {
-            *(u8 **)(row + 0x1508) = (u8 *)arg3 + *(u32 *)((u8 *)arg3 + 0xC);
-            *(u8 **)(row + 0x150C) = *(u8 **)(row + 0x1508);
-        } else {
-            *(u8 **)(row + 0x1508) = NULL;
-        }
-        row[0x153E] = 0;
-        *(u16 *)(row + 0x153C) = 0;
-        row += 0x38;
-    }
-
-    tab = lbl_8034C924;
-    src = *(u8 **)arg3 + (u32)arg3;
-    dst = base;
-    ep = base;
-    for (ctr = 0x10; ctr != 0; ctr--) {
-        *tab = 0x7F;
-        *(s32 *)(dst + 0x36C) = 0;
-        if (*(u32 *)src != 0) {
-            p = (u8 *)arg3 + *(u32 *)src;
-            *(u8 **)(ep + 0x124) = p;
-            *(u8 **)(ep + 0x128) = p;
-        } else {
-            *(u8 **)(ep + 0x124) = NULL;
-            *(u8 **)(ep + 0x128) = NULL;
-        }
-        tab[1] = 0x7F;
-        *(s32 *)(dst + 0x398) = 0;
-        if (*(u32 *)(src + 4) != 0) {
-            p = (u8 *)arg3 + *(u32 *)(src + 4);
-            *(u8 **)(ep + 0x12C) = p;
-            *(u8 **)(ep + 0x130) = p;
-        } else {
-            *(u8 **)(ep + 0x12C) = NULL;
-            *(u8 **)(ep + 0x130) = NULL;
-        }
-        tab[2] = 0x7F;
-        *(s32 *)(dst + 0x3C4) = 0;
-        if (*(u32 *)(src + 8) != 0) {
-            p = (u8 *)arg3 + *(u32 *)(src + 8);
-            *(u8 **)(ep + 0x134) = p;
-            *(u8 **)(ep + 0x138) = p;
-        } else {
-            *(u8 **)(ep + 0x134) = NULL;
-            *(u8 **)(ep + 0x138) = NULL;
-        }
-        tab[3] = 0x7F;
-        *(s32 *)(dst + 0x3F0) = 0;
-        if (*(u32 *)(src + 0xC) != 0) {
-            p = (u8 *)arg3 + *(u32 *)(src + 0xC);
-            *(u8 **)(ep + 0x13C) = p;
-            *(u8 **)(ep + 0x140) = p;
-        } else {
-            *(u8 **)(ep + 0x13C) = NULL;
-            *(u8 **)(ep + 0x140) = NULL;
-        }
-        tab += 4;
-        dst += 0xB0;
-        src += 0x10;
-        ep += 0x20;
-    }
-
-    *(s32 *)(base + 0xE64) = 0;
-    *(s32 *)(base + 0xE68) = 0;
-    *(s32 *)(base + 0xE6C) = 0;
-    for (i = 0; i < 0x10; i++) {
-        fn_8025FB74(i, id, 1);
-    }
-
-    z = 0;
-    if (z < 0x10) {
-        *(u16 *)(base + 0xE70) = 0xFFFF;
-        *(u16 *)(base + 0xE76) = 0xFFFF;
-        *(u16 *)(base + 0xE7C) = 0xFFFF;
-        *(u16 *)(base + 0xE82) = 0xFFFF;
-        *(u16 *)(base + 0xE88) = 0xFFFF;
-        *(u16 *)(base + 0xE8E) = 0xFFFF;
-        *(u16 *)(base + 0xE94) = 0xFFFF;
-        *(u16 *)(base + 0xE9A) = 0xFFFF;
-        *(u16 *)(base + 0xEA0) = 0xFFFF;
-        *(u16 *)(base + 0xEA6) = 0xFFFF;
-        *(u16 *)(base + 0xEAC) = 0xFFFF;
-        *(u16 *)(base + 0xEB2) = 0xFFFF;
-        *(u16 *)(base + 0xEB8) = 0xFFFF;
-        *(u16 *)(base + 0xEBE) = 0xFFFF;
-        *(u16 *)(base + 0xEC4) = 0xFFFF;
-        *(u16 *)(base + 0xECA) = 0xFFFF;
-    }
-
-    for (i = 0; i < 0x10; i++) {
-        fn_8025FF6C(i, id);
-    }
-
-    if (arg2 != NULL) {
-        ep = (u8 *)arg2;
-        for (i = 0; i < 0x10; i++) {
-            v = ep[4];
-            *(u16 *)(lbl_8034BDD0 + (lbl_80368960 << 5) + (i * 2)) = 0xFFFF;
-            if (i != 9) {
-                j = base[0x14 + v];
-                if (j != 0xFF) {
-                    p = *(u8 **)(base + 0x10) + j * 6;
-                    q = base + i * 6;
-                    *(u16 *)(q + 0xE70) = *(u16 *)p;
-                    q[0xE72] = p[2];
-                    q[0xE73] = p[3];
-                    q[0xE74] = j;
-                }
-            } else {
-                j = base[0x98 + v];
-                if (j != 0xFF) {
-                    p = *(u8 **)(base + 0x94) + j * 6;
-                    q = base + i * 6;
-                    *(u16 *)(q + 0xE70) = *(u16 *)p;
-                    q[0xE72] = p[2];
-                    q[0xE73] = p[3];
-                    q[0xE74] = j;
-                }
-            }
-            fn_8025F534(7, i, id, ep[5]);
-            fn_8025F534(0xA, i, id, ep[6]);
-            fn_8025F534(0x5B, i, id, ep[7]);
-            fn_8025F534(0x5D, i, id, ep[8]);
-            ep += 5;
-        }
-    }
-
-    z = 0;
-    if (z < 0x10) {
-        u16 *t = (u16 *)(lbl_8034BDD0 + (id << 5));
-        t[0] = 0xFFFF; t[1] = 0xFFFF; t[2] = 0xFFFF; t[3] = 0xFFFF;
-        t[4] = 0xFFFF; t[5] = 0xFFFF; t[6] = 0xFFFF; t[7] = 0xFFFF;
-        t[8] = 0xFFFF; t[9] = 0xFFFF; t[10] = 0xFFFF; t[11] = 0xFFFF;
-        t[12] = 0xFFFF; t[13] = 0xFFFF; t[14] = 0xFFFF; t[15] = 0xFFFF;
-    }
-
-    z = 0;
-    if (z < 0x10) {
-        p = base;
-        for (ctr = 2; ctr != 0; ctr--) {
-            *(s32 *)(p + 0x152C) = 0; *(s32 *)(p + 0x1528) = 0;
-            *(s32 *)(p + 0x1534) = 0; *(s32 *)(p + 0x1530) = 0;
-            *(u8 *)(p + 0x1538) = 0;
-            *(s32 *)(p + 0x1564) = 0; *(s32 *)(p + 0x1560) = 0;
-            *(s32 *)(p + 0x156C) = 0; *(s32 *)(p + 0x1568) = 0;
-            *(u8 *)(p + 0x1570) = 0;
-            *(s32 *)(p + 0x159C) = 0; *(s32 *)(p + 0x1598) = 0;
-            *(s32 *)(p + 0x15A4) = 0; *(s32 *)(p + 0x15A0) = 0;
-            *(u8 *)(p + 0x15A8) = 0;
-            *(s32 *)(p + 0x15D4) = 0; *(s32 *)(p + 0x15D0) = 0;
-            *(s32 *)(p + 0x15DC) = 0; *(s32 *)(p + 0x15D8) = 0;
-            *(u8 *)(p + 0x15E0) = 0;
-            *(s32 *)(p + 0x160C) = 0; *(s32 *)(p + 0x1608) = 0;
-            *(s32 *)(p + 0x1614) = 0; *(s32 *)(p + 0x1610) = 0;
-            *(u8 *)(p + 0x1618) = 0;
-            *(s32 *)(p + 0x1644) = 0; *(s32 *)(p + 0x1640) = 0;
-            *(s32 *)(p + 0x164C) = 0; *(s32 *)(p + 0x1648) = 0;
-            *(u8 *)(p + 0x1650) = 0;
-            *(s32 *)(p + 0x167C) = 0; *(s32 *)(p + 0x1678) = 0;
-            *(s32 *)(p + 0x1684) = 0; *(s32 *)(p + 0x1680) = 0;
-            *(u8 *)(p + 0x1688) = 0;
-            *(s32 *)(p + 0x16B4) = 0; *(s32 *)(p + 0x16B0) = 0;
-            *(s32 *)(p + 0x16BC) = 0; *(s32 *)(p + 0x16B8) = 0;
-            *(u8 *)(p + 0x16C0) = 0;
-            p += 0x1C0;
-        }
-    }
-
-    base[0xF02] = 0;
-    if (arg4 != NULL && (*(u32 *)arg4 & 0x10)) {
-        fn_80244A84(sv);
-    }
-    saved = lbl_80368968;
-    lbl_80368968 = (StreamState *)sv;
-    fn_80246D48();
-    lbl_80368968 = saved;
+static inline u32 GetPublicId_3FB8(u32 seqId)
+{
+    u32 pub;
+    SeqInstance_3FB8 *si;
 
     do {
-        vid = lbl_80368958;
-        lbl_80368958 = (vid + 1) & 0x7FFFFFFF;
-        for (n = lbl_80368974; n != NULL; n = n->next) {
-            if (n->vid == vid) {
-                vid = 0xFFFFFFFF;
+        pub = lbl_80368958++;
+        lbl_80368958 &= 0x7FFFFFFF;
+        for (si = lbl_80368974; si != NULL; si = si->next) {
+            if (si->publicId == pub) {
+                pub = 0xFFFFFFFF;
                 break;
             }
         }
-        if (vid != 0xFFFFFFFF) {
-            for (n = lbl_80368970; n != NULL; n = n->next) {
-                if (n->vid == vid) {
-                    vid = 0xFFFFFFFF;
-                    break;
-                }
+        for (si = lbl_80368970; si != NULL; si = si->next) {
+            if (si->publicId == pub) {
+                pub = 0xFFFFFFFF;
+                break;
             }
         }
-    } while ((u32)(vid + 0x10000) == 0xFFFFFFFF);
-
-    lbl_8033F990[id].vid = vid;
-    return (s32)vid;
+    } while (pub == 0xFFFFFFFF);
+    return lbl_8033F990[seqId].publicId = pub;
 }
 
-void fn_80244A84(SynthVoice *sv);
+static inline void BuildTransTab_3FB8(u8 *tab, Page_3FB8 *pg)
+{
+    u8 i;
+
+    for (i = 0; i < 128; ++i) {
+        tab[i] = 0xFF;
+    }
+    for (i = 0; pg->index != 0xFF; ++pg, ++i) {
+        tab[pg->index] = i;
+    }
+}
+
+s32 fn_80243FB8(Page_3FB8 *norm, Page_3FB8 *drum, MidiSetup_3FB8 *midiSetup, Arr_3FB8 *arr,
+                PlayPara_3FB8 *para, u8 studio, u16 sgid)
+{
+    SeqInstance_3FB8 *nseq;
+    SeqInstance_3FB8 *bk;
+    u32 *tTab;
+    u32 bpm;
+    s32 i;
+    u32 seqId;
+
+    if ((nseq = lbl_8036896C) == NULL) {
+        return -1;
+    }
+    if ((lbl_8036896C = nseq->next) != NULL) {
+        lbl_8036896C->prev = NULL;
+    }
+    if ((nseq->next = lbl_80368974) != NULL) {
+        lbl_80368974->prev = nseq;
+    }
+    nseq->prev = NULL;
+    lbl_80368974 = nseq;
+    nseq->state = 1;
+    for (i = 0; i < 16; ++i) {
+        nseq->section[i].unk1C = 0;
+    }
+
+    seqId = nseq->index;
+    nseq->syncActive = 0;
+    nseq->normtab = norm;
+    nseq->drumtab = drum;
+    nseq->arrbase = arr;
+    nseq->groupID = sgid;
+
+    BuildTransTab_3FB8(nseq->normTrans, nseq->normtab);
+    BuildTransTab_3FB8(nseq->drumTrans, nseq->drumtab);
+
+    nseq->defVGroup = seqId + 23;
+    for (i = 0; i < 64; ++i) {
+        nseq->trackVolGroup[i] = nseq->defVGroup;
+    }
+    nseq->defStudio = studio;
+
+    if (para == NULL) {
+        nseq->trackMute[0] = 0xFFFFFFFF;
+        nseq->trackMute[1] = 0xFFFFFFFF;
+        for (i = 0; i < 16; ++i) {
+            nseq->section[i].speed = 0x100;
+        }
+        fn_8024A780(127, 0, nseq->defVGroup, 0, -1);
+    } else {
+        if (para->flags & 1) {
+            nseq->trackMute[0] = para->trackMute[0];
+            nseq->trackMute[1] = para->trackMute[1];
+        } else {
+            nseq->trackMute[0] = 0xFFFFFFFF;
+            nseq->trackMute[1] = 0xFFFFFFFF;
+        }
+        if (para->flags & 2) {
+            for (i = 0; i < 16; ++i) {
+                nseq->section[i].speed = para->speed;
+            }
+        } else {
+            for (i = 0; i < 16; ++i) {
+                nseq->section[i].speed = 0x100;
+            }
+        }
+        if (para->flags & 8) {
+            for (i = 0; i < para->numSeqVolDef; ++i) {
+                nseq->trackVolGroup[para->seqVolDef[i].track] = para->seqVolDef[i].volGroup;
+                fn_8024AD04(para->seqVolDef[i].volGroup, 0);
+            }
+        }
+        if (para->flags & 4) {
+            fn_8024A780(para->volume.target, para->volume.time, nseq->defVGroup, 0, -1);
+            for (i = 0; i < para->numFaded; ++i) {
+                fn_8024A780(para->volume.target, para->volume.time, para->faded[i], 0, -1);
+            }
+        }
+    }
+
+    if (arr->info & 0x80000000) {
+        nseq->tsTab = ARR_GET_3FB8(arr, arr->tsTab);
+    } else {
+        nseq->tsTab = NULL;
+    }
+    bpm = arr->info & 0x0FFFFFFF;
+    if (!(arr->info & 0x40000000)) {
+        bpm <<= 10;
+    }
+    for (i = 0; i < 16; ++i) {
+        nseq->section[i].bpm = bpm;
+        fn_80247F1C(bpm >> 10, seqId, i);
+        if (arr->mTrack != 0) {
+            nseq->section[i].mTrackBase = ARR_GET_3FB8(arr, arr->mTrack);
+            nseq->section[i].mTrackAddr = nseq->section[i].mTrackBase;
+        } else {
+            nseq->section[i].mTrackBase = NULL;
+        }
+        nseq->section[i].loopDisable = 0;
+        nseq->section[i].loopCnt = 0;
+    }
+
+    tTab = (u32 *)ARR_GET_3FB8(arr, arr->tTab);
+    for (i = 0; i < 64; ++i) {
+        lbl_8034C924[i] = 127;
+        nseq->pattern[i].addr = NULL;
+        if (tTab[i] != 0) {
+            nseq->track[i].addr = nseq->track[i].base = (void *)((u8 *)arr + tTab[i]);
+        } else {
+            nseq->track[i].addr = nseq->track[i].base = NULL;
+        }
+    }
+
+    nseq->unkE64 = 0;
+    nseq->unkE68 = 0;
+    nseq->unkE6C = 0;
+    for (i = 0; i < 16; ++i) {
+        fn_8025FB74(i, seqId, 1);
+    }
+    for (i = 0; i < 16; ++i) {
+        nseq->prgState[i].macId = 0xFFFF;
+    }
+    for (i = 0; i < 16; ++i) {
+        fn_8025FF6C(i, seqId);
+    }
+
+    if (midiSetup != NULL) {
+        for (i = 0; i < 16; ++i) {
+            DoPrgChange_3FB8(nseq, midiSetup->channel[i].program, i);
+            fn_8025F534(7, i, seqId, midiSetup->channel[i].volume);
+            fn_8025F534(10, i, seqId, midiSetup->channel[i].panning);
+            fn_8025F534(91, i, seqId, midiSetup->channel[i].reverb);
+            fn_8025F534(93, i, seqId, midiSetup->channel[i].chorus);
+        }
+    }
+
+    for (i = 0; i < 16; ++i) {
+        lbl_8034BDD0[seqId][i] = 0xFFFF;
+    }
+    for (i = 0; i < 16; ++i) {
+        nseq->section[i].unk20 = 0;
+        nseq->section[i].unk28 = 0;
+        nseq->section[i].unk30 = 0;
+    }
+
+    nseq->unkF02 = 0;
+    if (para != NULL && (para->flags & 0x10)) {
+        fn_80244A84(nseq);
+    }
+
+    bk = lbl_80368968;
+    lbl_80368968 = nseq;
+    fn_80246D48();
+    lbl_80368968 = bk;
+
+    return GetPublicId_3FB8(seqId);
+}
+
 #pragma global_optimizer on
 void fn_80244AE8(s32 arg0);
 
@@ -884,7 +756,6 @@ void *fn_80246070(u8 arg0);
 #pragma opt_strength_reduction off
 StreamQueueNode *fn_80246288(StreamQueueNode *arg0, u8 arg1, u32 *arg2);
 #pragma opt_strength_reduction reset
-void fn_80246D48(void);
 #pragma dont_inline reset
 
 #pragma opt_strength_reduction off

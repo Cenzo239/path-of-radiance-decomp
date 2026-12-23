@@ -13,12 +13,10 @@ else *(SoundBucketNode **)(lbl_8034C964+node->index*12+offset)=node->next;
 }
 extern u64 lbl_8029F3D0[4];
 extern u32 lbl_8029F3F0[4];
-extern u8 lbl_8034D034[];
 extern f32 lbl_802A4590[512];
 extern u32 lbl_803596F0[8];
 extern u32 lbl_8029F400[8];
 extern u32 lbl_8029F420[4];
-extern u8 lbl_8034CBB4[];
 
 typedef struct AudioGroupSlot { void *node; s32 id; void *data; } AudioGroupSlot;
 typedef struct AudioGroupState { u8 pad[8]; s16 count; u16 padA; AudioGroupSlot slots[128]; } AudioGroupState;
@@ -154,7 +152,7 @@ extern s32 lbl_803689A8;
 extern u8 lbl_803548B8[1536];
 extern u16 lbl_80368A08;
 extern u16 lbl_8035A510[];
-extern u16 lbl_8035D118[256];
+extern u32 lbl_8035D118[8][16];
 extern u16 lbl_80361A98[4288];
 extern f32 lbl_802831BC[];
 extern f64 lbl_8036C348;
@@ -834,7 +832,7 @@ s32 fn_80260A7C(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 
 static inline u32 Sound_TakeChannelFlag(u32 index, u32 channel, u32 set)
 {
-    extern u16 lbl_8035D118[256];
+    extern u32 lbl_8035D118[8][16];
     extern u32 lbl_802A1E10[];
     u32 *row = (u32 *)((u8 *)lbl_8035D118 + ((set & 0xFF) << 6));
     u32 mask = lbl_802A1E10[index & 0xFF];
@@ -846,120 +844,123 @@ static inline u32 Sound_TakeChannelFlag(u32 index, u32 channel, u32 set)
 s32 fn_80260B30(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
 
 
+/* MusyX inpInit: default controller routing of a voice, or (NULL) the global input state. */
+typedef struct CtrlSource_0BE4 { u8 midiCtrl; u8 combine; s32 scale; } CtrlSource_0BE4;
+typedef struct CtrlDest_0BE4 { CtrlSource_0BE4 source[4]; u16 oldValue; u8 numSource; } CtrlDest_0BE4;
+typedef struct SVoice_0BE4 {
+    u8 pad0[0xA8];
+    u8 unkA8;
+    u8 padA9[0x1D8 - 0xA9];
+    u8 unk1D8;
+    u8 unk1D9;
+    u8 pad1DA[0x220 - 0x1DA];
+    u32 midiDirtyFlags;
+    CtrlDest_0BE4 inpVolume;
+    CtrlDest_0BE4 inpPanning;
+    CtrlDest_0BE4 inpSurroundPanning;
+    CtrlDest_0BE4 inpPitchBend;
+    CtrlDest_0BE4 inpDoppler;
+    CtrlDest_0BE4 inpModulation;
+    CtrlDest_0BE4 inpPedal;
+    CtrlDest_0BE4 inpPortamento;
+    CtrlDest_0BE4 inpPreAuxA;
+    CtrlDest_0BE4 inpReverb;
+    CtrlDest_0BE4 inpPreAuxB;
+    CtrlDest_0BE4 inpPostAuxB;
+    CtrlDest_0BE4 inpTremolo;
+    CtrlDest_0BE4 inpFilterSwitch;
+    CtrlDest_0BE4 inpFilterParameter;
+} SVoice_0BE4;
+extern CtrlDest_0BE4 lbl_8034D034[8][4];
+extern CtrlDest_0BE4 lbl_8034CBB4[8][4];
+extern s32 lbl_80368ACC;
+extern s32 lbl_80368AC8;
+
+static inline void ResetGlobalMidiDirtyFlags_0BE4(void)
+{
+    u32 i;
+    u32 j;
+
+    for (i = 0; i < 8; ++i) {
+        for (j = 0; j < 16; ++j) {
+            lbl_8035D118[i][j] = 0xFF;
+        }
+    }
+}
+
 void fn_80260BE4(u8 *arg0)
 {
-    extern u8 lbl_8034D034[];
-    extern u8 lbl_8034CBB4[];
-    extern s32 lbl_80368ACC;
-    extern s32 lbl_80368AC8;
+    SVoice_0BE4 *svoice = (SVoice_0BE4 *)arg0;
+    u32 i;
+    u32 s;
 
-    s32 i;
-    u8 *a;
-    u8 *b;
-    u8 *q;
-
-    if (arg0 != 0) {
-        arg0[0x224] = 7;
-        arg0[0x225] = 0;
-        *(u32 *)(arg0 + 0x228) = 0x10000;
-        arg0[0x22C] = 0x0B;
-        arg0[0x22D] = 2;
-        *(u32 *)(arg0 + 0x230) = 0x10000;
-        arg0[0x246] = 2;
-        arg0[0x248] = 10;
-        arg0[0x249] = 0;
-        *(u32 *)(arg0 + 0x24C) = 0x10000;
-        arg0[0x26A] = 1;
-        arg0[0x26C] = 0x83;
-        arg0[0x26D] = 0;
-        *(u32 *)(arg0 + 0x270) = 0x10000;
-        arg0[0x28E] = 1;
-        arg0[0x290] = 0x80;
-        arg0[0x291] = 0;
-        *(u32 *)(arg0 + 0x294) = 0x10000;
-        arg0[0x2B2] = 1;
-        arg0[0x2D8] = 1;
-        arg0[0x2D9] = 0;
-        *(u32 *)(arg0 + 0x2DC) = 0x10000;
-        arg0[0x2FA] = 1;
-        arg0[0x2FC] = 0x40;
-        arg0[0x2FD] = 0;
-        *(u32 *)(arg0 + 0x300) = 0x10000;
-        arg0[0x31E] = 1;
-        arg0[0x320] = 0x41;
-        arg0[0x321] = 0;
-        *(u32 *)(arg0 + 0x324) = 0x10000;
-        arg0[0x342] = 1;
-        arg0[0x366] = 0;
-        arg0[0x368] = 0x5B;
-        arg0[0x369] = 0;
-        *(u32 *)(arg0 + 0x36C) = 0x10000;
-        arg0[0x38A] = 1;
-        arg0[0x3AE] = 0;
-        arg0[0x3B0] = 0x5D;
-        arg0[0x3B1] = 0;
-        *(u32 *)(arg0 + 0x3B4) = 0x10000;
-        arg0[0x3D2] = 1;
-        arg0[0x2B4] = 0x84;
-        arg0[0x2B5] = 0;
-        *(u32 *)(arg0 + 0x2B8) = 0x10000;
-        arg0[0x2D6] = 1;
-        arg0[0x3F6] = 0;
-        arg0[0x3F8] = 0x4F;
-        arg0[0x3F9] = 0;
-        *(u32 *)(arg0 + 0x3FC) = 0x10000;
-        arg0[0x41A] = 1;
-        arg0[0x41C] = 0x1F;
-        arg0[0x41D] = 0;
-        *(u32 *)(arg0 + 0x420) = 0x10000;
-        arg0[0x43E] = 1;
-        *(u32 *)(arg0 + 0x220) = 0x7FFF;
-        arg0[0x1D8] = 0;
-        arg0[0x1D9] = 0;
-        arg0[0xA8] = 0;
+    if (svoice != NULL) {
+        svoice->inpVolume.source[0].midiCtrl = 7;
+        svoice->inpVolume.source[0].combine = 0;
+        svoice->inpVolume.source[0].scale = 0x10000;
+        svoice->inpVolume.source[1].midiCtrl = 11;
+        svoice->inpVolume.source[1].combine = 2;
+        svoice->inpVolume.source[1].scale = 0x10000;
+        svoice->inpVolume.numSource = 2;
+        svoice->inpPanning.source[0].midiCtrl = 10;
+        svoice->inpPanning.source[0].combine = 0;
+        svoice->inpPanning.source[0].scale = 0x10000;
+        svoice->inpPanning.numSource = 1;
+        svoice->inpSurroundPanning.source[0].midiCtrl = 0x83;
+        svoice->inpSurroundPanning.source[0].combine = 0;
+        svoice->inpSurroundPanning.source[0].scale = 0x10000;
+        svoice->inpSurroundPanning.numSource = 1;
+        svoice->inpPitchBend.source[0].midiCtrl = 0x80;
+        svoice->inpPitchBend.source[0].combine = 0;
+        svoice->inpPitchBend.source[0].scale = 0x10000;
+        svoice->inpPitchBend.numSource = 1;
+        svoice->inpModulation.source[0].midiCtrl = 1;
+        svoice->inpModulation.source[0].combine = 0;
+        svoice->inpModulation.source[0].scale = 0x10000;
+        svoice->inpModulation.numSource = 1;
+        svoice->inpPedal.source[0].midiCtrl = 0x40;
+        svoice->inpPedal.source[0].combine = 0;
+        svoice->inpPedal.source[0].scale = 0x10000;
+        svoice->inpPedal.numSource = 1;
+        svoice->inpPortamento.source[0].midiCtrl = 0x41;
+        svoice->inpPortamento.source[0].combine = 0;
+        svoice->inpPortamento.source[0].scale = 0x10000;
+        svoice->inpPortamento.numSource = 1;
+        svoice->inpPreAuxA.numSource = 0;
+        svoice->inpReverb.source[0].midiCtrl = 0x5B;
+        svoice->inpReverb.source[0].combine = 0;
+        svoice->inpReverb.source[0].scale = 0x10000;
+        svoice->inpReverb.numSource = 1;
+        svoice->inpPreAuxB.numSource = 0;
+        svoice->inpPostAuxB.source[0].midiCtrl = 0x5D;
+        svoice->inpPostAuxB.source[0].combine = 0;
+        svoice->inpPostAuxB.source[0].scale = 0x10000;
+        svoice->inpPostAuxB.numSource = 1;
+        svoice->inpDoppler.source[0].midiCtrl = 0x84;
+        svoice->inpDoppler.source[0].combine = 0;
+        svoice->inpDoppler.source[0].scale = 0x10000;
+        svoice->inpDoppler.numSource = 1;
+        svoice->inpTremolo.numSource = 0;
+        svoice->inpFilterSwitch.source[0].midiCtrl = 0x4F;
+        svoice->inpFilterSwitch.source[0].combine = 0;
+        svoice->inpFilterSwitch.source[0].scale = 0x10000;
+        svoice->inpFilterSwitch.numSource = 1;
+        svoice->inpFilterParameter.source[0].midiCtrl = 0x1F;
+        svoice->inpFilterParameter.source[0].combine = 0;
+        svoice->inpFilterParameter.source[0].scale = 0x10000;
+        svoice->inpFilterParameter.numSource = 1;
+        svoice->midiDirtyFlags = 0x7FFF;
+        svoice->unk1D8 = 0;
+        svoice->unk1D9 = 0;
+        svoice->unkA8 = 0;
     } else {
-    for (a = lbl_8034D034, b = lbl_8034CBB4, i = 0; i < 2; i++) {
-        a[0x22] = 0; b[0x22] = 0;
-        a[0x46] = 0; b[0x46] = 0;
-        a[0x6A] = 0; b[0x6A] = 0;
-        a[0x8E] = 0; b[0x8E] = 0;
-        a[0xB2] = 0; b[0xB2] = 0;
-        a[0xD6] = 0; b[0xD6] = 0;
-        a[0xFA] = 0; b[0xFA] = 0;
-        a[0x11E] = 0; b[0x11E] = 0;
-        a[0x142] = 0; b[0x142] = 0;
-        a[0x166] = 0; b[0x166] = 0;
-        a[0x18A] = 0; b[0x18A] = 0;
-        a[0x1AE] = 0; b[0x1AE] = 0;
-        a[0x1D2] = 0; b[0x1D2] = 0;
-        a[0x1F6] = 0; b[0x1F6] = 0;
-        a[0x21A] = 0; b[0x21A] = 0;
-        a[0x23E] = 0; b[0x23E] = 0;
-        a += 0x240;
-        b += 0x240;
-    }
-
-    for (q = (u8 *)lbl_8035D118, i = 0; i < 8; i++) {
-        u32 *p = (u32 *)q;
-        p[0] = 0xFF;
-        p[1] = 0xFF;
-        p[2] = 0xFF;
-        p[3] = 0xFF;
-        p[4] = 0xFF;
-        p[5] = 0xFF;
-        p[6] = 0xFF;
-        p[7] = 0xFF;
-        p[8] = 0xFF;
-        p[9] = 0xFF;
-        p[10] = 0xFF;
-        p[11] = 0xFF;
-        p[12] = 0xFF;
-        p[13] = 0xFF;
-        p[14] = 0xFF;
-        p[15] = 0xFF;
-        q += 0x40;
-    }
-
+        for (s = 0; s < 8; ++s) {
+            for (i = 0; i < 4; ++i) {
+                lbl_8034D034[s][i].numSource = 0;
+                lbl_8034CBB4[s][i].numSource = 0;
+            }
+        }
+        ResetGlobalMidiDirtyFlags_0BE4();
     }
     lbl_80368ACC = 0x50;
     lbl_80368AC8 = 0x3E80;
@@ -1015,40 +1016,76 @@ return result;
 }
 }
 
-#pragma dont_inline on
-void fn_80261014(SynthVmState *arg0, s32 arg1, s32 arg2) {
- int fn_8025F534(s32,s32,u8,s32); /* its definition's (K&R) parameter types */
- s32 value;
- u32 bank,channel;
- u16 v;
- u32 a,b,c;
- u32 param;
- s32 mapped;
- if((s16)arg2<0) arg2=0; else arg2=(s16)arg2>0x3FFF?0x3FFF:(s16)arg2;
- value=(s16)arg2;
- param=(u8)arg1;
- mapped=arg1;
- switch(param) {
- case 128:mapped=128;break;case 129:mapped=130;break;
- case 130:mapped=160;break;case 131:mapped=161;break;
- case 132:mapped=131;break;case 133:mapped=132;break;
- case 134:mapped=162;break;case 135:mapped=163;break;
- case 136:mapped=164;break;
- }
- switch((u8)mapped) {case 160:case 161:break;default:
- channel=((u8*)arg0)[0x121];
- if(channel!=255) {
- bank=((u8*)arg0)[0x122];
- if(channel!=255) {
- if((u8)arg1<0x40U) {v=value;a=param&31;fn_8025F534(a,channel,bank,(u8)(v>>7));fn_8025F534((u8)(a+32),channel,bank,v&127);}
- else if((u8)arg1==128||(u8)arg1==129) {v=value;b=param&254;fn_8025F534(b,channel,bank,(u8)(v>>7));fn_8025F534((u8)(b+1),channel,bank,v&127);}
- else if((u8)arg1==132||(u8)arg1==133) {v=value;c=param&254;fn_8025F534(c,channel,bank,(u8)(v>>7));fn_8025F534((u8)(c+1),channel,bank,v&127);}
- else fn_8025F534(arg1,channel,bank,(u8)((u16)value>>7));
- }
- }
- }
+static inline u8 TranslateExCtrl_1014(u8 ctrl)
+{
+    switch (ctrl) {
+    case 0x80:
+        ctrl = 0x80;
+        break;
+    case 0x81:
+        ctrl = 0x82;
+        break;
+    case 0x82:
+        ctrl = 0xA0;
+        break;
+    case 0x83:
+        ctrl = 0xA1;
+        break;
+    case 0x84:
+        ctrl = 0x83;
+        break;
+    case 0x85:
+        ctrl = 0x84;
+        break;
+    case 0x86:
+        ctrl = 0xA2;
+        break;
+    case 0x87:
+        ctrl = 0xA3;
+        break;
+    case 0x88:
+        ctrl = 0xA4;
+        break;
+    }
+    return ctrl;
 }
-#pragma dont_inline reset
+
+static inline void SetMidiCtrl14_1014(u8 ctrl, u8 channel, u8 set, u16 value)
+{
+    int fn_8025F534(u8, u8, u8, u8); /* inpSetMidiCtrl(ctrl, channel, set, value) */
+
+    if (channel == 0xFF) {
+        return;
+    }
+    if (ctrl < 0x40) {
+        fn_8025F534(ctrl & 0x1F, channel, set, value >> 7);
+        fn_8025F534((u8)((ctrl & 0x1F) + 0x20), channel, set, value & 0x7F);
+    } else if (ctrl == 0x80 || ctrl == 0x81) {
+        fn_8025F534(ctrl & 0xFE, channel, set, value >> 7);
+        fn_8025F534((u8)((ctrl & 0xFE) + 1), channel, set, value & 0x7F);
+    } else if (ctrl == 0x84 || ctrl == 0x85) {
+        fn_8025F534(ctrl & 0xFE, channel, set, value >> 7);
+        fn_8025F534((u8)((ctrl & 0xFE) + 1), channel, set, value & 0x7F);
+    } else {
+        fn_8025F534(ctrl, channel, set, value >> 7);
+    }
+}
+
+/* MusyX: set a 14-bit controller of a voice's MIDI channel (aux controllers 160/161 are skipped). */
+void fn_80261014(SynthVmState *arg0, u8 ctrl, s16 value) {
+
+    value = value < 0 ? 0 : value > 0x3FFF ? 0x3FFF : value;
+    switch (TranslateExCtrl_1014(ctrl)) {
+    case 160:
+    case 161:
+        break;
+    default:
+        if (((u8 *)arg0)[0x121] != 0xFF) {
+            SetMidiCtrl14_1014(ctrl, ((u8 *)arg0)[0x121], ((u8 *)arg0)[0x122], value);
+        }
+        break;
+    }
+}
 u16 fn_802611F8(void);
 
 

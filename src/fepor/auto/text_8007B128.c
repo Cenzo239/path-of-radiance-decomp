@@ -965,20 +965,20 @@ void fn_8007B1C4(void *arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4) {
     void fn_800076AC(u8, u8, u8, u8);
     void fn_80007884(void);
     extern f32 lbl_803693D4;
-    u8 tint;
-    s16 x;
-    s16 y;
-    u32 pad;
-    void *obj;
-    void *info;
-    void **pp;
     void *entry;
+    u32 pad;
+    void **pp;
+    void *info;
+    u8 tint;
     s32 w;
     s32 h;
     s32 w2;
-    s32 h2;
-    f32 scale;
+    void *obj;
     s32 mode;
+    s16 x;
+    s16 y;
+    f32 scale;
+    s32 h2;
 
     mode = arg4;
     obj = arg0;
@@ -1008,7 +1008,7 @@ void fn_8007B1C4(void *arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4) {
         w = *(u16 *)((u8 *)entry + 2);
         h = *(u16 *)((u8 *)entry + 0);
         if ((*(u16 *)((u8 *)obj + 0x46) & 1) != 0) {
-            x = w - x;
+            x = w - (s32)x;
         }
         x += arg1 - (w >> 1);
         y += arg2 - h;
@@ -1024,12 +1024,12 @@ void fn_8007B1C4(void *arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4) {
         fn_8000A248();
         fn_80007898(1);
         if ((*(u16 *)((u8 *)obj + 0x46) & 1) != 0) {
-            scale = *(f32 *)((u8 *)obj + 0x4C);
             fn_80007838((f32)x, (f32)y, (f32)w2, lbl_803693D4);
+            scale = *(f32 *)((u8 *)obj + 0x4C);
             fn_80007818((f32)w2 * scale + (f32)x, (f32)h2 * scale + (f32)y, lbl_803693D4, (f32)h2);
         } else {
-            scale = *(f32 *)((u8 *)obj + 0x4C);
             fn_80007838((f32)x, (f32)y, lbl_803693D4, lbl_803693D4);
+            scale = *(f32 *)((u8 *)obj + 0x4C);
             fn_80007818((f32)w2 * scale + (f32)x, (f32)h2 * scale + (f32)y, (f32)w2, (f32)h2);
         }
         fn_800076AC(tint, tint, tint, pad);

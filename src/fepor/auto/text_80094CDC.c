@@ -4,7 +4,7 @@
 static inline u8 Item_CheckUnitFlags(void *unit, u64 flags) {
     u8 fn_80105BC0(void *, s32);
     if (flags & 0x200) {
-        if (fn_80105BC0((u8 *)unit + 0x1BC, 9)) return 1;
+        if (fn_80105BC0(((struct UnitSk_4CDC { u8 pad[0x1BC]; u8 skills[4]; } *)unit)->skills, 9)) return 1;
         return 0;
     }
     if (((*((u8 *)unit + 0x1A5) >> 4) & 7) == 0) return 1;
@@ -168,123 +168,104 @@ s32 fn_80094ABC(void *arg0, void **arg1);
 
 
 s32 fn_80094C10(s32 unit, void *item);
+typedef struct ItemSlot_4CDC { void *item; u8 pad4; u8 used : 1; u8 rest : 7; u8 pad6[2]; } ItemSlot_4CDC;
+static inline u8 Item_CheckStaff(void *unit, void *item) {
+    u8 fn_800940B0(void *, void *);
+    if (*(u64 *)((u8 *)item + 0x38) & 0x10) return fn_800940B0(unit, item);
+    return 0;
+}
+#pragma use_lmw_stmw off
+#pragma optimization_level 2
+#pragma opt_common_subs off
 void *fn_80094CDC(void *arg0, s32 arg1) {
     void **fn_80037BBC(void *, s32);
     u8 fn_800940B0(void *, void *);
     void *fn_8009542C(void *, s32);
     u8 fn_80105BC0(void *, s32);
-    void **slot;
     void *obj;
-    u8 ok;
-    u8 result;
-    u64 flags;
-    s32 var_r29;
-    s32 var_r30;
+    void **slot;
+    s32 i;
+    s32 cnt;
     void *entry;
+    u8 *base;
+    void *it;
+    void *it2;
+    void *it3;
+    u8 result;
 
     if (arg1 < 4) {
         if (fn_80105BC0((u8 *)arg0 + 0x1BC, 8) != 0) {
             return fn_80037BBC(arg0, 0);
         }
-        var_r30 = 0;
-        var_r29 = 0;
+        i = 0;
         do {
-            slot = fn_80037BBC(arg0, var_r30);
-            {
-                u8 t = *((u8 *)slot + 5);
-                var_r30 += 1;
-                *((u8 *)slot + 5) = (u8)__rlwimi(t, var_r29, 7, 24, 24);
-            }
-        } while (var_r30 < 4);
+            ((ItemSlot_4CDC *)fn_80037BBC(arg0, i))->used = 0;
+            i += 1;
+        } while (i < 4);
         if (arg1 >= 0) {
             slot = fn_80037BBC(arg0, arg1);
-            obj = *slot;
-            if (Item_CheckUse(arg0, obj, *(u64 *)((u8 *)obj + 0x38), 1) == 0) {
+            it = *slot;
+            if (Item_CheckUse(arg0, it, *(u64 *)((u8 *)it + 0x38), 1) == 0) {
                 return NULL;
             }
         } else {
-            var_r30 = 0;
-            for (;;) {
-                slot = fn_80037BBC(arg0, var_r30);
+            arg1 = 0;
+            do {
+                slot = fn_80037BBC(arg0, arg1);
                 obj = *slot;
                 if (((u32)(-(s32)obj | (s32)obj) >> 31) == 0) {
-                    return NULL;
+                    break;
                 }
                 result = Item_CheckUseMask(arg0, obj, *(u64 *)((u8 *)obj + 0x38), 1);
                 if (result != 0) {
-                    break;
+                    goto found;
                 }
-                var_r30 += 1;
-                if (var_r30 >= 4) {
-                    return NULL;
-                }
-            }
+                arg1++;
+            } while (arg1 < 4);
+            return NULL;
         }
-        {
-            u8 t = *((u8 *)slot + 5);
-            s32 one = 1;
-            *((u8 *)slot + 5) = (u8)__rlwimi(t, one, 7, 24, 24);
-        }
+    found:
+        ((ItemSlot_4CDC *)slot)->used = 1;
         return fn_8009542C(arg0, -1);
     }
 
-    var_r29 = 0;
-    {
-        u8 t;
-        t = *((u8 *)arg0 + 0x1F1);
-        *((u8 *)arg0 + 0x1F1) = (u8)__rlwimi(t, var_r29, 7, 24, 24);
-        t = *((u8 *)arg0 + 0x1F9);
-        *((u8 *)arg0 + 0x1F9) = (u8)__rlwimi(t, var_r29, 7, 24, 24);
-        t = *((u8 *)arg0 + 0x201);
-        *((u8 *)arg0 + 0x201) = (u8)__rlwimi(t, var_r29, 7, 24, 24);
-        t = *((u8 *)arg0 + 0x209);
-        *((u8 *)arg0 + 0x209) = (u8)__rlwimi(t, var_r29, 7, 24, 24);
-    }
+    cnt = 0;
+    ((ItemSlot_4CDC *)((u8 *)arg0 + 0x1EC))[0].used = 0;
+    ((ItemSlot_4CDC *)((u8 *)arg0 + 0x1EC))[1].used = 0;
+    ((ItemSlot_4CDC *)((u8 *)arg0 + 0x1EC))[2].used = 0;
+    ((ItemSlot_4CDC *)((u8 *)arg0 + 0x1EC))[3].used = 0;
     if (arg1 - 4 >= 0) {
-        entry = (u8 *)arg0 + (((arg1 - 4) << 3) + 0x1EC);
-        obj = *(void **)entry;
-        flags = *(u64 *)((u8 *)obj + 0x38);
-        if ((flags & 0x10) == 0) {
-            result = 0;
-        } else {
-            result = fn_800940B0(arg0, obj);
-        }
-        if (result != 0) {
-            u8 t = *((u8 *)entry + 5);
-            s32 one = 1;
-            *((u8 *)entry + 5) = (u8)__rlwimi(t, one, 7, 24, 24);
+        arg1 = ((arg1 - 4) << 3) + 0x1EC;
+        entry = (u8 *)arg0 + arg1;
+        it2 = *(void **)entry;
+        if (Item_CheckStaff(arg0, it2)) {
+            ((ItemSlot_4CDC *)entry)->used = 1;
         } else {
             entry = NULL;
         }
-        return entry;
+        goto done;
     }
-    {
-        u8 *base = arg0;
-        var_r29 = 0;
-        for (;;) {
-            obj = *(void **)(base + 0x1EC);
-            entry = base + 0x1EC;
-            if (((u32)(-(s32)obj | (s32)obj) >> 31) == 0) {
-                return NULL;
-            }
-            result = 0;
-            if (((*(u64 *)((u8 *)obj + 0x38)) & 0x10) != 0) {
-                result = fn_800940B0(arg0, obj);
-            }
-            if (result != 0) {
-                u8 t = *((u8 *)entry + 5);
-                s32 one = 1;
-                *((u8 *)entry + 5) = (u8)__rlwimi(t, one, 7, 24, 24);
-                return entry;
-            }
-            var_r29 += 1;
-            base += 8;
-            if (var_r29 >= 4) {
-                return NULL;
-            }
+    base = arg0;
+    do {
+        it3 = *(void **)(base + 0x1EC);
+        entry = base + 0x1EC;
+        if (((u32)(-(s32)it3 | (s32)it3) >> 31) == 0) {
+            break;
         }
-    }
+        if (Item_CheckStaff(arg0, it3)) {
+            ((ItemSlot_4CDC *)entry)->used = 1;
+            goto done;
+        }
+        cnt++;
+        base += 8;
+    } while (cnt < 4);
+    entry = NULL;
+done:
+    return entry;
 }
+#pragma opt_common_subs reset
+#pragma optimization_level reset
+#pragma use_lmw_stmw reset
 #pragma use_lmw_stmw off
 #pragma optimization_level 2
 void *fn_80095070(void *arg0, s32 arg1);

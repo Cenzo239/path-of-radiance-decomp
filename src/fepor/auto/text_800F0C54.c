@@ -2921,6 +2921,71 @@ z=fn_8002300C(lbl_802CA518,x,y,3);
 }fn_80066D00(-1);
 }
 #pragma pop
+static inline s8 PathFind_F0F90(u8 *path, s8 x, s8 y) {
+    s32 i;
+    for (i = 0; i < (s8)path[0x100]; i++) {
+        if (x == (s8)path[i] && (s8)path[i + 0x40] == y) {
+            return i;
+        }
+    }
+    return -1;
+}
+#define ABS_F0F90(v) ((v) < 0 ? -(v) : (v))
+static inline void PathFill_F0F90(u8 *path) {
+    extern u8 lbl_802CA518[];
+    void fn_80022FD8(void *, s32);
+    void fn_800213D0(void *, s32, s32, s32, s32, s32);
+    s32 len;
+    fn_80022FD8(lbl_802CA518, 6);
+    len = (s8)path[0x100];
+    fn_800213D0(lbl_802CA518, path[len], path[len + 0x40], ((s8 *)path)[len + 0x80], 1, 1);
+}
+static inline void PathFollow_F0F90(u8 *path, s32 tx, s32 ty) {
+    extern u8 lbl_802CA518[];
+    void fn_800F1494(void *, s32, s32);
+    u8 *fn_8001FC40(void *, s32, s32);
+    void fn_80022FD8(void *, s32);
+    s32 len;
+    s32 cy;
+    s32 cx;
+    u8 *route;
+    route = fn_8001FC40(lbl_802CA518, tx, ty);
+    fn_80022FD8(lbl_802CA518, 5);
+    len = (s8)path[0x100];
+    cx = path[len];
+    cy = path[len + 0x40];
+    for (;;) {
+        switch (*route++) {
+        case 8:
+            cy--;
+            break;
+        case 4:
+            cy++;
+            break;
+        case 1:
+            cx--;
+            break;
+        case 2:
+            cx++;
+            break;
+        case 16:
+            return;
+        }
+        fn_800F1494(path, cx, cy);
+    }
+}
+static inline u8 PathRepeats_F0F90(u8 *path) {
+    s32 i;
+    s32 j;
+    for (i = (s8)path[0x100]; i >= 0; i--) {
+        for (j = i - 1; j >= 0; j--) {
+            if ((s8)path[i] == (s8)path[j] && (s8)path[i + 0x40] == (s8)path[j + 0x40]) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 void fn_800F0F90(u16 *arg0, s32 arg1, s32 arg2)
 {
     extern u8 lbl_802CA518[];
@@ -2934,7 +2999,7 @@ void fn_800F0F90(u16 *arg0, s32 arg1, s32 arg2)
     u8 *path;
     u8 *route;
     s32 length;
-    s32 index;
+    s8 found;
     s32 i;
     s32 j;
     s32 x;
@@ -2949,32 +3014,22 @@ void fn_800F0F90(u16 *arg0, s32 arg1, s32 arg2)
     s32 tileOffset;
 
     path = (u8 *)arg0;
-    length = (s8)path[0x100];
-
-    if ((s8)arg1 == (s8)path[length] &&
-        (s8)arg2 == (s8)path[length + 0x40]) {
+    if ((s8)arg1 == (s8)path[(s8)path[0x100]] &&
+        (s8)arg2 == (s8)path[(s8)path[0x100] + 0x40]) {
         return;
     }
 
     x = (s8)arg1;
     y = (s8)arg2;
 
-    tileOffset = (x + (y << 6)) << 1;
-    if (*(s16 *)(lbl_802CA518 + 0x610E + tileOffset) < 0) {
+    tileOffset = x + (y << 6);
+    if (((s16 *)(lbl_802CA518 + 0x610E))[tileOffset] < 0) {
         return;
     }
 
-    for (index = 0; index < length; index++) {
-        if (x == (s8)path[index] &&
-            y == (s8)path[index + 0x40]) {
-            index = (s8)index;
-            goto index_found;
-        }
-    }
-    index = -1;
-index_found:
-    if ((s8)index >= 0) {
-        path[0x100] = (u8)(index - 1);
+    found = PathFind_F0F90(path, x, y);
+    if (found >= 0) {
+        path[0x100] = found - 1;
 
         if ((s8)path[0x100] < 0) {
             path[0] = (u8)arg1;
@@ -2989,179 +3044,43 @@ index_found:
 
     distance = (s16)fn_8002134C(lbl_802CA518, arg1, arg2);
     length = (s8)path[0x100];
-    oldX = (s8)path[length];
-    oldY = (s8)path[length + 0x40];
 
     if ((s8)path[length + 0x80] >= distance) {
-        dy = y - oldY;
-        if (dy < 0) {
+        dy = y - (s8)path[length + 0x40];
+        if (dy >= 0) {
+        } else {
             dy = -dy;
         }
-        dx = x - oldX;
-        if (dx < 0) {
+        dx = x - (s8)path[length];
+        if (dx >= 0) {
+        } else {
             dx = -dx;
         }
 
-        if (dy + dx == 1) {
-            if ((u8)fn_8001F85C(lbl_802CA518, arg1, arg2, oldX, oldY) != 0) {
+        if (dx + dy == 1) {
+            if ((u8)fn_8001F85C(lbl_802CA518, arg1, arg2, path[length], path[length + 0x40]) != 0) {
                 fn_800F1494(path, arg1, arg2);
                 return;
             }
         }
     }
 
-    fn_80022FD8(lbl_802CA518, 6);
-    length = (s8)path[0x100];
-
-    fn_800213D0(
-        lbl_802CA518,
-        path[length],
-        path[length + 0x40],
-        (s8)path[length + 0x80],
-        1,
-        1
-    );
-
+    PathFill_F0F90(path);
     fn_80022FD8(lbl_802CA518, 5);
 
-    if (*(s16 *)(lbl_802CA518 + 0x818E + tileOffset) < 0) {
+    if (((s16 *)(lbl_802CA518 + 0x818E))[tileOffset] < 0) {
         path[0x100] = 0;
-
-        fn_80022FD8(lbl_802CA518, 6);
-        fn_800213D0(
-            lbl_802CA518,
-            path[0],
-            path[0x40],
-            *(s8 *)(path + 0x80),
-            1,
-            1
-        );
-
-        route = fn_8001FC40(lbl_802CA518, arg1, arg2);
-        fn_80022FD8(lbl_802CA518, 5);
-
-        length = (s8)path[0x100];
-        oldX = path[length];
-        oldY = path[length + 0x40];
-
-        for (;;) {
-            cmd = *route++;
-
-            switch (cmd) {
-            case 1:
-                oldX--;
-                break;
-            case 2:
-                oldX++;
-                break;
-            case 4:
-                oldY++;
-                break;
-            case 8:
-                oldY--;
-                break;
-            case 16:
-                goto done;
-            }
-
-            fn_800F1494(path, oldX, oldY);
-        }
-
-        goto done;
+        PathFill_F0F90(path);
+        PathFollow_F0F90(path, arg1, arg2);
+        return;
     }
-
     fn_80022FD8(lbl_802CA518, 6);
-    route = fn_8001FC40(lbl_802CA518, arg1, arg2);
-    fn_80022FD8(lbl_802CA518, 5);
-
-    length = (s8)path[0x100];
-    oldX = path[length];
-    oldY = path[length + 0x40];
-
-    for (;;) {
-        cmd = *route++;
-
-        switch (cmd) {
-        case 1:
-            oldX--;
-            break;
-        case 2:
-            oldX++;
-            break;
-        case 4:
-            oldY++;
-            break;
-        case 8:
-            oldY--;
-            break;
-        case 16:
-            goto second_finished;
-        }
-
-        fn_800F1494(path, oldX, oldY);
+    PathFollow_F0F90(path, arg1, arg2);
+    if (PathRepeats_F0F90(path)) {
+        path[0x100] = 0;
+        PathFill_F0F90(path);
+        PathFollow_F0F90(path, arg1, arg2);
     }
-
-second_finished:
-    repeated = 0;
-
-    for (i = *(s8 *)(path + 0x100); i >= 0 && !repeated; i--) {
-        for (j = i - 1; j >= 0; j--) {
-            if ((s8)path[i] == (s8)path[j] &&
-                (s8)path[i + 0x40] == (s8)path[j + 0x40]) {
-                repeated = 1;
-                break;
-            }
-        }
-    }
-
-    if (!repeated) {
-        goto done;
-    }
-
-    path[0x100] = 0;
-
-    fn_80022FD8(lbl_802CA518, 6);
-    fn_800213D0(
-        lbl_802CA518,
-        path[0],
-        path[0x40],
-        (s8)path[0x80],
-        1,
-        1
-    );
-
-    route = fn_8001FC40(lbl_802CA518, arg1, arg2);
-    fn_80022FD8(lbl_802CA518, 5);
-
-    length = (s8)path[0x100];
-    oldX = path[length];
-    oldY = path[length + 0x40];
-
-    for (;;) {
-        cmd = *route++;
-
-        switch (cmd) {
-        case 1:
-            oldX--;
-            break;
-        case 2:
-            oldX++;
-            break;
-        case 4:
-            oldY++;
-            break;
-        case 8:
-            oldY--;
-            break;
-        case 16:
-            goto done;
-        }
-
-        fn_800F1494(path, oldX, oldY);
-    }
-
-done:
-    return;
 }
 
 #pragma push

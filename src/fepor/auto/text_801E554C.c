@@ -903,6 +903,8 @@ static inline void DrawRect(Rect *r) {
     void fn_800077B0(f32, f32, f32, f32);
     fn_800077B0((f32)r->x, (f32)r->y, (f32)(s16)(r->x2 - r->x), (f32)(s16)(r->y2 - r->y));
 }
+/* fn_801E5C1C's opt_propagation off (pushed above, never popped) ends here. */
+#pragma opt_propagation reset
 void fn_801E6CEC(void *arg0) {
     typedef struct { u8 r, g, b, a; } Color;
     void fn_80007358(f32, f32);

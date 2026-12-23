@@ -743,6 +743,8 @@ void fn_80181DF0(s32 *arg0, void **arg1) {
     void fn_8018212C(s32 *, s32 *, void **);
     /* temporary std::list {size, sentinel node}: must be one object (the splice writes the sentinel through pointers) */
     struct { s32 size; void *n0; void *n1; } tmp_list;
+    void *sent;
+    void **first;
     void *sp10;
     void *spC;
     void *sp8;
@@ -764,15 +766,8 @@ void fn_80181DF0(s32 *arg0, void **arg1) {
     s32 cnt;
 
     cnt = *arg0;
-    if (cnt != 2) {
-        if (cnt >= 2) {
-            goto split;
-        }
-        if (cnt >= 0) {
-            return;
-        }
-        goto split;
-    }
+    switch (cnt) {
+    case 2:
     node = (void **)arg0[2];
     node2 = (void **)node[1];
     idNode = node[2];
@@ -803,9 +798,9 @@ void fn_80181DF0(s32 *arg0, void **arg1) {
         sNode = (s8)sNode;
         sNode2 = (s8)sNode2;
         if ((u8)fn_80036F5C(*arg1, sNode2) != (u8)fn_80036F5C(*arg1, sNode)) {
-            swap = (((u8)fn_80036F5C(*arg1, sNode)) <= (u8)fn_80036F5C(*arg1, sNode2));
+            swap = ((u8)fn_80036F5C(*arg1, sNode2) >= (u8)fn_80036F5C(*arg1, sNode));
         } else {
-            swap = ((fn_80036FC4(*arg1, sNode)) <= fn_80036FC4(*arg1, sNode2));
+            swap = (fn_80036FC4(*arg1, sNode2) >= fn_80036FC4(*arg1, sNode));
         }
     }
     if (swap) {
@@ -819,42 +814,28 @@ void fn_80181DF0(s32 *arg0, void **arg1) {
         arg0[1] = arg0[2];
         arg0[2] = (s32)tmp;
     }
-    return;
-
-split:
+    case 0:
+    case 1:
+        return;
+    default:
+        break;
+    }
     half = (u32)cnt >> 1;
     it = (void **)arg0[2];
-    if (half != 0) {
-        n = half >> 3;
-        if (n != 0) {
-            do {
-                it = (void **)it[1];
-                it = (void **)it[1];
-                it = (void **)it[1];
-                it = (void **)it[1];
-                it = (void **)it[1];
-                it = (void **)it[1];
-                it = (void **)it[1];
-                it = (void **)it[1];
-            } while (--n);
-        }
-        n = half & 7;
-        if (n != 0) {
-            do {
-                it = (void **)it[1];
-            } while (--n);
-        }
+    for (n = half; n != 0; n--) {
+        it = (void **)it[1];
     }
+    sent = &tmp_list.n0;
     tmp_list.size = 0;
-    tmp_list.n1 = (void *)&tmp_list.n0;
-    tmp_list.n0 = (void *)&tmp_list.n0;
+    tmp_list.n1 = sent;
+    tmp_list.n0 = sent;
     left = (void **)arg0[1];
     ((void **)it[0])[1] = left[1];
     *(void **)left[1] = it[0];
     ((void **)tmp_list.n0)[1] = it;
     it[0] = tmp_list.n0;
     tmp_list.n0 = (void *)left;
-    left[1] = &tmp_list.n0;
+    left[1] = sent;
     tmp_list.size = *arg0 - (s32)half;
     *arg0 = (s32)half;
     sp10 = *arg1;
@@ -864,15 +845,16 @@ split:
     sp8 = *arg1;
     fn_8018212C(arg0, &tmp_list.size, &sp8);
     unitNode2 = tmp_list.n1;
-    if (unitNode2 != (void *)&tmp_list.n0) {
-        ((void **)((void **)unitNode2)[0])[1] = ((void **)tmp_list.n0)[1];
-        *(void **)((void **)tmp_list.n0)[1] = ((void **)unitNode2)[0];
-        do {
+    if (unitNode2 != sent) {
+        first = (void **)tmp_list.n0;
+        ((void **)((void **)unitNode2)[0])[1] = first[1];
+        *(void **)first[1] = ((void **)unitNode2)[0];
+        while (unitNode2 != sent) {
             tmp = unitNode2;
             unitNode2 = ((void **)unitNode2)[1];
             fn_800C428C(tmp);
             tmp_list.size -= 1;
-        } while (unitNode2 != (void *)&tmp_list.n0);
+        }
     }
 }
 

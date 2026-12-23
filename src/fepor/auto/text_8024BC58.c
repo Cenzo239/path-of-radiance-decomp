@@ -125,8 +125,7 @@ extern u16 __OSCurrHeap;
 extern char lbl_80282AE8[];
 extern u8 lbl_80368978;
 extern u8 lbl_803689B0;
-extern u8 lbl_8034C110[]; char lbl_80282B20[];
-extern u8 lbl_8034C110[];
+char lbl_80282B20[];
 extern f64 lbl_8036C368;
 extern u16 Ecb_8033E188[192];u16 *D_80256B30;
 extern s32 initialized;
@@ -161,7 +160,6 @@ void fn_8026146C(s32 *);
 void fn_8025FFC8(void *arg0, u8 arg1, s32 arg2, u8 arg3, u32 arg4, u8 arg5);
 s32 fn_80255FB0(u32);
 extern void func_80013934(s32 arg0);
-extern s32 lbl_803689A8;
 extern u8 lbl_803548B8[1536];
 extern u16 lbl_80368A08;
 extern u16 lbl_8035A510[];
@@ -547,6 +545,74 @@ void fn_8024BC58(void *arg0) {
     fn_80261E6C(M2C_FIELD(arg0, s32 *, 0x4C), 0, M2C_FIELD(arg0, u8 *, 0x5A) << 0x10, M2C_FIELD(arg0, u8 *, 0x5B) << 0x10, (lbl_8036C228) * (f32)(u32) M2C_FIELD(arg0, u8 *, 0x59), (lbl_8036C228) * (f32)(u32) M2C_FIELD(arg0, u8 *, 0x5C), (lbl_8036C228) * (f32)(u32) M2C_FIELD(arg0, u8 *, 0x5D));
 }
 
+/* MusyX streamHandle: start pending streams and refill the ring buffers of running ones. */
+/* The level pragmas further up (kept for the prototypes' old drafts) leave a lower level active;
+ * this function is built at the command-line level. */
+#pragma optimization_level 4
+typedef struct StreamAdpcm_BCE4 {
+    u16 numCoef;
+    u8 initialPS;
+    u8 loopPS;
+    s16 loopY0;
+    s16 loopY1;
+    s16 coefTab[8][2];
+} StreamAdpcm_BCE4;
+
+typedef struct StreamInfo_BCE4 {
+    u32 nextStreamHandle;
+    u32 stid;
+    u32 flags;
+    u8 state;
+    u8 type;
+    u8 hwStreamHandle;
+    u8 lastPSFromBuffer;
+    u32 (*updateFunction)(void *, u32, void *, u32, u32);
+    s16 *data;
+    u32 size;
+    u32 bytes;
+    u32 last;
+    StreamAdpcm_BCE4 adpcmInfo;
+    u32 voice;
+    u32 user;
+    u32 frq;
+    u8 prio;
+    u8 vol;
+    u8 pan;
+    u8 span;
+    u8 auxa;
+    u8 auxb;
+    u8 unk5E;
+    u8 unk5F;
+    u8 studio;
+    u8 itdOn;
+    u16 itdL;
+    u16 itdR;
+    u8 pad66[2];
+} StreamInfo_BCE4;
+
+typedef struct SampleInfo_BCE4 {
+    u32 info;
+    void *addr;
+    void *extraData;
+    u32 offset;
+    u32 length;
+    u32 loop;
+    u32 loopLength;
+    u8 compType;
+} SampleInfo_BCE4;
+
+typedef struct SynthInfo_BCE4 {
+    u32 mixFrq;
+    u8 pad4[0x210 - 4];
+    u8 voiceNum;
+} SynthInfo_BCE4;
+
+typedef struct SynthVoice_BCE4 {
+    u8 pad0[0xF4];
+    u32 id;
+    u8 padF8[0x458 - 0xF8];
+} SynthVoice_BCE4;
+
 void fn_8024BCE4(void)
 {
     void fn_80261730(u32, u16, void *, u32, u32, u32, u32, u32);
@@ -557,240 +623,179 @@ void fn_8024BCE4(void)
     void fn_80261E6C(s32, s32, s32, s32, f32, f32, f32);
     u32 fn_80262154(u32);
     void fn_80262200(void *, u32, u32, u8, u32, u32);
-    s32 fn_802622D0(u8);
-    extern u8 lbl_8034D4B8[];
-    extern u8 lbl_8034C110[];
-    extern s32 lbl_803689A8;
+    void *fn_802622D0(u8);
+    extern StreamInfo_BCE4 lbl_8034D4B8[64];
+    extern SynthInfo_BCE4 lbl_8034C110;
+    extern SynthVoice_BCE4 *lbl_803689A8;
     extern u8 lbl_803689CC;
     extern u8 lbl_803689CD;
 
-    u32 sample[8];
-    register u8 *data;
-    register u32 offset;
-    register u32 i;
-    register u8 *slot;
-    register u32 next;
-    u32 cursor;
-    u32 readPos;
-    u32 written;
-    u32 old;
-    u32 size;
-    u32 mode;
-    u32 countdown;
+    StreamInfo_BCE4 *si;
+    u32 cpos;
+    u32 len;
+    u32 i;
+    u32 off;
+    u32 newLast;
+    u32 type;
+    SampleInfo_BCE4 newsmp;
 
-    countdown = lbl_803689CD;
-    if (countdown != 0) {
-        lbl_803689CD = countdown - 1;
+    if (lbl_803689CD != 0) {
+        --lbl_803689CD;
         return;
     }
 
     lbl_803689CD = lbl_803689CC;
-    slot = lbl_8034D4B8;
-    data = lbl_8034C110;
-    for (i = 0; i < data[0x210]; i++, slot += 0x68) {
-        switch ((s32)slot[0xC]) {
+    for (i = 0, si = lbl_8034D4B8; i < lbl_8034C110.voiceNum; ++i, ++si) {
+        switch (si->state) {
         case 1:
-            sample[0] = *(u32 *)(slot + 0x54) | 0x40000000U;
-            sample[1] = fn_802622D0(slot[0xE]);
-            sample[3] = 0;
-            sample[4] = *(u32 *)(slot + 0x18);
-            sample[5] = 0;
-            sample[6] = *(u32 *)(slot + 0x18);
-            switch ((s32)slot[0xD]) {
+            newsmp.info = si->frq | 0x40000000;
+            newsmp.addr = fn_802622D0(si->hwStreamHandle);
+            newsmp.offset = 0;
+            newsmp.length = si->size;
+            newsmp.loop = 0;
+            newsmp.loopLength = si->size;
+            switch (si->type) {
             case 0:
-                ((u8 *)sample)[0x1C] = 2;
+                newsmp.compType = 2;
                 break;
             case 1:
-                sample[2] = (u32)(slot + 0x24);
-                ((u8 *)sample)[0x1C] = 4;
-                fn_80261B50(*(s32 *)(slot + 0x4C), slot[0xF]);
-                slot[0x27] = slot[0x26] = slot[0xF];
+                newsmp.extraData = &si->adpcmInfo;
+                newsmp.compType = 4;
+                fn_80261B50(si->voice, si->lastPSFromBuffer);
+                si->adpcmInfo.loopPS = si->adpcmInfo.initialPS = si->lastPSFromBuffer;
                 break;
             }
-            fn_80261730(*(u32 *)(slot + 0x4C), 0xFFFF, sample, 1, -1,
-                        *(u32 *)((u8 *)lbl_803689A8 + *(u32 *)(slot + 0x4C) * 0x458 + 0xF4),
-                        1, 1);
-            if (slot[0x61] == 0) {
-                fn_80261D90(*(s32 *)(slot + 0x4C), 0, 0, 0);
+            fn_80261730(si->voice, 0xFFFF, &newsmp, 1, -1, *(u32 *)((u8 *)lbl_803689A8 + si->voice * 0x458 + 0xF4), 1, 1);
+            if (si->itdOn == 0) {
+                fn_80261D90(si->voice, 0, 0, 0);
             } else {
-                fn_80261D90(*(s32 *)(slot + 0x4C), 1,
-                            *(u16 *)(slot + 0x62), *(u16 *)(slot + 0x64));
+                fn_80261D90(si->voice, 1, si->itdL, si->itdR);
             }
-            fn_80261BC8(*(s32 *)(slot + 0x4C),
-                        (s32)((lbl_8036C238) * ((f32)*(u32 *)(slot + 0x54) /
-                                              (f32)*(u32 *)lbl_8034C110)));
-            fn_80261E6C(*(s32 *)(slot + 0x4C), 0,
-                        (s32)slot[0x5A] << 16, (s32)slot[0x5B] << 16,
-                        (lbl_8036C228) * (f32)(u32)slot[0x59],
-                        (lbl_8036C228) * (f32)(u32)slot[0x5C],
-                        (lbl_8036C228) * (f32)(u32)slot[0x5D]);
-            fn_80261B64(*(s32 *)(slot + 0x4C), slot[0x60]);
-            slot[0xC] = 2;
-            if ((*(u32 *)(slot + 8) & 0x20000U) == 0) {
-                fn_80262200(*(void **)(slot + 0x14), 0,
-                            *(u32 *)(slot + 0x1C), slot[0xE], 0, 0);
+            fn_80261BC8(si->voice, (s32)(lbl_8036C238 * ((f32)si->frq / (f32)lbl_8034C110.mixFrq)));
+            fn_80261E6C(si->voice, 0, si->pan << 16, si->span << 16,
+                        lbl_8036C228 * (f32)si->vol,
+                        lbl_8036C228 * (f32)si->auxa,
+                        lbl_8036C228 * (f32)si->auxb);
+            fn_80261B64(si->voice, si->studio);
+            si->state = 2;
+            if (!(si->flags & 0x20000)) {
+                fn_80262200(si->data, 0, si->bytes, si->hwStreamHandle, 0, 0);
             }
             break;
 
         case 2:
-            readPos = fn_80262154(*(u32 *)(slot + 0x4C));
-            mode = slot[0xD];
-            if (mode == 1) {
-                readPos = (readPos / 14U) * 14U;
+            cpos = fn_80262154(si->voice);
+            type = si->type;
+            if (type == 1) {
+                cpos = (cpos / 14) * 14;
             }
-            cursor = *(u32 *)(slot + 0x20);
-            if (cursor == readPos) {
-                break;
-            }
-
-            if (cursor < readPos) {
-                switch ((s32)mode) {
-                case 0:
-                    written = (*(u32 (**)(void *, u32, void *, u32, u32))(slot + 0x10))(
-                        *(u8 **)(slot + 0x14) + cursor * 2,
-                        readPos - cursor, 0, 0, *(u32 *)(slot + 0x50));
-                    if (written != 0 && slot[0xC] == 2) {
-                        old = *(u32 *)(slot + 0x20);
-                        size = *(u32 *)(slot + 0x18);
-                        next = (old + written) % size;
-                        if ((*(u32 *)(slot + 8) & 0x20000U) == 0) {
-                            if (next != 0) {
-                                fn_80262200(*(void **)(slot + 0x14), old * 2,
-                                            (next - old) * 2, slot[0xE], 0, 0);
-                            } else {
-                                fn_80262200(*(void **)(slot + 0x14), old * 2,
-                                            (size - old) * 2, slot[0xE], 0, 0);
+            if (si->last != cpos) {
+                if (si->last < cpos) {
+                    switch (type) {
+                    case 0:
+                        if ((len = si->updateFunction(si->data + si->last, cpos - si->last, NULL, 0, si->user)) != 0 &&
+                            si->state == 2) {
+                            newLast = (si->last + len) % si->size;
+                            if (!(si->flags & 0x20000)) {
+                                if (newLast != 0) {
+                                    fn_80262200(si->data, si->last * 2, (newLast - si->last) * 2, si->hwStreamHandle, 0, 0);
+                                } else {
+                                    fn_80262200(si->data, si->last * 2, (si->size - si->last) * 2, si->hwStreamHandle, 0, 0);
+                                }
                             }
+                            si->last = newLast;
                         }
-                        *(u32 *)(slot + 0x20) = next;
-                    }
-                    break;
-                case 1:
-                    offset = ((cursor / 7U) * 4U) & ~7U;
-                    written = (*(u32 (**)(void *, u32, void *, u32, u32))(slot + 0x10))(
-                        *(u8 **)(slot + 0x14) + offset,
-                        readPos - cursor, 0, 0, *(u32 *)(slot + 0x50));
-                    if (written != 0 && slot[0xC] == 2) {
-                        next = (*(u32 *)(slot + 0x20) + written) % *(u32 *)(slot + 0x18);
-                        if ((*(u32 *)(slot + 8) & 0x20000U) == 0) {
-                            if (next != 0) {
-                                fn_80262200(*(void **)(slot + 0x14), offset,
-                                            ((((next + 13U) / 7U) * 4U) & ~7U) - offset,
-                                            slot[0xE], 0, 0);
-                            } else {
-                                fn_80262200(*(void **)(slot + 0x14), offset,
-                                            *(u32 *)(slot + 0x1C) - offset, slot[0xE], 0, 0);
+                        break;
+                    case 1:
+                        off = (si->last / 14) * 8;
+                        if ((len = si->updateFunction((u8 *)si->data + off, cpos - si->last, NULL, 0, si->user)) != 0 &&
+                            si->state == 2) {
+                            newLast = (si->last + len) % si->size;
+                            if (!(si->flags & 0x20000)) {
+                                if (newLast != 0) {
+                                    fn_80262200(si->data, off, ((newLast + 13) / 14) * 8 - off, si->hwStreamHandle, 0, 0);
+                                } else {
+                                    fn_80262200(si->data, off, si->bytes - off, si->hwStreamHandle, 0, 0);
+                                }
                             }
+                            si->last = newLast;
                         }
-                        *(u32 *)(slot + 0x20) = next;
+                        break;
                     }
-                    break;
+                } else if (cpos == 0) {
+                    switch (type) {
+                    case 0:
+                        if ((len = si->updateFunction(si->data + si->last, si->size - si->last, NULL, 0, si->user)) != 0 &&
+                            si->state == 2) {
+                            newLast = (si->last + len) % si->size;
+                            if (!(si->flags & 0x20000)) {
+                                if (newLast == 0) {
+                                    fn_80262200(si->data, si->last * 2, si->bytes - si->last * 2, si->hwStreamHandle, 0, 0);
+                                } else {
+                                    fn_80262200(si->data, si->last * 2, (newLast - si->last) * 2, si->hwStreamHandle, 0, 0);
+                                }
+                            }
+                            si->last = newLast;
+                        }
+                        break;
+                    case 1:
+                        off = (si->last / 14) * 8;
+                        if ((len = si->updateFunction((u8 *)si->data + off, si->size - si->last, NULL, 0, si->user)) != 0 &&
+                            si->state == 2) {
+                            newLast = (si->last + len) % si->size;
+                            if (!(si->flags & 0x20000)) {
+                                if (newLast == 0) {
+                                    fn_80262200(si->data, off, si->bytes - off, si->hwStreamHandle, 0, 0);
+                                } else {
+                                    fn_80262200(si->data, off, ((newLast + 13) / 14) * 8 - off, si->hwStreamHandle, 0, 0);
+                                }
+                            }
+                            si->last = newLast;
+                        }
+                        break;
+                    }
+                } else {
+                    switch (type) {
+                    case 0:
+                        if ((len = si->updateFunction(si->data + si->last, si->size - si->last, si->data, cpos, si->user)) != 0 &&
+                            si->state == 2) {
+                            newLast = (si->last + len) % si->size;
+                            if (!(si->flags & 0x20000)) {
+                                if (len > si->size - si->last) {
+                                    fn_80262200(si->data, si->last * 2, si->bytes - si->last * 2, si->hwStreamHandle, 0, 0);
+                                    fn_80262200(si->data, 0, newLast * 2, si->hwStreamHandle, 0, 0);
+                                } else if (newLast == 0) {
+                                    fn_80262200(si->data, si->last * 2, si->bytes - si->last * 2, si->hwStreamHandle, 0, 0);
+                                } else {
+                                    fn_80262200(si->data, si->last * 2, (newLast - si->last) * 2, si->hwStreamHandle, 0, 0);
+                                }
+                            }
+                            si->last = newLast;
+                        }
+                        break;
+                    case 1:
+                        off = (si->last / 14) * 8;
+                        if ((len = si->updateFunction((u8 *)si->data + off, si->size - si->last, si->data, cpos, si->user)) != 0 &&
+                            si->state == 2) {
+                            newLast = (si->last + len) % si->size;
+                            if (!(si->flags & 0x20000)) {
+                                if (len > si->size - si->last) {
+                                    fn_80262200(si->data, off, si->bytes - off, si->hwStreamHandle, 0, 0);
+                                    fn_80262200(si->data, 0, (newLast / 14) * 8, si->hwStreamHandle, 0, 0);
+                                } else if (newLast == 0) {
+                                    fn_80262200(si->data, off, si->bytes - off, si->hwStreamHandle, 0, 0);
+                                } else {
+                                    fn_80262200(si->data, off, ((newLast + 13) / 14) * 8 - off, si->hwStreamHandle, 0, 0);
+                                }
+                            }
+                            si->last = newLast;
+                        }
+                        break;
+                    }
                 }
-            } else if (readPos == 0) {
-                switch ((s32)mode) {
-                case 0:
-                    written = (*(u32 (**)(void *, u32, void *, u32, u32))(slot + 0x10))(
-                        *(u8 **)(slot + 0x14) + cursor * 2,
-                        *(u32 *)(slot + 0x18) - cursor,
-                        0, 0, *(u32 *)(slot + 0x50));
-                    if (written != 0 && slot[0xC] == 2) {
-                        old = *(u32 *)(slot + 0x20);
-                        next = (old + written) % *(u32 *)(slot + 0x18);
-                        if ((*(u32 *)(slot + 8) & 0x20000U) == 0) {
-                            if (next == 0) {
-                                fn_80262200(*(void **)(slot + 0x14), old * 2,
-                                            *(u32 *)(slot + 0x1C) - old * 2, slot[0xE], 0, 0);
-                            } else {
-                                fn_80262200(*(void **)(slot + 0x14), old * 2,
-                                            (next - old) * 2, slot[0xE], 0, 0);
-                            }
-                        }
-                        *(u32 *)(slot + 0x20) = next;
-                    }
-                    break;
-                case 1:
-                    offset = ((cursor / 7U) * 4U) & ~7U;
-                    written = (*(u32 (**)(void *, u32, void *, u32, u32))(slot + 0x10))(
-                        *(u8 **)(slot + 0x14) + offset,
-                        *(u32 *)(slot + 0x18) - cursor,
-                        0, 0, *(u32 *)(slot + 0x50));
-                    if (written != 0 && slot[0xC] == 2) {
-                        next = (*(u32 *)(slot + 0x20) + written) % *(u32 *)(slot + 0x18);
-                        if ((*(u32 *)(slot + 8) & 0x20000U) == 0) {
-                            if (next == 0) {
-                                fn_80262200(*(void **)(slot + 0x14), offset,
-                                            *(u32 *)(slot + 0x1C) - offset, slot[0xE], 0, 0);
-                            } else {
-                                fn_80262200(*(void **)(slot + 0x14), offset,
-                                            ((((next + 13U) / 7U) * 4U) & ~7U) - offset,
-                                            slot[0xE], 0, 0);
-                            }
-                        }
-                        *(u32 *)(slot + 0x20) = next;
-                    }
-                    break;
+                if (si->state == 2 && !(si->flags & 0x20000) && si->type == 1) {
+                    fn_80261B50(si->voice, si->lastPSFromBuffer = *(u32 *)((u8 *)si->data + 0x40000000) >> 24);
                 }
-            } else {
-                switch ((s32)mode) {
-                case 0:
-                    written = (*(u32 (**)(void *, u32, void *, u32, u32))(slot + 0x10))(
-                        *(u8 **)(slot + 0x14) + cursor * 2,
-                        *(u32 *)(slot + 0x18) - cursor,
-                        *(void **)(slot + 0x14), readPos, *(u32 *)(slot + 0x50));
-                    if (written != 0 && slot[0xC] == 2) {
-                        old = *(u32 *)(slot + 0x20);
-                        size = *(u32 *)(slot + 0x18);
-                        next = (old + written) % size;
-                        if ((*(u32 *)(slot + 8) & 0x20000U) == 0) {
-                            if (written > size - old) {
-                                fn_80262200(*(void **)(slot + 0x14), old * 2,
-                                            *(u32 *)(slot + 0x1C) - old * 2, slot[0xE], 0, 0);
-                                fn_80262200(*(void **)(slot + 0x14), 0,
-                                            next * 2, slot[0xE], 0, 0);
-                            } else if (next == 0) {
-                                fn_80262200(*(void **)(slot + 0x14), old * 2,
-                                            *(u32 *)(slot + 0x1C) - old * 2, slot[0xE], 0, 0);
-                            } else {
-                                fn_80262200(*(void **)(slot + 0x14), old * 2,
-                                            (next - old) * 2, slot[0xE], 0, 0);
-                            }
-                        }
-                        *(u32 *)(slot + 0x20) = next;
-                    }
-                    break;
-                case 1:
-                    next = ((cursor / 7U) * 4U) & ~7U;
-                    written = (*(u32 (**)(void *, u32, void *, u32, u32))(slot + 0x10))(
-                        *(u8 **)(slot + 0x14) + next,
-                        *(u32 *)(slot + 0x18) - cursor,
-                        *(void **)(slot + 0x14), readPos, *(u32 *)(slot + 0x50));
-                    if (written != 0 && slot[0xC] == 2) {
-                        old = *(u32 *)(slot + 0x20);
-                        size = *(u32 *)(slot + 0x18);
-                        offset = (old + written) % size;
-                        if ((*(u32 *)(slot + 8) & 0x20000U) == 0) {
-                            if (written > size - old) {
-                                fn_80262200(*(void **)(slot + 0x14), next,
-                                            *(u32 *)(slot + 0x1C) - next, slot[0xE], 0, 0);
-                                fn_80262200(*(void **)(slot + 0x14), 0,
-                                            ((offset / 7U) * 4U) & ~7U, slot[0xE], 0, 0);
-                            } else if (offset == 0) {
-                                fn_80262200(*(void **)(slot + 0x14), next,
-                                            *(u32 *)(slot + 0x1C) - next, slot[0xE], 0, 0);
-                            } else {
-                                fn_80262200(*(void **)(slot + 0x14), next,
-                                            ((((offset + 13U) / 7U) * 4U) & ~7U) - next,
-                                            slot[0xE], 0, 0);
-                            }
-                        }
-                        *(u32 *)(slot + 0x20) = offset;
-                    }
-                    break;
-                }
-            }
-            if (slot[0xC] == 2 && (*(u32 *)(slot + 8) & 0x20000U) == 0 && slot[0xD] == 1) {
-                slot[0xF] = (u8)(*(u32 *)(*(u8 **)(slot + 0x14) + 0x40000000U) >> 24);
-                fn_80261B50(*(s32 *)(slot + 0x4C), slot[0xF]);
             }
             break;
         }

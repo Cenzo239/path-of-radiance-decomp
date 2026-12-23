@@ -432,13 +432,13 @@ void fn_801FBC84(void) {
     u8 sp1C[4];
     u8 sp18b[4];
     u8 sp14b[4];
-    u16 sp8[2];
-    u16 spC[2];
-    u16 code0;
     u16 code1;
-    u8 *str;
-    void *list;
+    u16 code0;
+    u16 spC[2];
+    u16 sp8[2];
     void *tables;
+    void *list;
+    u8 *str;
     u8 *tempList;
     s32 h1;
     s32 h2;

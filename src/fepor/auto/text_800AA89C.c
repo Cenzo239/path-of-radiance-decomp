@@ -209,7 +209,8 @@ void *fn_800AA794(void);
 
 void fn_800AA80C(void *arg0);
 #pragma use_lmw_stmw on
-#pragma opt_strength_reduction off
+
+#pragma opt_strength_reduction on
 void fn_800AA89C(void *arg0) {
     u8 fn_8001DDBC(void *);
     void fn_8002011C(u8 *, s8, s8, u8, u8);
@@ -219,6 +220,8 @@ void fn_800AA89C(void *arg0) {
     extern u8 lbl_802CA518[151280];
 
     u8 saved;
+    s8 x;
+    s8 y;
     void *self;
     s32 slot;
     s8 bestMax;
@@ -228,12 +231,6 @@ void fn_800AA89C(void *arg0) {
     u8 *item;
     u32 atk;
     u8 minRange;
-    s8 y;
-    s8 x;
-    s32 yOff;
-    u8 *rowBase;
-    u8 *cell;
-    s32 cellOff;
 
     self = arg0;
     bestMin = 0x64;
@@ -272,34 +269,12 @@ slot_loop:
         if (bestMax < (s32)atk) {
             bestMax = (s8)atk;
         }
-        y = 0;
-        yOff = 0;
-        rowBase = lbl_802CA518;
-        goto y_cmp;
-y_loop:
-        cell = rowBase;
-        cellOff = yOff;
-        x = 0;
-        goto x_cmp;
-x_loop:
-        if (*(s16 *)((((u8 *)lbl_802CA518) + (cellOff << 1)) + 0x610E) >= 0
-            && (s8)cell[0xE18E] == 0
-            && cell[0xD] == 0) {
-            fn_8002011C(lbl_802CA518, x, y, (u8)pp, (u8)atk);
-        }
-        cell += 1;
-        cellOff += 1;
-        x += 1;
-x_cmp:
-        if ((s32)x < *(s32 *)((u8 *)lbl_802CA518)) {
-            goto x_loop;
-        }
-        yOff += 0x40;
-        rowBase += 0x40;
-        y += 1;
-y_cmp:
-        if ((s32)y < *(s32 *)(((u8 *)lbl_802CA518) + 4)) {
-            goto y_loop;
+        for (y = 0; y < *(s32 *)(lbl_802CA518 + 4); y++) {
+            for (x = 0; x < *(s32 *)lbl_802CA518; x++) {
+                if (*(s16 *)(lbl_802CA518 + (((y << 6) + x) << 1) + 0x610E) >= 0 && (s8)lbl_802CA518[(y << 6) + x + 0xE18E] == 0 && lbl_802CA518[(y << 6) + x + 0xD] == 0) {
+                    fn_8002011C(lbl_802CA518, x, y, (u8)pp, (u8)atk);
+                }
+            }
         }
     }
 slot_next:
@@ -310,34 +285,12 @@ slot_cmp:
     }
 slots_done:
     if (fn_80105BC0((u8 *)self + 0x1BC, 0x43) != 0) {
-        y = 0;
-        yOff = 0;
-        rowBase = ((u8 *)lbl_802CA518);
-        goto y2_cmp;
-y2_loop:
-        cell = rowBase;
-        cellOff = yOff;
-        x = 0;
-        goto x2_cmp;
-x2_loop:
-        if (*(s16 *)((((u8 *)lbl_802CA518) + (cellOff << 1)) + 0x610E) >= 0
-            && (s8)cell[0xE18E] == 0
-            && cell[0xD] == 0) {
-            fn_8002011C(lbl_802CA518, x, y, 1, 2);
-        }
-        cell += 1;
-        cellOff += 1;
-        x += 1;
-x2_cmp:
-        if ((s32)x < *(s32 *)((u8 *)lbl_802CA518)) {
-            goto x2_loop;
-        }
-        yOff += 0x40;
-        rowBase += 0x40;
-        y += 1;
-y2_cmp:
-        if ((s32)y < *(s32 *)(((u8 *)lbl_802CA518) + 4)) {
-            goto y2_loop;
+        for (y = 0; y < *(s32 *)(lbl_802CA518 + 4); y++) {
+            for (x = 0; x < *(s32 *)lbl_802CA518; x++) {
+                if (*(s16 *)(lbl_802CA518 + (((y << 6) + x) << 1) + 0x610E) >= 0 && (s8)lbl_802CA518[(y << 6) + x + 0xE18E] == 0 && lbl_802CA518[(y << 6) + x + 0xD] == 0) {
+                    fn_8002011C(lbl_802CA518, x, y, 1, 2);
+                }
+            }
         }
     }
 

@@ -737,9 +737,13 @@ void fn_8004B588(u8 *arg0)
     u8 sp4C[0x20];
     fn_8004B588_Vec eye;
     fn_8004B588_Vec target;
-    fn_8004B588_Light cam;
+    fn_8004B588_Vec camUp;
+    fn_8004B588_Vec camEye;
+    fn_8004B588_Vec camTarget;
     fn_8004B588_Color color;
     f32 scale;
+    f32 px;
+    f32 py;
     s32 alpha;
     u8 *tbl;
     f32 angle;
@@ -767,20 +771,22 @@ void fn_8004B588(u8 *arg0)
     GXLoadTexObj(sp4C, 0);
     angle = (f32)*(s16 *)(arg0 + 2);
     /* light frame from the table: target and eye moved over the effect's position */
-    target = ((fn_8004B588_Light *)(tbl + 0x1C))->target;
-    eye = ((fn_8004B588_Light *)(tbl + 0x1C))->eye;
-    target.x = *(f32 *)(arg0 + 4);
-    target.y = *(f32 *)(arg0 + 8);
-    eye.y = *(f32 *)(arg0 + 8);
     color = lbl_80368FB4;
-    eye.x = *(f32 *)(arg0 + 4);
     color.a = alpha;
-    cam.target = target;
-    cam.eye = eye;
-    cam.up = ((fn_8004B588_Light *)(tbl + 0x1C))->up;
+    target = ((fn_8004B588_Light *)(tbl + 0x1C))->target;
+    py = *(f32 *)(arg0 + 8);
+    px = *(f32 *)(arg0 + 4);
+    target.x = px;
+    target.y = py;
+    camTarget = target;
+    eye = ((fn_8004B588_Light *)(tbl + 0x1C))->eye;
+    eye.y = py;
+    eye.x = px;
+    camEye = eye;
+    camUp = ((fn_8004B588_Light *)(tbl + 0x1C))->up;
     if (lbl_80368FCC != angle) {
         PSMTXRotRad(spCC, 0x5A, lbl_80368FD8 * angle);
-        C_MTXLookAt(sp9C, &cam.eye, &cam.up, &cam.target);
+        C_MTXLookAt(sp9C, &camEye, &camUp, &camTarget);
         C_MTXLightOrtho(sp6C, -scale, scale, -scale, scale, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
         PSMTXConcat(sp6C, sp9C, sp12C);
         PSMTXTrans(spFC, lbl_80368FDC, lbl_80368FDC, lbl_80368FCC);
@@ -789,7 +795,7 @@ void fn_8004B588(u8 *arg0)
         PSMTXConcat(spFC, spCC, spCC);
         PSMTXConcat(spCC, sp12C, sp12C);
     } else {
-        C_MTXLookAt(sp9C, &cam.eye, &cam.up, &cam.target);
+        C_MTXLookAt(sp9C, &camEye, &camUp, &camTarget);
         C_MTXLightOrtho(sp6C, -scale, scale, -scale, scale, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4, lbl_80368FC4);
         PSMTXConcat(sp6C, sp9C, sp12C);
     }

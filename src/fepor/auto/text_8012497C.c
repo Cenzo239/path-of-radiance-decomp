@@ -363,6 +363,7 @@ static inline void fn_8012497C_s16tof32(const s16 *in, volatile f32 *out) {
 }
 
 #pragma use_lmw_stmw on
+typedef struct { f32 x, y, z; } Vec_8012497C;
 void fn_8012497C(void *arg0) {
     void *fn_80040844(void);
     f32 fn_80059F64(f32, f32, f32, f32);
@@ -372,16 +373,17 @@ void fn_8012497C(void *arg0) {
     void fn_80125388(void *);
     f32 PSVECMag(void *);
 
+    Vec_8012497C a50;
+    Vec_8012497C a44;
+    Vec_8012497C v38, v2C, v20, v14;
     f32 vel[3];
-    f32 sp58, sp54, sp50, sp4C, sp48, sp44;
-    f32 v38[3], v2C[3], v20[3], v14[3];
     u32 b20, b21, b22, b23, b24, b25, b29bits;
     void *self;
-    s32 limit;
     void *cam;
     u32 gqrVal;
-    s32 outer;
     s32 n;
+    s32 limit;
+    s32 outer;
     void *node;
     void *list;
     void *tmp;
@@ -393,8 +395,8 @@ void fn_8012497C(void *arg0) {
     u8 keep;
 
     self = arg0;
-    fn_8012497C_InitFastCast();
     limit = 1;
+    fn_8012497C_InitFastCast();
 
     if (*(u8 *)((u8 *)self + 0x4E) != 0) {
         limit = 0x3C;
@@ -419,50 +421,28 @@ void fn_8012497C(void *arg0) {
             if (fn_800AA188() == 0) {
                 return;
             }
-            sc = *(f32 *)((u8 *)self + 0x50);
-            sp50 = (-8.0f);
-            sp54 = (-8.0f);
-            sp44 = (f32)(*(s16 *)cam + 8);
-            sp48 = (f32)(*(s16 *)((u8 *)cam + 2) + 8);
-            sp58 = (20.0f) * sc;
-            sp4C = (40.0f) * sc;
-            b23 = *(u32 *)&sp50;
-            b22 = *(u32 *)&sp54;
-            b20 = *(u32 *)&sp44;
-            b25 = *(u32 *)&sp48;
-            b21 = *(u32 *)&sp58;
-            b24 = *(u32 *)&sp4C;
+            a50.x = (-8.0f);
+            a50.y = (-8.0f);
+            a44.x = (f32)(*(s16 *)cam + 8);
+            a44.y = (f32)(*(s16 *)((u8 *)cam + 2) + 8);
+            a50.z = (20.0f) * *(f32 *)((u8 *)self + 0x50);
+            a44.z = (40.0f) * *(f32 *)((u8 *)self + 0x50);
             for (n = 0; n < *(u8 *)((u8 *)self + 0x48); n++) {
-                *(u32 *)&v2C[0] = b20;
-                *(u32 *)&v2C[1] = b25;
-                *(u32 *)&v2C[2] = b24;
-                *(u32 *)&v38[0] = b23;
-                *(u32 *)&v38[1] = b22;
-                *(u32 *)&v38[2] = b21;
-                fn_80124E58(self, &v38[0], &v2C[0]);
+                v2C = a44;
+                v38 = a50;
+                fn_80124E58(self, &v38.x, &v2C.x);
             }
         case 1:
-            sc = *(f32 *)((u8 *)self + 0x50);
-            sp50 = (-80.0f) * sc;
-            sp54 = (-60.0f) * sc;
-            sp44 = (80.0f) * sc;
-            sp48 = (30.0f) * sc;
-            sp58 = (10.0f) * sc;
-            sp4C = (40.0f) * sc;
-            b24 = *(u32 *)&sp50;
-            b25 = *(u32 *)&sp54;
-            b21 = *(u32 *)&sp44;
-            b22 = *(u32 *)&sp48;
-            b29bits = *(u32 *)&sp58;
-            b23 = *(u32 *)&sp4C;
-            for (b20 = 0; (s32)b20 < *(u8 *)((u8 *)self + 0x48); b20++) {
-                *(u32 *)&v14[0] = b21;
-                *(u32 *)&v14[1] = b22;
-                *(u32 *)&v14[2] = b23;
-                *(u32 *)&v20[0] = b24;
-                *(u32 *)&v20[1] = b25;
-                *(u32 *)&v20[2] = b29bits;
-                fn_80124E58(self, &v20[0], &v14[0]);
+            a50.x = (-80.0f) * *(f32 *)((u8 *)self + 0x50);
+            a50.y = (-60.0f) * *(f32 *)((u8 *)self + 0x50);
+            a44.x = (80.0f) * *(f32 *)((u8 *)self + 0x50);
+            a44.y = (30.0f) * *(f32 *)((u8 *)self + 0x50);
+            a50.z = (10.0f) * *(f32 *)((u8 *)self + 0x50);
+            a44.z = (40.0f) * *(f32 *)((u8 *)self + 0x50);
+            for (n = 0; n < *(u8 *)((u8 *)self + 0x48); n++) {
+                v14 = a44;
+                v20 = a50;
+                fn_80124E58(self, &v20.x, &v14.x);
             }
         default:
             node = NULL;
@@ -476,12 +456,12 @@ void fn_8012497C(void *arg0) {
         fn_8012497C_s16tof32((s16 *)((u8 *)node + 0xE), &vel[0]);
         fn_8012497C_s16tof32((s16 *)((u8 *)node + 0x10), &vel[1]);
         fn_8012497C_s16tof32((s16 *)((u8 *)node + 0x12), &vel[2]);
-        *(s16 *)((u8 *)node + 0x8) = (s16)(*(s16 *)((u8 *)node + 0x8) + 1);
-        cur = *(s16 *)((u8 *)node + 0x8);
-        mx = *(s16 *)((u8 *)node + 0xA);
         vel[0] = vel[0] + *(f32 *)((u8 *)self + 0x38);
         vel[1] = vel[1] + *(f32 *)((u8 *)self + 0x3C);
         vel[2] = vel[2] + *(f32 *)((u8 *)self + 0x40);
+        *(s16 *)((u8 *)node + 0x8) = (s16)(*(s16 *)((u8 *)node + 0x8) + 1);
+        cur = *(s16 *)((u8 *)node + 0x8);
+        mx = *(s16 *)((u8 *)node + 0xA);
         if (cur >= mx) {
             keep = 0;
         } else {

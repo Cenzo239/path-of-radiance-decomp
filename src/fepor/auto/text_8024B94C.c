@@ -123,8 +123,7 @@ extern u16 __OSCurrHeap;
 extern char lbl_80282AE8[];
 extern u8 lbl_80368978;
 extern u8 lbl_803689B0;
-extern u8 lbl_8034C110[]; char lbl_80282B20[];
-extern u8 lbl_8034C110[];
+char lbl_80282B20[];
 extern f64 lbl_8036C368;
 extern u16 Ecb_8033E188[192];u16 *D_80256B30;
 extern s32 initialized;
@@ -159,7 +158,6 @@ void fn_8026146C(s32 *);
 void fn_8025FFC8(void *arg0, u8 arg1, s32 arg2, u8 arg3, u32 arg4, u8 arg5);
 s32 fn_80255FB0(u32);
 extern void func_80013934(s32 arg0);
-extern s32 lbl_803689A8;
 extern u8 lbl_803548B8[1536];
 extern u16 lbl_80368A08;
 extern u16 lbl_8035A510[];
@@ -532,60 +530,53 @@ void fn_8024B828(s32 handle, s32 enable, s32 distance);
 
 void fn_8024B8EC(s32 arg0, s32 arg1, s32 arg2);
 #pragma dont_inline reset
-#pragma global_optimizer off
-#pragma optimization_level 2
+/* MusyX sndOutputMode: 0 mono, 1 stereo, 2 surround; voices re-evaluate their mix when it changes. */
+typedef struct SynthInfo_B94C {
+    u32 mixFrq;
+    u8 pad4[0x210 - 4];
+    u8 voiceNum;
+} SynthInfo_B94C;
+#pragma push
+#pragma pack(4)
+typedef struct SynthVoice_B94C {
+    u8 pad0[0x114];
+    u64 cFlags;
+    u8 pad11C[0x458 - 0x11C];
+} SynthVoice_B94C;
+#pragma pop
+extern u32 lbl_803689A4;
+extern SynthInfo_B94C lbl_8034C110;
+extern SynthVoice_B94C *lbl_803689A8;
+
 void fn_8024B94C(s32 arg0)
 {
     void fn_802624F8(void);
     void fn_8024C84C(void);
-
-    extern u32 lbl_803689A4;
-    extern u8 lbl_8034C110[];
-    extern s32 lbl_803689A8;
-
+    u32 i;
     u32 oldFlags;
 
     oldFlags = lbl_803689A4;
-
     switch (arg0) {
     case 0:
-        lbl_803689A4 = oldFlags | 1;
-        lbl_803689A4 = lbl_803689A4 & ~2;
+        lbl_803689A4 |= 1;
+        lbl_803689A4 &= ~2;
         fn_802624F8();
         break;
     case 1:
-        lbl_803689A4 = oldFlags & ~1;
-        lbl_803689A4 = oldFlags & ~3;
+        lbl_803689A4 &= ~1;
+        lbl_803689A4 &= ~2;
         fn_802624F8();
         break;
     case 2:
-        lbl_803689A4 = oldFlags & ~1;
-        lbl_803689A4 = lbl_803689A4 | 2;
+        lbl_803689A4 &= ~1;
+        lbl_803689A4 |= 2;
         fn_802624F8();
         break;
     }
 
     if (oldFlags != lbl_803689A4) {
-        u32 i;
-        u32 table;
-        u32 offset;
-        u32 base;
-        u32 off;
-        u32 *p1;
-        u32 w0;
-        u32 w1;
-
-        for (i = 0, table = (u32)lbl_8034C110, offset = 0; i < *(u8 *)(table + 0x210);) {
-            base = (u32)lbl_803689A8;
-            off = offset + 0x114;
-            offset = offset + 0x458;
-            i = i + 1;
-            p1 = (u32 *)(base + off);
-            base = base + off;
-            w0 = *p1;
-            w1 = *(p1 + 1);
-            *(volatile u32 *)(base + 4) = w1;
-            *(u32 *)base = w0 | 0x2000;
+        for (i = 0; i < lbl_8034C110.voiceNum; ++i) {
+            lbl_803689A8[i].cFlags |= 0x0000200000000000;
         }
         fn_8024C84C();
     }
