@@ -881,20 +881,32 @@ void fn_800CC9D8(u8 *self, char *arg1);
 void fn_800CCB9C(u8 *self, const char *arg1_c);
 #pragma cplusplus on
 #pragma global_optimizer off
+extern "C" {
+void ConsolePrintf(const char *, ...);
+u16 fn_8005C144(char *);
+void *fn_8005C82C(char *, s32);
+extern char lbl_802704F8[];
+}
+static inline void *LoadFile_CCEBC(String *nm) {
+    if ((u16)fn_8005C144((char *)fn_800C93EC(nm)) != 0x8000) {
+        void *r = fn_8005C82C((char *)fn_800C93EC(nm), 8);
+        fn_800C9A60(nm, -1);
+        return r;
+    }
+    ConsolePrintf(lbl_802704F8 + 0x3AF, fn_800C93EC(nm));
+    fn_800C9A60(nm, -1);
+    return 0;
+}
 #pragma push
-#pragma scheduling off
 extern "C" void *fn_800CCEBC(void *self, char *path, char *name, void *arg3) {
-    void ConsolePrintf(const char *, ...);
-    u16 fn_8005C144(char *);
-    void *fn_8005C82C(char *, s32);
     void fn_8008CDE0(void *, void *);
-    char *fn_800C93EC(String *);
     s32 fn_800C9400(String *, s32, u32, char *, u32);
+    char *fn_800C93EC(String *);
+    void fn_800C9A60(String *, s32);
     void fn_800C96F8(String *, char *, u32);
     void fn_800C9758(String *, String *, s32, s32);
     void fn_800C992C(String *, char *, u32);
     void fn_800C99A0(String *, String *, s32, s32);
-    void fn_800C9A60(String *, s32);
     void fn_800C9ABC(String *, char *, void *);
     void fn_800CB90C(String *, String *, char *);
     void fn_800CBF24(String *, char *, String *);
@@ -912,7 +924,6 @@ extern "C" void *fn_800CCEBC(void *self, char *path, char *name, void *arg3) {
     void fn_80199318(String *, void *);
     void fn_801CA1DC(void *, void *);
     u32 strlen(const char *);
-    extern char lbl_802704F8[];
     extern void *lbl_803682B8;
 
     struct Obj {
@@ -946,7 +957,6 @@ extern "C" void *fn_800CCEBC(void *self, char *path, char *name, void *arg3) {
     void *scratch8;
     void *obj;
     void *vret;
-    void *loaded;
 
     spDC.cap = 0;
     spDC.size = 0;
@@ -996,15 +1006,7 @@ extern "C" void *fn_800CCEBC(void *self, char *path, char *name, void *arg3) {
             fn_800C9758(&sp4C, &sp64, 0, -1);
             fn_800C9A60(&sp64, -1);
             fn_800C9A60(&sp58, -1);
-            if ((u16)fn_8005C144(fn_800C93EC(&sp4C)) != 0x8000) {
-                loaded = fn_8005C82C(fn_800C93EC(&sp4C), 8);
-                fn_800C9A60(&sp4C, -1);
-            } else {
-                ConsolePrintf(lbl_802704F8 + 0x3AF, fn_800C93EC(&sp4C));
-                fn_800C9A60(&sp4C, -1);
-                loaded = 0;
-            }
-            *(void **)((u8 *)self + 0x34C) = loaded;
+            *(void **)((u8 *)self + 0x34C) = LoadFile_CCEBC(&sp4C);
             fn_800C9A60(&spB8, -1);
         }
 

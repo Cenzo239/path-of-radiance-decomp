@@ -344,11 +344,9 @@ fn_8020197C	sched	4	1608	src/game/r801FC634/fn_8020197C.c
 fn_8024534C	sched	1	460	src/fepor/auto/text_8024534C.c
 fn_80245518	regs	165	2904	src/fepor/auto/text_8024534C.c
 fn_80249C1C	regs	18	336	src/fepor/auto/text_8024866C.c
-fn_8024B94C	regs	10	236	src/fepor/auto/text_8024B94C.c
 fn_8025164C	regs	5	416	src/fepor/auto/text_8025164C.c
 fn_80258488	regs	12	168	src/fepor/auto/text_80258488.c
 fn_8025EE34	regs	20	180	src/fepor/auto/text_8025EE34.c
-fn_80261014	sched	17	484	src/fepor/auto/text_80260BE4.c
 fn_80262B74	regs	58	1060	src/fepor/auto/text_80256000.c
 fn_8026341C	sched	1	200	src/fepor/auto/text_8026341C.c
 fn_8026386C	sched	5	1064	src/fepor/auto/text_8026386C.c

@@ -445,17 +445,21 @@ s32 fn_8010B01C(void *arg0, s8 arg1, s8 arg2) {
         struct Unit *unit;
         s32 score;
     } result;
-    struct Result best;
     u8 flags[8];
     s32 pad;
     u8 *map;
     struct Unit *unit;
+    s32 bestScore;
+    struct Unit *bestUnit;
+    u8 bestX;
+    u8 bestY;
+    u16 bestSlot;
     s32 slot;
     void **item;
     s32 unitId;
 
-    best.score = 0x80000000;
-    best.unit = NULL;
+    bestScore = 0x80000000;
+    bestUnit = NULL;
     fn_80022DAC(lbl_802CA518, 5, -1);
     fn_80022FD8(lbl_802CA518, 5);
     map = lbl_802CA518;
@@ -498,25 +502,17 @@ loop_slot:
                                     if (fn_80100FD0(arg1, arg2, (s8)unit->unk19E, (s8)unit->unk19F, (u32)var_r0) != 0) {
                                         u8 var_r0_2;
                                         u8 var_r0_3;
-                                        if (*item != NULL) {
-                                            var_r0_2 = fn_8001DD54(*item, unit);
-                                        } else {
-                                            var_r0_2 = 0;
-                                        }
-                                        if (*item != NULL) {
-                                            var_r0_3 = ((struct Item *)*item)->unk1D;
-                                        } else {
-                                            var_r0_3 = 0;
-                                        }
+                                        var_r0_2 = (*item != NULL) ? (u8)fn_8001DD54(*item, unit) : 0;
+                                        var_r0_3 = (*item != NULL) ? ((struct Item *)*item)->unk1D : 0;
                                         fn_800FDDBC((s8)unit->unk19E, (s8)unit->unk19F, var_r0_3, var_r0_2, 6);
                                         result.unit = unit;
                                         if (fn_800F7E9C(arg0, arg1, arg2, &result) != 0) {
-                                            if (result.score > best.score) {
-                                                best.x = result.x;
-                                                best.score = result.score;
-                                                best.y = result.y;
-                                                best.slot = result.slot;
-                                                best.unit = result.unit;
+                                            if (result.score > bestScore) {
+                                                bestX = result.x;
+                                                bestScore = result.score;
+                                                bestY = result.y;
+                                                bestSlot = result.slot;
+                                                bestUnit = result.unit;
                                             }
                                         }
                                     }
@@ -534,12 +530,12 @@ loop_slot:
         }
     }
 
-    if (best.unit != NULL) {
-        fn_800951D0(arg0, best.slot);
+    if (bestUnit != NULL) {
+        fn_800951D0(arg0, bestSlot);
         pad = 0;
-        fn_800FB96C(0xF, (s8)best.x, (s8)best.y, best.unit,
-                    best.unit->unk19E, best.unit->unk19F,
-                    (s8)best.slot, 0, 0);
+        fn_800FB96C(0xF, (s8)bestX, (s8)bestY, bestUnit,
+                    bestUnit->unk19E, bestUnit->unk19F,
+                    (s8)bestSlot, 0, 0);
         return 1;
     }
     return 0;
@@ -559,56 +555,46 @@ u8 fn_8010B30C(void *arg0, s16 arg1, s16 arg2) {
     extern s32 lbl_80273B30[];
     extern u8 lbl_8032B3C0[];
 
-    s16 sp10;
-    s32 sp8;
-    u8 found;
+    s32 xShift;
     s32 *scan;
-    s32 xMin;
+    u8 *cell;
+    s32 bestPri;
+    s32 *ent;
     s32 yMin;
+    s32 pri;
+    s32 bestId;
+    s32 sp8;
+    void *bestUnit;
+    s32 xMin;
     s32 xMax;
     s32 yMax;
     s32 y;
+    u8 found;
+    s32 id;
     s32 x;
-    s32 xShift;
-    u8 *cell;
     void *unit;
-    s32 *ent;
-    s32 pri;
-    s32 bestPri;
-    s32 bestId;
-    void *bestUnit;
-
+    u8 *map = lbl_802CA518;
     found = 0;
-    sp10 = arg2;
-    scan = &lbl_8036A158;
-    goto scan_cmp;
-scan_loop:
-    if (fn_80105BC0((u8 *)arg0 + 0x1BC, (u8)*scan) != 0) {
-        found = 1;
-    } else {
-        scan += 1;
-        goto scan_cmp;
+    for (scan = &lbl_8036A158; (id = *scan) != -1; scan++) {
+        if (fn_80105BC0((u8 *)arg0 + 0x1BC, (u8)id) != 0) {
+            found = 1;
+            break;
+        }
     }
-    goto scan_done;
-scan_cmp:
-    if (*scan != -1) {
-        goto scan_loop;
-    }
-scan_done:
     if (found == 0) {
         return 0;
     }
 
-    fn_80022FD8(lbl_802CA518, 5);
-    fn_80022DAC(lbl_802CA518, 0xB, -1);
-    fn_8001F9C4(lbl_802CA518, (s8)arg1, (s8)sp10, 1, 0);
+    fn_80022FD8(map, 5);
+    fn_80022DAC(map, 0xB, -1);
+    fn_8001F9C4(map, (s8)arg1, (s8)arg2, 1, 0);
 
     bestPri = 0x7F;
     xMin = arg1 - 1;
     if (xMin < (s8)lbl_802CA518[8]) {
         xMin = (s8)lbl_802CA518[8];
     }
-    yMin = sp10 - 1;
+    yMin = arg2 - 1;
     if (yMin < (s8)lbl_802CA518[9]) {
         yMin = (s8)lbl_802CA518[9];
     }
@@ -616,7 +602,7 @@ scan_done:
     if (xMax > (s8)lbl_802CA518[0xA] - 1) {
         xMax = (s8)lbl_802CA518[0xA] - 1;
     }
-    yMax = sp10 + 1;
+    yMax = arg2 + 1;
     if (yMax > (s8)lbl_802CA518[0xB] - 1) {
         yMax = (s8)lbl_802CA518[0xB] - 1;
     }
@@ -654,12 +640,13 @@ tab_cmp:
                         goto tab_loop;
                     }
 tab_found:
-                    if ((s8)ent[0] >= 0) {
+                    id = (s8)ent[0];
+                    if (id >= 0) {
                         if ((s8)pri <= (s8)bestPri) {
                             if ((s8)pri != (s8)bestPri
                                 || fn_8003863C(unit) >= fn_8003863C(bestUnit)) {
                                 bestPri = pri;
-                                bestId = *(s8 *)(ent + 0);
+                                bestId = id;
                                 bestUnit = unit;
                             }
                         }
@@ -681,7 +668,7 @@ outer_cmp:
 
     if ((s8)bestPri != 0x7F) {
         sp8 = 0;
-        fn_800FB96C(0x12, (s8)arg1, (s8)sp10, bestUnit,
+        fn_800FB96C(0x12, (s8)arg1, (s8)arg2, bestUnit,
                     *(u8 *)((u8 *)bestUnit + 0x19E),
                     *(u8 *)((u8 *)bestUnit + 0x19F),
                     (s8)(bestId - 0x18), 0, sp8);

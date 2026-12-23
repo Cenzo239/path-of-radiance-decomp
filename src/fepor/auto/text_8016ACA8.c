@@ -635,8 +635,7 @@ void *proc;
 if(*(u8*)((u8*)entry+0x39)==2) {
 base=(*(Obj**)((u8*)panel+0x3C))->v21();
 x=(f32)(base+*(s16*)((u8*)entry+0x30));
-base=(*(Obj**)((u8*)panel+0x3C))->v22();
-y=(f32)(base+*(s16*)((u8*)entry+0x32));
+y=(f32)((*(Obj**)((u8*)panel+0x3C))->v22()+*(s16*)((u8*)entry+0x32));
 fn_80176888(lbl_80277BC0+0x1D1,panel,x,y);
 return 0;
 }

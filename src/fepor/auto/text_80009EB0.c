@@ -266,6 +266,7 @@ void fn_80009D74(f32 x, f32 y, f32 z, f32 scale);
 void *fn_80009E44(f32 *arg0);
 #pragma peephole on
 void fn_80009E64(void *src, f32 farg0);
+#pragma opt_lifetimes reset
 void fn_80009EB0(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     void fn_8006EBC4(void *, void *, void *, s32, s32);
     extern u16 lbl_80367140;

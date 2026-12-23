@@ -1131,6 +1131,7 @@ void fn_801CB2A4(void *arg0);
 void *fn_801CB41C(void *arg0, void *arg1, void *arg2);
 #pragma cplusplus reset
 int fn_801CB7F0(void *arg0, void *arg1, void *unused);
+#pragma opt_common_subs reset
 #pragma use_lmw_stmw on
 void fn_801CB934(void *arg0, u8 *position, s32 arg2, s32 arg3)
 {

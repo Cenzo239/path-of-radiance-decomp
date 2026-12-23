@@ -468,10 +468,10 @@ void fn_80244D64(s32 arg0) {
     u32 id, vid;
     SynthVoice *p, *sv;
     VidList *tail;
-    u32 i;
     VidList *node;
     SynthVoice *walk;
     SynthVoice *walk2;
+    u32 i;
     SynthVoice *walk3;
 
     vid = arg0 & 0x7FFFFFFF;

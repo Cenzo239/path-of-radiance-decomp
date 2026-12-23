@@ -47,6 +47,7 @@ void fn_800561EC(void *arg0);
 
 
 void fn_80056580(void);
+#pragma opt_common_subs reset
 
 
 void fn_800565B8(void *arg0) {

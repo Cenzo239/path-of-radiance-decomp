@@ -1068,21 +1068,21 @@ void fn_801959FC(u8 *self) {
     extern const f32 lbl_8036AE78;
     extern f64 lbl_8036AE80;
 
-    f32 mtx[3][4];
-    s32 color;
-    s32 r;
-    s32 g;
-    volatile f32 *fifo;
-    u8 alphaByte;
-    s32 i;
-    s32 alpha;
-    f32 *nrm;
-    f32 *pos;
-    void *view;
     f32 f29;
+    f32 t;
+    f32 mtx[3][4];
+    void *view;
+    f32 *pos;
+    u8 alphaByte;
+    s32 color;
+    s32 alpha;
+    s32 r;
+    volatile f32 *fifo;
+    s32 i;
+    f32 *nrm;
+    s32 g;
     u8 *tip;
     f32 s;
-    f32 t;
 
     if (self[8] == 0) return;
     if (lbl_8036AE50 == *(f32 *)(self + 0xC)) return;

@@ -629,6 +629,7 @@ void fn_80256054(void *arg0, u8 arg1) {
  fn_8026171C((u8)*(u32*)((u8*)arg0+0xF4),off);
 }
 
+#pragma global_optimizer reset
 s32 fn_802562A0(u8 arg0, u8 arg1, s32 arg2, u8 arg3)
 {
     extern u8 lbl_80359710[];

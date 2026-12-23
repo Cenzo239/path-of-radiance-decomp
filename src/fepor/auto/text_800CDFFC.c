@@ -937,16 +937,15 @@ void fn_800CDFFC(void *arg0)
         RecordValues data;
     } LocalRecord;
 
-    u8 *self;
     u8 *record;
     u32 *table;
     u32 *valueTable;
     u32 *lookup6c;
     u32 *lookup78;
     u32 *lookupb0;
-    s32 count;
+    u8 *self;
     s32 index;
-    s32 offset;
+    s32 count;
     s32 type;
     s32 field10;
     s32 field1c;
@@ -973,10 +972,9 @@ void fn_800CDFFC(void *arg0)
     fn_80232138(lbl_802704F8 + 0x3F2);
 
     index = 0;
-    offset = 0;
 
     while (index < count) {
-        record = *(u8 **)(self + 0x208) + offset;
+        record = *(u8 **)(self + 0x208) + index * 0x58;
 
         type = *(s32 *)(record + 0x18);
         field10 = *(s32 *)(record + 0x10);
@@ -1005,22 +1003,21 @@ void fn_800CDFFC(void *arg0)
             fn_80232138(
                 lbl_802704F8 + 0x41E,
                 values.data.value[8],
-                valueTable[values.data.value[0] + 1],
-                valueTable[values.data.value[1] + 1],
-                valueTable[values.data.value[2] + 1],
-                valueTable[values.data.value[3] + 1],
+                (valueTable + 1)[values.data.value[0]],
+                (valueTable + 1)[values.data.value[1]],
+                (valueTable + 1)[values.data.value[2]],
+                (valueTable + 1)[values.data.value[3]],
                 values.data.value[9],
-                valueTable[values.data.value[4] + 1],
-                valueTable[values.data.value[5] + 1],
-                valueTable[values.data.value[6] + 1],
-                valueTable[values.data.value[7] + 1]
+                (valueTable + 1)[values.data.value[4]],
+                (valueTable + 1)[values.data.value[5]],
+                (valueTable + 1)[values.data.value[6]],
+                (valueTable + 1)[values.data.value[7]]
             );
         } else {
             fn_80232138(lbl_802704F8 + 0x462, index);
         }
 
         index++;
-        offset += 0x58;
     }
 
     fn_800C9A60(string18, -1);

@@ -330,6 +330,7 @@ void fn_80008C24(GXColorP arg0, GXColorP arg1, s8 *arg2, f32 farg0, f32 farg1, f
 }
 
 #pragma use_lmw_stmw on
+#pragma opt_loop_invariants reset
 void fn_80009008(void *list, s32 a, s32 b) {
     void GXBegin(s32, s32, s32);
     void fn_80008C24(GXColorP, GXColorP, void *, f32, f32, f32, f32);

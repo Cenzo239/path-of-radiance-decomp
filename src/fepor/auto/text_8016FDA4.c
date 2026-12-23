@@ -805,22 +805,23 @@ extern "C" void fn_8016F8CC(void *arg0);
 extern "C" void fn_8016FD08(void *arg0);
 
 
+enum Flag_16FDA4 { FLAG_NONE_16FDA4 = 0 };
+extern "C" u64 *fn_8001CB64(void *);
+static inline bool Clear_16FDA4(void *obj, s64 mask) {
+    s64 v = *(s64 *)fn_8001CB64(obj);
+    Flag_16FDA4 zero = FLAG_NONE_16FDA4;
+    s64 m = v & mask;
+    return m == zero;
+}
 extern "C" u8 fn_8016FDA4(u32 *arg0) {
-    u64 *fn_8001CB64(void *);
     s32 var_r31;
-    u64 *bits;
-    s64 zero;
 
     if (arg0 == NULL || *arg0 == 0U) {
         return 0U;
     }
     var_r31 = 0;
-    bits = fn_8001CB64(arg0);
-    zero = 0;
-    if ((*(s64 *)bits & 0x20000000000LL) == zero) {
-        bits = fn_8001CB64(arg0);
-        zero = 0;
-        if ((*(s64 *)bits & 0x200LL) == zero) {
+    if (Clear_16FDA4(arg0, 0x20000000000LL)) {
+        if (Clear_16FDA4(arg0, 0x200LL)) {
             var_r31 = 1;
         }
     }

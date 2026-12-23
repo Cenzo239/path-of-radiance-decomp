@@ -654,13 +654,15 @@ void fn_8018EBC0(void *arg0, s32 arg1) {
     s32 half;
     s32 x;
     s32 w;
+    s16 ys;
     fn_8001C76C(sp8);
     fn_8001D818(sp8, *(s32 *)((u8 *)arg0 + 0x40));
     y = (s16)*(s16 *)((u8 *)arg0 + 0x44);
     half = (s16)((0x1C - fn_800102BC(-1, lbl_8036ADF0)) >> 1);
     w = fn_8001D2C8(sp8);
-    fn_8001019C((s16)y + 0x18, x = (s16)arg1 + half, 2, lbl_80279C40 + 0x50, w);
-    fn_8008CFB4(sp8, (s16)y, x);
+    ys = y;
+    fn_8001019C(ys + 0x18, x = (s16)arg1 + half, 2, lbl_80279C40 + 0x50, w);
+    fn_8008CFB4(sp8, ys, x);
     fn_8001C5F8(sp8, -1);
 }
 
@@ -737,20 +739,21 @@ void fn_8018EEB0(void *arg0, s16 arg1) {
     extern u8 lbl_803200AC[];
     s16 width;
     s16 height;
-    s32 x;
+    s16 x;
     s32 y;
     u8 color[4];
     width=M2C_FIELD(arg0,s16 *,0x16)-M2C_FIELD(arg0,s16 *,0x12);
-    x=(s16)M2C_FIELD(arg0,s16 *,0x44);
+    x=M2C_FIELD(arg0,s16 *,0x44);
     height=fn_800102BC(-1,1.0f);
     y=(s16)((0x1C-height)>>1);
     {
         void *str=fn_8000E0E4(lbl_80279C40+0x78);
         y=arg1+y;
+        x=(s16)x;
         fn_8001019C(x,y,0xF,str);
     }
-    fn_8001019C((s16)x+0x58,y,1,lbl_80279C40+0x8F,fn_800C3E54(lbl_803200AC),0xC8);
-    fn_8001019C((s16)x+0xB0,y,0xF,fn_8000E0E4(lbl_80279C40+0x66));
+    fn_8001019C(x+0x58,y,1,lbl_80279C40+0x8F,fn_800C3E54(lbl_803200AC),0xC8);
+    fn_8001019C(x+0xB0,y,0xF,fn_8000E0E4(lbl_80279C40+0x66));
     color[0]=0x70; color[1]=0x5F; color[2]=0x1F; color[3]=0x7F;
     fn_80161AA8(0,(s16)(arg1+height),width,(s16)(arg1+height),0x10,color);
 }

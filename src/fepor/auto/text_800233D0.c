@@ -351,6 +351,7 @@ outer_test:
     }
 }
 
+#pragma global_optimizer reset
 void fn_80023A4C(void *arg0) {
     void *fn_80040844(void);
     s32 fn_80047AF8(void *);

@@ -432,14 +432,26 @@ void fn_80007B04(void)
     void fn_80009728(u32, void *, void *, s32);
     void fn_80009008(void *, u8, u8);
 
-    u32 left, top, width, height;
-    u32 curLeft, curTop, curWidth, curHeight;
-    DrawPrim *node, *a, *b;
-    DrawPrim **items, **cursor, **walker;
-    u32 flags, alpha;
     u8 changed;
-    s32 j, k;
+    u32 left;
+    u32 top;
+    u32 alpha;
+    u32 width;
+    u32 height;
+    u32 curLeft;
+    DrawPrim *a;
+    DrawPrim **items;
+    DrawPrim *node;
+    u32 curTop;
+    s32 j;
+    s32 k;
+    DrawPrim **walker;
+    u32 flags;
+    DrawPrim **cursor;
+    u32 curWidth;
     u8 *prim;
+    DrawPrim *b;
+    u32 curHeight;
 
     *(u32 *)(lbl_80367140 + 0xA4) = OSGetTick();
     DrawPrim_Setup2D();

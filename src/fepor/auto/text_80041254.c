@@ -612,7 +612,7 @@ void fn_80041254(void *arg0) {
 #pragma push
 #pragma global_optimizer off
 extern u8 lbl_80367289;
-static inline s32 IsMode12(void) { return lbl_80367289 == 1 || lbl_80367289 == 2; }
+static inline u8 IsMode12(void) { u8 r = 1; if (((u8)(lbl_80367289 - 1) <= 1) == 0) r = 0; return r; }
 void fn_80041514(void *arg0, char *arg1)
 {
     s64 OSGetTime(void);
@@ -862,8 +862,7 @@ void fn_80041514(void *arg0, char *arg1)
             bytes = (u8 *)fn_8000D2BC(lbl_8026A660 + 0x1C1);
             b = (s8)bytes[0] != 0;
             c2 = bytes[1];
-            b = (s32)(-b | b) >> 31;
-            lbl_8036728C = (u8)((s8)c2 + 1) & b;
+            lbl_8036728C = (u8)((s8)c2 + 1) & ((s32)(-b | b) >> 31);
             lbl_8036728D = bytes[2];
             lbl_8036728E = bytes[3];
             lbl_80367290.r = bytes[4];
@@ -1009,8 +1008,7 @@ void fn_80041514(void *arg0, char *arg1)
             bytes = (u8 *)fn_8000D2BC(lbl_8026A660 + 0x214);
             b = (s8)bytes[0] != 0;
             c2 = bytes[1];
-            b = (s32)(-b | b) >> 31;
-            lbl_8036728C = (u8)((s8)c2 + 1) & b;
+            lbl_8036728C = (u8)((s8)c2 + 1) & ((s32)(-b | b) >> 31);
             lbl_8036728D = bytes[2];
             lbl_8036728E = bytes[3];
             lbl_80367290.r = bytes[4];
@@ -1035,10 +1033,7 @@ void fn_80041514(void *arg0, char *arg1)
     case 0:
         fn_800C1BDC();
         fn_800C1984();
-        flag = 1;
-        if (!IsMode12()) {
-            flag = 0;
-        }
+        flag = IsMode12();
         if (flag) {
             fn_8014716C(1);
         } else {

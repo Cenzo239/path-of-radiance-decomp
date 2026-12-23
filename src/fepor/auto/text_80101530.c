@@ -3544,6 +3544,7 @@ void fn_80100D18(void *arg0, void **arg1, s32 arg2);
 s32 fn_80100F10(void *arg0, void *arg1, void **arg2);
 #pragma global_optimizer off
 s32 fn_80100FD0(s16 arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
+#pragma global_optimizer reset
 #pragma push
 #pragma optimization_level 4
 void fn_80101014(int arg0, int arg1, void *arg2, int arg3, int arg4, u8 arg5, int arg6, u8 arg7, u8 arg_sp8, int arg_spC);

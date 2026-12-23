@@ -3171,3 +3171,68 @@ instructions off, fn_80193950, fn_80136AC4); fn_8003EAE8 (6 words), fn_8005CBC8 
 fn_800F8E5C (one word), fn_8013A5A0 / fn_80139E88 (same `s32 = (s16)` lever untried),
 fn_801FB5D8 (float conversion redone in a branch), the sort templates in `text_800E1340.c`
 (frame still too small in fn_800E18B4: missing by-value iterator temporaries).
+
+## Round 45
+
+Baseline: Round 44 (`e4a2400`, 8,608 / 9,251 exact, 1,839,332 B = 73.31%; 348 equiv, 293 draft).
+Result: 8,618 / 9,251 exact (+10), 1,848,208 B matched = 73.67% (+8,876 B); 346 equiv, 285 draft.
+Same four agents and lists as Round 44; every match confirmed by a full build against the
+round baseline, no fuzzy score dropped.
+
+**New exact:** fn_80243FB8 (2,764 B), fn_8025E4E8 (1,832), fn_8004B588 (880), fn_8007BD30 (744),
+fn_80260BE4 (708), fn_80041254 (704), fn_80261014 (484), fn_8025DAA0 (340), fn_8024B94C (236),
+fn_8016FDA4 (184).
+
+**Improved:** about 65 functions, among them fn_800CCEBC 77.5 -> 98.7, fn_80034130 86.1 -> 98.9,
+fn_80180624 93.2 -> 99.85, fn_8012497C 90.4 -> 98.6 (5 words), fn_8010B01C 97.9 -> 99.8
+(7 words), fn_8024BCE4 (size right, 44 words), fn_801E554C / fn_801E601C / fn_801E6694 (17 words
+each), fn_800581A4 90.0 -> 97.0, fn_80139084 84.6 -> 97.7, fn_800F0F90 83.5 -> 96.1.
+
+Levers:
+- **Stale pragma state.** A wrapper opened for one function and never closed (`#pragma push` +
+  `opt_propagation off`, `global_optimizer off`, `optimization_level N`, `opt_common_subs off`,
+  a wrong `scheduling off`) leaks into every following function of the file. Ending the leak
+  in front of the next draft gave 215 -> 45 words (fn_801E6CEC), 77.5 -> 98.6 % (fn_800CCEBC),
+  90.0 -> 96.1 % (fn_800581A4). A sweep over all draft units found about ten real leaks; most
+  other resets make drafts worse because they were tuned under the wrapper. `#pragma X reset`
+  returns to the previous value, not to the command-line default: `optimization_level 4` and
+  `global_optimizer on` are the safe ways to end a leak.
+- **MusyX in natural library form**, continued (fn_80243FB8 StartSequence, fn_80260BE4 inpInit,
+  fn_80261014, fn_8024B94C sndOutputMode, fn_8025E4E8): typed structs with u64 fields (`stw lo;
+  stw hi` pairs), typed 2-D arrays, small `static inline` helpers (arguments are evaluated
+  before the inline body, which fixes load order), the parameter reused as the local, `u32`
+  local from a `u8` field to avoid masks, native parameter types and block-scope callee
+  prototypes for the right masks. The draft pragma wrappers are removed.
+- **Separate locals instead of struct members passed by address** (fn_8004B588): three Vec
+  locals instead of one camera struct fix frame and saved-register count. The reverse case:
+  loose f32/u32 stack scalars are by-value struct copies (`v2C = a44; v38 = a50;` before each
+  call, fn_8012497C).
+- **Pooled initialised data** works like pooled bss (fn_80041254, fn_8007BD30): unit statics
+  in reverse address order plus the never-called `StaticPool_` dummy, behind
+  `#ifndef TARGET_PC`.
+- **64-bit flag test as one inline** (fn_8016FDA4): `s64 v = *bits; Flag zero = FLAG_NONE;
+  s64 m = v & mask; return m == zero;` with an enum-typed zero keeps the run-time `srawi`.
+- **A plain stack array accessed through a pointer** (`s16 *p = gr; p[i] = ..`) instead of a
+  `volatile` array gives the original's reloads (fn_80034130); copy-pasted blocks become one
+  `static inline` called N times.
+- **Bitfield struct instead of `__rlwimi`**, externs declared as arrays for `lis/addi` instead
+  of sda21, a local `struct VObj { virtual ... }` for the `lwz r12,0(r3); lwz r12,off(r12)`
+  call, a pair class with a word-copy copy constructor for by-value pair temporaries
+  (fn_80180624), `if (d >= 0) {} else d = -d;` for the branchy abs, value ternaries
+  `v = (*item != NULL) ? (u8)f(*item, unit) : 0;` for a `clrlwi` right after the value.
+- **Let the compiler do the strength reduction**: index loops and `y = base + row * h` written
+  left to right instead of hand-kept induction variables and `opt_strength_reduction off`
+  (fn_80139084, fn_800AA89C); operand order in a modulo expression (fn_800581A4).
+- **Declaration-order hill-climb scored by objdiff fuzzy**: one declaration per line, random
+  swaps of pure declarations, keep a swap only if fuzzy does not fall. Cheap (about 30 s per
+  function) and it gained on 12 of 91 functions in the 96-99.99 band.
+- Judge by fuzzy in the full build, not by differing words: several variants with fewer words
+  and the right size scored lower and were not kept (fn_800C7B04, fn_8002EB54, fn_8012A530,
+  fn_80100D18, fn_8012CF7C, fn_8001F9C4, fn_801676AC).
+
+Open ends: the `this`-copy constructor family (fn_801EE76C one `mr`, fn_80179BC8, fn_80193950,
+fn_801C14B4); fn_80124E58 needs the SDK fast-cast inline asm (left out on purpose); the three
+list-draw siblings fn_801E554C / 601C / 6694 (shared last 17 words, probably the list-advance
+inline with propagation on); `index` as one `extsh r31,r0` in fn_80139084 / fn_8013A5A0; the
+hill-climb on the 90-96 band; units that now match completely (`text_80243FB8.c`,
+`text_80260BE4.c`, `text_8024B94C.c`, `text_8016FDA4.c`) can be flipped to Matching.

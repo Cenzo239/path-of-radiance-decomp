@@ -241,6 +241,7 @@ static inline u8 fn_800581A4_F32ToU8(register f32 in) {
    towards edge point 0. */
 extern "C" void fn_8005EB5C(void *, void *);
 extern "C" void fn_8005E644(void *);
+#pragma opt_common_subs reset
 #pragma use_lmw_stmw on
 extern "C" void fn_800581A4(void *arg0)
 {
@@ -252,23 +253,31 @@ extern "C" void fn_800581A4(void *arg0)
     extern f32 lbl_80369168; /* 0.25f */
     extern u32 lbl_803690D4;
     Trail *trail = (Trail *)arg0;
+    f32 oneMinusU;
+    s32 base;
+    f32 two;
+    f32 twoU;
+    f32 *src;
+    f32 zero;
+    f32 three;
+    f32 one;
+    f32 uMinus1;
+    u8 steps;
     TrailNode n[4];
+    f64 tension;
+    f32 h01;
+    s32 k;
+    f32 h00;
     u32 colorCopy;
     u32 color;
-    f32 *src;
-    f64 tension;
-    f32 one, three, two;
-    f32 u, h00, h01, h10, h11;
-    f32 twoU, uMinus1, oneMinusU;
-    f32 alphaScale;
-    f32 zero, quarter;
-    s32 base;
-    s32 i;
-    s32 k;
-    s32 index;
+    f32 u;
     u8 t;
-    u8 steps;
-
+    f32 h10;
+    f32 h11;
+    s32 index;
+    f32 alphaScale;
+    s32 i;
+    f32 quarter;
     fn_800581A4_InitFastCast();
     tension = lbl_80369160;
     one = lbl_8036912C;
@@ -276,7 +285,7 @@ extern "C" void fn_800581A4(void *arg0)
     two = lbl_80369104;
     for (i = 0; i < trail->count; i++) {
         if (i > 0) {
-            n[0] = trail->ring[(trail->head + i - 1 + trail->capacity) % trail->capacity];
+            n[0] = trail->ring[(trail->capacity + trail->head + i - 1) % trail->capacity];
         } else {
             n[0] = trail->ring[(trail->head + i) % trail->capacity];
         }
