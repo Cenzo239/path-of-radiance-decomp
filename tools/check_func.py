@@ -9,6 +9,8 @@ Usage:
   tools/check_func.py src/foo.c [--cc GC/2.6] [--fepor] [--flags "-O4,p ..."] [-v]
   tools/check_func.py src/foo.cpp --symbol-map src/foo.symbols.json --strict-references
 
+Files under src/donor use their compiler and flags from config/GFEE01/donor_objects.txt.
+
 Exit code is 0 only when every function in the object that exists in
 symbols.txt matches under the checks performed. Unknown reference targets are
 reported; --strict-references makes them fail the check. A symbol map associates
@@ -43,6 +45,24 @@ FEPOR_FLAGS = (
     "-nosyspath -RTTI off -fp_contract on -str reuse -multibyte -i include/fepor "
     "-i build/GFEE01/include -DBUILD_VERSION=0 -DVERSION_GFEE01 -DNDEBUG=1"
 )
+
+
+def donor_unit(source):
+    """(compiler, flags) of a unit under src/donor from donor_objects.txt (cflags_donor), or None."""
+    rel = os.path.relpath(os.path.abspath(source), os.path.join(ROOT, "src")).replace(os.sep, "/")
+    if not rel.startswith("donor/"):
+        return None
+    for line in open(os.path.join(ROOT, "config/GFEE01/donor_objects.txt")):
+        f = line.split("#")[0].split()
+        if len(f) > 2 and f[1] == rel:
+            flags = FEPOR_FLAGS.replace("-i include/fepor -i build/GFEE01/include -DBUILD_VERSION=0", "-i include/donor -DBUILD_VERSION=1")
+            return f[2], " ".join([flags, "-lang=c++", *f[3:]])
+    return None
+
+
+def donor_names():
+    path = os.path.join(ROOT, "config/GFEE01/donor_names.txt")
+    return dict(l.split()[:2] for l in open(path) if l.strip() and not l.startswith("#"))
 
 
 def load_all_symbol_addresses():
@@ -175,6 +195,9 @@ def main():
                     help="print an instruction diff (ours vs original) for differing functions")
     args = ap.parse_args()
 
+    donor = donor_unit(args.source) if args.flags is None else None
+    if donor:
+        args.cc, args.flags = donor
     if args.flags is None:
         args.flags = FEPOR_FLAGS if args.fepor else DEFAULT_FLAGS
         if args.fepor_new:
@@ -196,6 +219,10 @@ def main():
     orig_syms = load_symbols()
     all_addrs = load_all_symbol_addresses()
     aliases = {}
+    if donor:  # compiler names of C++ members, renamed by tools/elf_names.py in the build
+        object_names = {s["name"] for s in syms}
+        aliases = {k: v for k, v in donor_names().items() if k in object_names and v in all_addrs}
+        all_addrs.update({k: all_addrs[v] for k, v in aliases.items()})
     if args.symbol_map:
         try:
             with open(args.symbol_map) as f:

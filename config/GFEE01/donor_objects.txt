@@ -1,0 +1,16 @@
+# <status> <source under src/> <compiler> [extra flags]   (units from an anonymous donor, see configure.py)
+Matching donor/text_8002FC64.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8004EB14.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80051564.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80063C2C.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80092528.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80092ADC.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800F2174.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80118C84.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8012DFA8.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80139E88.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80163E9C.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801D0480.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801DE474.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801E0154.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801E2620.cpp GC/2.0 -use_lmw_stmw on

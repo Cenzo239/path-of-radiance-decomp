@@ -358,6 +358,13 @@ cflags_fepor = [
 cflags_fepor_new = [f if f != "-i include/fepor" else "-i include/fepor_new" for f in cflags_fepor]
 
 
+# Units from an anonymous donor (src/donor, headers in include/donor), listed with status,
+# compiler and extra flags in config/GFEE01/donor_objects.txt.
+cflags_donor = [
+    f for f in cflags_fepor if not f.startswith(("-i ", "-DBUILD_VERSION"))
+] + ["-i include/donor", "-DBUILD_VERSION=1", "-lang=c++"]
+
+
 # Helper function for Dolphin libraries
 def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
@@ -401,6 +408,18 @@ def game_objects() -> List[Object]:
             if line:
                 status, src = line.split()
                 objs.append(Object(Matching if status == "Matching" else NonMatching, src))
+    return objs
+
+
+def donor_objects() -> List[Object]:
+    objs = []
+    path = Path("config") / config.version / "donor_objects.txt"
+    if path.exists():
+        for line in path.read_text().splitlines():
+            f = line.split("#", 1)[0].split()
+            if f:
+                cflags = [*cflags_donor, *f[3:]]
+                objs.append(Object(Matching if f[0] == "Matching" else NonMatching, f[1], mw_version=f[2], cflags=cflags))
     return objs
 
 
@@ -1408,7 +1427,6 @@ config.libs = [
             Object(Matching, "fepor/auto/text_801E2014.c", mw_version="GC/2.6"),
             Object(NonMatching, "fepor/auto/text_801E2458.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_801E2568.c", mw_version="GC/2.6"),
-            Object(NonMatching, "fepor/auto/text_801E2620.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_801E2F9C.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_801E3400.c"),
             Object(Matching, "fepor/auto/text_801E3560.c", mw_version="GC/2.6"),
@@ -1775,7 +1793,6 @@ config.libs = [
             Object(Matching, "fepor/auto/text_801635CC.c", mw_version="GC/2.6"),
             Object(NonMatching, "fepor/auto/text_80163728.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_80163D14.c", mw_version="GC/2.6"),
-            Object(NonMatching, "fepor/auto/text_80163E9C.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_80164940.c", mw_version="GC/2.6"),
             Object(NonMatching, "fepor/auto/text_80164BF0.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_80164CAC.c", mw_version="GC/2.6"),
@@ -2039,7 +2056,6 @@ config.libs = [
             Object(Matching, "fepor/auto/text_80138C3C.c", mw_version="GC/2.6"),
             Object(NonMatching, "fepor/auto/text_80138E58.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_80139E5C.c", mw_version="GC/2.6"),
-            Object(NonMatching, "fepor/auto/text_80139E88.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_8013A9F4.c", mw_version="GC/2.6"),
             Object(NonMatching, "fepor/auto/text_8013AAB4.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_8013AC00.c", mw_version="GC/2.6"),
@@ -2080,7 +2096,6 @@ config.libs = [
             Object(Matching, "fepor/auto/text_8012D554.c", mw_version="GC/2.6"),
             Object(NonMatching, "fepor/auto/text_8012D6A4.c"),
             Object(Matching, "fepor/auto/text_8012DED8.c", mw_version="GC/2.6"),
-            Object(NonMatching, "fepor/auto/text_8012DFA8.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_8012EF04.c", mw_version="GC/2.6"),
             Object(NonMatching, "fepor/auto/text_8012EF5C.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_8012F26C.c", mw_version="GC/2.6"),
@@ -2470,7 +2485,6 @@ config.libs = [
             Object(NonMatching, "fepor/auto/text_800F1C24.c", mw_version="GC/2.0"),
             Object(Matching, "fepor/auto/text_800F20E0.c", mw_version="GC/2.0"),
             Object(Matching, "fepor/auto/text_800F214C.c", mw_version="GC/2.0"),
-            Object(NonMatching, "fepor/auto/text_800F2174.c", mw_version="GC/2.0"),
             Object(Matching, "fepor/auto/text_800F2E50.c", mw_version="GC/2.0"),
             Object(Matching, "fepor/auto/text_800F2E70.c", mw_version="GC/2.0"),
             Object(NonMatching, "fepor/auto/text_800F2ED8.c", mw_version="GC/2.0"),
@@ -2703,7 +2717,6 @@ config.libs = [
             Object(Matching, "fepor/auto/text_80095614.c", mw_version="GC/2.6"),
             Object(NonMatching, "fepor/auto/text_800956D8.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_80092438.c", mw_version="GC/2.6"),
-            Object(NonMatching, "fepor/auto/text_80092528.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_80092C50.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_80093088.c", mw_version="GC/1.3"),
             Object(Matching, "fepor/auto/text_80093154.c", mw_version="GC/2.6"),
@@ -3002,7 +3015,6 @@ config.libs = [
             Object(Matching, "fepor/auto/text_8004DE78.c", mw_version="GC/2.6"),
             Object(NonMatching, "fepor/auto/text_8004E040.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_8004E9D8.c", mw_version="GC/2.6"),
-            Object(NonMatching, "fepor/auto/text_8004EB14.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_8004FA88.c", mw_version="GC/2.6"),
             Object(NonMatching, "fepor/auto/text_8004FE98.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_800508C4.c", mw_version="GC/2.6"),
@@ -3011,7 +3023,6 @@ config.libs = [
             Object(NonMatching, "fepor/auto/text_80050F64.c"),
             Object(Matching, "fepor/auto/text_80051328.c"),
             Object(Matching, "fepor/auto/text_80051538.c", mw_version="GC/2.6"),
-            Object(NonMatching, "fepor/auto/text_80051564.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_80052B30.c", mw_version="GC/2.6"),
             Object(NonMatching, "fepor/auto/text_80052CA8.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_80052EBC.c", mw_version="GC/2.6"),
@@ -3117,7 +3128,6 @@ config.libs = [
             Object(Matching, "fepor/auto/text_8002F61C.c", mw_version="GC/2.6"),
             Object(NonMatching, "fepor/auto/text_8002F8DC.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_8002FA54.c", mw_version="GC/2.6"),
-            Object(NonMatching, "fepor/auto/text_8002FC64.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_80031508.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_80032084.c", mw_version="GC/2.6"),
             Object(Matching, "fepor/auto/text_80032B4C.c", mw_version="GC/2.6"),
@@ -3324,6 +3334,13 @@ config.libs = [
             Object(Matching, "fepor/auto/text_80006314.c"),
         ],
     },
+    {
+        "lib": "donor",
+        "mw_version": "GC/2.0",
+        "cflags": cflags_donor,
+        "progress_category": "game",
+        "objects": donor_objects(),
+    },
 ]
 
 
@@ -3341,6 +3358,15 @@ def link_order_callback(module_id: int, objects: List[str]) -> List[str]:
     return objects
 
 
+# Compiler names of C++ members -> symbols.txt names (tools/elf_names.py)
+names_path = Path("config") / config.version / "donor_names.txt"
+for lib in config.libs:
+    for obj in lib["objects"]:
+        if obj.name.startswith("donor/"):
+            unit = obj.name.rsplit(".", 1)[0]
+            obj.options["post_compile"] = f"&& $python tools/elf_names.py build/{config.version}/src/{unit}.o {names_path.as_posix()}"
+            obj.options["post_compile_implicit"] = [names_path, Path("tools/elf_names.py"), Path("tools/elf_pool.py")]
+
 # Literal pools shared between a unit's object and the rest of the DOL
 # (tools/elf_pool.py; config/GFEE01/data_pool.txt is written by tools/place_data.py)
 pool_path = Path("config") / config.version / "data_pool.txt"
@@ -3350,8 +3376,11 @@ if pool_path.exists():
         for obj in lib["objects"]:
             unit = obj.name.rsplit(".", 1)[0]
             if unit in pool_units:
-                obj.options["post_compile"] = f"&& $python tools/elf_pool.py build/{config.version}/src/{unit}.o {unit} {pool_path.as_posix()}"
-                obj.options["post_compile_implicit"] = [pool_path, Path("tools/elf_pool.py")]
+                before = obj.options.get("post_compile")
+                pool = f"&& $python tools/elf_pool.py build/{config.version}/src/{unit}.o {unit} {pool_path.as_posix()}"
+                obj.options["post_compile"] = f"{before} {pool}" if before else pool
+                obj.options["post_compile_implicit"] = list(dict.fromkeys([
+                    *(obj.options.get("post_compile_implicit") or []), pool_path, Path("tools/elf_pool.py")]))
 
 
 # Uncomment to enable the link order callback.

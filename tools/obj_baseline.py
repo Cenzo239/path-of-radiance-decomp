@@ -9,7 +9,8 @@ check compares per object the .text bytes and relocations (targets by name; comp
 locals @N / $N / ...N and section symbols are normalised) and per function (FUNC symbols in
 .text): a function that was 100 % in the baseline report must be byte- and reloc-identical; any
 other function may change only if its report score did not drop. It also lists every report
-function whose fuzzy score dropped. Exit status 1 on any violation.
+function whose fuzzy score dropped. Exit status 1 on any violation. A unit that was replaced by
+another one (all its functions are in the report under other units) is compared by those scores.
 
 Equivalence beats the fuzzy score (decision of 2026-11-29): a drop (report score or word
 count) is accepted, and printed as "(equiv, accepted)", for a function that docs/EQUIVALENT.tsv
@@ -173,12 +174,16 @@ def main():
     for (u, f), v in old_r.items():
         byname_old.setdefault(u.split("/", 1)[1], {})[f] = v
     bad = 0
-    changed = 0
+    changed = moved = 0
+    by_func = {f: (u, v) for (u, f), v in new_r.items()}
     improved = []
     for p in sorted((d / "src").rglob("*.o")):
         rel = p.relative_to(d / "src")
         q = BUILD / "src" / rel
         if not q.exists():
+            if all(n in by_func for n in byname_old.get(str(rel.with_suffix("")), {})):
+                moved += 1  # its functions live in another unit now; their scores are compared below
+                continue
             print("MISSING", rel)
             bad += 1
             continue
@@ -217,6 +222,8 @@ def main():
                         bad += 1
     for k, v in old_r.items():
         nv = new_r.get(k)
+        if nv is None and k[1] in by_func:
+            nv = by_func[k[1]][1]  # the function moved to another unit
         if nv is None:
             print("REPORT MISSING", *k)
             bad += 1
@@ -230,7 +237,7 @@ def main():
             improved.append((k, v, nv))
     for k, v, nv in improved:
         print("REPORT IMPROVED", *k, v, "->", nv)
-    print("objects with changed .text:", changed, " violations:", bad, " improved:", len(improved))
+    print("objects with changed .text:", changed, " units replaced:", moved, " violations:", bad, " improved:", len(improved))
     sys.exit(1 if bad else 0)
 
 

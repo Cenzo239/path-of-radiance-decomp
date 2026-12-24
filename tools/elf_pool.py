@@ -12,7 +12,8 @@ compiled object is joined to the original pool:
   <unit> export <section> 0x<offset> <name>
       the object's data at <offset> (counted after the imports below) gets a
       global alias <name> (its DOL name), so code outside the unit that uses
-      it links against it
+      it links against it (with several exports in a section, the literal's own
+      symbol becomes global under that name instead)
   <unit> import <section> 0x<offset> <name>
       the object's literal at <offset> is a duplicate of the DOL's <name>:
       it is dropped from the section and every relocation against it points
@@ -146,6 +147,7 @@ def apply(path, unit, ops):
             return b"\0" * 8
         return bytes(comment[0x2C + 8 * i : 0x2C + 8 * i + 8])
 
+    promoted = {}  # literal's symbol -> the global symbol that replaces it
     by_sec = {}
     for sec, kind, off, nm in ops:
         by_sec.setdefault(sec, []).append((kind, off, nm))
@@ -216,6 +218,8 @@ def apply(path, unit, ops):
             if e.sh[si][1] == 8:
                 e.sh[si][5] = new_size
             e.sh[si][8] = max([al for o, z, al in item_list if o in new], default=1)
+        if not drop and e.sh[si][1] != 8 and item_list:
+            e.sh[si][8] = min(e.sh[si][8], max(al for _, _, al in item_list))
         for kind, off, nm in sops:
             if kind != "export":
                 continue
@@ -224,6 +228,21 @@ def apply(path, unit, ops):
             inside = [i for i, sy in enumerate(syms) if sy[5] == si and (sy[3] & 0xF) in (0, 1) and sy[1] < off < sy[1] + sy[2]]
             if not src and not inside:
                 sys.exit(f"elf_pool: {unit}: no data to export at {sec}+0x{off:X} (data_pool.txt is stale)")
+            if len([1 for k, _, _ in sops if k == "export"]) > 1 and src and (syms[src[0]][3] >> 4) == 0:
+                # several bare labels in one section make mwldeppc 1.3.2 loop forever: the
+                # literal's own symbol becomes the global one (an undefined symbol of that name
+                # in the object is defined in place), and references follow it
+                o, (_, value, size, _, _, shndx) = src[0], syms[src[0]]
+                i = next((i for i, sy in enumerate(syms) if sy[5] == 0 and (sy[3] >> 4) == 1 and name(sy) == nm), None)
+                if i is None:
+                    i = add_sym(nm, value, size, 0x11, shndx, cmt_of(o))
+                else:
+                    syms[i][1:4], syms[i][5] = [value, size, 0x11], shndx
+                    if comment is not None:
+                        comment[0x2C + 8 * i : 0x2C + 8 * i + 8] = cmt_of(o)
+                promoted[o] = i
+                syms[o][1], syms[o][2], syms[o][5] = 0, 0, SHN_ABS
+                continue
             # a label, not an object: size 0 and no type, else the linker lays it out as
             # data of its own next to the object it names
             add_sym(nm, off, 0, 0x10, si, b"\0\0\0\x01\0\0\0\0")
@@ -233,7 +252,13 @@ def apply(path, unit, ops):
                 if off < need:
                     sys.exit(f"elf_pool: {unit}: {sec} objects need alignment {need} (data_pool.txt is stale)")
                 e.sh[si][8] = off
-    return e, syms, strtab, comment, symi, stri, ci
+        # mwldeppc aligns a section by the .comment entry of its section symbol, which MWCC sets
+        # to 8 even for a pool of floats; that would move pools that start at 4 mod 8
+        if comment is not None:
+            for i, s in enumerate(syms):
+                if s[5] == si and (s[3] & 0xF) == 3:
+                    comment[0x2C + 8 * i : 0x2C + 8 * i + 4] = struct.pack(">I", e.sh[si][8])
+    return e, syms, strtab, comment, symi, stri, ci, promoted
 
 
 def main():
@@ -247,10 +272,10 @@ def main():
     e0 = Elf(raw)
     symi = next(i for i, s in enumerate(e0.sh) if s[1] == 2)
     syms0 = [struct.unpack(">IIIBBH", e0.body[symi][j : j + 16]) for j in range(0, len(e0.body[symi]), 16)]
-    e, syms, strtab, comment, symi, stri, ci = apply(path, unit, ops)
+    e, syms, strtab, comment, symi, stri, ci, promoted = apply(path, unit, ops)
     # relocations against dropped literal symbols -> the import symbols
     n0 = len(syms0)
-    imports = {}
+    imports = dict(promoted)
     for sec, kind, off, nm in ops:
         if kind == "import":
             si = e0.index(sec)

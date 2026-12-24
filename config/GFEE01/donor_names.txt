@@ -1,0 +1,5 @@
+# <compiler's name> <symbols.txt name>: applied to the objects of src/donor by tools/elf_names.py
+__nw__FUl fn_800C42D8
+__nwa__FUl fn_800C42AC
+__vt__10FileBuffer lbl_80284C98
+__vt__10HeapBuffer lbl_802842A4

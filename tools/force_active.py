@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Write the force_active list in config.yml: every function inside the .text
-range of a Matching game unit (fepor/, game/). The linker dead-strips
+range of a Matching game unit (fepor/, game/, donor/). The linker dead-strips
 functions nothing references, but the original DOL kept them.
 
 usage: tools/force_active.py
@@ -11,6 +11,10 @@ cfg = open("configure.py").read()
 matching = set(re.findall(r'Object\(Matching, "((?:fepor|game)/[^"]+)\.(?:c|cpp)"', cfg))
 try:
     matching |= set(re.findall(r"^Matching ((?:fepor|game)/\S+)\.(?:c|cpp)\s*$", open("config/GFEE01/game_objects.txt").read(), re.M))
+except FileNotFoundError:
+    pass
+try:
+    matching |= set(re.findall(r"^Matching (donor/\S+)\.(?:c|cpp)\b", open("config/GFEE01/donor_objects.txt").read(), re.M))
 except FileNotFoundError:
     pass
 # Library units whose functions nothing references (stubs kept in the DOL).

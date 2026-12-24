@@ -67,7 +67,7 @@ R_ADDR32, R_LO, R_HI, R_HA, R_REL24, R_SDA21 = 1, 4, 5, 6, 10, 109
 
 def restore(splits_before, pool_before, us):
     """Give the listed units that are not linked their old splits.txt block and data_pool.txt lines."""
-    cfg = open("configure.py").read() + open(f"config/{VERSION}/game_objects.txt").read()
+    cfg = open("configure.py").read() + open(f"config/{VERSION}/game_objects.txt").read() + open(f"config/{VERSION}/donor_objects.txt").read()
     dropped = [u for u in us if not re.search(r'(Object\(Matching, "|^Matching )' + re.escape(u) + r"\.c", cfg, re.M)]
 
     def blocks(text):
@@ -158,7 +158,7 @@ for u, ss in split_of.items():
 cfg = open("configure.py").read()
 linked = set(re.findall(r'Object\(Matching, "([^"]+)\.(?:c|cpp|cp)"', cfg))
 try:
-    linked |= set(re.findall(r"^Matching (\S+)\.(?:c|cpp)\s*$", open(f"config/{VERSION}/game_objects.txt").read(), re.M))
+    linked |= set(re.findall(r"^Matching (\S+)\.(?:c|cpp)\s*$", open(f"config/{VERSION}/game_objects.txt").read() + open(f"config/{VERSION}/donor_objects.txt").read(), re.M))
 except FileNotFoundError:
     pass
 refs = collections.defaultdict(set)

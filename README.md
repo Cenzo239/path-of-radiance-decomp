@@ -77,6 +77,8 @@ Help with matching is welcome, including work done with AI agents. See
   (`wip/` holds drafts that do not match yet)
 - `src/fepor/`: units ported from fepor-decomp (`tools/port_fepor.py` renames their symbols to
   ours by address)
+- `src/donor/`: units given to this project by an anonymous donor (headers in `include/donor/`,
+  compiler and flags in `config/GFEE01/donor_objects.txt`), with our function and file names
 - `src/dolphin/`, `src/Runtime/`, `src/MSL_C/`, `src/TRK_MINNOW_DOLPHIN/`, `src/thp/`,
   `src/gba/`, `src/OdemuExi2/`: library code from other public decompilations (see Credits)
 - `tools/`: matching helpers (table below) and the game-data guard (`tools/guard/`)
@@ -90,6 +92,7 @@ Help with matching is welcome, including work done with AI agents. See
   [objdiff](https://github.com/encounter/objdiff) by encounter and contributors.
 - [persecom/fepor-decomp](https://github.com/persecom/fepor-decomp) (CC0) for most of the game
   code in `src/fepor/`.
+- An anonymous donor for the game code in `src/donor/`.
 - SDK sources from [doldecomp/dolsdk2004](https://github.com/doldecomp/dolsdk2004)
   (4/20/2004 SDK); Runtime, MSL_C, MetroTRK, THP, GBA and OdemuExi2 from the
   [Pikmin 2 decompilation](https://github.com/projectPiki/pikmin2) (CC0, headers in
