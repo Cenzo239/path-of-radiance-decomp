@@ -183,11 +183,10 @@ Notes:
   registers as the real `(void *text, s32 align, f32 x, f32 y, f32 width)`, but with the real
   argument order the object loses exactness (one load scheduled differently, tried with
   temporaries and literals). Reorder the call when porting.
-- `pad_00_800034AC_init` and `pad_03_8022A4D4_text` are not code (a TRK
-  string and zero padding); their wip files are empty stubs. Since 2026-11-29
-  `tools/c_coverage.py` leaves them out of every class and of the total (`NOT_CODE`, printed
-  as "not code (excluded) 2"): the denominator is 9,250 real functions. Earlier numbers in
-  this file use 9,252 and count both as drafts.
+- `pad_00_800034AC_init` and `pad_03_8022A4D4_text` were long left out of the counts as "not
+  code". The first was wrong: it is `gTRKInterruptVectorTable`, MetroTRK's exception vectors,
+  which start with a string. It is built from `src/TRK_MINNOW_DOLPHIN/__exception.s` now. The
+  second is 12 bytes of alignment padding before `targsupp.c`. The total is 9,250 entries.
 - `fn_8022C540` (`__ptmf_scall`) is a register-level jump stub; its wip file
   models it in C (returns the target instead of jumping).
 - 36 small library functions (TRK stubs, MSL math wrappers, critical-region

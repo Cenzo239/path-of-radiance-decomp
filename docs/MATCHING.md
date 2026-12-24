@@ -3767,8 +3767,19 @@ and file names; the headers are in `include/donor/`.
 - A unit whose file covers functions that were exact before replaces them too; they stay exact.
 - For tables of pointers to unnamed local data check_func.py says "table entries differ" although
   the bytes are right; such units are proven by the linked main.dol.
-- Hand-written asm, not C: fn_80006AF4, fn_8026423C, fn_802643C0, fn_80264BF0, fn_80264D88. Our C
+- Hand-written asm in `src/donor/`, not C: fn_80006AF4, fn_8026423C, fn_802643C0, fn_80264BF0, fn_80264D88. Our C
   drafts of the last four are kept in `src/fepor/wip/`.
 
 Result: 9,249 / 9,249 functions exact (the report's other two entries are not code: a string blob
 and padding), 2,500,828 B = 99.68% of the report's code bytes, all donor units linked, main.dol: OK.
+
+### The last two report entries
+
+- `pad_00_800034AC_init` (7,988 B) was wrongly called a string blob above. It is
+  `gTRKInterruptVectorTable`: a title string, then the debugger's exception vectors, one per 0x100
+  bytes. It is linked from `src/TRK_MINNOW_DOLPHIN/__exception.s`, and the build needs binutils for it.
+- `pad_03_8022A4D4_text` (12 B) is zero padding: `targsupp.c` starts on a 16-byte boundary. With
+  `align:16` in splits.txt and `#pragma function_align 16` the linker makes it, so it is no longer
+  an entry of its own. That lowers the total by one entry and 12 bytes.
+
+Result: 9,250 / 9,250 entries, 2,508,816 / 2,508,816 B, 79.84 % of the code linked, main.dol: OK.

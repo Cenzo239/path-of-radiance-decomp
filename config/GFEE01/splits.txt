@@ -9163,10 +9163,13 @@ TRK_MINNOW_DOLPHIN/targimpl.c:
 	.bss        start:0x8033CA4C end:0x8033CFC8
 
 TRK_MINNOW_DOLPHIN/targsupp.c:
-	.text       start:0x8022A4E0 end:0x8022A500
+	.text       start:0x8022A4E0 end:0x8022A500 align:16
 
 TRK_MINNOW_DOLPHIN/mpc_7xx_603e.c:
 	.text       start:0x8022A500 end:0x8022A870
+
+TRK_MINNOW_DOLPHIN/__exception.s:
+	.init       start:0x800034AC end:0x800053E0
 
 TRK_MINNOW_DOLPHIN/dolphin_trk.c:
 	.init       start:0x800053E0 end:0x8000540C

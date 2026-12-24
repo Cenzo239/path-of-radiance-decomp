@@ -10,10 +10,6 @@
          unit, or a definition in a src/**/wip/ or src/**/equiv/ file
   none   only exists as assembly (auto_* split objects)
 
-Symbols in NOT_CODE (data the analyzer split as functions: a TRK string blob, zero
-padding) are not functions; they are reported separately as "not code" and left out of the
-total, so the denominator counts real functions only (9,250 instead of 9,252).
-
 Reads build/GFEE01/report.json (run ./build.sh first), writes
 build/c_coverage.json and prints a one-line summary.
 
@@ -34,8 +30,6 @@ OUT = os.path.join(ROOT, "build/c_coverage.json")
 # "unplaced": byte-exact C in a wip/ file that is not linked yet (its unit
 # has a source file that lacks the function); counted with equiv.
 EQUIV_CLASSES = {"renamed", "regs", "slots", "sched", "remat", "unplaced"}
-# Not functions: the TRK string blob at 0x800034AC (.init) and zero padding at 0x8022A4D4.
-NOT_CODE = {"pad_00_800034AC_init", "pad_03_8022A4D4_text"}
 NAME_RE = re.compile(r"\b([A-Za-z_][\w$]*)\s*\(")
 
 
@@ -102,7 +96,6 @@ def main():
     equiv = equiv_list()
     drafts = draft_files()
     lists = {k: [] for k in ("exact", "equiv", "draft", "none")}
-    not_code = []
     where = {}
     for unit in report["units"]:
         md = unit.get("metadata", {})
@@ -110,9 +103,6 @@ def main():
         auto = md.get("auto_generated") or "/auto_" in unit["name"] or not src
         for fn in unit.get("functions", []):
             name, fz = fn["name"], fn.get("fuzzy_match_percent")
-            if name in NOT_CODE:
-                not_code.append(name)
-                continue
             if fz == 100:
                 cls = "exact"
             elif name in equiv:
@@ -131,7 +121,7 @@ def main():
         v.sort()
     total = sum(len(v) for v in lists.values())
     res = {"total": total, **{k: len(v) for k, v in lists.items()},
-           "with_c": total - len(lists["none"]), "not_code": sorted(not_code),
+           "with_c": total - len(lists["none"]),
            "functions": lists, "files": {k: where[k] for k in sorted(where)}}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w") as f:
@@ -141,8 +131,7 @@ def main():
         return f"{100 * n / total:.1f} %"
     print(f"{res['with_c']}/{total} functions have C ({pct(res['with_c'])}): "
           f"exact {res['exact']} ({pct(res['exact'])}), equiv {res['equiv']} ({pct(res['equiv'])}), "
-          f"draft {res['draft']} ({pct(res['draft'])}), none {res['none']}; "
-          f"not code (excluded) {len(not_code)}")
+          f"draft {res['draft']} ({pct(res['draft'])}), none {res['none']}")
     if args.list:
         for name in lists[args.list]:
             print(name, where.get(name, ""))
