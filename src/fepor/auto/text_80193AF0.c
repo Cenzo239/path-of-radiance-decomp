@@ -953,6 +953,22 @@ void fn_80193C3C(I_80193C3C *ret, s32 *list, I_80193C3C start, I_80193C3C end) {
 
 #pragma cplusplus on
 /* Clone item into a new node and insert it before pos in the item list. */
+extern "C" void fn_800C428C(void *);
+struct Node_80193CFC {
+    Node_80193CFC *prev;
+    Node_80193CFC *next;
+    u8 value[8];
+};
+struct Holder_80193CFC {
+    void *list;
+    Node_80193CFC *node;
+    Holder_80193CFC(void *l, Node_80193CFC *n) : list(l), node(n) {}
+    ~Holder_80193CFC() {
+        if (node != 0) {
+            fn_800C428C(node);
+        }
+    }
+};
 extern "C" void fn_80193CFC(void *outNode, void *list, void *posRef, void *item) {
     void *fn_800C42D8(s32);
     void fn_800C428C(void *);
@@ -961,38 +977,23 @@ extern "C" void fn_80193CFC(void *outNode, void *list, void *posRef, void *item)
     void fn_8022CF78(void);
     extern char __files[];
     extern char lbl_80279DF0[];
-    struct Node {
-        Node *prev;
-        Node *next;
-        u8 value[8];
-    };
-    struct Holder {
-        void *list;
-        Node *node;
-        Holder(void *l, Node *n) : list(l), node(n) {}
-        ~Holder() {
-            if (node != 0) {
-                fn_800C428C(node);
-            }
-        }
-    };
-    Node *node;
-    Node *pos;
-    Node *n;
+    Node_80193CFC *node;
+    Node_80193CFC *pos;
+    Node_80193CFC *n;
     void *listPtr;
 
     listPtr = (s32 *)list + 1;
-    node = (Node *)fn_800C42D8(0x10);
+    node = (Node_80193CFC *)fn_800C42D8(0x10);
     if (node == 0) {
         fn_80232058(__files + 0xA0, lbl_80279DF0 + 0x51F, __files);
         fn_8022CF78();
     }
     {
-        Holder h(listPtr, node);
+        Holder_80193CFC h(listPtr, node);
         if (&h.node->value[0] != 0) {
             fn_8001C690(&h.node->value[0], item);
         }
-        pos = *(Node **)posRef;
+        pos = *(Node_80193CFC **)posRef;
         n = h.node;
         h.node = 0;
         pos->prev->next = n;
@@ -1003,9 +1004,8 @@ extern "C" void fn_80193CFC(void *outNode, void *list, void *posRef, void *item)
         *(void **)outNode = n;
     }
 }
-#pragma cplusplus reset
 
-int fn_80193DC0(void *arg0) {
+extern "C" int fn_80193DC0(void *arg0) {
     u32 *ptr;
 
     ptr = (u32 *)((u8 *)arg0 + 0x4);
@@ -1013,6 +1013,7 @@ int fn_80193DC0(void *arg0) {
     ptr[1] = (u32)ptr;
     ptr[0] = (u32)ptr;
 }
+#pragma cplusplus reset
 
 void *fn_80193DD8(u32 arg0) {
     void *fn_8000CAA0(void *, u32);

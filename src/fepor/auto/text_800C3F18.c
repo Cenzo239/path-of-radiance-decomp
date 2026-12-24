@@ -47,3 +47,5 @@ void fn_800C3F18(void) {
 
     Table_Init_3F18(lbl_803206EC);
 }
+
+__declspec(section ".ctors") static void (*const lbl_80267AD0)(void) = fn_800C3F18;

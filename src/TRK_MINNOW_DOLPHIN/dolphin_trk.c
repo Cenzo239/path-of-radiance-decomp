@@ -29,14 +29,7 @@ DECL_SECT(".init") void __TRK_reset()
 	OSResetSystem(FALSE, 0, FALSE);
 }
 
-/**
- * @note Address: 0x800C03EC
- * @note Size: 0x20
- */
-void EnableMetroTRKInterrupts(void)
-{
-	EnableEXI2Interrupts();
-}
+void EnableMetroTRKInterrupts(void);
 
 /**
  * @note Address: 0x800C0394
@@ -310,6 +303,18 @@ initCommTableSuccess:
 	b TRK_main //Jump to TRK_main
 #endif // clang-format on
 }
+
+/* empty function between the two entry points; nothing calls it */
+#pragma push
+#pragma force_active on
+ASM void fn_8022A904(void)
+{
+#ifdef __MWERKS__ // clang-format off
+	nofralloc
+	blr
+#endif // clang-format on
+}
+#pragma pop
 
 /**
  * @note Address: 0x800BFE68

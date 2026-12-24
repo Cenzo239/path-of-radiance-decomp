@@ -53,6 +53,8 @@ fepor/auto/text_80006798.c:
 
 fepor/auto/text_800067BC.c:
 	.text       start:0x800067BC end:0x80006AC0
+	.data       start:0x80283778 end:0x802837B0
+	.sdata2     start:0x80368B68 end:0x80368B6C align:4
 
 fepor/auto/text_80006AC0.c:
 	.text       start:0x80006AC0 end:0x80006AF4
@@ -160,6 +162,7 @@ fepor/auto/text_8000BF00.c:
 
 fepor/auto/text_8000CC88.c:
 	.text       start:0x8000CC88 end:0x8000CD60
+	.bss        start:0x802A66D8 end:0x802ADB20
 
 fepor/auto/text_8000CD60.c:
 	.text       start:0x8000CD60 end:0x8000CD88
@@ -222,6 +225,7 @@ fepor/auto/text_800119C0.c:
 
 fepor/auto/text_80011A5C.c:
 	.text       start:0x80011A5C end:0x80013864
+	.data       start:0x80283F40 end:0x80284098
 
 fepor/auto/text_80013864.c:
 	.text       start:0x80013864 end:0x800138F4
@@ -234,6 +238,9 @@ fepor/auto/text_80013A6C.c:
 
 fepor/auto/text_80014790.c:
 	.text       start:0x80014790 end:0x80014E70
+	.data       start:0x802840D0 end:0x80284108
+	.bss        start:0x802AEE40 end:0x802B14D8
+	.sdata2     start:0x80368C68 end:0x80368C70
 
 fepor/auto/text_80014E70.c:
 	.text       start:0x80014E70 end:0x80015574
@@ -301,6 +308,7 @@ game/r80016F40/fn_8001779C.c:
 
 game/r80016F40/fn_80017840.c:
 	.text       start:0x80017840 end:0x80017998
+	.sdata2     start:0x80368C90 end:0x80368CA0
 
 fepor/auto/text_80017998.c:
 	.text       start:0x80017998 end:0x80017BFC
@@ -341,31 +349,12 @@ game/r80016F40/fn_80018ADC.c:
 game/r80016F40/fn_80018B24.cpp:
 	.text       start:0x80018B24 end:0x80018E0C
 
-game/r80016F40/fn_80018E0C.c:
-	.text       start:0x80018E0C end:0x80018EC0
-
-game/r80016F40/fn_80018EC0.c:
-	.text       start:0x80018EC0 end:0x80018F08
-
-game/r80016F40/fn_80018F08.c:
-	.text       start:0x80018F08 end:0x80019208
-
-fepor/auto/text_80019208.c:
-	.text       start:0x80019208 end:0x80019384
-
-game/r80016F40/fn_80019384.cpp:
-	.text       start:0x80019384 end:0x800193CC
-
-game/r80016F40/fn_800193CC.c:
-	.text       start:0x800193CC end:0x800193D8
-
-fepor/auto/text_800193D8.c:
-	.text       start:0x800193D8 end:0x80019558
-
-fepor/auto/text_80019558.c:
-	.text       start:0x80019558 end:0x800195BC
+donor/text_80018E0C.cpp:
+	.text       start:0x80018E0C end:0x800195BC
 	.ctors      start:0x80267A90 end:0x80267A94
+	.rodata     start:0x802682C8 end:0x802682F8
 	.bss        start:0x802CA2C8 end:0x802CA4B0
+	.sdata2     start:0x80368CC8 end:0x80368CE8
 
 fepor/auto/text_800195BC.c:
 	.text       start:0x800195BC end:0x80019604
@@ -441,12 +430,14 @@ fepor/auto/text_8001C914.c:
 
 fepor/auto/text_8001CC48.c:
 	.text       start:0x8001CC48 end:0x8001CCE4
+	.data       start:0x802842F4 end:0x8028439C align:4
 
 fepor/auto/text_8001CCE4.c:
 	.text       start:0x8001CCE4 end:0x8001D070
 
 fepor/auto/text_8001D070.c:
 	.text       start:0x8001D070 end:0x8001D2A4
+	.data       start:0x8028439C end:0x80284470 align:4
 
 fepor/auto/text_8001D2A4.c:
 	.text       start:0x8001D2A4 end:0x8001E4D0
@@ -514,14 +505,22 @@ donor/text_80023068.cpp:
 	.text       start:0x80023068 end:0x800233D0
 	.sdata2     start:0x80368D88 end:0x80368D8C align:4
 
-fepor/auto/text_800233D0.c:
-	.text       start:0x800233D0 end:0x80023D14
+donor/text_800233D0.cpp:
+	.text       start:0x800233D0 end:0x80023430
+
+donor/text_80023430.cpp:
+	.text       start:0x80023430 end:0x800237A0
+
+donor/text_800237A0.cpp:
+	.text       start:0x800237A0 end:0x80023D14
+	.sdata2     start:0x80368D8C end:0x80368D90 align:4
 
 fepor/auto/text_80023D14.c:
 	.text       start:0x80023D14 end:0x80023EE0
 
 fepor/auto/text_80023EE0.c:
 	.text       start:0x80023EE0 end:0x800241C8
+	.sdata2     start:0x80368DB0 end:0x80368DB8
 
 fepor/auto/text_800241C8.c:
 	.text       start:0x800241C8 end:0x80024214
@@ -716,6 +715,7 @@ fepor/auto/text_8002EEA8.c:
 
 fepor/auto/text_8002F0D0.c:
 	.text       start:0x8002F0D0 end:0x8002F468
+	.sdata2     start:0x80368E08 end:0x80368E10
 
 fepor/auto/text_8002F468.c:
 	.text       start:0x8002F468 end:0x8002F4EC
@@ -763,6 +763,7 @@ fepor/auto/text_80032F50.c:
 fepor/auto/text_80033080.c:
 	.text       start:0x80033080 end:0x800330F8
 	.ctors      start:0x80267A9C end:0x80267AA0
+	.bss        start:0x802EFCB8 end:0x802EFDA0
 
 fepor/auto/text_800330F8.c:
 	.text       start:0x800330F8 end:0x80033108
@@ -776,12 +777,15 @@ fepor/auto/text_800333DC.c:
 
 fepor/auto/text_80033418.c:
 	.text       start:0x80033418 end:0x80033E70
+	.rodata     start:0x80269750 end:0x8026A120
+	.data       start:0x80285490 end:0x802855E4 align:4
 
 fepor/auto/text_80033E70.c:
 	.text       start:0x80033E70 end:0x80033F18
 
 fepor/auto/text_80033F18.c:
 	.text       start:0x80033F18 end:0x80034068
+	.data       start:0x802855E4 end:0x80285658 align:4
 
 fepor/auto/text_80034068.c:
 	.text       start:0x80034068 end:0x80034130
@@ -798,8 +802,13 @@ fepor/auto/text_80034A8C.c:
 fepor/auto/text_80034BA8.c:
 	.text       start:0x80034BA8 end:0x80034FF0
 
-fepor/auto/text_80034FF0.c:
-	.text       start:0x80034FF0 end:0x80036150
+donor/text_80034FF0.cpp:
+	.text       start:0x80034FF0 end:0x800351FC
+	.sdata2     start:0x80368E88 end:0x80368E8C align:4
+
+donor/text_800351FC.cpp:
+	.text       start:0x800351FC end:0x80036150
+	.sdata2     start:0x80368E90 end:0x80368EA0 align:4
 
 fepor/auto/text_80036150.c:
 	.text       start:0x80036150 end:0x80036248
@@ -837,6 +846,7 @@ fepor/auto/unit_distance.c:
 
 fepor/auto/text_8003816C.c:
 	.text       start:0x8003816C end:0x80038570
+	.sdata2     start:0x80368EC8 end:0x80368ED0
 
 fepor/auto/text_80038570.c:
 	.text       start:0x80038570 end:0x80038748
@@ -846,6 +856,7 @@ fepor/auto/text_80038748.c:
 
 fepor/auto/text_80038A48.c:
 	.text       start:0x80038A48 end:0x8003A064
+	.data       start:0x80285658 end:0x80285680
 
 fepor/auto/text_8003A064.c:
 	.text       start:0x8003A064 end:0x8003A1E0
@@ -964,6 +975,7 @@ fepor/auto/text_80048C5C.c:
 
 fepor/auto/text_80048E08.c:
 	.text       start:0x80048E08 end:0x800490F0
+	.sdata2     start:0x80368F08 end:0x80368F10
 
 fepor/auto/text_800490F0.c:
 	.text       start:0x800490F0 end:0x80049174
@@ -1012,6 +1024,7 @@ fepor/auto/text_8004A1F0.c:
 
 fepor/auto/text_8004A264.c:
 	.text       start:0x8004A264 end:0x8004AAA4
+	.sdata2     start:0x80368F84 end:0x80368F8C align:4
 
 fepor/auto/text_8004AAA4.c:
 	.text       start:0x8004AAA4 end:0x8004ABD4
@@ -1073,6 +1086,8 @@ fepor/auto/text_8004DE78.c:
 
 fepor/auto/text_8004E040.c:
 	.text       start:0x8004E040 end:0x8004E9D8
+	.data       start:0x8028591C end:0x80285968 align:4
+	.sdata2     start:0x80368FF8 end:0x80368FFC align:4
 
 fepor/auto/text_8004E9D8.c:
 	.text       start:0x8004E9D8 end:0x8004EB14
@@ -1153,6 +1168,7 @@ fepor/auto/text_80055204.c:
 
 fepor/auto/text_800558FC.c:
 	.text       start:0x800558FC end:0x80055AC0
+	.data       start:0x80285ACC end:0x80285AF0 align:4
 
 fepor/auto/text_80055AC0.c:
 	.text       start:0x80055AC0 end:0x80055B64
@@ -1175,6 +1191,7 @@ fepor/auto/text_800561A8.c:
 
 fepor/auto/text_800561EC.c:
 	.text       start:0x800561EC end:0x80056580
+	.sdata2     start:0x80369108 end:0x80369118
 
 fepor/auto/text_80056580.c:
 	.text       start:0x80056580 end:0x800565B8
@@ -1344,6 +1361,7 @@ fepor/auto/text_8005C268.c:
 
 fepor/auto/text_8005C8D8.c:
 	.text       start:0x8005C8D8 end:0x8005CEC0
+	.sdata2     start:0x803691B8 end:0x803691C0
 
 fepor/auto/text_8005CEC0.c:
 	.text       start:0x8005CEC0 end:0x8005CF6C
@@ -1366,11 +1384,11 @@ fepor/auto/text_8005DE84.c:
 fepor/auto/text_8005E12C.c:
 	.text       start:0x8005E12C end:0x8005E55C
 
-fepor/auto/text_8005E55C.c:
-	.text       start:0x8005E55C end:0x8005E644
+donor/text_8005E55C.cpp:
+	.text       start:0x8005E55C end:0x8005E594
 
-fepor/auto/text_8005E644.c:
-	.text       start:0x8005E644 end:0x8005EA14
+donor/text_8005E594.cpp:
+	.text       start:0x8005E594 end:0x8005EA14
 
 fepor/auto/text_8005EA14.c:
 	.text       start:0x8005EA14 end:0x8005EB5C
@@ -1384,7 +1402,7 @@ donor/text_8005EC18.cpp:
 	.data       start:0x80285E28 end:0x80285E70 align:4
 	.sdata2     start:0x803691C8 end:0x803691E0
 
-game/r8005F84C/fn_80061A08.c:
+donor/text_80061A08.cpp:
 	.text       start:0x80061A08 end:0x80062920
 
 fepor/auto/text_80062920.c:
@@ -1458,32 +1476,10 @@ donor/text_80068558.cpp:
 	.data       start:0x80285E88 end:0x80285F40
 	.sdata2     start:0x80369268 end:0x80369274 align:4
 
-game/r8005F84C/fn_8006A374.c:
-	.text       start:0x8006A374 end:0x8006A384
-
-fepor/auto/text_8006A384.c:
-	.text       start:0x8006A384 end:0x8006A6C8
-
-fepor/auto/text_8006A6C8.c:
-	.text       start:0x8006A6C8 end:0x8006A930
-
-game/r8005F84C/fn_8006A930.c:
-	.text       start:0x8006A930 end:0x8006B39C
-
-game/r8005F84C/fn_8006B39C.c:
-	.text       start:0x8006B39C end:0x8006C100
-
-fepor/auto/text_8006C100.c:
-	.text       start:0x8006C100 end:0x8006C2A4
-
-game/r8005F84C/fn_8006C2A4.c:
-	.text       start:0x8006C2A4 end:0x8006C6F8
-
-game/r8005F84C/fn_8006C6F8.c:
-	.text       start:0x8006C6F8 end:0x8006C748
-
-game/r8005F84C/fn_8006C748.c:
-	.text       start:0x8006C748 end:0x8006C944
+donor/text_8006A374.cpp:
+	.text       start:0x8006A374 end:0x8006C944
+	.data       start:0x80285F40 end:0x80285FE8
+	.sdata2     start:0x80369298 end:0x803692A0
 
 game/r8005F84C/fn_8006C944.c:
 	.text       start:0x8006C944 end:0x8006C9E8
@@ -1505,6 +1501,7 @@ game/r8005F84C/fn_8006CCBC.c:
 
 game/r8005F84C/fn_8006CF60.c:
 	.text       start:0x8006CF60 end:0x8006D378
+	.sdata2     start:0x803692B8 end:0x803692C8
 
 fepor/auto/text_8006D378.c:
 	.text       start:0x8006D378 end:0x8006D52C
@@ -1538,6 +1535,8 @@ fepor/auto/text_8006DDDC.c:
 
 game/r8005F84C/fn_8006DFD8.c:
 	.text       start:0x8006DFD8 end:0x8006E478
+	.rodata     start:0x8026B990 end:0x8026BB08
+	.sdata2     start:0x803692D0 end:0x803692D8
 
 fepor/auto/text_8006E478.c:
 	.text       start:0x8006E478 end:0x8006E568
@@ -1636,9 +1635,12 @@ donor/text_8007386C.cpp:
 fepor/auto/text_800739A8.c:
 	.text       start:0x800739A8 end:0x80073E70
 
-fepor/auto/text_80073E70.c:
+donor/text_80073E70.cpp:
 	.text       start:0x80073E70 end:0x80074370
 	.ctors      start:0x80267AB4 end:0x80267AB8
+	.data       start:0x80287210 end:0x80287378
+	.bss        start:0x80311F40 end:0x80312010
+	.sbss       start:0x80367398 end:0x80367478
 
 fepor/auto/text_80074370.c:
 	.text       start:0x80074370 end:0x800743B4
@@ -1806,6 +1808,8 @@ fepor/auto/text_8007BC3C.c:
 
 fepor/auto/text_8007BD30.c:
 	.text       start:0x8007BD30 end:0x8007C018
+	.data       start:0x80288AD8 end:0x80288C68
+	.sdata2     start:0x803693D8 end:0x803693DC align:4
 
 fepor/auto/text_8007C018.c:
 	.text       start:0x8007C018 end:0x8007C04C
@@ -1843,6 +1847,7 @@ fepor/auto/text_8007CAC4.c:
 
 fepor/auto/text_8007CD08.c:
 	.text       start:0x8007CD08 end:0x8007CF98
+	.sdata2     start:0x80369440 end:0x80369448
 
 fepor/auto/text_8007CF98.c:
 	.text       start:0x8007CF98 end:0x8007D0C0
@@ -1895,14 +1900,23 @@ donor/text_8007EAD8.cpp:
 fepor/auto/text_8007F7F8.c:
 	.text       start:0x8007F7F8 end:0x8007F844
 
-fepor/auto/text_8007F844.c:
+donor/text_8007F844.cpp:
 	.text       start:0x8007F844 end:0x80081CB0
+	.sdata2     start:0x8036954C end:0x8036957C align:4
 
 fepor/auto/text_80081CB0.c:
 	.text       start:0x80081CB0 end:0x80081CF4
 
-fepor/auto/text_80081CF4.c:
-	.text       start:0x80081CF4 end:0x80083278
+donor/text_80081CF4.cpp:
+	.text       start:0x80081CF4 end:0x80081E68
+	.sdata2     start:0x803695AC end:0x803695B4 align:4
+
+donor/text_80081E68.cpp:
+	.text       start:0x80081E68 end:0x80082298
+	.sdata2     start:0x803695B4 end:0x803695B8 align:4
+
+donor/text_80082298.cpp:
+	.text       start:0x80082298 end:0x80083278
 
 fepor/auto/text_80083278.c:
 	.text       start:0x80083278 end:0x800832C0
@@ -1910,20 +1924,20 @@ fepor/auto/text_80083278.c:
 fepor/auto/text_800832C0.c:
 	.text       start:0x800832C0 end:0x80083DC0
 
-fepor/auto/text_80083DC0.c:
-	.text       start:0x80083DC0 end:0x80083E34
+donor/text_80083DC0.cpp:
+	.text       start:0x80083DC0 end:0x80083F08
+	.sdata2     start:0x803695E0 end:0x803695E4 align:4
 
-fepor/auto/text_80083E34.c:
-	.text       start:0x80083E34 end:0x80083F08
-
-fepor/auto/text_80083F08.c:
+donor/text_80083F08.cpp:
 	.text       start:0x80083F08 end:0x800852BC
+	.sdata2     start:0x803695E4 end:0x80369618 align:4
 
 fepor/auto/text_800852BC.c:
 	.text       start:0x800852BC end:0x8008563C
 
 fepor/auto/text_8008563C.c:
 	.text       start:0x8008563C end:0x80088CC4
+	.sdata2     start:0x80369668 end:0x80369670
 
 fepor/auto/text_80088CC4.c:
 	.text       start:0x80088CC4 end:0x80088D0C
@@ -1936,19 +1950,15 @@ fepor/auto/text_80088F34.c:
 
 fepor/auto/text_80088F8C.c:
 	.text       start:0x80088F8C end:0x800893E0
+	.sdata2     start:0x80369680 end:0x803696B0
 
 fepor/auto/text_800893E0.c:
 	.text       start:0x800893E0 end:0x80089490
 
-fepor/auto/text_80089490.c:
-	.text       start:0x80089490 end:0x800894F8
-	.data       start:0x80289950 end:0x80289A14
-
-fepor/auto/text_800894F8.c:
-	.text       start:0x800894F8 end:0x800895B8
-
-fepor/auto/text_800895B8.c:
-	.text       start:0x800895B8 end:0x80089634
+donor/text_80089490.cpp:
+	.text       start:0x80089490 end:0x80089634
+	.data       start:0x80289950 end:0x80289A14 align:4
+	.sdata2     start:0x803696B0 end:0x803696BC align:4
 
 fepor/auto/text_80089634.c:
 	.text       start:0x80089634 end:0x80089680
@@ -1961,10 +1971,10 @@ fepor/auto/text_800898E4.c:
 
 fepor/auto/text_80089980.c:
 	.text       start:0x80089980 end:0x80089A28
-	.sdata2     start:0x80369688 end:0x80369690
 
-fepor/auto/text_80089A28.c:
+donor/text_80089A28.cpp:
 	.text       start:0x80089A28 end:0x80089ED8
+	.sdata2     start:0x803696CC end:0x803696D4 align:4
 
 fepor/auto/text_80089ED8.c:
 	.text       start:0x80089ED8 end:0x80089F00
@@ -1977,12 +1987,29 @@ fepor/auto/text_8008A290.c:
 
 fepor/auto/text_8008A32C.c:
 	.text       start:0x8008A32C end:0x8008A56C
+	.data       start:0x80289A14 end:0x80289A38 align:4
 
 fepor/auto/text_8008A56C.c:
 	.text       start:0x8008A56C end:0x8008A5AC
 
-fepor/auto/text_8008A5AC.c:
-	.text       start:0x8008A5AC end:0x8008BA50
+donor/text_8008A5AC.cpp:
+	.text       start:0x8008A5AC end:0x8008A998
+
+donor/text_8008A998.cpp:
+	.text       start:0x8008A998 end:0x8008AB7C
+	.sdata2     start:0x803696D8 end:0x803696E8 align:4
+
+donor/text_8008AB7C.cpp:
+	.text       start:0x8008AB7C end:0x8008AF9C
+
+donor/text_8008AF9C.cpp:
+	.text       start:0x8008AF9C end:0x8008B2B0
+
+donor/text_8008B2B0.cpp:
+	.text       start:0x8008B2B0 end:0x8008B464
+
+donor/text_8008B464.cpp:
+	.text       start:0x8008B464 end:0x8008BA50
 
 fepor/auto/text_8008BA50.c:
 	.text       start:0x8008BA50 end:0x8008BA80
@@ -2029,6 +2056,7 @@ fepor/auto/text_8008DA60.c:
 
 fepor/auto/text_8008DA80.c:
 	.text       start:0x8008DA80 end:0x8008F400
+	.sdata2     start:0x80369778 end:0x80369780
 
 fepor/auto/text_8008F400.c:
 	.text       start:0x8008F400 end:0x8008F49C
@@ -2042,38 +2070,23 @@ fepor/auto/text_8008F4BC.c:
 fepor/auto/text_8008FE24.c:
 	.text       start:0x8008FE24 end:0x8008FE5C
 
-fepor/auto/text_8008FE5C.c:
-	.text       start:0x8008FE5C end:0x8008FFB0
+donor/text_8008FE5C.cpp:
+	.text       start:0x8008FE5C end:0x80090480
+	.sdata2     start:0x80369780 end:0x8036978C align:4
 
-fepor/auto/text_8008FFB0.c:
-	.text       start:0x8008FFB0 end:0x800900F4
-
-fepor/auto/text_800900F4.c:
-	.text       start:0x800900F4 end:0x80090480
-
-fepor/auto/text_80090480.c:
+donor/text_80090480.cpp:
 	.text       start:0x80090480 end:0x800907B8
+	.sdata2     start:0x8036978C end:0x80369794 align:4
 
 fepor/auto/text_800907B8.c:
 	.text       start:0x800907B8 end:0x80090874
 
-fepor/auto/text_80090874.c:
-	.text       start:0x80090874 end:0x80090990
+donor/text_80090874.cpp:
+	.text       start:0x80090874 end:0x8009127C
+	.sdata2     start:0x80369794 end:0x803697A4 align:4
 
-fepor/auto/text_80090990.c:
-	.text       start:0x80090990 end:0x80090AA4
-
-fepor/auto/text_80090AA4.c:
-	.text       start:0x80090AA4 end:0x80090C50
-
-fepor/auto/text_80090C50.c:
-	.text       start:0x80090C50 end:0x80090E0C
-
-fepor/auto/text_80090E0C.c:
-	.text       start:0x80090E0C end:0x800910D8
-
-fepor/auto/text_800910D8.c:
-	.text       start:0x800910D8 end:0x800913D4
+donor/text_8009127C.cpp:
+	.text       start:0x8009127C end:0x800913D4
 
 fepor/auto/text_800913D4.c:
 	.text       start:0x800913D4 end:0x8009149C
@@ -2092,6 +2105,7 @@ fepor/auto/text_8009197C.c:
 
 fepor/auto/text_80091A1C.c:
 	.text       start:0x80091A1C end:0x80091B38
+	.sdata2     start:0x803697A4 end:0x803697B0 align:4
 
 fepor/auto/text_80091B38.c:
 	.text       start:0x80091B38 end:0x80091B84
@@ -2228,15 +2242,12 @@ fepor/auto/text_8009A0A4.c:
 fepor/auto/text_8009A514.c:
 	.text       start:0x8009A514 end:0x8009A5F4
 
-fepor/auto/text_8009A5F4.c:
-	.text       start:0x8009A5F4 end:0x8009A67C
+donor/text_8009A5F4.cpp:
+	.text       start:0x8009A5F4 end:0x8009A648
 
-fepor/auto/text_8009A67C.c:
-	.text       start:0x8009A67C end:0x8009A76C
-	.sdata2     start:0x803697F0 end:0x803697F8
-
-fepor/auto/text_8009A76C.c:
-	.text       start:0x8009A76C end:0x8009A864
+donor/text_8009A648.cpp:
+	.text       start:0x8009A648 end:0x8009A864
+	.sdata2     start:0x803697E0 end:0x803697F8
 
 fepor/auto/text_8009A864.c:
 	.text       start:0x8009A864 end:0x8009A890
@@ -2249,6 +2260,7 @@ fepor/auto/text_8009A934.c:
 
 fepor/auto/text_8009A970.c:
 	.text       start:0x8009A970 end:0x8009B55C
+	.sdata2     start:0x803697F8 end:0x80369850
 
 donor/text_8009B55C.cpp:
 	.text       start:0x8009B55C end:0x8009B738
@@ -2339,6 +2351,7 @@ fepor/auto/text_800A1EB4.c:
 
 fepor/auto/text_800A20C4.c:
 	.text       start:0x800A20C4 end:0x800A2624
+	.data       start:0x8028B9D8 end:0x8028BAB0
 
 donor/text_800A2624.cpp:
 	.text       start:0x800A2624 end:0x800A2660
@@ -2429,8 +2442,13 @@ fepor/auto/text_800A6CC4.c:
 fepor/auto/text_800A6D78.c:
 	.text       start:0x800A6D78 end:0x800A70DC
 
-fepor/auto/text_800A70DC.c:
-	.text       start:0x800A70DC end:0x800A7EC0
+donor/text_800A70DC.cpp:
+	.text       start:0x800A70DC end:0x800A7C94
+	.sdata2     start:0x80369AF8 end:0x80369B28
+
+donor/text_800A7C94.cpp:
+	.text       start:0x800A7C94 end:0x800A7EC0
+	.sdata2     start:0x80369B30 end:0x80369B40
 
 fepor/auto/text_800A7EC0.c:
 	.text       start:0x800A7EC0 end:0x800A7EC4
@@ -2502,6 +2520,7 @@ fepor/auto/text_800A9C5C.c:
 
 fepor/auto/text_800A9EA0.c:
 	.text       start:0x800A9EA0 end:0x800AA134
+	.sdata2     start:0x80369C00 end:0x80369C08
 
 fepor/auto/text_800AA134.c:
 	.text       start:0x800AA134 end:0x800AA89C
@@ -2576,6 +2595,7 @@ game/r800AE5A8/fn_800AE5A8.c:
 
 game/r800AE5A8/fn_800AE694.c:
 	.text       start:0x800AE694 end:0x800AE904
+	.rodata     start:0x8026EAA0 end:0x8026EB70
 
 game/r800AE5A8/fn_800AE904.c:
 	.text       start:0x800AE904 end:0x800AEA74
@@ -2596,14 +2616,9 @@ game/r800AE5A8/fn_800AF704.c:
 game/r800AE5A8/fn_800AF71C.c:
 	.text       start:0x800AF71C end:0x800AF7F0
 
-game/r800AE5A8/fn_800AF7F0.c:
-	.text       start:0x800AF7F0 end:0x800AFC54
-
-game/r800AE5A8/fn_800AFC54.c:
-	.text       start:0x800AFC54 end:0x800AFCFC
-
-game/r800AE5A8/fn_800AFCFC.c:
-	.text       start:0x800AFCFC end:0x800AFE0C
+donor/text_800AF7F0.cpp:
+	.text       start:0x800AF7F0 end:0x800AFE0C
+	.sdata2     start:0x80369CCC end:0x80369CD0 align:4
 
 game/r800AE5A8/fn_800AFE0C.c:
 	.text       start:0x800AFE0C end:0x800AFF28
@@ -2719,14 +2734,8 @@ game/r800AE5A8/fn_800B33FC.c:
 game/r800AE5A8/fn_800B3490.c:
 	.text       start:0x800B3490 end:0x800B34B0
 
-game/r800AE5A8/fn_800B34B0.c:
-	.text       start:0x800B34B0 end:0x800B36D8
-
-fepor/auto/text_800B36D8.c:
-	.text       start:0x800B36D8 end:0x800B3F8C
-
-fepor/auto/text_800B3F8C.c:
-	.text       start:0x800B3F8C end:0x800B4060
+donor/text_800B34B0.cpp:
+	.text       start:0x800B34B0 end:0x800B4060
 
 game/r800AE5A8/fn_800B4060.c:
 	.text       start:0x800B4060 end:0x800B4080
@@ -2901,6 +2910,7 @@ game/r800AE5A8/fn_800B85EC.c:
 
 game/r800AE5A8/fn_800B864C.c:
 	.text       start:0x800B864C end:0x800B870C
+	.data       start:0x8028D2AC end:0x8028D370 align:4
 
 game/r800AE5A8/fn_800B870C.c:
 	.text       start:0x800B870C end:0x800B8790
@@ -3238,6 +3248,7 @@ game/r800AE5A8/fn_800BD638.c:
 
 game/r800AE5A8/fn_800BD704.c:
 	.text       start:0x800BD704 end:0x800BDA9C
+	.data       start:0x8028D40C end:0x8028D4D0 align:4
 
 game/r800AE5A8/fn_800BDA9C.c:
 	.text       start:0x800BDA9C end:0x800BDAF8
@@ -3335,7 +3346,7 @@ game/r800AE5A8/fn_800BF69C.c:
 game/r800AE5A8/fn_800BF87C.c:
 	.text       start:0x800BF87C end:0x800BF9D8
 
-game/r800AE5A8/fn_800BF9D8.c:
+donor/text_800BF9D8.cpp:
 	.text       start:0x800BF9D8 end:0x800BFB10
 
 game/r800AE5A8/fn_800BFB10.cpp:
@@ -3425,20 +3436,24 @@ donor/text_800C19E8.cpp:
 fepor/auto/text_800C1BDC.c:
 	.text       start:0x800C1BDC end:0x800C1E24
 
-game/r800AE5A8/fn_800C1E24.c:
+donor/text_800C1E24.cpp:
 	.text       start:0x800C1E24 end:0x800C1F1C
+	.sdata2     start:0x80369D28 end:0x80369D2C align:4
 
 fepor/auto/text_800C1F1C.c:
 	.text       start:0x800C1F1C end:0x800C2048
 
-game/r800AE5A8/fn_800C2048.c:
+donor/text_800C2048.cpp:
 	.text       start:0x800C2048 end:0x800C273C
+	.data       start:0x8028D5E0 end:0x8028D768
 
 game/r800AE5A8/fn_800C273C.c:
 	.text       start:0x800C273C end:0x800C2750
 
 game/r800AE5A8/fn_800C2750.c:
 	.text       start:0x800C2750 end:0x800C28A0
+	.rodata     start:0x8026FE18 end:0x80270000
+	.bss        start:0x80320040 end:0x803200A0
 
 game/r800AE5A8/fn_800C28A0.c:
 	.text       start:0x800C28A0 end:0x800C28CC
@@ -3525,6 +3540,7 @@ fepor/auto/text_800C3E54.c:
 fepor/auto/text_800C3F18.c:
 	.text       start:0x800C3F18 end:0x800C40F4
 	.ctors      start:0x80267AD0 end:0x80267AD4
+	.bss        start:0x803200A0 end:0x80320B6C
 
 fepor/auto/text_800C40F4.c:
 	.text       start:0x800C40F4 end:0x800C418C
@@ -3786,8 +3802,11 @@ fepor/auto/text_800DF410.c:
 fepor/auto/text_800DF7A0.c:
 	.text       start:0x800DF7A0 end:0x800DFAE0
 
-fepor/auto/text_800DFAE0.c:
-	.text       start:0x800DFAE0 end:0x800DFC68
+donor/text_800DFAE0.cpp:
+	.text       start:0x800DFAE0 end:0x800DFC2C
+
+donor/text_800DFC2C.cpp:
+	.text       start:0x800DFC2C end:0x800DFC68
 
 fepor/auto/text_800DFC68.c:
 	.text       start:0x800DFC68 end:0x800DFD64
@@ -3852,8 +3871,26 @@ donor/text_800E2E70.cpp:
 	.text       start:0x800E2E70 end:0x800E378C
 	.sdata2     start:0x80369F20 end:0x80369F30
 
-fepor/auto/text_800E378C.c:
-	.text       start:0x800E378C end:0x800E4454
+donor/text_800E378C.cpp:
+	.text       start:0x800E378C end:0x800E3838
+
+donor/text_800E3838.cpp:
+	.text       start:0x800E3838 end:0x800E3B68
+
+donor/text_800E3B68.cpp:
+	.text       start:0x800E3B68 end:0x800E3C04
+
+donor/text_800E3C04.cpp:
+	.text       start:0x800E3C04 end:0x800E3DEC
+
+donor/text_800E3DEC.cpp:
+	.text       start:0x800E3DEC end:0x800E3F48
+
+donor/text_800E3F48.cpp:
+	.text       start:0x800E3F48 end:0x800E43EC
+
+donor/text_800E43EC.cpp:
+	.text       start:0x800E43EC end:0x800E4454
 
 donor/text_800E4454.cpp:
 	.text       start:0x800E4454 end:0x800E4550
@@ -4012,12 +4049,14 @@ fepor/auto/text_800EE6BC.c:
 
 fepor/auto/text_800EE72C.c:
 	.text       start:0x800EE72C end:0x800EF1C0
+	.sdata2     start:0x80369FD8 end:0x80369FE0
 
 fepor/auto/text_800EF1C0.c:
 	.text       start:0x800EF1C0 end:0x800EF364
 
 fepor/auto/text_800EF364.c:
 	.text       start:0x800EF364 end:0x800F0774
+	.sdata2     start:0x80369FFC end:0x8036A000 align:4
 
 fepor/auto/text_800F0774.c:
 	.text       start:0x800F0774 end:0x800F07C0
@@ -4030,6 +4069,7 @@ fepor/auto/text_800F09A8.c:
 
 fepor/auto/text_800F0A3C.c:
 	.text       start:0x800F0A3C end:0x800F0B18
+	.data       start:0x8028E598 end:0x8028E5E8
 
 fepor/auto/text_800F0B18.c:
 	.text       start:0x800F0B18 end:0x800F0C54
@@ -4092,6 +4132,7 @@ fepor/auto/text_800F58DC.c:
 
 fepor/auto/text_800F5B14.c:
 	.text       start:0x800F5B14 end:0x800F738C
+	.sdata2     start:0x8036A068 end:0x8036A078
 
 fepor/auto/text_800F738C.c:
 	.text       start:0x800F738C end:0x800F73EC
@@ -4104,6 +4145,7 @@ fepor/auto/text_800F74C0.c:
 
 fepor/auto/text_800F773C.c:
 	.text       start:0x800F773C end:0x800F7838
+	.rodata     start:0x80272EE4 end:0x80272F04 align:4
 
 fepor/auto/text_800F7838.c:
 	.text       start:0x800F7838 end:0x800F7994
@@ -4125,6 +4167,7 @@ fepor/auto/text_800F86D4.c:
 
 fepor/auto/text_800F8780.c:
 	.text       start:0x800F8780 end:0x800F8868
+	.sdata2     start:0x8036A0A8 end:0x8036A0B0
 
 fepor/auto/text_800F8868.c:
 	.text       start:0x800F8868 end:0x800F8994
@@ -4185,6 +4228,7 @@ fepor/auto/text_800FB918.c:
 
 fepor/auto/text_800FB9F8.c:
 	.text       start:0x800FB9F8 end:0x800FBAB8
+	.data       start:0x8028E7D4 end:0x8028E7F8 align:4
 
 fepor/auto/text_800FBAB8.c:
 	.text       start:0x800FBAB8 end:0x800FC170
@@ -4229,6 +4273,8 @@ fepor/auto/text_800FEFD4.c:
 
 fepor/auto/text_800FF3C4.c:
 	.text       start:0x800FF3C4 end:0x800FF918
+	.data       start:0x8028E90C end:0x8028EA88 align:4
+	.sdata2     start:0x8036A0C8 end:0x8036A0D0
 
 fepor/auto/text_800FF918.c:
 	.text       start:0x800FF918 end:0x800FF9A8
@@ -4285,11 +4331,11 @@ fepor/auto/text_80101448.c:
 fepor/auto/text_80101530.c:
 	.text       start:0x80101530 end:0x80101D8C
 
-fepor/auto/text_80101D8C.c:
-	.text       start:0x80101D8C end:0x80101F0C
+donor/text_80101D8C.cpp:
+	.text       start:0x80101D8C end:0x801021F0
 
-fepor/auto/text_80101F0C.c:
-	.text       start:0x80101F0C end:0x80102360
+donor/text_801021F0.cpp:
+	.text       start:0x801021F0 end:0x80102360
 
 fepor/auto/text_80102360.c:
 	.text       start:0x80102360 end:0x801025BC
@@ -4356,6 +4402,7 @@ fepor/auto/text_80104970.c:
 
 fepor/auto/text_801049E0.c:
 	.text       start:0x801049E0 end:0x80104D90
+	.sdata2     start:0x8036A100 end:0x8036A108
 
 fepor/auto/text_80104D90.c:
 	.text       start:0x80104D90 end:0x80104E68
@@ -4395,7 +4442,7 @@ donor/text_801069A0.cpp:
 fepor/auto/text_80107468.c:
 	.text       start:0x80107468 end:0x80107874
 
-fepor/auto/text_80107874.c:
+donor/text_80107874.cpp:
 	.text       start:0x80107874 end:0x80107B54
 
 fepor/auto/text_80107B54.c:
@@ -4424,6 +4471,8 @@ fepor/auto/text_80109244.c:
 
 fepor/auto/text_80109448.c:
 	.text       start:0x80109448 end:0x80109B00
+	.data       start:0x8028F40C end:0x8028F56C align:4
+	.sdata2     start:0x8036A138 end:0x8036A140
 
 fepor/auto/text_80109B00.c:
 	.text       start:0x80109B00 end:0x80109B54
@@ -4436,6 +4485,8 @@ fepor/auto/text_80109BA8.c:
 
 fepor/auto/text_80109CE8.c:
 	.text       start:0x80109CE8 end:0x8010A4D4
+	.data       start:0x8028F56C end:0x8028F594 align:4
+	.sdata2     start:0x8036A144 end:0x8036A154 align:4
 
 fepor/auto/text_8010A4D4.c:
 	.text       start:0x8010A4D4 end:0x8010A53C
@@ -4472,6 +4523,7 @@ fepor/auto/text_8010C4B0.c:
 
 fepor/auto/text_8010C504.c:
 	.text       start:0x8010C504 end:0x8010CA94
+	.sdata2     start:0x8036A168 end:0x8036A170
 
 fepor/auto/text_8010CA94.c:
 	.text       start:0x8010CA94 end:0x8010CACC
@@ -4482,8 +4534,15 @@ donor/text_8010CACC.cpp:
 fepor/auto/text_8010D364.c:
 	.text       start:0x8010D364 end:0x8010D384
 
-fepor/auto/text_8010D384.c:
-	.text       start:0x8010D384 end:0x8010EF34
+donor/text_8010D384.cpp:
+	.text       start:0x8010D384 end:0x8010E804
+
+donor/text_8010E804.cpp:
+	.text       start:0x8010E804 end:0x8010EA20
+
+donor/text_8010EA20.cpp:
+	.text       start:0x8010EA20 end:0x8010EF34
+	.sdata2     start:0x8036A170 end:0x8036A180
 
 fepor/auto/text_8010EF34.c:
 	.text       start:0x8010EF34 end:0x8010EF74
@@ -4528,20 +4587,16 @@ game/r801101D0/fn_801101D0.c:
 game/r801101D0/fn_80110220.c:
 	.text       start:0x80110220 end:0x80110228
 
-game/r801101D0/fn_80110228.c:
-	.text       start:0x80110228 end:0x80111740
-
-game/r801101D0/fn_80111740.c:
-	.text       start:0x80111740 end:0x80111AE8
-
-game/r801101D0/fn_80111AE8.cpp:
-	.text       start:0x80111AE8 end:0x80111C8C
+donor/text_80110228.cpp:
+	.text       start:0x80110228 end:0x80111C8C
+	.sdata2     start:0x8036A184 end:0x8036A190 align:4
 
 fepor/auto/text_80111C8C.c:
 	.text       start:0x80111C8C end:0x801126A4
 
-game/r801101D0/fn_801126A4.c:
+donor/text_801126A4.cpp:
 	.text       start:0x801126A4 end:0x80112824
+	.sdata2     start:0x8036A190 end:0x8036A1A0
 
 fepor/auto/text_80112824.c:
 	.text       start:0x80112824 end:0x80112DFC
@@ -4555,17 +4610,8 @@ game/r801101D0/fn_80112E30.cpp:
 game/r801101D0/fn_80112F3C.c:
 	.text       start:0x80112F3C end:0x80112F44
 
-game/r801101D0/fn_80112F44.c:
-	.text       start:0x80112F44 end:0x80113030
-
-game/r801101D0/fn_80113030.cpp:
-	.text       start:0x80113030 end:0x80113298
-
-game/r801101D0/fn_80113298.cpp:
-	.text       start:0x80113298 end:0x801134EC
-
-game/r801101D0/fn_801134EC.cpp:
-	.text       start:0x801134EC end:0x80113648
+donor/text_80112F44.cpp:
+	.text       start:0x80112F44 end:0x80113648
 
 game/r801101D0/fn_80113648.c:
 	.text       start:0x80113648 end:0x80113658
@@ -4580,7 +4626,7 @@ donor/text_801136EC.cpp:
 game/r801101D0/fn_8011386C.c:
 	.text       start:0x8011386C end:0x80113930
 
-game/r801101D0/fn_80113930.cpp:
+donor/text_80113930.cpp:
 	.text       start:0x80113930 end:0x80113A24
 
 game/r801101D0/fn_80113A24.cpp:
@@ -4589,37 +4635,34 @@ game/r801101D0/fn_80113A24.cpp:
 game/r801101D0/fn_80113BA0.cpp:
 	.text       start:0x80113BA0 end:0x80113C84
 
-game/r801101D0/fn_80113C84.cpp:
+donor/text_80113C84.cpp:
 	.text       start:0x80113C84 end:0x80113F68
 
 game/r801101D0/fn_80113F68.c:
 	.text       start:0x80113F68 end:0x80113F88
 
-game/r801101D0/fn_80113F88.cpp:
+donor/text_80113F88.cpp:
 	.text       start:0x80113F88 end:0x80114078
+	.sdata2     start:0x8036A1C0 end:0x8036A1C8 align:4
 
 fepor/auto/text_80114078.c:
 	.text       start:0x80114078 end:0x80114124
 
-game/r801101D0/fn_80114124.c:
+donor/text_80114124.cpp:
 	.text       start:0x80114124 end:0x801146BC
 
-game/r801101D0/fn_801146BC.cpp:
-	.text       start:0x801146BC end:0x80114840
-
-game/r801101D0/fn_80114840.cpp:
-	.text       start:0x80114840 end:0x80114AF0
+donor/text_801146BC.cpp:
+	.text       start:0x801146BC end:0x80114AF0
+	.sdata2     start:0x8036A1C8 end:0x8036A1CC align:4
 
 donor/text_80114AF0.cpp:
 	.text       start:0x80114AF0 end:0x801179DC
 	.data       start:0x8028F6C8 end:0x8028F790
 	.sdata2     start:0x8036A1CC end:0x8036A1D4 align:4
 
-fepor/auto/text_801179DC.c:
-	.text       start:0x801179DC end:0x80117A94
-
-game/r801101D0/fn_80117A94.cpp:
-	.text       start:0x80117A94 end:0x80117CC0
+donor/text_801179DC.cpp:
+	.text       start:0x801179DC end:0x80117CC0
+	.sdata2     start:0x8036A1DC end:0x8036A1E0 align:4
 
 game/r801101D0/fn_80117CC0.c:
 	.text       start:0x80117CC0 end:0x80117CCC
@@ -4639,8 +4682,9 @@ game/r801101D0/fn_80117F1C.c:
 game/r801101D0/fn_80117F54.c:
 	.text       start:0x80117F54 end:0x80117F98
 
-game/r801101D0/fn_80117F98.c:
+donor/text_80117F98.cpp:
 	.text       start:0x80117F98 end:0x80118170
+	.sdata2     start:0x8036A1E8 end:0x8036A1F0
 
 game/r801101D0/fn_80118170.c:
 	.text       start:0x80118170 end:0x801181D0
@@ -4669,7 +4713,7 @@ game/r801101D0/fn_801183C0.c:
 game/r801101D0/fn_80118404.c:
 	.text       start:0x80118404 end:0x801184DC
 
-game/r801101D0/fn_801184DC.c:
+donor/text_801184DC.cpp:
 	.text       start:0x801184DC end:0x8011868C
 
 game/r801101D0/fn_8011868C.c:
@@ -4694,11 +4738,8 @@ game/r801101D0/fn_801196A8.c:
 game/r801101D0/fn_80119738.c:
 	.text       start:0x80119738 end:0x80119768
 
-fepor/auto/text_80119768.c:
-	.text       start:0x80119768 end:0x80119884
-
-game/r801101D0/fn_80119884.c:
-	.text       start:0x80119884 end:0x8011A0CC
+donor/text_80119768.cpp:
+	.text       start:0x80119768 end:0x8011A0CC
 
 game/r801101D0/fn_8011A0CC.c:
 	.text       start:0x8011A0CC end:0x8011A184
@@ -4747,6 +4788,7 @@ game/r801101D0/fn_8011AE2C.c:
 
 game/r801101D0/fn_8011AE6C.c:
 	.text       start:0x8011AE6C end:0x8011B2EC
+	.sdata2     start:0x8036A200 end:0x8036A234 align:4
 
 game/r801101D0/fn_8011B2EC.c:
 	.text       start:0x8011B2EC end:0x8011B310
@@ -4849,6 +4891,7 @@ game/r801101D0/fn_8011C64C.c:
 
 game/r801101D0/fn_8011C69C.cpp:
 	.text       start:0x8011C69C end:0x8011C8DC
+	.rodata     start:0x802749D8 end:0x80274A18
 
 game/r801101D0/fn_8011C8DC.c:
 	.text       start:0x8011C8DC end:0x8011C984
@@ -4930,6 +4973,7 @@ game/r801101D0/fn_8011E12C.c:
 
 game/r801101D0/fn_8011E4B8.c:
 	.text       start:0x8011E4B8 end:0x8011F184
+	.data       start:0x8028FF00 end:0x8028FFF0
 
 fepor/auto/text_8011F184.c:
 	.text       start:0x8011F184 end:0x8011FB58
@@ -4958,6 +5002,7 @@ fepor/auto/text_801207D8.c:
 
 game/r801101D0/fn_801208BC.c:
 	.text       start:0x801208BC end:0x80120C2C
+	.data       start:0x802900BC end:0x80290200 align:4
 
 game/r801101D0/fn_80120C2C.c:
 	.text       start:0x80120C2C end:0x80120CC0
@@ -5045,18 +5090,22 @@ fepor/auto/text_80122C84.c:
 
 fepor/auto/text_80122F04.c:
 	.text       start:0x80122F04 end:0x801232F4
+	.sdata2     start:0x8036A2C0 end:0x8036A2E0
 
 fepor/auto/text_801232F4.c:
 	.text       start:0x801232F4 end:0x80123308
 
 fepor/auto/text_80123308.c:
 	.text       start:0x80123308 end:0x80123634
+	.sdata2     start:0x8036A2F0 end:0x8036A2F8
 
 fepor/auto/text_80123634.c:
 	.text       start:0x80123634 end:0x80123988
 
 fepor/auto/text_80123988.c:
 	.text       start:0x80123988 end:0x80123BA8
+	.data       start:0x80290328 end:0x80290480
+	.sdata2     start:0x8036A308 end:0x8036A310
 
 fepor/auto/text_80123BA8.c:
 	.text       start:0x80123BA8 end:0x80123D1C
@@ -5095,6 +5144,7 @@ fepor/auto/text_801258E4.c:
 
 fepor/auto/text_80125AE0.c:
 	.text       start:0x80125AE0 end:0x80125B94
+	.sdata2     start:0x8036A398 end:0x8036A39C align:4
 
 fepor/auto/text_80125B94.c:
 	.text       start:0x80125B94 end:0x80125BB0
@@ -5126,6 +5176,7 @@ fepor/auto/text_80126C44.c:
 
 fepor/auto/text_80127700.c:
 	.text       start:0x80127700 end:0x801278EC
+	.data       start:0x802906A4 end:0x80290824 align:4
 
 fepor/auto/text_801278EC.c:
 	.text       start:0x801278EC end:0x80127D80
@@ -5198,6 +5249,7 @@ fepor/auto/text_80129C44.c:
 
 fepor/auto/text_80129CA8.c:
 	.text       start:0x80129CA8 end:0x80129F68
+	.sdata2     start:0x8036A42C end:0x8036A434 align:4
 
 fepor/auto/text_80129F68.c:
 	.text       start:0x80129F68 end:0x80129FA4
@@ -5269,6 +5321,7 @@ fepor/auto/text_8012CE34.c:
 
 fepor/auto/text_8012CF7C.c:
 	.text       start:0x8012CF7C end:0x8012D554
+	.sdata2     start:0x8036A4F0 end:0x8036A500
 
 fepor/auto/text_8012D554.c:
 	.text       start:0x8012D554 end:0x8012D6A4
@@ -5286,8 +5339,9 @@ donor/text_8012DFA8.cpp:
 fepor/auto/text_8012EF04.c:
 	.text       start:0x8012EF04 end:0x8012EF5C
 
-fepor/auto/text_8012EF5C.c:
+donor/text_8012EF5C.cpp:
 	.text       start:0x8012EF5C end:0x8012F26C
+	.sdata2     start:0x8036A504 end:0x8036A50C align:4
 
 donor/text_8012F26C.cpp:
 	.text       start:0x8012F26C end:0x8012F360
@@ -5300,8 +5354,17 @@ donor/text_8012F360.cpp:
 fepor/auto/text_8012F5A8.c:
 	.text       start:0x8012F5A8 end:0x8012F5CC
 
-fepor/auto/text_8012F5CC.c:
-	.text       start:0x8012F5CC end:0x801302C0
+donor/text_8012F5CC.cpp:
+	.text       start:0x8012F5CC end:0x8012FE1C
+	.sdata2     start:0x8036A524 end:0x8036A56C align:4
+
+donor/text_8012FE1C.cpp:
+	.text       start:0x8012FE1C end:0x8012FF60
+	.sdata2     start:0x8036A56C end:0x8036A57C align:4
+
+donor/text_8012FF60.cpp:
+	.text       start:0x8012FF60 end:0x801302C0
+	.sdata2     start:0x8036A57C end:0x8036A590 align:4
 
 fepor/auto/text_801302C0.c:
 	.text       start:0x801302C0 end:0x801302F4
@@ -5313,14 +5376,18 @@ donor/text_801302F4.cpp:
 fepor/auto/text_80130858.c:
 	.text       start:0x80130858 end:0x80130950
 
-fepor/auto/text_80130950.c:
+donor/text_80130950.cpp:
 	.text       start:0x80130950 end:0x80130A40
 
 fepor/auto/text_80130A40.c:
 	.text       start:0x80130A40 end:0x80130D34
 
-fepor/auto/text_80130D34.c:
-	.text       start:0x80130D34 end:0x80131308
+donor/text_80130D34.cpp:
+	.text       start:0x80130D34 end:0x80130E4C
+
+donor/text_80130E4C.cpp:
+	.text       start:0x80130E4C end:0x80131308
+	.data       start:0x802911C8 end:0x802912A0
 
 fepor/auto/text_80131308.c:
 	.text       start:0x80131308 end:0x801315B0
@@ -5341,6 +5408,7 @@ fepor/auto/text_8013196C.c:
 
 fepor/auto/text_80131C78.c:
 	.text       start:0x80131C78 end:0x801321F4
+	.data       start:0x8029133C end:0x802913BC align:4
 
 fepor/auto/text_801321F4.c:
 	.text       start:0x801321F4 end:0x8013275C
@@ -5445,10 +5513,7 @@ fepor/auto/text_80138808.c:
 	.text       start:0x80138808 end:0x8013893C
 
 fepor/auto/text_8013893C.c:
-	.text       start:0x8013893C end:0x80138AB8
-
-fepor/auto/text_80138AB8.c:
-	.text       start:0x80138AB8 end:0x80138AC0
+	.text       start:0x8013893C end:0x80138AC0
 
 fepor/auto/text_80138AC0.c:
 	.text       start:0x80138AC0 end:0x80138C3C
@@ -5737,6 +5802,7 @@ game/r8013CDCC/fn_8013F3C0.c:
 
 game/r8013CDCC/fn_8013F3D0.c:
 	.text       start:0x8013F3D0 end:0x8013F54C
+	.sdata2     start:0x8036A720 end:0x8036A728
 
 game/r8013CDCC/fn_8013F54C.c:
 	.text       start:0x8013F54C end:0x8013F6B8
@@ -5879,12 +5945,14 @@ game/r8013CDCC/fn_80142060.c:
 
 game/r8013CDCC/fn_80142078.c:
 	.text       start:0x80142078 end:0x801422C0
+	.sdata2     start:0x8036A750 end:0x8036A758
 
 fepor/auto/text_801422C0.c:
 	.text       start:0x801422C0 end:0x8014246C
 
 game/r8013CDCC/fn_8014246C.c:
 	.text       start:0x8014246C end:0x801426B4
+	.sdata2     start:0x8036A75C end:0x8036A760 align:4
 
 game/r8013CDCC/fn_801426B4.c:
 	.text       start:0x801426B4 end:0x801426C0
@@ -5906,6 +5974,7 @@ game/r8013CDCC/fn_80142814.c:
 
 game/r8013CDCC/fn_8014284C.c:
 	.text       start:0x8014284C end:0x80142934
+	.data       start:0x802923AC end:0x802923E0 align:4
 
 fepor/auto/text_80142934.c:
 	.text       start:0x80142934 end:0x801429E0
@@ -6116,8 +6185,9 @@ game/r8014A928/fn_8014ADD4.c:
 game/r8014A928/fn_8014ADF0.c:
 	.text       start:0x8014ADF0 end:0x8014AE50
 
-fepor/auto/text_8014AE50.c:
+donor/text_8014AE50.cpp:
 	.text       start:0x8014AE50 end:0x8014B078
+	.sdata2     start:0x8036A7C0 end:0x8036A7D0
 
 fepor/auto/text_8014B078.c:
 	.text       start:0x8014B078 end:0x8014B20C
@@ -6301,6 +6371,7 @@ fepor/auto/text_80164CAC.c:
 
 fepor/auto/text_8016533C.c:
 	.text       start:0x8016533C end:0x8016562C
+	.sdata2     start:0x8036A8C0 end:0x8036A8C8
 
 fepor/auto/text_8016562C.c:
 	.text       start:0x8016562C end:0x801656E4
@@ -6339,6 +6410,7 @@ donor/text_80168E90.cpp:
 
 fepor/auto/text_8016915C.c:
 	.text       start:0x8016915C end:0x80169414
+	.sdata2     start:0x8036A9AC end:0x8036A9B8 align:4
 
 fepor/auto/text_80169414.c:
 	.text       start:0x80169414 end:0x80169948
@@ -6434,13 +6506,17 @@ fepor/auto/text_8016FDA4.c:
 fepor/auto/text_8016FE5C.c:
 	.text       start:0x8016FE5C end:0x8017021C
 
-fepor/auto/text_8017021C.c:
-	.text       start:0x8017021C end:0x8017073C
+donor/text_8017021C.cpp:
+	.text       start:0x8017021C end:0x801703FC
+	.sdata2     start:0x8036AB60 end:0x8036AB68
+
+donor/text_801703FC.cpp:
+	.text       start:0x801703FC end:0x8017073C
 
 fepor/auto/text_8017073C.c:
 	.text       start:0x8017073C end:0x80170894
 
-fepor/auto/text_80170894.c:
+donor/text_80170894.cpp:
 	.text       start:0x80170894 end:0x80170DB0
 
 fepor/auto/text_80170DB0.c:
@@ -6783,6 +6859,7 @@ fepor/auto/text_8017E8A0.c:
 
 fepor/auto/text_8017E8C0.c:
 	.text       start:0x8017E8C0 end:0x8017F040
+	.sdata2     start:0x8036AC5C end:0x8036AC7C align:4
 
 fepor/auto/text_8017F040.c:
 	.text       start:0x8017F040 end:0x8017F098
@@ -6841,7 +6918,7 @@ donor/text_80180928.cpp:
 	.data       start:0x802955A8 end:0x80295770
 	.sdata2     start:0x8036ACA8 end:0x8036ACAC align:4
 
-fepor/auto/text_80180E2C.c:
+donor/text_80180E2C.cpp:
 	.text       start:0x80180E2C end:0x80180F84
 
 fepor/auto/text_80180F84.c:
@@ -6908,6 +6985,7 @@ fepor/auto/text_801833E8.c:
 
 fepor/auto/text_80183434.c:
 	.text       start:0x80183434 end:0x80183584
+	.sdata2     start:0x8036ACB8 end:0x8036ACC0
 
 fepor/auto/text_80183584.c:
 	.text       start:0x80183584 end:0x80183974
@@ -7036,14 +7114,8 @@ donor/text_80191CFC.cpp:
 fepor/auto/text_80192DB8.c:
 	.text       start:0x80192DB8 end:0x80192F70
 
-fepor/auto/text_80192F70.c:
-	.text       start:0x80192F70 end:0x80193540
-
-fepor/auto/text_80193540.c:
-	.text       start:0x80193540 end:0x80193668
-
-fepor/auto/text_80193668.c:
-	.text       start:0x80193668 end:0x801938F8
+donor/text_80192F70.cpp:
+	.text       start:0x80192F70 end:0x801938F8
 
 fepor/auto/text_801938F8.c:
 	.text       start:0x801938F8 end:0x80193950
@@ -7083,6 +7155,7 @@ fepor/auto/text_80194F54.c:
 
 fepor/auto/text_80195178.c:
 	.text       start:0x80195178 end:0x80195880
+	.sdata2     start:0x8036AE50 end:0x8036AE60
 
 fepor/auto/text_80195880.c:
 	.text       start:0x80195880 end:0x8019588C
@@ -7137,9 +7210,14 @@ fepor/auto/text_801985C4.c:
 
 fepor/auto/text_80198640.c:
 	.text       start:0x80198640 end:0x80198CA4
+	.data       start:0x80296894 end:0x802968E8 align:4
+	.sdata2     start:0x8036AEA8 end:0x8036AEBC align:4
 
-fepor/auto/text_80198CA4.c:
-	.text       start:0x80198CA4 end:0x8019914C
+donor/text_80198CA4.cpp:
+	.text       start:0x80198CA4 end:0x80198F8C
+
+donor/text_80198F8C.cpp:
+	.text       start:0x80198F8C end:0x8019914C
 
 fepor/auto/text_8019914C.c:
 	.text       start:0x8019914C end:0x80199240
@@ -7358,6 +7436,8 @@ fepor/auto/text_801AA120.c:
 
 fepor/auto/text_801AA228.c:
 	.text       start:0x801AA228 end:0x801AAD74
+	.data       start:0x802974DC end:0x80297534 align:4
+	.sdata2     start:0x8036AF98 end:0x8036AFA0
 
 fepor/auto/text_801AAD74.c:
 	.text       start:0x801AAD74 end:0x801AAE14
@@ -7370,6 +7450,8 @@ fepor/auto/text_801AB004.c:
 
 fepor/auto/text_801AB544.c:
 	.text       start:0x801AB544 end:0x801ADD58
+	.data       start:0x80297534 end:0x80297590 align:4
+	.sdata2     start:0x8036AFE0 end:0x8036AFE8
 
 fepor/auto/text_801ADD58.c:
 	.text       start:0x801ADD58 end:0x801ADFCC
@@ -7442,8 +7524,11 @@ fepor/auto/text_801B1ED4.c:
 fepor/auto/text_801B2644.c:
 	.text       start:0x801B2644 end:0x801B27B0
 
-fepor/auto/text_801B27B0.c:
-	.text       start:0x801B27B0 end:0x801B2C58
+donor/text_801B27B0.cpp:
+	.text       start:0x801B27B0 end:0x801B2A80
+
+donor/text_801B2A80.cpp:
+	.text       start:0x801B2A80 end:0x801B2C58
 
 fepor/auto/text_801B2C58.c:
 	.text       start:0x801B2C58 end:0x801B2FA8
@@ -7502,8 +7587,9 @@ fepor/auto/text_801B6784.c:
 fepor/auto/text_801B67D0.c:
 	.text       start:0x801B67D0 end:0x801B69FC
 
-fepor/auto/text_801B69FC.c:
+donor/text_801B69FC.cpp:
 	.text       start:0x801B69FC end:0x801B6BE4
+	.sdata2     start:0x8036B1DC end:0x8036B208 align:4
 
 fepor/auto/text_801B6BE4.c:
 	.text       start:0x801B6BE4 end:0x801B6DAC
@@ -7525,12 +7611,14 @@ fepor/auto/text_801B77E8.c:
 
 fepor/auto/text_801B7A74.c:
 	.text       start:0x801B7A74 end:0x801B8334
+	.sdata2     start:0x8036B208 end:0x8036B210
 
 fepor/auto/text_801B8334.c:
 	.text       start:0x801B8334 end:0x801B893C
 
 fepor/auto/text_801B893C.c:
 	.text       start:0x801B893C end:0x801B91D8
+	.sdata2     start:0x8036B2C0 end:0x8036B2D0
 
 fepor/auto/text_801B91D8.c:
 	.text       start:0x801B91D8 end:0x801B9300
@@ -7584,6 +7672,7 @@ fepor/auto/text_801BB608.c:
 
 fepor/auto/text_801BB7E0.c:
 	.text       start:0x801BB7E0 end:0x801BC71C
+	.sdata2     start:0x8036B2DC end:0x8036B2E0 align:4
 
 fepor/auto/text_801BC71C.c:
 	.text       start:0x801BC71C end:0x801BC784
@@ -7612,8 +7701,17 @@ fepor/auto/text_801BCFF4.c:
 fepor/auto/text_801BD28C.c:
 	.text       start:0x801BD28C end:0x801BD37C
 
-fepor/auto/text_801BD37C.c:
-	.text       start:0x801BD37C end:0x801BE1EC
+donor/text_801BD37C.cpp:
+	.text       start:0x801BD37C end:0x801BD5A0
+
+donor/text_801BD5A0.cpp:
+	.text       start:0x801BD5A0 end:0x801BD8B4
+
+donor/text_801BD8B4.cpp:
+	.text       start:0x801BD8B4 end:0x801BDAF8
+
+donor/text_801BDAF8.cpp:
+	.text       start:0x801BDAF8 end:0x801BE1EC
 
 fepor/auto/text_801BE1EC.c:
 	.text       start:0x801BE1EC end:0x801BE500
@@ -7684,18 +7782,21 @@ fepor/auto/text_801C2250.c:
 
 fepor/auto/text_801C2284.c:
 	.text       start:0x801C2284 end:0x801C29E8
+	.sdata2     start:0x8036B330 end:0x8036B338
 
 fepor/auto/text_801C29E8.c:
 	.text       start:0x801C29E8 end:0x801C2AD0
 
 fepor/auto/text_801C2AD0.c:
 	.text       start:0x801C2AD0 end:0x801C32D4
+	.sdata2     start:0x8036B378 end:0x8036B398
 
 fepor/auto/text_801C32D4.c:
 	.text       start:0x801C32D4 end:0x801C332C
 
 fepor/auto/text_801C332C.c:
 	.text       start:0x801C332C end:0x801C4394
+	.sdata2     start:0x8036B398 end:0x8036B3E0
 
 fepor/auto/text_801C4394.c:
 	.text       start:0x801C4394 end:0x801C44A4
@@ -7783,6 +7884,7 @@ fepor/auto/text_801C9460.c:
 
 fepor/auto/text_801C9D94.c:
 	.text       start:0x801C9D94 end:0x801C9EE0
+	.bss        start:0x80331C88 end:0x80331D00
 
 fepor/auto/text_801C9EE0.c:
 	.text       start:0x801C9EE0 end:0x801CA234
@@ -7841,7 +7943,7 @@ game/r801CCED4/fn_801CCED4.cpp:
 game/r801CCED4/fn_801CCF78.c:
 	.text       start:0x801CCF78 end:0x801CCF88
 
-fepor/auto/text_801CCF88.c:
+donor/text_801CCF88.cpp:
 	.text       start:0x801CCF88 end:0x801CD0D0
 
 donor/text_801CD0D0.cpp:
@@ -7901,13 +8003,14 @@ fepor/auto/text_801CE1D0.c:
 game/r801CCED4/fn_801CE2DC.c:
 	.text       start:0x801CE2DC end:0x801CE380
 
-fepor/auto/text_801CE380.c:
+donor/text_801CE380.cpp:
 	.text       start:0x801CE380 end:0x801CE744
+	.sdata2     start:0x8036B500 end:0x8036B508
 
 game/r801CCED4/fn_801CE744.c:
 	.text       start:0x801CE744 end:0x801CE7F4
 
-fepor/auto/text_801CE7F4.c:
+donor/text_801CE7F4.cpp:
 	.text       start:0x801CE7F4 end:0x801CEC28
 
 game/r801CCED4/fn_801CEC28.c:
@@ -7915,6 +8018,7 @@ game/r801CCED4/fn_801CEC28.c:
 
 game/r801CCED4/fn_801CEC68.c:
 	.text       start:0x801CEC68 end:0x801CF018
+	.sdata2     start:0x8036B508 end:0x8036B510
 
 game/r801CCED4/fn_801CF018.cpp:
 	.text       start:0x801CF018 end:0x801CF044
@@ -7955,7 +8059,7 @@ game/r801CCED4/fn_801CF8E4.c:
 game/r801CCED4/fn_801CF92C.c:
 	.text       start:0x801CF92C end:0x801CF99C
 
-game/r801CCED4/fn_801CF99C.c:
+donor/text_801CF99C.cpp:
 	.text       start:0x801CF99C end:0x801CFA44
 
 game/r801CCED4/fn_801CFA44.c:
@@ -7984,6 +8088,7 @@ game/r801CCED4/fn_801CFEA4.c:
 
 fepor/auto/text_801CFEF4.c:
 	.text       start:0x801CFEF4 end:0x801D0200
+	.data       start:0x80299954 end:0x80299980 align:4
 
 game/r801CCED4/fn_801D0200.c:
 	.text       start:0x801D0200 end:0x801D027C
@@ -8008,8 +8113,9 @@ donor/text_801D0480.cpp:
 	.text       start:0x801D0480 end:0x801D107C
 	.sdata2     start:0x8036B5C8 end:0x8036B5D0
 
-fepor/auto/text_801D107C.c:
+donor/text_801D107C.cpp:
 	.text       start:0x801D107C end:0x801D15D4
+	.sdata2     start:0x8036B5D0 end:0x8036B5D8
 
 donor/text_801D15D4.cpp:
 	.text       start:0x801D15D4 end:0x801D1C80
@@ -8221,14 +8327,8 @@ fepor/auto/text_801E4380.c:
 	.text       start:0x801E4380 end:0x801E4540
 	.ctors      start:0x80267B14 end:0x80267B18
 
-fepor/auto/text_801E4540.c:
-	.text       start:0x801E4540 end:0x801E45FC
-
-fepor/auto/text_801E45FC.c:
-	.text       start:0x801E45FC end:0x801E460C
-
-fepor/auto/text_801E460C.c:
-	.text       start:0x801E460C end:0x801E4900
+donor/text_801E4540.cpp:
+	.text       start:0x801E4540 end:0x801E4900
 
 fepor/auto/text_801E4900.c:
 	.text       start:0x801E4900 end:0x801E4A60
@@ -8280,6 +8380,7 @@ fepor/auto/text_801EAA2C.c:
 
 fepor/auto/text_801EAC90.c:
 	.text       start:0x801EAC90 end:0x801EAE68
+	.sdata2     start:0x8036B780 end:0x8036B784 align:4
 
 fepor/auto/text_801EAE68.c:
 	.text       start:0x801EAE68 end:0x801EB08C
@@ -8298,6 +8399,7 @@ fepor/auto/text_801EB72C.c:
 
 fepor/auto/text_801EB98C.c:
 	.text       start:0x801EB98C end:0x801EBB00
+	.sdata2     start:0x8036B784 end:0x8036B788 align:4
 
 fepor/auto/text_801EBB00.c:
 	.text       start:0x801EBB00 end:0x801EBBB8
@@ -8316,6 +8418,7 @@ fepor/auto/text_801EBF7C.c:
 
 fepor/auto/text_801EC02C.c:
 	.text       start:0x801EC02C end:0x801EC140
+	.sdata2     start:0x8036B798 end:0x8036B7A0
 
 fepor/auto/text_801EC140.c:
 	.text       start:0x801EC140 end:0x801EC184
@@ -8352,6 +8455,7 @@ fepor/auto/text_801ED6D4.c:
 
 fepor/auto/text_801EDBC0.c:
 	.text       start:0x801EDBC0 end:0x801EDDF0
+	.data       start:0x8029A7AC end:0x8029A7D0 align:4
 
 fepor/auto/text_801EDDF0.c:
 	.text       start:0x801EDDF0 end:0x801EDEC8
@@ -8384,6 +8488,7 @@ fepor/auto/text_801EF6BC.c:
 
 fepor/auto/text_801EFDC8.c:
 	.text       start:0x801EFDC8 end:0x801F09E8
+	.sdata2     start:0x8036B7D8 end:0x8036B7E0
 
 fepor/auto/text_801F09E8.c:
 	.text       start:0x801F09E8 end:0x801F0A74
@@ -8396,6 +8501,7 @@ fepor/auto/text_801F0BC4.c:
 
 fepor/auto/text_801F0E4C.c:
 	.text       start:0x801F0E4C end:0x801F109C
+	.sdata2     start:0x8036B7E0 end:0x8036B7E8
 
 fepor/auto/text_801F109C.c:
 	.text       start:0x801F109C end:0x801F11A4
@@ -8416,12 +8522,15 @@ fepor/auto/text_801F18D4.c:
 	.text       start:0x801F18D4 end:0x801F196C
 	.ctors      start:0x80267B1C end:0x80267B20
 
-fepor/auto/text_801F196C.c:
-	.text       start:0x801F196C end:0x801F230C
+donor/text_801F196C.cpp:
+	.text       start:0x801F196C end:0x801F1D70
+	.rodata     start:0x8027F710 end:0x8027F730
 
-fepor/auto/text_801F230C.c:
-	.text       start:0x801F230C end:0x801F2DB4
-	.sdata2     start:0x8036B840 end:0x8036B850
+donor/text_801F1D70.cpp:
+	.text       start:0x801F1D70 end:0x801F2DB4
+	.rodata     start:0x8027F730 end:0x8027F868
+	.data       start:0x8029A8C8 end:0x8029A9E8
+	.sdata2     start:0x8036B808 end:0x8036B850
 
 donor/text_801F2DB4.cpp:
 	.text       start:0x801F2DB4 end:0x801F52A8
@@ -8440,6 +8549,7 @@ fepor/auto/text_801F649C.c:
 
 fepor/auto/text_801F676C.c:
 	.text       start:0x801F676C end:0x801F7194
+	.sdata2     start:0x8036B948 end:0x8036B9A8
 
 fepor/auto/text_801F7194.c:
 	.text       start:0x801F7194 end:0x801F7434
@@ -8452,6 +8562,7 @@ fepor/auto/text_801F75D4.c:
 
 fepor/auto/text_801F7A60.c:
 	.text       start:0x801F7A60 end:0x801F8798
+	.sdata2     start:0x8036B9A8 end:0x8036BA00
 
 fepor/auto/text_801F8798.c:
 	.text       start:0x801F8798 end:0x801F8A98
@@ -8483,6 +8594,7 @@ fepor/auto/text_801F9DC0.c:
 
 fepor/auto/text_801F9E00.c:
 	.text       start:0x801F9E00 end:0x801FA478
+	.sdata2     start:0x8036BA08 end:0x8036BA1C align:4
 
 fepor/auto/text_801FA478.c:
 	.text       start:0x801FA478 end:0x801FA534
@@ -8527,7 +8639,7 @@ donor/text_801FBC84.cpp:
 fepor/auto/text_801FBF98.c:
 	.text       start:0x801FBF98 end:0x801FC038
 
-fepor/auto/text_801FC038.c:
+donor/text_801FC038.cpp:
 	.text       start:0x801FC038 end:0x801FC400
 
 fepor/auto/text_801FC400.c:
@@ -8537,11 +8649,12 @@ fepor/auto/text_801FC620.c:
 	.text       start:0x801FC620 end:0x801FC634
 	.ctors      start:0x80267B20 end:0x80267B24
 
-game/r801FC634/fn_801FC634.c:
+donor/text_801FC634.cpp:
 	.text       start:0x801FC634 end:0x801FC790
 
 fepor/auto/text_801FC790.c:
 	.text       start:0x801FC790 end:0x801FC95C
+	.sdata2     start:0x8036BAF8 end:0x8036BB00
 
 game/r801FC634/fn_801FC95C.c:
 	.text       start:0x801FC95C end:0x801FC980
@@ -8551,6 +8664,7 @@ fepor/auto/text_801FC980.c:
 
 fepor/auto/text_801FCA78.c:
 	.text       start:0x801FCA78 end:0x801FCC44
+	.sdata2     start:0x8036BB08 end:0x8036BB0C align:4
 
 game/r801FC634/fn_801FCC44.c:
 	.text       start:0x801FCC44 end:0x801FCC68
@@ -8560,9 +8674,11 @@ game/r801FC634/fn_801FCC68.c:
 
 game/r801FC634/fn_801FCCA0.c:
 	.text       start:0x801FCCA0 end:0x801FD3B4
+	.sdata2     start:0x8036BB10 end:0x8036BB48 align:4
 
 game/r801FC634/fn_801FD3B4.c:
 	.text       start:0x801FD3B4 end:0x801FDA08
+	.sdata2     start:0x8036BB48 end:0x8036BB50
 
 game/r801FC634/fn_801FDA08.c:
 	.text       start:0x801FDA08 end:0x801FDA40
@@ -8603,29 +8719,20 @@ game/r801FC634/fn_801FE430.c:
 game/r801FC634/fn_801FE444.c:
 	.text       start:0x801FE444 end:0x801FE488
 
-game/r801FC634/fn_801FE488.c:
-	.text       start:0x801FE488 end:0x801FE5B0
+donor/text_801FE488.cpp:
+	.text       start:0x801FE488 end:0x801FE520
 
-fepor/auto/text_801FE5B0.c:
-	.text       start:0x801FE5B0 end:0x801FE84C
+donor/text_801FE520.cpp:
+	.text       start:0x801FE520 end:0x801FE84C
 
 game/r801FC634/fn_801FE84C.c:
 	.text       start:0x801FE84C end:0x801FEF30
 
-game/r801FC634/fn_801FEF30.c:
-	.text       start:0x801FEF30 end:0x801FEFA0
+donor/text_801FEF30.cpp:
+	.text       start:0x801FEF30 end:0x801FF0F8
 
-game/r801FC634/fn_801FEFA0.c:
-	.text       start:0x801FEFA0 end:0x801FEFF8
-
-game/r801FC634/fn_801FEFF8.c:
-	.text       start:0x801FEFF8 end:0x801FF04C
-
-game/r801FC634/fn_801FF04C.c:
-	.text       start:0x801FF04C end:0x801FF060
-
-game/r801FC634/fn_801FF060.c:
-	.text       start:0x801FF060 end:0x801FF190
+donor/text_801FF0F8.cpp:
+	.text       start:0x801FF0F8 end:0x801FF190
 
 donor/text_801FF190.cpp:
 	.text       start:0x801FF190 end:0x801FF2D0
@@ -8670,21 +8777,9 @@ game/r801FC634/fn_801FFE8C.c:
 fepor/auto/text_801FFF30.c:
 	.text       start:0x801FFF30 end:0x802001F8
 
-game/r801FC634/fn_802001F8.c:
-	.text       start:0x802001F8 end:0x80200270
-
-game/r801FC634/fn_80200270.c:
-	.text       start:0x80200270 end:0x802002F0
+donor/text_802001F8.cpp:
+	.text       start:0x802001F8 end:0x8020055C
 	.bss        start:0x803392E8 end:0x80339348
-
-fepor/auto/text_802002F0.c:
-	.text       start:0x802002F0 end:0x802003FC
-
-game/r801FC634/fn_802003FC.c:
-	.text       start:0x802003FC end:0x80200494
-
-fepor/auto/text_80200494.c:
-	.text       start:0x80200494 end:0x8020055C
 
 game/r801FC634/fn_8020055C.c:
 	.text       start:0x8020055C end:0x80200590
@@ -8698,26 +8793,22 @@ game/r801FC634/fn_8020060C.c:
 game/r801FC634/fn_80200674.c:
 	.text       start:0x80200674 end:0x802006B8
 
-game/r801FC634/fn_802006B8.c:
-	.text       start:0x802006B8 end:0x802007E0
+donor/text_802006B8.cpp:
+	.text       start:0x802006B8 end:0x80200750
 
-fepor/auto/text_802007E0.c:
-	.text       start:0x802007E0 end:0x80200A7C
+donor/text_80200750.cpp:
+	.text       start:0x80200750 end:0x80200A7C
+	.sdata2     start:0x8036BBF0 end:0x8036BBF8
 
 game/r801FC634/fn_80200A7C.c:
 	.text       start:0x80200A7C end:0x80201160
+	.sdata2     start:0x8036BC00 end:0x8036BC08
 
-game/r801FC634/fn_80201160.c:
-	.text       start:0x80201160 end:0x802011D0
+donor/text_80201160.cpp:
+	.text       start:0x80201160 end:0x80201328
 
-game/r801FC634/fn_802011D0.c:
-	.text       start:0x802011D0 end:0x8020127C
-
-game/r801FC634/fn_8020127C.c:
-	.text       start:0x8020127C end:0x80201290
-
-game/r801FC634/fn_80201290.c:
-	.text       start:0x80201290 end:0x802013C0
+donor/text_80201328.cpp:
+	.text       start:0x80201328 end:0x802013C0
 
 donor/text_802013C0.cpp:
 	.text       start:0x802013C0 end:0x80201534
@@ -8874,9 +8965,20 @@ dolphin/os/OSTime.c:
 	.text       start:0x8020B074 end:0x8020B498
 	.data       start:0x8029CE88 end:0x8029CEE8
 
-dolphin/os/__start.c:
-	.init       start:0x80003100 end:0x80003400
-	.sbss       start:0x80368528 end:0x80368530
+donor/text_80003100.cpp:
+	.init       start:0x80003100 end:0x80003140
+
+donor/text_80003140.cpp:
+	.init       start:0x80003140 end:0x80003154
+
+donor/text_80003154.cpp:
+	.init       start:0x80003154 end:0x800032B0
+
+donor/text_800032B0.cpp:
+	.init       start:0x800032B0 end:0x80003340
+
+donor/text_80003340.cpp:
+	.init       start:0x80003340 end:0x80003400
 
 dolphin/os/__ppc_eabi_init.c:
 	.init       start:0x80003400 end:0x80003458
@@ -8915,8 +9017,9 @@ dolphin/dvd/dvderror.c:
 dolphin/dvd/dvdidutils.c:
 	.text       start:0x8020F9E8 end:0x8020FAE0
 
-fepor/auto/text_8020FAE0.c:
+donor/text_8020FAE0.cpp:
 	.text       start:0x8020FAE0 end:0x8020FB10
+	.sbss       start:0x803685E8 end:0x803685F0
 
 dolphin/dvd/fstload.c:
 	.text       start:0x8020FB10 end:0x8020FD50
@@ -9118,9 +9221,17 @@ TRK_MINNOW_DOLPHIN/msgbuf.c:
 	.rodata     start:0x802822D0 end:0x802822F0
 	.bss        start:0x8033B078 end:0x8033CA28
 
-TRK_MINNOW_DOLPHIN/serpoll.c:
-	.text       start:0x80226B68 end:0x80226E20
-	.rodata     start:0x802822F0 end:0x80282480
+donor/text_80226B68.cpp:
+	.text       start:0x80226B68 end:0x80226B70
+
+donor/text_80226B70.cpp:
+	.text       start:0x80226B70 end:0x80226C34
+
+donor/text_80226C34.cpp:
+	.text       start:0x80226C34 end:0x80226CE4
+
+donor/text_80226CE4.cpp:
+	.text       start:0x80226CE4 end:0x80226E20
 
 game/r801FC634/usr_put_initialize.c:
 	.text       start:0x80226E20 end:0x80226E24
@@ -9241,7 +9352,7 @@ Runtime/global_destructor_chain.c:
 Runtime/CPlusLibPPC.cp:
 	.text       start:0x8022C1B8 end:0x8022C1E8
 
-Runtime/NMWException.cp:
+donor/text_8022C1E8.cpp:
 	extab       start:0x80005600 end:0x80005640
 	extabindex  start:0x80005640 end:0x80005670
 	.text       start:0x8022C1E8 end:0x8022C518
@@ -9262,26 +9373,18 @@ Runtime/__init_cpp_exceptions.cpp:
 game/r801FC634/__unregister_fragment.c:
 	.text       start:0x8022CD68 end:0x8022CD9C
 
-fepor/auto/text_8022CD9C.c:
+donor/text_8022CD9C.cpp:
 	.text       start:0x8022CD9C end:0x8022CDD0
 
 Runtime/GCN_mem_alloc.c:
 	.text       start:0x8022CDD0 end:0x8022CE88
 	.rodata     start:0x80282AE8 end:0x80282B60
 
-MSL_C/PPC_EABI/abort_exit.c:
-	.text       start:0x8022CE88 end:0x8022CF78
-	.bss        start:0x8033DD38 end:0x8033DE38
-	.sbss       start:0x803687D8 end:0x803687E8
+donor/text_8022CE88.cpp:
+	.text       start:0x8022CE88 end:0x8022D0DC
 
-fepor/auto/text_8022CF78.c:
-	.text       start:0x8022CF78 end:0x8022D014
-
-MSL_C/MSL_Common/alloc.c:
-	.text       start:0x8022D014 end:0x8022D4C8
-	.rodata     start:0x80282B60 end:0x80282B78
-	.bss        start:0x8033DE38 end:0x8033DE70
-	.sbss       start:0x803687E8 end:0x803687F0
+donor/text_8022D0DC.cpp:
+	.text       start:0x8022D0DC end:0x8022D4C8
 
 MSL_C/MSL_Common/ansi_files.c:
 	.text       start:0x8022D4C8 end:0x8022D5E0
@@ -9305,7 +9408,7 @@ game/r801FC634/__end_critical_region.c:
 
 MSL_C/MSL_Common/ctype.c:
 	.text       start:0x80230CE0 end:0x80230D04
-	.data       start:0x8029E9A8 end:0x8029EAA8
+	.data       start:0x8029E8A8 end:0x8029EBA8 align:4
 
 MSL_C/MSL_Common/direct_io.c:
 	.text       start:0x80230D04 end:0x8023108C
@@ -9450,9 +9553,6 @@ game/r801FC634/Hu_IsStub.c:
 
 dolphin/exi/EXIBios.c:
 	.text       start:0x80238B28 end:0x8023A61C
-	.data       start:0x8029EE58 end:0x8029EF68
-	.sdata      start:0x803670A0 end:0x803670A8
-	.sbss       start:0x80368800 end:0x80368808
 
 dolphin/exi/EXIUart.c:
 	.text       start:0x8023A61C end:0x8023ABD4
@@ -9465,34 +9565,12 @@ dolphin/si/SIBios.c:
 	.sdata      start:0x803670A8 end:0x803670AC
 	.sbss       start:0x80368818 end:0x80368828
 
-dolphin/si/SISamplingRate.c:
-	.text       start:0x8023C434 end:0x8023C53C
+donor/text_8023C434.cpp:
+	.text       start:0x8023C434 end:0x8023C518
 	.data       start:0x8029F080 end:0x8029F118
-	.sbss       start:0x80368828 end:0x8036882C
 
-fepor/auto/text_8023C53C.c:
-	.text       start:0x8023C53C end:0x8023C540
-
-fepor/auto/text_8023C540.c:
-	.text       start:0x8023C540 end:0x8023C544
-
-fepor/auto/text_8023C544.c:
-	.text       start:0x8023C544 end:0x8023C54C
-
-fepor/auto/text_8023C54C.c:
-	.text       start:0x8023C54C end:0x8023C554
-
-fepor/auto/text_8023C554.c:
-	.text       start:0x8023C554 end:0x8023C55C
-
-fepor/auto/text_8023C55C.c:
-	.text       start:0x8023C55C end:0x8023C560
-
-fepor/auto/text_8023C560.c:
-	.text       start:0x8023C560 end:0x8023C564
-
-fepor/auto/text_8023C564.c:
-	.text       start:0x8023C564 end:0x8023C56C
+donor/text_8023C518.cpp:
+	.text       start:0x8023C518 end:0x8023C56C
 
 thp/THPDec.c:
 	.text       start:0x8023C56C end:0x80243AD4
@@ -9605,50 +9683,10 @@ donor/text_8024BB90.cpp:
 	.sbss       start:0x803689C0 end:0x803689D0
 	.sdata2     start:0x8036C228 end:0x8036C240
 
-fepor/auto/text_8024EE6C.c:
-	.text       start:0x8024EE6C end:0x8024F05C
-
-fepor/auto/text_8024F05C.c:
-	.text       start:0x8024F05C end:0x8024F1D8
-
-fepor/auto/text_8024F1D8.c:
-	.text       start:0x8024F1D8 end:0x8024F420
-
-fepor/auto/text_8024F420.c:
-	.text       start:0x8024F420 end:0x8024F5E4
-
-fepor/auto/text_8024F5E4.c:
-	.text       start:0x8024F5E4 end:0x8024F7E8
-
-fepor/auto/text_8024F7E8.c:
-	.text       start:0x8024F7E8 end:0x8024F964
-
-fepor/auto/text_8024F964.c:
-	.text       start:0x8024F964 end:0x8024FACC
-
-fepor/auto/text_8024FACC.c:
-	.text       start:0x8024FACC end:0x8024FCA8
-
-fepor/auto/text_8024FCA8.c:
-	.text       start:0x8024FCA8 end:0x8024FD80
-
-fepor/auto/text_8024FD80.c:
-	.text       start:0x8024FD80 end:0x8024FE1C
-
-fepor/auto/text_8024FE1C.c:
-	.text       start:0x8024FE1C end:0x8024FF5C
-
-fepor/auto/text_8024FF5C.c:
-	.text       start:0x8024FF5C end:0x80250128
-
-fepor/auto/text_80250128.c:
-	.text       start:0x80250128 end:0x802509D8
-
-fepor/auto/text_802509D8.c:
-	.text       start:0x802509D8 end:0x80250A74
-
-fepor/auto/text_80250A74.c:
-	.text       start:0x80250A74 end:0x80250B58
+donor/text_8024EE6C.cpp:
+	.text       start:0x8024EE6C end:0x80250B58
+	.bss        start:0x8034EEB8 end:0x803596F0
+	.sbss       start:0x803689D0 end:0x80368A20
 
 fepor/auto/text_80250B58.c:
 	.text       start:0x80250B58 end:0x80250E48
@@ -9698,6 +9736,7 @@ fepor/auto/text_80253E90.c:
 
 fepor/auto/text_80253F6C.c:
 	.text       start:0x80253F6C end:0x80254F00
+	.data       start:0x8029F430 end:0x8029F5F8
 
 fepor/auto/text_80254F00.c:
 	.text       start:0x80254F00 end:0x80255054
@@ -9726,59 +9765,14 @@ fepor/auto/text_802555A0.c:
 fepor/auto/text_802559D8.c:
 	.text       start:0x802559D8 end:0x80255A40
 
-fepor/auto/text_80255A40.c:
-	.text       start:0x80255A40 end:0x80255B20
-
-fepor/auto/text_80255B20.c:
-	.text       start:0x80255B20 end:0x80255E88
-
-fepor/auto/text_80255E88.c:
-	.text       start:0x80255E88 end:0x80255E9C
-
-fepor/auto/text_80255E9C.c:
-	.text       start:0x80255E9C end:0x80255FB0
-
-fepor/auto/text_80255FB0.c:
-	.text       start:0x80255FB0 end:0x80256000
-
-fepor/auto/text_80256000.c:
-	.text       start:0x80256000 end:0x80256054
-
-fepor/auto/text_80256054.c:
-	.text       start:0x80256054 end:0x80256628
-
-fepor/auto/text_80256628.c:
-	.text       start:0x80256628 end:0x80256738
-
-fepor/auto/text_80256738.c:
-	.text       start:0x80256738 end:0x802567B0
-
-fepor/auto/text_802567B0.c:
-	.text       start:0x802567B0 end:0x80257224
-
-fepor/auto/text_80257224.c:
-	.text       start:0x80257224 end:0x802572E8
-
-fepor/auto/text_802572E8.c:
-	.text       start:0x802572E8 end:0x80257444
-
-fepor/auto/text_80257444.c:
-	.text       start:0x80257444 end:0x802575A0
-
-fepor/auto/text_802575A0.c:
-	.text       start:0x802575A0 end:0x80257614
-
-fepor/auto/text_80257614.c:
-	.text       start:0x80257614 end:0x80257668
-
-fepor/auto/text_80257668.c:
-	.text       start:0x80257668 end:0x802576DC
-
-fepor/auto/text_802576DC.c:
-	.text       start:0x802576DC end:0x80257820
+donor/text_80255A40.cpp:
+	.text       start:0x80255A40 end:0x80257820
+	.bss        start:0x80359710 end:0x8035A6D0
+	.sbss       start:0x80368A40 end:0x80368A58
 
 fepor/auto/text_80257820.c:
 	.text       start:0x80257820 end:0x80257998
+	.sdata2     start:0x8036C270 end:0x8036C278
 
 fepor/auto/text_80257998.c:
 	.text       start:0x80257998 end:0x80257C04
@@ -9788,6 +9782,7 @@ fepor/auto/text_80257C04.c:
 
 fepor/auto/text_80257C2C.c:
 	.text       start:0x80257C2C end:0x80257EE4
+	.sdata2     start:0x8036C290 end:0x8036C298
 
 fepor/auto/text_80257EE4.c:
 	.text       start:0x80257EE4 end:0x8025807C
@@ -9890,6 +9885,7 @@ fepor/auto/text_8025D9A4.c:
 
 fepor/auto/text_8025DAA0.c:
 	.text       start:0x8025DAA0 end:0x8025EC10
+	.sdata2     start:0x8036C320 end:0x8036C328
 
 fepor/auto/text_8025EC10.c:
 	.text       start:0x8025EC10 end:0x8025EC48
@@ -9999,6 +9995,7 @@ fepor/auto/text_80261C6C.c:
 
 fepor/auto/text_80261C98.c:
 	.text       start:0x80261C98 end:0x80261D90
+	.sdata2     start:0x8036C358 end:0x8036C370
 
 fepor/auto/text_80261D90.c:
 	.text       start:0x80261D90 end:0x80261E10
@@ -10008,6 +10005,7 @@ fepor/auto/text_80261E10.c:
 
 fepor/auto/text_80261E6C.c:
 	.text       start:0x80261E6C end:0x8026212C
+	.sdata2     start:0x8036C370 end:0x8036C374 align:4
 
 fepor/auto/text_8026212C.c:
 	.text       start:0x8026212C end:0x80262154
@@ -10179,9 +10177,37 @@ gba/GBAXfer.c:
 
 gba/GBAKey.c:
 	.text       start:0x80266D94 end:0x80266FFC
+	.data       start:0x802A5198 end:0x802A51C0
 
-OdemuExi2/DebuggerDriver.c:
-	.text       start:0x80266FFC end:0x80267A7C
+donor/text_80266FFC.cpp:
+	.text       start:0x80266FFC end:0x80267004
 
-Runtime/__mem.c:
-	.init       start:0x8000540C end:0x80005544
+donor/text_80267004.cpp:
+	.text       start:0x80267004 end:0x80267264
+
+donor/text_80267264.cpp:
+	.text       start:0x80267264 end:0x802673E0
+
+donor/text_802673E0.cpp:
+	.text       start:0x802673E0 end:0x80267458
+
+donor/text_80267458.cpp:
+	.text       start:0x80267458 end:0x80267498
+
+donor/text_80267498.cpp:
+	.text       start:0x80267498 end:0x802674D4
+
+donor/text_802674D4.cpp:
+	.text       start:0x802674D4 end:0x802677E4
+
+donor/text_802677E4.cpp:
+	.text       start:0x802677E4 end:0x80267A7C
+
+donor/text_8000540C.cpp:
+	.init       start:0x8000540C end:0x8000543C
+
+donor/text_8000543C.cpp:
+	.init       start:0x8000543C end:0x800054F4
+
+donor/text_800054F4.cpp:
+	.init       start:0x800054F4 end:0x80005544

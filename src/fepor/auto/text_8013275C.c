@@ -51,3 +51,5 @@ void fn_8013275C(void) {
     Ctor_8013275C(&lbl_80367AC4);
     lbl_80367ACC = lbl_80291448;
 }
+
+__declspec(section ".ctors") static void (*const lbl_80267AEC)(void) = fn_8013275C;

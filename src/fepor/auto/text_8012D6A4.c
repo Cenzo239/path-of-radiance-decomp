@@ -15,11 +15,11 @@ struct UnitListDrawablePanel {
 };
 #pragma cplusplus reset
 
-f32 lbl_8036A500 = 300.0f;
-f32 lbl_8036A50C = 1.0f;
-f32 lbl_8036A510 = 0.0f;
-f32 lbl_8036A514 = 288.0f;
-f32 lbl_8036A518 = 24.0f;
+extern f32 lbl_8036A500;
+extern f32 lbl_8036A50C;
+extern f32 lbl_8036A510;
+extern f32 lbl_8036A514;
+extern f32 lbl_8036A518;
 
 s32 fn_8012C3D0(void);
 

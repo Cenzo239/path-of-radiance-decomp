@@ -9,7 +9,7 @@ static char stderr_buff[0x100];
 extern void fclose(FILE*);
 extern int __read_console(u32, char*, u32*, void*);
 extern int __write_console(u32, char*, u32*, void*);
-extern int __close_console(u32);
+extern int fn_8022B4AC(u32);
 
 // clang-format off
 FILE __files[4] =
@@ -42,7 +42,7 @@ FILE __files[4] =
 	  nullptr,            // _38
 	  &__read_console,    // _3C
 	  &__write_console,   // _40
-	  &__close_console,   // _44
+	  &fn_8022B4AC,   // _44
 	  0,                  // _48
 	  &__files[1]         // _4C
 	},
@@ -74,7 +74,7 @@ FILE __files[4] =
 	  nullptr,             // _38
 	  &__read_console,     // _3C
 	  &__write_console,    // _40
-	  &__close_console,    // _44
+	  &fn_8022B4AC,    // _44
 	  0,                   // _48
 	  &__files[2]          // _4C
 	},
@@ -106,7 +106,7 @@ FILE __files[4] =
 	  nullptr,             // _38
 	  &__read_console,     // _3C
 	  &__write_console,    // _40
-	  &__close_console,    // _44
+	  &fn_8022B4AC,    // _44
 	  0,                   // _48
 	  &__files[3]          // _4C
 	},

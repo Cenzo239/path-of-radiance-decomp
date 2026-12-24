@@ -63,32 +63,6 @@ extern int errno;
 extern double lbl_80367070[]; /* DBL_MIN (not small data) */
 
 
-/**
- * @note Address: 0x80234524
- * @note Size: 0x8C
- * atof (strtod inlined). In this MSL build it comes first in the unit; it keeps
- * its symbols.txt name fn_80234524 because game code calls it by that name.
- */
-static inline double strtod_inline(const char* str, char** end)
-{
-	double value, abs_value;
-	int count, overflow;
-	__InStrCtrl isc;
-
-	isc.NextChar         = (char*)str;
-	isc.NullCharDetected = 0;
-	value                = __strtold(0x7FFFFFFF, &__StringRead, (void*)&isc, &count, &overflow);
-	if (end) {
-		*end = (char*)str + count;
-	}
-	abs_value = __fabs(value);
-	if (overflow || (value != 0.0 && (abs_value < lbl_80367070[0] || abs_value > *(double*)__double_max))) {
-		errno = 34; /* ERANGE */
-	}
-	return value;
-}
-
-double fn_80234524(const char* str) { return strtod_inline(str, NULL); }
 
 /**
  * @note Address: 0x800CA92C
@@ -606,21 +580,32 @@ f128 __strtold(int max_width, int (*ReadProc)(void*, int, int), void* ReadProcAr
 	}
 }
 
-/**
- * @note Address: N/A
- * @note Size: 0xBC
- */
-void strtold(void)
-{
-	// UNUSED FUNCTION
-}
+
+
 
 /**
- * @note Address: N/A
- * @note Size: 0xBC
+ * @note Address: 0x80234524
+ * @note Size: 0x8C
+ * atof (strtod inlined). In this MSL build it comes first in the unit; it keeps
+ * its symbols.txt name fn_80234524 because game code calls it by that name.
  */
-void strtod(void)
+static inline double strtod_inline(const char* str, char** end)
 {
-	// UNUSED FUNCTION
+	double value, abs_value;
+	int count, overflow;
+	__InStrCtrl isc;
+
+	isc.NextChar         = (char*)str;
+	isc.NullCharDetected = 0;
+	value                = __strtold(0x7FFFFFFF, &__StringRead, (void*)&isc, &count, &overflow);
+	if (end) {
+		*end = (char*)str + count;
+	}
+	abs_value = __fabs(value);
+	if (overflow || (value != 0.0L && (abs_value < lbl_80367070[0] || abs_value > *(double*)__double_max))) {
+		errno = 34; /* ERANGE */
+	}
+	return value;
 }
 
+double fn_80234524(const char* str) { return strtod_inline(str, NULL); }

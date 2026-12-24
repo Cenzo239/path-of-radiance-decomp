@@ -2810,7 +2810,7 @@ typedef struct Param {
     s32 x8;
     u8 bC[4];
 } Param;
-static const Param lbl_80272EE4 = {0, {0, 0, 0, 1}, 0, {1}};
+extern const Param lbl_80272EE4;
 extern "C" s32 fn_800F773C(s32 attacker, void *target);
 
 

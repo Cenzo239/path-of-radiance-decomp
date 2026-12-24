@@ -1,5 +1,3 @@
 # function	class	words differing	size	file	(check_regs.py classes; written by tools/classify_equiv.py)
 fn_800138F4	sched	10	376	src/fepor/auto/text_800138F4.c
 fn_8004E178	sched	1	1272	src/fepor/auto/text_8004E040.c
-fn_80193344	sched	1	508	src/fepor/auto/text_80192F70.c
-fn_801B2A80	sched	1	472	src/fepor/auto/text_801B27B0.c

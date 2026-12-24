@@ -85,3 +85,5 @@ void fn_80033080(void) {
     CtorLast_80033080((Obj_80033080 *)s_802EFCC4);
     __register_global_object(fn_8001C76C(&lbl_80367278), fn_8001C5F8, s_802EFD94);
 }
+
+__declspec(section ".ctors") static void (*const lbl_80267A9C)(void) = fn_80033080;

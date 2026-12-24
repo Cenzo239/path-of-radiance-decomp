@@ -14,11 +14,11 @@ c = open(p).read()
 t = open(g).read() if os.path.exists(g) else ""
 dt = open(d).read() if os.path.exists(d) else ""
 for u in units:
-    c, n = re.subn(r'Object\((?:Matching|NonMatching|Equivalent), "' + re.escape(u) + r'\.(c|cpp)"', lambda m: f'Object({status}, "{u}.{m.group(1)}"', c)
+    c, n = re.subn(r'Object\((?:Matching|NonMatching|Equivalent), "' + re.escape(u) + r'\.(c|cpp|cp)"', lambda m: f'Object({status}, "{u}.{m.group(1)}"', c)
     if not n:
-        t, n = re.subn(r"^(?:Matching|NonMatching|Equivalent) " + re.escape(u) + r"\.(c|cpp)\b", lambda m: f"{status} {u}.{m.group(1)}", t, flags=re.M)
+        t, n = re.subn(r"^(?:Matching|NonMatching|Equivalent) " + re.escape(u) + r"\.(c|cpp|cp)\b", lambda m: f"{status} {u}.{m.group(1)}", t, flags=re.M)
     if not n:
-        dt, n = re.subn(r"^(?:Matching|NonMatching|Equivalent) " + re.escape(u) + r"\.(c|cpp)\b", lambda m: f"{status} {u}.{m.group(1)}", dt, flags=re.M)
+        dt, n = re.subn(r"^(?:Matching|NonMatching|Equivalent) " + re.escape(u) + r"\.(c|cpp|cp)\b", lambda m: f"{status} {u}.{m.group(1)}", dt, flags=re.M)
     if not n:
         print("not found:", u)
 open(p, "w").write(c)

@@ -370,51 +370,51 @@ extern "C" void *fn_80061870(void);
 extern "C" s32 fn_800639B4(void *);
 extern "C" M2C_UNK fn_8022CF78(void);
 extern "C" M2C_UNK fn_80232058(void *, const char *, ...);
-extern "C" void fn_801FB2EC(void **outNode, s32 *listHead, void ***insertBefore, s32 *unitPtr) {
-    struct Obj {
-        u32 flags;
-        s32 unk4;
-        u8 pad8[0x3C];
-        s32 anim;
-    };
-    struct Value {
-        s32 unit;
-        Obj *actor;
-    };
-    struct Node {
-        Node *prev;
-        Node *next;
-        Value value;
-    };
-    struct Holder {
-        void *list;
-        Node *node;
-        Holder(void *l, Node *n) : list(l), node(n) {}
-        ~Holder() {
-            if (node != 0) {
-                fn_800C428C(node);
-            }
+struct Obj_801FB2EC {
+    u32 flags;
+    s32 unk4;
+    u8 pad8[0x3C];
+    s32 anim;
+};
+struct Value_801FB2EC {
+    s32 unit;
+    Obj_801FB2EC *actor;
+};
+struct Node_801FB2EC {
+    Node_801FB2EC *prev;
+    Node_801FB2EC *next;
+    Value_801FB2EC value;
+};
+struct Holder_801FB2EC {
+    void *list;
+    Node_801FB2EC *node;
+    Holder_801FB2EC(void *l, Node_801FB2EC *n) : list(l), node(n) {}
+    ~Holder_801FB2EC() {
+        if (node != 0) {
+            fn_800C428C(node);
         }
-    };
+    }
+};
+extern "C" void fn_801FB2EC(void **outNode, s32 *listHead, void ***insertBefore, s32 *unitPtr) {
     extern char __files[];
     extern char lbl_80281028[];
-    Value *value;
-    Node *node;
+    Value_801FB2EC *value;
+    Node_801FB2EC *node;
     s32 unit;
     void *list;
-    Obj *actor;
-    Node *pos;
-    Node *n;
+    Obj_801FB2EC *actor;
+    Node_801FB2EC *pos;
+    Node_801FB2EC *n;
 
     // Create a GActor for the unit and splice its node into the staff-roll list.
     list = listHead + 1;
-    node = (Node *)fn_800C42D8(0x10);
+    node = (Node_801FB2EC *)fn_800C42D8(0x10);
     if (node == 0) {
         fn_80232058(__files + 0xA0, lbl_80281028 + 0x3BE);
         fn_8022CF78();
     }
     {
-        Holder h(list, node);
+        Holder_801FB2EC h(list, node);
         value = &h.node->value;
         if (value != 0) {
             unit = *unitPtr;
@@ -423,14 +423,14 @@ extern "C" void fn_801FB2EC(void **outNode, s32 *listHead, void ***insertBefore,
             if (value->actor != 0) {
                 fn_800616A0(value->actor);
             }
-            value->actor = (Obj *)fn_80061870();
+            value->actor = (Obj_801FB2EC *)fn_80061870();
             value->actor->unk4 = unit + 0x1C;
             actor = value->actor;
             actor->flags |= 0x50028400;
             value->actor->anim = fn_800639B4(fn_800506E0(unit, 0));
             fn_8006140C(value->actor);
         }
-        pos = (Node *)*insertBefore;
+        pos = (Node_801FB2EC *)*insertBefore;
         n = h.node;
         h.node = 0;
         pos->prev->next = n;
@@ -443,9 +443,8 @@ extern "C" void fn_801FB2EC(void **outNode, s32 *listHead, void ***insertBefore,
 }
 
 #pragma use_lmw_stmw reset
-#pragma cplusplus reset
 
-int fn_801FB410(void *arg0) {
+extern "C" int fn_801FB410(void *arg0) {
     u32 *ptr;
 
     ptr = (u32 *)((u8 *)arg0 + 0x4);
@@ -453,6 +452,7 @@ int fn_801FB410(void *arg0) {
     ptr[1] = (u32)ptr;
     ptr[0] = (u32)ptr;
 }
+#pragma cplusplus reset
 
 #pragma global_optimizer off
 #pragma use_lmw_stmw on

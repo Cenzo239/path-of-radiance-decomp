@@ -1,4 +1,12 @@
 # <status> <source under src/> <compiler> [extra flags]   (units from an anonymous donor, see configure.py)
+Matching donor/text_80003100.cpp GC/1.2.5n -use_lmw_stmw on -str reuse,pool,readonly -common off -inline auto
+Matching donor/text_80003140.cpp GC/1.2.5n -use_lmw_stmw on -str reuse,pool,readonly -common off -inline auto
+Matching donor/text_80003154.cpp GC/1.2.5n -use_lmw_stmw on -str reuse,pool,readonly -common off -inline auto
+Matching donor/text_800032B0.cpp GC/1.2.5n -use_lmw_stmw on -str reuse,pool,readonly -common off -inline auto
+Matching donor/text_80003340.cpp GC/1.2.5n -use_lmw_stmw on -str reuse,pool,readonly -common off -inline auto
+Matching donor/text_8000540C.cpp GC/1.3.2 -use_lmw_stmw on -str reuse,pool,readonly -gccinc -common off -inline auto
+Matching donor/text_8000543C.cpp GC/1.3.2 -use_lmw_stmw on -str reuse,pool,readonly -gccinc -common off -inline auto
+Matching donor/text_800054F4.cpp GC/1.3.2 -use_lmw_stmw on -str reuse,pool,readonly -gccinc -common off -inline auto
 Matching donor/text_80006388.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80006AF4.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80007898.cpp GC/2.0 -use_lmw_stmw on
@@ -10,6 +18,7 @@ Matching donor/text_8000E394.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8001003C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80010710.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80016538.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80018E0C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8001C284.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8001C690.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8001EF80.cpp GC/2.0 -use_lmw_stmw on
@@ -21,6 +30,9 @@ Matching donor/text_8001FB04.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8002011C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800227F8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80023068.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800233D0.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80023430.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800237A0.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80027038.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80027F98.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8002BEFC.cpp GC/2.0 -use_lmw_stmw on
@@ -31,6 +43,8 @@ Matching donor/text_8002F8DC.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8002FC64.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80032E3C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80033108.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80034FF0.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800351FC.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80036248.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80036834.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800368C8.cpp GC/2.0 -use_lmw_stmw on
@@ -64,12 +78,16 @@ Matching donor/text_8005AABC.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8005BCF0.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8005D2CC.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8005D690.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8005E55C.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8005E594.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8005EC18.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80061A08.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80063614.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80063C2C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80064C4C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80066124.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80068558.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8006A374.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8006CAD4.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8006EDA0.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800725F8.cpp GC/2.0 -use_lmw_stmw on
@@ -88,6 +106,7 @@ Matching donor/text_80072F28.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8007303C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80073164.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8007386C.cpp GC/2.5 -use_lmw_stmw on
+Matching donor/text_80073E70.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80075178.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80075C78.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8007A524.cpp GC/2.0 -use_lmw_stmw on
@@ -97,10 +116,28 @@ Matching donor/text_8007DD78.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8007DFE0.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8007E764.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8007EAD8.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8007F844.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80081CF4.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80081E68.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80082298.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80083DC0.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80083F08.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80089490.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80089A28.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8008A5AC.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8008A998.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8008AB7C.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8008AF9C.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8008B2B0.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8008B464.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8008BA80.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8008BBF8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8008BF68.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8008C1D8.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8008FE5C.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80090480.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80090874.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8009127C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80092528.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80092ADC.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80095614.cpp GC/2.0 -use_lmw_stmw on
@@ -111,6 +148,8 @@ Matching donor/text_80098568.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80098A9C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80098C04.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80099994.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8009A5F4.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8009A648.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8009B55C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8009B738.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8009B900.cpp GC/2.0 -use_lmw_stmw on
@@ -127,14 +166,21 @@ Matching donor/text_800A3A68.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800A5158.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800A5DC4.cpp GC/2.0 -use_lmw_stmw on -str reuse,pool,readonly -gccinc -common off -inline auto
 Matching donor/text_800A6114.cpp GC/2.0 -use_lmw_stmw on -str reuse,pool,readonly -gccinc -common off -inline auto
+Matching donor/text_800A70DC.cpp GC/2.0 -use_lmw_stmw on -str reuse,pool,readonly -gccinc -common off -inline auto
+Matching donor/text_800A7C94.cpp GC/2.0 -use_lmw_stmw on -str reuse,pool,readonly -gccinc -common off -inline auto
 Matching donor/text_800AACDC.cpp GC/2.0 -use_lmw_stmw on -str reuse,pool,readonly -gccinc -common off -inline auto
 Matching donor/text_800AB75C.cpp GC/2.0 -use_lmw_stmw on -str reuse,pool,readonly -gccinc -common off -inline auto
 Matching donor/text_800ACD18.cpp GC/2.0 -use_lmw_stmw on -str reuse,pool,readonly -gccinc -common off -inline auto
 Matching donor/text_800AECC0.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800AF7F0.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800B34B0.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800B4080.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800B4C20.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800BF9D8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800C1360.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800C19E8.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800C1E24.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800C2048.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800C2E3C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800C2EF8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800C30DC.cpp GC/2.0 -use_lmw_stmw on
@@ -170,7 +216,16 @@ Matching donor/text_800DC7C4.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800DD3E8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800DD598.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800DDAA4.cpp GC/2.5 -use_lmw_stmw on
+Matching donor/text_800DFAE0.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800DFC2C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800E2E70.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800E378C.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800E3838.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800E3B68.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800E3C04.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800E3DEC.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800E3F48.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_800E43EC.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800E4454.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800E49D0.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_800E7B80.cpp GC/2.0 -use_lmw_stmw on
@@ -211,17 +266,35 @@ Matching donor/text_800FFC58.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80100D18.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80100F10.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80101014.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80101D8C.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801021F0.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801035C8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80106290.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801069A0.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80107874.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8010B01C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8010BEB8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8010CACC.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8010D384.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8010E804.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8010EA20.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8010FAA8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8010FDB8.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80110228.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801126A4.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80112F44.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801136EC.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80113930.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80113C84.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80113F88.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80114124.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801146BC.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80114AF0.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801179DC.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80117F98.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801184DC.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80118C84.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80119768.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8011C018.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8011CC38.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801214A4.cpp GC/2.0 -use_lmw_stmw on
@@ -244,9 +317,16 @@ Matching donor/text_8012A530.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8012AF4C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8012B488.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8012DFA8.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8012EF5C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8012F26C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8012F360.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8012F5CC.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8012FE1C.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8012FF60.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801302F4.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80130950.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80130D34.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80130E4C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80132CFC.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80133EA4.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8013406C.cpp GC/2.0 -use_lmw_stmw on
@@ -276,6 +356,7 @@ Matching donor/text_80143BC8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80144B60.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80144F78.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801451BC.cpp GC/2.0 -use_lmw_stmw on -str reuse,pool,readonly
+Matching donor/text_8014AE50.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8014B388.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8014BC10.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8014E864.cpp GC/2.0 -use_lmw_stmw on -str reuse,pool,readonly -gccinc -common off -inline auto
@@ -291,6 +372,9 @@ Matching donor/text_8016ACA8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8016C3C8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8016CD1C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8016D5A8.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8017021C.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801703FC.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80170894.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80171218.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801723E8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80175C34.cpp GC/2.0 -use_lmw_stmw on
@@ -318,6 +402,7 @@ Matching donor/text_8017D9D8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8017E5B0.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80180624.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80180928.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80180E2C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80181354.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80181840.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80181DF0.cpp GC/2.0 -use_lmw_stmw on
@@ -329,6 +414,7 @@ Matching donor/text_8018E9E8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8018FC58.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80190BBC.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80191CFC.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80192F70.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80193950.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801943FC.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8019477C.cpp GC/2.0 -use_lmw_stmw on
@@ -343,15 +429,24 @@ Matching donor/text_801976A4.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80197A78.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80197F5C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80198288.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80198CA4.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80198F8C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8019E8B0.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_8019F2D0.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801AF48C.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801B27B0.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801B2A80.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801B3378.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801B69FC.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801B9818.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801B9D94.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801BA0C4.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801BADB0.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801BCCC4.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801BD37C.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801BD5A0.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801BD8B4.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801BDAF8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801BEB24.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801BEF90.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801C14B4.cpp GC/2.0 -use_lmw_stmw on
@@ -371,12 +466,17 @@ Matching donor/text_801CAF94.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801CB41C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801CC094.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801CC5C4.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801CCF88.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801CD0D0.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801CD5CC.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801CD940.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801CDB74.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801CE380.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801CE7F4.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801CF99C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801D029C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801D0480.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801D107C.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801D15D4.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801D1CAC.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801D2C30.cpp GC/2.0 -use_lmw_stmw on
@@ -397,6 +497,7 @@ Matching donor/text_801E3308.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801E33F4.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801E3654.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801E3A60.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801E4540.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801E4A60.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801E4D54.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801E50E4.cpp GC/2.0 -use_lmw_stmw on
@@ -407,24 +508,50 @@ Matching donor/text_801E9E30.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801EA618.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801EE0C8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801F0A74.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801F196C.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801F1D70.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801F2DB4.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801F52A8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801F9D50.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801FB5D8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801FBC84.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801FC038.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801FC634.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801FE488.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801FE520.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801FEF30.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_801FF0F8.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801FF190.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_801FF6B8.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_802001F8.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_802006B8.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80200750.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80201160.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_80201328.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_802013C0.cpp GC/2.0 -use_lmw_stmw on
 Matching donor/text_80201778.cpp GC/2.0 -use_lmw_stmw on
+Matching donor/text_8020FAE0.cpp GC/1.2.5n -use_lmw_stmw on
+Matching donor/text_80226B68.cpp GC/1.3.2 -use_lmw_stmw on -sdata 0 -sdata2 0
+Matching donor/text_80226B70.cpp GC/1.3.2 -use_lmw_stmw on -sdata 0 -sdata2 0
+Matching donor/text_80226C34.cpp GC/1.3.2 -use_lmw_stmw on -sdata 0 -sdata2 0
+Matching donor/text_80226CE4.cpp GC/1.3.2 -use_lmw_stmw on -sdata 0 -sdata2 0
+Matching donor/text_8022C1E8.cpp GC/1.3.2 -use_lmw_stmw on -str reuse,pool,readonly -gccinc -common off -inline auto -Cpp_exceptions on -inline deferred,auto
+Matching donor/text_8022CD9C.cpp GC/2.7 -use_lmw_stmw on -str reuse,pool,readonly
+Matching donor/text_8022CE88.cpp GC/2.7 -use_lmw_stmw on -str reuse,pool,readonly
+Matching donor/text_8022D0DC.cpp GC/2.7 -use_lmw_stmw on -str reuse,pool,readonly
 Matching donor/text_8023108C.cpp GC/2.7 -use_lmw_stmw on -str reuse,pool,readonly
 Matching donor/text_802312B0.cpp GC/2.7 -use_lmw_stmw on -str reuse,pool,readonly
 Matching donor/text_802314D8.cpp GC/2.7 -use_lmw_stmw on -str reuse,pool,readonly
+Matching donor/text_8023C434.cpp GC/1.2.5n -use_lmw_stmw on
+Matching donor/text_8023C518.cpp GC/1.2.5n -use_lmw_stmw on
 Matching donor/text_80244AE8.cpp GC/1.3.2
 Matching donor/text_8024534C.cpp GC/1.3.2
 Matching donor/text_80245518.cpp GC/1.3.2
 Matching donor/text_80247F1C.cpp GC/1.3.2
 Matching donor/text_8024BB90.cpp GC/1.3.2
+Matching donor/text_8024EE6C.cpp GC/1.3.2
 Matching donor/text_8025164C.cpp GC/1.3.2
+Matching donor/text_80255A40.cpp GC/1.3.2
 Matching donor/text_8025CC38.cpp GC/1.3.2
 Matching donor/text_8025D328.cpp GC/1.3.2
 Matching donor/text_8025EE34.cpp GC/1.3.2
@@ -433,3 +560,11 @@ Matching donor/text_80262558.cpp GC/1.3.2
 Matching donor/text_8026386C.cpp GC/1.3.2
 Matching donor/text_80263D30.cpp GC/1.3.2
 Matching donor/text_80264BF0.cpp GC/1.3.2
+Matching donor/text_80266FFC.cpp GC/1.2.5n -use_lmw_stmw on
+Matching donor/text_80267004.cpp GC/1.2.5n -use_lmw_stmw on
+Matching donor/text_80267264.cpp GC/1.2.5n -use_lmw_stmw on
+Matching donor/text_802673E0.cpp GC/1.2.5n -use_lmw_stmw on
+Matching donor/text_80267458.cpp GC/1.2.5n -use_lmw_stmw on
+Matching donor/text_80267498.cpp GC/1.2.5n -use_lmw_stmw on
+Matching donor/text_802674D4.cpp GC/1.2.5n -use_lmw_stmw on
+Matching donor/text_802677E4.cpp GC/1.2.5n -use_lmw_stmw on

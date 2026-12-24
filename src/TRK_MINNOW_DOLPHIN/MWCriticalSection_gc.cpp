@@ -5,14 +5,6 @@ bool OSRestoreInterrupts(uint);
 uint OSDisableInterrupts();
 
 /**
- * @note Address: 0x800C15EC
- * @note Size: 0x4
- */
-void MWInitializeCriticalSection(uint* section)
-{
-}
-
-/**
  * @note Address: 0x800C15BC
  * @note Size: 0x30
  */

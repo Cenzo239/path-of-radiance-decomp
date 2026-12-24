@@ -46,3 +46,5 @@ s32 *fn_80110128(void)
   lbl_8032BB58[3] = 0;
   return lbl_8032BD5C;
 }
+
+__declspec(section ".ctors") static void (*const lbl_80267ADC)(void) = (void (*)(void))fn_80110128;

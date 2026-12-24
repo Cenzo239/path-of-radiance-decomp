@@ -58,3 +58,5 @@ void fn_800A9384(void) {
     RecA((MenuRec *)lbl_80312AB0, &lbl_80366E30);
 }
 #pragma use_lmw_stmw reset
+
+__declspec(section ".ctors") static void (*const lbl_80267AC8)(void) = fn_800A9384;

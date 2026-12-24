@@ -62,6 +62,7 @@ POOLCFG = f"config/{VERSION}/data_pool.txt"
 POOL = {".sdata2": (2,), ".sbss2": (2,), ".sdata": (13,), ".sbss": (13,)}  # pool sections: sda21 base
 DATA = (".rodata", ".data", ".sdata", ".sdata2", ".bss", ".sbss", ".sbss2")
 ORDER = (".init", ".text", ".ctors", ".dtors", ".rodata", ".data", ".bss", ".sdata", ".sbss", ".sdata2", ".sbss2")
+WHOLE = {}  # unit -> string pools that another section of the DOL keeps
 R_ADDR32, R_LO, R_HI, R_HA, R_REL24, R_SDA21 = 1, 4, 5, 6, 10, 109
 
 
@@ -158,7 +159,7 @@ for u, ss in split_of.items():
 cfg = open("configure.py").read()
 linked = set(re.findall(r'Object\(Matching, "([^"]+)\.(?:c|cpp|cp)"', cfg))
 try:
-    linked |= set(re.findall(r"^Matching (\S+)\.(?:c|cpp)\s*$", open(f"config/{VERSION}/game_objects.txt").read() + open(f"config/{VERSION}/donor_objects.txt").read(), re.M))
+    linked |= set(re.findall(r"^Matching (\S+)\.(?:c|cpp)\b", open(f"config/{VERSION}/game_objects.txt").read() + open(f"config/{VERSION}/donor_objects.txt").read(), re.M))
 except FileNotFoundError:
     pass
 refs = collections.defaultdict(set)
@@ -488,6 +489,8 @@ def fit(u):
                     t = sym_addr[f[0][1]] + v + add - f[0][0]
                 elif tsh in base and tsh not in pooled:
                     t = base[tsh] + v + add
+                elif tsh in final and final[tsh][0] is not None and v in final[tsh][2]:
+                    t = final[tsh][0] + final[tsh][2][v] + add
                 else:
                     raise Fail(f"{sname} points to {names[tsh]}")
                 data[off : off + 4] = struct.pack(">I", t & 0xFFFFFFFF)
@@ -499,6 +502,13 @@ def fit(u):
         e = b + size
         lo_s, hi_s = bounds.get(sname, (0, 0))
         if not (lo_s <= b and e <= hi_s):
+            shared = next((n for a, n in by_sec[".rodata"] if a == b), None)
+            if sname == ".data" and shared and size <= sym_size[shared] and not rels.get(sh) and s[1] == 1 and all(
+                    byte(b + o) == d[s[4] + o] for o in range(size)):
+                # strings that the original TU keeps in .rodata with other functions' strings
+                WHOLE[u] = [("whole", sname, 0, shared)]
+                imports.append((sname, 0, shared, b))
+                continue
             raise Fail(f"{sname} range {b:08X}-{e:08X} outside the DOL section")
         st = straddle(sname, b)
         if st:
@@ -576,7 +586,7 @@ def fit(u):
                 if s2 == sh and (info >> 4) == 1 and n in sym_addr and sh not in pooled and sym_addr[n] != b0 + v:
                     raise Fail(f"{sname} defines {n} at {b0 + v:08X}, the DOL has it at {sym_addr[n]:08X}")
     for sh, sname in want.items():
-        if sname in left and sh not in pooled:
+        if sname in left and sh not in pooled and not any(i[0] == sname for i in imports):
             used = any(syms[si][4] == sh for sec_i, rl in rels.items() if sec_i != sh for off, si, rt, add in rl
                        if not (sec_i == ti and code_word(off) is None))
             if used:
@@ -638,7 +648,8 @@ for u in units:
         for a, n in by_sec[sname][bisect.bisect_left(by_sec[sname], (b, "")) : bisect.bisect_left(by_sec[sname], (e, ""))]:
             if any(n == nm for v in fits for s2, o2, nm, t2 in fits[v][2]) and not any(n == x[2] for x in exports):
                 exports.append((sname, a - b, n))
-    plan[u] = ([("import", s, o, n) for s, o, n, t in imports] + [("export", s, o, n) for s, o, n in exports]
+    whole = WHOLE.get(u, [])
+    plan[u] = ([("import", s, o, n) for s, o, n, t in imports if ("whole", s, o, n) not in whole] + whole + [("export", s, o, n) for s, o, n in exports]
                + [("align", s, a, "-") for s, a in ALIGNS.get(u, [])])
     print(f"{u}: {why} " + " ".join(f"{s} {b:08X}-{e:08X}" for s, (b, e) in out.items())
           + (f" imports {len(imports)}" if imports else "") + (f" exports {len(exports)}" if exports else ""))
@@ -687,7 +698,7 @@ if APPLY and fits:
     open(SPLITS, "w").write("\n".join(res))
     cuts = {st: at for u in fits for st, at in SYMSPLITS.get(u, [])}
     # literals the objects import (or export) by name must be global in dtk's asm too
-    named = {n for u in fits for x in plan.get(u, []) if x[0] in ("import", "export") for n in [x[3]]}
+    named = {n for u in fits for x in plan.get(u, []) if x[0] in ("import", "export", "whole") for n in [x[3]]}
     if cuts or named:
         out_lines = []
         for line in open(SYMBOLS):

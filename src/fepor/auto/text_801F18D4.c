@@ -56,3 +56,5 @@ void fn_801F18D4(void) {
     __construct_array(lbl_80339270, fn_801F196C, 0, 8, 9);
     Ctor6_801F18D4((Obj_801F18D4 *)lbl_803392B8);
 }
+
+__declspec(section ".ctors") static void (*const lbl_80267B1C)(void) = fn_801F18D4;

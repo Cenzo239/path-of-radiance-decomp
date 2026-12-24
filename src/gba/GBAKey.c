@@ -16,7 +16,8 @@ static s32 F152(DSPTaskInfo* task)
 			return chan;
 		}
 	}
-	OSPanic("GBAKey.c", 169, "GBA - unexpected dsp call");
+	/* the two extra zeros: this string ends .data, whose size the original rounds up to 4 */
+	OSPanic("GBAKey.c", 169, "GBA - unexpected dsp call\0\0");
 	return -1;
 }
 

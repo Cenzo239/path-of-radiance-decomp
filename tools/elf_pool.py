@@ -22,6 +22,10 @@ compiled object is joined to the original pool:
   <unit> align <section> 0x<alignment> -
       the section's alignment (the part of the original TU's section this unit
       starts with was not aligned to the compiler's default section alignment)
+  <unit> whole <section> 0x0 <name>
+      the whole section is a copy of what the DOL has at <name> (strings that the
+      original TU keeps with other functions' strings): it is emptied and every
+      relocation against it points into <name>
 
 Code bytes and relocation types are left alone; the MWCC .comment entries (one per symbol)
 are extended for the symbols this adds.
@@ -153,6 +157,25 @@ def apply(path, unit, ops):
         by_sec.setdefault(sec, []).append((kind, off, nm))
     for sec, sops in by_sec.items():
         si = e.index(sec)
+        whole = [nm for kind, off, nm in sops if kind == "whole"]
+        if whole:
+            imp = add_sym(whole[0], 0, 0, 0x10, 0)
+            for k, h in enumerate(e.sh):
+                if h[1] != 4:
+                    continue
+                if h[7] == si:
+                    sys.exit(f"elf_pool: {unit}: {sec} has relocations of its own")
+                rb = bytearray(e.body[k])
+                for j in range(0, len(rb), 12):
+                    roff, rinfo, radd = struct.unpack(">IIi", rb[j : j + 12])
+                    if syms[rinfo >> 8][5] == si:
+                        rb[j : j + 12] = struct.pack(">IIi", roff, (imp << 8) | (rinfo & 0xFF), radd + syms[rinfo >> 8][1])
+                e.body[k] = bytes(rb)
+            for s in syms:
+                if s[5] == si and s[3] & 0xF != 3:
+                    s[1], s[2], s[5] = 0, 0, SHN_ABS
+            e.body[si] = b""
+            continue
         item_list = _items(syms, si, cmt_of)
         items = [(o, z) for o, z, al in item_list]
         size_of = dict(items)

@@ -26,3 +26,5 @@ void fn_801AE2D4(void) {
     lbl_80331C38[8] = MakeCol_801AE2D4(0xD2, 0x6E, 0x96, 0xFF);
 }
 #pragma use_lmw_stmw reset
+
+__declspec(section ".ctors") static void (*const lbl_80267B0C)(void) = fn_801AE2D4;

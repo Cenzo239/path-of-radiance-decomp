@@ -30,4 +30,4 @@ void __destroy_global_chain(void)
 	}
 }
 
-DECL_SECT(".dtors") static void* const __destroy_global_chain_reference = __destroy_global_chain;
+/* its .dtors entry (__destroy_global_chain_reference) is in __init_cpp_exceptions.cpp */

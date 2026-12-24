@@ -171,12 +171,3 @@ int ddh_cc_peek()
 	return poll;
 }
 
-/**
- * @note Address: 0x800C0C50
- * @note Size: 0x24
- */
-int ddh_cc_initinterrupts()
-{
-	EXI2_EnableInterrupts();
-	return 0;
-}

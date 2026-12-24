@@ -31,3 +31,5 @@ void fn_801EA8C0(void) {
 }
 #pragma pop
 
+
+__declspec(section ".ctors") static void (*const lbl_80267B18)(void) = fn_801EA8C0;
