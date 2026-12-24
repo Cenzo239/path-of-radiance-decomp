@@ -14,8 +14,6 @@ macOS, Linux and Windows, built from this decompilation.
 
 - **All 9,250 functions match**, 100 % of the code bytes. About 115 of them (0.8 % of the bytes)
   are assembly, mostly low-level SDK code.
-- **All code is linked from source**, and so is 97 % of the data. The build still takes 29 KB of
-  plain number tables (sound and signal processor data, screen coordinates) from the original.
 
 ## No game data
 
