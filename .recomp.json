@@ -16,5 +16,5 @@
     { "label": "Native PC port", "url": "https://github.com/Cenzo239/fe9-port" },
     { "label": "Progress (ByteMatch)", "url": "https://bytematch.dev/Cenzo239/path-of-radiance-decomp" }
   ],
-  "notes": "Every function has C source; about 92% of functions match byte for byte, the rest are equivalent or draft C. Basis of the native PC port fe9-port."
+  "notes": "All functions match byte for byte; about 80% of the code is linked from source. Basis of the native PC port fe9-port."
 }
