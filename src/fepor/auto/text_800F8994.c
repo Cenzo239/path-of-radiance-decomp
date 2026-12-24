@@ -2828,11 +2828,11 @@ void fn_800F8C3C(void *unit) {
 #define map lbl_802CA518
     u8 *ptr;
     s16 *path;
-    s32 mov;
-    s8 x;
-    s8 y;
-    s8 bx;
-    s8 by;
+    s16 mov;
+    s32 x;
+    s32 y;
+    s32 bx;
+    s32 by;
     u8 flag;
     s16 px;
     s16 py;
@@ -2840,7 +2840,7 @@ void fn_800F8C3C(void *unit) {
     s32 dx;
     u16 idx;
     s32 cmdVal;
-    u8 *entry;
+    s16 *entry;
 
     cmd = lbl_803678F8;
     if (!(lbl_8032B3C0[1] & 2) && !(*(u32 *)((u8 *)unit + 0x254) & 0x03000000)) {
@@ -2848,20 +2848,20 @@ void fn_800F8C3C(void *unit) {
         path = *(s16 **)(cmd + 0x14);
         cmdVal = *(s32 *)(cmd + 0xc);
         mov = ((s16)cmdVal < 0) ? (s8)fn_8003A398(unit) : (s16)cmdVal;
-        x = ((u8 *)unit)[0x19E];
-        y = ((u8 *)unit)[0x19F];
+        x = *(s8 *)((u8 *)unit + 0x19E);
+        y = *(s8 *)((u8 *)unit + 0x19F);
         flag = 0;
     loop:
         idx = *(u16 *)((u8 *)unit + 0x25A);
-        entry = (u8 *)path + ((u16)idx << 2);
-        px = *(s16 *)entry;
-        py = *(s16 *)(entry + 2);
+        entry = path + idx * 2;
+        px = entry[0];
+        py = entry[1];
         fn_80101014(x, y, unit, px, py, 1, *(u16 *)(((u8 *)lbl_8032B3C0) + 4), 1, 0, (s16)mov);
         if (((u8 *)lbl_8032B3C0)[0x21C] != 0) {
             bx = x;
             by = y;
-            x = (s8)((u8 *)lbl_802EF4C8)[0xD];
-            y = (s8)((u8 *)lbl_802EF4C8)[0xE];
+            x = *(s8 *)(lbl_802EF4C8 + 0xD);
+            y = *(s8 *)(lbl_802EF4C8 + 0xE);
             flag = 1;
             if ((s16)bx != x || (s16)by != y) {
                 fn_8001FC7C(map, ptr, x, y);
@@ -2877,14 +2877,15 @@ void fn_800F8C3C(void *unit) {
                     dx = -dx;
                 }
                 if (dx + dy <= *(s32 *)(cmd + 4)) {
-                    idx = *(u16 *)((u8 *)unit + 0x25A);
-                    idx = idx + 1;
-                    if (*(s16 *)((u8 *)path + ((u16)idx << 2)) < 0) {
-                        idx = 0;
+                    {
+                        u16 next = *(u16 *)((u8 *)unit + 0x25A) + 1;
+                        if (*(s16 *)((u8 *)path + ((u16)next << 2)) < 0) {
+                            next = 0;
+                        }
+                        *(u16 *)((u8 *)unit + 0x25A) = next;
                     }
-                    *(u16 *)((u8 *)unit + 0x25A) = idx;
-                    mov = mov - *(s16 *)(map + ((x + (y << 6)) * 2) + 0x610E);
-                    if ((s16)mov > 0) {
+                    mov -= *(s16 *)(map + ((x + (y << 6)) * 2) + 0x610E);
+                    if (mov > 0) {
                         goto loop;
                     }
                 }

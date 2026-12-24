@@ -434,21 +434,63 @@ void fn_8016746C(void *arg0, s32 arg1, s32 arg2, f32 farg0, f32 farg1);
 void fn_8016758C(void *arg0, s32 arg1, s32 arg2, f32 farg0, f32 farg1);
 #pragma push
 #pragma optimization_level 3
-#pragma opt_common_subs off
-#pragma opt_strength_reduction off
 #pragma push
 #pragma use_lmw_stmw on
 void fn_8001003C(s16, s16, u8, u8, u8, f32, f32, const char *, ...);
-extern const f32 lbl_8036A92C;
-static inline void DrawLines2(u8 *line, s16 tx, s32 ty) {
+#pragma readonly_strings on
+#pragma pool_strings on
+/* string pool of this translation unit (other functions' strings as padding, see docs/MATCHING.md) */
+static const char *StringPoolPad_80277A20(void) { return "-\000C\000B\000A\000\223\372\226{\214\352\000English\000German\000French\000Spanish\000Italian\000Dutch\000E_Help\000window/help.tpl\000SFX_SYS_HELP_WINDOW_OPEN1\000SFX_SYS_HELP_WINDOW_CLOSE1"; }
+/* Accessors for the shown item: +0x00 points to its ItemData, NULL for an empty slot. */
+static inline s32 Item_Kind(u8 **item) { return *item != NULL ? (*item)[0x12] : 0xC; }
+static inline s32 Item_MinRange(u8 **item) { return *item != NULL ? (*item)[0x1D] : 0; }
+static inline u8 Item_MaxRange(u8 **item) { u8 fn_8001DDBC(void *); return *item != NULL ? fn_8001DDBC(*item) : 0; }
+typedef struct { u8 r, g, b, a; } PatchColor;
+/* One textured part of the window frame, stretched from (x, y) to its size. */
+static inline void DrawPatch(u8 *self, s32 part, f32 x, f32 y, f32 w, f32 h, PatchColor color) {
+    void **fn_8006EDD8(void *, s32);
+    void fn_8000A258(void);
+    void fn_8000A248(void);
+    void fn_80009F90(void*, s32, u16);
+    void fn_80007898(s32);
+    void fn_80007838(f32, f32, f32, f32);
+    void fn_80007818(f32, f32, f32, f32);
+    void fn_800076AC(u8, u8, u8, s32);
+    void fn_800075D8(void);
+    void fn_80007884(void);
+    u16 *dim;
+    u16 tw, th;
+
+    dim = (u16 *)*fn_8006EDD8(*(void **)(self + 0xC4), part);
+    th = dim[1];
+    tw = dim[0];
+    fn_8000A258();
+    fn_80009F90(*(void **)(self + 0xC4), part, 0x11);
+    fn_8000A248();
+    fn_80007898(1);
+    fn_80007838(x, y, 0.0f, 0.0f);
+    fn_80007818(x + w, y + h, (f32)th, (f32)tw);
+    fn_800076AC(color.r, color.g, color.b, 0xFF);
+    fn_800075D8();
+    fn_80007884();
+}
+static inline void DrawLines(u8 *self, s16 tx, s16 ty, s32 row) {
     s32 n;
-    s16 px = ty;
-    for (n = 0; n < 2; n++, line += 0x40) {
-        if ((u32)line + 4 != 0) {
-            fn_8001003C(tx, (s16)(px + (n + 1) * 0x18), 2, 0, 0,
-                         (1.0f), lbl_8036A92C, (char *)line + 4);
+    for (n = 0; n < 3 - row; n++) {
+        if (self + n * 0x40 + 4 != 0) {
+            fn_8001003C(tx, (s16)(ty + (n + row) * 0x18), 2, 0, 0,
+                         1.0f, 0.0f, (char *)(self + n * 0x40 + 4));
         }
     }
+}
+/* Draws a stat's label and its value (already in text), centred on valueX. */
+static inline void DrawStat(char *text, const char *label, s16 labelX, s16 valueX, s16 ty) {
+    s32 fn_80010B78(void *, s32, f32);
+    char *fn_8000E0E4(void *);
+    s32 width = (s16)fn_80010B78(text, -1, 1.0f);
+    char *msg = fn_8000E0E4((void *)label);
+    fn_8001003C(labelX, ty, 6, 0, 1, 1.0f, 0.0f, msg);
+    fn_8001003C((s16)(valueX - width / 2), ty, 2, 0, 0, 1.0f, 0.0f, text);
 }
 void fn_801676AC(u8 *self, s32 arg1) {
     void *memset(void *, s32, s32);
@@ -490,30 +532,19 @@ void fn_801676AC(u8 *self, s32 arg1) {
     extern u8 lbl_80330D68[];
     extern u8 lbl_80277A20[];
     extern const u32 lbl_8036A928;
-    extern const f32 lbl_8036A92C, lbl_8036A944;
-    extern const f32 lbl_8036A954, lbl_8036A958, lbl_8036A964;
-    extern const f32 lbl_8036A970, lbl_8036A974, lbl_8036A978, lbl_8036A97C;
-    extern const f32 lbl_8036A980, lbl_8036A984, lbl_8036A988;
-    extern const f32 lbl_8036A98C, lbl_8036A990;
 
     typedef union { u32 word; u8 byte[4]; } PopupColor;
     char text[0x18];
-    PopupColor color;
+    PatchColor color;
     PopupColor initial;
-    volatile PopupColor c9, c0, c1, c2, c3, c4, c5, c6, c7, c8;
     s16 tx, ty, px;
-    s32 n;
-    u8 *line;
     s32 width;
-    register f32 f31, f30, f29, f28, f27, f26, f25, f24, f23, f22;
+    f32 sx, sy, fw, fh;
     u8 *cp;
     u8 *item;
     u8 *data;
     u8 type, maxRange;
     s32 minRange;
-    u16 h, w;
-    u16 *dim;
-    f32 xmax, ymax;
     char *msg;
     void *rank;
 
@@ -526,247 +557,78 @@ void fn_801676AC(u8 *self, s32 arg1) {
         s32 step;
         *(s32 *)(self + 0xCC) -= 1;
         step = 8 - *(s32 *)(self + 0xCC);
-        *(f32 *)(self + 0xDC) = fn_800067BC(4, *(f32 *)(self + 0xE4), *(f32 *)(self + 0xEC), (f32)step, lbl_8036A970);
-        *(f32 *)(self + 0xE0) = fn_800067BC(4, *(f32 *)(self + 0xE8), *(f32 *)(self + 0xF0), (f32)step, lbl_8036A970);
-        *(f32 *)(self + 0xF4) = fn_800067BC(4, *(f32 *)(self + 0xFC), *(f32 *)(self + 0x104), (f32)step, lbl_8036A970);
-        *(f32 *)(self + 0xF8) = fn_800067BC(4, *(f32 *)(self + 0x100), *(f32 *)(self + 0x108), (f32)step, lbl_8036A970);
-        *(f32 *)(self + 0x10C) = fn_800067BC(4, *(f32 *)(self + 0x114), *(f32 *)(self + 0x11C), (f32)step, lbl_8036A970);
-        *(f32 *)(self + 0x110) = fn_800067BC(4, *(f32 *)(self + 0x118), *(f32 *)(self + 0x120), (f32)step, lbl_8036A970);
+        *(f32 *)(self + 0xDC) = fn_800067BC(4, *(f32 *)(self + 0xE4), *(f32 *)(self + 0xEC), (f32)step, 8.0f);
+        *(f32 *)(self + 0xE0) = fn_800067BC(4, *(f32 *)(self + 0xE8), *(f32 *)(self + 0xF0), (f32)step, 8.0f);
+        *(f32 *)(self + 0xF4) = fn_800067BC(4, *(f32 *)(self + 0xFC), *(f32 *)(self + 0x104), (f32)step, 8.0f);
+        *(f32 *)(self + 0xF8) = fn_800067BC(4, *(f32 *)(self + 0x100), *(f32 *)(self + 0x108), (f32)step, 8.0f);
+        *(f32 *)(self + 0x10C) = fn_800067BC(4, *(f32 *)(self + 0x114), *(f32 *)(self + 0x11C), (f32)step, 8.0f);
+        *(f32 *)(self + 0x110) = fn_800067BC(4, *(f32 *)(self + 0x118), *(f32 *)(self + 0x120), (f32)step, 8.0f);
     }
     fn_8000A258();
     fn_80009B8C(0xFF);
     fn_8000A248();
     if (!(*(u32 *)self & 1) && !(*(u32 *)self & 2)) {
         fn_8000A258();
-        fn_80009D74(lbl_8036A92C, lbl_8036A92C, lbl_8036A974, (1.0f));
+        fn_80009D74(0.0f, 0.0f, 3.0f, 1.0f);
         fn_8000A248();
-        fn_8008BF68((s32)(lbl_8036A978 + *(f32 *)(self + 0xDC) - lbl_8036A970),
-                           (s32)(lbl_8036A974 + *(f32 *)(self + 0xE0)), 1);
+        fn_8008BF68((s32)(36.0f + *(f32 *)(self + 0xDC) - 8.0f),
+                           (s32)(3.0f + *(f32 *)(self + 0xE0)), 1);
     }
 
-    f27 = (1.0f);
-    f26 = f27;
-    f25 = *(f32 *)(self + 0x10C);
-    f24 = *(f32 *)(self + 0x110);
+    sx = 1.0f;
+    sy = sx;
+    fw = *(f32 *)(self + 0x10C);
+    fh = *(f32 *)(self + 0x110);
     switch (*(s16 *)(self + 0xD8)) {
     case 1:
         initial.word = lbl_8036A928;
-        color.byte[0] = initial.byte[0];
-        color.byte[1] = initial.byte[1];
-        color.byte[2] = initial.byte[2];
-        color.byte[3] = initial.byte[3];
+        color.r = initial.byte[0];
+        color.g = initial.byte[1];
+        color.b = initial.byte[2];
+        color.a = initial.byte[3];
         break;
     default:
         cp = fn_8018D900(1);
-        color.byte[0] = cp[0];
-        color.byte[1] = cp[1];
-        color.byte[2] = cp[2];
-        color.byte[3] = cp[3];
+        color.r = cp[0];
+        color.g = cp[1];
+        color.b = cp[2];
+        color.a = cp[3];
         break;
     }
     fn_8000A258();
-    fn_80009D74(lbl_8036A92C, lbl_8036A92C, lbl_8036A97C, (1.0f));
+    fn_80009D74(0.0f, 0.0f, 2.0f, 1.0f);
     fn_8000A248();
-    if (*(f32 *)(self + 0x10C) < (128.0f)) {
-        f25 = (128.0f);
-        f27 = *(f32 *)(self + 0x10C) * lbl_8036A980;
+    if (*(f32 *)(self + 0x10C) < 128.0f) {
+        fw = 128.0f;
+        sx = *(f32 *)(self + 0x10C) / 128.0f;
     }
-    if (*(f32 *)(self + 0x110) < (64.0f)) {
-        f24 = (64.0f);
-        f26 = *(f32 *)(self + 0x110) * lbl_8036A984;
+    if (*(f32 *)(self + 0x110) < 64.0f) {
+        fh = 64.0f;
+        sy = *(f32 *)(self + 0x110) / 64.0f;
     }
     if (*(s16 *)(self + 0xD8) == 1) {
-        register f32 y = *(f32 *)(self + 0xF8);
-        register f32 x = *(f32 *)(self + 0xF4);
-        c9.word = color.word;
-        dim = (u16 *)*fn_8006EDD8(*(void **)(self + 0xC4), 9);
-        h = dim[1];
-        w = dim[0];
-        fn_8000A258();
-        fn_80009F90(*(void **)(self + 0xC4), 9, 0x11);
-        fn_8000A248();
-        fn_80007898(1);
-        fn_80007838(x, y, lbl_8036A92C, lbl_8036A92C);
-        fn_80007818((64.0f) * f27 + x, lbl_8036A964 * f26 + y, (f32)h, (f32)w);
-        fn_800076AC(c9.byte[0], c9.byte[1], c9.byte[2], 0xFF);
-        fn_800075D8();
-        fn_80007884();
+        DrawPatch(self, 9, *(f32 *)(self + 0xF4), *(f32 *)(self + 0xF8), 64.0f * sx, 32.0f * sy, color);
     } else {
-        register f32 y = *(f32 *)(self + 0xF8);
-        register f32 x = *(f32 *)(self + 0xF4);
-        c0.word = color.word;
-        dim = (u16 *)*fn_8006EDD8(*(void **)(self + 0xC4), 0);
-        h = dim[1];
-        w = dim[0];
-        fn_8000A258();
-        fn_80009F90(*(void **)(self + 0xC4), 0, 0x11);
-        fn_8000A248();
-        fn_80007898(1);
-        fn_80007838(x, y, lbl_8036A92C, lbl_8036A92C);
-        fn_80007818((64.0f) * f27 + x, lbl_8036A964 * f26 + y, (f32)h, (f32)w);
-        fn_800076AC(c0.byte[0], c0.byte[1], c0.byte[2], 0xFF);
-        fn_800075D8();
-        fn_80007884();
+        DrawPatch(self, 0, *(f32 *)(self + 0xF4), *(f32 *)(self + 0xF8), 64.0f * sx, 32.0f * sy, color);
     }
-
-    {
-        register f32 x, y;
-        f32 span, border;
-        x = (64.0f) * f27 + *(f32 *)(self + 0xF4);
-        y = *(f32 *)(self + 0xF8);
-        c1.word = color.word;
-        dim = (u16 *)*fn_8006EDD8(*(void **)(self + 0xC4), 1);
-        h = dim[1];
-        w = dim[0];
-        fn_8000A258();
-        fn_80009F90(*(void **)(self + 0xC4), 1, 0x11);
-        fn_8000A248();
-        fn_80007898(1);
-        fn_80007838(x, y, lbl_8036A92C, lbl_8036A92C);
-        span = lbl_8036A988;
-        border = lbl_8036A964;
-        span = f25 - span;
-        f31 = border * f26;
-        fn_80007818(span * f27 + x, y + f31, (f32)h, (f32)w);
-        fn_800076AC(c1.byte[0], c1.byte[1], c1.byte[2], 0xFF);
-        fn_800075D8();
-        fn_80007884();
-    }
-
-    {
-        register f32 x, y;
-        f28 = (f25 - lbl_8036A964) * f27;
-        y = *(f32 *)(self + 0xF8);
-        x = *(f32 *)(self + 0xF4) + f28;
-        c2.word = color.word;
-        dim = (u16 *)*fn_8006EDD8(*(void **)(self + 0xC4), 2);
-        h = dim[1];
-        w = dim[0];
-        fn_8000A258();
-        fn_80009F90(*(void **)(self + 0xC4), 2, 0x11);
-        fn_8000A248();
-        fn_80007898(1);
-        fn_80007838(x, y, lbl_8036A92C, lbl_8036A92C);
-        ymax = y + f31;
-        f30 = lbl_8036A964 * f27;
-        fn_80007818(x + f30, ymax, (f32)h, (f32)w);
-        fn_800076AC(c2.byte[0], c2.byte[1], c2.byte[2], 0xFF);
-        fn_800075D8();
-        fn_80007884();
-    }
-
-    {
-        register f32 x;
-        f23 = *(f32 *)(self + 0xF8) + f31;
-        x = *(f32 *)(self + 0xF4);
-        c3.word = color.word;
-        dim = (u16 *)*fn_8006EDD8(*(void **)(self + 0xC4), 3);
-        h = dim[1];
-        w = dim[0];
-        fn_8000A258();
-        fn_80009F90(*(void **)(self + 0xC4), 3, 0x11);
-        fn_8000A248();
-        fn_80007898(1);
-        fn_80007838(x, f23, lbl_8036A92C, lbl_8036A92C);
-        xmax = x + f30;
-        f29 = (f24 - (64.0f)) * f26;
-        fn_80007818(xmax, f23 + f29, (f32)h, (f32)w);
-        fn_800076AC(c3.byte[0], c3.byte[1], c3.byte[2], 0xFF);
-        fn_800075D8();
-        fn_80007884();
-    }
-
-    f22 = *(f32 *)(self + 0xF8) + f31;
-    f23 = *(f32 *)(self + 0xF4) + f30;
-    c4.word = color.word;
-    dim = (u16 *)*fn_8006EDD8(*(void **)(self + 0xC4), 4);
-    h = dim[1];
-    w = dim[0];
-    fn_8000A258();
-    fn_80009F90(*(void **)(self + 0xC4), 4, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    fn_80007838(f23, f22, lbl_8036A92C, lbl_8036A92C);
-    f27 = (f25 - (64.0f)) * f27;
-    fn_80007818(f23 + f27, f22 + f29, (f32)h, (f32)w);
-    fn_800076AC(c4.byte[0], c4.byte[1], c4.byte[2], 0xFF);
-    fn_800075D8();
-    fn_80007884();
-
-    f23 = *(f32 *)(self + 0xF8) + f31;
-    f22 = *(f32 *)(self + 0xF4) + f28;
-    c5.word = color.word;
-    dim = (u16 *)*fn_8006EDD8(*(void **)(self + 0xC4), 5);
-    h = dim[1];
-    w = dim[0];
-    fn_8000A258();
-    fn_80009F90(*(void **)(self + 0xC4), 5, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    fn_80007838(f22, f23, lbl_8036A92C, lbl_8036A92C);
-    fn_80007818(f22 + f30, f23 + f29, (f32)h, (f32)w);
-    fn_800076AC(c5.byte[0], c5.byte[1], c5.byte[2], 0xFF);
-    fn_800075D8();
-    fn_80007884();
-
-    f29 = (f24 - lbl_8036A964) * f26;
-    f22 = *(f32 *)(self + 0xF4);
-    f23 = *(f32 *)(self + 0xF8) + f29;
-    c6.word = color.word;
-    dim = (u16 *)*fn_8006EDD8(*(void **)(self + 0xC4), 6);
-    h = dim[1];
-    w = dim[0];
-    fn_8000A258();
-    fn_80009F90(*(void **)(self + 0xC4), 6, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    fn_80007838(f22, f23, lbl_8036A92C, lbl_8036A92C);
-    fn_80007818(f22 + f30, f23 + f31, (f32)h, (f32)w);
-    fn_800076AC(c6.byte[0], c6.byte[1], c6.byte[2], 0xFF);
-    fn_800075D8();
-    fn_80007884();
-
-    f23 = *(f32 *)(self + 0xF8) + f29;
-    f22 = *(f32 *)(self + 0xF4) + f30;
-    c7.word = color.word;
-    dim = (u16 *)*fn_8006EDD8(*(void **)(self + 0xC4), 7);
-    h = dim[1];
-    w = dim[0];
-    fn_8000A258();
-    fn_80009F90(*(void **)(self + 0xC4), 7, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    fn_80007838(f22, f23, lbl_8036A92C, lbl_8036A92C);
-    fn_80007818(f22 + f27, f23 + f31, (f32)h, (f32)w);
-    fn_800076AC(c7.byte[0], c7.byte[1], c7.byte[2], 0xFF);
-    fn_800075D8();
-    fn_80007884();
-
-    f23 = *(f32 *)(self + 0xF8) + f29;
-    f22 = *(f32 *)(self + 0xF4) + f28;
-    c8.word = color.word;
-    dim = (u16 *)*fn_8006EDD8(*(void **)(self + 0xC4), 8);
-    h = dim[1];
-    w = dim[0];
-    fn_8000A258();
-    fn_80009F90(*(void **)(self + 0xC4), 8, 0x11);
-    fn_8000A248();
-    fn_80007898(1);
-    fn_80007838(f22, f23, lbl_8036A92C, lbl_8036A92C);
-    fn_80007818(f22 + f30, f23 + f31, (f32)h, (f32)w);
-    fn_800076AC(c8.byte[0], c8.byte[1], c8.byte[2], 0xFF);
-    fn_800075D8();
-    fn_80007884();
+    DrawPatch(self, 1, 64.0f * sx + *(f32 *)(self + 0xF4), *(f32 *)(self + 0xF8), (fw - 96.0f) * sx, 32.0f * sy, color);
+    DrawPatch(self, 2, *(f32 *)(self + 0xF4) + (fw - 32.0f) * sx, *(f32 *)(self + 0xF8), 32.0f * sx, 32.0f * sy, color);
+    DrawPatch(self, 3, *(f32 *)(self + 0xF4), *(f32 *)(self + 0xF8) + 32.0f * sy, 32.0f * sx, (fh - 64.0f) * sy, color);
+    DrawPatch(self, 4, *(f32 *)(self + 0xF4) + 32.0f * sx, *(f32 *)(self + 0xF8) + 32.0f * sy, (fw - 64.0f) * sx, (fh - 64.0f) * sy, color);
+    DrawPatch(self, 5, *(f32 *)(self + 0xF4) + (fw - 32.0f) * sx, *(f32 *)(self + 0xF8) + 32.0f * sy, 32.0f * sx, (fh - 64.0f) * sy, color);
+    DrawPatch(self, 6, *(f32 *)(self + 0xF4), *(f32 *)(self + 0xF8) + (fh - 32.0f) * sy, 32.0f * sx, 32.0f * sy, color);
+    DrawPatch(self, 7, *(f32 *)(self + 0xF4) + 32.0f * sx, *(f32 *)(self + 0xF8) + (fh - 32.0f) * sy, (fw - 64.0f) * sx, 32.0f * sy, color);
+    DrawPatch(self, 8, *(f32 *)(self + 0xF4) + (fw - 32.0f) * sx, *(f32 *)(self + 0xF8) + (fh - 32.0f) * sy, 32.0f * sx, 32.0f * sy, color);
 
     if (*(u32 *)self & 1) {
         return;
     }
-    tx = lbl_8036A98C + *(f32 *)(self + 0xF4);
-    ty = lbl_8036A990 + *(f32 *)(self + 0xF8);
+    tx = 15.0f + *(f32 *)(self + 0xF4);
+    ty = 33.0f + *(f32 *)(self + 0xF8);
     fn_8000A258();
     {
-        f32 zero = lbl_8036A92C;
-        f32 one = (1.0f);
+        f32 zero = 0.0f;
+        f32 one = 1.0f;
         fn_80009D74(zero, zero, one, one);
     }
     fn_8000A174(0, 0x13);
@@ -778,144 +640,97 @@ void fn_801676AC(u8 *self, s32 arg1) {
         if ((type = data != NULL ? data[0x12] : 0xC) == 7 && (*(u64 *)fn_8001CB64(item) & 4ULL) != 0) {
             data = **(u8 ***)(self + 0xC8);
             msg = fn_8000E0E4(fn_8001E5D0(data != NULL ? data[0x12] : 0xC, 0));
-            fn_8001003C(tx, ty, 6, 0, 1, (1.0f), lbl_8036A92C, msg);
+            fn_8001003C(tx, ty, 6, 0, 1, 1.0f, 0.0f, msg);
             data = **(u8 ***)(self + 0xC8);
             msg = fn_8000E0E4(fn_8001E5D0(data != NULL ? data[0x12] : 0xC, 0));
-            px = fn_80010B78(msg, -1, (1.0f)) + (s32)tx + 6;
+            px = tx;
+            px += fn_80010B78(msg, -1, 1.0f) + 6;
             data = **(u8 ***)(self + 0xC8);
             rank = fn_8001CDE4(data != NULL ? data[0x16] : 0);
-            fn_8001003C(px, ty, 2, 0, 0, (1.0f), lbl_8036A92C, (char *)lbl_80277A20 + 0x87, rank);
-            sprintf(text, (char *)lbl_80277A20 + 0x8A, (u8)fn_8001D37C(*(void **)(self + 0xC8)));
-            width = (s16)fn_80010B78(text, -1, (1.0f));
-            msg = fn_8000E0E4(lbl_80277A20 + 0x8D);
-            fn_8001003C((s16)(px + 0x1E), ty, 6, 0, 1, (1.0f), lbl_8036A92C, msg);
-            maxRange = fn_8001D37C(*(void **)(self + 0xC8));
+            fn_8001003C(px, ty, 2, 0, 0, 1.0f, 0.0f, "%s", rank);
+            sprintf(text, "%d", (u8)fn_8001D37C(*(void **)(self + 0xC8)));
+            width = (s16)fn_80010B78(text, -1, 1.0f);
+            msg = fn_8000E0E4("MP_WGT");
+            fn_8001003C((s16)(px + 0x1E), ty, 6, 0, 1, 1.0f, 0.0f, msg);
             fn_8001003C((s16)((s16)(px + 0x55) - width / 2), ty, 2, 0, 0,
-                         (1.0f), lbl_8036A92C, (char *)lbl_80277A20 + 0x8A, (u8)maxRange);
-            msg = fn_8000E0E4(lbl_80277A20 + 0x94);
-            fn_8001003C((s16)(px + 0x6E), ty, 6, 0, 1, (1.0f), lbl_8036A92C, msg);
+                         1.0f, 0.0f, "%d", (u8)fn_8001D37C(*(void **)(self + 0xC8)));
+            msg = fn_8000E0E4("MP_RNG");
+            fn_8001003C((s16)(px + 0x6E), ty, 6, 0, 1, 1.0f, 0.0f, msg);
             px += 0xB4;
             data = **(u8 ***)(self + 0xC8);
-            if (strcmp(data != NULL ? *(void **)data : NULL, lbl_80277A20 + 0x9B) == 0) {
-                strcpy(text, fn_8000E0E4(lbl_80277A20 + 0xAA));
+            if (strcmp(data != NULL ? *(void **)data : NULL, "IID_GODDESSROD") == 0) {
+                strcpy(text, fn_8000E0E4("MP_RNG_ALL"));
             } else {
-                item = *(u8 **)(self + 0xC8);
-                data = *(u8 **)item;
-                minRange = data != NULL ? data[0x1D] : 0;
-                if ((u8)minRange == (u8)fn_8001DDB4(*(void **)item)) {
+                minRange = Item_MinRange(*(u8 ***)(self + 0xC8));
+                if ((u8)minRange == (u8)fn_8001DDB4(**(u8 ***)(self + 0xC8))) {
                     data = **(u8 ***)(self + 0xC8);
                     minRange = data != NULL ? data[0x1D] : 0;
-                    sprintf(text, (char *)lbl_80277A20 + 0xB5, (u8)minRange);
+                    sprintf(text, " %d", (u8)minRange);
                 } else {
                     if ((u8)fn_8001DDB4(**(void ***)(self + 0xC8)) != 0xFF) {
                         data = **(u8 ***)(self + 0xC8);
                         minRange = data != NULL ? data[0x1D] : 0;
                         maxRange = fn_8001DDB4(data);
-                        sprintf(text, (char *)lbl_80277A20 + 0xB9, (u8)minRange, (u8)maxRange);
+                        sprintf(text, "%d\201]%d", (u8)minRange, (u8)maxRange);
                     } else {
                         data = **(u8 ***)(self + 0xC8);
                         minRange = data != NULL ? data[0x1D] : 0;
-                        msg = fn_8000E0E4(lbl_80277A20 + 0xC7);
-                        sprintf(text, (char *)lbl_80277A20 + 0xC0, (u8)minRange, msg);
+                        sprintf(text, "%d\201]%s", (u8)minRange, fn_8000E0E4("MP_MPOW_HF"));
                     }
                     px += 0xC;
                 }
             }
-            width = (s16)fn_80010B78(text, -1, (1.0f));
-            fn_8001003C((s16)((s32)px - width / 2), ty, 2, 0, 0, (1.0f), lbl_8036A92C, text);
-            DrawLines2(self, tx, ty);
+            width = (s16)fn_80010B78(text, -1, 1.0f);
+            fn_8001003C((s16)((s32)px - width / 2), ty, 2, 0, 0, 1.0f, 0.0f, text);
+            DrawLines(self, tx, ty, 1);
         } else {
             item = *(u8 **)(self + 0xC8);
-            data = *(u8 **)item;
-            if ((u8)(data != NULL ? data[0x12] : 0xC) == 0xB ||
-                (u8)(data != NULL ? data[0x12] : 0xC) == 0xA) {
-                line = self;
-                px = (s16)ty;
-                for (n = 0; n < 3; n++, px += 0x18, line += 0x40) {
-                    if ((u32)line + 4 != 0) {
-                        fn_8001003C(tx, (s16)px, 2, 0, 0, (1.0f), lbl_8036A92C, (char *)line + 4);
-                    }
-                }
+            if ((u8)Item_Kind(*(u8 ***)(self + 0xC8)) == 0xB || (u8)((data = **(u8 ***)(self + 0xC8)) != NULL ? data[0x12] : 0xC) == 0xA) {
+                DrawLines(self, tx, ty, 0);
             } else {
                 px = tx;
                 if ((u8)(data != NULL ? data[0x12] : 0xC) != 9) {
                     type = data != NULL ? data[0x12] : 0xC;
                     msg = fn_8000E0E4(fn_8001E5D0(type, fn_8001D500(item)));
-                    fn_8001003C(tx, ty, 6, 0, 1, (1.0f), lbl_8036A92C, msg);
+                    fn_8001003C(tx, ty, 6, 0, 1, 1.0f, 0.0f, msg);
                     data = **(u8 ***)(self + 0xC8);
                     msg = fn_8000E0E4(fn_8001E5D0(data != NULL ? data[0x12] : 0xC, 0));
-                    px = fn_80010B78(msg, -1, (1.0f)) + px;
-                    px = (s16)(px + 6);
+                    px += fn_80010B78(msg, -1, 1.0f) + 6;
                     data = **(u8 ***)(self + 0xC8);
                     rank = fn_8001CDE4(data != NULL ? data[0x16] : 0);
-                    fn_8001003C(px, ty, 2, 0, 0, (1.0f), lbl_8036A92C, (char *)lbl_80277A20 + 0x87, rank);
+                    fn_8001003C(px, ty, 2, 0, 0, 1.0f, 0.0f, "%s", rank);
                     px += 0x1E;
                 }
-                sprintf(text, (char *)lbl_80277A20 + 0x8A, (u8)fn_8001D500(*(void **)(self + 0xC8)));
-                width = (s16)fn_80010B78(text, -1, (1.0f));
-                msg = fn_8000E0E4(lbl_80277A20 + 0xD2);
-                fn_8001003C(px, ty, 6, 0, 1, (1.0f), lbl_8036A92C, msg);
-                fn_8001003C((s16)((s16)((s16)px + 0x37) - width / 2), ty, 2, 0, 0,
-                             (1.0f), lbl_8036A92C, text);
-                px = (s16)px;
-                sprintf(text, (char *)lbl_80277A20 + 0x8A, (u8)fn_8001D47C(*(void **)(self + 0xC8)));
-                width = (s16)fn_80010B78(text, -1, (1.0f));
-                msg = fn_8000E0E4(lbl_80277A20 + 0xD9);
-                fn_8001003C((s16)(px + 0x50), ty, 6, 0, 1, (1.0f), lbl_8036A92C, msg);
-                fn_8001003C((s16)((s16)(px + 0x87) - width / 2), ty, 2, 0, 0,
-                             (1.0f), lbl_8036A92C, text);
-                sprintf(text, (char *)lbl_80277A20 + 0x8A, (u8)fn_8001D3FC(*(void **)(self + 0xC8)));
-                width = (s16)fn_80010B78(text, -1, (1.0f));
-                msg = fn_8000E0E4(lbl_80277A20 + 0xE0);
-                fn_8001003C((s16)(px + 0xA0), ty, 6, 0, 1, (1.0f), lbl_8036A92C, msg);
-                fn_8001003C((s16)((s16)(px + 0xD7) - width / 2), ty, 2, 0, 0,
-                             (1.0f), lbl_8036A92C, text);
-                sprintf(text, (char *)lbl_80277A20 + 0x8A, (u8)fn_8001D37C(*(void **)(self + 0xC8)));
-                width = (s16)fn_80010B78(text, -1, (1.0f));
-                msg = fn_8000E0E4(lbl_80277A20 + 0x8D);
-                fn_8001003C((s16)(px + 0xF0), ty, 6, 0, 1, (1.0f), lbl_8036A92C, msg);
-                maxRange = fn_8001D37C(*(void **)(self + 0xC8));
+                sprintf(text, "%d", (u8)fn_8001D500(*(void **)(self + 0xC8)));
+                DrawStat(text, "MP_POW", px, (s16)(px + 0x37), ty);
+                sprintf(text, "%d", (u8)fn_8001D47C(*(void **)(self + 0xC8)));
+                DrawStat(text, "MP_HIT", (s16)(px + 0x50), (s16)(px + 0x87), ty);
+                sprintf(text, "%d", (u8)fn_8001D3FC(*(void **)(self + 0xC8)));
+                DrawStat(text, "MP_CRIT", (s16)(px + 0xA0), (s16)(px + 0xD7), ty);
+                sprintf(text, "%d", (u8)fn_8001D37C(*(void **)(self + 0xC8)));
+                width = (s16)fn_80010B78(text, -1, 1.0f);
+                msg = fn_8000E0E4("MP_WGT");
+                fn_8001003C((s16)(px + 0xF0), ty, 6, 0, 1, 1.0f, 0.0f, msg);
                 fn_8001003C((s16)((s16)(px + 0x127) - width / 2), ty, 2, 0, 0,
-                             (1.0f), lbl_8036A92C, (char *)lbl_80277A20 + 0x8A, (u8)maxRange);
-                msg = fn_8000E0E4(lbl_80277A20 + 0x94);
-                fn_8001003C((s16)(px + 0x140), ty, 6, 0, 1, (1.0f), lbl_8036A92C, msg);
-                data = **(u8 ***)(self + 0xC8);
-                maxRange = data != NULL ? fn_8001DDBC(data) : 0;
-                item = *(u8 **)(self + 0xC8);
-                data = *(u8 **)item;
-                minRange = data != NULL ? data[0x1D] : 0;
-                if ((u8)minRange == maxRange) {
-                    data = *(u8 **)item;
-                    minRange = data != NULL ? data[0x1D] : 0;
-                    sprintf(text, (char *)lbl_80277A20 + 0xB5, (u8)minRange);
+                             1.0f, 0.0f, "%d", (u8)fn_8001D37C(*(void **)(self + 0xC8)));
+                msg = fn_8000E0E4("MP_RNG");
+                fn_8001003C((s16)(px + 0x140), ty, 6, 0, 1, 1.0f, 0.0f, msg);
+                if ((u8)Item_MinRange(*(u8 ***)(self + 0xC8)) == Item_MaxRange(*(u8 ***)(self + 0xC8))) {
+                    minRange = Item_MinRange(*(u8 ***)(self + 0xC8));
+                    sprintf(text, " %d", (u8)minRange);
                 } else {
-                    data = *(u8 **)item;
-                    maxRange = data != NULL ? fn_8001DDBC(data) : 0;
-                    data = **(u8 ***)(self + 0xC8);
-                    minRange = data != NULL ? data[0x1D] : 0;
-                    sprintf(text, (char *)lbl_80277A20 + 0xE8, (u8)minRange, (u8)maxRange);
+                    maxRange = Item_MaxRange(*(u8 ***)(self + 0xC8));
+                    minRange = Item_MinRange(*(u8 ***)(self + 0xC8));
+                    sprintf(text, " %d\201]%d", (u8)minRange, (u8)maxRange);
                 }
-                width = (s16)fn_80010B78(text, -1, (1.0f));
+                width = (s16)fn_80010B78(text, -1, 1.0f);
                 fn_8001003C((s16)((s16)(px + 0x17C) - width / 2), ty, 2, 0, 0,
-                             (1.0f), lbl_8036A92C, text);
-                line = self;
-                px = (s16)ty;
-                for (n = 0; n < 2; n++, line += 0x40) {
-                    if ((u32)line + 4 != 0) {
-                        fn_8001003C(tx, (s16)(px + (n + 1) * 0x18), 2, 0, 0,
-                                     (1.0f), lbl_8036A92C, (char *)line + 4);
-                    }
-                }
+                             1.0f, 0.0f, text);
+                DrawLines(self, tx, ty, 1);
             }
         }
     } else {
-        line = self;
-        px = (s16)ty;
-        for (n = 0; n < 3; n++, px += 0x18, line += 0x40) {
-            if ((u32)line + 4 != 0) {
-                fn_8001003C(tx, (s16)px, 2, 0, 0, (1.0f), lbl_8036A92C, (char *)line + 4);
-            }
-        }
+        DrawLines(self, tx, ty, 0);
     }
     fn_8000A258();
     fn_80009B98();

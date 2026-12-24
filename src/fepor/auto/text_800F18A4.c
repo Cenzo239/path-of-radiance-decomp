@@ -2896,41 +2896,102 @@ void fn_800F0F90(u16 *arg0, s32 arg1, s32 arg2);
 #pragma opt_common_subs off
 void fn_800F1494(u8 *arg0, s8 arg1, s8 arg2);
 #pragma pop
-void fn_800F18A4(s32 arg0,s32 arg1) {
-void fn_80060060(void *); f32 fn_80023068(void *,f32,f32); void PSMTXScale(void *,f32,f32,f32);void PSMTXTrans(void *,f32,f32,f32);void PSMTXRotRad(void *,s32,f32);
-void *fn_80040844(void);void fn_80043F9C(void *,void *,f32,f32);void C_QUATMtx(void *,void *);void C_QUATSlerp(void *,void *,void *,f32);void PSMTXQuat(void *,void *);void PSMTXIdentity(void *);void PSMTXConcat(void *,void *,void *);void PSMTXCopy(void *,void *);
-void fn_8005F7B0(void*, u8);void fn_8005F7E0(void *,s32,s32,s32);void fn_800606BC(void *);
-extern u8 lbl_8032AC58[],lbl_802CA518[];extern f32 lbl_8028E588[],lbl_8028E578[];extern f32 lbl_8036A014,lbl_8036A030,lbl_8036A034,lbl_8036A038,lbl_8036A03C;
-f32 m108[12],mD8[12],mA8[12],m78[12],m48[12],m18[12],q[4];
-u8 *base,*origin,*p,*h,*qp,*obj; f32 *xs,*ys,*x,*y; void *terrain; s32 i; f32 offset,angle,step,fx,fy,fz;
-fn_80060060(lbl_8032AC58+0x288);
-base=lbl_8032AC58;p=base;i=0;
-do {fn_80060060(p+8);i++;p+=0xA0;}while(i<4);
-ys=lbl_8028E588;xs=lbl_8028E578;
-origin=lbl_8032AC58;
-M2C_FIELD(origin,f32 *,0x5E0)=(f32)arg0;M2C_FIELD(base,f32 *,0x5E4)=(f32)arg1;
-offset=0.1f; x=xs;y=ys;h=base;i=0;
-do {M2C_FIELD(h,f32 *,0x5E8)=fn_80023068(lbl_802CA518,M2C_FIELD(base,f32 *,0x5E0)+*x,M2C_FIELD(base,f32 *,0x5E4)+*y)-offset;i++;x++;y++;h+=4;}while(i<4);
-PSMTXScale(m48,0.2f,0.2f,0.2f);
-PSMTXRotRad(m78,0x58,4.712389f);terrain=fn_80040844();
-angle=0.017453292f;step=90.0f; qp=base;obj=base;i=0;
-do{
-fx=M2C_FIELD(base,f32 *,0x5E0)+*xs;fy=M2C_FIELD(base,f32 *,0x5E4)+*ys;fz=M2C_FIELD(base,f32 *,0x5E8);
-if(terrain){
-fn_80043F9C(terrain,m18,fx,fy);C_QUATMtx(q,m18);C_QUATSlerp(qp+0x5F8,q,q,0.2f);
-M2C_FIELD(qp,f32 *,0x5F8)=q[0];M2C_FIELD(qp,f32 *,0x5FC)=q[1];M2C_FIELD(qp,f32 *,0x600)=q[2];M2C_FIELD(qp,f32 *,0x604)=q[3];
-PSMTXQuat(mD8,q);
-}else PSMTXIdentity(mD8);
-PSMTXRotRad(m108,0x5A,angle*(step*(f32)i));PSMTXTrans(mA8,fx,fy,fz);
-PSMTXConcat(m78,m48,m18);PSMTXConcat(m108,m18,m18);PSMTXConcat(mD8,m18,m18);PSMTXConcat(mA8,m18,obj+0x18);
-M2C_FIELD(obj,u32 *,8)|=0x50000400;PSMTXCopy(obj+0x18,obj+0x338);
-M2C_FIELD(obj,u32 *,0x328)|=0x30000400;fn_8005F7B0(obj+0x328,0xF0);fn_8005F7E0(obj+0x328,0x80,0x20,0x80);
-M2C_FIELD(obj,f32 *,0x380)=M2C_FIELD(obj,f32 *,0x60);fn_800606BC(obj+8);fn_800606BC(obj+0x328);
-i++;ys++;base+=4;qp+=16;obj+=0xA0;xs++;
-}while(i<4);
-lbl_8032AC58[0x65C]=1;
+typedef struct Quat_800F18A4 { f32 x, y, z, w; } Quat_800F18A4;
+typedef struct Part_800F18A4 {
+    u32 flags;             /* 0x00 */
+    u8 pad4[0xC];
+    f32 mtx[3][4];         /* 0x10 */
+    u8 pad40[0x18];
+    f32 depth;             /* 0x58 */
+    u8 pad5C[0x44];
+} Part_800F18A4;
+typedef struct Cursor_800F18A4 {
+    u8 pad0[8];
+    Part_800F18A4 corner[4];  /* 0x008 */
+    Part_800F18A4 center;     /* 0x288 */
+    Part_800F18A4 overlay[4]; /* 0x328 */
+    u8 pad5A8[0x38];
+    f32 x, y;                 /* 0x5E0 */
+    f32 height[4];            /* 0x5E8 */
+    Quat_800F18A4 rot[4];     /* 0x5F8 */
+    s32 frame;                /* 0x638 */
+    u8 snap;                  /* 0x63C */
+    u8 pad63D[0x1F];
+    u8 ready;                 /* 0x65C */
+} Cursor_800F18A4;
+#define gCursor_800F18A4 ((Cursor_800F18A4 *)lbl_8032AC58)
+void fn_800F18A4(s32 arg0, s32 arg1) {
+    void fn_80060060(void *);
+    f32 fn_80023068(void *, f32, f32);
+    void *fn_80040844(void);
+    void fn_80043F9C(void *, void *, f32, f32);
+    void fn_8005F7B0(void *, u8);
+    void fn_8005F7E0(void *, s32, s32, s32);
+    void fn_800606BC(void *);
+    void PSMTXIdentity(void *);
+    void PSMTXCopy(void *, void *);
+    void PSMTXConcat(void *, void *, void *);
+    void PSMTXRotRad(void *, s32, f32);
+    void PSMTXTrans(void *, f32, f32, f32);
+    void PSMTXScale(void *, f32, f32, f32);
+    void PSMTXQuat(void *, void *);
+    void C_QUATMtx(void *, void *);
+    void C_QUATSlerp(void *, void *, void *, f32);
+    extern u8 lbl_8032AC58[], lbl_802CA518[];
+    extern f32 lbl_8028E588[], lbl_8028E578[];
+    f32 spin[3][4], turn[3][4], pos[3][4], tilt[3][4], size[3][4], m[3][4];
+    Quat_800F18A4 q;
+    void *terrain;
+    s32 i;
+    f32 z;
+    f32 y;
+    f32 x;
+
+    fn_80060060(&gCursor_800F18A4->center);
+    for (i = 0; i < 4; i++) fn_80060060(&gCursor_800F18A4->corner[i]);
+    gCursor_800F18A4->x = arg0;
+    gCursor_800F18A4->y = arg1;
+    for (i = 0; i < 4; i++) {
+        gCursor_800F18A4->height[i] = fn_80023068(lbl_802CA518, gCursor_800F18A4->x + lbl_8028E578[i], gCursor_800F18A4->y + lbl_8028E588[i]) - 0.1f;
+    }
+    PSMTXScale(size, 0.2f, 0.2f, 0.2f);
+    PSMTXRotRad(tilt, 0x58, 4.712389f);
+    terrain = fn_80040844();
+    for (i = 0; i < 4; i++) {
+        x = gCursor_800F18A4->x + lbl_8028E578[i];
+        y = gCursor_800F18A4->y + lbl_8028E588[i];
+        z = gCursor_800F18A4->height[i];
+        if (terrain) {
+            fn_80043F9C(terrain, m, x, y);
+            C_QUATMtx(&q, m);
+            C_QUATSlerp(&gCursor_800F18A4->rot[i], &q, &q, 0.2f);
+            gCursor_800F18A4->rot[i].x = q.x;
+            gCursor_800F18A4->rot[i].y = q.y;
+            gCursor_800F18A4->rot[i].z = q.z;
+            gCursor_800F18A4->rot[i].w = q.w;
+            PSMTXQuat(turn, &q);
+        } else {
+            PSMTXIdentity(turn);
+        }
+        PSMTXRotRad(spin, 0x5A, 0.017453292f * (90.0f * i));
+        PSMTXTrans(pos, x, y, z);
+        PSMTXConcat(tilt, size, m);
+        PSMTXConcat(spin, m, m);
+        PSMTXConcat(turn, m, m);
+        PSMTXConcat(pos, m, gCursor_800F18A4->corner[i].mtx);
+        gCursor_800F18A4->corner[i].flags |= 0x50000400;
+        PSMTXCopy(gCursor_800F18A4->corner[i].mtx, gCursor_800F18A4->overlay[i].mtx);
+        gCursor_800F18A4->overlay[i].flags |= 0x30000400;
+        fn_8005F7B0(&gCursor_800F18A4->overlay[i], 0xF0);
+        fn_8005F7E0(&gCursor_800F18A4->overlay[i], 0x80, 0x20, 0x80);
+        gCursor_800F18A4->overlay[i].depth = gCursor_800F18A4->corner[i].depth;
+        fn_800606BC(&gCursor_800F18A4->corner[i]);
+        fn_800606BC(&gCursor_800F18A4->overlay[i]);
+    }
+    gCursor_800F18A4->ready = 1;
 }
 
+#undef gCursor_800F18A4
 extern s8 lbl_8032AC58[];
 void fn_800F1C24(void *);
 void fn_800F1BFC(void);

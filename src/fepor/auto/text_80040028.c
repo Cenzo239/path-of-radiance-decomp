@@ -368,6 +368,16 @@ void fn_8003FFD8(void);
 void fn_8003FFF8(void);
 
 
+static inline u8 *MapObj_Get(void *map, s32 i)
+{
+    return *(u8 **)((u8 *)map + 0x14) + i * 0xB4;
+}
+
+static inline u32 MapObj_Flags(u8 *obj)
+{
+    return *(u32 *)(*(u8 **)(obj + 0x10) + 0xBC);
+}
+
 static inline u8 MapObj_HasActionFlag(u32 flags)
 {
     if (flags & 0x10) return 0;
@@ -407,10 +417,10 @@ void fn_80040028(void *arg0, void *arg1)
  if(arg0) {
   count=0;
   for(i=0;i<*(s16 *)((u8 *)arg0+6);i++) {
-   obj=*(u8 **)((u8 *)arg0+0x14)+i*0xB4;
-   flags=*(u32 *)(*(u8 **)(obj+0x10)+0xBC);
+   obj=MapObj_Get(arg0,i);
+   flags=MapObj_Flags(obj);
    if(MapObj_HasActionFlag(flags) && !MapObj_HasBlockedAction(flags) &&
-      ((u8)(u32)arg1 || !(flags&0x1000)) && !MapObj_GetState(obj)) {
+      ((u8)(u32)arg1 || !(flags&0x1000)) && (MapObj_IsIdle(obj) & 0xFF)) {
        list[count++]=obj;
        obj[2]|=2;
    }

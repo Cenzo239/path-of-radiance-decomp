@@ -75,9 +75,47 @@ void fn_801AF2E0(void *panel);
 
 void fn_801AF40C(void *arg0);
 #pragma cplusplus on
+extern "C" {
+void *fn_800C42D8(s32);
+extern u8 lbl_8028FDB0[], lbl_80292230[], lbl_80291A3C[];
+}
+/* Every constructor level stores its own vtable. */
+struct WidgetRoot_801AF48C {
+    void *vt;
+    s32 refs;
+    WidgetRoot_801AF48C() { vt = lbl_8028FDB0; refs = 0; }
+    void *operator new(unsigned long size) { return fn_800C42D8(size); }
+};
+struct Widget_801AF48C : WidgetRoot_801AF48C {
+    s16 id;
+    s16 left, top, right, bottom;
+    s16 x12, x14, w, h, x1A, x1C;
+    u8 c1E, c1F, c20, c21;
+    s16 pri;
+    s16 x24;
+    f32 x28, x2C, x30;
+    u32 x34;
+    s32 x38;
+    ~Widget_801AF48C();
+    Widget_801AF48C(s16 x, s16 y, s16 ww, s16 hh, s16 p) {
+        vt = lbl_80292230; id = -1;
+        left = x; top = y; right = x + ww; bottom = y + hh;
+        x12 = 0; x14 = 0; w = ww; h = hh; x1A = 0; x1C = 0;
+        c1E = 0xFF; c1F = 0xFF; c20 = 0xFF; c21 = 0xFF;
+        pri = p; x24 = 0;
+        x28 = 1.0f; x2C = 1.0f; x30 = 1.0f;
+        x34 = 0; x38 = 0;
+    }
+};
+struct HelpPanel_801AF48C : Widget_801AF48C {
+    s32 x3C; s32 x40; u8 pad44[8]; s32 x4C, x50;
+    HelpPanel_801AF48C(s16 x, s16 y, s16 ww, s16 hh, s16 p) : Widget_801AF48C(x, y, ww, hh, p) {
+        vt = lbl_80291A3C; x3C = 0; x40 = 0x1003A; x4C = 0; x50 = 0;
+        ((SetupMenuObj *)this)->v8();
+    }
+};
 #pragma global_optimizer off
 extern "C" void fn_801AF48C(void *arg0) {
-    void *fn_800C42D8(s32);
     void fn_8011D79C(s32);
     void fn_80138808(void *, s32);
     s32 fn_8013AC54(void *);
@@ -85,19 +123,14 @@ extern "C" void fn_801AF48C(void *arg0) {
     void fn_801400F4(void *, void *);
     void fn_80140258(void *, void *, s16 *, s32);
     void fn_8014027C(void *, void *, s16 *, s32);
-    extern u8 lbl_8028FDB0[];
-    extern u8 lbl_80291A3C[];
-    extern u8 lbl_80292230[];
-    extern const f32 lbl_8036B0A8;
 
     s16 sp10[2];
     s16 spC[2];
     s16 sp8[2];
-    void *obj;
+    HelpPanel_801AF48C *obj;
     void *list;
     void *child;
     s16 y;
-    f32 zf;
 
     list = M2C_FIELD(arg0, void **, 0x54);
     child = fn_8013FF94(arg0, 4, 0);
@@ -116,55 +149,17 @@ extern "C" void fn_801AF48C(void *arg0) {
     ((SetupMenuObj *)child)->v8();
     M2C_FIELD(child, u8 *, 0x48) = 1;
     M2C_FIELD(child, u8 *, 0x44) = 2;
-    obj = fn_800C42D8(0x54);
-    if (obj) {
-        *(void **)obj = lbl_8028FDB0;
-        M2C_FIELD(obj, s32 *, 4) = 0;
-        *(void **)obj = lbl_80292230;
-        M2C_FIELD(obj, s16 *, 8) = -1;
-        M2C_FIELD(obj, s16 *, 0xA) = 0x260;
-        M2C_FIELD(obj, s16 *, 0xC) = 0xA7;
-        M2C_FIELD(obj, s16 *, 0xE) = 0x368;
-        M2C_FIELD(obj, s16 *, 0x10) = 0xFC;
-        M2C_FIELD(obj, s16 *, 0x12) = 0;
-        M2C_FIELD(obj, s16 *, 0x14) = 0;
-        M2C_FIELD(obj, s16 *, 0x16) = 0x108;
-        M2C_FIELD(obj, s16 *, 0x18) = 0x55;
-        M2C_FIELD(obj, s16 *, 0x1A) = 0;
-        M2C_FIELD(obj, s16 *, 0x1C) = 0;
-        ((u8 *)obj)[0x1E] = 0xFF;
-        ((u8 *)obj)[0x1F] = 0xFF;
-        ((u8 *)obj)[0x20] = 0xFF;
-        ((u8 *)obj)[0x21] = 0xFF;
-        M2C_FIELD(obj, s16 *, 0x22) = 0x190;
-        M2C_FIELD(obj, s16 *, 0x24) = 0;
-        zf = lbl_8036B0A8;
-        M2C_FIELD(obj, f32 *, 0x28) = zf;
-        M2C_FIELD(obj, f32 *, 0x2C) = zf;
-        M2C_FIELD(obj, f32 *, 0x30) = zf;
-        M2C_FIELD(obj, s32 *, 0x34) = 0;
-        M2C_FIELD(obj, s32 *, 0x38) = 0;
-        *(void **)obj = lbl_80291A3C;
-        M2C_FIELD(obj, s32 *, 0x3C) = 0;
-        M2C_FIELD(obj, s32 *, 0x40) = 0x1003A;
-        M2C_FIELD(obj, s32 *, 0x4C) = 0;
-        M2C_FIELD(obj, s32 *, 0x50) = 0;
-        ((SetupMenuObj *)obj)->v8();
-    }
-    /* constructed in place by an inline `new`: only the construction is guarded, the setup
-       below runs on the result as is (the draft guarded all of it) */
-    {
-        M2C_FIELD(obj, s16 *, 8) = 9;
-        M2C_FIELD(obj, s16 *, 0x24) = 8;
-        M2C_FIELD(obj, u32 *, 0x34) |= 0x10U;
-        fn_80138808(obj, fn_8013AC54(list));
-        fn_801400F4(arg0, obj);
-        y = M2C_FIELD(obj, s16 *, 0xC);
-        sp8[0] = 0x138;
-        sp8[1] = y;
-        fn_8014027C(arg0, obj, sp8, 0);
-        fn_8011D79C(M2C_FIELD(M2C_FIELD(arg0, void **, 0x6C), s32 *, 0x30));
-    }
+    obj = new HelpPanel_801AF48C(0x260, 0xA7, 0x108, 0x55, 0x190);
+    obj->id = 9;
+    obj->x24 = 8;
+    obj->x34 |= 0x10;
+    fn_80138808(obj, fn_8013AC54(list));
+    fn_801400F4(arg0, obj);
+    y = obj->top;
+    sp8[0] = 0x138;
+    sp8[1] = y;
+    fn_8014027C(arg0, obj, sp8, 0);
+    fn_8011D79C(M2C_FIELD(M2C_FIELD(arg0, void **, 0x6C), s32 *, 0x30));
 }
 #pragma global_optimizer on
 extern "C" s32 fn_8013AC54(void *);

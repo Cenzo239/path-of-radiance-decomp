@@ -81,128 +81,136 @@ void fn_801E4D54(void *arg0) {
 }
 
 #pragma global_optimizer off
-void fn_801E4E8C(void *arg0)
-{
-  void fn_801EA430(void *, void *);
-  void fn_801EA018(void *, void *);
-  void fn_8013FCE0(void *, void *, void *, void *);
-  void fn_80057898(void *, s32);
-  extern u8 lbl_80332020[];
-  struct _PermuterAnon1
-  {
-    void *node;
-  } iter;
-  struct _PermuterAnon1 data;
-  struct _PermuterAnon1 copy;
-  struct _PermuterAnon1 pos;
-  unsigned short new_var;
-  struct _PermuterAnon1 result;
-  struct _PermuterAnon2
-  {
+typedef struct ListNode {
+    struct ListNode *prev;
+    struct ListNode *next;
+    s8 *item;
+} ListNode;
+
+typedef struct {
+    u8 pad[0x50];
+    s32 count;
+    s32 end;         /* 0x54: address of the end node */
+    ListNode *first; /* 0x58 */
+    void *data;      /* 0x5C */
+} MenuList;
+
+typedef struct {
     u8 value;
-  } initB;
-  struct _PermuterAnon2 initA;
-  struct _PermuterAnon2 key;
-  struct _PermuterAnon2 keyCopy;
-  struct _PermuterAnon2 bCopy;
-  struct _PermuterAnon2 b;
-  struct _PermuterAnon2 aCopy;
-  struct _PermuterAnon2 a;
-  u8 *entry;
-  void *end;
-  s32 index;
-  void *node;
-  u8 found;
-  bCopy = initB;
-  b = bCopy;
-  fn_801EA430(((u8 *) arg0) + 0x50, &b);
-  aCopy = initA;
-  a = aCopy;
-  fn_801EA018(((u8 *) arg0) + 0x50, &a);
-  ;
-  end = ((u8 *) arg0) + 0x54;
-  entry = lbl_80332020;
-  index = 0;
-  iter.node = *((void **) (((u8 *) arg0) + 0x58));
-  for (;;)
-  {
-    new_var = index + 1;
-    keyCopy.value = new_var;
-    key = keyCopy;
-    node = iter.node;
-    goto search;
+} ListKey;
+
+typedef struct {
+    ListNode *node;
+} ListIter;
+
+/* Sort the list by byte 1 of its items, then insert a table entry for every number that is missing. */
+static inline void MenuList_AddMissingBy1(MenuList *menu) {
+    void fn_801EA430(void *, void *);
+    void fn_801EA018(void *, void *);
+    void fn_8013FCE0(void *, void *, void *, void *);
+    void fn_80057898(void *, s32);
+    extern u8 lbl_80332020[];
+    ListKey a, aCopy, b, bCopy, keyCopy, key, initA, initB;
+    void *result;
+    ListIter pos, copy;
+    u8 *data;
+    ListIter iter;
+    s8 *p;
+    s32 index;
+    void *end;
+    u8 *entry;
+    ListNode *node;
+    u8 found;
+
+    bCopy = initB;
+    b = bCopy;
+    fn_801EA430(&menu->count, &b);
+    aCopy = initA;
+    a = aCopy;
+    fn_801EA018(&menu->count, &a);
+    end = &menu->end;
+    index = 0;
+    iter.node = menu->first;
+    entry = lbl_80332020;
+    for (;;) {
+        keyCopy.value = (u16)(index + 1);
+        key = keyCopy;
+        node = iter.node;
+        goto search;
     next:
-    node = *((void **) (((u8 *) node) + 4));
-
+        node = node->next;
     search:
-    if (node != end)
-    {
-      s8 *p = *((s8 **) (((u8 *) node) + 8));
-      found = 0;
-      if ((p[0] >= 0) && (((s8) key.value) == p[1]))
-      {
-        found = 1;
-      }
-      if (!found)
-      {
-        goto next;
-      }
+        if (node != end) {
+            p = node->item;
+            found = 0;
+            if (p[0] >= 0 && (s8)key.value == p[1]) {
+                found = 1;
+            }
+            if (!found) {
+                goto next;
+            }
+        }
+        copy.node = node;
+        iter = copy;
+        if (node == end) {
+            break;
+        }
+        data = entry;
+        entry[1] = index;
+        pos.node = node;
+        fn_8013FCE0(&result, &menu->count, &pos, &data);
+        entry += 0x18;
+        index++;
     }
+    fn_80057898(menu->data, menu->count << 5);
+}
 
-    copy.node = node;
-    iter = copy;
-    if (node == end)
-    {
-      break;
-    }
-    data.node = entry;
-    entry[1] = index;
-    pos.node = node;
-    fn_8013FCE0(&result, ((u8 *) arg0) + 0x50, &pos, &data);
-    entry += 0x18;
-    index++;
-  }
-
-  fn_80057898(*((void **) (((u8 *) arg0) + 0x5C)), (*((s32 *) (((u8 *) arg0) + 0x50))) << 5);
+void fn_801E4E8C(void *arg0) {
+    MenuList_AddMissingBy1(arg0);
 }
 #pragma global_optimizer on
 
 #pragma global_optimizer off
 #pragma use_lmw_stmw on
-void fn_801E4FB8(void *arg0) {
+/* Sort the list by byte 2 of its items, then insert a table entry for every number that is missing. */
+static inline void MenuList_AddMissingBy2(MenuList *menu) {
     void fn_801EA430(void *, void *);
     void fn_801EA248(void *, void *);
     void fn_8013FCE0(void *, void *, void *, void *);
     void fn_80057898(void *, s32);
     extern u8 lbl_80332020[];
-    struct { u8 value; } initB, initA, keyCopy, key, bCopy, b, aCopy, a;
-    void *sp[5];
-    u8 *entry;
-    void *end;
+    ListKey a, aCopy, b, bCopy, keyCopy, key, initA, initB;
+    void *result;
+    ListIter pos, copy;
+    u8 *data;
+    ListIter iter;
+    s8 *p;
     s32 index;
-    void *node;
+    void *end;
+    u8 *entry;
+    ListNode *node;
     u8 found;
 
     bCopy = initB;
     b = bCopy;
-    fn_801EA430((u8 *)arg0 + 0x50, &b);
+    fn_801EA430(&menu->count, &b);
     aCopy = initA;
     a = aCopy;
-    fn_801EA248((u8 *)arg0 + 0x50, &a);
-    end = (u8 *)arg0 + 0x54;
+    fn_801EA248(&menu->count, &a);
+    end = &menu->end;
     index = 0;
-    sp[4] = *(void **)((u8 *)arg0 + 0x58);
+    iter.node = menu->first;
     entry = lbl_80332020;
     for (;;) {
-        keyCopy.value = index + 1;
+        keyCopy.value = (u16)(index + 1);
         key = keyCopy;
-        node = sp[4];
+        node = iter.node;
         goto search;
     next:
-        node = *(void **)((u8 *)node + 4);
+        node = node->next;
     search:
         if (node != end) {
-            s8 *p = *(s8 **)((u8 *)node + 8);
+            p = node->item;
             found = 0;
             if (p[0] >= 0 && (s8)key.value == p[2]) {
                 found = 1;
@@ -211,19 +219,23 @@ void fn_801E4FB8(void *arg0) {
                 goto next;
             }
         }
-        sp[2] = node;
-        sp[4] = node;
+        copy.node = node;
+        iter = copy;
         if (node == end) {
             break;
         }
-        sp[3] = entry;
+        data = entry;
         entry[2] = index;
-        sp[1] = node;
-        fn_8013FCE0(&sp[0], (u8 *)arg0 + 0x50, &sp[1], &sp[3]);
+        pos.node = node;
+        fn_8013FCE0(&result, &menu->count, &pos, &data);
         entry += 0x18;
         index++;
     }
-    fn_80057898(*(void **)((u8 *)arg0 + 0x5C), *(s32 *)((u8 *)arg0 + 0x50) << 5);
+    fn_80057898(menu->data, menu->count << 5);
+}
+
+void fn_801E4FB8(void *arg0) {
+    MenuList_AddMissingBy2(arg0);
 }
 #pragma use_lmw_stmw reset
 #pragma global_optimizer on

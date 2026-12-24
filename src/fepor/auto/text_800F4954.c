@@ -2622,7 +2622,8 @@ void fn_800F488C(void *eval, void *target);
 #pragma use_lmw_stmw on
 #pragma opt_common_subs off
 u8 fn_800F4954(s32 arg0, u8 arg1) {
-    extern u8 lbl_802EF4C8[], lbl_802CA518[], lbl_8032B3C0[], lbl_8032BB58[], lbl_802EF4E0[], lbl_802B14E4[], lbl_80284E20[], lbl_8028E6B8[];
+    extern s32 lbl_802EF4E0[];
+    extern u8 lbl_802EF4C8[], lbl_802CA518[], lbl_8032B3C0[], lbl_8032BB58[], lbl_802B14E4[], lbl_80284E20[], lbl_8028E6B8[];
     extern char lbl_80272DB0[];
     u8 fn_80105BC0(void *, s32);
     void fn_80022DAC(void*, u32, u32);
@@ -2642,40 +2643,37 @@ u8 fn_800F4954(s32 arg0, u8 arg1) {
     u8 fn_800F7E78(void *, void *);
     void fn_800FB96C(u8, s8, s8, void *, u8, u8, s8, s32, s32);
 
-    u8 *self;
-    u8 ix;
-    s32 t;
-    u8 *ctx;
-    s32 xmin;
-    u8 kind;
-    u8 *map;
-    s32 x;
+    u8 *item;
+    u8 *candidate;
     u8 *entry;
-    s8 cx;
-    s32 xmax;
+    u8 *map;
+    u8 *self;
+    u8 kind;
+    u8 iy;
+    s32 index;
+    u8 *tile;
+    u8 ix;
     s32 score;
-    s32 callback;
-    s32 ymin;
+    u8 *best;
+    u8 bestX;
+    u8 bestY;
     u16 bestItem;
     s32 rowOffset;
-    u8 bestY;
-    u8 bestX;
-    u8 *item;
-    s8 r;
-    s32 ymax;
-    u8 id;
-    u8 *list;
-    u8 *cell;
-    s8 cy;
-    s32 index;
-    u8 iy;
     u8 *row;
     s32 y;
-    u8 *tile;
-    u8 *best;
-    u8 *candidate;
+    s32 x;
+    u8 *ctx;
+    s32 xmin;
+    s32 xmax;
+    s32 ymax;
     struct { s8 x, y; u16 item; void *unit; s32 score; } result;
     struct { void *vtable; s32 callback; } pred;
+    s32 callback;
+    s32 cx;
+    s32 cy;
+    s32 range;
+    s32 ymin;
+    u8 id;
 
     callback = arg0;
     ctx = lbl_802EF4C8;
@@ -2690,21 +2688,21 @@ u8 fn_800F4954(s32 arg0, u8 arg1) {
         (*(u16 **)(map + 0x14190))[(s8)self[0x19E] + ((s8)self[0x19F] << 6)] = 0;
     } else
         fn_800FE2A0(self, 5, -1);
-    cx = (s8)self[0x19E];
-    cy = (s8)self[0x19F];
+    cx = *(s8 *)(self + 0x19E);
+    cy = *(s8 *)(self + 0x19F);
     score = (s32)0x80000000;
     best = 0;
-    r = (s8)fn_8003A398(self);
-    xmin = cx - r;
+    range = fn_8003A398(self);
+    xmin = cx - range;
     if (xmin < (s8)lbl_802CA518[8])
         xmin = (s8)lbl_802CA518[8];
-    ymin = cy - r;
+    ymin = cy - range;
     if (ymin < (s8)lbl_802CA518[9])
         ymin = (s8)lbl_802CA518[9];
-    xmax = cx + r;
+    xmax = cx + range;
     if (xmax > (s8)lbl_802CA518[10] - 1)
         xmax = (s8)lbl_802CA518[10] - 1;
-    ymax = cy + r;
+    ymax = cy + range;
     if (ymax > (s8)lbl_802CA518[11] - 1)
         ymax = (s8)lbl_802CA518[11] - 1;
     map = lbl_802CA518;
@@ -2712,9 +2710,8 @@ u8 fn_800F4954(s32 arg0, u8 arg1) {
         rowOffset = (s8)y << 6;
         row = map + rowOffset;
         for (x = xmin; x <= xmax; x++) {
-            t = ((s8)x + rowOffset) * 2;
-            cell = map;
-            cell += t;
+            u8 *cell = map;
+            cell += ((s8)x + rowOffset) * 2;
             if (*(s16 *)(cell + 0x610E) < 0)
                 continue;
             tile = row + (s8)x;
@@ -2745,13 +2742,12 @@ u8 fn_800F4954(s32 arg0, u8 arg1) {
             fn_800FDDBC((s8)ix, (s8)iy, kind, (u8)fn_8001DDBC(item), 6);
             fn_8001EF80(lbl_802CA518, candidate[0], candidate[1], candidate[3]);
             fn_8002C530(&pred, (s8)item[0x1D]);
-            list = lbl_802EF4E0;
-            if (*(s32 *)list) {
+            if (lbl_802EF4E0[0]) {
                 result.x = x;
                 result.y = y;
                 result.item = entry[4];
-                for (index = 0; index < *(s32 *)list; index++) {
-                    id = M2C_FIELD(fn_8002F658(list, index), u8 *, 2);
+                for (index = 0; index < lbl_802EF4E0[0]; index++) {
+                    id = M2C_FIELD(fn_8002F658(lbl_802EF4E0, index), u8 *, 2);
                     result.unit = id ? lbl_802B14E4 + (id - 1) * 0x280 : 0;
                     if (fn_800F7E78(self, &result) && result.score > score) {
                         bestX = result.x;

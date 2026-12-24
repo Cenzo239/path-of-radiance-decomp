@@ -146,6 +146,15 @@ typedef struct {
 
 extern u8 lbl_802B14E4[];
 
+/* Append an entry to the queue being written. */
+static inline void FloodPush(FloodMap *self, int x, int y, u8 dir, u16 cost)
+{
+    self->write->x = x;
+    self->write->y = y;
+    self->write->dir = dir;
+    self->write->cost = cost;
+    self->write++;
+}
 /* Relax the neighbour (tx, ty) of (x, y) and queue it, tagged with the
  * direction it was entered from. Cells holding a unit whose class is
  * blocked for this search are skipped. */
@@ -184,11 +193,7 @@ void fn_800213D0(void *map, u8 x, u8 y, u16 range, s32 flagA, s32 flagB)
     self->read = self->queue[0];
     self->write = self->queue[1];
 
-    self->write->x = x;
-    self->write->y = y;
-    self->write->dir = 0x20;
-    self->write->cost = 0;
-    self->write++;
+    FloodPush(self, x, y, 0x20, 0);
     self->write->dir = 0x10;
 
     fn_80022DAC(self, 0xB, -1);

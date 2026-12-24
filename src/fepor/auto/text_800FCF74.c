@@ -73,15 +73,15 @@ s32 fn_800FCF74(u8 *arg0, s32 arg1) {
     void DCZeroRange(void *, s32);
     Map_800FCF74 *map = &lbl_802CA518;
     s32 left;
-    u8 *buf;
+    s32 top;
     s32 right;
     s32 uy;
     s32 mov;
     s32 size;
     s32 bottom;
-    u8 *unit;
-    s32 top;
     Map_800FCF74 *m;
+    u8 *unit;
+    u8 *buf;
     u8 flag;
     s32 ux;
     ThreatEntry_800FCF74 *ent;

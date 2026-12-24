@@ -956,6 +956,81 @@ void fn_800CB978(u8 *self);
 #pragma push
 #pragma cplusplus on
 #pragma optimization_level 4
+#pragma pool_strings on
+extern "C" u32 strlen(const char *);
+static inline void Init_800CBAF8(String *s) { s->cap = 0; s->size = 0; s->data = 0; s->cap = 0; }
+static inline void Ctor_800CBAF8(String *s, const char *p) { Init_800CBAF8(s); fn_800C96F8(s, p, strlen(p)); }
+static inline bool Eq_800CBAF8(const String *a, const String *b) {
+    return a->size == b->size && fn_800C9400(a, 0, a->size, b->data, b->size) == 0;
+}
+/* The unit's strings in pool order (0x802704F8); the pad stands for the strings of the earlier functions. */
+static const char *StringPad_800CBAF8(s32 i) {
+    const char *names[63];
+    names[0] = "-";
+    names[1] = "C";
+    names[2] = "B";
+    names[3] = "A";
+    names[4] = "E_BattleMainPreview";
+    names[5] = "E_BattleFadeOut";
+    names[6] = "camCharaL0";
+    names[7] = "camCharaR0";
+    names[8] = "\215U\214\202\221\244";
+    names[9] = "\226h\214\344\221\244";
+    names[10] = "\216x\211\207\221\244";
+    names[11] = "\215U\214\202";
+    names[12] = "\225K\216E";
+    names[13] = "\223\212\202\260";
+    names[14] = "\225K\216E\223\212\202\260";
+    names[15] = "\211\234\213`\223\212\202\260";
+    names[16] = "\226\202\226@";
+    names[17] = "\225K\216E\226\202\226@";
+    names[18] = "\211\234\213`\226\202\226@";
+    names[19] = "\211\234\213`";
+    names[20] = "\203u\203\214\203X";
+    names[21] = "\225K\216E\203u\203\214\203X";
+    names[22] = "\203J\203E\203\223\203^\201[";
+    names[23] = "\217I\227\271";
+    names[24] = "\202\310\202\265";
+    names[25] = "\226\275\222\206";
+    names[26] = "\211\361\224\360";
+    names[27] = "\216\200\226S";
+    names[28] = "N";
+    names[29] = "\224\134\227\315\217\237\225\211";
+    names[30] = "\221\322\202\277\225\232\202\271";
+    names[31] = "\227\254\220\257\214\225";
+    names[32] = "\221\276\227z\214\225";
+    names[33] = "\221\276\227z\214\216";
+    names[34] = "\230A\221\261";
+    names[35] = "\210\352\224\255\211\256";
+    names[36] = "\227E\217\253";
+    names[37] = "\223{\202\350";
+    names[38] = "\214\216\214\365\214\225";
+    names[39] = "\227z\214\365";
+    names[40] = "\217u\216E";
+    names[41] = "\226\302\223\256";
+    names[42] = "\225\220\212\355\224j\211\363";
+    names[43] = "\221\345\217\202";
+    names[44] = "\227\203\202\314\214\354\202\350";
+    names[45] = "\213F\202\350";
+    names[46] = "\215\254\223\327";
+    names[47] = "\217\325\214\202";
+    names[48] = "\203f\203r\203\213";
+    names[49] = "\203w\203\213";
+    names[50] = "\203\212\203U\203C\203A";
+    names[51] = "\227E\216\322";
+    names[52] = "\223\305";
+    names[53] = "\214\251\220\330\202\350";
+    names[54] = "\217u\216E2";
+    names[55] = "no";
+    names[56] = "PreLoad \203X\203L\203\213\203G\203t\203F\203N\203g %s\012";
+    names[57] = "skill = %s\012";
+    names[58] = "SkillEffList add %s\012";
+    names[59] = "";
+    names[60] = "#P%03X%s";
+    names[61] = "+";
+    names[62] = "\203\206\203j\203b\203g\226\274";
+    return names[i];
+}
 extern "C" void fn_800CBAF8(s32 self, void *path, u32 arg2) {
     u16 fn_8005C144(char *);
     void * fn_800C42D8(s32);
@@ -980,7 +1055,6 @@ extern "C" void fn_800CBAF8(s32 self, void *path, u32 arg2) {
     char *fn_801992F8(u32);
     void fn_801CA1DC(void *, void *);
     u32 strlen(const char *);
-    extern char lbl_802704F8[];
     extern void *lbl_803682B8;
 
     struct Obj {
@@ -1006,15 +1080,13 @@ extern "C" void fn_800CBAF8(s32 self, void *path, u32 arg2) {
     String sp10;
     void *scratchC;
     void *scratch8;
-    char *base;
-    void *obj;
-    s32 i;
     s32 count;
+    s32 i;
     char *buf;
-    char *p;
-    void *vret;
-    u8 flag;
     s8 made;
+    void *vret;
+    void *obj;
+    char *p;
 
     sp94.cap = 0;
     sp88.cap = 0;
@@ -1029,15 +1101,15 @@ extern "C" void fn_800CBAF8(s32 self, void *path, u32 arg2) {
         p = fn_801992F8(arg2);
         fn_800C96F8(&sp88, p, strlen(p));
     } else {
-        fn_800C96F8(&sp88, (char *)((s32)lbl_802704F8 + 0x16F), strlen(&lbl_802704F8[0x16F]));
+        fn_800C96F8(&sp88, "no", strlen("no"));
     }
 
-    fn_800CBF24(&sp7C, lbl_802704F8 + 0x1C7, path);
-    fn_800CB90C(&sp70, &sp7C, lbl_802704F8 + 0x1CD);
+    fn_800CBF24(&sp7C, "xcam/", path);
+    fn_800CB90C(&sp70, &sp7C, "/");
     fn_800CB8A4(&sp64, &sp70, path);
-    fn_800CB90C(&sp58, &sp64, lbl_802704F8 + 0x1CF);
+    fn_800CB90C(&sp58, &sp64, "_");
     fn_800CB8A4(&sp4C, &sp58, &sp88);
-    fn_800CB90C(&sp40, &sp4C, lbl_802704F8 + 0x1D1);
+    fn_800CB90C(&sp40, &sp4C, ".dbx");
     fn_800C9758(&sp94, &sp40, 0, -1);
     fn_800C9A60(&sp40, -1);
     fn_800C9A60(&sp4C, -1);
@@ -1046,12 +1118,7 @@ extern "C" void fn_800CBAF8(s32 self, void *path, u32 arg2) {
     fn_800C9A60(&sp70, -1);
     fn_800C9A60(&sp7C, -1);
 
-    flag = 0;
-    if (sp94.size == *(u32 *)(self + 0x198) &&
-        fn_800C9400(&sp94, 0, sp94.size, *(void **)(self + 0x1A0), *(s32 *)(self + 0x198)) == 0) {
-        flag = 1;
-    }
-    if (flag != 0) {
+    if (Eq_800CBAF8(&sp94, (String *)(self + 0x198))) {
         fn_800C9A60(&sp88, -1);
         fn_800C9A60(&sp94, -1);
         return;
@@ -1067,7 +1134,7 @@ extern "C" void fn_800CBAF8(s32 self, void *path, u32 arg2) {
     made = 0;
     obj = fn_800C42D8(0x60);
     if (obj != 0) {
-        fn_800C9ABC(&sp34, lbl_802704F8 + 0x1D6, &scratchC);
+        fn_800C9ABC(&sp34, "TEXT", &scratchC);
         made = 1;
         obj = fn_800C91EC(obj, &sp94, &sp34);
     }
@@ -1076,34 +1143,29 @@ extern "C" void fn_800CBAF8(s32 self, void *path, u32 arg2) {
     }
 
     fn_800C8F70(obj, 0);
-    fn_800C9ABC(&sp28, lbl_802704F8 + 0x1DB, &scratch8);
+    fn_800C9ABC(&sp28, "num", &scratch8);
     fn_800C8DCC(spC0, obj, &sp28);
     count = *(s32 *)spC0;
     fn_800C9A60(&sp28, -1);
 
-    base = lbl_802704F8;
     buf = spA0;
     for (i = 0; i < count; i++) {
         fn_800C8EFC(obj);
         fn_800C8D58(spA0, obj);
         fn_800C96F8(&sp94, buf, strlen(buf));
 
-        sp10.cap = 0;
-        sp10.size = 0;
-        sp10.data = 0;
-        sp10.cap = 0;
-        fn_800C96F8(&sp10, base + 0x1C7, strlen(base + 0x1C7));
+        Ctor_800CBAF8(&sp10, "xcam/");
 
-        if (fn_800C9400(path, 0, *(u32 *)path, base + 0x1B0, strlen(base + 0x1B0)) != 0) {
-            fn_800CB90C(&sp1C, (String *)path, base + 0x1CD);
+        if (fn_800C9400(path, 0, *(u32 *)path, "", strlen("")) != 0) {
+            fn_800CB90C(&sp1C, (String *)path, "/");
             fn_800C99A0(&sp10, &sp1C, 0, -1);
             fn_800C9A60(&sp1C, -1);
         }
         fn_800C99A0(&sp10, &sp94, 0, -1);
-        fn_800C992C(&sp10, base + 0x1D1, strlen(base + 0x1D1));
+        fn_800C992C(&sp10, ".dbx", strlen(".dbx"));
         fn_800E8154(*(void **)(self + 4), &sp10);
 
-        vret = ((Obj *)*(void **)(self + 4))->v2(base + 0x1DF, fn_800C93EC(&sp94));
+        vret = ((Obj *)*(void **)(self + 4))->v2("CameraAnime", fn_800C93EC(&sp94));
         if (vret != 0) {
             fn_801CA1DC(lbl_803682B8, vret);
         }

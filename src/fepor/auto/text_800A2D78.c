@@ -732,7 +732,7 @@ void fn_800A2D78(s32 arg0, s32 arg1, void *arg2) {
             vals[1] = lbl_8026D7C8[1];
             vals[2] = lbl_8026D7C8[2];
             vals[3] = lbl_8026D7C8[3];
-            sprintf(sp18, lbl_8026D8D8 + 0x704, vals[(u8) temp], (u8) fn_80036FC4(obj, idx), row->unk4, row->unk5, row2->unk6);
+            sprintf(sp18, lbl_8026D8D8 + 0x704, vals[(u8) temp], (u8) fn_80036FC4(obj, idx), row2->unk4, row2->unk5, row->unk6);
             if (fn_80036B20(obj, idx)) {
                 strcat(sp18, lbl_8026D8D8 + 0x719);
             }

@@ -147,56 +147,17 @@ s32 fn_80094C10(s32 unit, void *item);
 void *fn_80094CDC(void *arg0, s32 arg1);
 
 void *fn_80095070(void *arg0, s32 arg1);
-static inline u8 CanEquipSimple_800951D0(void *unit, void *item) {
-    u8 fn_800940B0(void *, void *);
-    if (!(*(u64 *)((u8 *)item + 0x38) & 1ULL)) {
-        return 0;
-    }
-    if (fn_800940B0(unit, item) == 0) {
-        return 0;
-    }
-    return 1;
-}
+typedef struct ItemSlot_51D0 { void *item; u8 pad4; u8 used : 1; u8 rest : 7; u8 pad6[2]; } ItemSlot_51D0;
+typedef struct UnitSk_51D0 { u8 pad0[0x1A5]; u8 status; u8 pad1A6[0x16]; u8 skills[4]; } UnitSk_51D0;
 
-static inline u8 CanAutoEquip_800951D0(void *unit, void *item) {
-    u8 fn_800940B0(void *, void *);
-    u8 fn_80105BC0(void *, s32);
-    u64 flags = *(u64 *)((u8 *)item + 0x38);
-    u8 ok = 1;
-    if (!(flags & 1ULL)) {
-        return 0;
-    }
-    if (flags & 0x200ULL) {
-        if (fn_80105BC0((u8 *)unit + 0x1BC, 9) != 0) {
-            ok = 1;
-        } else {
-            ok = 0;
-        }
-    } else if (((*(u8 *)((u8 *)unit + 0x1A5) >> 4) & 7) != 0) {
-        if (flags & 2ULL) {
-            ok = 0;
-        } else if (flags & 4ULL) {
-            ok = 0;
-        } else if (flags & 0x40ULL) {
-            ok = 1;
-        }
-    }
-    if (ok == 0) {
-        return 0;
-    }
-    if (fn_800940B0(unit, item) == 0) {
-        return 0;
-    }
-    return 1;
-}
-
+/* Same test as fn_80094614. */
 static inline u8 UnitFlags_51D0(void *unit, u64 flags) {
     u8 fn_80105BC0(void *, s32);
     if (flags & 0x200) {
-        if (fn_80105BC0(((struct UnitSk_51D0 { u8 pad[0x1BC]; u8 skills[4]; } *)unit)->skills, 9)) return 1;
+        if (fn_80105BC0(((UnitSk_51D0 *)unit)->skills, 9)) return 1;
         return 0;
     }
-    if (((*((u8 *)unit + 0x1A5) >> 4) & 7) == 0) return 1;
+    if (((((UnitSk_51D0 *)unit)->status >> 4) & 7) == 0) return 1;
     if (flags & 2) return 0;
     if (flags & 4) return 0;
     if (flags & 0x40) return 1;
@@ -209,15 +170,17 @@ static inline u8 Use_51D0(void *unit, void *item, u64 flags, u64 mask) {
     if (!fn_800940B0(unit, item)) return 0;
     return 1;
 }
-static inline u8 UseMask_51D0(void *unit, void *item, u64 flags, u64 mask) {
+static inline u8 UseMask_51D0(void *unit, void *item, u64 mask) {
     u8 fn_800940B0(void *, void *);
-    if (!(flags & mask)) return 0;
-    if (!UnitFlags_51D0(unit, flags)) return 0;
+    if (!(*(u64 *)((u8 *)item + 0x38) & mask)) return 0;
+    if (!UnitFlags_51D0(unit, *(u64 *)((u8 *)item + 0x38))) return 0;
     if (!fn_800940B0(unit, item)) return 0;
     return 1;
 }
-typedef struct ItemSlot_51D0 { void *item; u8 pad4; u8 used : 1; u8 rest : 7; u8 pad6[2]; } ItemSlot_51D0;
-#pragma opt_common_subs off
+
+#pragma push
+#pragma optimization_level 4
+#pragma opt_loop_invariants off
 void *fn_800951D0(void *arg0, s32 arg1) {
     void **fn_80037BBC(void *, s32);
     void *fn_8009542C(void *, s32);
@@ -230,36 +193,32 @@ void *fn_800951D0(void *arg0, s32 arg1) {
     if (fn_80105BC0((u8 *)arg0 + 0x1BC, 8) != 0) {
         return fn_80037BBC(arg0, 0);
     }
-    i = 0;
-    do {
+    for (i = 0; i < 4; i++) {
         ((ItemSlot_51D0 *)fn_80037BBC(arg0, i))->used = 0;
-        i += 1;
-    } while (i < 4);
+    }
     if (arg1 >= 0) {
         slot = fn_80037BBC(arg0, arg1);
-        if (!CanEquipSimple_800951D0(arg0, *slot)) {
+        if (!Use_51D0(arg0, *slot, *(u64 *)((u8 *)*slot + 0x38), 1)) {
             return NULL;
         }
     } else {
-        j = 0;
-        do {
+        for (j = 0; j < 4; j++) {
             slot = fn_80037BBC(arg0, j);
             obj = *slot;
             if (obj == NULL) {
                 break;
             }
-            if (UseMask_51D0(arg0, obj, *(u64 *)((u8 *)obj + 0x38), 1)) {
+            if (UseMask_51D0(arg0, obj, 1)) {
                 goto equip;
             }
-            j += 1;
-        } while (j < 4);
+        }
         return NULL;
     }
 equip:
     ((ItemSlot_51D0 *)slot)->used = 1;
     return fn_8009542C(arg0, -1);
 }
-#pragma opt_common_subs reset
+#pragma pop
 
 #pragma use_lmw_stmw on
 typedef struct { u8 b[8]; } Slot8_542C;

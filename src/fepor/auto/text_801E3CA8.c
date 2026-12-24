@@ -1082,161 +1082,135 @@ void fn_801E3A60(void *arg0, u32 *hours, u32 *mins, u32 *secs);
 void fn_801E3B08(u8 *dst);
 #pragma global_optimizer reset
 #pragma opt_strength_reduction reset
-void fn_801E3CA8(void *arg0) {
+typedef struct {
+    u32 magic;
+    u32 version;
+    u64 time;       /* 0x08 */
+    u16 unk10;
+    u8 name[0x1E];  /* 0x12 */
+    u32 flags[4];   /* 0x30 */
+    u8 unk40, unk41, unk42, unk43, unk44, unk45, unk46, unk47;
+} SaveHeader;
+
+typedef struct {
+    u8 title[0x40];
+    u32 magic;      /* 0x40 */
+    u32 version;    /* 0x44 */
+    u32 serial;     /* 0x48 */
+    s32 size;       /* 0x4C */
+    u32 crc;        /* 0x50 */
+    u8 pad54[0x1C];
+    SaveHeader header; /* 0x70 */
+} SaveSlot;
+
+static inline void SaveHeader_CopyName(SaveHeader *dst, const SaveHeader *src) {
+    int i;
+    for (i = 0; i < 0x1E; i++) dst->name[i] = src->name[i];
+}
+
+static inline s32 SaveHeader_NameLen(const SaveHeader *h) {
+    int i;
+    for (i = 0; i < 0x1E; i++) {
+        if (h->name[i] == 0) break;
+    }
+    return i;
+}
+
+static inline void SaveHeader_ClearFlags(SaveHeader *h) {
+    h->flags[0] = h->flags[1] = h->flags[2] = h->flags[3] = 0;
+}
+
+static inline void SaveHeader_AddFlags(SaveHeader *h, const SaveHeader *src) {
+    int i;
+    for (i = 0; i < 4; i++) h->flags[i] |= src->flags[i];
+}
+
+/* Serial number of the save at this offset in the card image; an implausible one counts as 0. */
+static inline u32 SerialAt(s32 off) {
+    extern u8 *lbl_803682F0;
+    u32 size = ((SaveSlot *)(lbl_803682F0 + off))->serial;
+    return size > 0x100000U ? 0 : size;
+}
+
+/* Highest serial number of the six chapter saves (0x4000 bytes each) and of the two
+ * 0x6000 copies of the suspended game. */
+static inline u32 Save_MaxSerial(void) {
+    u32 best = 0;
+    int i;
+    for (i = 0; i < 6; i++) {
+        if (best < SerialAt(0x2000 + i * 0x4000)) best = SerialAt(0x2000 + i * 0x4000);
+    }
+    for (i = 0; i < 2; i++) {
+        if (best < SerialAt(0x1A000 + i * 0x6000)) best = SerialAt(0x1A000 + i * 0x6000);
+    }
+    return best;
+}
+
+/* Title of the slot on the memory card screen: the game's name, then date and time. */
+static inline void SaveSlot_SetTitle(SaveSlot *slot, const SaveHeader *header) {
     void *fn_8000E0E4(void *);
-    void ConsolePrintf(void *, s32, ...);
-    void *MemAlloc(s32, void *, s32);
-    void fn_800C4588(void *);
-    void fn_800EC1F8(void *);
-    u32 fn_800EC0A4(void*, void*, s32);
     s64 OSGetTime(void);
     void OSTicksToCalendarTime(s64, void *);
     void snprintf(void *, s32, void *, ...);
     s32 strlen(void *);
     void *memcpy(void *, void *, s32);
-    extern void *lbl_803682F0;
     extern u8 lbl_8027E980[];
-    u8 sp58[0x28];
     struct {
         s32 sec, min, hour, mday, mon, year;
         s32 wday, yday, msec, usec;
     } cal;
-    u8 sp10;
-    s32 i;
-    s32 j;
-    s32 off;
-    s32 ctr;
-    u32 best;
-    u32 clamped;
-    u32 w8;
-    u32 wC;
-    u8 *src;
-    void *buf;
-    u8 *dst;
-    u8 *tmpl;
+    u8 text[0x28];
+    u8 suffix[0x20];
+    int i;
     void *name;
 
-    j = 0;
-    tmpl = lbl_80331FB8;
-    src = tmpl;
-    *(u32 *)((u8 *)arg0 + 0x70) = *(u32 *)(tmpl + 0);
-    *(u32 *)((u8 *)arg0 + 0x74) = *(u32 *)(tmpl + 4);
-    w8 = *(u32 *)(tmpl + 8);
-    wC = *(u32 *)(tmpl + 0xC);
-    *(u32 *)((u8 *)arg0 + 0x7C) = wC;
-    *(u32 *)((u8 *)arg0 + 0x78) = w8;
-    *(u16 *)((u8 *)arg0 + 0x80) = *(u16 *)(tmpl + 0x10);
-    ((u8 *)arg0)[0xB0] = tmpl[0x40];
-    ((u8 *)arg0)[0xB1] = tmpl[0x41];
-    ((u8 *)arg0)[0xB2] = tmpl[0x42];
-    ((u8 *)arg0)[0xB3] = tmpl[0x43];
-    ((u8 *)arg0)[0xB4] = tmpl[0x44];
-    ((u8 *)arg0)[0xB7] = tmpl[0x47];
-    dst = (u8 *)arg0 + 0x70;
-    for (ctr = 5; ctr != 0; ctr--) {
-        u8 *p = dst + j + 0x12;
-        u8 *s = src + 0x12;
-        j += 6;
-        p[0] = s[0];
-        p[1] = s[1];
-        p[2] = s[2];
-        p[3] = s[3];
-        p[4] = s[4];
-        p[5] = s[5];
-        src += 6;
-    }
-    *(u32 *)(dst + 0x3C) = 0;
-    *(u32 *)(dst + 0x38) = 0;
-    *(u32 *)(dst + 0x34) = 0;
-    *(u32 *)(dst + 0x30) = 0;
-    src = lbl_80331FB8;
-    *(u32 *)(dst + 0x30) |= *(u32 *)(src + 0x30);
-    *(u32 *)(dst + 0x34) |= *(u32 *)(src + 0x34);
-    *(u32 *)(dst + 0x38) |= *(u32 *)(src + 0x38);
-    *(u32 *)(dst + 0x3C) |= *(u32 *)(src + 0x3C);
-    best = 0;
-    off = 0x2000;
-    for (ctr = 2; ctr != 0; ctr--) {
-        clamped = save_slot_size(((u8 *)lbl_803682F0) + off);
-        if (best < clamped) {
-            best = save_slot_size(((u8 *)lbl_803682F0) + off);
-        }
-        off += 0x4000;
-        clamped = save_slot_size(((u8 *)lbl_803682F0) + off);
-        if (best < clamped) {
-            best = save_slot_size(((u8 *)lbl_803682F0) + off);
-        }
-        off += 0x4000;
-        clamped = save_slot_size(((u8 *)lbl_803682F0) + off);
-        if (best < clamped) {
-            best = save_slot_size(((u8 *)lbl_803682F0) + off);
-        }
-        off += 0x4000;
-    }
-    clamped = save_slot_size(((u8 *)lbl_803682F0) + 0x1A000);
-    if (best < clamped) {
-        best = save_slot_size(((u8 *)lbl_803682F0) + 0x1A000);
-    }
-    clamped = save_slot_size(((u8 *)lbl_803682F0) + 0x20000);
-    if (best < clamped) {
-        best = save_slot_size(((u8 *)lbl_803682F0) + 0x20000);
-    }
-    *(u32 *)((u8 *)arg0 + 0x48) = best + 1;
-    j = 0;
-    for (ctr = 2; ctr != 0; ctr--) {
-        u8 *p = (u8 *)arg0 + j;
-        j += 8;
-        p[0] = 0x20; p[1] = 0x20; p[2] = 0x20; p[3] = 0x20;
-        p[4] = 0x20; p[5] = 0x20; p[6] = 0x20; p[7] = 0x20;
-        p = (u8 *)arg0 + j;
-        j += 8;
-        p[0] = 0x20; p[1] = 0x20; p[2] = 0x20; p[3] = 0x20;
-        p[4] = 0x20; p[5] = 0x20; p[6] = 0x20; p[7] = 0x20;
-        p = (u8 *)arg0 + j;
-        j += 8;
-        p[0] = 0x20; p[1] = 0x20; p[2] = 0x20; p[3] = 0x20;
-        p[4] = 0x20; p[5] = 0x20; p[6] = 0x20; p[7] = 0x20;
-        p = (u8 *)arg0 + j;
-        j += 8;
-        p[0] = 0x20; p[1] = 0x20; p[2] = 0x20; p[3] = 0x20;
-        p[4] = 0x20; p[5] = 0x20; p[6] = 0x20; p[7] = 0x20;
-    }
+    for (i = 0; i < 0x40; i++) slot->title[i] = ' ';
     name = fn_8000E0E4(lbl_8027E980 + 0x1C7);
-    i = 0;
-    for (ctr = 3; ctr != 0; ctr--) {
-        if (tmpl[0x12] == 0) break;
-        if (tmpl[0x13] == 0) break;
-        tmpl += 1;
-        if (tmpl[0x13] == 0) break;
-        tmpl += 1;
-        if (tmpl[0x13] == 0) break;
-        tmpl += 1;
-        if (tmpl[0x13] == 0) break;
-        tmpl += 1;
-        if (tmpl[0x13] == 0) break;
-        tmpl += 1;
-        if (tmpl[0x13] == 0) break;
-        tmpl += 1;
-        if (tmpl[0x13] == 0) break;
-        tmpl += 1;
-        if (tmpl[0x13] == 0) break;
-        tmpl += 1;
-        if (tmpl[0x13] == 0) break;
-        tmpl += 1;
-        tmpl += 1;
-        i += 9;
-    }
+    SaveHeader_NameLen(header);
     OSTicksToCalendarTime(OSGetTime(), &cal);
-    sp10 = 0;
-    cal.mon += 1;
-    snprintf(sp58, 0x20, lbl_8027E980 + 0x1D0, cal.mon, cal.mday, cal.year % 100, cal.hour, cal.min, &sp10);
-    memcpy(arg0, name, strlen(name));
-    memcpy((u8 *)arg0 + 0x20, sp58, strlen(sp58));
+    cal.mon++;
+    suffix[0] = 0;
+    snprintf(text, 0x20, lbl_8027E980 + 0x1D0, cal.mon, cal.mday, cal.year % 100, cal.hour, cal.min, suffix);
+    memcpy(slot->title, name, strlen(name));
+    memcpy(slot->title + 0x20, text, strlen(text));
+}
+
+/* Fill in the header of a save slot before it goes to the memory card. */
+void fn_801E3CA8(void *arg0) {
+    void ConsolePrintf(void *, s32, ...);
+    void *MemAlloc(s32, void *, s32);
+    void fn_800C4588(void *);
+    void fn_800EC1F8(void *);
+    u32 fn_800EC0A4(void*, void*, s32);
+    extern u8 lbl_8027E980[];
+    SaveHeader *src;
+    void *buf;
+    SaveHeader *dst;
+    SaveSlot *slot;
+
+    slot = arg0;
+    dst = &slot->header;
+    src = (SaveHeader *)lbl_80331FB8;
+    dst->magic = src->magic;
+    dst->version = src->version;
+    dst->time = src->time;
+    dst->unk10 = src->unk10;
+    dst->unk40 = src->unk40;
+    dst->unk41 = src->unk41;
+    dst->unk42 = src->unk42;
+    dst->unk43 = src->unk43;
+    dst->unk44 = src->unk44;
+    dst->unk47 = src->unk47;
+    SaveHeader_CopyName(dst, src);
+    SaveHeader_ClearFlags(dst);
+    SaveHeader_AddFlags(dst, (SaveHeader *)lbl_80331FB8);
+    slot->serial = Save_MaxSerial() + 1;
+    SaveSlot_SetTitle(slot, src);
     buf = MemAlloc(0x400, lbl_8027E980 + 0x14E, 0);
     fn_800EC1F8(buf);
-    *(u32 *)((u8 *)arg0 + 0x50) = fn_800EC0A4(buf, dst, *(s32 *)((u8 *)arg0 + 0x4C) - 0x70);
+    slot->crc = fn_800EC0A4(buf, dst, slot->size - 0x70);
     fn_800C4588(buf);
-    ConsolePrintf(lbl_8027E980 + 0x1E9, *(s32 *)((u8 *)arg0 + 0x50));
+    ConsolePrintf(lbl_8027E980 + 0x1E9, slot->crc);
 }
 u32 fn_801E417C(void *arg0);
 

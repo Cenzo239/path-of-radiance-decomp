@@ -1,32 +1,6 @@
 // Segment 0x80094cdc-0x80095070 of fepor unit text_80092438 (tools/carve.py).
 /* Functions from 0x8007C5E4 to 0x8009F0BC, found by decomp-toolkit. */
 #include "common.h"
-static inline u8 Item_CheckUnitFlags(void *unit, u64 flags) {
-    u8 fn_80105BC0(void *, s32);
-    if (flags & 0x200) {
-        if (fn_80105BC0(((struct UnitSk_4CDC { u8 pad[0x1BC]; u8 skills[4]; } *)unit)->skills, 9)) return 1;
-        return 0;
-    }
-    if (((*((u8 *)unit + 0x1A5) >> 4) & 7) == 0) return 1;
-    if (flags & 2) return 0;
-    if (flags & 4) return 0;
-    if (flags & 0x40) return 1;
-    return 1;
-}
-
-static inline u8 Item_CheckUse(void *unit, void *item, u64 flags, u64 mask) {
-    u8 fn_800940B0(void *, void *);
-    if (!(flags & mask)) return 0;
-    if (!fn_800940B0(unit, item)) return 0;
-    return 1;
-}
-static inline u8 Item_CheckUseMask(void *unit, void *item, u64 flags, u64 mask) {
-    u8 fn_800940B0(void *, void *);
-    if (!(flags & mask)) return 0;
-    if (!Item_CheckUnitFlags(unit, flags)) return 0;
-    if (!fn_800940B0(unit, item)) return 0;
-    return 1;
-}
 #include "global.h"
 extern void* lbl_803674E8;
 extern f32 lbl_803696C8;
@@ -169,97 +143,131 @@ s32 fn_80094ABC(void *arg0, void **arg1);
 
 s32 fn_80094C10(s32 unit, void *item);
 typedef struct ItemSlot_4CDC { void *item; u8 pad4; u8 used : 1; u8 rest : 7; u8 pad6[2]; } ItemSlot_4CDC;
-static inline u8 Item_CheckStaff(void *unit, void *item) {
+typedef struct UnitSk_4CDC { u8 pad0[0x1A5]; u8 status; u8 pad1A6[0x16]; u8 skills[4]; } UnitSk_4CDC;
+
+/* Same test as fn_80094614. */
+static inline u8 UnitFlags_4CDC(void *unit, u64 flags) {
+    u8 fn_80105BC0(void *, s32);
+    if (flags & 0x200) {
+        if (fn_80105BC0(((UnitSk_4CDC *)unit)->skills, 9)) return 1;
+        return 0;
+    }
+    if (((((UnitSk_4CDC *)unit)->status >> 4) & 7) == 0) return 1;
+    if (flags & 2) return 0;
+    if (flags & 4) return 0;
+    if (flags & 0x40) return 1;
+    return 1;
+}
+
+static inline u8 Use_4CDC(void *unit, void *item, u64 flags, u64 mask) {
+    u8 fn_800940B0(void *, void *);
+    if (!(flags & mask)) return 0;
+    if (!fn_800940B0(unit, item)) return 0;
+    return 1;
+}
+static inline u8 UseMask_4CDC(void *unit, void *item, u64 mask) {
+    u8 fn_800940B0(void *, void *);
+    if (!(*(u64 *)((u8 *)item + 0x38) & mask)) return 0;
+    if (!UnitFlags_4CDC(unit, *(u64 *)((u8 *)item + 0x38))) return 0;
+    if (!fn_800940B0(unit, item)) return 0;
+    return 1;
+}
+
+#pragma push
+#pragma use_lmw_stmw off
+#pragma optimization_level 4
+#pragma opt_loop_invariants off
+/* fn_800951D0, inlined below. */
+/* The ternary keeps the 0/1 value as a real result (neg/or/srwi). */
+static inline s32 HasItem_4CDC(void *item) {
+    return item ? 1 : 0;
+}
+static inline void *EquipWeapon(void *arg0, s32 arg1) {
+    void **fn_80037BBC(void *, s32);
+    void *fn_8009542C(void *, s32);
+    u8 fn_80105BC0(void *, s32);
+    s32 i;
+    void *obj;
+    void **slot;
+    s32 j;
+
+    if (fn_80105BC0((u8 *)arg0 + 0x1BC, 8) != 0) {
+        return fn_80037BBC(arg0, 0);
+    }
+    for (i = 0; i < 4; i++) {
+        ((ItemSlot_4CDC *)fn_80037BBC(arg0, i))->used = 0;
+    }
+    if (arg1 >= 0) {
+        slot = fn_80037BBC(arg0, arg1);
+        if (!Use_4CDC(arg0, *slot, *(u64 *)((u8 *)*slot + 0x38), 1)) {
+            return NULL;
+        }
+    } else {
+        for (j = 0; j < 4; j++) {
+            slot = fn_80037BBC(arg0, j);
+            obj = *slot;
+            if (HasItem_4CDC(obj) == 0) {
+                break;
+            }
+            if (UseMask_4CDC(arg0, obj, 1)) {
+                goto equip;
+            }
+        }
+        return NULL;
+    }
+equip:
+    ((ItemSlot_4CDC *)slot)->used = 1;
+    return fn_8009542C(arg0, -1);
+}
+typedef struct UnitItems_4CDC { u8 pad[0x1EC]; ItemSlot_4CDC staffs[4]; } UnitItems_4CDC;
+static inline u8 Staff_4CDC(void *unit, void *item) {
     u8 fn_800940B0(void *, void *);
     if (*(u64 *)((u8 *)item + 0x38) & 0x10) return fn_800940B0(unit, item);
     return 0;
 }
-#pragma use_lmw_stmw off
-#pragma optimization_level 2
-#pragma opt_common_subs off
-void *fn_80094CDC(void *arg0, s32 arg1) {
-    void **fn_80037BBC(void *, s32);
-    u8 fn_800940B0(void *, void *);
-    void *fn_8009542C(void *, s32);
-    u8 fn_80105BC0(void *, s32);
-    void *entry;
-    s32 cnt;
-    u8 result;
-    void **slot;
-    u8 *base;
-    s32 i;
+/* fn_80095070, inlined below. */
+static inline void *EquipStaff(void *arg0, s32 arg1) {
     void *obj;
+    ItemSlot_4CDC *slot;
+    int i;
+    u8 *p;
 
-    if (arg1 < 4) {
-        if (fn_80105BC0((u8 *)arg0 + 0x1BC, 8) != 0) {
-            return fn_80037BBC(arg0, 0);
+    ((UnitItems_4CDC *)arg0)->staffs[0].used = 0;
+    ((UnitItems_4CDC *)arg0)->staffs[1].used = 0;
+    ((UnitItems_4CDC *)arg0)->staffs[2].used = 0;
+    ((UnitItems_4CDC *)arg0)->staffs[3].used = 0;
+    if (arg1 >= 0) {
+        slot = &((UnitItems_4CDC *)arg0)->staffs[arg1];
+        if (Staff_4CDC(arg0, slot->item)) {
+            slot->used = 1;
+            return slot;
         }
-        i = 0;
-        do {
-            ((ItemSlot_4CDC *)fn_80037BBC(arg0, i))->used = 0;
-            i += 1;
-        } while (i < 4);
-        if (arg1 >= 0) {
-            slot = fn_80037BBC(arg0, arg1);
-            if (Item_CheckUse(arg0, (*slot), *(u64 *)((u8 *)(*slot) + 0x38), 1) == 0) {
-                return NULL;
+        return NULL;
+    } else {
+        ItemSlot_4CDC *slot;
+        for (i = 0, p = arg0; i < 4; i++, p += 8) {
+            slot = (ItemSlot_4CDC *)(p + 0x1EC);
+            obj = slot->item;
+            if (HasItem_4CDC(obj) == 0) {
+                break;
             }
-        } else {
-            arg1 = 0;
-            do {
-                slot = fn_80037BBC(arg0, arg1);
-                obj = *slot;
-                if (((u32)(-(s32)obj | (s32)obj) >> 31) == 0) {
-                    break;
-                }
-                result = Item_CheckUseMask(arg0, obj, *(u64 *)((u8 *)obj + 0x38), 1);
-                if (result != 0) {
-                    goto found;
-                }
-                arg1++;
-            } while (arg1 < 4);
-            return NULL;
+            if (Staff_4CDC(arg0, obj)) {
+                slot->used = 1;
+                return slot;
+            }
         }
-    found:
-        ((ItemSlot_4CDC *)slot)->used = 1;
-        return fn_8009542C(arg0, -1);
+        return NULL;
     }
-
-    cnt = 0;
-    ((ItemSlot_4CDC *)((u8 *)arg0 + 0x1EC))[0].used = 0;
-    ((ItemSlot_4CDC *)((u8 *)arg0 + 0x1EC))[1].used = 0;
-    ((ItemSlot_4CDC *)((u8 *)arg0 + 0x1EC))[2].used = 0;
-    ((ItemSlot_4CDC *)((u8 *)arg0 + 0x1EC))[3].used = 0;
-    if (arg1 - 4 >= 0) {
-        arg1 = ((arg1 - 4) << 3) + 0x1EC;
-        entry = (u8 *)arg0 + arg1;
-        if (Item_CheckStaff(arg0, (*(void **)entry))) {
-            ((ItemSlot_4CDC *)entry)->used = 1;
-        } else {
-            entry = NULL;
-        }
-        goto done;
-    }
-    base = arg0;
-    do {
-        entry = base + 0x1EC;
-        if (((u32)(-(s32)(*(void **)(base + 0x1EC)) | (s32)(*(void **)(base + 0x1EC))) >> 31) == 0) {
-            break;
-        }
-        if (Item_CheckStaff(arg0, (*(void **)(base + 0x1EC)))) {
-            ((ItemSlot_4CDC *)entry)->used = 1;
-            goto done;
-        }
-        cnt++;
-        base += 8;
-    } while (cnt < 4);
-    entry = NULL;
-done:
-    return entry;
 }
-#pragma opt_common_subs reset
-#pragma optimization_level reset
-#pragma use_lmw_stmw reset
+
+void *fn_80094CDC(void *arg0, s32 arg1) {
+    if (arg1 < 4) {
+        return EquipWeapon(arg0, arg1);
+    } else {
+        return EquipStaff(arg0, arg1 - 4);
+    }
+}
+#pragma pop
 #pragma use_lmw_stmw off
 #pragma optimization_level 2
 void *fn_80095070(void *arg0, s32 arg1);

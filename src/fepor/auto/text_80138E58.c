@@ -818,9 +818,8 @@ extern "C" void fn_80138E58(void *self, void *other) {
 
 #pragma cplusplus on
 #pragma use_lmw_stmw on
-extern "C" void fn_80139084(void *arg0, s32 arg1) {
-    struct Node;
-    struct Obj {
+    struct Node_80139084;
+    struct Grid_80139084 {
         virtual void v0()=0; virtual void v1()=0; virtual void v2()=0;
         virtual void v3(s32)=0; virtual void v4()=0; virtual void v5()=0;
         virtual void v6()=0; virtual void v7()=0; virtual void v8()=0;
@@ -843,9 +842,10 @@ extern "C" void fn_80139084(void *arg0, s32 arg1) {
         s16 rect[4];
         u32 a70;
         u8 pad74[4];
-        Node *list;
+        Node_80139084 *list;
     };
-    struct Node { Node *prev; Node *next; void *obj; void *spr; };
+    struct Node_80139084 { Node_80139084 *prev; Node_80139084 *next; void *obj; void *spr; };
+extern "C" void fn_80139084(Grid_80139084 *self, s32 arg) {
     void fn_8013A5A0(void *, s32);
     void fn_8013F748(void *, s16 *, s16 *);
     void PSMTXRotRad(void *, s32, f32);
@@ -884,37 +884,30 @@ extern "C" void fn_80139084(void *arg0, s32 arg1) {
     s16 s16v;
     s16 rows;
     s16 y;
-    s32 t32;
-    s32 index;
+    s16 index;
     s16 h;
     s16 col;
     s16 s18;
     s16 w;
-    Node *node;
+    Node_80139084 *node;
     f32 baseX;
     s16 sign;
     s16 row;
     s16 rowH16;
     s32 e32;
-    s32 n32;
-    s16 endrow;
+    s16 n32;
     s32 w32;
     s16 x;
     s16 *rect;
-    s32 rows32;
+    s16 rows32;
     s16 width;
-    Obj *self;
     s32 visible;
     s32 conv;
     s32 rowH;
-    s32 arg;
     s32 xpos;
-    s16 t;
     s16 scroll;
     f32 baseY;
     void *spr;
-    self = (Obj *)arg0;
-    arg = arg1;
     sp8 = *(s32 *)((u8 *)self + 0x12);
     spC = *(s32 *)((u8 *)self + 0x16);
     s14 = *((s16 *)&sp8 + 1);
@@ -941,20 +934,11 @@ extern "C" void fn_80139084(void *arg0, s32 arg1) {
 
     rows32 = (s16)self->a58;
     visible = self->v13();
-    {
-        s16 page0 = self->a56;
-        index = (s16)(page0 * self->a58);
-    }
+    index = self->a56 * self->a58;
     w32 = self->v11();
     rowH = (s16)self->a5a;
     conv = (s32)self->a5c;
-    if ((s16)conv < 0) {
-        t32 = -1;
-    } else {
-        t = (s16)conv;
-        t32 = (u32)(-(s32)t & ~(s32)t) >> 31;
-    }
-    sign = (s16)t32;
+    sign = (s16)conv < 0 ? -1 : ((s16)conv > 0 ? 1 : 0);
     if (sign > 0 && index - (s16)rows32 >= 0) {
         index -= rows32;
     }
@@ -991,15 +975,14 @@ extern "C" void fn_80139084(void *arg0, s32 arg1) {
         ++e32;
     }
     rowH16 = (s16)rowH;
-    endrow = (s16)e32;
     scroll = (s16)conv;
     width = (s16)w32;
-    rows = (s16)rows32;
-    for (; row < endrow; ++row) {
-        col = 0;
-        xpos = 0;
-        y = (s16)(scroll + self->a5a + self->a64 + row * rowH16);
-        while (col < rows) {
+    for (; row < (s16)e32; ++row) {
+        s32 t = row * rowH16;
+        t += self->a64;
+        s32 t2 = t + self->a5a;
+        y = (s16)(scroll + t2);
+        for (col = 0, xpos = 0; col < (s16)rows32; col++, index++) {
             if ((u32)(s16)index >= self->a70) goto done;
             x = (s16)(xpos + self->a62 + 0x10);
             baseX = (f32)(x + self->unkA);
@@ -1023,8 +1006,6 @@ extern "C" void fn_80139084(void *arg0, s32 arg1) {
             fn_80007884();
             node = node->next;
             xpos += width;
-            ++col;
-            ++index;
         }
     }
 done:

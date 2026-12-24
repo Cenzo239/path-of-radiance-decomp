@@ -127,128 +127,44 @@ f32 fn_800233D0(void *arg0, s8 arg1, s8 arg2, u8 arg3) {
 }
 
 #pragma fp_contract on
-f32 fn_80023430(void *arg0, f32 x, f32 y) {
-    void PSVECCrossProduct(f32 *, f32 *, f32 *);
-    extern u8 lbl_80268CE8[];
-    extern f32 lbl_80368D88;
-    f32 sp5C[3];
-    f32 sp50[3];
-    f32 sp44[3];
-    f32 sp38[3];
-    f32 sp34;
-    f32 sp2C;
-    f32 sp30;
-    f32 sp28;
-    f32 sp20;
-    f32 sp24;
-    f32 sp1C;
-    f32 sp14;
-    f32 sp18;
-    f32 sp10;
-    f32 sp8;
-    f32 spC;
-    u8 *tbl;
-    s32 iy_i;
-    s32 ix_i;
-    s32 six;
-    s32 siy;
+#pragma cplusplus on
+#pragma gcc_extensions on
+/* .rodata of this translation unit before the vectors of fn_80023430 (a string table) */
+static const u32 *RodataPad_80268CE8(void) { static const u32 pad[7] = {0}; return pad; }
+typedef struct { f32 x, y, z; } Vec3_80023430;
+typedef struct { s16 h[4]; } TileHeights_80023430; /* corners (0,0), (1,0), (0,1), (1,1) */
+typedef struct {
+    u8 pad[0x142D4];
+    TileHeights_80023430 tiles[64 * 64];
     f32 scale;
-    f32 h;
-    u8 *cell;
-    u8 *base2;
-    f32 t;
-    f32 f0;
-    f32 f1;
-    f32 nz;
-
-    tbl = lbl_80268CE8;
-    ix_i = (s32)x;
-    iy_i = (s32)y;
-    six = (s8)ix_i;
-    siy = (s8)iy_i;
-    if (((y + (x - (f32)six)) - (f32)siy) > lbl_80368D88) {
-        u32 w24, w1c, w20, w30, w28, w2c;
-        s16 ha, hb, hc;
-        base2 = (u8 *)arg0 + 0x20000;
-        cell = (u8 *)arg0 + 0x10000 + ((six + (siy << 6)) * 8);
-        w24 = *(u32 *)(tbl + 0x24);
-        w1c = *(u32 *)(tbl + 0x1C);
-        ha = *(s16 *)(cell + 0x42DA);
-        hb = *(s16 *)(cell + 0x42D8);
-        scale = *(f32 *)(base2 - 0x3D2C);
-        w20 = *(u32 *)(tbl + 0x20);
-        w30 = *(u32 *)(tbl + 0x30);
-        h = (f32)ha * scale;
-        w28 = *(u32 *)(tbl + 0x28);
-        w2c = *(u32 *)(tbl + 0x2C);
-        t = (f32)hb * scale;
-        *(u32 *)&sp34 = w24;
-        *(u32 *)&sp5C[0] = w1c;
-        *(u32 *)&sp5C[1] = w20;
-        *(u32 *)&sp28 = w30;
-        sp34 = t - h;
-        *(u32 *)&sp2C = w1c;
-        *(u32 *)&sp5C[2] = *(u32 *)&sp34;
-        *(u32 *)&sp30 = w20;
-        hc = *(s16 *)(cell + 0x42D6);
-        *(u32 *)&sp20 = w28;
-        *(u32 *)&sp24 = w2c;
-        *(u32 *)&sp50[0] = w28;
-        *(u32 *)&sp50[1] = w2c;
-        t = (f32)hc * scale;
-        sp28 = t - h;
-        *(u32 *)&sp50[2] = *(u32 *)&sp28;
-        PSVECCrossProduct(sp5C, sp50, sp5C);
-        f0 = sp5C[1] * y;
-        f0 = f0 + sp5C[0] * x;
-        nz = sp5C[2];
-        f1 = sp5C[1] * (f32)(siy + 1);
-        f1 = f1 + sp5C[0] * (f32)(six + 1);
-        f1 = -(f1 + nz * h);
-        return -(f1 + f0) / nz;
-    }
-    {
-        u32 w3c, w34, w38, w48, w40, w44;
-        s16 ha, hb, hc;
-        base2 = (u8 *)arg0 + 0x20000;
-        cell = (u8 *)arg0 + 0x10000 + ((six + (siy << 6)) * 8);
-        w3c = *(u32 *)(tbl + 0x3C);
-        w34 = *(u32 *)(tbl + 0x34);
-        ha = *(s16 *)(cell + 0x42D4);
-        hb = *(s16 *)(cell + 0x42D6);
-        scale = *(f32 *)(base2 - 0x3D2C);
-        w38 = *(u32 *)(tbl + 0x38);
-        w48 = *(u32 *)(tbl + 0x48);
-        h = (f32)ha * scale;
-        w40 = *(u32 *)(tbl + 0x40);
-        w44 = *(u32 *)(tbl + 0x44);
-        t = (f32)hb * scale;
-        *(u32 *)&sp1C = w3c;
-        *(u32 *)&sp44[0] = w34;
-        *(u32 *)&sp44[1] = w38;
-        *(u32 *)&sp10 = w48;
-        sp1C = t - h;
-        *(u32 *)&sp14 = w34;
-        *(u32 *)&sp44[2] = *(u32 *)&sp1C;
-        *(u32 *)&sp18 = w38;
-        hc = *(s16 *)(cell + 0x42D8);
-        *(u32 *)&sp8 = w40;
-        *(u32 *)&spC = w44;
-        *(u32 *)&sp38[0] = w40;
-        *(u32 *)&sp38[1] = w44;
-        t = (f32)hc * scale;
-        sp10 = t - h;
-        *(u32 *)&sp38[2] = *(u32 *)&sp10;
-        PSVECCrossProduct(sp44, sp38, sp44);
-        f0 = sp44[1] * y;
-        f0 = f0 + sp44[0] * x;
-        nz = sp44[2];
-        f1 = sp44[1] * (f32)siy;
-        f1 = f1 + sp44[0] * (f32)six;
-        f1 = -(f1 + nz * h);
-        return -(f1 + f0) / nz;
+} HeightMap_80023430;
+extern "C" void PSVECCrossProduct(const Vec3_80023430 *, const Vec3_80023430 *, Vec3_80023430 *);
+static inline f32 Corner_80023430(HeightMap_80023430 *map, s8 x, s8 y, u8 corner) {
+    f32 h = map->tiles[x + (y << 6)].h[corner];
+    return h * map->scale;
+}
+/* Ground height at (x, y): the plane through the three corners of the tile half it lies in. */
+extern "C" f32 fn_80023430(HeightMap_80023430 *map, f32 x, f32 y) {
+    s32 ix = (s32)x;
+    s32 iy = (s32)y;
+    if ((x - (s8)ix) + y - (s8)iy > 1.0f) {
+        f32 h = Corner_80023430(map, ix, iy, 3);
+        Vec3_80023430 n = (Vec3_80023430){-1.0f, 0.0f, Corner_80023430(map, ix, iy, 2) - h};
+        Vec3_80023430 v = (Vec3_80023430){0.0f, -1.0f, Corner_80023430(map, ix, iy, 1) - h};
+        PSVECCrossProduct(&n, &v, &n);
+        f32 d = -(n.x * ((s8)ix + 1) + n.y * ((s8)iy + 1) + n.z * h);
+        return -(d + (n.x * x + n.y * y)) / n.z;
+    } else {
+        f32 h = Corner_80023430(map, ix, iy, 0);
+        Vec3_80023430 n = (Vec3_80023430){1.0f, 0.0f, Corner_80023430(map, ix, iy, 1) - h};
+        Vec3_80023430 v = (Vec3_80023430){0.0f, 1.0f, Corner_80023430(map, ix, iy, 2) - h};
+        PSVECCrossProduct(&n, &v, &n);
+        f32 d = -(n.x * (s8)ix + n.y * (s8)iy + n.z * h);
+        return -(d + (n.x * x + n.y * y)) / n.z;
     }
 }
+#pragma gcc_extensions reset
+#pragma cplusplus reset
 #pragma fp_contract reset
 extern f32 lbl_80368D8C;
 #pragma global_optimizer off

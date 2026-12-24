@@ -411,17 +411,76 @@ void fn_80166CB0(s32 arg0);
 
 
 s32 fn_80166D8C(void *);
+/* Split arg1's text at newlines into 64-byte line buffers at r31+4; store the line count (+0xD0) and widest line (+0xD4). */
+static inline void MeasureTextLines_80167190(void *r31, void *arg1)
+{
+  u8 *fn_8000E0E4(void *);
+  s32 fn_80010B78(void *, s32, f32);
+  void *memcpy(void *, void *, u32);
+  u8 *var_r26;
+  s32 var_r27;
+  s32 var_r28;
+  s32 var_r29;
+  u8 *var_r30;
+  u8 *var_r4;
+  u8 temp_r3;
+  s32 temp_r3_2;
+  var_r30 = fn_8000E0E4(arg1);
+  var_r29 = 0;
+  var_r26 = ((u8 *) r31) + (var_r29 << 6);
+  ((u8 *) r31)[4] = var_r29;
+  /* copy chain (inline, global optimizer off): li r28; mr r27,r28 */
+  var_r28 = var_r29;
+  var_r4 = var_r30;
+  ((u8 *) r31)[0x44] = var_r29;
+  var_r27 = var_r28;
+  ((u8 *) r31)[0x84] = var_r29;
+  goto loop_3;
+  loop_3:
+  temp_r3 = var_r30[0];
+
+  /* the text's last line (ended by NUL, not '\n') is measured too */
+  if ((((s8) temp_r3) != 0) && (((s8) var_r30[0]) != 0xa))
+  {
+    goto advance_char;
+  }
+  if (var_r28 > 0)
+  {
+    memcpy(var_r26 + 4, var_r4, (u32) var_r28);
+  }
+  (var_r26 + 4)[var_r28] = 0;
+  temp_r3_2 = fn_80010B78(var_r26 + 4, -1, (1.0f));
+  var_r26 += 0x40;
+  var_r27 += 1;
+  if (temp_r3_2 > var_r29)
+  {
+    var_r29 = temp_r3_2;
+  }
+  if (((s8) var_r30[0]) == 0)
+  {
+    goto done;
+  }
+  var_r30 += 1;
+  var_r28 = 0;
+  var_r4 = var_r30;
+  goto loop_3;
+  advance_char:
+  var_r30 += 1;
+
+  var_r28 += 1;
+  goto loop_3;
+  done:
+  *((s32 *) (((u8 *) r31) + 0xd0)) = var_r27;
+
+  *((s32 *) (((u8 *) r31) + 0xd4)) = var_r29;
+}
+
 #pragma use_lmw_stmw on
 #pragma push
-#pragma optimization_level 4
 #pragma global_optimizer off
-#pragma opt_strength_reduction off
 void fn_80166DD0(void *arg0, void **arg1, f32 farg0, f32 farg1) {
-    u8 *fn_8000E0E4(void *);
     void *fn_8001ED1C(void *);
-    s32 fn_80010B78(void *, s32, f32);
     void *fn_8001CB64(void **);
-    void *memcpy(void *, void *, u32);
     extern const f32 lbl_8036A93C;
     extern const f32 lbl_8036A940;
     extern const f32 lbl_8036A948;
@@ -432,24 +491,14 @@ void fn_80166DD0(void *arg0, void **arg1, f32 farg0, f32 farg1) {
     extern const f32 lbl_8036A964;
     extern const f32 lbl_8036A96C;
 
-    u8 *var_r29;
-    s32 var_r28;
-    s32 var_r27;
-    s32 var_r26;
-    u8 *var_r25;
-    u8 *var_r4;
     f32 var_f5;
     f32 var_f6;
     f32 var_f7;
     f32 var_f2;
-    u8 temp_r3;
-    s32 temp_r3_2;
     u8 var_r0;
     u8 var_r0_2;
     u8 var_r0_3;
     u8 var_r0_4;
-    s32 var_idx;
-    u8 var_z;
     void *temp_r3_3;
     void *temp_r3_4;
     void *temp_r3_5;
@@ -461,48 +510,7 @@ void fn_80166DD0(void *arg0, void **arg1, f32 farg0, f32 farg1) {
         *(f32 *)((u8 *)arg0 + 0xec) = farg0;
         *(f32 *)((u8 *)arg0 + 0xf0) = farg1;
         *(void **)((u8 *)arg0 + 0xc8) = arg1;
-        var_r29 = fn_8000E0E4(fn_8001ED1C(*arg1));
-        var_r28 = 0;
-        ((u8 *)arg0)[4] = var_r28;
-        var_r27 = 0;
-        var_r4 = var_r29;
-        ((u8 *)arg0)[0x44] = var_r28;
-        var_r26 = var_r27;
-        var_r25 = (u8 *)arg0 + (var_r28 << 6);
-        ((u8 *)arg0)[0x84] = var_r28;
-loop_3:
-        temp_r3 = *var_r29;
-        if ((s8)temp_r3 != 0) {
-            if ((s8)temp_r3 != 0xa) {
-                goto advance_char;
-            }
-        }
-        if (var_r27 > 0) {
-            memcpy(var_r25 + 4, var_r4, (u32)var_r27);
-        }
-        var_idx = var_r27 + 4;
-        var_z = 0;
-        var_r25[var_idx] = var_z;
-        temp_r3_2 = fn_80010B78(var_r25 + 4, -1, (1.0f));
-        var_r25 += 0x40;
-        var_r26 += 1;
-        if (temp_r3_2 > var_r28) {
-            var_r28 = temp_r3_2;
-        }
-        if ((s8)var_r29[0] == 0) {
-            goto loop_done;
-        }
-        var_r29 += 1;
-        var_r27 = 0;
-        var_r4 = var_r29;
-        goto loop_3;
-advance_char:
-        var_r29 += 1;
-        var_r27 += 1;
-        goto loop_3;
-loop_done:
-        *(s32 *)((u8 *)arg0 + 0xd0) = var_r26;
-        *(s32 *)((u8 *)arg0 + 0xd4) = var_r28;
+        MeasureTextLines_80167190(arg0, fn_8001ED1C(*arg1));
         temp_r3_3 = *arg1;
         if (temp_r3_3 != 0) {
             var_r0 = *(u8 *)((u8 *)temp_r3_3 + 0x12);
@@ -588,70 +596,6 @@ after_type:
 #pragma use_lmw_stmw on
 #pragma push
 #pragma global_optimizer off
-/* Split arg1's text at newlines into 64-byte line buffers at r31+4; store the line count (+0xD0) and widest line (+0xD4). */
-static inline void MeasureTextLines_80167190(void *r31, void *arg1)
-{
-  u8 *fn_8000E0E4(void *);
-  s32 fn_80010B78(void *, s32, f32);
-  void *memcpy(void *, void *, u32);
-  u8 *var_r26;
-  s32 var_r27;
-  s32 var_r28;
-  s32 var_r29;
-  u8 *var_r30;
-  u8 *var_r4;
-  u8 temp_r3;
-  s32 temp_r3_2;
-  var_r30 = fn_8000E0E4(arg1);
-  var_r29 = 0;
-  var_r26 = ((u8 *) r31) + (var_r29 << 6);
-  ((u8 *) r31)[4] = var_r29;
-  /* copy chain (inline, global optimizer off): li r28; mr r27,r28 */
-  var_r28 = var_r29;
-  var_r4 = var_r30;
-  ((u8 *) r31)[0x44] = var_r29;
-  var_r27 = var_r28;
-  ((u8 *) r31)[0x84] = var_r29;
-  goto loop_3;
-  loop_3:
-  temp_r3 = var_r30[0];
-
-  /* the text's last line (ended by NUL, not '\n') is measured too */
-  if ((((s8) temp_r3) != 0) && (((s8) var_r30[0]) != 0xa))
-  {
-    goto advance_char;
-  }
-  if (var_r28 > 0)
-  {
-    memcpy(var_r26 + 4, var_r4, (u32) var_r28);
-  }
-  (var_r26 + 4)[var_r28] = 0;
-  temp_r3_2 = fn_80010B78(var_r26 + 4, -1, (1.0f));
-  var_r26 += 0x40;
-  var_r27 += 1;
-  if (temp_r3_2 > var_r29)
-  {
-    var_r29 = temp_r3_2;
-  }
-  if (((s8) var_r30[0]) == 0)
-  {
-    goto done;
-  }
-  var_r30 += 1;
-  var_r28 = 0;
-  var_r4 = var_r30;
-  goto loop_3;
-  advance_char:
-  var_r30 += 1;
-
-  var_r28 += 1;
-  goto loop_3;
-  done:
-  *((s32 *) (((u8 *) r31) + 0xd0)) = var_r27;
-
-  *((s32 *) (((u8 *) r31) + 0xd4)) = var_r29;
-}
-
 void fn_80167190(void *arg0, void *arg1, f32 farg0, f32 farg1)
 {
   extern f32 lbl_8036A93C;

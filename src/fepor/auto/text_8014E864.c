@@ -377,11 +377,9 @@ void fn_8014EFB8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
     extern s16 lbl_802939F0[];
     u8 *transform = (u8 *)arg0;
     u8 *renderFlags = (u8 *)arg1;
-    u8 *sprite;
     u8 *renderData = (u8 *)arg3;
     SprMtx work;
     SprMtx model;
-    u8 *p;
     SprMtx view;
     SprMtx center;
     SprMtx inv;
@@ -389,17 +387,14 @@ void fn_8014EFB8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
     SprMtx rot2;
     SprMtx rot1;
     SprMtx rot0;
-    f32 v2;
     SprMtx trans;
     SprMtx scale;
     SprMtx tex1;
-    s32 remaining;
     SprMtx texTrans1;
     SprMtx texRot1;
     SprMtx texScale1;
     SprMtx tmp2;
     SprMtx pos2;
-    u8 hasEffects;
     SprMtx tex2;
     SprMtx texTrans2;
     SprMtx texRot2;
@@ -410,28 +405,55 @@ void fn_8014EFB8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4)
     SprMtx texTrans3;
     SprMtx texRot3;
     SprMtx texScale3;
-    SprVec pos;
     u8 texObj[0x20];
     SprVec camDir;
     SprVec bbPos;
-    u8 *geometry;
-    u8 *anim;
-    u8 *effect;
+    SprVec pos;
+    s32 nc;
+    u8 *animc;
+    f32 v0c;
     u8 *camera;
-    s32 i;
-    s32 n;
-    s32 slot;
-    f32 v0;
-    f32 v1;
-    f32 v3;
-    f32 v4;
-    f32 factor;
-    f32 angle;
-    f32 x;
+    f32 hhb;
+    u8 *effect;
+    f32 v1a;
+    u8 *geometry;
+    f32 v4c;
     f32 y;
+    s32 slot;
+    f32 v4a;
+    f32 hhc;
+    f32 factora;
+    f32 v1b;
+    s32 remaining;
+    f32 v4b;
+    u8 hasEffects;
+    f32 v1c;
+    u8 *animb;
+    f32 v2b;
+    f32 v2c;
+    f32 v3a;
+    u8 *pc;
+    u8 *sprite;
+    s32 ib;
     f32 z;
-    f32 hw;
-    f32 hh;
+    u8 *anima;
+    f32 v0a;
+    s32 ia;
+    f32 factorb;
+    u8 *pb;
+    s32 nb;
+    f32 v2a;
+    f32 x;
+    f32 v3b;
+    s32 ic;
+    f32 hwb;
+    f32 v0b;
+    f32 angle;
+    f32 v3c;
+    f32 factorc;
+    f32 hwc;
+    f32 hwa;
+    f32 hha;
 
     if (*(u32 *)(renderData + 0x14) == 0)
         return;
@@ -527,67 +549,67 @@ haveModel:
         PSMTXConcat(center, view, work);
         PSMTXConcat(fn_80067FDC(), work, work);
         GXLoadPosMtxImm(work, 0);
-        for (i = 0; i < *(u16 *)(renderFlags + 0x1E); i++, sprite += 0x2C) {
+        for (ia = 0; ia < *(u16 *)(renderFlags + 0x1E); ia++, sprite += 0x2C) {
             if (sprite[0x28] == 0 || lbl_8036A838 == *(f32 *)(sprite + 0x18))
                 continue;
             if (hasEffects) {
-                v0 = *(f32 *)(effect + 0x18);
-                v1 = *(f32 *)(effect + 0x8);
-                v2 = *(f32 *)(effect + 0xC);
-                v3 = *(f32 *)(effect + 0x10);
-                v4 = *(f32 *)(effect + 0x14);
-                anim = *(u8 **)geometry;
-                if (anim != 0) {
-                    factor = (f32)*(s32 *)(geometry + 0x18) * *(f32 *)(sprite + 0x18);
-                    if (*(u32 *)(anim + 0x14) != 0)
-                        v0 = fn_80064164(geometry, *(s16 *)(renderFlags + 0xA), factor);
-                    if (*(u32 *)(anim + 0xC) != 0)
-                        v1 = fn_8006469C(geometry, *(s16 *)(renderFlags + 0xA), factor);
-                    if (*(u32 *)(anim + 0x10) != 0)
-                        v2 = fn_80064400(geometry, *(s16 *)(renderFlags + 0xA), factor);
-                    if (*(u32 *)(anim + 0x18) != 0)
-                        v3 = fn_80063EC8(geometry, *(s16 *)(renderFlags + 0xA), factor);
-                    if (*(u32 *)(anim + 0x1C) != 0)
-                        v4 = fn_80063C2C(geometry, *(s16 *)(renderFlags + 0xA), factor);
+                v0a = *(f32 *)(effect + 0x18);
+                v1a = *(f32 *)(effect + 0x8);
+                v2a = *(f32 *)(effect + 0xC);
+                v3a = *(f32 *)(effect + 0x10);
+                v4a = *(f32 *)(effect + 0x14);
+                anima = *(u8 **)geometry;
+                if (anima != 0) {
+                    factora = (f32)*(s32 *)(geometry + 0x18) * *(f32 *)(sprite + 0x18);
+                    if (*(u32 *)(anima + 0x14) != 0)
+                        v0a = fn_80064164(geometry, *(s16 *)(renderFlags + 0xA), factora);
+                    if (*(u32 *)(anima + 0xC) != 0)
+                        v1a = fn_8006469C(geometry, *(s16 *)(renderFlags + 0xA), factora);
+                    if (*(u32 *)(anima + 0x10) != 0)
+                        v2a = fn_80064400(geometry, *(s16 *)(renderFlags + 0xA), factora);
+                    if (*(u32 *)(anima + 0x18) != 0)
+                        v3a = fn_80063EC8(geometry, *(s16 *)(renderFlags + 0xA), factora);
+                    if (*(u32 *)(anima + 0x1C) != 0)
+                        v4a = fn_80063C2C(geometry, *(s16 *)(renderFlags + 0xA), factora);
                 }
                 PSMTXIdentity(tex1);
-                if (lbl_8036A838 != v0) {
+                if (lbl_8036A838 != v0a) {
                     PSMTXTrans(texTrans1, lbl_8036A83C, lbl_8036A83C, lbl_8036A838);
-                    PSMTXRotRad(texRot1, 'z', lbl_8036A818 * -v0);
+                    PSMTXRotRad(texRot1, 'z', lbl_8036A818 * -v0a);
                     PSMTXConcat(texRot1, texTrans1, texRot1);
                     PSMTXTrans(texTrans1, lbl_8036A840, lbl_8036A840, lbl_8036A838);
                     PSMTXConcat(texTrans1, texRot1, tex1);
                 }
-                if (lbl_8036A844 != v3 || lbl_8036A844 != v4) {
+                if (lbl_8036A844 != v3a || lbl_8036A844 != v4a) {
                     PSMTXTrans(texTrans1, lbl_8036A838, lbl_8036A848, lbl_8036A838);
-                    PSMTXScale(texScale1, v3, v4, lbl_8036A844);
+                    PSMTXScale(texScale1, v3a, v4a, lbl_8036A844);
                     PSMTXConcat(texScale1, texTrans1, texScale1);
                     PSMTXTrans(texTrans1, lbl_8036A838, lbl_8036A844, lbl_8036A838);
                     PSMTXConcat(texTrans1, texScale1, texScale1);
                     PSMTXConcat(texScale1, tex1, tex1);
                 }
-                if (lbl_8036A838 != v1 || lbl_8036A838 != v2) {
-                    PSMTXTrans(texTrans1, v1, -v2, 0.0f);
+                if (lbl_8036A838 != v1a || lbl_8036A838 != v2a) {
+                    PSMTXTrans(texTrans1, v1a, -v2a, 0.0f);
                     PSMTXConcat(texTrans1, tex1, tex1);
                 }
                 GXLoadTexMtxImm(tex1, 0x1E, 1);
             }
-            hh = *(f32 *)(sprite + 0x20) * lbl_8036A840;
-            hw = *(f32 *)(sprite + 0x1C) * lbl_8036A840;
+            hha = *(f32 *)(sprite + 0x20) * lbl_8036A840;
+            hwa = *(f32 *)(sprite + 0x1C) * lbl_8036A840;
             z = *(f32 *)(sprite + 0x8);
             y = *(f32 *)(sprite + 0x4);
             x = *(f32 *)(sprite + 0x0);
             GXBegin(0x80, 0, 4);
-            fn_8014EFB8_pos(x - hw, y - hh, z);
+            fn_8014EFB8_pos(x - hwa, y - hha, z);
             fn_8014EFB8_color(sprite[0x29], sprite[0x2A], sprite[0x2B], sprite[0x28]);
             fn_8014EFB8_tex(lbl_8036A838, lbl_8036A838);
-            fn_8014EFB8_pos(x + hw, y - hh, z);
+            fn_8014EFB8_pos(x + hwa, y - hha, z);
             fn_8014EFB8_color(sprite[0x29], sprite[0x2A], sprite[0x2B], sprite[0x28]);
             fn_8014EFB8_tex(lbl_8036A844, lbl_8036A838);
-            fn_8014EFB8_pos(x + hw, y + hh, z);
+            fn_8014EFB8_pos(x + hwa, y + hha, z);
             fn_8014EFB8_color(sprite[0x29], sprite[0x2A], sprite[0x2B], sprite[0x28]);
             fn_8014EFB8_tex(lbl_8036A844, lbl_8036A844);
-            fn_8014EFB8_pos(x - hw, y + hh, z);
+            fn_8014EFB8_pos(x - hwa, y + hha, z);
             fn_8014EFB8_color(sprite[0x29], sprite[0x2A], sprite[0x2B], sprite[0x28]);
             fn_8014EFB8_tex(lbl_8036A838, lbl_8036A844);
         }
@@ -607,25 +629,25 @@ haveModel:
                 angle = -angle - lbl_8036A84C;
         }
         PSMTXRotRad(billboard, 'Y', angle);
-        for (i = 0; i < *(u16 *)(renderFlags + 0x1E); i++, sprite += 0x2C) {
+        for (ib = 0; ib < *(u16 *)(renderFlags + 0x1E); ib++, sprite += 0x2C) {
             if (sprite[0x28] == 0 || lbl_8036A838 == *(f32 *)(sprite + 0x18))
                 continue;
             if (remaining == 0) {
                 /* load the matrices of the visible sprites among the next 10 */
                 slot = 0;
-                p = sprite;
-                for (n = 0; n + i < *(u16 *)(renderFlags + 0x1E) && n < 10; n++, p += 0x2C) {
-                    if (p[0x28] == 0 || lbl_8036A838 == *(f32 *)(p + 0x18))
+                pb = sprite;
+                for (nb = 0; nb + ib < *(u16 *)(renderFlags + 0x1E) && nb < 10; nb++, pb += 0x2C) {
+                    if (pb[0x28] == 0 || lbl_8036A838 == *(f32 *)(pb + 0x18))
                         continue;
-                    bbPos = *(SprVec *)p;
+                    bbPos = *(SprVec *)pb;
                     PSMTXMultVec(billboard, &bbPos, &bbPos);
                     PSMTXTrans(tmp2, bbPos.x, bbPos.y, bbPos.z);
                     PSMTXConcat(model, tmp2, pos2);
                     PSMTXTrans(tmp2, pos2[0][3], pos2[1][3], pos2[2][3]);
                     PSMTXConcat(tmp2, view, pos2);
                     PSMTXConcat(fn_80067FDC(), pos2, pos2);
-                    if (lbl_8036A838 != *(f32 *)(p + 0x24)) {
-                        PSMTXRotRad(tmp2, 'z', lbl_8036A818 * *(f32 *)(p + 0x24));
+                    if (lbl_8036A838 != *(f32 *)(pb + 0x24)) {
+                        PSMTXRotRad(tmp2, 'z', lbl_8036A818 * *(f32 *)(pb + 0x24));
                         PSMTXConcat(pos2, tmp2, pos2);
                     }
                     GXLoadPosMtxImm(pos2, lbl_802939F0[slot]);
@@ -635,86 +657,86 @@ haveModel:
                 slot = 0;
             }
             if (hasEffects) {
-                v0 = *(f32 *)(effect + 0x18);
-                v1 = *(f32 *)(effect + 0x8);
-                v2 = *(f32 *)(effect + 0xC);
-                v3 = *(f32 *)(effect + 0x10);
-                v4 = *(f32 *)(effect + 0x14);
-                anim = *(u8 **)geometry;
-                if (anim != 0) {
-                    factor = (f32)*(s32 *)(geometry + 0x18) * *(f32 *)(sprite + 0x18);
-                    if (*(u32 *)(anim + 0x14) != 0)
-                        v0 = fn_80064164(geometry, *(s16 *)(renderFlags + 0xA), factor);
-                    if (*(u32 *)(anim + 0xC) != 0)
-                        v1 = fn_8006469C(geometry, *(s16 *)(renderFlags + 0xA), factor);
-                    if (*(u32 *)(anim + 0x10) != 0)
-                        v2 = fn_80064400(geometry, *(s16 *)(renderFlags + 0xA), factor);
-                    if (*(u32 *)(anim + 0x18) != 0)
-                        v3 = fn_80063EC8(geometry, *(s16 *)(renderFlags + 0xA), factor);
-                    if (*(u32 *)(anim + 0x1C) != 0)
-                        v4 = fn_80063C2C(geometry, *(s16 *)(renderFlags + 0xA), factor);
+                v0b = *(f32 *)(effect + 0x18);
+                v1b = *(f32 *)(effect + 0x8);
+                v2b = *(f32 *)(effect + 0xC);
+                v3b = *(f32 *)(effect + 0x10);
+                v4b = *(f32 *)(effect + 0x14);
+                animb = *(u8 **)geometry;
+                if (animb != 0) {
+                    factorb = (f32)*(s32 *)(geometry + 0x18) * *(f32 *)(sprite + 0x18);
+                    if (*(u32 *)(animb + 0x14) != 0)
+                        v0b = fn_80064164(geometry, *(s16 *)(renderFlags + 0xA), factorb);
+                    if (*(u32 *)(animb + 0xC) != 0)
+                        v1b = fn_8006469C(geometry, *(s16 *)(renderFlags + 0xA), factorb);
+                    if (*(u32 *)(animb + 0x10) != 0)
+                        v2b = fn_80064400(geometry, *(s16 *)(renderFlags + 0xA), factorb);
+                    if (*(u32 *)(animb + 0x18) != 0)
+                        v3b = fn_80063EC8(geometry, *(s16 *)(renderFlags + 0xA), factorb);
+                    if (*(u32 *)(animb + 0x1C) != 0)
+                        v4b = fn_80063C2C(geometry, *(s16 *)(renderFlags + 0xA), factorb);
                 }
                 PSMTXIdentity(tex2);
-                if (lbl_8036A838 != v0) {
+                if (lbl_8036A838 != v0b) {
                     PSMTXTrans(texTrans2, lbl_8036A83C, lbl_8036A83C, lbl_8036A838);
-                    PSMTXRotRad(texRot2, 'z', lbl_8036A818 * -v0);
+                    PSMTXRotRad(texRot2, 'z', lbl_8036A818 * -v0b);
                     PSMTXConcat(texRot2, texTrans2, texRot2);
                     PSMTXTrans(texTrans2, lbl_8036A840, lbl_8036A840, lbl_8036A838);
                     PSMTXConcat(texTrans2, texRot2, tex2);
                 }
-                if (lbl_8036A844 != v3 || lbl_8036A844 != v4) {
+                if (lbl_8036A844 != v3b || lbl_8036A844 != v4b) {
                     PSMTXTrans(texTrans2, lbl_8036A838, lbl_8036A848, lbl_8036A838);
-                    PSMTXScale(texScale2, v3, v4, lbl_8036A844);
+                    PSMTXScale(texScale2, v3b, v4b, lbl_8036A844);
                     PSMTXConcat(texScale2, texTrans2, texScale2);
                     PSMTXTrans(texTrans2, lbl_8036A838, lbl_8036A844, lbl_8036A838);
                     PSMTXConcat(texTrans2, texScale2, texScale2);
                     PSMTXConcat(texScale2, tex2, tex2);
                 }
-                if (lbl_8036A838 != v1 || lbl_8036A838 != v2) {
-                    PSMTXTrans(texTrans2, v1, -v2, 0.0f);
+                if (lbl_8036A838 != v1b || lbl_8036A838 != v2b) {
+                    PSMTXTrans(texTrans2, v1b, -v2b, 0.0f);
                     PSMTXConcat(texTrans2, tex2, tex2);
                 }
                 GXLoadTexMtxImm(tex2, 0x1E, 1);
             }
             GXSetCurrentMtx(lbl_802939F0[slot]);
-            hh = *(f32 *)(sprite + 0x20) * lbl_8036A840;
-            hw = *(f32 *)(sprite + 0x1C) * lbl_8036A840;
+            hhb = *(f32 *)(sprite + 0x20) * lbl_8036A840;
+            hwb = *(f32 *)(sprite + 0x1C) * lbl_8036A840;
             GXBegin(0x80, 0, 4);
             remaining--;
             slot++;
-            fn_8014EFB8_pos(lbl_8036A838 - hw, lbl_8036A838 - hh, lbl_8036A838);
+            fn_8014EFB8_pos(lbl_8036A838 - hwb, lbl_8036A838 - hhb, lbl_8036A838);
             fn_8014EFB8_color(sprite[0x29], sprite[0x2A], sprite[0x2B], sprite[0x28]);
             fn_8014EFB8_tex(lbl_8036A838, lbl_8036A838);
-            fn_8014EFB8_pos(lbl_8036A838 + hw, lbl_8036A838 - hh, lbl_8036A838);
+            fn_8014EFB8_pos(lbl_8036A838 + hwb, lbl_8036A838 - hhb, lbl_8036A838);
             fn_8014EFB8_color(sprite[0x29], sprite[0x2A], sprite[0x2B], sprite[0x28]);
             fn_8014EFB8_tex(lbl_8036A844, lbl_8036A838);
-            fn_8014EFB8_pos(lbl_8036A838 + hw, lbl_8036A838 + hh, lbl_8036A838);
+            fn_8014EFB8_pos(lbl_8036A838 + hwb, lbl_8036A838 + hhb, lbl_8036A838);
             fn_8014EFB8_color(sprite[0x29], sprite[0x2A], sprite[0x2B], sprite[0x28]);
             fn_8014EFB8_tex(lbl_8036A844, lbl_8036A844);
-            fn_8014EFB8_pos(lbl_8036A838 - hw, lbl_8036A838 + hh, lbl_8036A838);
+            fn_8014EFB8_pos(lbl_8036A838 - hwb, lbl_8036A838 + hhb, lbl_8036A838);
             fn_8014EFB8_color(sprite[0x29], sprite[0x2A], sprite[0x2B], sprite[0x28]);
             fn_8014EFB8_tex(lbl_8036A838, lbl_8036A844);
         }
         break;
     default:
         /* one matrix per sprite, sprites keep the view orientation */
-        for (i = 0; i < *(u16 *)(renderFlags + 0x1E); i++, sprite += 0x2C) {
+        for (ic = 0; ic < *(u16 *)(renderFlags + 0x1E); ic++, sprite += 0x2C) {
             if (sprite[0x28] == 0 || lbl_8036A838 == *(f32 *)(sprite + 0x18))
                 continue;
             if (remaining == 0) {
                 slot = 0;
-                p = sprite;
-                for (n = 0; n + i < *(u16 *)(renderFlags + 0x1E) && n < 10; p += 0x2C, n++) {
-                    if (p[0x28] == 0 || lbl_8036A838 == *(f32 *)(p + 0x18))
+                pc = sprite;
+                for (nc = 0; nc + ic < *(u16 *)(renderFlags + 0x1E) && nc < 10; pc += 0x2C, nc++) {
+                    if (pc[0x28] == 0 || lbl_8036A838 == *(f32 *)(pc + 0x18))
                         continue;
-                    pos = *(SprVec *)p;
+                    pos = *(SprVec *)pc;
                     PSMTXTrans(tmp3, pos.x, pos.y, pos.z);
                     PSMTXConcat(model, tmp3, pos3);
                     PSMTXTrans(tmp3, pos3[0][3], pos3[1][3], pos3[2][3]);
                     PSMTXConcat(tmp3, view, pos3);
                     PSMTXConcat(fn_80067FDC(), pos3, pos3);
-                    if (lbl_8036A838 != *(f32 *)(p + 0x24)) {
-                        PSMTXRotRad(tmp3, 'z', lbl_8036A818 * *(f32 *)(p + 0x24));
+                    if (lbl_8036A838 != *(f32 *)(pc + 0x24)) {
+                        PSMTXRotRad(tmp3, 'z', lbl_8036A818 * *(f32 *)(pc + 0x24));
                         PSMTXConcat(pos3, tmp3, pos3);
                     }
                     GXLoadPosMtxImm(pos3, lbl_802939F0[slot]);
@@ -725,62 +747,62 @@ haveModel:
             }
             GXSetCurrentMtx(lbl_802939F0[slot]);
             if (hasEffects) {
-                v0 = *(f32 *)(effect + 0x18);
-                v1 = *(f32 *)(effect + 0x8);
-                v2 = *(f32 *)(effect + 0xC);
-                v3 = *(f32 *)(effect + 0x10);
-                v4 = *(f32 *)(effect + 0x14);
-                anim = *(u8 **)geometry;
-                if (anim != 0) {
-                    factor = (f32)*(s32 *)(geometry + 0x18) * *(f32 *)(sprite + 0x18);
-                    if (*(u32 *)(anim + 0x14) != 0)
-                        v0 = fn_80064164(geometry, *(s16 *)(renderFlags + 0xA), factor);
-                    if (*(u32 *)(anim + 0xC) != 0)
-                        v1 = fn_8006469C(geometry, *(s16 *)(renderFlags + 0xA), factor);
-                    if (*(u32 *)(anim + 0x10) != 0)
-                        v2 = fn_80064400(geometry, *(s16 *)(renderFlags + 0xA), factor);
-                    if (*(u32 *)(anim + 0x18) != 0)
-                        v3 = fn_80063EC8(geometry, *(s16 *)(renderFlags + 0xA), factor);
-                    if (*(u32 *)(anim + 0x1C) != 0)
-                        v4 = fn_80063C2C(geometry, *(s16 *)(renderFlags + 0xA), factor);
+                v0c = *(f32 *)(effect + 0x18);
+                v1c = *(f32 *)(effect + 0x8);
+                v2c = *(f32 *)(effect + 0xC);
+                v3c = *(f32 *)(effect + 0x10);
+                v4c = *(f32 *)(effect + 0x14);
+                animc = *(u8 **)geometry;
+                if (animc != 0) {
+                    factorc = (f32)*(s32 *)(geometry + 0x18) * *(f32 *)(sprite + 0x18);
+                    if (*(u32 *)(animc + 0x14) != 0)
+                        v0c = fn_80064164(geometry, *(s16 *)(renderFlags + 0xA), factorc);
+                    if (*(u32 *)(animc + 0xC) != 0)
+                        v1c = fn_8006469C(geometry, *(s16 *)(renderFlags + 0xA), factorc);
+                    if (*(u32 *)(animc + 0x10) != 0)
+                        v2c = fn_80064400(geometry, *(s16 *)(renderFlags + 0xA), factorc);
+                    if (*(u32 *)(animc + 0x18) != 0)
+                        v3c = fn_80063EC8(geometry, *(s16 *)(renderFlags + 0xA), factorc);
+                    if (*(u32 *)(animc + 0x1C) != 0)
+                        v4c = fn_80063C2C(geometry, *(s16 *)(renderFlags + 0xA), factorc);
                 }
                 PSMTXIdentity(tex3);
-                if (lbl_8036A838 != v0) {
+                if (lbl_8036A838 != v0c) {
                     PSMTXTrans(texTrans3, lbl_8036A83C, lbl_8036A83C, lbl_8036A838);
-                    PSMTXRotRad(texRot3, 'z', lbl_8036A818 * -v0);
+                    PSMTXRotRad(texRot3, 'z', lbl_8036A818 * -v0c);
                     PSMTXConcat(texRot3, texTrans3, texRot3);
                     PSMTXTrans(texTrans3, lbl_8036A840, lbl_8036A840, lbl_8036A838);
                     PSMTXConcat(texTrans3, texRot3, tex3);
                 }
-                if (lbl_8036A844 != v3 || lbl_8036A844 != v4) {
+                if (lbl_8036A844 != v3c || lbl_8036A844 != v4c) {
                     PSMTXTrans(texTrans3, lbl_8036A838, lbl_8036A848, lbl_8036A838);
-                    PSMTXScale(texScale3, v3, v4, lbl_8036A844);
+                    PSMTXScale(texScale3, v3c, v4c, lbl_8036A844);
                     PSMTXConcat(texScale3, texTrans3, texScale3);
                     PSMTXTrans(texTrans3, lbl_8036A838, lbl_8036A844, lbl_8036A838);
                     PSMTXConcat(texTrans3, texScale3, texScale3);
                     PSMTXConcat(texScale3, tex3, tex3);
                 }
-                if (lbl_8036A838 != v1 || lbl_8036A838 != v2) {
-                    PSMTXTrans(texTrans3, v1, -v2, 0.0f);
+                if (lbl_8036A838 != v1c || lbl_8036A838 != v2c) {
+                    PSMTXTrans(texTrans3, v1c, -v2c, 0.0f);
                     PSMTXConcat(texTrans3, tex3, tex3);
                 }
                 GXLoadTexMtxImm(tex3, 0x1E, 1);
             }
-            hh = *(f32 *)(sprite + 0x20) * lbl_8036A840;
-            hw = *(f32 *)(sprite + 0x1C) * lbl_8036A840;
+            hhc = *(f32 *)(sprite + 0x20) * lbl_8036A840;
+            hwc = *(f32 *)(sprite + 0x1C) * lbl_8036A840;
             GXBegin(0x80, 0, 4);
             remaining--;
             slot++;
-            fn_8014EFB8_pos(lbl_8036A838 - hw, lbl_8036A838 - hh, lbl_8036A838);
+            fn_8014EFB8_pos(lbl_8036A838 - hwc, lbl_8036A838 - hhc, lbl_8036A838);
             fn_8014EFB8_color(sprite[0x29], sprite[0x2A], sprite[0x2B], sprite[0x28]);
             fn_8014EFB8_tex(lbl_8036A838, lbl_8036A838);
-            fn_8014EFB8_pos(lbl_8036A838 + hw, lbl_8036A838 - hh, lbl_8036A838);
+            fn_8014EFB8_pos(lbl_8036A838 + hwc, lbl_8036A838 - hhc, lbl_8036A838);
             fn_8014EFB8_color(sprite[0x29], sprite[0x2A], sprite[0x2B], sprite[0x28]);
             fn_8014EFB8_tex(lbl_8036A844, lbl_8036A838);
-            fn_8014EFB8_pos(lbl_8036A838 + hw, lbl_8036A838 + hh, lbl_8036A838);
+            fn_8014EFB8_pos(lbl_8036A838 + hwc, lbl_8036A838 + hhc, lbl_8036A838);
             fn_8014EFB8_color(sprite[0x29], sprite[0x2A], sprite[0x2B], sprite[0x28]);
             fn_8014EFB8_tex(lbl_8036A844, lbl_8036A844);
-            fn_8014EFB8_pos(lbl_8036A838 - hw, lbl_8036A838 + hh, lbl_8036A838);
+            fn_8014EFB8_pos(lbl_8036A838 - hwc, lbl_8036A838 + hhc, lbl_8036A838);
             fn_8014EFB8_color(sprite[0x29], sprite[0x2A], sprite[0x2B], sprite[0x28]);
             fn_8014EFB8_tex(lbl_8036A838, lbl_8036A844);
         }

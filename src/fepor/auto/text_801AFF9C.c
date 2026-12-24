@@ -82,12 +82,49 @@ extern "C" void fn_801AF6BC(void *arg0);
 #pragma cplusplus on
 extern "C" void fn_801AFD60(void *arg0);
 #pragma cplusplus on
+extern "C" {
+void *fn_800C42D8(s32);
+extern u8 lbl_8028FDB0[], lbl_80292230[], lbl_80296150[];
+}
+/* Every constructor level stores its own vtable. */
+struct WidgetRoot {
+    void *vt;
+    s32 refs;
+    WidgetRoot() { vt = lbl_8028FDB0; refs = 0; }
+    void *operator new(unsigned long size) { return fn_800C42D8(size); }
+};
+struct Widget : WidgetRoot {
+    s16 id;
+    s16 left, top, right, bottom;
+    s16 x12, x14, w, h, x1A, x1C;
+    u8 c1E, c1F, c20, c21;
+    s16 pri;
+    s16 x24;
+    f32 x28, x2C, x30;
+    s32 x34, x38;
+    ~Widget();
+    Widget(s16 x, s16 y, s16 ww, s16 hh, s16 p) {
+        vt = lbl_80292230; id = -1;
+        left = x; top = y; right = x + ww; bottom = y + hh;
+        x12 = 0; x14 = 0; w = ww; h = hh; x1A = 0; x1C = 0;
+        c1E = 0xFF; c1F = 0xFF; c20 = 0xFF; c21 = 0xFF;
+        pri = p; x24 = 0;
+        x28 = 1.0f; x2C = 1.0f; x30 = 1.0f;
+        x34 = 0; x38 = 0;
+    }
+};
+struct InfoPanel : Widget {
+    s32 x3C; u32 x40; s32 x44;
+    InfoPanel(s16 x, s16 y, s16 ww, s16 hh, s16 p) : Widget(x, y, ww, hh, p) {
+        vt = lbl_80296150; x3C = 0; x40 = 0;
+        ((SetupMenuObj *)this)->v8();
+    }
+};
 extern "C" void fn_801AFF9C(void *arg0) {
 void *fn_8013FF94(void *,s32,s32);
 void fn_801400F4(void *,void *);
 void fn_8014027C(void *,void *,s16 *,s32);
 void fn_801402A0(void *,void *,s16 *,s32);
-void *fn_800C42D8(s32);
 void *fn_80193B60(void *,s16 *,s16 *,s32);
 void fn_8013B064(void *,void *);
 void fn_8013AD70(void *,void *);
@@ -99,10 +136,9 @@ s32 fn_8013AC54(void *);
 u8 fn_8014D8DC(void *);
 void fn_8011D79C(void *);
 void fn_801658DC(void *,void *);
-extern u8 lbl_802CA264[],lbl_802EF4C8[],lbl_8028FDB0[],lbl_80292230[],lbl_80296150[],lbl_80330708[];
-extern const f32 lbl_8036B0A8;
+extern u8 lbl_802CA264[],lbl_802EF4C8[],lbl_80330708[];
 s16 sp20[2],sp1c[2],sp18[2],sp14[2],sp10[2],spc[2],sp8[2];
-void *list; void *item; void *panel; void *p; void *q; void *walk; void *res; void *self;
+void *self;void *item; void *panel; void *list; void *info; void *walk; void *p; void *q; void *res;
 s16 x,y,w,h;
 self=arg0;
 item=(u8 *)(*(void * *)((u8 *)self + 0x48))+0x60;
@@ -145,36 +181,8 @@ q=*(void * *)((u8 *)self + 0x60);if(q)*(s32 *)((u8 *)q + 0x4)+=1;
 *(s16 *)((u8 *)(*(void * *)((u8 *)self + 0x60)) + 0x8)=0xa;
 *(s16 *)((u8 *)(*(void * *)((u8 *)self + 0x60)) + 0x24)=8;
 *(u8 *)((u8 *)(*(void * *)((u8 *)self + 0x60)) + 0x48)=0;
-panel=fn_800C42D8(0x48);
-if(panel) {
-q=panel;
-*(void * *)((u8 *)q + 0x0)=lbl_8028FDB0;
-*(s32 *)((u8 *)q + 0x4)=0;
-*(void * *)((u8 *)q + 0x0)=lbl_80292230;
-*(s16 *)((u8 *)q + 0x8)=-1;
-*(s16 *)((u8 *)q + 0xa)=608;
-*(s16 *)((u8 *)q + 0xc)=264;
-*(s16 *)((u8 *)q + 0xe)=880;
-*(s16 *)((u8 *)q + 0x10)=392;
-*(s16 *)((u8 *)q + 0x12)=0;
-*(s16 *)((u8 *)q + 0x14)=0;
-*(s16 *)((u8 *)q + 0x16)=272;
-*(s16 *)((u8 *)q + 0x18)=128;
-*(s16 *)((u8 *)q + 0x1a)=0;
-*(s16 *)((u8 *)q + 0x1c)=0;
-*(u8 *)((u8 *)q + 0x1e)=0xff;
-*(u8 *)((u8 *)q + 0x1f)=0xff;
-*(u8 *)((u8 *)q + 0x20)=0xff;
-*(u8 *)((u8 *)q + 0x21)=0xff;
-*(s16 *)((u8 *)q + 0x22)=0x1f4;*(s16 *)((u8 *)q + 0x24)=0;
-*(f32 *)((u8 *)q + 0x28)=lbl_8036B0A8;
-*(f32 *)((u8 *)q + 0x2c)=lbl_8036B0A8;
-*(f32 *)((u8 *)q + 0x30)=lbl_8036B0A8;
-*(s32 *)((u8 *)q + 0x34)=0;*(s32 *)((u8 *)q + 0x38)=0;*(void * *)((u8 *)q + 0x0)=lbl_80296150;
-*(s32 *)((u8 *)q + 0x3c)=0;*(s32 *)((u8 *)q + 0x40)=0;
-((SetupMenuObj *)q)->v8();
-}
-*(void * *)((u8 *)self + 0x64)=panel;q=*(void * *)((u8 *)self + 0x64);if(q)*(s32 *)((u8 *)q + 0x4)+=1;
+info=new InfoPanel(0x260,0x108,0x110,0x80,0x1f4);
+*(void * *)((u8 *)self + 0x64)=info;q=*(void * *)((u8 *)self + 0x64);if(q)*(s32 *)((u8 *)q + 0x4)+=1;
 *(s16 *)((u8 *)(*(void * *)((u8 *)self + 0x64)) + 0x8)=0xb;
 *(s16 *)((u8 *)(*(void * *)((u8 *)self + 0x64)) + 0x24)=8;
 *(u32 *)((u8 *)(*(void * *)((u8 *)self + 0x64)) + 0x40)=*(u32 *)item;

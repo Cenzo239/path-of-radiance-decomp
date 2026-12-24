@@ -66,8 +66,9 @@ void fn_80195178(Path_80195178 *self) {
     extern Vec_80195178 lbl_8027A58C;
     extern u8 lbl_80330708[];
     Vec_80195178 *pos;
-    s32 i;
+    s32 k;
     Vec_80195178 *out;
+    s32 i;
     Vec_80195178 *nrm;
     Vec_80195178 n, m;
 
@@ -115,16 +116,16 @@ void fn_80195178(Path_80195178 *self) {
 
     pos = self->point;
     nrm = self->normal;
-    for (i = 0; i < self->pointCount; i++, nrm++) {
+    for (k = 0; k < self->pointCount; pos++, k++, nrm++) {
         Vec_80195178 v = lbl_8027A580;
-        v.x = -(pos[i + 1].y - pos[i].y);
-        v.y = pos[i + 1].x - pos[i].x;
+        v.x = -(pos[1].y - pos[0].y);
+        v.y = pos[1].x - pos[0].x;
         n = v;
         PSVECNormalize(&n, &n);
-        if (i > 0) {
+        if (k > 0) {
             Vec_80195178 w = lbl_8027A58C;
-            w.x = pos[i - 1].y - pos[i].y;
-            w.y = -(pos[i - 1].x - pos[i].x);
+            w.x = pos[-1].y - pos[0].y;
+            w.y = -(pos[-1].x - pos[0].x);
             m = w;
             PSVECNormalize(&m, &m);
             n.x = (n.x + m.x) / 2.0f;

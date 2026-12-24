@@ -550,88 +550,91 @@ return self;
 
 #pragma use_lmw_stmw on
 #pragma cplusplus on
-extern "C" void *fn_80136AC4(void *arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5, s16 arg6) {
-    struct Sub { virtual void v0() = 0; virtual void v1(s32, s32, f32) = 0; };
-    extern u8 lbl_8028FDB0[]; extern u8 lbl_80292230[]; extern u8 lbl_80291914[];
-    extern u8 lbl_80295478[]; extern u8 lbl_802918E0[];
-    extern f32 lbl_8036A5DC; extern f32 lbl_8036A5E4;
-    s32 temp_r31; void *temp_r30; void *temp_r29; s32 temp_r28; void *temp_r27;
-    s32 flag; s32 a; s32 b; f32 f0; f32 f;
-    temp_r30 = arg0; temp_r27 = temp_r30; temp_r31 = arg1; temp_r28 = 0;
-    temp_r29 = (u8 *)temp_r30 + 0x4C; f0 = lbl_8036A5DC;
-    *(void **)temp_r30 = lbl_8028FDB0;
-    *(s32 *)((u8 *)temp_r27 + 4) = temp_r28;
-    *(void **)temp_r27 = lbl_80292230;
-    *(s16 *)((u8 *)temp_r27 + 8) = -1;
-    *(s16 *)((u8 *)temp_r27 + 0xA) = arg2;
-    *(s16 *)((u8 *)temp_r27 + 0xC) = arg3;
-    *(s16 *)((u8 *)temp_r27 + 0xE) = (s16)((s16)arg2 + (s16)arg4);
-    *(s16 *)((u8 *)temp_r27 + 0x10) = (s16)((s16)arg3 + (s16)arg5);
-    flag = 2;
-    *(s16 *)((u8 *)temp_r27 + 0x12) = (s16)temp_r28;
-    *(s16 *)((u8 *)temp_r27 + 0x14) = (s16)temp_r28;
-    *(s16 *)((u8 *)temp_r27 + 0x16) = arg4;
-    *(s16 *)((u8 *)temp_r27 + 0x18) = arg5;
-    *(s16 *)((u8 *)temp_r27 + 0x1A) = (s16)temp_r28;
-    *(s16 *)((u8 *)temp_r27 + 0x1C) = (s16)temp_r28;
-    *(u8 *)((u8 *)temp_r27 + 0x1E) = 0xFF;
-    *(u8 *)((u8 *)temp_r27 + 0x1F) = 0xFF;
-    *(u8 *)((u8 *)temp_r27 + 0x20) = 0xFF;
-    *(u8 *)((u8 *)temp_r27 + 0x21) = 0xFF;
-    *(s16 *)((u8 *)temp_r27 + 0x22) = arg6;
-    *(s16 *)((u8 *)temp_r27 + 0x24) = (s16)temp_r28;
-    *(f32 *)((u8 *)temp_r27 + 0x28) = f0;
-    *(f32 *)((u8 *)temp_r27 + 0x2C) = f0;
-    *(f32 *)((u8 *)temp_r27 + 0x30) = f0;
-    *(s32 *)((u8 *)temp_r27 + 0x34) = temp_r28;
-    *(s32 *)((u8 *)temp_r27 + 0x38) = temp_r28;
-    *(void **)temp_r30 = lbl_80291914;
-    *(s16 *)((u8 *)temp_r30 + 0x3C) = (s16)temp_r28;
-    *(s16 *)((u8 *)temp_r30 + 0x3E) = (s16)temp_r28;
-    *(s16 *)((u8 *)temp_r30 + 0x40) = (s16)temp_r28;
-    *(s32 *)((u8 *)temp_r30 + 0x44) = temp_r31;
-    *(s32 *)((u8 *)temp_r30 + 0x48) = temp_r28;
-    *(void **)temp_r29 = lbl_80295478;
-    *(s32 *)((u8 *)temp_r30 + 0x50) = temp_r28;
-    if (temp_r31 == 0) flag = temp_r28;
-    *(s32 *)((u8 *)temp_r29 + 8) = flag;
-    b = 1; a = 0; f = lbl_8036A5DC;
-    *(u8 *)((u8 *)temp_r29 + 0xC) = (u8)b;
-    *(u8 *)((u8 *)temp_r29 + 0xD) = (u8)b;
-    *(s16 *)((u8 *)temp_r29 + 0x14) = (s16)a;
-    *(s16 *)((u8 *)temp_r29 + 0x16) = (s16)a;
-    *(f32 *)((u8 *)temp_r29 + 0x18) = f;
-    *(f32 *)((u8 *)temp_r29 + 0x1C) = f;
-    *(u8 *)((u8 *)temp_r29 + 0x20) = 0xFF;
-    *(u8 *)((u8 *)temp_r29 + 0x21) = 0xFF;
-    *(u8 *)((u8 *)temp_r29 + 0x22) = 0xFF;
-    *(u8 *)((u8 *)temp_r29 + 0x23) = 0xFF;
-    *(f32 *)((u8 *)temp_r29 + 0x24) = lbl_8036A5E4;
-    ((Sub *)temp_r29)->v1(a, b, f);
-    *(void **)temp_r29 = lbl_802918E0;
-    temp_r27 = (u8 *)temp_r30 + 0x74;
-    *(u8 *)((u8 *)temp_r29 + 0xD) = 0;
-    flag = 3;
-    *(void **)temp_r27 = lbl_80295478;
-    *(s32 *)((u8 *)temp_r30 + 0x78) = 0;
-    if (temp_r31 == 0) flag = 1;
-    *(s32 *)((u8 *)temp_r27 + 8) = flag;
-    b = 1; a = 0; f = lbl_8036A5DC;
-    *(u8 *)((u8 *)temp_r27 + 0xC) = (u8)b;
-    *(u8 *)((u8 *)temp_r27 + 0xD) = (u8)b;
-    *(s16 *)((u8 *)temp_r27 + 0x14) = (s16)a;
-    *(s16 *)((u8 *)temp_r27 + 0x16) = (s16)a;
-    *(f32 *)((u8 *)temp_r27 + 0x18) = f;
-    *(f32 *)((u8 *)temp_r27 + 0x1C) = f;
-    *(u8 *)((u8 *)temp_r27 + 0x20) = 0xFF;
-    *(u8 *)((u8 *)temp_r27 + 0x21) = 0xFF;
-    *(u8 *)((u8 *)temp_r27 + 0x22) = 0xFF;
-    *(u8 *)((u8 *)temp_r27 + 0x23) = 0xFF;
-    *(f32 *)((u8 *)temp_r27 + 0x24) = lbl_8036A5E4;
-    ((Sub *)temp_r27)->v1(a, b, f);
-    *(void **)temp_r27 = lbl_802918E0;
-    *(u8 *)((u8 *)temp_r27 + 0xD) = 0;
-    return temp_r30;
+struct IconVt_80136AC4 { virtual void v0() = 0; virtual void v1() = 0; };
+extern "C" { extern u8 lbl_8028FDB0[], lbl_80292230[], lbl_80295478[]; }
+struct PanelBase_80136AC4 {
+    void *vt;
+    s32 ref;
+    void setRef(s32 v) { ref = v; }
+    ~PanelBase_80136AC4();
+    PanelBase_80136AC4() { vt = lbl_8028FDB0; setRef(0); }
+};
+struct Panel_80136AC4 : PanelBase_80136AC4 {
+    s16 kind, x0, y0, x1, y1, ox, oy, w, h, unk1A, unk1C;
+    u8 color[4];
+    s16 style, unk24;
+    f32 scale[3];
+    s32 unk34, unk38;
+    Panel_80136AC4(s32 x, s32 y, s32 width, s32 height, s32 st) {
+        vt = lbl_80292230;
+        kind = -1;
+        x0 = x; y0 = y;
+        x1 = (s16)x + (s16)width; y1 = (s16)y + (s16)height;
+        ox = 0; oy = 0;
+        w = width; h = height;
+        unk1A = 0; unk1C = 0;
+        color[0] = 0xFF; color[1] = 0xFF; color[2] = 0xFF; color[3] = 0xFF;
+        style = st; unk24 = 0;
+        scale[0] = 1.0f; scale[1] = 1.0f; scale[2] = 1.0f;
+        unk34 = 0; unk38 = 0;
+    }
+};
+struct Icon_80136AC4 {
+    void *vt;
+    s32 unk4;
+    s32 kind;
+    u8 unkC, unkD;
+    s16 x, y, z;
+    s16 unk14, unk16;
+    f32 scaleX, scaleY;
+    u8 color[4];
+    f32 angle;
+    Icon_80136AC4(s32 dir, s32 a, s32 b) {
+        vt = lbl_80295478;
+        unk4 = 0;
+        s32 k = a;
+        if (dir == 0) k = b;
+        kind = k;
+        unkC = 1; unkD = 1;
+        unk14 = 0; unk16 = 0;
+        scaleX = 1.0f; scaleY = 1.0f;
+        color[0] = 0xFF; color[1] = 0xFF; color[2] = 0xFF; color[3] = 0xFF;
+        angle = 0.0f;
+        ((IconVt_80136AC4 *)this)->v1();
+    }
+};
+extern "C" { extern u8 lbl_80291914[], lbl_802918E0[]; }
+struct Arrow_80136AC4 : Icon_80136AC4 {
+    ~Arrow_80136AC4();
+    Arrow_80136AC4(s32 dir, s32 a, s32 b) : Icon_80136AC4(dir, a, b) { vt = lbl_802918E0; unkD = 0; }
+};
+struct Vec3s_80136AC4 { s16 x, y, z; Vec3s_80136AC4() { x = 0; y = 0; z = 0; } };
+struct PanelVt_80136AC4 : Panel_80136AC4 {
+    ~PanelVt_80136AC4();
+    PanelVt_80136AC4(s32 x, s32 y, s32 width, s32 height, s32 st) : Panel_80136AC4(x, y, width, height, st) { vt = lbl_80291914; }
+};
+struct PanelPos_80136AC4 : PanelVt_80136AC4 {
+    Vec3s_80136AC4 pos;
+    ~PanelPos_80136AC4();
+    PanelPos_80136AC4(s32 x, s32 y, s32 width, s32 height, s32 st) : PanelVt_80136AC4(x, y, width, height, st) { }
+};
+struct ScrollBar_80136AC4 : PanelPos_80136AC4 {
+    s32 vertical;
+    s32 unk48;
+    u8 first[0x28];
+    u8 second[0x28];
+};
+extern "C" void *fn_80136AC4(void *arg0, s32 dir, s32 x, s32 y, s32 width, s32 height, s32 st) {
+    PanelPos_80136AC4 *panel = (PanelPos_80136AC4 *)arg0;
+    panel->__ct(x, y, width, height, st);
+    ScrollBar_80136AC4 *p = (ScrollBar_80136AC4 *)panel;
+    p->vertical = dir;
+    p->unk48 = 0;
+    Arrow_80136AC4 *a = (Arrow_80136AC4 *)p->first;
+    a->__ct(dir, 2, 0);
+    Arrow_80136AC4 *b = (Arrow_80136AC4 *)p->second;
+    b->__ct(dir, 3, 1);
+    return p;
 }
 #pragma cplusplus reset
 #pragma use_lmw_stmw reset

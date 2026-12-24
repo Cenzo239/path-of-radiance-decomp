@@ -592,6 +592,13 @@ only the strings the code uses.
 | constructor call in fn_80193950 (round 54) | `__ct` under `__MWERKS__`, placement new in the `#else` (not compiled yet) |
 | argument order in fn_8013729C (round 54) | getter calls are nested arguments now; another compiler may call them in a different order |
 | vertices in fn_8004A2EC (round 54) | the draft had x and y swapped in vertices 1 and 2 of both quads; the port may still have that version (not checked) |
+| `TriUnit` of fn_801A3F14 (round 55) | `fepor/auto/text_801A3F14.c`: real pointers at 0x184, 0x190, 0x280, 0xCBC; also reads a status byte with `((u8 *)&status)[1]`, which is big-endian |
+| constructor chains (round 55) | `text_801796CC.c`, `text_8016915C.c`, `text_8013692C.c`, `text_801AF48C.c`, `text_801AFF9C.c`, `text_801B9D94.c`: classes with a real `void *vt`, called with `->__ct` or `new`; offsets are only right with 32-bit pointers |
+| `MenuList`, `ListNode` (round 55) | `fepor/auto/text_801E4D54.c`: real pointers at 32-bit offsets |
+| `SaveHeader`, `SaveSlot` (round 55) | `fepor/auto/text_801E3CA8.c`: no pointers, but the save image is big-endian |
+| virtual call in fn_800F43D8 (round 55) | `fepor/auto/text_800F2ED8.c`: C++ call on a hand-set vtable, whose slots differ on a native compiler |
+| item choice in fn_8010C244 (round 55) | the draft compared the wrong of two values after a swap when the AI picks a healing item; fixed here, the port may still have the old version (not checked) |
+| condition in fn_800F3BA4 (round 55) | the draft had `!(a & 2) && b` where the original has `(a & 2) \|\| b`; fixed here, the port may still have the old version (not checked) |
 
 Related: `#pragma force_active on` blocks (14 files) keep otherwise unreferenced data alive;
 drop them.

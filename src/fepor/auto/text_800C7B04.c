@@ -740,48 +740,48 @@ void fn_800C79FC(void);
 
 static inline s32 ParseToken(String *str, char *out, s32 pos) {
 s32 count;
-char *p;
+s32 cur;
 s32 size;
 u8 c;
-count=0;
-p=(char *)str->data;
-size=str->size;
-p=p+pos;
-while(pos<=size && (*p==' ' || *p=='\t' || *p==',')) { pos++;p++; }
-p=(char *)str->data+pos;
-{ char *dest=out;
-while(pos<=size && count<256 && (s8)(c=*p)!=' ' && (s8)c!='\t' && (s8)c!=',') { *dest=c;pos++;p++;count++;dest++; }
-}
+char *dest;
+char *p;
+count=0;cur=pos;p=(char *)str->data+cur;size=str->size;
+while(cur<=size && (*p==' ' || *p=='\t' || *p==',')) { cur++;p++; }
+p=(char *)str->data+cur;
+dest=out;
+while(cur<=size && count<256 && (s8)(c=*p)!=' ' && (s8)c!='\t' && (s8)c!=',') { *dest=c;cur++;p++;count++;dest++; }
 out[count]=0;
-if(count==0)pos=0;
-return pos;
+if(count==0)cur=0;
+return cur;
 }
 static inline s32 ParseTokenBuf(char *data, s32 size, char *out, s32 pos) {
-s32 count=0;
-char *p=data+pos;
+s32 count;
+s32 cur;
 u8 c;
-while(pos<=size && (*p==' ' || *p=='\t' || *p==',')) { pos++;p++; }
-p=data+pos;
-{ char *dest=out;
-while(pos<=size && count<256 && (s8)(c=*p)!=' ' && (s8)c!='\t' && (s8)c!=',') { *dest=c;pos++;p++;count++;dest++; }
-}
+char *p;
+char *dest;
+count=0;cur=pos;p=data+cur;
+while(cur<=size && (*p==' ' || *p=='\t' || *p==',')) { cur++;p++; }
+p=data+cur;
+dest=out;
+while(cur<=size && count<256 && (s8)(c=*p)!=' ' && (s8)c!='\t' && (s8)c!=',') { *dest=c;cur++;p++;count++;dest++; }
 out[count]=0;
-if(count==0)pos=0;
-return pos;
+if(count==0)cur=0;
+return cur;
 }
 #pragma cplusplus on
 #pragma global_optimizer off
 #pragma peephole on
 extern "C" s32 fn_800C7B04(void *self, String *str, char *name, char *values, s32 *total) {
     void strcpy(void *, void *);
-    char token[257];
-    char *cursor;
     s32 pos;
-    s32 count;
+    char token[257];
     char *data;
     s32 size;
+    char *dest;
+    s32 count;
 
-    
+    count = 0;
     pos = ParseToken(str, token, 0);
 
     if (pos == 0) {
@@ -804,12 +804,12 @@ extern "C" s32 fn_800C7B04(void *self, String *str, char *name, char *values, s3
     }
 valid:
     strcpy(name, token);
-    count = 0;
+    dest = values;
     data = str->data;
     size = str->size;
     while ((pos = ParseTokenBuf(data, size, token, pos)) != 0 && (u8)token[0] != '#') {
-        strcpy(values, token);
-        values += 32;
+        strcpy(dest, token);
+        dest += 32;
         count++;
     }
     if (total) {

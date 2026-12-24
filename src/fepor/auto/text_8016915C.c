@@ -401,94 +401,96 @@ void fn_801690B0(s32 arg0);
   extern "C" u8 lbl_80291AC8[];
   extern "C" void *fn_80169104(void *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4);
 #pragma cplusplus on
-extern "C" void *fn_8016915C(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    void fn_80142060(void *);
-    void fn_8013BBF8(void *);
-    extern u8 lbl_8028FDB0[];
-    extern u8 lbl_80292230[];
-    extern u8 lbl_80292208[];
-    extern u8 lbl_80291B70[];
-    extern u8 lbl_80295478[];
-    struct Obj {
-        virtual void v0() = 0;
-        virtual void v1() = 0;
-        virtual void v2() = 0;
-        virtual void v3() = 0;
-        virtual void v4() = 0;
-        virtual void v5() = 0;
-        virtual void v6() = 0;
-        virtual void v7() = 0;
-        virtual void v8() = 0;
-    };
-    struct Sub {
-        virtual void v0() = 0;
-        virtual void v1() = 0;
-    };
-    void *self;
-    u8 *self2;
-    f32 one;
-
-    self = arg0;
-    self2 = (u8 *)arg0;
-    init_761F8_base(self, arg1, arg2, 0x108, arg3, arg4);
-    *(void **)self = lbl_80292208;
-    fn_80142060(self2 + 0x3C);
-    *(void **)self = lbl_80291B70;
-    *(s32 *)((u8 *)self + 0x48) = 0;
-    *(u8 *)((u8 *)self + 0x4C) = 1;
-    *(u8 *)((u8 *)self + 0x4D) = 0;
-    *(s16 *)((u8 *)self + 0x4E) = 0;
-    *(s16 *)((u8 *)self + 0x52) = -1;
-    *(s16 *)((u8 *)self + 0x54) = -1;
-    *(s16 *)((u8 *)self + 0x56) = 0;
-    *(s16 *)((u8 *)self + 0x58) = 1;
-    *(s16 *)((u8 *)self + 0x5A) = 0x20;
-    *(f32 *)((u8 *)self + 0x5C) = (0.0f);
-    *(s16 *)((u8 *)self + 0x60) = 0;
-    *(s16 *)((u8 *)self + 0x62) = 0x10;
-    *(s16 *)((u8 *)self + 0x64) = 0;
-    fn_8013BBF8((u8 *)self + 0x70);
-    *(s32 *)((u8 *)self + 0x7C) = 0;
-    *(void **)((u8 *)self + 0x84) = lbl_80295478;
-    {
-        f32 f0 = (0.0f);
-        f32 f1 = (1.0f);
-        *(s32 *)((u8 *)self + 0x88) = 0;
-        *(s32 *)((u8 *)self + 0x8C) = 2;
-        *(u8 *)((u8 *)self + 0x90) = 1;
-        *(u8 *)((u8 *)self + 0x91) = 1;
-        *(s16 *)((u8 *)self + 0x98) = 0;
-        *(s16 *)((u8 *)self + 0x9A) = 0;
-        *(f32 *)((u8 *)self + 0x9C) = f1;
-        *(f32 *)((u8 *)self + 0xA0) = f1;
-        *(u8 *)((u8 *)self + 0xA4) = 0xFF;
-        *(u8 *)((u8 *)self + 0xA5) = 0xFF;
-        *(u8 *)((u8 *)self + 0xA6) = 0xFF;
-        *(u8 *)((u8 *)self + 0xA7) = 0xFF;
-        *(f32 *)((u8 *)self + 0xA8) = f0;
-        ((Sub *)((u8 *)self + 0x84))->v1();
+struct IconVt_8016915C { virtual void v0() = 0; virtual void v1() = 0; };
+struct Obj_8016915C {
+    virtual void v0() = 0; virtual void v1() = 0; virtual void v2() = 0; virtual void v3() = 0; virtual void v4() = 0;
+    virtual void v5() = 0; virtual void v6() = 0; virtual void v7() = 0; virtual void v8() = 0;
+};
+extern "C" { extern u8 lbl_8028FDB0[], lbl_80292230[], lbl_80295478[]; }
+struct PanelBase_8016915C {
+    void *vt;
+    s32 ref;
+    void setRef(s32 v) { ref = v; }
+    ~PanelBase_8016915C();
+    PanelBase_8016915C() { vt = lbl_8028FDB0; setRef(0); }
+};
+struct Panel_8016915C : PanelBase_8016915C {
+    s16 kind, x0, y0, x1, y1, ox, oy, w, h, unk1A, unk1C;
+    u8 color[4];
+    s16 style, unk24;
+    f32 scale[3];
+    s32 unk34, unk38;
+    ~Panel_8016915C();
+    Panel_8016915C(s32 x, s32 y, s32 width, s32 height, s32 st) {
+        vt = lbl_80292230;
+        kind = -1;
+        x0 = x; y0 = y;
+        x1 = (s16)x + (s16)width; y1 = (s16)y + (s16)height;
+        ox = 0; oy = 0;
+        w = width; h = height;
+        unk1A = 0; unk1C = 0;
+        color[0] = 0xFF; color[1] = 0xFF; color[2] = 0xFF; color[3] = 0xFF;
+        style = st; unk24 = 0;
+        scale[0] = 1.0f; scale[1] = 1.0f; scale[2] = 1.0f;
+        unk34 = 0; unk38 = 0;
     }
-    *(void **)((u8 *)self + 0xAC) = lbl_80295478;
-    {
-        f32 f0 = (0.0f);
-        f32 f1 = (1.0f);
-        *(s32 *)((u8 *)self + 0xB0) = 0;
-        *(s32 *)((u8 *)self + 0xB4) = 3;
-        *(u8 *)((u8 *)self + 0xB8) = 1;
-        *(u8 *)((u8 *)self + 0xB9) = 1;
-        *(s16 *)((u8 *)self + 0xC0) = 0;
-        *(s16 *)((u8 *)self + 0xC2) = 0;
-        *(f32 *)((u8 *)self + 0xC4) = f1;
-        *(f32 *)((u8 *)self + 0xC8) = f1;
-        *(u8 *)((u8 *)self + 0xCC) = 0xFF;
-        *(u8 *)((u8 *)self + 0xCD) = 0xFF;
-        *(u8 *)((u8 *)self + 0xCE) = 0xFF;
-        *(u8 *)((u8 *)self + 0xCF) = 0xFF;
-        *(f32 *)((u8 *)self + 0xD0) = f0;
-        ((Sub *)((u8 *)self + 0xAC))->v1();
+};
+struct Icon_8016915C {
+    void *vt;
+    s32 unk4;
+    s32 kind;
+    u8 unkC, unkD;
+    s16 x, y, z;
+    s16 unk14, unk16;
+    f32 scaleX, scaleY;
+    u8 color[4];
+    f32 angle;
+    Icon_8016915C(s32 k) {
+        vt = lbl_80295478;
+        unk4 = 0;
+        kind = k;
+        unkC = 1; unkD = 1;
+        unk14 = 0; unk16 = 0;
+        scaleX = 1.0f; scaleY = 1.0f;
+        color[0] = 0xFF; color[1] = 0xFF; color[2] = 0xFF; color[3] = 0xFF;
+        angle = 0.0f;
+        ((IconVt_8016915C *)this)->v1();
     }
-    ((Obj *)self)->v8();
-    return self;
+};
+extern "C" { extern u8 lbl_80292208[], lbl_80291B70[]; void fn_80142060(void *); void fn_8013BBF8(void *); }
+struct Sub3C_8016915C { u8 pad[0xC]; };
+struct Window_8016915C : Panel_8016915C {
+    Sub3C_8016915C sub;
+    ~Window_8016915C();
+    Window_8016915C(s32 x, s32 y, s32 width, s32 height, s32 st) : Panel_8016915C(x, y, width, height, st) { vt = lbl_80292208; fn_80142060(&sub); }
+};
+struct List_8016915C : Window_8016915C {
+    s32 unk48;
+    u8 unk4C, unk4D;
+    s16 unk4E, unk50, unk52, unk54, unk56, unk58, unk5A;
+    f32 unk5C;
+    s16 unk60, unk62, unk64;
+    u8 pad66[0xA];
+    u8 unk70[0xC];
+    s32 unk7C, unk80;
+    u8 up[0x28];
+    u8 down[0x28];
+};
+extern "C" void *fn_8016915C(void *arg0, s32 x, s32 y, s32 width, s32 st) {
+    Window_8016915C *window = (Window_8016915C *)arg0;
+    window->__ct(x, y, 0x108, width, st);
+    List_8016915C *p = (List_8016915C *)arg0;
+    p->vt = lbl_80291B70;
+    p->unk48 = 0; p->unk4C = 1; p->unk4D = 0; p->unk4E = 0;
+    p->unk52 = -1; p->unk54 = -1; p->unk56 = 0;
+    p->unk58 = 1; p->unk5A = 0x20; p->unk5C = 0.0f;
+    p->unk60 = 0; p->unk62 = 0x10; p->unk64 = 0;
+    fn_8013BBF8(p->unk70);
+    p->unk7C = 0;
+    ((Icon_8016915C *)p->up)->__ct(2);
+    ((Icon_8016915C *)p->down)->__ct(3);
+    ((Obj_8016915C *)p)->v8();
+    return p;
 }
 
 extern "C" void fn_80169394(void) {

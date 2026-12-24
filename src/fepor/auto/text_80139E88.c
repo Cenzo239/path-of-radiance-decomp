@@ -1121,10 +1121,10 @@ extern "C" void fn_8013A5A0(void *arg0, s32 arg1) {
     s16 x;
     u8 *self;
     s32 ypos;
-    s32 rows32;
+    s16 rows32;
     s16 endrow;
     s16 row;
-    s32 index;
+    s16 index;
     int visible;
     s32 w32;
     Node *node;
@@ -1162,18 +1162,18 @@ extern "C" void fn_8013A5A0(void *arg0, s32 arg1) {
     f32 zero=0.0f;
     f32 fval=((Obj *)self)->a5c;
     if (fval<zero) {
-        f32 value=(f32)((Obj *)self)->a5a*0.25f+fval;
+        f32 value=(f32)((Obj *)self)->a5a/4.0f+fval;
         ((Obj *)self)->a5c=value;
         if (value>=-lbl_80367098[0]) ((Obj *)self)->a5c=zero;
     } else if (fval>zero) {
-        f32 value=fval-(f32)((Obj *)self)->a5a*0.25f;
+        f32 value=fval-(f32)((Obj *)self)->a5a/4.0f;
         ((Obj *)self)->a5c=value;
         if (value<=lbl_80367098[0]) ((Obj *)self)->a5c=zero;
     }
     sign=(s16)conv<0 ? -1 : ((s16)conv>0 ? 1 : 0);
     if((s16)sign>0 && index-(s16)rows32>=0) index-=rows32;
     node=*(Node **)(self+0x78);
-    s32 n=index;
+    s16 n=index;
     if((s16)index>=0) { while((s16)n>0) {node=node->next; --n;} }
     else {while((s16)n<0) {node=node->prev; ++n;} }
     endrow=(s16)visible;
@@ -1183,14 +1183,15 @@ extern "C" void fn_8013A5A0(void *arg0, s32 arg1) {
     yoff=row*rowH16;
     scroll=(s16)conv;
     for(;row<endrow;yoff+=rowH16,++row) {
-        col=0; xpos=0;
-        y=(s16)(scroll+(yoff+((Obj *)self)->a64));
-        while(col<(s16)rows32) {
+        s32 t=yoff+((Obj *)self)->a64;
+        t=scroll+t;
+        y=(s16)t;
+        for(col=0,xpos=0;col<(s16)rows32;col++,index++) {
             if((u32)(s16)index>=((Obj *)self)->a70) goto done;
-            x=(s16)(xpos+((Obj *)self)->a62);
             Sub *obj=node->obj;
+            x=(s16)(xpos+((Obj *)self)->a62);
             ((Obj *)self)->v15(x,y,-1,obj,((Obj *)self)->v14(obj));
-            node=node->next; xpos+=(s16)w32; ++col; ++index;
+            node=node->next; xpos+=(s16)w32;
         }
     }
 done:
@@ -1205,8 +1206,8 @@ done:
     *(u8 *)(self+0xb8)=((s16)page)<available;
     ((Sub *)(self+0x84))->v9(16); ((Sub *)(self+0xac))->v9(16);
     s32 bw=(rowH16*((rm1+((Obj *)self)->a70)/(u32)rows2));
-    s16 by=(s16)(((Obj *)self)->a56*rowH16-scroll);
-    s16 bh=(s16)(rowH16*visible);
+    s16 by=(s16)(rowH16*((Obj *)self)->a56-scroll);
+    s16 bh=(s16)(visible*rowH16);
     u8 *bar=*(u8 **)(self+0x48);
     *(s16 *)(bar+0x3c)=bw;
     *(s16 *)(bar+0x3e)=bh;

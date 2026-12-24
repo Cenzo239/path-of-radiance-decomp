@@ -94,17 +94,57 @@ void fn_801A3B40(void *iidDef, s32 parent, s32 extra);
 /* Return base HP healed by a known potion/staff item def (10/20/80), or 0 if unrecognized. */
 s32 fn_801A3E24(void *itemDef);
 #pragma use_lmw_stmw on
-/* Whether "unit" can reach the tile the target stands on. */
-static inline u8 CanReach(void *map, void *unit, void *target) {
-    u8 fn_8001F85C(void *, u8, u8, u8, u8);
-    return fn_8001F85C(map, M2C_FIELD(unit, u8 *, 0x19E), M2C_FIELD(unit, u8 *, 0x19F), M2C_FIELD(target, u8 *, 0x47E), M2C_FIELD(target, u8 *, 0x47F));
+/* A map unit, as far as the triangle attack check needs it. */
+typedef struct TriUnit {
+    u8 pad0[0x184];
+    struct TriUnit *next;       /* 0x184 */
+    u8 pad188[8];
+    u8 *job;                    /* 0x190 */
+    u8 pad194[0x19E - 0x194];
+    u8 x;                       /* 0x19E */
+    u8 y;                       /* 0x19F */
+    u32 state;                  /* 0x1A0 */
+    u16 status;                 /* 0x1A4 */
+    u8 pad1A6[0x1BC - 0x1A6];
+    u8 skills[0x280 - 0x1BC];   /* 0x1BC */
+    struct TriUnit *unit;       /* 0x280: the unit this battle record belongs to */
+    u8 pad284[0x2E0 - 0x284];
+    u8 items[0x47E - 0x2E0];    /* 0x2E0 */
+    u8 mapX;                    /* 0x47E */
+    u8 mapY;                    /* 0x47F */
+    u8 pad480[0xCBC - 0x480];
+    struct TriUnit *partners[3]; /* 0xCBC: the other two attackers */
+} TriUnit;
+
+extern TriUnit *lbl_802CA264[25];
+extern u8 lbl_802CA518[];
+
+/* Collects up to three units that have the skill. */
+static inline s32 CollectBySkill(TriUnit **out, u8 skill) {
+    u8 fn_80105BC0(void *, s32);
+    TriUnit *node;
+    s32 count;
+    TriUnit *next;
+    count = 0;
+    for (node = lbl_802CA264[0]; node != NULL; node = next) {
+        next = node->next;
+        if (fn_80105BC0(node->skills, skill) && count < 3) {
+            out[count++] = node;
+        }
+    }
+    return count;
 }
 
-/* The skill list inside the unit record. */
-typedef struct UnitSkillView {
-    u8 pad0[0x1BC];
-    u8 skills[1];
-} UnitSkillView;
+/* The non-const read keeps the load of y in front of the load of x. */
+static inline u8 UnitX(const TriUnit *unit) {
+    return ((TriUnit *)unit)->x;
+}
+
+/* Whether "unit" can reach the tile the target stands on. */
+static inline u8 CanReach(const TriUnit *unit, TriUnit *target) {
+    u8 fn_8001F85C(void *, u8, u8, u8, u8);
+    return fn_8001F85C(lbl_802CA518, UnitX(unit), unit->y, target->mapX, target->mapY);
+}
 
 /* Weapon kind of an item definition; 12 stands for "no weapon". */
 static inline u8 ItemKind(void *def) {
@@ -134,32 +174,49 @@ static inline u8 SameSign(s32 *cross) {
     return 0;
 }
 
-s32 fn_801A3F14(void *self) {
-    extern void *lbl_802CA264[25];
-    extern u8 lbl_802CA518[];
+/* Marks the tiles in reach of the unit. */
+static inline void FloodFrom(const TriUnit *unit, u8 reach, u8 range) {
+    void fn_8002011C(void *, u8, u8, u8, u8);
+    fn_8002011C(lbl_802CA518, UnitX(unit), unit->y, reach, range);
+}
+
+/* Cross product of (target - a) and (b - a) for each edge of the triangle. */
+static inline void TriCross(const TriUnit *self, TriUnit **members, s32 *cross) {
+    int k;
+
+    for (k = 0; k < 3; k++) {
+        const TriUnit *b = members[(k + 1) % 3];
+        const TriUnit *a = members[k];
+        cross[k] = (s8)(b->x - a->x) * (s8)(self->mapY - a->y) - (s8)(b->y - a->y) * (s8)(self->mapX - a->x);
+    }
+}
+
+s32 fn_801A3F14(void *self_) {
     u8 fn_80105BC0(void *, s32);
     u8 fn_80038128(void *, void *);
-    u8 fn_8001F85C(void *, u8, u8, u8, u8);
     void **fn_80037D54(void *);
     void fn_80022FD8(void *, s32);
     void fn_80022DAC(void *, s32, s32);
-    void fn_8002011C(void *, u8, u8, u8, u8);
-    void *members[3];
-    s32 cross[3];
-    void *node;
-    void *next;
-    s32 count;
+    TriUnit *members[3];
+    int m;
     s32 i;
+    s32 cross[3];
+    int j;
+    TriUnit *self = (TriUnit *)self_;
+    TriUnit *next;
+    void **item;
+    s32 count;
     s32 out;
+    TriUnit *node;
 
-    if (M2C_FIELD(M2C_FIELD(self, void **, 0x190), u8 *, 8)) {
+    if (self->job[8]) {
         return 0;
     }
-    if (fn_80105BC0((u8 *)self + 0x1BC, 0x54)) {
+    if (fn_80105BC0(self->skills, 0x54)) {
         count = 0;
         for (node = lbl_802CA264[0]; node != NULL; node = next) {
-            next = M2C_FIELD(node, void **, 0x184);
-            if (fn_80105BC0((u8 *)node + 0x1BC, 0x54) && count < 3) {
+            next = node->next;
+            if (fn_80105BC0(node->skills, 0x54) && count < 3) {
                 members[count++] = node;
             }
         }
@@ -167,24 +224,22 @@ s32 fn_801A3F14(void *self) {
             return 0;
         }
         for (i = 0; i < 3; i++) {
-            void *unit = members[i];
-            void **item;
-            if (M2C_FIELD(unit, u32 *, 0x1A0) & 0x010000DC) {
+            if (members[i]->state & 0x010000DC) {
                 return 0;
             }
-            if ((M2C_FIELD(unit, u16 *, 0x1A4) >> 7) & 7) {
+            if ((members[i]->status >> 7) & 7) {
                 return 0;
             }
-            if (M2C_FIELD(unit, u8 *, 0x1A5) & 7) {
+            if (((u8 *)&members[i]->status)[1] & 7) {
                 return 0;
             }
-            if (!fn_80105BC0((u8 *)unit + 0x1BC, 2)) {
+            if (!fn_80105BC0(members[i]->skills, 2)) {
                 return 0;
             }
-            if (fn_80038128(members[i], (u8 *)self + 0x2E0) != 1) {
+            if (fn_80038128(members[i], self->items) != 1) {
                 return 0;
             }
-            if (!CanReach(lbl_802CA518, members[i], self)) {
+            if (!CanReach(members[i], self)) {
                 return 0;
             }
             item = fn_80037D54(members[i]);
@@ -195,30 +250,22 @@ s32 fn_801A3F14(void *self) {
                 return 0;
             }
         }
-    } else if (fn_80105BC0(((UnitSkillView *)self)->skills, 0x55)) {
-        count = 0;
-        for (node = lbl_802CA264[0]; node != NULL; node = next) {
-            next = M2C_FIELD(node, void **, 0x184);
-            if (fn_80105BC0((u8 *)node + 0x1BC, 0x55) && count < 3) {
-                members[count++] = node;
-            }
-        }
+    } else if (fn_80105BC0(self->skills, 0x55)) {
+        count = CollectBySkill(members, 0x55);
         if (count < 3) {
             return 0;
         }
-        for (i = 0; i < 3; i++) {
-            void *unit = members[i];
-            void **item;
-            if (M2C_FIELD(unit, u32 *, 0x1A0) & 0x010000DC) {
+        for (j = 0; j < 3; j++) {
+            if (members[j]->state & 0x010000DC) {
                 return 0;
             }
-            if ((M2C_FIELD(unit, u16 *, 0x1A4) >> 7) & 7) {
+            if ((members[j]->status >> 7) & 7) {
                 return 0;
             }
-            if (M2C_FIELD(unit, u8 *, 0x1A5) & 7) {
+            if (((u8 *)&members[j]->status)[1] & 7) {
                 return 0;
             }
-            item = fn_80037D54(unit);
+            item = fn_80037D54(members[j]);
             if (item == NULL || *item == NULL) {
                 return 0;
             }
@@ -227,19 +274,12 @@ s32 fn_801A3F14(void *self) {
             }
             fn_80022FD8(lbl_802CA518, 6);
             fn_80022DAC(lbl_802CA518, 8, 0);
-            fn_8002011C(lbl_802CA518, M2C_FIELD(members[i], u8 *, 0x19E), M2C_FIELD(members[i], u8 *, 0x19F), ItemReach(*item), ItemRange(*item, members[i]));
-            if (*(u16 *)(lbl_802CA518 + 2 * (M2C_FIELD(self, s8 *, 0x47E) + (M2C_FIELD(self, s8 *, 0x47F) << 6)) + 0xC18E) == 0) {
+            FloodFrom(members[j], ItemReach(*item), ItemRange(*item, members[j]));
+            if (*(u16 *)(lbl_802CA518 + 2 * ((s8)self->mapX + ((s8)self->mapY << 6)) + 0xC18E) == 0) {
                 return 0;
             }
         }
-        for (i = 0; i < 3; i++) {
-            void *a = members[i];
-            void *b = members[(i + 1) % 3];
-            u8 x = M2C_FIELD(a, u8 *, 0x19E);
-            u8 y = M2C_FIELD(a, u8 *, 0x19F);
-            cross[i] = (s8)(M2C_FIELD(self, u8 *, 0x47F) - y) * (s8)(M2C_FIELD(b, u8 *, 0x19E) - x)
-                     - (s8)(M2C_FIELD(self, u8 *, 0x47E) - x) * (s8)(M2C_FIELD(b, u8 *, 0x19F) - y);
-        }
+        TriCross(self, members, cross);
         if (!SameSign(cross)) {
             return 0;
         }
@@ -247,16 +287,10 @@ s32 fn_801A3F14(void *self) {
         return 0;
     }
     out = 0;
-    if (members[0] != M2C_FIELD(self, void **, 0x280)) {
-        *(void **)((u8 *)self + 0xCBC + out) = members[0];
-        out += 4;
-    }
-    if (members[1] != M2C_FIELD(self, void **, 0x280)) {
-        *(void **)((u8 *)self + 0xCBC + out) = members[1];
-        out += 4;
-    }
-    if (members[2] != M2C_FIELD(self, void **, 0x280)) {
-        *(void **)((u8 *)self + 0xCBC + out) = members[2];
+    for (m = 0; m < 3; m++) {
+        if (members[m] != self->unit) {
+            self->partners[out++] = members[m];
+        }
     }
     return 1;
 }

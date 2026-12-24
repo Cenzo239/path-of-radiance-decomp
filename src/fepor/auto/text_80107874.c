@@ -211,104 +211,101 @@ s32 fn_80107468(u8 *entry);
 /* Parse a dispos entry and bind it to a map unit (create or pick from list 5). */
 s32 fn_8010764C(u8 *entry);
 #pragma use_lmw_stmw on
-s32 fn_80107874(void *arg0, void *arg1) {
+/* string pool of this translation unit (other functions' strings as padding, see docs/MATCHING.md) */
+#pragma push
+#pragma readonly_strings on
+#pragma pool_strings on
+#pragma optimization_level 3
+static const char *StringPoolPad_802738F8(void) { return "-\000C\000B\000A\000\202\310\202\265\000\203v\203\214\203C\203\204\201[\000\202b\202o\000E_Dispos\000_engn\000_first\000\224z\222u\203O\203\213\201[\203v\226\274:%s\012\000\000_TUT\000_EV\000PID_IKE"; }
+typedef struct { u8 count, skipCheck, id; } DisposInfo_80107874;
+/* Reads the header of a dispos table: unit count, format and dispos id. Returns the first record. */
+static inline u32 DisposHeader_80107874(void *name, DisposInfo_80107874 *h) {
+    void *fn_8000D2BC(void *);
+    u32 p = (u32)fn_8000D2BC(name);
+    if (p == 0) {
+        return 0;
+    }
+    h->count = fn_8001B940(&p);
+    switch (fn_8001B940(&p)) {
+    case 2:
+        h->skipCheck = 1;
+        h->id = 0;
+        break;
+    case 3:
+        h->skipCheck = fn_8001B940(&p);
+        h->id = fn_8001B940(&p);
+        fn_8001B894(&p);
+        break;
+    case 4:
+        h->skipCheck = fn_8001B940(&p);
+        h->id = fn_8001B940(&p);
+        break;
+    }
+    p = (p + 3) & ~3;
+    return p;
+}
+s32 fn_80107874(void *self, void *out) {
     void ConsolePrintf(const char *, ...);
     void *fn_8000D2BC(void *);
     s32 fn_80015680(void *);
-    void fn_8001B894(u32 *);
-    s32 fn_8001B940(u32 *);
     void fn_80107B54(u32 *, void *, u8);
     void *fn_80234198(void *, void *);
-    extern u8 lbl_802738F8[];
     extern u8 lbl_802CA264[];
     extern s32 lbl_802CA518[];
-    u32 spC;
-    u32 sp8;
-    u8 sp10[0x68];
-    s32 a;
-    s32 r30v;
-    s32 n;
+    DisposInfo_80107874 h;
     s32 count;
     u8 flags;
-    void *self;
-    void *out;
+    u8 *rec;
     s32 i;
-    s32 b;
+    u32 spC;
+    u8 sp10[0x68];
 
-    self = arg0;
-    out = arg1;
     count = 0;
     flags = 0;
-    *(s32 *)(sp10 + 0x10) = 0; sp10[0x30] = 0; *(s32 *)(sp10 + 0x48) = 0;
-    *(s32 *)(sp10 + 0x14) = 0; sp10[0x31] = 0; *(s32 *)(sp10 + 0x4C) = 0;
-    *(s32 *)(sp10 + 0x18) = 0; sp10[0x32] = 0; *(s32 *)(sp10 + 0x50) = 0;
-    *(s32 *)(sp10 + 0x1C) = 0; sp10[0x33] = 0; *(s32 *)(sp10 + 0x54) = 0;
-    *(s32 *)(sp10 + 0x20) = 0; sp10[0x34] = 0; *(s32 *)(sp10 + 0x58) = 0;
-    *(s32 *)(sp10 + 0x24) = 0; sp10[0x35] = 0; *(s32 *)(sp10 + 0x5C) = 0;
-    *(s32 *)(sp10 + 0x28) = 0; sp10[0x36] = 0; *(s32 *)(sp10 + 0x60) = 0;
-    *(s32 *)(sp10 + 0x2C) = 0; sp10[0x37] = 0; *(s32 *)(sp10 + 0x64) = 0;
-    if (fn_80234198(self, lbl_802738F8 + 0x58) != 0) {
+    for (i = 0; i < 8; i++) {
+        *(s32 *)(sp10 + 0x10 + i * 4) = 0;
+        sp10[0x30 + i] = 0;
+        *(s32 *)(sp10 + 0x48 + i * 4) = 0;
+    }
+    if (fn_80234198(self, "_mikata_") != 0) {
         flags |= 1;
     }
     if (fn_80015680(lbl_802CA264) == 0 && fn_80015680(lbl_802CA264 + 0x3C) == 0) {
         flags |= 2;
     }
-    sp8 = (u32)fn_8000D2BC(self);
-    if (sp8 == 0) {
-        spC = 0;
-    } else {
-        r30v = fn_8001B940(&sp8);
-        switch ((u8)fn_8001B940(&sp8)) {
-        case 2:
-            a = 1;
-            b = 0;
-            break;
-        case 3:
-            a = fn_8001B940(&sp8);
-            b = fn_8001B940(&sp8);
-            fn_8001B894(&sp8);
-            break;
-        case 4:
-            a = fn_8001B940(&sp8);
-            b = fn_8001B940(&sp8);
-            break;
-        }
-        sp8 = (sp8 + 3) & ~3;
-        spC = sp8;
-    }
-    n = (u8)r30v;
-    r30v = (s32)lbl_802CA518;
-    a = (u8)a;
-    for (i = 0; i < n; i++) {
-        *(s32 *)((u8 *)out + 4) = 0;
-        ((u8 *)out)[0xC] = 0x10;
-        ((u8 *)out)[0x10D] = 0;
-        *(u32 *)out = spC;
-        ((u8 *)out)[0x10C] = flags;
-        ((u8 *)out)[0x10D] = (u8)b;
-        fn_80107B54(&spC, sp10, ((u8 *)out)[0x10D]);
-        if (a == 0) {
+    spC = DisposHeader_80107874(self, &h);
+    rec = (u8 *)out;
+    for (i = 0; i < h.count; i++) {
+        *(s32 *)(rec + 4) = 0;
+        rec[0xC] = 0x10;
+        rec[0x10D] = 0;
+        *(u32 *)rec = spC;
+        rec[0x10C] = flags;
+        rec[0x10D] = h.id;
+        fn_80107B54(&spC, sp10, rec[0x10D]);
+        if (h.skipCheck == 0) {
             s8 x = sp10[0xB];
             s8 y = sp10[0xC];
             u8 *map = (u8 *)lbl_802CA518 + x + (y << 6);
             if (map[0xD] != 0 || map[0x300D] != 0) {
-                ConsolePrintf((const char *)(lbl_802738F8 + 0x61), x, y, *(void **)sp10);
+                ConsolePrintf("@2\217o\214\273\210\312\222u\202\252\226\204\202\334\202\301\202\304\202\242\202\351\202\314\202\305\224z\222u\202\305\202\253\202\334\202\271\202\361:(%d:%d:%s)@1\012", x, y, *(void **)sp10);
                 continue;
             }
         }
-        if ((s8)sp10[0xB] < lbl_802CA518[0] && (s8)sp10[0xC] < ((s32 *)r30v)[1]
-            && (s8)sp10[0xD] < lbl_802CA518[0] && (s8)sp10[0xE] < ((s32 *)r30v)[1]) {
+        if ((s8)sp10[0xB] < lbl_802CA518[0] && (s8)sp10[0xC] < lbl_802CA518[1]
+            && (s8)sp10[0xD] < lbl_802CA518[0] && (s8)sp10[0xE] < lbl_802CA518[1]) {
             count += 1;
-            *(s32 *)((u8 *)out + 4) = 0;
-            ((u8 *)out)[8] = sp10[0xB];
-            ((u8 *)out)[9] = sp10[0xC];
-            ((u8 *)out)[0xA] = sp10[0xD];
-            ((u8 *)out)[0xB] = sp10[0xE];
-            out = (u8 *)out + 0x110;
+            *(s32 *)(rec + 4) = 0;
+            rec[8] = sp10[0xB];
+            rec[9] = sp10[0xC];
+            rec[0xA] = sp10[0xD];
+            rec[0xB] = sp10[0xE];
+            rec += 0x110;
         }
     }
     return count;
 }
+#pragma pop
 #pragma use_lmw_stmw on
 /* Parse one dispos unit record from a BE binary cursor into a 0x68-byte buffer. */
 void fn_80107B54(u32 *cursor, u32 *out, u8 dispos_id);

@@ -113,8 +113,9 @@ static inline s32 Text_SetFont(s32 id) {
 }
 static inline s32 Text_ReadHex(u8 **ps, u8 count) {
     u8 *digits;
-    s16 shift, digi;
     s32 val;
+    s16 digi;
+    s16 shift;
     s32 c;
     u8 n;
     digits = (u8 *)__alloca(8);
@@ -162,59 +163,82 @@ extern f64 lbl_80368C00,lbl_80368C08,lbl_80368C10,lbl_80368C18;
 f64 cos(f64);
 f64 sin(f64);
 #pragma cplusplus on
+/* One glyph corner sent to the graphics FIFO: position, colour, texture coordinate. */
+#define VERTEX_E7FC(x, y, z, r, g, b, a, s, t) \
+    *(volatile f32 *)0xCC008000 = (x); \
+    *(volatile f32 *)0xCC008000 = (y); \
+    *(volatile f32 *)0xCC008000 = (z); \
+    *(volatile u8 *)0xCC008000 = (r); \
+    *(volatile u8 *)0xCC008000 = (g); \
+    *(volatile u8 *)0xCC008000 = (b); \
+    *(volatile u8 *)0xCC008000 = (a); \
+    *(volatile f32 *)0xCC008000 = (s); \
+    *(volatile f32 *)0xCC008000 = (t)
+/* Black outline: the glyph drawn 8 times around its position. */
+static inline void Outline_E7FC(f32 *offsets, f32 radius, f32 xTL, f32 xBL, f32 yB, f32 xTR, f32 xBR, f32 top, f32 zpos, u8 lowerA, u8 upperA, f32 t0, f32 t1, f32 uw, f32 vh) {
+    s32 n;
+    f32 ox, oy;
+    for (n = 0; n < 8; n++, offsets += 3) {
+        ox = radius * offsets[0]; oy = radius * offsets[1];
+        VERTEX_E7FC(ox + xTL, top + oy, zpos, 0, 0, 0, upperA, t0, t1);
+        VERTEX_E7FC(ox + xTR, top + oy, zpos, 0, 0, 0, upperA, uw, t1);
+        VERTEX_E7FC(ox + xBR, oy + yB, zpos, 0, 0, 0, lowerA, uw, vh);
+        VERTEX_E7FC(ox + xBL, oy + yB, zpos, 0, 0, 0, lowerA, t0, vh);
+    }
+}
 extern "C" void fn_8000E7FC(f32 f0, f32 ypos, f32 zpos, f32 f3, f32 f4, s16 w, s16 h, s32 alpha, TextColor c0, TextColor c1, u8 *str)
 {
-    u8 *font;
-    f32 originX;
-    u8 textureDirty;
+    f32 scale2;
     u8 color[4];
+    f32 fpad1;
+    s32 ch;
+    u8 saved0;
     u8 modulated[4];
+    f32 xpos;
     TextColor upper;
-    f32 gh;
     s32 alpha_scaled;
     u8 saved1;
-    TextColor lower;
-    s32 sp18;
-    s32 code;
-    s32 glyphHeight;
-    TextIconInterface *iface;
-    s32 sp14;
-    f32 top;
-    f32 scale;
-    u8 opacity;
-    f32 fpad1;
-    f32 xpos;
-    f32 fadv;
-    u32 lastTexture;
-    u8 saved0;
-    f32 fw;
-    void *glyph;
-    f32 sx;
-    f32 gw;
-    s32 sp10;
-    bool flg_w;
-    u8 cc;
-    bool flg_h;
-    f32 uw;
-    s32 ch;
-    s32 spC;
-    f32 scale2;
-    f32 matrix[3][4];
-    f32 t1;
-    f32 shearTop;
-    f32 t0;
-    f32 left;
-    f32 originY;
-    f32 fh;
-    f32 vh;
-    f32 shearBottom;
-    u8 saved2;
-    s32 ctr;
     f32 shear;
-    f32 sy;
-    u32 sp1C[8];
+    f32 gh;
+    f32 t1;
+    TextIconInterface *iface;
+    TextColor lower;
+    u8 saved2;
+    f32 matrix[3][4];
+    u32 lastTexture;
     f32 *mtxbase;
+    f32 fw;
+    u8 textureDirty;
+    s32 sp18;
+    void *glyph;
+    s32 opacity;
+    f32 fh;
     u8 saveAlpha;
+    s32 sp14;
+    f32 originY;
+    s32 code;
+    f32 left;
+    s32 sp10;
+    u32 sp1C[8];
+    TextColor *out;
+    u8 *font;
+    f32 originX;
+    f32 top;
+    f32 shearTop;
+    f32 shearBottom;
+    f32 gw;
+    bool flg_w;
+    f32 t0;
+    f32 uw;
+    f32 fadv;
+    f32 vh;
+    f32 sx;
+    bool flg_h;
+    f32 sy;
+    u8 cc;
+    f32 scale;
+    s32 ctr;
+    s32 spC;
 
     font = fn_801047D0();
     fpad1 = f4;
@@ -241,6 +265,7 @@ extern "C" void fn_8000E7FC(f32 f0, f32 ypos, f32 zpos, f32 f3, f32 f4, s16 w, s
     opacity=(u8)alpha;
     alpha_scaled = (opacity * 0xff) >> 7;
     mtxbase = lbl_802838E8;
+    out = &lbl_80367174;
     xpos = f0;
     ctr = -1;
     while ((s8)(cc = *str) != 0) {
@@ -289,25 +314,25 @@ case 64:color[0]=saved0;color[1]=saved1;color[2]=saved2;color[3]=saveAlpha;conti
 case 48: { s32 val;
 
                                         val = Text_ReadHex(&str, 2);
-scale=(f32)(u32)val*(0.015625f);scale2=scale;continue;
+scale=(f32)(u32)val/64.0f;scale2=scale;continue;
 }
 case 80:scale=lbl_80368BDC;scale2=scale;continue;
 case 53: { s32 val;
 
                                         val = Text_ReadHex(&str, 2);
-scale2=(f32)(u32)val*(0.015625f);continue;
+scale2=(f32)(u32)val/64.0f;continue;
 }
 case 85:scale2=lbl_80368BDC;continue;
 case 54: { s32 val;
 
                                         val = Text_ReadHex(&str, 2);
-scale=(f32)(u32)val*(0.015625f);continue;
+scale=(f32)(u32)val/64.0f;continue;
 }
 case 86:scale=lbl_80368BDC;continue;
 case 38: { s32 val;
 
                                         val = Text_ReadHex(&str, 2);
-fpad1=(f32)(u32)val*(0.0625f);continue;
+fpad1=(f32)(u32)val/16.0f;continue;
 }
 case 70:fpad1=(0.0f);continue;
 case 34:flg_w=1;continue;
@@ -337,19 +362,19 @@ default:break;
 }
 }
 }
-        modulated[0]=(u8)((color[0]*opacity)>>7);
-        modulated[1]=(u8)((color[1]*opacity)>>7);
-        modulated[2]=(u8)((color[2]*opacity)>>7);
-        lbl_80367174.r=(u8)(s32)((f32)(modulated[0]*c0.r)*(0.003921569f));
-        lbl_80367174.g=(u8)(s32)((f32)(modulated[1]*c0.g)*(0.003921569f));
-        lbl_80367174.b=(u8)(s32)((f32)(modulated[2]*c0.b)*(0.003921569f));
-        lbl_80367174.a=(u8)(s32)((f32)(color[3]*c0.a)*(0.003921569f));
-        upper=lbl_80367174;
+        modulated[0]=((color[0]*opacity)>>7);
+        modulated[1]=((color[1]*opacity)>>7);
+        modulated[2]=((color[2]*opacity)>>7);
         modulated[3]=color[3];
-        lbl_80367174.r=(u8)(s32)((f32)(modulated[0]*c1.r)*(0.003921569f));
-        lbl_80367174.g=(u8)(s32)((f32)(modulated[1]*c1.g)*(0.003921569f));
-        lbl_80367174.b=(u8)(s32)((f32)(modulated[2]*c1.b)*(0.003921569f));
-        lbl_80367174.a=(u8)(s32)((f32)(modulated[3]*c1.a)*(0.003921569f));
+        lbl_80367174.r=((modulated[0]*c0.r)*(0.003921569f));
+        out->g=((modulated[1]*c0.g)*(0.003921569f));
+        out->b=((modulated[2]*c0.b)*(0.003921569f));
+        out->a=((color[3]*c0.a)*(0.003921569f));
+        upper=lbl_80367174;
+        lbl_80367174.r=((modulated[0]*c1.r)*(0.003921569f));
+        out->g=((modulated[1]*c1.g)*(0.003921569f));
+        out->b=((modulated[2]*c1.b)*(0.003921569f));
+        out->a=((color[3]*c1.a)*(0.003921569f));
         lower=lbl_80367174;
         sx=scale*f3;
         sy=scale2*f3;
@@ -358,24 +383,24 @@ default:break;
             iface->v1();
             {
                 f32 lineH = sy * (f32)fn_80104E40();
-                iconY = ypos + (0.5f) * (lineH - (24.0f));
+                iconY = 0.5f * (lineH - 24.0f);
             }
             modulated[0]=modulated[1]=modulated[2]=(u8)alpha_scaled;
             modulated[3]=(u8)((upper.a+lower.a+1)>>1);
-            iface->v5(ctr,modulated,xpos,iconY,zpos);
+            iface->v5(ctr,modulated,xpos,ypos + iconY,zpos);
             iface->v2();
             fadv=(f32)iface->v13();
         } else {
         glyph=fn_801047DC(str);
         textureDirty=0;
-        gw=(f32)*((u8 *)glyph+8); glyphHeight=*((u8 *)glyph+9); gh=(f32)glyphHeight;
+        gw=(f32)*((u8 *)glyph+8); gh=(f32)*((u8 *)glyph+9);
         originX=(f32)*(s8 *)((u8 *)glyph+10);
         originY=(f32)*(s8 *)((u8 *)glyph+11);
         left=xpos+originX*sx;
         top=ypos+(f32)*(u16 *)(font+8)*sy-originY*sy;
         shear=fpad1*sx;
         shearTop=shear*((f32)*(s8 *)((u8 *)glyph+11)/(f32)*(u16 *)(font+8));
-        shearBottom=shear*((f32)(*(s8 *)((u8 *)glyph+11)-glyphHeight)/(f32)*(u16 *)(font+8));
+        shearBottom=shear*((f32)(*(s8 *)((u8 *)glyph+11)-*((u8 *)glyph+9))/(f32)*(u16 *)(font+8));
         fw=(f32)gw*sx; fh=(f32)gh*sy;
         str=fn_80104BF4(str,&sp18,&sp14,&sp10,&spC);
         t0=(f32)sp14; t1=(f32)sp10;
@@ -397,88 +422,28 @@ default:break;
         }
         if(textureDirty)GXLoadTexObj(sp1C,0);
         if(flg_w) {
-            f32 shadow=(f32)w*lbl_80368BF8;
+            f32 shadow=(f32)w / 256.0f;
             f32 shadowX=shadow*sx;
             f32 shadowY=shadow*sy;
+            f32 xTL, xBL, yB, xTR, xBR;
             GXBegin(0x80,0,4);
-        *(volatile f32 *)0xCC008000=shadowX+left+shearTop;
-        *(volatile f32 *)0xCC008000=top+shadowY;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=(u8)(s32)((0.5f)*(f32)upper.a);
-        *(volatile f32 *)0xCC008000=t0;
-        *(volatile f32 *)0xCC008000=t1;
-        *(volatile f32 *)0xCC008000=shadowX+left+shearTop+fw;
-        *(volatile f32 *)0xCC008000=top+shadowY;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=(u8)(s32)((0.5f)*(f32)upper.a);
-        *(volatile f32 *)0xCC008000=uw;
-        *(volatile f32 *)0xCC008000=t1;
-        *(volatile f32 *)0xCC008000=shadowX+left+shearBottom+fw;
-        *(volatile f32 *)0xCC008000=top+shadowY+fh;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=(u8)(s32)((0.5f)*(f32)lower.a);
-        *(volatile f32 *)0xCC008000=uw;
-        *(volatile f32 *)0xCC008000=vh;
-        *(volatile f32 *)0xCC008000=shadowX+left+shearBottom;
-        *(volatile f32 *)0xCC008000=top+shadowY+fh;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=(u8)(s32)((0.5f)*(f32)lower.a);
-        *(volatile f32 *)0xCC008000=t0;
-        *(volatile f32 *)0xCC008000=vh;
-        GXBegin(0x80,0,4);
-        *(volatile f32 *)0xCC008000=left+shearTop;
-        *(volatile f32 *)0xCC008000=top;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=upper.r;
-        *(volatile u8 *)0xCC008000=upper.g;
-        *(volatile u8 *)0xCC008000=upper.b;
-        *(volatile u8 *)0xCC008000=upper.a;
-        *(volatile f32 *)0xCC008000=t0;
-        *(volatile f32 *)0xCC008000=t1;
-        *(volatile f32 *)0xCC008000=left+shearTop+fw;
-        *(volatile f32 *)0xCC008000=top;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=upper.r;
-        *(volatile u8 *)0xCC008000=upper.g;
-        *(volatile u8 *)0xCC008000=upper.b;
-        *(volatile u8 *)0xCC008000=upper.a;
-        *(volatile f32 *)0xCC008000=uw;
-        *(volatile f32 *)0xCC008000=t1;
-        *(volatile f32 *)0xCC008000=left+shearBottom+fw;
-        *(volatile f32 *)0xCC008000=top+fh;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=lower.r;
-        *(volatile u8 *)0xCC008000=lower.g;
-        *(volatile u8 *)0xCC008000=lower.b;
-        *(volatile u8 *)0xCC008000=lower.a;
-        *(volatile f32 *)0xCC008000=uw;
-        *(volatile f32 *)0xCC008000=vh;
-        *(volatile f32 *)0xCC008000=left+shearBottom;
-        *(volatile f32 *)0xCC008000=top+fh;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=lower.r;
-        *(volatile u8 *)0xCC008000=lower.g;
-        *(volatile u8 *)0xCC008000=lower.b;
-        *(volatile u8 *)0xCC008000=lower.a;
-        *(volatile f32 *)0xCC008000=t0;
-        *(volatile f32 *)0xCC008000=vh;
+            xTL = left + shearTop;
+            xBL = left + shearBottom;
+            yB = top + fh;
+            xTR = fw + xTL;
+            xBR = fw + xBL;
+            VERTEX_E7FC(shadowX + xTL, top + shadowY, zpos, 0, 0, 0, (u8)(0.5f * upper.a), t0, t1);
+            VERTEX_E7FC(shadowX + xTR, top + shadowY, zpos, 0, 0, 0, (u8)(0.5f * upper.a), uw, t1);
+            VERTEX_E7FC(shadowX + xBR, shadowY + yB, zpos, 0, 0, 0, (u8)(0.5f * lower.a), uw, vh);
+            VERTEX_E7FC(shadowX + xBL, shadowY + yB, zpos, 0, 0, 0, (u8)(0.5f * lower.a), t0, vh);
+            GXBegin(0x80,0,4);
+            VERTEX_E7FC(xTL, top, zpos, upper.r, upper.g, upper.b, upper.a, t0, t1);
+            VERTEX_E7FC(xTR, top, zpos, upper.r, upper.g, upper.b, upper.a, uw, t1);
+            VERTEX_E7FC(xBR, yB, zpos, lower.r, lower.g, lower.b, lower.a, uw, vh);
+            VERTEX_E7FC(xBL, yB, zpos, lower.r, lower.g, lower.b, lower.a, t0, vh);
         } else if(flg_h) {
-          s32 n;
-          f32 *offsets;
-          f32 radius,ox,oy;
-          f32 xTL,xBL,yB,xTR,xBR;
+            f32 radius;
+            f32 xTL, xBL, yB, xTR, xBR;
           if(!lbl_80367178) {
 mtxbase[12]=(f32)cos((0.7853981852531433));
 mtxbase[13]=(f32)sin((0.7853981852531433));
@@ -490,124 +455,32 @@ mtxbase[21]=(f32)cos((5.4977874755859375));
 mtxbase[22]=(f32)sin((5.4977874755859375));
 lbl_80367178=1;
 }
-radius=(f32)h*(0.00390625f);
-GXBegin(0x80,0,0x20);
-xTL=left+shearTop;xBL=left+shearBottom;yB=top+fh;xTR=xTL+fw;xBR=xBL+fw;
-for(n=0,offsets=(f32 *)lbl_802838E8;n<8;n++,offsets+=3) {
-ox=radius*offsets[0];oy=radius*offsets[1];
-        *(volatile f32 *)0xCC008000=xTL+ox;
-        *(volatile f32 *)0xCC008000=top+oy;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=upper.a;
-        *(volatile f32 *)0xCC008000=t0;
-        *(volatile f32 *)0xCC008000=t1;
-        *(volatile f32 *)0xCC008000=xTR+ox;
-        *(volatile f32 *)0xCC008000=top+oy;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=upper.a;
-        *(volatile f32 *)0xCC008000=uw;
-        *(volatile f32 *)0xCC008000=t1;
-        *(volatile f32 *)0xCC008000=xBR+ox;
-        *(volatile f32 *)0xCC008000=yB+oy;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=lower.a;
-        *(volatile f32 *)0xCC008000=uw;
-        *(volatile f32 *)0xCC008000=vh;
-        *(volatile f32 *)0xCC008000=xBL+ox;
-        *(volatile f32 *)0xCC008000=yB+oy;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=0;
-        *(volatile u8 *)0xCC008000=lower.a;
-        *(volatile f32 *)0xCC008000=t0;
-        *(volatile f32 *)0xCC008000=vh;
-}
-        GXBegin(0x80,0,4);
-        *(volatile f32 *)0xCC008000=xTL;
-        *(volatile f32 *)0xCC008000=top;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=upper.r;
-        *(volatile u8 *)0xCC008000=upper.g;
-        *(volatile u8 *)0xCC008000=upper.b;
-        *(volatile u8 *)0xCC008000=upper.a;
-        *(volatile f32 *)0xCC008000=t0;
-        *(volatile f32 *)0xCC008000=t1;
-        *(volatile f32 *)0xCC008000=xTR;
-        *(volatile f32 *)0xCC008000=top;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=upper.r;
-        *(volatile u8 *)0xCC008000=upper.g;
-        *(volatile u8 *)0xCC008000=upper.b;
-        *(volatile u8 *)0xCC008000=upper.a;
-        *(volatile f32 *)0xCC008000=uw;
-        *(volatile f32 *)0xCC008000=t1;
-        *(volatile f32 *)0xCC008000=xBR;
-        *(volatile f32 *)0xCC008000=yB;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=lower.r;
-        *(volatile u8 *)0xCC008000=lower.g;
-        *(volatile u8 *)0xCC008000=lower.b;
-        *(volatile u8 *)0xCC008000=lower.a;
-        *(volatile f32 *)0xCC008000=uw;
-        *(volatile f32 *)0xCC008000=vh;
-        *(volatile f32 *)0xCC008000=xBL;
-        *(volatile f32 *)0xCC008000=yB;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=lower.r;
-        *(volatile u8 *)0xCC008000=lower.g;
-        *(volatile u8 *)0xCC008000=lower.b;
-        *(volatile u8 *)0xCC008000=lower.a;
-        *(volatile f32 *)0xCC008000=t0;
-        *(volatile f32 *)0xCC008000=vh;
-} else {
-        GXBegin(0x80,0,4);
-        *(volatile f32 *)0xCC008000=left+shearTop;
-        *(volatile f32 *)0xCC008000=top;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=upper.r;
-        *(volatile u8 *)0xCC008000=upper.g;
-        *(volatile u8 *)0xCC008000=upper.b;
-        *(volatile u8 *)0xCC008000=upper.a;
-        *(volatile f32 *)0xCC008000=t0;
-        *(volatile f32 *)0xCC008000=t1;
-        *(volatile f32 *)0xCC008000=left+shearTop+fw;
-        *(volatile f32 *)0xCC008000=top;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=upper.r;
-        *(volatile u8 *)0xCC008000=upper.g;
-        *(volatile u8 *)0xCC008000=upper.b;
-        *(volatile u8 *)0xCC008000=upper.a;
-        *(volatile f32 *)0xCC008000=uw;
-        *(volatile f32 *)0xCC008000=t1;
-        *(volatile f32 *)0xCC008000=left+shearBottom+fw;
-        *(volatile f32 *)0xCC008000=top+fh;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=lower.r;
-        *(volatile u8 *)0xCC008000=lower.g;
-        *(volatile u8 *)0xCC008000=lower.b;
-        *(volatile u8 *)0xCC008000=lower.a;
-        *(volatile f32 *)0xCC008000=uw;
-        *(volatile f32 *)0xCC008000=vh;
-        *(volatile f32 *)0xCC008000=left+shearBottom;
-        *(volatile f32 *)0xCC008000=top+fh;
-        *(volatile f32 *)0xCC008000=zpos;
-        *(volatile u8 *)0xCC008000=lower.r;
-        *(volatile u8 *)0xCC008000=lower.g;
-        *(volatile u8 *)0xCC008000=lower.b;
-        *(volatile u8 *)0xCC008000=lower.a;
-        *(volatile f32 *)0xCC008000=t0;
-        *(volatile f32 *)0xCC008000=vh;
-}
+            radius=(f32)h / 256.0f;
+            GXBegin(0x80,0,0x20);
+            xTL = left + shearTop;
+            xBL = left + shearBottom;
+            yB = top + fh;
+            xTR = fw + xTL;
+            xBR = fw + xBL;
+            Outline_E7FC(lbl_802838E8, radius, xTL, xBL, yB, xTR, xBR, top, zpos, lower.a, upper.a, t0, t1, uw, vh);
+            GXBegin(0x80,0,4);
+            VERTEX_E7FC(xTL, top, zpos, upper.r, upper.g, upper.b, upper.a, t0, t1);
+            VERTEX_E7FC(xTR, top, zpos, upper.r, upper.g, upper.b, upper.a, uw, t1);
+            VERTEX_E7FC(xBR, yB, zpos, lower.r, lower.g, lower.b, lower.a, uw, vh);
+            VERTEX_E7FC(xBL, yB, zpos, lower.r, lower.g, lower.b, lower.a, t0, vh);
+        } else {
+            f32 xTL, xBL, yB, xTR, xBR;
+            GXBegin(0x80,0,4);
+            xTL = left + shearTop;
+            xBL = left + shearBottom;
+            yB = top + fh;
+            xTR = fw + xTL;
+            xBR = fw + xBL;
+            VERTEX_E7FC(xTL, top, zpos, upper.r, upper.g, upper.b, upper.a, t0, t1);
+            VERTEX_E7FC(xTR, top, zpos, upper.r, upper.g, upper.b, upper.a, uw, t1);
+            VERTEX_E7FC(xBR, yB, zpos, lower.r, lower.g, lower.b, lower.a, uw, vh);
+            VERTEX_E7FC(xBL, yB, zpos, lower.r, lower.g, lower.b, lower.a, t0, vh);
+        }
         }
         xpos+=fadv;
     }

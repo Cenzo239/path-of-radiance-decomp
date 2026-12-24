@@ -62,10 +62,16 @@ void fn_801A8DA4(void *unit);
 void fn_801A8F14(void *arg0, void *arg1);
 
 
-static inline s16 GetS16_801A8F80(const void *p) { return *(const s16 *)p; }
 /* One stat plus the other, in the order the original adds them. */
 static inline s32 Sum_801A8F80(s32 a, s32 b) { return a + b; }
-static inline s32 AvoidBase_801A8F80(void *self) { return *(s16 *)((u8 *)self + 0x2C4) + *(s16 *)((u8 *)self + 0x29E); }
+typedef struct { u8 pad0[0x1BC]; u8 skills[0x20]; } SkillUnit_801A8F80;
+static inline u8 HasSkill_801A8F80(void *self, s32 id) {
+    u8 fn_80105BC0(void *, s32);
+    return fn_80105BC0(((SkillUnit_801A8F80 *)self)->skills, id);
+}
+#pragma push
+#pragma opt_propagation off
+#pragma opt_common_subs off
 void fn_801A8F80(void *arg0, void *arg1) {
     void *fn_8001CB64(void *);
     u8 fn_8001D37C(void *);
@@ -89,24 +95,23 @@ void fn_801A8F80(void *arg0, void *arg1) {
     s8 fn_801B8674(void *);
     s8 fn_801F19A0(void);
     extern u16 lbl_80367218;
-
-    void *self;
+    u64 *bits;
     void *other;
-    u8 flag;
-    s16 t2c2;
     void *obj;
-    u32 kind;
+    void *slot;
+    u8 flag;
+    s8 t;
     u8 hit;
-    void *base;
-    unsigned long tmp;
+    void *self;
+    u32 kind;
     s32 diff;
-    Ret378CC ret;
+    void *base;
     s32 sp10;
     s32 spC;
+    s32 t2c2;
+    unsigned long tmp;
+    Ret378CC ret;
     s32 sp8;
-    u64 *bits;
-    s8 t;
-
     self = arg0;
     other = arg1;
     hit = 0;
@@ -139,7 +144,7 @@ void fn_801A8F80(void *arg0, void *arg1) {
         base = (u8 *)self + 0x284;
     }
     if (*(void **)base != NULL) {
-        t2c2 = GetS16_801A8F80((u8 *)self + 0x2C2);
+        t2c2 = *(s16 *)((u8 *)self + 0x2C2);
         if ((s8)flag <= 0) {
             base = &lbl_80367218;
         } else {
@@ -201,20 +206,28 @@ void fn_801A8F80(void *arg0, void *arg1) {
     ret = fn_800378CC(self);
 
     if ((s8)*(u8 *)((u8 *)self + 0x2C8) <= 0) {
-        base = &lbl_80367218;
+        slot = &lbl_80367218;
     } else {
-        base = (u8 *)self + 0x284;
+        slot = (u8 *)self + 0x284;
     }
-    tmp = fn_8003AF28(self) * 2;
-    kind = (u8)fn_8001D47C(base);
-    *(s16 *)((u8 *)self + 0x29E) = (s16)(kind + tmp);
-    *(s16 *)((u8 *)self + 0x29E) = (s16)(fn_8003ACF8(self) + (s16)AvoidBase_801A8F80(self));
+    diff = fn_8003AF28(self) * 2;
+    kind = (u8)fn_8001D47C(slot);
+    *(s16 *)((u8 *)self + 0x29E) = (s16)(kind + diff);
+    {
+        s32 sum;
+        s32 spd = fn_8003ACF8(self);
+        sum = *(s16 *)((u8 *)self + 0x2C4) + *(s16 *)((u8 *)self + 0x29E);
+        *(s16 *)((u8 *)self + 0x29E) = spd + sum;
+    }
     *(s16 *)((u8 *)self + 0x29E) =
         (s16)(*(s16 *)((u8 *)self + 0x29E) + (s8)ret.b2);
 
-    *(s16 *)((u8 *)self + 0x2A0) =
-        (s16)(fn_8003ACF8(self) +
-              ((*(s16 *)((u8 *)self + 0x29C) * 2) + (s8)*(u8 *)((u8 *)self + 0x2B6)));
+    {
+        s32 sum;
+        s32 spd = fn_8003ACF8(self);
+        sum = (*(s16 *)((u8 *)self + 0x29C) << 1) + (s32)*(s8 *)((u8 *)self + 0x2B6);
+        *(s16 *)((u8 *)self + 0x2A0) = spd + sum;
+    }
     *(s16 *)((u8 *)self + 0x2A0) =
         (s16)(*(s16 *)((u8 *)self + 0x2A0) + (s8)ret.b3);
 
@@ -238,7 +251,7 @@ void fn_801A8F80(void *arg0, void *arg1) {
         (s16)(*(s16 *)((u8 *)self + 0x2A4) +
               fn_801B8674(*(void **)((u8 *)self + 0x280)));
 
-    if ((u8)fn_80105BC0((u8 *)self + 0x1BC, 0x61) != 0) {
+    if (HasSkill_801A8F80(self, 0x61) != 0) {
         *(s16 *)((u8 *)self + 0x2A4) =
             (s16)(*(s16 *)((u8 *)self + 0x2A4) + fn_801F19A0());
     }
@@ -255,12 +268,12 @@ void fn_801A8F80(void *arg0, void *arg1) {
 
     *(s16 *)((u8 *)self + 0x2A6) = (s16)fn_8003ACF8(self);
 
-    if ((u8)fn_80105BC0((u8 *)self + 0x1BC, 0x41) == 0) {
-        if ((u8)fn_80105BC0((u8 *)self + 0x1BC, 0x52) != 0) {
+    if (HasSkill_801A8F80(self, 0x41) == 0) {
+        if (HasSkill_801A8F80(self, 0x52) != 0) {
             *(s16 *)((u8 *)self + 0x2A0) =
                 (s16)(*(s16 *)((u8 *)self + 0x2A0) + 0x14);
         }
-        if ((u8)fn_80105BC0((u8 *)self + 0x1BC, 0x51) != 0) {
+        if (HasSkill_801A8F80(self, 0x51) != 0) {
             *(s16 *)((u8 *)self + 0x29E) =
                 (s16)(*(s16 *)((u8 *)self + 0x29E) + 0x14);
         }
@@ -282,6 +295,7 @@ void fn_801A8F80(void *arg0, void *arg1) {
         }
     }
 }
+#pragma pop
 
 void fn_801A949C(void *arg0);
 #pragma use_lmw_stmw off

@@ -583,6 +583,41 @@ u8 fn_8010BEB8(void *arg0) {
 #pragma optimization_level reset
 #pragma use_lmw_stmw reset
 
+static inline void **PickHeal_8010C244(void *unit, void **a, void **b) {
+    s8 fn_8003B2D0(void *);
+    s32 fn_80230BCC(s32);
+    s8 pa;
+    void **other = b;
+    void **pick = a;
+    s8 lo;
+    s8 hi;
+    s8 rem;
+    s8 pb;
+    s32 distHi;
+    s32 distLo;
+    u8 rank;
+    pa = HealPriority_8010BEB8(unit, *a);
+    lo = pa;
+    pb = HealPriorityB_8010BEB8(unit, *b);
+    hi = pb;
+    if (pa != pb) {
+        if (pa > pb) {
+            lo = pb;
+            hi = pa;
+            pick = b;
+            other = a;
+        }
+        rem = fn_8003B2D0(unit) - ((u8 *)unit)[0x1A8];
+        distHi = fn_80230BCC(rem - hi);
+        distLo = fn_80230BCC(rem - lo);
+        if (distLo <= distHi) return pick;
+        return other;
+    }
+    rank = ((u8 *)b)[4];
+    if (((u8 *)a)[4] < rank) return a;
+    if (((u8 *)a)[4] > rank) return b;
+    return a;
+}
 #pragma use_lmw_stmw on
 #pragma optimization_level 2
 #pragma opt_strength_reduction off
@@ -595,110 +630,44 @@ s32 fn_8010C244(void *arg0) {
     s32 fn_80230BCC(s32);
     extern u8 lbl_80273B40[];
     extern u8 lbl_8032B3C0[];
+    u8 *p;
     s16 sp12;
     s16 sp10;
-    s32 sp8;
+    void **slot;
     s32 idx;
-    s32 a;
-    s8 temp;
-    s8 valCur;
-    void *chosen;
-    s8 valBest;
-    void *item;
-    void *slot;
-    u8 *p;
-    void *best;
+    void **best;
     s32 i;
-    void *key;
-    s32 vb;
-    s32 vc;
-    s32 dv;
 
-    best = 0;
-    i = 0;
+    best = NULL;
     p = arg0;
-loop:
-    slot = p + 0x1EC;
-    item = *(void **)slot;
-    if (item == 0) {
-        goto after_loop;
-    }
-    if (*(u8 *)((u8 *)item + 0x12) == 0xA && *(u8 *)((u8 *)item + 0x14) == 0x81) {
-        if (best == 0) {
-            best = slot;
-        } else {
-            key = *(void **)best;
-            chosen = best;
-            if (key == fn_80019E04((u8 *)lbl_80273B40 + 0x1D)) {
-                valBest = 0xA;
-            } else if (key == fn_80019E04(&lbl_80273B40[0x2B])) {
-                valBest = fn_8003B2D0(arg0);
-            } else {
-                valBest = 0;
-            }
-            key = *(void **)slot;
-            temp = valBest;
-            if (key == fn_80019E04(&lbl_80273B40[0x1D])) {
-                valCur = 0xA;
-            } else if (key == fn_80019E04((u8 *)lbl_80273B40 + 0x2B)) {
-                valCur = fn_8003B2D0(arg0);
-            } else {
-                valCur = 0;
-            }
-            vb = (s8)valBest;
-            vc = (s8)valCur;
-            if (vb != vc) {
-                if (vb > vc) {
-                    temp = valCur;
-                    valCur = valBest;
-                    chosen = slot;
-                    slot = best;
-                }
-                valBest = (s8)(fn_8003B2D0(arg0) - ((u8 *)arg0)[0x1A8]);
-                dv = (s8)(valBest - vc);
-                a = fn_80230BCC(dv);
-                if (fn_80230BCC((s8)(valBest - (s8)temp)) > a) {
-                    goto set_other;
-                }
-                goto after_dist;
-            set_other:
-                chosen = slot;
-            after_dist:
-                ;
-            } else if (*(u8 *)((u8 *)best + 4) < *(u8 *)((u8 *)slot + 4)) {
-                chosen = best;
-            } else if (*(u8 *)((u8 *)best + 4) > *(u8 *)((u8 *)slot + 4)) {
-                chosen = slot;
-            } else {
-                chosen = best;
-            }
-            best = chosen;
-        }
-    }
-    i += 1;
-    p += 8;
-    if (i < 4) {
-        goto loop;
-    }
-after_loop:
-    if (best == 0) {
-        goto ret0;
-    }
-    for (idx = 4; idx < 8; idx++) {
-        if (best == fn_80037BD0(arg0, idx)) {
+    for (i = 0; i < 4; i++) {
+        slot = (void **)(p + 0x1EC);
+        if (*slot == NULL) {
             break;
         }
+        if (((u8 *)*slot)[0x12] == 0xA && ((u8 *)*slot)[0x14] == 0x81) {
+            if (best == NULL) {
+                best = slot;
+            } else {
+                best = PickHeal_8010C244(arg0, best, slot);
+            }
+        }
+        p += 8;
     }
-    sp12 = (s8)((u8 *)arg0)[0x19E];
-    sp10 = (s8)((u8 *)arg0)[0x19F];
-    if (!(lbl_8032B3C0[1] & 2) && !(*(u32 *)((u8 *)arg0 + 0x254) & 0x03000000)) {
-        fn_801025BC(arg0, &sp12, &sp10);
+    if (best != NULL) {
+        for (idx = 4; idx < 8; idx++) {
+            if (best == fn_80037BD0(arg0, idx)) {
+                break;
+            }
+        }
+        sp12 = (s8)((u8 *)arg0)[0x19E];
+        sp10 = (s8)((u8 *)arg0)[0x19F];
+        if (!(lbl_8032B3C0[1] & 2) && !(*(u32 *)((u8 *)arg0 + 0x254) & 0x03000000)) {
+            fn_801025BC(arg0, &sp12, &sp10);
+        }
+        fn_800FB96C(4, (s8)sp12, (s8)sp10, arg0, (s8)sp12, (s8)sp10, (s8)idx, 0, 0);
     }
-    sp8 = 0;
-    fn_800FB96C(4, (s8)sp12, (s8)sp10, arg0, (s8)sp12, (s8)sp10, (s8)idx, 0, 0);
-    return best != 0;
-ret0:
-    return 0;
+    return best != NULL;
 }
 #pragma optimization_level reset
 #pragma use_lmw_stmw reset

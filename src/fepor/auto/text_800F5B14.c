@@ -2651,12 +2651,12 @@ extern u32 lbl_80330EAC[];
 extern u8 lbl_80272F44[], lbl_802CA518[], lbl_802B14E4[], lbl_80330708[];
 /* Score helpers shared by the three AI evaluators below. */
 static inline s32 AiWeight(s8 w, s32 v) { return (s32)(0.03125f * ((f32)v * (f32)w)); }
-static inline u8 AiOutside(s16 x, s16 y) {
-    u8 outside = 0;
-    if (x < (s8)lbl_802CA518[8] || (s8)lbl_802CA518[10] - 1 < x || y < (s8)lbl_802CA518[9] || (s8)lbl_802CA518[11] - 1 < y)
-        outside = 1;
-    return outside;
+/* C++ for the real bool result: it decides the register of the flag. */
+#pragma cplusplus on
+static inline bool AiOutside(s16 x, s16 y) {
+    return x < (s8)lbl_802CA518[8] || (s8)lbl_802CA518[10] - 1 < x || y < (s8)lbl_802CA518[9] || (s8)lbl_802CA518[11] - 1 < y;
 }
+#pragma cplusplus off
 static inline u8 *AiUnitById(u8 id) { return id != 0 ? lbl_802B14E4 + (id - 1) * 0x280 : 0; }
 static inline u8 AiUnitAt(s8 x, s8 y) { return lbl_802CA518[x + (y << 6) + 0xD]; }
 static inline u8 AiSameSide(u8 *a, u8 *b) { return relation_is_one(*(void **)(*(u8 **)(a + 0x280) + 0x190), *(void **)(b + 0x190)); }

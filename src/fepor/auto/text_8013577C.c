@@ -841,7 +841,7 @@ struct GridWin_80135CE8 {
     s32 Pages() const { return (count + (cols - 1)) / (u32)cols; }
 };
 
-extern "C" void fn_80135CE8(void *arg0, s32 arg1) {
+extern "C" void fn_80135CE8(GridWin_80135CE8 *w, s32 arg1) {
     extern ChildFn_80135CE8 lbl_80291848; /* &Child::Draw */
     void fn_8013F748(void *, Pos_80135CE8 *, Pos_80135CE8 *);
     void fn_8000A258(void);
@@ -855,22 +855,27 @@ extern "C" void fn_80135CE8(void *arg0, s32 arg1) {
     extern f32 lbl_8036A5E8; /* 8.0f */
     extern f32 lbl_8036A5F4; /* -2.0f */
     extern f32 lbl_80367098[];
-    GridWin_80135CE8 *w = (GridWin_80135CE8 *)arg0;
-    Node_80135CE8 *node;
-    s16 cols;
     s16 width;
-    s16 col;
-    s16 n;
-    s16 xpos;
+    Node_80135CE8 *node;
+    s32 xpos;
+    s16 x;
     int visible;
     int ypos;
-    int sign;
     int scroll;
-    s16 index;
-    s32 row;
-    s16 f;
+    s32 end;
+    s16 sc;
     s16 dir;
-    s16 end;
+    s16 nc;
+    s16 index;
+    int sign;
+    s16 row;
+    s16 rowEnd;
+    s16 y;
+    s16 col;
+    s16 f;
+    s16 cols;
+    s16 n;
+    s16 k;
 
     w->v13();
     w->v3(arg1);
@@ -888,11 +893,11 @@ extern "C" void fn_80135CE8(void *arg0, s32 arg1) {
     fn_80009C0C(lbl_8036A5D8);
     fn_80009BC0(fn_8013F920, &w->org);
     fn_8000A248();
-    cols = w->cols;
+    cols = (s16)w->cols;
     visible = w->VisibleRows();
-    width = (s16)(w->right - w->left) / w->cols;
     scroll = w->scroll;
-    index = w->first * w->cols;
+    index = w->cols * w->first;
+    width = (s16)(w->right - w->left) / w->cols;
     f32 zero = lbl_8036A5E4;
     if (w->scroll < zero) {
         if ((*(volatile f32 *)&w->scroll += lbl_8036A5E8) >= -lbl_80367098[0]) {
@@ -910,24 +915,32 @@ extern "C" void fn_80135CE8(void *arg0, s32 arg1) {
     }
     dir = sign;
     if (dir > 0 && index - (s16)cols >= 0) {
-        index -= (s16)cols;
+        index -= cols;
     }
     {
-        node = Advance_80135CE8(w->head, index);
+        node = w->head;
+        k = index;
+        if (index >= 0) {
+            while (k > 0) { node = node->next; --k; }
+        } else {
+            while (k < 0) { node = node->prev; ++k; }
+        }
+        s32 d = dir;
         row = (dir > 0) ? -1 : 0;
         end = (s16)visible;
-        if (dir < 0) {
+        if ((s16)d < 0) {
             end++;
         }
-        ypos = (s16)scroll + (row << 5);
-        for (; row < (s16)end; ypos += 0x20, row++) {
-            s16 y = ypos + w->y;
-            xpos = 0;
-            for (col = 0; col < cols; col++, index++) {
+        sc = scroll;
+        rowEnd = (s16)end;
+        ypos = sc + (row << 5);
+        for (; row < rowEnd; ypos += 0x20, row++) {
+            y = ypos + w->y;
+            for (col = 0, xpos = 0; col < (s16)cols; col++, index++) {
                 if ((u32)(s16)index >= w->count) {
                     goto done;
                 }
-                s16 x = xpos + w->x;
+                x = xpos + w->x;
                 w->DrawItem(x, y, -1, node->val, w->ItemColor(node->val));
                 node = node->next;
                 xpos += width;
@@ -941,15 +954,15 @@ done:
     fn_8000A258();
     fn_80009C0C(lbl_8036A5F4);
     fn_8000A248();
-    s16 nc = cols;
-    s32 last = nc - 1;
-    n = (last + w->count) / (u32)nc;
+    nc = (s16)cols;
+    xpos = nc - 1;
+    n = (xpos + w->count) / (u32)nc;
     w->up.active = w->first > 0;
     f = w->First();
     w->down.active = f < n - (s16)w->VisibleRows();
     w->up.Draw(0x10);
     w->down.Draw(0x10);
-    w->bar->Set(((last + w->count) / (u32)nc) * 0x20, (s16)visible << 5, w->first * 0x20 - (s16)scroll);
+    w->bar->Set(((xpos + w->count) / (u32)nc) * 0x20, (s16)visible << 5, w->first * 0x20 - sc);
     {
         BoundCall_80135CE8 call(lbl_80291848, arg1);
         ForEach_80135CE8(w->children.next, (CNode_80135CE8 *)&w->children, call);

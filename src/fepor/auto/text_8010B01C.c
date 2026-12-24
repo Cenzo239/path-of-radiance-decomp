@@ -419,8 +419,8 @@ s32 fn_8010B01C(void *arg0, s8 arg1, s8 arg2) {
     u8 fn_800F4D78(void *, void *, void **);
     u8 fn_800F7E9C(void *, s8, s8, void *);
     void fn_800FB96C(s32, s8, s8, void *, u8, u8, s8, s32, s32);
-    void fn_800FDDBC(s8, s8, u8, u8, s32);
-    u8 fn_80100FD0(s8, s8, s8, s8, u8);
+    void fn_800FDDBC(s32, s32, u8, u8, s32);
+    u8 fn_80100FD0(s8, s8, s32, s32, u8);
     extern u8 lbl_802CA518[];
     extern u16 lbl_802B14E4[];
 
@@ -430,8 +430,8 @@ s32 fn_8010B01C(void *arg0, s8 arg1, s8 arg2) {
         u8 pad18C[4];
         void *unk190;
         u8 pad194[0xA];
-        u8 unk19E;
-        u8 unk19F;
+        s8 unk19E;
+        s8 unk19F;
         u32 unk1A0;
     };
     struct Item {
@@ -483,13 +483,13 @@ loop_slot:
                     if (flags[((u8 *)unit->unk190)[8]] != 0) {
                         if (fn_800F4D78(arg0, unit, item) != 0) {
                             if ((unit->unk1A0 & 0x010000DC) == 0) {
-                                u8 temp_r3_2 = unit->unk19E;
+                                s8 temp_r3_2 = unit->unk19E;
                                 u8 var_r5 = 0;
-                                u8 temp_r6 = unit->unk19F;
-                                if (((s8)temp_r3_2 < (s8)map[8])
-                                    || ((s32)((s8)map[0xA] - 1) < (s8)temp_r3_2)
-                                    || ((s8)temp_r6 < (s8)map[9])
-                                    || ((s32)((s8)map[0xB] - 1) < (s8)temp_r6)) {
+                                s8 temp_r6 = unit->unk19F;
+                                if ((temp_r3_2 < (s8)map[8])
+                                    || ((s32)((s8)map[0xA] - 1) < temp_r3_2)
+                                    || (temp_r6 < (s8)map[9])
+                                    || ((s32)((s8)map[0xB] - 1) < temp_r6)) {
                                     var_r5 = 1;
                                 }
                                 if (var_r5 == 0) {
@@ -499,12 +499,12 @@ loop_slot:
                                     } else {
                                         var_r0 = 0;
                                     }
-                                    if (fn_80100FD0(arg1, arg2, (s8)unit->unk19E, (s8)unit->unk19F, (u32)var_r0) != 0) {
+                                    if (fn_80100FD0(arg1, arg2, unit->unk19E, unit->unk19F, (u32)var_r0) != 0) {
                                         u8 var_r0_2;
                                         u8 var_r0_3;
                                         var_r0_2 = (*item != NULL) ? (u8)fn_8001DD54(*item, unit) : 0;
                                         var_r0_3 = (*item != NULL) ? ((struct Item *)*item)->unk1D : 0;
-                                        fn_800FDDBC((s8)unit->unk19E, (s8)unit->unk19F, var_r0_3, var_r0_2, 6);
+                                        fn_800FDDBC(unit->unk19E, unit->unk19F, var_r0_3, var_r0_2, 6);
                                         result.unit = unit;
                                         if (fn_800F7E9C(arg0, arg1, arg2, &result) != 0) {
                                             if (result.score > bestScore) {

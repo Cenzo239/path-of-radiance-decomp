@@ -579,10 +579,86 @@ static inline void InitHireTextWidget(u8 *w) {
 }
 
 #pragma cplusplus on
+/* Every constructor level stores its own vtable. */
+extern "C" {
+void *fn_800C42D8(s32);
+extern u8 lbl_8028FDB0[], lbl_80292230[], lbl_8029186C[], lbl_80293C84[], lbl_80293C2C[];
+}
+struct WidgetRoot_801B9D94 {
+    void *vt;
+    s32 refs;
+    WidgetRoot_801B9D94() { vt = lbl_8028FDB0; refs = 0; }
+    void *operator new(unsigned long size) { return fn_800C42D8(size); }
+};
+struct Widget_801B9D94 : WidgetRoot_801B9D94 {
+    s16 x8, xa, xc, xe, x10, x12, x14, x16, x18, x1a, x1c;
+    u8 r, g, b, a;
+    s16 x22, x24;
+    f32 x28, x2c, x30;
+    s32 x34, x38;
+    ~Widget_801B9D94();
+    Widget_801B9D94(s16 x, s16 y, s16 w, s16 h, s16 order) {
+        vt = lbl_80292230;
+        x8 = -1;
+        xa = x;
+        xc = y;
+        xe = x + w;
+        x10 = y + h;
+        x12 = 0;
+        x14 = 0;
+        x16 = w;
+        x18 = h;
+        x1a = 0;
+        x1c = 0;
+        r = 255;
+        g = 255;
+        b = 255;
+        a = 255;
+        x22 = order;
+        x24 = 0;
+        x28 = 1.0f;
+        x2c = 1.0f;
+        x30 = 1.0f;
+        x34 = 0;
+        x38 = 0;
+    }
+};
+struct UnitHirePanel : Widget_801B9D94 {
+    void *unit;
+    s16 x40, x42;
+    UnitHirePanel(s16 x, s16 y, s16 w, s16 h, s16 order) : Widget_801B9D94(x, y, w, h, order) {
+        vt = lbl_8029186C;
+        unit = 0;
+        x40 = 20;
+        x42 = 8;
+        ((UnitHireWidget *)this)->init();
+    }
+    u8 pad44[8];
+};
+struct TextPanelBase : Widget_801B9D94 {
+    s32 x3c, x40, x44, x48;
+    u8 x4c;
+    s16 x4e, x50, x52, x54;
+    TextPanelBase(s16 x, s16 y, s16 w, s16 h, s16 order) : Widget_801B9D94(x, y, w, h, order) {
+        vt = lbl_80293C84;
+        x3c = 0;
+        x40 = 0;
+        x44 = 0;
+        x40 = 0;
+        x48 = 0;
+        x4c = 1;
+        x4e = 0;
+        x50 = 0;
+        x52 = 0;
+        x54 = 0;
+    }
+};
+struct TextPanel : TextPanelBase {
+    TextPanel(s16 x, s16 y, s16 w, s16 h, s16 order) : TextPanelBase(x, y, w, h, order) { vt = lbl_80293C2C; }
+};
 extern "C" void fn_801B9D94(void *arg0) {
-    void *fn_800C42D8(s32);
     void fn_8013FF00(void *, void *);
-    void * fn_8013FF94(void*, s16, u8);
+    void *fn_8013FF94(void *, s16, u8);
     void fn_801400F4(void *, void *);
     void fn_80140258(void *, void *, s16 *, s32);
     void fn_801402A0(void *, void *, s16 *, s32);
@@ -590,68 +666,47 @@ extern "C" void fn_801B9D94(void *arg0) {
     void fn_801658DC(void *, void *);
     s32 fn_8017B908(void *);
     void fn_8017BB94(void *);
-
     extern u8 lbl_8027C698[];
-    extern void *lbl_8028FDB0[];
-    extern void *lbl_8029186C[];
-    extern void *lbl_80292230[];
-    extern void *lbl_80293C2C[];
-    extern void *lbl_80293C84[];
-    extern f32 lbl_8036B2D8;
-
     s16 pairC[2];
     s16 pair8[2];
+    TextPanel *text;
+    UnitHirePanel *panel;
+    u8 *list;
     void *temp;
-    void *obj1;
-    void *obj2;
-    void *child;
-    s16 t0;
-    s16 t1;
-    s16 w;
-
-    #pragma use_lmw_stmw on
+    s16 height;
 
     temp = fn_8013FF94(arg0, 0x100, 0);
-    t0 = *(s16 *)((u8 *)temp + 0xC);
-    t1 = *(s16 *)((u8 *)temp + 0x10);
-    w = (s16)(t1 - t0);
+    height = (s16)(*(s16 *)((u8 *)temp + 0x10) - *(s16 *)((u8 *)temp + 0xC));
     pairC[0] = *(s16 *)((u8 *)temp + 0xA);
-    pairC[1] = -w;
+    pairC[1] = -height;
     fn_80140258(arg0, temp, pairC, 0);
-    child = *(void **)((u8 *)arg0 + 0x60);
-    fn_8017BB94(child);
-    *(u8 *)((u8 *)child + 0x3C) = 1;
-    if (*(s16 *)((u8 *)child + 0xC) != 0x7C) {
-        pair8[0] = *(s16 *)((u8 *)child + 0xA);
+    list = *(u8 **)((u8 *)arg0 + 0x60);
+    fn_8017BB94(list);
+    list[0x3C] = 1;
+    if (*(s16 *)(list + 0xC) != 0x7C) {
+        pair8[0] = *(s16 *)(list + 0xA);
         pair8[1] = 0x7C;
-        fn_801402A0(arg0, child, pair8, 0);
+        fn_801402A0(arg0, list, pair8, 0);
     }
-    obj1 = fn_800C42D8(0x4C);
-    if (obj1 != NULL) {
-        ((UnitHireWidget *)HireWidgetCtor((u8 *)obj1))->init();
+    panel = new UnitHirePanel(0x260, 0x7C, 0x108, 0xF2, 0x1E0);
+    panel->x8 = 0x108;
+    panel->x24 = 8;
+    panel->x34 |= 0x10;
+    panel->unit = (void *)fn_8017B908(list);
+    fn_801400F4(arg0, panel);
+    text = (TextPanel *)fn_800C42D8(0x58);
+    if (text != NULL) {
+        InitHireTextWidget((u8 *)text);
     }
-    {
-        *(s16 *)((u8 *)obj1 + 8) = 0x108;
-        *(s16 *)((u8 *)obj1 + 0x24) = 8;
-        *(s32 *)((u8 *)obj1 + 0x34) |= 0x10;
-        *(s32 *)((u8 *)obj1 + 0x3C) = fn_8017B908(child);
-        fn_801400F4(arg0, obj1);
-    }
-    obj2 = fn_800C42D8(0x58);
-    if (obj2 != NULL) {
-        InitHireTextWidget((u8 *)obj2);
-    }
-    {
-        *(s16 *)((u8 *)obj2 + 8) = 0x82;
-        *(s32 *)((u8 *)obj2 + 0x34) |= 0x10;
-        *(s16 *)((u8 *)obj2 + 0x4E) = 0x130;
-        ((u8 *)obj2)[0x4C] = 2;
-        *(s32 *)((u8 *)obj2 + 0x48) = 1;
-        fn_801658DC(obj2, lbl_8027C698 + 0x12C);
-        *(s16 *)((u8 *)obj2 + 0x24) = 8;
-        fn_801400F4(arg0, obj2);
-    }
-    fn_8013FF00(arg0, child);
+    text->x8 = 0x82;
+    text->x34 |= 0x10;
+    text->x4e = 0x130;
+    text->x4c = 2;
+    text->x48 = 1;
+    fn_801658DC(text, lbl_8027C698 + 0x12C);
+    text->x24 = 8;
+    fn_801400F4(arg0, text);
+    fn_8013FF00(arg0, list);
     fn_801475FC(lbl_8027C698 + 0x156, 0x64);
 }
 

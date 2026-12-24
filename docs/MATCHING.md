@@ -3687,3 +3687,64 @@ fn_8002011C, fn_800CD79C, fn_800F5B14, fn_800F60D4, fn_800F6550, fn_80123D1C, fn
 fn_80155F20. Not started: fn_8000E7FC, fn_801676AC, fn_8002FC64, fn_801C36E8, fn_8014EFB8,
 fn_80180084, fn_80181840, fn_800A3DBC, fn_801BADB0, fn_80009008, fn_80196F10, fn_800581A4,
 fn_801AFF9C, fn_801761F8, fn_800DAB50.
+
+## Round 55
+
+Baseline: Round 54 (`b87d410`, 8,795 / 9,251 exact, 2,077,320 B = 82.80%; 262 equiv, 192 draft).
+Result: 8,822 / 9,251 exact (+27), 2,105,664 B matched = 83.93% (+28,344 B); 255 equiv, 172 draft.
+Six agents on file-disjoint lists for about 50 minutes, full build against the round baseline: no
+exact function lost, no fuzzy score fell, main.dol hash OK. Every diff of a function that stays
+non-exact was read.
+
+**New exact (bytes):** fn_801C36E8 (3,244), fn_80195178 (1,800), fn_800F6550 (1,472), fn_800F5B14 (1,472),
+fn_801AFF9C (1,372), fn_801A8F80 (1,308), fn_801A3F14 (1,304), fn_801E3CA8 (1,236), fn_80180084 (1,224),
+fn_800F43D8 (1,204), fn_800F3F50 (1,160), fn_800F60D4 (1,148), fn_800F4954 (1,060), fn_80166DD0 (960),
+fn_80094CDC (916), fn_80023430 (880), fn_800F32A4 (780), fn_8010B01C (752), fn_80107874 (736),
+fn_800F35B0 (688), fn_800951D0 (604), fn_8018F9E4 (568), fn_8016915C (568), fn_800F8C3C (544),
+fn_80040028 (516), fn_800F30E0 (452), fn_80179BC8 (376).
+
+**Improved:** 20 functions, among them fn_8000E7FC (6,208 B) 90.6 -> 99.3, fn_801676AC (5,776 B)
+97.9 -> 99.8, fn_80135CE8 94.4 -> 99.9, fn_80136AC4 76.0 -> 86.4, fn_801E4E8C 96.9 -> 98.3,
+fn_801E4FB8 93.9 -> 98.3, fn_801AF48C 94.4 -> 98.4, fn_801B9D94 95.6 -> 99.0, fn_800F18A4 95.4 -> 98.2,
+fn_8010C244 93.4 -> 96.3, fn_800CBAF8 98.9 -> 99.7.
+
+Levers:
+- **Constructors with `this` copies:** a real class chain (root, panel, vtable level, window with its
+  member), an inline constructor per level, and a *declared* destructor at the root and vtable levels.
+  Call it through a base-typed local (`Window *window = p; window->__ct(...)`) and write the most
+  derived level in the function itself (fn_80179BC8, fn_8016915C).
+- **C++ `bool` inline that returns the `||` expression** gives the right flag register where `u8`
+  and `int` do not (fn_800F5B14, fn_800F60D4, fn_800F6550).
+- **`s32 x = *(s8 *)(unit + 0x19E);`** gives `lbz rN; extsb rN,rN` in one register (fn_800F4954,
+  fn_800F8C3C). The same pattern at a call is an `s8` field passed to an `s32`/`s16` parameter.
+- **AI actions:** `{ u8 r = lbl_8032B3C0[0x21C]; return r; }` with propagation off gives the original
+  epilogue order; use the global array directly (fn_800F30E0, 35B0, 3F50, 43D8).
+- **`size > LIMIT ? 0 : size`** and `size & ~-(size > LIMIT)` give the same instructions but other
+  registers; try both (fn_801E3CA8). Seven plus one save slots are two loops, 6 of 0x4000 and 2 of 0x6000.
+- **`optimization_level 2` + `opt_common_subs off` can be a crutch** for level 4 +
+  `opt_loop_invariants off` with plain loops (fn_800951D0, fn_80094CDC).
+- **Outputs of an inlined reader** belong in one small struct, not in separate locals (fn_80107874).
+- **Compound literal `(Vec){c, c, expr}`** gives template copy, store z, word copy (fn_80023430).
+- **Index the global struct directly**, without pointer locals (fn_800F18A4).
+- `/ 64.0f` instead of `* 0.015625f`, `<< 1` instead of `* 2`, a sum split into steps.
+
+Behaviour corrected in drafts (checked against the original assembly):
+- fn_8010C244: after the swap the distance has to be taken to the larger value; the draft used the
+  smaller one for both.
+- fn_800F3BA4: the condition is `(a & 2) || (flags & 0x03000000)`, not `!(a & 2) && (...)`.
+
+Pragmas on functions that are not exact: string pooling (`pool_strings on`, in fn_801676AC also
+`readonly_strings on`) around fn_800CBAF8 and fn_801676AC for their string literals. Removed: two
+`off` pragmas of fn_801676AC. fn_8010C244 and fn_80136AC4 have the wrong size but score higher.
+
+Open ends: fn_80135CE8 (2 words, `andc`/`extsh` order), fn_801E4E8C and fn_801E4FB8 (3, position of one
+`addi`), fn_800A2D78 (4, r4/r5), fn_801AF48C (6), fn_8010C244 (99.45 with level 4 +
+`opt_loop_invariants off`, not installed), fn_800F3BA4 (99.3 as a rewrite in the style of fn_800F3F50
+with propagation off, not installed), fn_800ACD18 (99.15 with two added pragmas, not installed),
+fn_800DD598 (`Min(u32 *, u32 *)` inline, 5 words), fn_80136AC4 and fn_8017992C (missing `this`
+copies), fn_800EA8F4 (typed card struct with a volatile result, not compiled yet), fn_80181DF0 (a comparator
+inline helps it but lowers fn_8018212C), fn_8012A530 (reload `sub` per use).
+Tried without gain: fn_801E554C, fn_801E601C, fn_801E6694, fn_801B484C, fn_801569C4, fn_801D15D4,
+fn_80045604, fn_800DAB50, fn_8017C4BC, fn_80246288, fn_800F8994, fn_800FDF38, fn_800CC3D8,
+fn_800F8E5C, fn_800D9458, fn_801CC5C4, fn_8013F748, fn_80163974, fn_801D2118, fn_80129FA4,
+fn_8003EAE8, fn_80064C4C, fn_800C9BC4.
