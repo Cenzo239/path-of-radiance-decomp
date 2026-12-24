@@ -19,12 +19,12 @@ developers used.
 
 ## Workflow
 
-All functions match, so most changes are about linking a unit from source or cleaning it up:
+All code matches and is linked from source, so most changes clean something up:
 
-1. Find a unit that is not linked yet with `tools/unit_status.py` (linked units are marked `L`).
-   Its range is in `config/GFEE01/splits.txt`, its `Object` entry in `configure.py`.
-2. Give it the data it needs (`tools/place_data.py`, `tools/link_data.sh`) and try to link it
-   with `tools/try_link.sh`, which keeps a unit `Matching` only if the DOL still verifies.
+1. Find the unit: its range is in `config/GFEE01/splits.txt`, its `Object` entry in `configure.py`
+   or in `config/GFEE01/*_objects.txt`.
+2. To move data from `src/data/` to the code it belongs to, define it there, give the unit the range
+   in splits.txt and run `tools/gen_data_src.py --write`, which writes the rest anew.
 3. After any change to a source file, build and compare with objdiff (`objdiff.json` is
    generated; the objdiff GUI can open this folder; disassembly is in `build/GFEE01/asm/`).
    Every function must stay at 100 % and the build must end with `build/GFEE01/main.dol: OK`.

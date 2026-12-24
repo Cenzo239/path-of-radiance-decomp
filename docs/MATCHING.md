@@ -3783,3 +3783,36 @@ and padding), 2,500,828 B = 99.68% of the report's code bytes, all donor units l
   an entry of its own. That lowers the total by one entry and 12 bytes.
 
 Result: 9,250 / 9,250 entries, 2,508,816 / 2,508,816 B, 79.84 % of the code linked, main.dol: OK.
+
+## Everything linked from source (2026-12-24)
+
+Before: 442 units with 505,860 B of code matched but came from dtk's split of the original, and with
+them most of the data. After: all code and 1,038,424 of 1,067,700 B of data are linked from source.
+
+**Code.**
+
+- Units whose data did not fit any layout were replaced by units of the anonymous donor.
+- Linking them together showed what objdiff does not: duplicate definitions, variables defined in
+  the unit that only uses them (now `extern`), names of static functions, missing `.ctors` entries.
+- objdiff accepts a call to a function of another name. `Node::getParent` in text_8013893C was such
+  a case: it is the original's fn_80138AB8, emitted after its first user.
+- A C++ struct with a destructor that is local to a function makes MWCC emit that function later
+  than its neighbours. At file scope the order is right (text_80193AF0, text_801FB2EC).
+- With `-inline deferred` MWCC emits functions in reverse order, asm functions first
+  (strtold.c, dolphin_trk.c).
+- A pool that starts at 0 mod 8 needs `align 0x8` in `data_pool.txt`, or it moves into the 4 bytes
+  of padding before it.
+- `tools/place_data.py` has a new line kind `whole`: strings that the original keeps in another
+  section with other functions' strings.
+
+**Data.** `src/data/` holds what belongs to no code unit yet: variables, strings, floats, tables of
+functions and records, and proc scripts (`include/data/data.h`). `tools/gen_data_src.py` writes it,
+with every reference by symbol name. `tools/elf_layout.py` then puts each object at its symbols.txt
+address, because the original packs strings and small variables closer than MWCC packs C objects.
+To move an object to the unit it belongs to: give that unit the range in splits.txt and run the
+generator again.
+
+**Left out.** 24 blocks (29,252 B) that are only numbers, with no structure we know.
+`tools/gen_data_src.py -v` lists them after a build. A few 4 to 12 byte gaps are padding.
+
+Result: 9,250 / 9,250 functions, 2,508,816 B of code = 100 % linked, data 97.26 % linked, main.dol: OK.

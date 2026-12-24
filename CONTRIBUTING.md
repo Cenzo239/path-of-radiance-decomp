@@ -1,8 +1,8 @@
 # Contributing
 
-Every function already matches the original. Help is welcome with what is left: linking the
-remaining code and data from source, replacing assembly with C where the original was C, and giving
-functions, types and files real names.
+Every function already matches the original. Help is welcome with what is left: moving data
+from `src/data/` to the code it belongs to, replacing assembly with C where the original was C, and
+giving functions, types and files real names.
 Contributions made with AI agents are welcome too. Most of this project was made with AI coding
 agents. Every result is checked by byte comparison against the original binary, and that check
 is what counts.
