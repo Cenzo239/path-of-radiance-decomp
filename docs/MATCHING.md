@@ -3748,3 +3748,27 @@ Tried without gain: fn_801E554C, fn_801E601C, fn_801E6694, fn_801B484C, fn_80156
 fn_80045604, fn_800DAB50, fn_8017C4BC, fn_80246288, fn_800F8994, fn_800FDF38, fn_800CC3D8,
 fn_800F8E5C, fn_800D9458, fn_801CC5C4, fn_8013F748, fn_80163974, fn_801D2118, fn_80129FA4,
 fn_8003EAE8, fn_80064C4C, fn_800C9BC4.
+
+## Units from an anonymous donor (2026-12-24)
+
+An anonymous donor gave this project sources that match the USA release. `src/donor/` holds the
+434 units needed for every function that was still open after round 55, with our function, data
+and file names; the headers are in `include/donor/`.
+
+- Compiler and flags per unit: `config/GFEE01/donor_objects.txt` (mostly GC/2.0 with
+  `-use_lmw_stmw on`, C++). `tools/check_func.py src/donor/X.cpp` reads them from there.
+- `tools/elf_names.py` gives C++ members their symbols.txt names after the compiler
+  (`config/GFEE01/donor_names.txt`).
+- mwldeppc 1.3.2 loops forever when a section has several bare labels: `tools/elf_pool.py` then
+  turns the literals themselves into the global symbols.
+- mwldeppc aligns a section by the `.comment` entry of its section symbol, not by the section
+  header. MWCC always writes 8 there, so a pool or jump table at 4 mod 8 needs an `align` line in
+  `data_pool.txt` and `align:4` in splits.txt (`tools/place_data.py` writes both).
+- A unit whose file covers functions that were exact before replaces them too; they stay exact.
+- For tables of pointers to unnamed local data check_func.py says "table entries differ" although
+  the bytes are right; such units are proven by the linked main.dol.
+- Hand-written asm, not C: fn_80006AF4, fn_8026423C, fn_802643C0, fn_80264BF0, fn_80264D88. Our C
+  drafts of the last four are kept in `src/fepor/wip/`.
+
+Result: 9,249 / 9,249 functions exact (the report's other two entries are not code: a string blob
+and padding), 2,500,828 B = 99.68% of the report's code bytes, all donor units linked, main.dol: OK.

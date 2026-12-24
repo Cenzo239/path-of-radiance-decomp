@@ -322,6 +322,8 @@ def fit_pool(u, obj, sh, sname, syms, rels, d, secs, known, ti, code_word):
         if best is None or score > best[0]:
             best = (score, b, nsize, new, drop)
     if best is None:
+        if T and all(t is None for t in T.values()):
+            return None, 0, {}, []  # only weak copies of other units' functions use them: stripped with those
         if any(t is None for t in T.values()):
             raise Fail(f"{sname} has literals no placed code loads")
         best = (0, None, 0, {}, {o for o, z, a in items})
@@ -357,7 +359,9 @@ def fit(u):
     if not want:
         return {}, "nothing to place", [], []
     funcs = [(v, sz, plain(n)) for n, v, sz, info, sh in syms if sh == ti and (info & 0xF) == 2]
-    known = [(v, sz, n) for v, sz, n in funcs if sym_sec.get(n) == ".text"]
+    # weak copies of functions the DOL has in another unit (templates, inline members) are
+    # dropped by the linker
+    known = [(v, sz, n) for v, sz, n in funcs if sym_sec.get(n) == ".text" and tstart <= sym_addr[n] < tend]
     scaffold = {n for v, sz, n in funcs if sym_sec.get(n) != ".text"}
     for off, si, rt, add in rels.get(ti, []):
         n = plain(syms[si][0])
@@ -464,6 +468,9 @@ def fit(u):
             # the objects need less than the section says: elf_pool.py lowers the alignment of
             # the section and of its symbol, which is the one mwld uses
             aligns.append((sname, align))
+        elif sh in pooled and new and align < 8 and b % 8 == 0:
+            # the previous pool may end 4 bytes before b: the original section was 8-aligned
+            aligns.append((sname, 8))
         if s[1] == 1 and new is None:  # PROGBITS: compare bytes, relocated words against their targets
             data = bytearray(d[s[4] : s[4] + size])
             for off, si, rt, add in rels.get(sh, []):

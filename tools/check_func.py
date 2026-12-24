@@ -60,6 +60,14 @@ def donor_unit(source):
     return None
 
 
+def donor_span(source):
+    """The unit's .text range in splits.txt, or None."""
+    rel = os.path.relpath(os.path.abspath(source), os.path.join(ROOT, "src")).replace(os.sep, "/")
+    m = re.search(r"^" + re.escape(rel) + r":\n(?:\t.*\n)*?\t\.text\s+start:0x(\w+) end:0x(\w+)",
+                  open(os.path.join(ROOT, "config/GFEE01/splits.txt")).read(), re.M)
+    return (int(m.group(1), 16), int(m.group(2), 16)) if m else None
+
+
 def donor_names():
     path = os.path.join(ROOT, "config/GFEE01/donor_names.txt")
     return dict(l.split()[:2] for l in open(path) if l.strip() and not l.startswith("#"))
@@ -189,6 +197,8 @@ def main():
     ap.add_argument("--symbol-map", help="JSON mapping object-local names to symbols.txt names")
     ap.add_argument("--strict-references", action="store_true",
                     help="fail if any referenced symbol has no verified address")
+    ap.add_argument("--sjis", action="store_true", help="convert UTF-8 sources to Shift JIS (sjiswrap)")
+    ap.add_argument("--range", help="LO-HI (hex): skip functions outside, e.g. weak copies the linker drops")
     ap.add_argument("-v", "--verbose", action="store_true")
     ap.add_argument("--only", help="comma-separated function names to check (others are skipped)")
     ap.add_argument("-d", "--diff", action="store_true",
@@ -198,6 +208,11 @@ def main():
     donor = donor_unit(args.source) if args.flags is None else None
     if donor:
         args.cc, args.flags = donor
+    span = None
+    if args.range:
+        span = tuple(int(x, 16) for x in args.range.split("-"))
+    elif donor:
+        span = donor_span(args.source)
     if args.flags is None:
         args.flags = FEPOR_FLAGS if args.fepor else DEFAULT_FLAGS
         if args.fepor_new:
@@ -205,7 +220,9 @@ def main():
     cc = os.path.join(ROOT, "build/compilers", args.cc, "mwcceppc.exe")
     with tempfile.TemporaryDirectory() as tmp:
         obj = os.path.join(tmp, "out.o")
-        cmd = [WIBO, cc, *shlex.split(args.flags), *shlex.split(args.extra), "-c", args.source, "-o", obj]
+        # units under src/donor hold UTF-8 text that the build converts to Shift JIS
+        wrap = [os.path.join(ROOT, "build/tools/sjiswrap.exe")] if donor or args.sjis else []
+        cmd = [WIBO, *wrap, cc, *shlex.split(args.flags), *shlex.split(args.extra), "-c", args.source, "-o", obj]
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
         if r.returncode != 0 or not os.path.exists(obj):
             print(r.stdout + r.stderr)
@@ -262,6 +279,8 @@ def main():
         if args.only and name not in args.only.split(","):
             continue
         addr, osize = orig_syms[name]
+        if span and not span[0] <= addr < span[1]:
+            continue
         ours = bytearray(sec["data"][s["value"]:s["value"] + s["size"]])
         theirs = bytearray(read(addr, osize))
         checked += 1
