@@ -7,6 +7,9 @@ A matching decompilation of *Fire Emblem: Path of Radiance* for the GameCube (US
 `GFEE01`). The build reproduces the original `main.dol` byte for byte (SHA-1
 `9d00d7d407750b82cb1cfccc56f8aa8a89cc8851`).
 
+Want to play it on a computer? [fe9-port](https://github.com/Cenzo239/fe9-port) is the native port for
+macOS, Linux and Windows, built from this decompilation.
+
 ## Status
 
 - **All 9,250 functions match**, 100 % of the code bytes. About 115 of them (0.8 % of the bytes)
