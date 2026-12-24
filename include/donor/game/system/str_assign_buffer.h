@@ -1,0 +1,16 @@
+#ifndef GAME_SYSTEM_STR_ASSIGN_BUFFER_H
+#define GAME_SYSTEM_STR_ASSIGN_BUFFER_H
+
+#include <dolphin/types.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+void* fn_800C96F8(void* str, void* data, s32 length);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif

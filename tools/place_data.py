@@ -460,7 +460,10 @@ def fit(u):
             sec_align = max(s[8], 1)
         if b % align:
             raise Fail(f"{sname} base {b:08X} not aligned to {align}")
-        if b % sec_align:
+        if b % sec_align and sh in pooled:
+            # literals only: elf_pool.py lowers the alignment of the section and its symbol
+            aligns.append((sname, align))
+        elif b % sec_align:
             # mwld lays MWCC .data out 8-aligned whatever the section header says
             raise Fail(f"{sname} base {b:08X} not aligned to {sec_align}")
         if s[1] == 1 and new is None:  # PROGBITS: compare bytes, relocated words against their targets
@@ -520,10 +523,10 @@ def fit(u):
             else:
                 raise Fail(f"{sname} {nxt - e:#x} bytes after {e:08X} that no symbol owns")
         ns = min([lo for lo, hi in taken[sname] if lo >= e], default=0)
-        if ns and 0 < ns - e < 8 and any(e <= a < ns for a, n in xs[k : k + 4]):
+        if ns and 0 < ns - e < 8 and sh not in pooled and any(e <= a < ns for a, n in xs[k : k + 4]):
             raise Fail(f"{sname} {ns - e}-byte gap {e:08X}-{ns:08X} up to the next split")
         pe = max([hi for lo, hi in taken[sname] if hi <= b], default=0)
-        if pe and 0 < b - pe < 8 and any(pe <= a < b for a, n in by_sec[sname]):
+        if pe and 0 < b - pe < 8 and sh not in pooled and any(pe <= a < b for a, n in by_sec[sname]):
             raise Fail(f"{sname} {b - pe}-byte gap {pe:08X}-{b:08X} after the previous split")
         if pe and pe < b and not any(pe <= a < b for a, n in xs[bisect.bisect_left(xs, (pe, "")) : bisect.bisect_left(xs, (b, ""))]):
             raise Fail(f"{sname} gap {pe:08X}-{b:08X} before the range that no symbol owns")
