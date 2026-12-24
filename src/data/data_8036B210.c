@@ -1,0 +1,44 @@
+#include "data/data.h"
+
+/* .sdata2 */
+SECTION(".sdata2") extern const f32 lbl_8036B210 = 304.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B214 = 0.5f;
+SECTION(".sdata2") extern const f32 lbl_8036B218 = 186.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B21C = 198.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B220 = 0.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B224 = 8.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B228 = 1.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B22C = 2.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B230 = -1.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B234 = 26.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B238 = 16.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B23C = 18.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B240 = 4.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B244 = 5.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B248 = 12.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B24C = 14.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B250 = 40.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B254 = 166.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B258 = 446.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B25C = 262.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B260 = 280.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B264 = 64.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B268 = 216.0f;
+SECTION(".sdata2") extern const f64 lbl_8036B270 = 4503599627370496.0;
+SECTION(".sdata2") extern const f32 lbl_8036B278 = 0.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B27C = 30.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B280 = 1.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B284 = -1.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B288 = 304.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B28C = 18.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B290 = 608.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B294 = 74.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B298 = 56.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B29C = 0.5f;
+SECTION(".sdata2") extern const f32 lbl_8036B2A0 = 2.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B2A4 = 64.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B2A8 = 90.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B2AC = 106.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B2B0 = 332.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B2B4 = 328.0f;
+SECTION(".sdata2") extern const f32 lbl_8036B2B8 = 1.5f;

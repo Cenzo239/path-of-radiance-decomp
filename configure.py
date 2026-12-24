@@ -13,6 +13,7 @@
 ###
 
 import argparse
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -365,6 +366,10 @@ cflags_donor = [
 ] + ["-i include/donor", "-DBUILD_VERSION=1", "-lang=c++"]
 
 
+# Data without a code unit of its own (src/data, tools/gen_data_src.py)
+cflags_data = [f for f in cflags_fepor if not f.startswith("-i ")] + ["-i include", "-common off"]
+
+
 # Helper function for Dolphin libraries
 def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
     return {
@@ -411,15 +416,29 @@ def game_objects() -> List[Object]:
     return objs
 
 
-def donor_objects() -> List[Object]:
+# (sdk: the debugger monitor, runtime, MSL and Dolphin units among them, by address)
+def donor_objects(sdk: bool) -> List[Object]:
     objs = []
     path = Path("config") / config.version / "donor_objects.txt"
     if path.exists():
         for line in path.read_text().splitlines():
             f = line.split("#", 1)[0].split()
-            if f:
+            address = int(re.search(r"([0-9A-F]{8})\.\w+$", f[1])[1], 16) if f else 0
+            if f and sdk == (address < 0x800056A0 or 0x80226B70 <= address < 0x8023C56C):
                 cflags = [*cflags_donor, *f[3:]]
                 objs.append(Object(Matching if f[0] == "Matching" else NonMatching, f[1], mw_version=f[2], cflags=cflags))
+    return objs
+
+
+# Data units: "<status> <file>" lines in config/<version>/data_objects.txt
+def data_objects() -> List[Object]:
+    objs = []
+    path = Path("config") / config.version / "data_objects.txt"
+    if path.exists():
+        for line in path.read_text().splitlines():
+            f = line.split("#", 1)[0].split()
+            if f:
+                objs.append(Object(Matching if f[0] == "Matching" else NonMatching, f[1]))
     return objs
 
 
@@ -2505,7 +2524,21 @@ config.libs = [
         "mw_version": "GC/2.0",
         "cflags": cflags_donor,
         "progress_category": "game",
-        "objects": donor_objects(),
+        "objects": donor_objects(sdk=False),
+    },
+    {
+        "lib": "donor_sdk",
+        "mw_version": "GC/2.0",
+        "cflags": cflags_donor,
+        "progress_category": "sdk",
+        "objects": donor_objects(sdk=True),
+    },
+    {
+        "lib": "data",
+        "mw_version": "GC/2.6",
+        "cflags": cflags_data,
+        "progress_category": "game",
+        "objects": data_objects(),
     },
 ]
 
@@ -2532,6 +2565,15 @@ for lib in config.libs:
             unit = obj.name.rsplit(".", 1)[0]
             obj.options["post_compile"] = f"&& $python tools/elf_names.py build/{config.version}/src/{unit}.o {names_path.as_posix()}"
             obj.options["post_compile_implicit"] = [names_path, Path("tools/elf_names.py"), Path("tools/elf_pool.py")]
+
+# Data units: every object at its symbols.txt address (tools/elf_layout.py)
+for lib in config.libs:
+    for obj in lib["objects"]:
+        if obj.name.startswith("data/"):
+            unit = obj.name.rsplit(".", 1)[0]
+            obj.options["post_compile"] = f"&& $python tools/elf_layout.py build/{config.version}/src/{unit}.o {unit}"
+            obj.options["post_compile_implicit"] = [Path("tools/elf_layout.py"), Path("tools/elf_pool.py"),
+                                                    *(Path("config") / config.version / f for f in ("splits.txt", "symbols.txt"))]
 
 # Literal pools shared between a unit's object and the rest of the DOL
 # (tools/elf_pool.py; config/GFEE01/data_pool.txt is written by tools/place_data.py)
