@@ -460,12 +460,10 @@ def fit(u):
             sec_align = max(s[8], 1)
         if b % align:
             raise Fail(f"{sname} base {b:08X} not aligned to {align}")
-        if b % sec_align and sh in pooled:
-            # literals only: elf_pool.py lowers the alignment of the section and its symbol
+        if b % sec_align:
+            # the objects need less than the section says: elf_pool.py lowers the alignment of
+            # the section and of its symbol, which is the one mwld uses
             aligns.append((sname, align))
-        elif b % sec_align:
-            # mwld lays MWCC .data out 8-aligned whatever the section header says
-            raise Fail(f"{sname} base {b:08X} not aligned to {sec_align}")
         if s[1] == 1 and new is None:  # PROGBITS: compare bytes, relocated words against their targets
             data = bytearray(d[s[4] : s[4] + size])
             for off, si, rt, add in rels.get(sh, []):
@@ -666,12 +664,19 @@ if APPLY and fits:
                 ent.append(lines[i])
                 i += 1
             for s, (b, e) in fits[u][0].items():
-                ent.append(f"\t{s:<11s} start:0x{b:08X} end:0x{e:08X}")
+                ent.append(f"\t{s:<11s} start:0x{b:08X} end:0x{e:08X}" + (" align:4" if (b | e) % 8 and s not in (".bss", ".sbss") else ""))
             ent.sort(key=lambda l: ORDER.index(l.split()[0]) if l.split()[0] in ORDER else 99)
             res += ent
             continue
         res.append(lines[i])
         i += 1
+    # dtk takes a 4-byte gap before a split it aligns to 8 for padding: such a split says align:4
+    rows = [(m.group(1), int(m.group(2), 16), int(m.group(3), 16), i) for i, l in enumerate(res)
+            for m in [re.match(r"\t(\.sdata2?|\.data|\.rodata)\s+start:0x(\w+) end:0x(\w+)", l)] if m]
+    rows.sort()
+    for (s1, _, e1, _), (s2, b2, _, i) in zip(rows, rows[1:]):
+        if s1 == s2 and 0 < b2 - e1 < 8 and "align:" not in res[i]:
+            res[i] += " align:4"
     open(SPLITS, "w").write("\n".join(res))
     cuts = {st: at for u in fits for st, at in SYMSPLITS.get(u, [])}
     # literals the objects import (or export) by name must be global in dtk's asm too
